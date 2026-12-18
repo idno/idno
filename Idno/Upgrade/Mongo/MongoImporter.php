@@ -17,6 +17,7 @@ use Idno\Storage\SchemaCatalog;
 use Idno\Storage\SchemaMigrator;
 use Idno\Storage\SettingsRecordStore;
 use Idno\Upgrade\HomepageTypesPlugin;
+use Idno\Upgrade\RetiredHub;
 use Idno\Upgrade\RowWriter;
 use Idno\Upgrade\ServerVersion;
 use Psr\Log\LoggerInterface;
@@ -362,7 +363,7 @@ final class MongoImporter
                     throw new \InvalidArgumentException($item['reason'] ?? 'the document cannot be read');
                 }
                 // a site that had chosen its home page content keeps the choice: the plugin that reads it is on the stored list
-                $document = HomepageTypesPlugin::added(MongoDocument::unescapeKeys($item['document']));
+                $document = RetiredHub::without(HomepageTypesPlugin::added(MongoDocument::unescapeKeys($item['document'])));
                 SettingsRecordStore::rowsOf($document);
             } catch (\UnexpectedValueException | \InvalidArgumentException $e) {
                 throw new \RuntimeException(sprintf(

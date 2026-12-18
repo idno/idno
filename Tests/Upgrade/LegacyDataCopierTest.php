@@ -358,6 +358,23 @@ final class LegacyDataCopierTest extends TestCase
     }
 
     /**
+     * Catches: an upgraded site that goes on telling the hub 1.x filled in for it about every post, though its owner never chose one; and a
+     * site that lost the hub its owner did choose.
+     */
+    public function testTheHubThatWasTheOldDefaultIsNotCarriedOverAndAChosenOneIs(): void
+    {
+        $fixture = $this->fixture();
+        $fixture->insert('config', ['title' => 'My site', 'hub' => 'https://withknown.superfeedr.com/', 'created' => 1_700_000_500]);
+        $this->complete($this->copier());
+        self::assertSame('', $this->store()->findLatest('config')['hub'] ?? null);
+
+        $fixture = $this->fixture();
+        $fixture->insert('config', ['title' => 'My site', 'hub' => 'https://hub.example.org/', 'created' => 1_700_000_500]);
+        $this->complete($this->copier());
+        self::assertSame('https://hub.example.org/', $this->store()->findLatest('config')['hub'] ?? null);
+    }
+
+    /**
      * A `legacy_<name>` that appears beside its 1.x table once the copy has begun still blocks the
      * rename (the check when the copy starts is not the only one).
      */

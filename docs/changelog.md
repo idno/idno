@@ -11,7 +11,7 @@ Unreleased
 These changes are on the `dev` branch and will be part of the next release.
 
 * The administrator's full archive now holds every file in the site's file store: members' profile pictures, photo thumbnails and uploads that no post holds (such as Micropub media) were left out before. Earlier archives are never included in a new one. The archive's root file is now `idno.json` (it was `known.json`).
-* A new site has no WebSub hub. It used to advertise, and tell about every new post, a hub run by a third party that its owner never chose. Set one on the Site settings page if you want one; a site that has saved a hub keeps it. Pages and feeds with no hub no longer lose the webmention `Link` headers, which were only sent when a hub was set.
+* A new site has no WebSub hub. It used to advertise, and tell about every new post, a hub run by a third party that its owner never chose. Set one on the Site settings page if you want one; a site that has saved a hub keeps it. Pages and feeds with no hub no longer lose the webmention `Link` headers, which were only sent when a hub was set. An upgraded 1.x site that still had that hub stored (it was filled in for every site) has it cleared by the upgrade; a hub you chose yourself is kept.
 * Pages no longer name a third party as the OpenID server of the site: the two OpenID 2 delegation links that IndiePub put in every page are gone. The IndieAuth, token and Micropub links, which point at the site itself, stay.
 * The head of every page links to the JSON feed (`content/all?_t=json`) as its JSON alternate; it pointed at the RSS feed.
 * An empty required text box in a post's form now says that it is required, beside the box, instead of only moving the cursor into it.

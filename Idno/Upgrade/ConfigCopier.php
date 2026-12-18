@@ -23,6 +23,7 @@ use Idno\Upgrade\References\StoredStorageCredentials;
  *
  * The settings are the 1.x document as it was, but for what HomepageTypesPlugin::added() does: when `default_feed_content` is a non-empty list it appends
  * the home page plugin to the stored `plugins` (leaving only the names in that list); the read-back holds the document with it.
+ * And for what RetiredHub::without() does: the hub 1.x filled in for every site is not carried over.
  *
  * A config table holds a handful of rows; one with more than MAX_ROWS stops the upgrade with a message.
  *
@@ -138,7 +139,7 @@ final class ConfigCopier
     {
         $document = json_decode($contents, true);
 
-        return is_array($document) ? HomepageTypesPlugin::added($document) : [];
+        return is_array($document) ? RetiredHub::without(HomepageTypesPlugin::added($document)) : [];
     }
 
     /**
