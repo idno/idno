@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18 16:57+0000\n"
+"POT-Creation-Date: 2026-12-18 19:10+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -55,7 +55,6 @@ msgid "This site could not store \"%s\", so nothing was saved. Please try again.
 msgstr "Tovuti hii haikuweza kuhifadhi \"%s\", kwa hiyo hakuna kilichohifadhiwa. Tafadhali jaribu tena."
 
 #: ./templates/classic/entity/Photo.tpl.php:41
-#: ./templates/default/entity/Photo.html.twig:24
 #, php-format
 msgid "%d more..."
 msgid_plural "%d more..."
@@ -73,79 +72,102 @@ msgid "Edit photo"
 msgstr "Hariri picha"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:46
-#: ./templates/default/entity/Photo/edit.html.twig:52
+#: ./templates/default/entity/Photo/edit.html.twig:53
 msgid "Title"
 msgstr "Kichwa"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:50
-#: ./templates/default/entity/Photo/edit.html.twig:56
+#: ./templates/default/entity/Photo/edit.html.twig:57
 msgid "Give it a title"
 msgstr "Ipe kichwa"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:61
-#: ./templates/default/entity/Photo/edit.html.twig:68
+#: ./templates/default/entity/Photo/edit.html.twig:69
 msgid "Describe your photo"
 msgstr "Eleza kuhusu picha yako"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:62
-#: ./templates/default/entity/Photo/edit.html.twig:69
+#: ./templates/default/entity/Photo/edit.html.twig:70
 msgid "Description"
 msgstr "Maelezo"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:77
-#: ./templates/default/entity/Photo/edit.html.twig:91
+#: ./templates/default/entity/Photo/edit.html.twig:92
 msgid "Cancel"
 msgstr "Ghairi"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:78
-#: ./templates/default/entity/Photo/edit.html.twig:85
+#: ./templates/default/entity/Photo/edit.html.twig:86
 msgid "Publish"
 msgstr "Chapisha"
+
+#: ./templates/default/entity/Photo.html.twig:12
+#, php-format
+msgid "%d picture"
+msgid_plural "%d pictures"
+msgstr[0] "Picha %d"
+msgstr[1] "Picha %d"
+
+#: ./templates/default/entity/Photo.html.twig:27
+msgid "Previous picture"
+msgstr "Picha iliyotangulia"
+
+#: ./templates/default/entity/Photo.html.twig:28
+msgid "Next picture"
+msgstr "Picha inayofuata"
+
+#: ./templates/default/entity/Photo.html.twig:29
+#, php-format
+msgid "Picture %d of %d"
+msgstr "Picha %d kati ya %d"
 
 #: ./templates/default/entity/Photo/edit.html.twig:9
 msgid "Draft"
 msgstr "Rasimu"
 
-#: ./templates/default/entity/Photo/edit.html.twig:14
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:21
 #, php-format
 msgid "Picture %d"
 msgstr "Picha %d"
 
-#: ./templates/default/entity/Photo/edit.html.twig:14
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:41
 #, php-format
 msgid "Alt text for picture %d"
 msgstr "Maandishi mbadala ya picha %d"
 
-#: ./templates/default/entity/Photo/edit.html.twig:14
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:24
 #, php-format
 msgid "Remove picture %d"
 msgstr "Ondoa picha %d"
 
-#: ./templates/default/entity/Photo/edit.html.twig:15
-#: ./templates/default/entity/Photo/edit.html.twig:41
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:42
 msgid "Describe this picture for people who cannot see it"
 msgstr "Eleza picha hii kwa watu wasioweza kuiona"
 
-#: ./templates/default/entity/Photo/edit.html.twig:15
+#: ./templates/default/entity/Photo/edit.html.twig:16
 #, php-format
 msgid "You can add %d picture at a time."
 msgid_plural "You can add up to %d pictures at a time."
 msgstr[0] "Unaweza kuongeza picha %d kwa wakati mmoja."
 msgstr[1] "Unaweza kuongeza hadi picha %d kwa wakati mmoja."
 
-#: ./templates/default/entity/Photo/edit.html.twig:24
+#: ./templates/default/entity/Photo/edit.html.twig:25
 msgid "Are you sure you want to permanently delete this?"
 msgstr "Una uhakika unataka kufuta hii kabisa?"
 
-#: ./templates/default/entity/Photo/edit.html.twig:32
+#: ./templates/default/entity/Photo/edit.html.twig:33
 msgid "Add photos"
 msgstr "Ongeza picha"
 
-#: ./templates/default/entity/Photo/edit.html.twig:45
+#: ./templates/default/entity/Photo/edit.html.twig:46
 msgid "A photo post needs a photo. Choose one before you publish."
 msgstr "Posti ya picha inahitaji picha. Chagua picha kabla ya kuchapisha."
 
-#: ./templates/default/entity/Photo/edit.html.twig:88
+#: ./templates/default/entity/Photo/edit.html.twig:89
 msgid "Save as draft"
 msgstr "Hifadhi kama rasimu"
 

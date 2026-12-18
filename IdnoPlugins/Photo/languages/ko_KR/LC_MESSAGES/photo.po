@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18 16:57+0000\n"
+"POT-Creation-Date: 2026-12-18 19:10+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -55,7 +55,6 @@ msgid "This site could not store \"%s\", so nothing was saved. Please try again.
 msgstr "이 사이트에서 \"%s\" 파일을 저장하지 못해서 아무것도 저장하지 않았어요. 다시 시도해 주세요."
 
 #: ./templates/classic/entity/Photo.tpl.php:41
-#: ./templates/default/entity/Photo.html.twig:24
 #, php-format
 msgid "%d more..."
 msgid_plural "%d more..."
@@ -72,78 +71,100 @@ msgid "Edit photo"
 msgstr "사진 수정"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:46
-#: ./templates/default/entity/Photo/edit.html.twig:52
+#: ./templates/default/entity/Photo/edit.html.twig:53
 msgid "Title"
 msgstr "제목"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:50
-#: ./templates/default/entity/Photo/edit.html.twig:56
+#: ./templates/default/entity/Photo/edit.html.twig:57
 msgid "Give it a title"
 msgstr "제목을 입력하세요"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:61
-#: ./templates/default/entity/Photo/edit.html.twig:68
+#: ./templates/default/entity/Photo/edit.html.twig:69
 msgid "Describe your photo"
 msgstr "사진을 설명해 주세요"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:62
-#: ./templates/default/entity/Photo/edit.html.twig:69
+#: ./templates/default/entity/Photo/edit.html.twig:70
 msgid "Description"
 msgstr "설명"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:77
-#: ./templates/default/entity/Photo/edit.html.twig:91
+#: ./templates/default/entity/Photo/edit.html.twig:92
 msgid "Cancel"
 msgstr "취소"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:78
-#: ./templates/default/entity/Photo/edit.html.twig:85
+#: ./templates/default/entity/Photo/edit.html.twig:86
 msgid "Publish"
 msgstr "게시"
+
+#: ./templates/default/entity/Photo.html.twig:12
+#, php-format
+msgid "%d picture"
+msgid_plural "%d pictures"
+msgstr[0] "사진 %d장"
+
+#: ./templates/default/entity/Photo.html.twig:27
+msgid "Previous picture"
+msgstr "이전 사진"
+
+#: ./templates/default/entity/Photo.html.twig:28
+msgid "Next picture"
+msgstr "다음 사진"
+
+#: ./templates/default/entity/Photo.html.twig:29
+#, php-format
+msgid "Picture %d of %d"
+msgstr "사진 %d / %d"
 
 #: ./templates/default/entity/Photo/edit.html.twig:9
 msgid "Draft"
 msgstr "임시 저장 글"
 
-#: ./templates/default/entity/Photo/edit.html.twig:14
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:21
 #, php-format
 msgid "Picture %d"
 msgstr "사진 %d"
 
-#: ./templates/default/entity/Photo/edit.html.twig:14
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:41
 #, php-format
 msgid "Alt text for picture %d"
 msgstr "사진 %d의 대체 텍스트"
 
-#: ./templates/default/entity/Photo/edit.html.twig:14
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:24
 #, php-format
 msgid "Remove picture %d"
 msgstr "사진 %d 빼기"
 
-#: ./templates/default/entity/Photo/edit.html.twig:15
-#: ./templates/default/entity/Photo/edit.html.twig:41
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:42
 msgid "Describe this picture for people who cannot see it"
 msgstr "이 사진을 볼 수 없는 사람을 위해 설명해 주세요"
 
-#: ./templates/default/entity/Photo/edit.html.twig:15
+#: ./templates/default/entity/Photo/edit.html.twig:16
 #, php-format
 msgid "You can add %d picture at a time."
 msgid_plural "You can add up to %d pictures at a time."
 msgstr[0] "한 번에 사진을 %d장까지 추가할 수 있습니다."
 
-#: ./templates/default/entity/Photo/edit.html.twig:24
+#: ./templates/default/entity/Photo/edit.html.twig:25
 msgid "Are you sure you want to permanently delete this?"
 msgstr "정말 영구적으로 삭제할까요?"
 
-#: ./templates/default/entity/Photo/edit.html.twig:32
+#: ./templates/default/entity/Photo/edit.html.twig:33
 msgid "Add photos"
 msgstr "사진 추가"
 
-#: ./templates/default/entity/Photo/edit.html.twig:45
+#: ./templates/default/entity/Photo/edit.html.twig:46
 msgid "A photo post needs a photo. Choose one before you publish."
 msgstr "사진 게시물에는 사진이 필요해요. 게시하기 전에 사진을 선택해 주세요."
 
-#: ./templates/default/entity/Photo/edit.html.twig:88
+#: ./templates/default/entity/Photo/edit.html.twig:89
 msgid "Save as draft"
 msgstr "임시 저장"
 

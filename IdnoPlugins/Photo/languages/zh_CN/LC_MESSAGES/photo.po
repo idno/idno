@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18 16:57+0000\n"
+"POT-Creation-Date: 2026-12-18 19:10+0000\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -55,7 +55,6 @@ msgid "This site could not store \"%s\", so nothing was saved. Please try again.
 msgstr "这个站点无法存储“%s”，所以没有保存任何内容。请重试。"
 
 #: ./templates/classic/entity/Photo.tpl.php:41
-#: ./templates/default/entity/Photo.html.twig:24
 #, php-format
 msgid "%d more..."
 msgid_plural "%d more..."
@@ -72,78 +71,100 @@ msgid "Edit photo"
 msgstr "编辑照片"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:46
-#: ./templates/default/entity/Photo/edit.html.twig:52
+#: ./templates/default/entity/Photo/edit.html.twig:53
 msgid "Title"
 msgstr "标题"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:50
-#: ./templates/default/entity/Photo/edit.html.twig:56
+#: ./templates/default/entity/Photo/edit.html.twig:57
 msgid "Give it a title"
 msgstr "起个标题"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:61
-#: ./templates/default/entity/Photo/edit.html.twig:68
+#: ./templates/default/entity/Photo/edit.html.twig:69
 msgid "Describe your photo"
 msgstr "描述一下你的照片"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:62
-#: ./templates/default/entity/Photo/edit.html.twig:69
+#: ./templates/default/entity/Photo/edit.html.twig:70
 msgid "Description"
 msgstr "描述"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:77
-#: ./templates/default/entity/Photo/edit.html.twig:91
+#: ./templates/default/entity/Photo/edit.html.twig:92
 msgid "Cancel"
 msgstr "取消"
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:78
-#: ./templates/default/entity/Photo/edit.html.twig:85
+#: ./templates/default/entity/Photo/edit.html.twig:86
 msgid "Publish"
 msgstr "发布"
+
+#: ./templates/default/entity/Photo.html.twig:12
+#, php-format
+msgid "%d picture"
+msgid_plural "%d pictures"
+msgstr[0] "%d 张图片"
+
+#: ./templates/default/entity/Photo.html.twig:27
+msgid "Previous picture"
+msgstr "上一张图片"
+
+#: ./templates/default/entity/Photo.html.twig:28
+msgid "Next picture"
+msgstr "下一张图片"
+
+#: ./templates/default/entity/Photo.html.twig:29
+#, php-format
+msgid "Picture %d of %d"
+msgstr "第 %d 张，共 %d 张"
 
 #: ./templates/default/entity/Photo/edit.html.twig:9
 msgid "Draft"
 msgstr "草稿"
 
-#: ./templates/default/entity/Photo/edit.html.twig:14
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:21
 #, php-format
 msgid "Picture %d"
 msgstr "图片 %d"
 
-#: ./templates/default/entity/Photo/edit.html.twig:14
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:41
 #, php-format
 msgid "Alt text for picture %d"
 msgstr "图片 %d 的替代文本"
 
-#: ./templates/default/entity/Photo/edit.html.twig:14
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:24
 #, php-format
 msgid "Remove picture %d"
 msgstr "移除图片 %d"
 
-#: ./templates/default/entity/Photo/edit.html.twig:15
-#: ./templates/default/entity/Photo/edit.html.twig:41
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:42
 msgid "Describe this picture for people who cannot see it"
 msgstr "为无法看到这张图片的人描述它"
 
-#: ./templates/default/entity/Photo/edit.html.twig:15
+#: ./templates/default/entity/Photo/edit.html.twig:16
 #, php-format
 msgid "You can add %d picture at a time."
 msgid_plural "You can add up to %d pictures at a time."
 msgstr[0] "一次最多可以添加 %d 张图片。"
 
-#: ./templates/default/entity/Photo/edit.html.twig:24
+#: ./templates/default/entity/Photo/edit.html.twig:25
 msgid "Are you sure you want to permanently delete this?"
 msgstr "确定要永久删除它吗？"
 
-#: ./templates/default/entity/Photo/edit.html.twig:32
+#: ./templates/default/entity/Photo/edit.html.twig:33
 msgid "Add photos"
 msgstr "添加照片"
 
-#: ./templates/default/entity/Photo/edit.html.twig:45
+#: ./templates/default/entity/Photo/edit.html.twig:46
 msgid "A photo post needs a photo. Choose one before you publish."
 msgstr "照片帖子需要一张照片，请选择后再发布。"
 
-#: ./templates/default/entity/Photo/edit.html.twig:88
+#: ./templates/default/entity/Photo/edit.html.twig:89
 msgid "Save as draft"
 msgstr "存为草稿"
 

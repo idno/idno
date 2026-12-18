@@ -8,6 +8,7 @@ import './modules/compose.js';
 import './modules/interactions.js';
 import './modules/mentions.js';
 import './modules/moremenu.js';
+import './modules/carousel.js';
 
 window.Alpine = Alpine;
 Alpine.start();

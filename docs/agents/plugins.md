@@ -29,6 +29,13 @@ that field holding exactly the tiles shown, in order (a `DataTransfer`), which i
 plain multiple file field and only stored pictures have alt fields. `PostSync` adds the width and height of each uploaded picture to the Bluesky embed
 (`aspectRatio`), read from the bytes it uploads; a JPEG whose EXIF says it is turned on its side gets none.
 
+**A photo post with several pictures is a carousel** (`entity/Photo`: `[data-carousel]` around a `[data-carousel-track]` that holds one `.idno-photo-view` for each
+picture, every picture of the post in a stream too). The styles alone make it a row that scrolls sideways and stops on each picture (scroll snap), so it works with no
+script; the built-in look's `frontend/src/js/modules/carousel.js` adds the previous and next buttons, whole-picture arrow keys and the line that says which picture
+is shown (`data-carousel-label`, the sentence translated for picture 8 of 9, whose two digits the script replaces, so a language may put them in either order). The
+component is the look's, not the Photo plugin's: any template may draw the same markup. A post with one picture has no carousel. Feeds draw the `classic` template,
+which lists the pictures.
+
 **Replies are status updates.** A new reply (from the status form, Micropub's `in-reply-to` or the share page's `reply`) is an `IdnoPlugins\Status\Status` with
 `inreplyto`; everything that treats it as a reply reads that field, never the class (`isReply()`, `getMetadataForFeed()`'s `type: reply`, ActivityPub's `inReplyTo`, the
 `u-in-reply-to` markup, the reply-target webmention, the JSON Feed's `external_url`). `IdnoPlugins\Status\Reply` (alias `status_reply`) stays for the replies an earlier

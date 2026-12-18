@@ -88,6 +88,104 @@
     margin: var(--spacing-gap) 0;
   }
 
+  /* A row of pictures to move through one at a time (a photo post with several): every picture has the same square frame and is shown whole in it */
+  .idno-carousel {
+    position: relative;
+    margin: var(--spacing-gap) 0;
+  }
+
+  .idno-carousel-track {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    border-radius: var(--radius-sm);
+    background: var(--color-border-subtle);
+  }
+
+  .idno-carousel-track:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .idno-carousel.is-enhanced .idno-carousel-track {
+    scrollbar-width: none;
+  }
+
+  .idno-carousel.is-enhanced .idno-carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .idno-carousel-track > .idno-photo-view {
+    flex: 0 0 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 80vh;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .idno-carousel-track > .idno-photo-view a {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .idno-carousel-track > .idno-photo-view img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .idno-carousel-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.25rem;
+    height: 2.25rem;
+    border: none;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--color-text-strong);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .idno-carousel-button[hidden] {
+    display: none;
+  }
+
+  .idno-carousel-button:hover {
+    background: #ffffff;
+  }
+
+  .idno-carousel-button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .idno-carousel-previous {
+    left: 0.5rem;
+  }
+
+  .idno-carousel-next {
+    right: 0.5rem;
+  }
+
+  .idno-entry-body .idno-carousel-count {
+    margin: 0.375rem 0 0;
+    font-size: 0.8125rem;
+    text-align: center;
+    color: var(--color-text-secondary);
+  }
+
   /* Prose typography for entry body */
   .idno-entry-body p {
     margin-bottom: 1em;

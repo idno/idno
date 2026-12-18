@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: photo\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 16:57+0000\n"
+"POT-Creation-Date: 2026-12-18 19:10+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -55,7 +55,6 @@ msgid "This site could not store \"%s\", so nothing was saved. Please try again.
 msgstr ""
 
 #: ./templates/classic/entity/Photo.tpl.php:41
-#: ./templates/default/entity/Photo.html.twig:24
 #, php-format
 msgid "%d more..."
 msgid_plural "%d more..."
@@ -73,79 +72,102 @@ msgid "Edit photo"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:46
-#: ./templates/default/entity/Photo/edit.html.twig:52
+#: ./templates/default/entity/Photo/edit.html.twig:53
 msgid "Title"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:50
-#: ./templates/default/entity/Photo/edit.html.twig:56
+#: ./templates/default/entity/Photo/edit.html.twig:57
 msgid "Give it a title"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:61
-#: ./templates/default/entity/Photo/edit.html.twig:68
+#: ./templates/default/entity/Photo/edit.html.twig:69
 msgid "Describe your photo"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:62
-#: ./templates/default/entity/Photo/edit.html.twig:69
+#: ./templates/default/entity/Photo/edit.html.twig:70
 msgid "Description"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:77
-#: ./templates/default/entity/Photo/edit.html.twig:91
+#: ./templates/default/entity/Photo/edit.html.twig:92
 msgid "Cancel"
 msgstr ""
 
 #: ./templates/classic/entity/Photo/edit.tpl.php:78
-#: ./templates/default/entity/Photo/edit.html.twig:85
+#: ./templates/default/entity/Photo/edit.html.twig:86
 msgid "Publish"
+msgstr ""
+
+#: ./templates/default/entity/Photo.html.twig:12
+#, php-format
+msgid "%d picture"
+msgid_plural "%d pictures"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./templates/default/entity/Photo.html.twig:27
+msgid "Previous picture"
+msgstr ""
+
+#: ./templates/default/entity/Photo.html.twig:28
+msgid "Next picture"
+msgstr ""
+
+#: ./templates/default/entity/Photo.html.twig:29
+#, php-format
+msgid "Picture %d of %d"
 msgstr ""
 
 #: ./templates/default/entity/Photo/edit.html.twig:9
 msgid "Draft"
 msgstr ""
 
-#: ./templates/default/entity/Photo/edit.html.twig:14
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:21
 #, php-format
 msgid "Picture %d"
 msgstr ""
 
-#: ./templates/default/entity/Photo/edit.html.twig:14
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:41
 #, php-format
 msgid "Alt text for picture %d"
 msgstr ""
 
-#: ./templates/default/entity/Photo/edit.html.twig:14
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:24
 #, php-format
 msgid "Remove picture %d"
 msgstr ""
 
-#: ./templates/default/entity/Photo/edit.html.twig:15
-#: ./templates/default/entity/Photo/edit.html.twig:41
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:42
 msgid "Describe this picture for people who cannot see it"
 msgstr ""
 
-#: ./templates/default/entity/Photo/edit.html.twig:15
+#: ./templates/default/entity/Photo/edit.html.twig:16
 #, php-format
 msgid "You can add %d picture at a time."
 msgid_plural "You can add up to %d pictures at a time."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ./templates/default/entity/Photo/edit.html.twig:24
+#: ./templates/default/entity/Photo/edit.html.twig:25
 msgid "Are you sure you want to permanently delete this?"
 msgstr ""
 
-#: ./templates/default/entity/Photo/edit.html.twig:32
+#: ./templates/default/entity/Photo/edit.html.twig:33
 msgid "Add photos"
 msgstr ""
 
-#: ./templates/default/entity/Photo/edit.html.twig:45
+#: ./templates/default/entity/Photo/edit.html.twig:46
 msgid "A photo post needs a photo. Choose one before you publish."
 msgstr ""
 
-#: ./templates/default/entity/Photo/edit.html.twig:88
+#: ./templates/default/entity/Photo/edit.html.twig:89
 msgid "Save as draft"
 msgstr ""
 
