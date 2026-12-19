@@ -355,6 +355,15 @@ abstract class PrivateSiteTestCase extends TestCase
     }
 
     /**
+     * The test site's address under another host name (`localhost` for the loopback address the server listens on): the address of "another site"
+     * for a test that needs one, since the site records what is said to its own pages itself and sends them no request.
+     */
+    protected function otherSiteUrl(): string
+    {
+        return str_replace('//127.0.0.1:', '//localhost:', $this->url);
+    }
+
+    /**
      * What tells this site from every other site the process has made: the key of anything a test keeps for it between tests (a session cookie,
      * what its seed returned). Never its address: ports are handed out in turn and come round again in a long run, so a later site can have the address
      * of an earlier one, whose session cookies it never issued and whose content it does not hold.

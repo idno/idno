@@ -53,7 +53,7 @@ final class LocalOnlyHttpClientTest extends TestCase
         foreach ([
             'https://user:pass@example.com/secret/path?token=abc' => 'example.com',
             'http://127.0.0.1:8090/' => '127.0.0.1',
-            'http://localhost:8089/' => 'localhost',
+            'http://localhost:8090/' => 'localhost',
             'ftp://example.org/x' => 'example.org',
         ] as $url => $host) {
             try {

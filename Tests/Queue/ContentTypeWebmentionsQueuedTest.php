@@ -37,7 +37,7 @@ final class ContentTypeWebmentionsQueuedTest extends AsyncSiteTestCase
         $cookie = $this->registerUser('alice');
         $userId = $this->idOf('alice');
         $name = $this->newSink('wm');
-        $target = $this->baseUrl() . '_test/page/' . $name;
+        $target = $this->otherSiteUrl() . '_test/page/' . $name;
 
         $response = $this->postNew($type, $cookie, $target);
         $this->assertSame(302, $response->status, $type . ': ' . substr($response->body, 0, 800) . $this->serverLog());
@@ -70,13 +70,13 @@ final class ContentTypeWebmentionsQueuedTest extends AsyncSiteTestCase
     {
         $cookie = $this->registerUser('alice');
         $first = $this->newSink('wmfirst');
-        $firstTarget = $this->baseUrl() . '_test/page/' . $first;
+        $firstTarget = $this->otherSiteUrl() . '_test/page/' . $first;
         $this->assertSame(302, $this->postNew($type, $cookie, $firstTarget)->status, $type);
         $this->work();
         $this->assertCount(1, $this->sink($first), $type . ': the new post was announced');
 
         $second = $this->newSink('wmsecond');
-        $secondTarget = $this->baseUrl() . '_test/page/' . $second;
+        $secondTarget = $this->otherSiteUrl() . '_test/page/' . $second;
         $id = $this->newestIdOf($type);
         $edit = $this->postEdit($type, $cookie, $id, $secondTarget);
         $this->assertSame(302, $edit->status, $type . ': ' . substr($edit->body, 0, 800) . $this->serverLog());
@@ -98,7 +98,7 @@ final class ContentTypeWebmentionsQueuedTest extends AsyncSiteTestCase
     {
         $cookie = $this->registerUser('alice');
         $name = $this->newSink('wm');
-        $target = $this->baseUrl() . '_test/page/' . $name;
+        $target = $this->otherSiteUrl() . '_test/page/' . $name;
 
         $private = $this->postNew($type, $cookie, $target, ['access' => 'SITE']);
         $this->assertSame(302, $private->status, $type . ': ' . substr($private->body, 0, 500));
@@ -117,7 +117,7 @@ final class ContentTypeWebmentionsQueuedTest extends AsyncSiteTestCase
     {
         $cookie = $this->registerUser('alice');
         $name = $this->newSink('wm');
-        $response = $this->postNew('article', $cookie, $this->baseUrl() . '_test/page/' . $name, ['nomention' => '1']);
+        $response = $this->postNew('article', $cookie, $this->otherSiteUrl() . '_test/page/' . $name, ['nomention' => '1']);
         $this->assertSame(302, $response->status);
 
         $this->assertSame([], $this->webmentionEvents(), 'the request asked for no webmentions, and the worker has no request to ask');
@@ -130,7 +130,7 @@ final class ContentTypeWebmentionsQueuedTest extends AsyncSiteTestCase
     {
         $cookie = $this->registerUser('alice');
         $name = $this->newSink('wm');
-        $target = $this->baseUrl() . '_test/page/' . $name;
+        $target = $this->otherSiteUrl() . '_test/page/' . $name;
         $this->assertSame(302, $this->postNew('status', $cookie, $target)->status);
         $this->work();
         $this->assertCount(1, $this->sink($name));
@@ -171,7 +171,7 @@ final class ContentTypeWebmentionsQueuedTest extends AsyncSiteTestCase
     {
         $cookie = $this->registerUser('alice');
         $name = $this->newSink('wm');
-        $target = $this->baseUrl() . '_test/page/' . $name;
+        $target = $this->otherSiteUrl() . '_test/page/' . $name;
 
         if (self::specs()[$type]['draft']) {
             $this->assertSame(302, $this->postNew($type, $cookie, $target, ['publish_status' => 'draft'])->status, $type);
@@ -198,7 +198,7 @@ final class ContentTypeWebmentionsQueuedTest extends AsyncSiteTestCase
     {
         $cookie = $this->registerUser('alice');
         $name = $this->newSink('wm');
-        $target = $this->baseUrl() . '_test/page/' . $name;
+        $target = $this->otherSiteUrl() . '_test/page/' . $name;
         $slow = $this->baseUrl() . '_test/slow?seconds=2';
 
         $response = $this->postNew('article', $cookie, $target, ['body' => 'First ' . $slow . ' then ' . $target]);
@@ -218,7 +218,7 @@ final class ContentTypeWebmentionsQueuedTest extends AsyncSiteTestCase
     {
         $cookie = $this->registerUser('alice');
         $name = $this->newSink('wm');
-        $target = $this->baseUrl() . '_test/page/' . $name;
+        $target = $this->otherSiteUrl() . '_test/page/' . $name;
         $dead = 'http://127.0.0.1:9/nothing-listens-here';
 
         $this->assertSame(302, $this->postNew('article', $cookie, $target, ['body' => 'Before ' . $dead . ' and after ' . $target])->status);

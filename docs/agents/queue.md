@@ -81,6 +81,18 @@ required. The classes `Idno\Core\AsynchronousQueue` and `Idno\Core\SynchronousQu
   re-reads settings and plugins, and on `messenger:stop-workers` (FrameworkBundle's
   `StopWorkerOnRestartSignalListener`, a subscriber on the event dispatcher the command's worker runs on, so
   `--once` runs stop too; pinned by a subprocess test); it needs a supervisor (systemd `Restart=always`, or cron with `--once`).
+- THE SITE NEVER SENDS ITSELF A WEBMENTION. What a post says to another post of this site (a reply, a like, a share, an RSVP, a plain mention) is
+  recorded on that post at once, in the request that saves it, by `Webmention::recordLocalResponses(string $pageURL, string $text)`, which
+  `queueMentions()` calls first: for each link of the text that is this site's (`Webmention::isOwnAddress()`, `TargetHosts`) the target is found with
+  `Entity::getByURL()` and given the post as the Microformats entry its own page would show (`Entity::addWebmentions()`, so the annotation, its key,
+  the `annotation/add/<type>` events and the notice to the target's owner are those of a received webmention). What the post is comes from
+  `Entity::responseProperties()` (the default: `in-reply-to` from `inreplyto`; RSVP adds `rsvp`, Like says `like-of`, `repost-of` or `bookmark-of`):
+  a plugin's content type overrides it to say its own. A response is listed only where everyone who may read the target may read it (it is PUBLIC,
+  or has the target's access); a post that is gone (`deleteData()` runs after the record is deleted) or not published any more withdraws what it
+  said. It runs on a private site and on one no server can reach, and not during an import. RSVP calls it directly for an answer that is not
+  PUBLIC (no other site is told). `pingMentions()` skips this site's addresses and `sendWebmentionPayload()` refuses them. The webmention a post
+  sends on to the post it answers when it receives a response goes through the queue (`webmention/send`), never in the request
+  (`EventPostTest`).
 - Webmentions are sent through the queue, for every bundled content type, by ONE helper:
   `Idno\Core\Webmention::queueMentions(string $pageURL, string $text)` enqueues the event `webmention/sendall` (data
   `source` and `text`, queue `default`, run as the user who saved) and `Webmention::pingMentions()` sends them when the

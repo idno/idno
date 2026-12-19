@@ -31,7 +31,7 @@ final class ProtectedLocationSentElsewhereTest extends AsyncSiteTestCase
     public function testTheWebmentionTextDoesNotNameThePlace(): void
     {
         $name = $this->newSink('wm');
-        $target = $this->baseUrl() . '_test/page/' . $name;
+        $target = $this->otherSiteUrl() . '_test/page/' . $name;
         $post = $this->protectedCheckin($target);
 
         $events = array_values(array_filter($this->queuedEvents(), static fn (array $event): bool => $event['event'] === 'webmention/sendall'));

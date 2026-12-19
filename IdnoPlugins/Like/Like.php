@@ -265,6 +265,19 @@ namespace IdnoPlugins\Like {
         }
 
         /**
+         * A like, a repost or a bookmark of the page whose address it holds.
+         */
+        function responseProperties(): array
+        {
+            $address = \Idno\Core\UrlValidator::httpUrl($this->body);
+            if ($address === '') {
+                return [];
+            }
+
+            return [!empty($this->likeof) ? 'like-of' : (!empty($this->repostof) ? 'repost-of' : 'bookmark-of') => [$address]];
+        }
+
+        /**
          * Tells the page this bookmark linked to that it is gone, when it announced mentions.
          */
         function deleteData()

@@ -189,12 +189,16 @@ final class LocalOnlyHttpClient implements HttpClientInterface, ResetInterface
     {
         $origin = self::origin($url);
         $siteOrigins = ($this->siteOrigins)();
-        if ($origin === null || !in_array($origin, [...$siteOrigins, ...self::allowListed()], true)) {
+        // The site's own server under the name `localhost` stands for another site (the site sends its own pages no request, so a test that needs
+        // "a page elsewhere" names it so): it is admitted, and reached with the site's client, because the remote client refuses every loopback address
+        $aliases = array_map(static fn (string $site): string => 'localhost:' . substr($site, (int) strrpos($site, ':') + 1), $siteOrigins);
+        if ($origin === null || !in_array($origin, [...$siteOrigins, ...$aliases, ...self::allowListed()], true)) {
             $host = parse_url($url, PHP_URL_HOST);
             throw new TransportException('No network in tests: ' . (is_string($host) && $host !== '' ? $host : 'unknown host'));
         }
+        $own = in_array($origin, $siteOrigins, true) || in_array($origin, $aliases, true);
 
-        return [$origin, $this->siteClient !== null && in_array($origin, $siteOrigins, true) ? $this->siteClient : $this->client];
+        return [$origin, $this->siteClient !== null && $own ? $this->siteClient : $this->client];
     }
 
     private static function resolve(string $base, string $location): string

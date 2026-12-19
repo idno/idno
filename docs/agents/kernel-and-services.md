@@ -580,7 +580,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     different hosts) or to a `host:port` listed in the environment variable `IDNO_TEST_HTTP_ALLOW`
     (comma-separated, read from the process's `$_SERVER` at each request, so it reaches the PHPUnit process and
     the subprocess servers a test starts, not the rig's web server); any other host throws a
-    `TransportException` `No network in tests: <host>` (the host alone). So no test makes a real
+    `TransportException` `No network in tests: <host>` (the host alone). The site's own server under the name `localhost` (same port) is admitted too and stands for ANOTHER site: the site sends its own pages no webmention, so a test that needs a linked page elsewhere names it so (`PrivateSiteTestCase::otherSiteUrl()`). So no test makes a real
     outbound request, and a test that needs another origin lists it. The wrapper adds
     `X-Idno-Test-Client: site` or `remote` to each request, and follows redirects itself (the inner client is sent `max_redirects` 0), checking every hop, so a redirect from an allowed origin to any other host is refused, so `/_test/echo` or a sink shows which client
     sent it. Only in the test wiring, the remote client's private-network refusal exempts the site's own

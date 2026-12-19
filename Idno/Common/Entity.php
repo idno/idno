@@ -1812,6 +1812,21 @@ namespace Idno\Common {
         }
 
         /**
+         * What this post is to the pages it links to, as Microformats properties of its entry: `in-reply-to`, `like-of`, `repost-of`, `bookmark-of`
+         * (each a list of addresses) and `rsvp` (a list with the answer). A post of this site that responds to another post of this site is recorded
+         * on it from these (`Webmention::recordLocalResponses()`), so they say the same as the post's own page does. A content type overrides this
+         * to say what it is; a post that says nothing here is a plain mention of whatever it links to.
+         *
+         * @return array<string, list<string>>
+         */
+        function responseProperties(): array
+        {
+            $targets = array_values(array_filter((array) $this->inreplyto, static fn ($address) => is_string($address) && $address !== ''));
+
+            return $targets === [] ? [] : ['in-reply-to' => $targets];
+        }
+
+        /**
          * This post as what is written to the member's AT Protocol account. $source is what the site
          * writes for any post: 'kind' => 'document' with 'title', 'fallback_title', 'html', 'url',
          * 'created', 'tags' and 'langs'. A content type overrides this to return it changed (another
@@ -3383,7 +3398,8 @@ namespace Idno\Common {
                     if ($return && $this->isReply()) {
                         if ($reply_urls = $this->getReplyToURLs()) {
                             foreach ($reply_urls as $reply_url) {
-                                Webmention::sendWebmentionPayload($this->getDisplayURL(), $reply_url);
+                                // through the queue: the post this one answers is another server's, and nobody waits for it
+                                \Idno\Core\Idno::site()->queue()->enqueue('default', 'webmention/send', ['source' => $this->getDisplayURL(), 'target' => $reply_url]);
                             }
                         }
                     }

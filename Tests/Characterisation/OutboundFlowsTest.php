@@ -103,7 +103,8 @@ final class OutboundFlowsTest extends CharacterisationTestCase
     public function testPublishingAPostThatLinksToAPageSendsItAWebmention(): void
     {
         $name = $this->sink('wm');
-        $target = $this->site()->baseUrl() . '_test/page/' . $name;
+        // (the site under another host name: it sends its own pages no webmention)
+        $target = str_replace('//127.0.0.1:', '//localhost:', $this->site()->baseUrl()) . '_test/page/' . $name;
 
         $post = $this->createdByMicropub(['h' => 'entry', 'content' => 'Reading ' . $target . ' today']);
 

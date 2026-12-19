@@ -79,7 +79,8 @@ final class RemoteFetchTest extends CharacterisationTestCase
     public function testAnOutgoingWebmentionGoesThroughTheRemoteClient(): void
     {
         $name = $this->sink('wm');
-        $target = $this->site()->baseUrl() . '_test/page/' . $name;
+        // (the site under another host name: it sends its own pages no webmention)
+        $target = str_replace('//127.0.0.1:', '//localhost:', $this->site()->baseUrl()) . '_test/page/' . $name;
 
         $this->createdByMicropub(['h' => 'entry', 'content' => 'Reading ' . $target . ' today']);
 

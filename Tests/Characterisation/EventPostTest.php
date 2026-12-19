@@ -88,6 +88,60 @@ final class EventPostTest extends PermalinkSiteCase
         $this->assertSame([[$answers[0][0], 'maybe']], $this->storedAnswers(), 'a changed answer is the same RSVP, not a second one');
     }
 
+    /** Catches: an answer to an event of the same site that waits for the queue (or never arrives on a private or local site), and one that stays listed after its RSVP is deleted. */
+    public function testAnAnswerFromThisSiteIsListedOnTheEventAtOnceAndGoesWithItsRsvp(): void
+    {
+        $paths = $this->seedPermalinkContent();
+        $event = '/' . $paths['bob-event'];
+        $listed = fn (): array => $this->runInSite(<<<'PHP'
+        $event = \IdnoPlugins\Event\Event::getByID('00000000000040008000000000000067');
+        $found = [];
+        foreach ((array) $event->getAnnotations('rsvp') as $annotation) {
+            $found[] = [(string) ($annotation['rsvp'] ?? ''), (string) ($annotation['owner_name'] ?? '')];
+        }
+
+        return $found;
+        PHP);
+
+        [$action, $fields] = $this->answerForm($event, 'member');
+        $this->assertSame(302, $this->site()->request('POST', $action, $this->asViewer('member'), ['rsvp' => 'yes'] + $fields)->status);
+        $first = $listed();
+        $this->assertCount(1, $first, 'the answer is on the event as soon as it is saved');
+        $this->assertSame('yes', $first[0][0]);
+        $this->assertNotSame('', $first[0][1], 'with the name of the member who gave it');
+
+        [$action, $fields] = $this->answerForm($event, 'member');
+        $this->assertSame(302, $this->site()->request('POST', $action, $this->asViewer('member'), ['rsvp' => 'no'] + $fields)->status);
+        $this->assertSame(['no'], array_column($listed(), 0), 'a changed answer replaces the one listed');
+
+        $this->assertTrue($this->runInSite(<<<'PHP'
+        $event = \IdnoPlugins\Event\Event::getByID('00000000000040008000000000000067');
+        $rsvp = \IdnoPlugins\Event\RSVP::get(['inreplyto' => $event->getURL()], [], 1)[0];
+        \Idno\Core\Idno::site()->db()->setIgnoreAccess(true);
+
+        return (bool) $rsvp->delete();
+        PHP));
+        $this->assertSame([], $listed(), 'a deleted RSVP is no longer listed');
+    }
+
+    /** Catches: a reply to a post of the same site that is filed as a plain mention (or not at all), and one that stays under the post after the reply is deleted. */
+    public function testAReplyToAPostOfThisSiteIsListedUnderItAtOnce(): void
+    {
+        $paths = $this->seedPermalinkContent();
+        $target = rtrim($this->baseUrl(), '/') . '/' . $paths['bob-public'];
+        $posted = $this->site()->request('POST', '/status/edit/', $this->asViewer('member'), ['__bTk' => $this->tokenOf('member'), 'body' => 'I agree with this.', 'inreplyto' => [$target], 'access' => 'PUBLIC']);
+        $this->assertSame(302, $posted->status);
+
+        $listed = fn (): array => $this->runInSite('$post = \\Idno\\Common\\Entity::getByID(' . $this->literal((string) $paths['ids']['bob-public']) . '); return ["reply" => array_column(array_values((array) $post->getAnnotations("reply")), "content"), "mention" => count((array) $post->getAnnotations("mention"))];');
+        $now = $listed();
+        $this->assertCount(1, $now['reply']);
+        $this->assertStringContainsString('I agree with this.', $now['reply'][0]);
+        $this->assertSame(0, $now['mention'], 'a reply is a reply, not also a mention');
+
+        $this->assertTrue($this->runInSite('\\Idno\\Core\\Idno::site()->db()->setIgnoreAccess(true); $reply = \\IdnoPlugins\\Status\\Status::get(["inreplyto" => ' . $this->literal($target) . '], [], 1)[0]; return (bool) $reply->delete();'));
+        $this->assertSame([], $listed()['reply'], 'a deleted reply is no longer listed');
+    }
+
     /** Catches: answers listed one by one with no count, an answer filed under the wrong heading, or one missing from the markup a Microformats parser reads. */
     public function testTheAnswersToAnEventAreOneGroupForEachAnswer(): void
     {

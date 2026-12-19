@@ -199,7 +199,7 @@ final class QueuedDeliveryTest extends AsyncSiteTestCase
     {
         $cookie = $this->registerUser('alice');
         $name = $this->newSink('wm');
-        $target = $this->baseUrl() . '_test/page/' . $name;
+        $target = $this->otherSiteUrl() . '_test/page/' . $name;
 
         $post = $this->publishStatus($cookie, 'Reading ' . $target . ' today');
 

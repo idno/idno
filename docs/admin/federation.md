@@ -142,6 +142,9 @@ A **webmention** is a short message one site sends another to say "I linked to y
 that links to other pages, Idno sends each of them a webmention. It accepts webmentions at `/webmention/`: replies,
 likes and mentions from other sites then appear under the post they are about. There is nothing to set up.
 
+A reply, like or RSVP to a post on the same site needs no webmention: it appears under that post as soon as it is
+saved, on a private site too.
+
 ### IndieAuth and Micropub
 
 The **IndiePub** plugin, on for a new site, lets members:

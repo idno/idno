@@ -34,7 +34,7 @@ final class ContentTypeWebmentionsSynchronousTest extends PrivateSiteTestCase
         $cookie = $this->registerUser('alice');
         $name = 'wm-' . bin2hex(random_bytes(4));
         $this->sinks[] = $name;
-        $target = $this->baseUrl() . '_test/page/' . $name;
+        $target = $this->otherSiteUrl() . '_test/page/' . $name;
 
         $response = $this->postNew($type, $cookie, $target);
         $this->assertSame(302, $response->status, $type . ': ' . substr($response->body, 0, 800) . $this->serverLog());

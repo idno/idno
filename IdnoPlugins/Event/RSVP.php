@@ -169,6 +169,9 @@ namespace IdnoPlugins\Event {
                 if ($this->publish($new)) {
                     if ($access == 'PUBLIC') {
                         \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+                    } else {
+                        // an answer that is not public is still listed on an event of this site that has the same readers; no other site is told
+                        \Idno\Core\Webmention::recordLocalResponses($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
                     }
                     \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->_('Your RSVP was saved.'));
                     return true;
@@ -181,12 +184,22 @@ namespace IdnoPlugins\Event {
         }
 
         /**
+         * An RSVP is an answer to its event.
+         */
+        function responseProperties(): array
+        {
+            return ['in-reply-to' => $this->getEventURLs(), 'rsvp' => [(string) $this->rsvp]];
+        }
+
+        /**
          * Tells the site of the event that this RSVP is gone, when it announced mentions.
          */
         function deleteData()
         {
             if ($this->announcesMentions()) {
                 \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+            } else {
+                \Idno\Core\Webmention::recordLocalResponses($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
             }
         }
 

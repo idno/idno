@@ -83,6 +83,10 @@ namespace Idno\Core {
             $client   = self::mentionClient();
             $accepted = 0;
             foreach (MentionClient::findOutgoingLinks($text) as $target) {
+                // A page of this site is told directly, when the post is saved (recordLocalResponses())
+                if (self::isOwnAddress($target)) {
+                    continue;
+                }
                 try {
                     if ($client->sendFirstSupportedMention($pageURL, $target)) {
                         $accepted++;
@@ -112,6 +116,9 @@ namespace Idno\Core {
          */
         static function queueMentions(string $pageURL, string $text): void
         {
+            // What the post says to pages of this site is recorded on them now, with no request and no queue
+            self::recordLocalResponses($pageURL, $text);
+
             if (!Idno::site()->config()->isPublicSite()) {
                 return;
             }
@@ -131,6 +138,104 @@ namespace Idno\Core {
         }
 
         /**
+         * Whether an address is one of this site's own: such a page is never sent a webmention.
+         *
+         * @param mixed $address
+         */
+        static function isOwnAddress($address): bool
+        {
+            return is_string($address) && (new \Idno\Identity\TargetHosts((string) Idno::site()->config()->getURL()))->isOnSiteHost($address);
+        }
+
+        /**
+         * Records what a post of this site says to other posts of this site (a reply, a like, a share, an RSVP, a plain mention) on those posts, at
+         * once and without a webmention: the site does not send requests to itself. It works on a private site and on one no other server can reach.
+         * A post that is gone, or that is not published any more, withdraws what it said.
+         *
+         * A response is listed only where everyone who may read the target may read the response: it is public, or it has the target's own access.
+         * What the response is comes from the post itself (`Entity::responseProperties()`), so a content type of a plugin says its own.
+         *
+         * @param string $pageURL The address of the post that responds
+         * @param string $text    Its text with its addresses made into links, as queueMentions() takes it
+         * @return int How many posts of this site were changed
+         */
+        static function recordLocalResponses(string $pageURL, string $text): int
+        {
+            if (\Idno\Core\Idno::announcementsSuppressed()) {
+                return 0;
+            }
+            $targets = [];
+            foreach (MentionClient::findOutgoingLinks($text) as $link) {
+                if (self::isOwnAddress($link)) {
+                    $targets[explode('#', explode('?', $link)[0])[0]] = true;
+                }
+            }
+            if ($targets === []) {
+                return 0;
+            }
+
+            $source = \Idno\Common\Entity::getByURL($pageURL, false);
+            $status = $source instanceof \Idno\Common\Entity ? $source->getPublishStatus() : null;
+            $live   = $source instanceof \Idno\Common\Entity && !($source instanceof \Idno\Entities\User) && (empty($status) || $status == 'published');
+            $changed = 0;
+            foreach (array_keys($targets) as $address) {
+                $target = \Idno\Common\Entity::getByURL((string) $address, false);
+                if (!$target instanceof \Idno\Common\Entity || $target instanceof \Idno\Entities\User) {
+                    continue;
+                }
+                if ($live && (string) $target->getID() === (string) $source->getID()) {
+                    continue;
+                }
+                try {
+                    if ($live && ($source->getAccess() == 'PUBLIC' || $source->getAccess() == $target->getAccess())) {
+                        $before = $target->annotations;
+                        $target->addWebmentions($pageURL, (string) $address, ['response' => 200, 'content' => '<title>' . htmlspecialchars((string) $source->getTitle()) . '</title>'], ['items' => [self::responseItem($source, $pageURL)]]);
+                        $changed += $before === $target->annotations ? 0 : 1;
+                    } elseif ($target->removeWebmentionAnnotations($pageURL)) {
+                        $target->saveAnnotations();
+                        $changed++;
+                    }
+                } catch (\Throwable $e) {
+                    // one target that cannot be changed does not stop the post being saved, nor the targets after it
+                    \Idno\Core\Idno::site()->logging()->warning('A response could not be recorded on a post of this site: ' . $e::class);
+                }
+            }
+
+            return $changed;
+        }
+
+        /**
+         * A post of this site as the Microformats entry another page would read from its address: what addWebmentions() takes.
+         *
+         * @return array
+         */
+        private static function responseItem(\Idno\Common\Entity $source, string $pageURL): array
+        {
+            $html   = (string) $source->getDescription();
+            $owner  = $source->getOwner();
+            $author = ['type' => ['h-card'], 'properties' => []];
+            if ($owner instanceof \Idno\Entities\User) {
+                $author['properties'] = ['name' => [(string) $owner->getTitle()], 'url' => [(string) $owner->getDisplayURL()], 'photo' => [(string) $owner->getIcon()]];
+            }
+            $properties = [
+                'url'       => [$pageURL],
+                'published' => [date('c', (int) $source->created ?: time())],
+                'name'      => [(string) $source->getTitle()],
+                'author'    => [$author],
+            ];
+            if (trim(strip_tags($html)) !== '') {
+                $properties['content'] = [['html' => $html, 'value' => trim(html_entity_decode(strip_tags($html)))]];
+            }
+            foreach ($source->responseProperties() as $name => $values) {
+                if (is_string($name) && is_array($values)) {
+                    $properties[$name] = array_values($values);
+                }
+            }
+
+            return ['type' => ['h-entry'], 'properties' => $properties];
+        }
+
+        /**
          * Send a webmention from one address to another, without looking through any HTML for links.
          * Used for a single known target, such as the post a reply answers.
          *
@@ -142,6 +247,11 @@ namespace Idno\Core {
         {
             // A private site tells nobody that something was posted on it, the page a reply answers included
             if (!Idno::site()->config()->isPublicSite()) {
+                return false;
+            }
+
+            // ... and the site sends itself nothing: a page of this site is told directly (recordLocalResponses())
+            if (self::isOwnAddress($targetURL)) {
                 return false;
             }
 

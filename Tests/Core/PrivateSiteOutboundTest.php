@@ -34,7 +34,7 @@ final class PrivateSiteOutboundTest extends PrivateSiteTestCase
             . '\Idno\Core\Idno::site()->config()->save();' . "\n"
         );
 
-        $this->publishStatus($cookie, 'Reading ' . $this->baseUrl() . '_test/page/' . $mention . ' today');
+        $this->publishStatus($cookie, 'Reading ' . $this->otherSiteUrl() . '_test/page/' . $mention . ' today');
 
         $heard = [
             'hub' => $this->site()->request('GET', '_test/sink/' . $hub . '/log')->json(),
@@ -68,7 +68,7 @@ final class PrivateSiteOutboundTest extends PrivateSiteTestCase
     {
         $this->registerUser('alice');
         $name = 'wm-' . bin2hex(random_bytes(4));
-        $this->runInSite('return \Idno\Core\Webmention::sendWebmentionPayload(' . $this->literal($this->baseUrl() . 'private-post') . ', ' . $this->literal($this->baseUrl() . '_test/page/' . $name) . ');');
+        $this->runInSite('return \Idno\Core\Webmention::sendWebmentionPayload(' . $this->literal($this->baseUrl() . 'private-post') . ', ' . $this->literal($this->otherSiteUrl() . '_test/page/' . $name) . ');');
 
         return $this->site()->request('GET', '_test/sink/' . $name . '/log')->json();
     }

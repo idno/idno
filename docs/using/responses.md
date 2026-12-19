@@ -38,8 +38,8 @@ page.
 3. Write your reply and publish it.
 
 Your post is shown with a line above it, "Replied to" followed by the name of the page. If the page is a post on this
-site, you see that post's title, and otherwise the page's host name. If your post is public, your site also tries to tell
-that page about your reply with a webmention. See [Your posts beyond the site](beyond-the-site.md#webmentions).
+site, you see that post's title, and your reply appears under it right away. Otherwise you see the page's host name,
+and if your post is public, your site tries to tell that page about your reply with a webmention. See [Your posts beyond the site](beyond-the-site.md#webmentions).
 
 The **bookmarklet** makes this quicker. It's a button you drag into your browser's bookmarks bar from **Settings**, then
 **Tools & Apps**. On any page, press it and a new post opens ready to go. It is a reply if the page is a post, an RSVP if
