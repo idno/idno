@@ -141,6 +141,13 @@ extend `Idno\Common\ConsolePlugin` still load, only for an enabled plugin, and a
 (`ConsolePlugins/`) are always-on commands of the same kind. See "A plugin's commands" (docs/agents/kernel-and-services.md) and
 `docs/agents/console.md`.
 
+### Event (`IdnoPlugins/Event/`)
+
+- **The post.** `entity/Event` draws a calendar tile, the title and summary, then when and where (`dt-start`, `dt-end` in the event's own zone, `p-location`). The words are the time as typed with the zone's short name; `event.js` (loaded by the template, plain script) fills `[data-event-local]` with the time in the reader's zone when their clock differs. A feed gets the facts and the description only.
+- **Answering from the post.** A signed-in member who is not the owner gets one form with three submit buttons (`rsvp` = `yes`, `maybe`, `no`) that posts to the RSVP's own edit route: `/rsvp/edit/` for a first answer, `/rsvp/edit/{id}/` once `Event::rsvpOf($user)` finds the member's RSVP to this event, so a changed answer changes the same post. The RSVP takes the event's access. It reaches the event as any RSVP does, by the webmention the queue worker sends, so the list of answers follows a moment later; the pressed button is read from the member's own RSVP at once.
+- **The answers.** `entity/annotations/rsvps` (core) draws one `<details>` group for each answer (`idno-rsvps-yes`, `-maybe`, `-no`, `-etc`), styled as the likes group is: pictures and a counted sentence that opens the list, every answer an `h-cite` with `p-rsvp`. On the event's page they are with the other responses; in a stream the event template draws them.
+- **Calendars.** `Event::calendarLinks()` builds the Google, Outlook.com, Microsoft 365 and Yahoo addresses (UTC times, the summary and the event's address as details); `Http/CalendarController` serves `/calendar/event/{id}.ics` (`Event::asICalendar()`, RFC 5545, folded lines) to whoever may read the event, and is what Apple Calendar and the download use. An event with no end is an hour long in a calendar.
+
 ## Feature Plugins
 
 No bundled plugin has an `Idno\Common\Page` class. Core serves none; the bundled Legacy pages plugin (`IdnoPlugins/LegacyPages`, off on a new site and switched on once by the upgrade of a 1.x site: `Idno\Upgrade\LegacyPagesPlugin`) serves a third-party plugin's (see "The Legacy pages plugin" under "Site pages, routed pages and legacy pages" in `docs/agents/routes-and-site-pages.md`).

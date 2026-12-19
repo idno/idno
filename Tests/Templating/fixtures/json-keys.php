@@ -125,6 +125,7 @@ return [
     'visitor /content/all/' => ['content', 'contentTypes', 'count', 'description', 'items', 'items_per_page', 'messages', 'object', 'offset', 'subject', 'title', 'user', 'value'],
     'visitor /content/all/?offset=10' => ['content', 'contentTypes', 'count', 'description', 'items', 'items_per_page', 'messages', 'object', 'offset', 'subject', 'title', 'user'],
     'visitor /no/such/page/here' => ['#status 404'],
+    'visitor /pages/' => ['groups', 'messages', 'title'],
     'visitor /pages/about-this-site' => ['description', 'messages', 'object', 'title'],
     'visitor /profile/ada' => ['count', 'description', 'items', 'items_per_page', 'kinds', 'messages', 'object', 'offset', 'title', 'user'],
     'visitor /profile/bob' => ['count', 'description', 'items', 'kinds', 'messages', 'object', 'offset', 'title', 'user'],

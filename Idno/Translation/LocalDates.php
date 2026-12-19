@@ -27,6 +27,9 @@ final class LocalDates
         'j M Y, H:i' => 'yMMMdHHmm',
         'h:i A' => 'jmm',
         'l, jS F Y h:i A' => 'yMMMMEEEEdjmm',
+        'l, jS F Y' => 'yMMMMEEEEd',
+        'g:i A' => 'jmm',
+        'M' => 'MMM',
     ];
 
     /** @var array<string, \IntlDatePatternGenerator> */

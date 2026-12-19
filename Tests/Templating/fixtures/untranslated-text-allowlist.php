@@ -12,6 +12,15 @@ declare(strict_types=1);
  * @return array<string, array<string, string>> file => (word => reason)
  */
 return [
+    'IdnoPlugins/Event/templates/default/entity/Event.html.twig' => [
+        'Google' => 'the name of a calendar service in the "Add to calendar" menu',
+        'Calendar' => 'the name of a calendar service in the "Add to calendar" menu',
+        'Apple' => 'the name of a calendar service in the "Add to calendar" menu',
+        'Outlook' => 'the name of a calendar service in the "Add to calendar" menu',
+        'com' => 'the name of a calendar service in the "Add to calendar" menu',
+        'Microsoft' => 'the name of a calendar service in the "Add to calendar" menu',
+        'Yahoo' => 'the name of a calendar service in the "Add to calendar" menu',
+    ],
     'templates/default/admin/email.html.twig' => [
         'smtp' => 'part of the host name `smtp.example.com`, the example in the mail server field',
         'example' => 'part of the host name `smtp.example.com`, the example in the mail server field',

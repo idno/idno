@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"POT-Creation-Date: 2026-12-19 20:26+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -2820,7 +2820,7 @@ msgstr "%s amependa posti hii"
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:31
 #: ./templates/classic/entity/annotations/shares.tpl.php:28
 #: ./templates/default/entity/annotations/likes.html.twig:33
-#: ./templates/default/entity/annotations/rsvps.html.twig:14
+#: ./templates/default/entity/annotations/rsvps.html.twig:36
 #: ./templates/default/entity/annotations/shares.html.twig:17
 #, php-format
 msgid "%1$s on %2$s"
@@ -2841,22 +2841,18 @@ msgid "%1$s, %2$s on %3$s"
 msgstr "%1$s, %2$s kwenye %3$s"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:47
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Attending"
 msgstr "Watahudhuria"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:50
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Maybe attending"
 msgstr "Huenda wakahudhuria"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:53
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Not attending"
 msgstr "Hawatahudhuria"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:56
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Other responses"
 msgstr "Majibu mengine"
 
@@ -4067,6 +4063,34 @@ msgstr "Chaguo zaidi za maoni haya ya %s"
 #, php-format
 msgid "via %s"
 msgstr "kupitia %s"
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:10
+#, php-format
+msgid "%d person is going"
+msgid_plural "%d people are going"
+msgstr[0] "Mtu %d atahudhuria"
+msgstr[1] "Watu %d watahudhuria"
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:12
+#, php-format
+msgid "%d person might go"
+msgid_plural "%d people might go"
+msgstr[0] "Mtu %d huenda akahudhuria"
+msgstr[1] "Watu %d huenda wakahudhuria"
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:14
+#, php-format
+msgid "%d person can't go"
+msgid_plural "%d people can't go"
+msgstr[0] "Mtu %d hawezi kuhudhuria"
+msgstr[1] "Watu %d hawawezi kuhudhuria"
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:16
+#, php-format
+msgid "%d other response"
+msgid_plural "%d other responses"
+msgstr[0] "Jibu %d lingine"
+msgstr[1] "Majibu %d mengine"
 
 #: ./templates/default/entity/edit/delete.html.twig:10
 msgid "Delete this draft? This can't be undone."

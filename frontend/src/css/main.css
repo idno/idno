@@ -11,6 +11,7 @@
 @import "./components/admin.css";
 @import "./components/annotations.css";
 @import "./components/moremenu.css";
+@import "./components/events.css";
 @import "./components/settings.css";
 @source "../../../templates/default/";
 @source "../../../IdnoPlugins/*/templates/default/";

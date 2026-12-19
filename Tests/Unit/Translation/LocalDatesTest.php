@@ -65,7 +65,9 @@ final class LocalDatesTest extends TestCase
         foreach (['ar_SA', 'fa_IR', 'bn'] as $locale) {
             foreach (array_keys(LocalDates::SKELETONS) as $format) {
                 $written = $dates->format($this->date(), $format, $locale);
-                $this->assertMatchesRegularExpression('/\d/', $written, $locale . ' ' . $format);
+                if (preg_match('/[ydjHm]/', LocalDates::SKELETONS[$format])) { // a format with no number in it (a month's name) has no digit to check
+                    $this->assertMatchesRegularExpression('/\d/', $written, $locale . ' ' . $format);
+                }
                 $this->assertDoesNotMatchRegularExpression('/(?![0-9])\p{Nd}/u', $written, $locale . ' ' . $format);
             }
         }

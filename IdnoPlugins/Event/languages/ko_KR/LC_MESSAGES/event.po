@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"POT-Creation-Date: 2026-12-19 20:26+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -40,7 +40,7 @@ msgstr "날짜 및 위치"
 msgid "Untitled"
 msgstr "제목 없음"
 
-#: ./Event.php:192
+#: ./Event.php:308
 msgid "Add a description before saving your event."
 msgstr "이벤트를 저장하기 전에 설명을 추가하세요."
 
@@ -93,17 +93,15 @@ msgid "Edit RSVP"
 msgstr "참석 여부 수정"
 
 #: ./templates/classic/entity/Event.tpl.php:21
-#: ./templates/default/entity/Event.html.twig:18
 msgid "Location:"
 msgstr "위치:"
 
 #: ./templates/classic/entity/Event.tpl.php:44
-#: ./templates/default/entity/Event.html.twig:32
+#: ./templates/default/entity/Event.html.twig:39
 msgid "Ends:"
 msgstr "종료:"
 
 #: ./templates/classic/entity/Event.tpl.php:54
-#: ./templates/default/entity/Event.html.twig:39
 msgid "Time zone:"
 msgstr "시간대:"
 
@@ -192,6 +190,7 @@ msgstr "이벤트의 웹사이트 주소"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:40
 #: ./templates/classic/entity/RSVP/edit.tpl.php:45
+#: ./templates/default/entity/Event.html.twig:73
 #: ./templates/default/entity/RSVP/edit.html.twig:24
 #: ./templates/default/entity/RSVP/edit.html.twig:29
 msgid "Are you going?"
@@ -221,6 +220,32 @@ msgstr "하고 싶은 말이 있나요?"
 #: ./templates/default/entity/RSVP/edit.html.twig:47
 msgid "Add a comment (optional)"
 msgstr "댓글 추가(선택 사항)"
+
+#. %s is a day and a time, such as "Sat, 2:00 – 3:00 AM GMT": the event's time in the reader's own time zone
+#: ./templates/default/entity/Event.html.twig:46
+#, php-format
+msgid "%s in your time zone"
+msgstr "내 시간대로는 %s"
+
+#: ./templates/default/entity/Event.html.twig:75
+msgid "Going"
+msgstr "참석"
+
+#: ./templates/default/entity/Event.html.twig:76
+msgid "Maybe"
+msgstr "미정"
+
+#: ./templates/default/entity/Event.html.twig:77
+msgid "Can't go"
+msgstr "불참"
+
+#: ./templates/default/entity/Event.html.twig:90
+msgid "Add to calendar"
+msgstr "캘린더에 추가"
+
+#: ./templates/default/entity/Event.html.twig:100
+msgid "Download calendar file"
+msgstr "캘린더 파일 다운로드"
 
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"

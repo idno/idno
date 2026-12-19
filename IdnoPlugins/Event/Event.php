@@ -128,6 +128,122 @@ namespace IdnoPlugins\Event {
         }
 
         /**
+         * When the event ends for a calendar: its end, or an hour after its start when it has none (or one that is not after the start).
+         * Null when the event has no start.
+         */
+        function calendarEnd(): ?\DateTimeImmutable
+        {
+            $start = $this->startsAt();
+            if ($start === null) {
+                return null;
+            }
+            $end = $this->endsAt();
+
+            return $end !== null && $end > $start ? $end : $start->modify('+1 hour');
+        }
+
+        /**
+         * What a calendar is told about the event besides its name, time and place: the summary, then the event's address.
+         */
+        private function calendarDetails(): string
+        {
+            $summary = is_string($this->summary) ? trim(strip_tags($this->summary)) : '';
+
+            return ($summary !== '' ? $summary . "\n\n" : '') . $this->getURL();
+        }
+
+        /**
+         * The addresses that add the event to a calendar on the web, by service (`google`, `outlook`, `office365`, `yahoo`).
+         * Empty when the event has no start.
+         *
+         * @return array<string, string>
+         */
+        function calendarLinks(): array
+        {
+            $start = $this->startsAt();
+            $end = $this->calendarEnd();
+            if ($start === null || $end === null) {
+                return [];
+            }
+            $utc = new \DateTimeZone('UTC');
+            $compact = [$start->setTimezone($utc)->format('Ymd\THis\Z'), $end->setTimezone($utc)->format('Ymd\THis\Z')];
+            $dashed = [$start->setTimezone($utc)->format('Y-m-d\TH:i:s\Z'), $end->setTimezone($utc)->format('Y-m-d\TH:i:s\Z')];
+            $title = trim(strip_tags((string) $this->getTitle()));
+            $place = is_string($this->location) ? trim(strip_tags($this->location)) : '';
+            $details = $this->calendarDetails();
+            $outlook = http_build_query(['rru' => 'addevent', 'subject' => $title, 'startdt' => $dashed[0], 'enddt' => $dashed[1], 'body' => $details, 'location' => $place], '', '&', PHP_QUERY_RFC3986);
+
+            return [
+                'google' => 'https://calendar.google.com/calendar/render?' . http_build_query(['action' => 'TEMPLATE', 'text' => $title, 'dates' => $compact[0] . '/' . $compact[1], 'details' => $details, 'location' => $place], '', '&', PHP_QUERY_RFC3986),
+                'outlook' => 'https://outlook.live.com/calendar/0/action/compose?' . $outlook,
+                'office365' => 'https://outlook.office.com/calendar/0/action/compose?' . $outlook,
+                'yahoo' => 'https://calendar.yahoo.com/?' . http_build_query(['v' => '60', 'title' => $title, 'st' => $compact[0], 'et' => $compact[1], 'desc' => $details, 'in_loc' => $place], '', '&', PHP_QUERY_RFC3986),
+            ];
+        }
+
+        /**
+         * The event as an iCalendar file (RFC 5545), for Apple Calendar and any other calendar that opens one. Null when the event has no start.
+         */
+        function asICalendar(): ?string
+        {
+            $start = $this->startsAt();
+            $end = $this->calendarEnd();
+            if ($start === null || $end === null) {
+                return null;
+            }
+            $utc = new \DateTimeZone('UTC');
+            $text = static fn (string $value): string => str_replace(["\\", ';', ',', "\r\n", "\n", "\r"], ["\\\\", '\;', '\\,', '\\n', '\\n', '\\n'], $value);
+            $host = (string) parse_url($this->getURL(), PHP_URL_HOST);
+            $lines = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Idno//Event//EN',
+                'CALSCALE:GREGORIAN',
+                'METHOD:PUBLISH',
+                'BEGIN:VEVENT',
+                'UID:' . $text((string) $this->getID() . '@' . $host),
+                'DTSTAMP:' . (new \DateTimeImmutable('@' . (int) ($this->updated ?: $this->created ?: time())))->format('Ymd\THis\Z'),
+                'DTSTART:' . $start->setTimezone($utc)->format('Ymd\THis\Z'),
+                'DTEND:' . $end->setTimezone($utc)->format('Ymd\THis\Z'),
+                'SUMMARY:' . $text(trim(strip_tags((string) $this->getTitle()))),
+            ];
+            if (is_string($this->location) && trim(strip_tags($this->location)) !== '') {
+                $lines[] = 'LOCATION:' . $text(trim(strip_tags($this->location)));
+            }
+            $lines[] = 'DESCRIPTION:' . $text($this->calendarDetails());
+            $lines[] = 'URL:' . $this->getURL();
+            $lines[] = 'END:VEVENT';
+            $lines[] = 'END:VCALENDAR';
+            // A line is at most 75 octets: a longer one goes on, on lines that start with a space, cut between characters
+            $folded = [];
+            foreach ($lines as $line) {
+                $limit = 75;
+                while (strlen($line) > $limit) {
+                    $piece = mb_strcut($line, 0, $limit, 'UTF-8');
+                    $folded[] = $piece;
+                    $line = ' ' . substr($line, strlen($piece));
+                }
+                $folded[] = $line;
+            }
+
+            return implode("\r\n", $folded) . "\r\n";
+        }
+
+        /**
+         * The RSVP a member has made to this event on this site, the newest when there are several; null for no member or no RSVP.
+         */
+        function rsvpOf(mixed $user): ?RSVP
+        {
+            if (!$user instanceof \Idno\Entities\User || !$this->getID()) {
+                return null;
+            }
+            $found = RSVP::get(['owner' => $user->getID(), 'inreplyto' => $this->getURL()], [], 1);
+            $rsvp = is_array($found) ? reset($found) : null;
+
+            return $rsvp instanceof RSVP ? $rsvp : null;
+        }
+
+        /**
          * An event is an `h-event` in microformats.
          * @return string
          */

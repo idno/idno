@@ -268,9 +268,9 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
         ]])->draw('entity/annotations/rsvps');
         PHP);
 
-        $this->assertSame(3, preg_match_all("#<h4>(.*?)</h4>#", $drawn, $titles));
-        $this->assertSame(['Attending', 'Not attending', 'Other responses'], $titles[1] ?? [], 'the answers in their order, the unknown one last');
-        $this->assertGreaterThan(strpos($drawn, 'Other responses'), strpos($drawn, 'ann says perhaps'));
+        $this->assertSame(3, preg_match_all('#<details class="idno-likes idno-rsvps idno-rsvps-([a-z]+)">#', $drawn, $groups));
+        $this->assertSame(['yes', 'no', 'etc'], $groups[1] ?? [], 'the answers in their order, the unknown one last');
+        $this->assertGreaterThan(strpos($drawn, 'idno-rsvps-etc'), strpos($drawn, 'ann says perhaps'));
     }
 
     /**

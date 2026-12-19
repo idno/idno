@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: event\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"POT-Creation-Date: 2026-12-19 20:26+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -40,7 +40,7 @@ msgstr ""
 msgid "Untitled"
 msgstr ""
 
-#: ./Event.php:192
+#: ./Event.php:308
 msgid "Add a description before saving your event."
 msgstr ""
 
@@ -93,17 +93,15 @@ msgid "Edit RSVP"
 msgstr ""
 
 #: ./templates/classic/entity/Event.tpl.php:21
-#: ./templates/default/entity/Event.html.twig:18
 msgid "Location:"
 msgstr ""
 
 #: ./templates/classic/entity/Event.tpl.php:44
-#: ./templates/default/entity/Event.html.twig:32
+#: ./templates/default/entity/Event.html.twig:39
 msgid "Ends:"
 msgstr ""
 
 #: ./templates/classic/entity/Event.tpl.php:54
-#: ./templates/default/entity/Event.html.twig:39
 msgid "Time zone:"
 msgstr ""
 
@@ -192,6 +190,7 @@ msgstr ""
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:40
 #: ./templates/classic/entity/RSVP/edit.tpl.php:45
+#: ./templates/default/entity/Event.html.twig:73
 #: ./templates/default/entity/RSVP/edit.html.twig:24
 #: ./templates/default/entity/RSVP/edit.html.twig:29
 msgid "Are you going?"
@@ -220,6 +219,32 @@ msgstr ""
 #: ./templates/classic/entity/RSVP/edit.tpl.php:63
 #: ./templates/default/entity/RSVP/edit.html.twig:47
 msgid "Add a comment (optional)"
+msgstr ""
+
+#. %s is a day and a time, such as "Sat, 2:00 – 3:00 AM GMT": the event's time in the reader's own time zone
+#: ./templates/default/entity/Event.html.twig:46
+#, php-format
+msgid "%s in your time zone"
+msgstr ""
+
+#: ./templates/default/entity/Event.html.twig:75
+msgid "Going"
+msgstr ""
+
+#: ./templates/default/entity/Event.html.twig:76
+msgid "Maybe"
+msgstr ""
+
+#: ./templates/default/entity/Event.html.twig:77
+msgid "Can't go"
+msgstr ""
+
+#: ./templates/default/entity/Event.html.twig:90
+msgid "Add to calendar"
+msgstr ""
+
+#: ./templates/default/entity/Event.html.twig:100
+msgid "Download calendar file"
 msgstr ""
 
 #: ./templates/default/entity/Event/edit.html.twig:7

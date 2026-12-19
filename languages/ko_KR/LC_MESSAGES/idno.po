@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"POT-Creation-Date: 2026-12-19 20:26+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -2810,7 +2810,7 @@ msgstr "%s님이 이 게시물을 좋아해요"
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:31
 #: ./templates/classic/entity/annotations/shares.tpl.php:28
 #: ./templates/default/entity/annotations/likes.html.twig:33
-#: ./templates/default/entity/annotations/rsvps.html.twig:14
+#: ./templates/default/entity/annotations/rsvps.html.twig:36
 #: ./templates/default/entity/annotations/shares.html.twig:17
 #, php-format
 msgid "%1$s on %2$s"
@@ -2831,22 +2831,18 @@ msgid "%1$s, %2$s on %3$s"
 msgstr "%1$s, %2$s, %3$s에서"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:47
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Attending"
 msgstr "참석"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:50
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Maybe attending"
 msgstr "미정"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:53
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Not attending"
 msgstr "불참"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:56
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Other responses"
 msgstr "기타 응답"
 
@@ -4052,6 +4048,30 @@ msgstr "%s님의 이 댓글에 대한 추가 옵션"
 #, php-format
 msgid "via %s"
 msgstr "출처: %s"
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:10
+#, php-format
+msgid "%d person is going"
+msgid_plural "%d people are going"
+msgstr[0] "%d명이 참석합니다"
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:12
+#, php-format
+msgid "%d person might go"
+msgid_plural "%d people might go"
+msgstr[0] "%d명이 미정입니다"
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:14
+#, php-format
+msgid "%d person can't go"
+msgid_plural "%d people can't go"
+msgstr[0] "%d명이 불참합니다"
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:16
+#, php-format
+msgid "%d other response"
+msgid_plural "%d other responses"
+msgstr[0] "기타 응답 %d개"
 
 #: ./templates/default/entity/edit/delete.html.twig:10
 msgid "Delete this draft? This can't be undone."

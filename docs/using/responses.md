@@ -47,7 +47,8 @@ the page is an event, and a status update with the page's title and a short link
 
 ## Replying to an event
 
-An RSVP is your answer to an event: yes, no or maybe. Choose **New Post**, then **RSVP**. See [Kinds of
+An RSVP is your answer to an event: yes, no or maybe. For an event on this site, press **Going**, **Maybe** or
+**Can't go** under it. For an event on another site, choose **New Post**, then **RSVP**. See [Kinds of
 post](posting.md#rsvp) for the form.
 
 ## Bookmarking
@@ -64,7 +65,8 @@ Under a post's own page, people's answers are gathered in groups.
   the date. A reply from another site ends with "via" and that site's name, linked to the original.
 - **Reshares**, from people on other sites who shared your post, with "reshared this post".
 - **Mentions**, from pages on other sites that linked to your post, headed "Mentioned in:".
-- **Event answers**, under an event: "Attending", "Maybe attending", "Not attending" and "Other responses".
+- **Event answers**, under an event: one line for each answer, such as "3 people are going", that opens the list of
+  everyone who gave it.
 
 The counts of stars, comments, reshares and answers also show in the bar at the bottom of each post.
 

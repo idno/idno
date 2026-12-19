@@ -144,11 +144,11 @@ msgstr "IndiePub"
 msgid "Manage third-party apps authorized to post to your site via Micropub."
 msgstr "Verwalte Apps von Drittanbietern, die über Micropub auf deiner Website veröffentlichen dürfen."
 
-#: ./templates/default/account/indiepub.html.twig:25
+#: ./templates/default/account/indiepub.html.twig:27
 msgid "Access token"
 msgstr "Zugriffstoken"
 
-#: ./templates/default/account/indiepub.html.twig:27
+#: ./templates/default/account/indiepub.html.twig:29
 msgid "Give this token to the app. Anyone who has it can post as you."
 msgstr "Gib dieses Token der App. Wer es hat, kann in deinem Namen veröffentlichen."
 

@@ -1,23 +1,44 @@
-{% if annotations is not empty and annotations is iterable %}{% set groups = {'yes': [], 'maybe': [], 'no': [], 'etc': []} %}{% for locallink, annotation in annotations|sort((a, b) => a.time < b.time ? -1 : 1) %}{# The addresses come from whoever sent the annotation: only http and https ones are printed #}{% set permalink = (annotation.permalink is not empty ? annotation.permalink : locallink)|http_url %}{% set owner_image = annotation.owner_image|http_url %}{% set rsvp = annotation.rsvp is not empty ? annotation.rsvp|trim|lower : 'etc' %}{% set rsvp = rsvp in ['yes', 'maybe', 'no'] ? rsvp : 'etc' %}{% set block %}
-            <div class="idno-annotation">
+{#- The answers to an event, as ONE group for each answer: who is going, who might, who cannot, then answers that say none of these. Each group is a line with the first people's pictures and a count ("3 people are going"), which opens the list of everyone with each person's name, what they wrote, the date, the site and the Delete control for those who may remove it. A group is a <details> element, as a post's likes are: it opens with a click or the keyboard and needs no script. Every answer is in the markup whether its list is open or not, each an h-cite with its p-rsvp and its author's h-card. -#}
+{% if annotations is not empty and annotations is iterable %}{% set groups = {'yes': [], 'maybe': [], 'no': [], 'etc': []} %}{% for locallink, annotation in annotations|sort((a, b) => a.time < b.time ? -1 : 1) %}{% set rsvp = annotation.rsvp is not empty ? annotation.rsvp|trim|lower : 'etc' %}{% set rsvp = rsvp in ['yes', 'maybe', 'no'] ? rsvp : 'etc' %}{% set groups = groups|merge({(rsvp): groups[rsvp]|merge([{link: locallink, annotation: annotation}])}) %}{% endfor %}
+{% for rsvp, list in groups %}{% if list is not empty %}{% set total = list|length %}
+    <details class="idno-likes idno-rsvps idno-rsvps-{{ rsvp }}">
+        <summary class="idno-likes-summary">
+            {# The addresses come from whoever sent the answer: only http and https ones are printed #}
+            <span class="idno-likes-faces" aria-hidden="true">{% for entry in list|filter(entry => entry.annotation.owner_image|http_url != '')|slice(0, 5) %}<img class="idno-annotation-avatar" src="{{ entry.annotation.owner_image|http_url }}" alt="" />{% endfor %}</span>
+            <span class="idno-likes-sentence">
+                {%- if rsvp == 'yes' -%}
+                    {{ t_plural('%d person is going', '%d people are going', total, [total]) }}
+                {%- elseif rsvp == 'maybe' -%}
+                    {{ t_plural('%d person might go', '%d people might go', total, [total]) }}
+                {%- elseif rsvp == 'no' -%}
+                    {{ t_plural("%d person can't go", "%d people can't go", total, [total]) }}
+                {%- else -%}
+                    {{ t_plural('%d other response', '%d other responses', total, [total]) }}
+                {%- endif -%}
+            </span>
+        </summary>
+        <ul class="idno-likes-list">
+{% for entry in list %}{% set annotation = entry.annotation %}{% set locallink = entry.link %}{% set permalink = (annotation.permalink is not empty ? annotation.permalink : locallink)|http_url %}{% set owner_url = annotation.owner_url|http_url %}{% set owner_image = annotation.owner_image|http_url %}
+            <li class="idno-annotation h-cite">
                 {% if owner_image != '' %}
                 <img class="idno-annotation-avatar"
                      src="{{ owner_image }}"
-                     alt="{{ annotation.owner_name }}" />
+                     alt="" />
                 {% endif %}
                 <div class="idno-annotation-content">
-                    <span><strong>{{ annotation.content|striptags }}</strong></span>
-                    <br>
+                    {% if owner_url != '' %}<a href="{{ owner_url }}" class="p-author h-card idno-annotation-author" rel="nofollow">{{ annotation.owner_name }}</a>{% else %}<span class="p-author h-card idno-annotation-author">{{ annotation.owner_name }}</span>{% endif %}
+                    {% if rsvp != 'etc' %}<data class="p-rsvp" value="{{ rsvp }}"></data>{% endif %}
+                    {% if annotation.content|striptags|trim != '' %}<span class="idno-rsvp-note p-content">{{ annotation.content|striptags }}</span>{% endif %}
                     <span class="idno-entry-meta">
-                        {% set when %}<a href="{{ permalink }}" rel="nofollow">{{ annotation.time|local_date('M j, Y') }}</a>{% endset %}{% set source %}<a href="{{ permalink }}" rel="nofollow">{{ permalink|url_host }}</a>{% endset %}
+                        {# An answer whose address is no http or https one is dated and not linked #}
+                        {% if permalink != '' %}{% set when %}<a href="{{ permalink }}" class="u-url" rel="nofollow"><time class="dt-published" datetime="{{ annotation.time|date('c') }}">{{ annotation.time|local_date('M j, Y') }}</time></a>{% endset %}{% set source %}<a href="{{ permalink }}" rel="nofollow">{{ permalink|url_host }}</a>{% endset %}
                         {# translators: %1$s is a link showing a date, %2$s a link showing the name of the website the post is on: "Jan 5, 2026 on example.org" #}
-                        {{ t_html('%1$s on %2$s', [when, source]) }}
+                        {{ t_html('%1$s on %2$s', [when, source]) }}{% else %}<time class="dt-published" datetime="{{ annotation.time|date('c') }}">{{ annotation.time|local_date('M j, Y') }}</time>{% endif %}
                     </span>
                 </div>
                 {% if object.canEditAnnotation(locallink) %}{{ idno_include('content/annotation/edit', {annotation_permalink: locallink}) }}{% endif %}
-            </div>
-{% endset %}{% set groups = groups|merge({(rsvp): groups[rsvp]|merge([block])}) %}{% endfor %}{% for rsvp, list in groups %}{% if list is not empty %}
-            <div class="idno-annotation-section">
-                <h4>{% if rsvp == 'yes' %}{{ t('Attending') }}{% elseif rsvp == 'maybe' %}{{ t('Maybe attending') }}{% elseif rsvp == 'no' %}{{ t('Not attending') }}{% else %}{{ t('Other responses') }}{% endif %}</h4>
-            </div>
-{% for block in list %}{{ block }}{% endfor %}{% endif %}{% endfor %}{% endif %}
+            </li>
+{% endfor %}
+        </ul>
+    </details>
+{% endif %}{% endfor %}{% endif %}

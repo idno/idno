@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"POT-Creation-Date: 2026-12-19 20:26+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -40,7 +40,7 @@ msgstr "Tarehe na mahali"
 msgid "Untitled"
 msgstr "Bila kichwa"
 
-#: ./Event.php:192
+#: ./Event.php:308
 msgid "Add a description before saving your event."
 msgstr "Ongeza maelezo kabla ya kuhifadhi tukio lako."
 
@@ -93,17 +93,15 @@ msgid "Edit RSVP"
 msgstr "Hariri RSVP"
 
 #: ./templates/classic/entity/Event.tpl.php:21
-#: ./templates/default/entity/Event.html.twig:18
 msgid "Location:"
 msgstr "Mahali:"
 
 #: ./templates/classic/entity/Event.tpl.php:44
-#: ./templates/default/entity/Event.html.twig:32
+#: ./templates/default/entity/Event.html.twig:39
 msgid "Ends:"
 msgstr "Mwisho:"
 
 #: ./templates/classic/entity/Event.tpl.php:54
-#: ./templates/default/entity/Event.html.twig:39
 msgid "Time zone:"
 msgstr "Saa za eneo:"
 
@@ -192,6 +190,7 @@ msgstr "Anwani ya tovuti ya tukio"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:40
 #: ./templates/classic/entity/RSVP/edit.tpl.php:45
+#: ./templates/default/entity/Event.html.twig:73
 #: ./templates/default/entity/RSVP/edit.html.twig:24
 #: ./templates/default/entity/RSVP/edit.html.twig:29
 msgid "Are you going?"
@@ -221,6 +220,32 @@ msgstr "Una maoni yoyote?"
 #: ./templates/default/entity/RSVP/edit.html.twig:47
 msgid "Add a comment (optional)"
 msgstr "Ongeza maoni (si lazima)"
+
+#. %s is a day and a time, such as "Sat, 2:00 – 3:00 AM GMT": the event's time in the reader's own time zone
+#: ./templates/default/entity/Event.html.twig:46
+#, php-format
+msgid "%s in your time zone"
+msgstr "%s katika saa za eneo lako"
+
+#: ./templates/default/entity/Event.html.twig:75
+msgid "Going"
+msgstr "Nitahudhuria"
+
+#: ./templates/default/entity/Event.html.twig:76
+msgid "Maybe"
+msgstr "Labda"
+
+#: ./templates/default/entity/Event.html.twig:77
+msgid "Can't go"
+msgstr "Siwezi kuhudhuria"
+
+#: ./templates/default/entity/Event.html.twig:90
+msgid "Add to calendar"
+msgstr "Ongeza kwenye kalenda"
+
+#: ./templates/default/entity/Event.html.twig:100
+msgid "Download calendar file"
+msgstr "Pakua faili ya kalenda"
 
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"

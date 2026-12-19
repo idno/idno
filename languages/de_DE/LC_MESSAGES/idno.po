@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"POT-Creation-Date: 2026-12-19 20:26+0000\n"
 "Language: de_DE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -2820,7 +2820,7 @@ msgstr "%s hat diesen Beitrag mit „Gefällt mir“ markiert"
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:31
 #: ./templates/classic/entity/annotations/shares.tpl.php:28
 #: ./templates/default/entity/annotations/likes.html.twig:33
-#: ./templates/default/entity/annotations/rsvps.html.twig:14
+#: ./templates/default/entity/annotations/rsvps.html.twig:36
 #: ./templates/default/entity/annotations/shares.html.twig:17
 #, php-format
 msgid "%1$s on %2$s"
@@ -2841,22 +2841,18 @@ msgid "%1$s, %2$s on %3$s"
 msgstr "%1$s, %2$s auf %3$s"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:47
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Attending"
 msgstr "Dabei"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:50
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Maybe attending"
 msgstr "Vielleicht dabei"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:53
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Not attending"
 msgstr "Nicht dabei"
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:56
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Other responses"
 msgstr "Weitere Antworten"
 
@@ -4067,6 +4063,34 @@ msgstr "Weitere Optionen für diesen Kommentar von %s"
 #, php-format
 msgid "via %s"
 msgstr "über %s"
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:10
+#, php-format
+msgid "%d person is going"
+msgid_plural "%d people are going"
+msgstr[0] "%d Person nimmt teil"
+msgstr[1] "%d Personen nehmen teil"
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:12
+#, php-format
+msgid "%d person might go"
+msgid_plural "%d people might go"
+msgstr[0] "%d Person nimmt vielleicht teil"
+msgstr[1] "%d Personen nehmen vielleicht teil"
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:14
+#, php-format
+msgid "%d person can't go"
+msgid_plural "%d people can't go"
+msgstr[0] "%d Person kann nicht teilnehmen"
+msgstr[1] "%d Personen können nicht teilnehmen"
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:16
+#, php-format
+msgid "%d other response"
+msgid_plural "%d other responses"
+msgstr[0] "%d weitere Antwort"
+msgstr[1] "%d weitere Antworten"
 
 #: ./templates/default/entity/edit/delete.html.twig:10
 msgid "Delete this draft? This can't be undone."

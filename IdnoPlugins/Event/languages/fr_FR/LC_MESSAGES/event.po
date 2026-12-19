@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"POT-Creation-Date: 2026-12-19 20:26+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -41,7 +41,7 @@ msgstr "Date et lieu"
 msgid "Untitled"
 msgstr "Sans titre"
 
-#: ./Event.php:192
+#: ./Event.php:308
 msgid "Add a description before saving your event."
 msgstr "Ajoutez une description avant d’enregistrer votre événement."
 
@@ -94,17 +94,15 @@ msgid "Edit RSVP"
 msgstr "Modifier le RSVP"
 
 #: ./templates/classic/entity/Event.tpl.php:21
-#: ./templates/default/entity/Event.html.twig:18
 msgid "Location:"
 msgstr "Lieu :"
 
 #: ./templates/classic/entity/Event.tpl.php:44
-#: ./templates/default/entity/Event.html.twig:32
+#: ./templates/default/entity/Event.html.twig:39
 msgid "Ends:"
 msgstr "Fin :"
 
 #: ./templates/classic/entity/Event.tpl.php:54
-#: ./templates/default/entity/Event.html.twig:39
 msgid "Time zone:"
 msgstr "Fuseau horaire :"
 
@@ -193,6 +191,7 @@ msgstr "L’adresse du site de l’évènement"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:40
 #: ./templates/classic/entity/RSVP/edit.tpl.php:45
+#: ./templates/default/entity/Event.html.twig:73
 #: ./templates/default/entity/RSVP/edit.html.twig:24
 #: ./templates/default/entity/RSVP/edit.html.twig:29
 msgid "Are you going?"
@@ -222,6 +221,32 @@ msgstr "Des commentaires ?"
 #: ./templates/default/entity/RSVP/edit.html.twig:47
 msgid "Add a comment (optional)"
 msgstr "Ajoutez un commentaire (facultatif)"
+
+#. %s is a day and a time, such as "Sat, 2:00 – 3:00 AM GMT": the event's time in the reader's own time zone
+#: ./templates/default/entity/Event.html.twig:46
+#, php-format
+msgid "%s in your time zone"
+msgstr "%s dans votre fuseau horaire"
+
+#: ./templates/default/entity/Event.html.twig:75
+msgid "Going"
+msgstr "Je participe"
+
+#: ./templates/default/entity/Event.html.twig:76
+msgid "Maybe"
+msgstr "Peut-être"
+
+#: ./templates/default/entity/Event.html.twig:77
+msgid "Can't go"
+msgstr "Je ne peux pas venir"
+
+#: ./templates/default/entity/Event.html.twig:90
+msgid "Add to calendar"
+msgstr "Ajouter au calendrier"
+
+#: ./templates/default/entity/Event.html.twig:100
+msgid "Download calendar file"
+msgstr "Télécharger le fichier de calendrier"
 
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"

@@ -48,9 +48,16 @@ post public, the page you linked to may be told about it. See
 ### Event
 
 A gathering with a time and a place. The tile says "Date & location". The form asks for the **Event name**, **Location**,
-**Start day and time**, **End day and time**, **Time zone**, a **Brief summary** and a **Description**. People on other
-sites can answer it with an RSVP, and their answers appear under the event as "Attending", "Maybe attending" and "Not
-attending".
+**Start day and time**, **End day and time**, **Time zone**, a **Brief summary** and a **Description**.
+
+An event is shown with its date on a calendar tile, then when and where it happens. The time is the one you typed, with
+the short name of its time zone; a reader in another time zone also sees it in their own. **Add to calendar** puts the
+event in Google Calendar, Apple Calendar, Outlook.com, Microsoft 365 or Yahoo Calendar, or downloads a calendar file
+for any other calendar.
+
+If you are signed in and the event is someone else's, **Going**, **Maybe** and **Can't go** under the event answer it.
+Your answer is an RSVP post of your own; press another button to change it. People on other sites can answer with an
+RSVP too. The answers are shown as a count for each answer ("3 people are going") that opens the list of names.
 
 ### RSVP
 

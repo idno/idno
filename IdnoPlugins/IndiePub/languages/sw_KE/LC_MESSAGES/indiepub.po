@@ -144,11 +144,11 @@ msgstr "IndiePub"
 msgid "Manage third-party apps authorized to post to your site via Micropub."
 msgstr "Simamia programu za nje zilizoidhinishwa kuposti kwenye tovuti yako kupitia Micropub."
 
-#: ./templates/default/account/indiepub.html.twig:25
+#: ./templates/default/account/indiepub.html.twig:27
 msgid "Access token"
 msgstr "Tokeni ya ufikiaji"
 
-#: ./templates/default/account/indiepub.html.twig:27
+#: ./templates/default/account/indiepub.html.twig:29
 msgid "Give this token to the app. Anyone who has it can post as you."
 msgstr "Ipe programu tokeni hii. Yeyote aliye nayo anaweza kuchapisha kwa jina lako."
 

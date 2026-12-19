@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"POT-Creation-Date: 2026-12-19 20:26+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -2818,7 +2818,7 @@ msgstr ""
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:31
 #: ./templates/classic/entity/annotations/shares.tpl.php:28
 #: ./templates/default/entity/annotations/likes.html.twig:33
-#: ./templates/default/entity/annotations/rsvps.html.twig:14
+#: ./templates/default/entity/annotations/rsvps.html.twig:36
 #: ./templates/default/entity/annotations/shares.html.twig:17
 #, php-format
 msgid "%1$s on %2$s"
@@ -2839,22 +2839,18 @@ msgid "%1$s, %2$s on %3$s"
 msgstr ""
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:47
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Attending"
 msgstr ""
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:50
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Maybe attending"
 msgstr ""
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:53
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Not attending"
 msgstr ""
 
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:56
-#: ./templates/default/entity/annotations/rsvps.html.twig:21
 msgid "Other responses"
 msgstr ""
 
@@ -4065,6 +4061,34 @@ msgstr ""
 #, php-format
 msgid "via %s"
 msgstr ""
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:10
+#, php-format
+msgid "%d person is going"
+msgid_plural "%d people are going"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:12
+#, php-format
+msgid "%d person might go"
+msgid_plural "%d people might go"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:14
+#, php-format
+msgid "%d person can't go"
+msgid_plural "%d people can't go"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./templates/default/entity/annotations/rsvps.html.twig:16
+#, php-format
+msgid "%d other response"
+msgid_plural "%d other responses"
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./templates/default/entity/edit/delete.html.twig:10
 msgid "Delete this draft? This can't be undone."
