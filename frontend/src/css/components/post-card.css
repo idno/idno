@@ -179,11 +179,47 @@
     right: 0.5rem;
   }
 
-  .idno-entry-body .idno-carousel-count {
-    margin: 0.375rem 0 0;
-    font-size: 0.8125rem;
-    text-align: center;
-    color: var(--color-text-secondary);
+  /* One dot for each picture, the current one in the primary color */
+  .idno-carousel-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 0.5rem;
+    margin-top: 0.625rem;
+  }
+
+  .idno-carousel-dots[hidden],
+  .idno-carousel-dot[hidden] {
+    display: none;
+  }
+
+  .idno-carousel-dot {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: var(--radius-full);
+    background: var(--color-text-muted);
+    opacity: 0.55;
+    transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .idno-carousel-dot.is-current {
+    background: var(--color-primary);
+    opacity: 1;
+  }
+
+  .idno-carousel-dot.is-small {
+    transform: scale(0.75);
+  }
+
+  .idno-carousel-dot.is-smaller {
+    transform: scale(0.5);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .idno-carousel-dot {
+      transition: none;
+    }
   }
 
   /* Prose typography for entry body */
