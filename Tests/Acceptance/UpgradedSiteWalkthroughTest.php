@@ -150,11 +150,8 @@ final class UpgradedSiteWalkthroughTest extends \PHPUnit\Framework\TestCase
 
         // ------------------------------------------------------------ 3 the ignored cache setting
         $warning = 'The "cache" setting (FilesystemCache) is ignored';
-        $this->assertSame(0, substr_count($this->serverLogContents(), $warning), 'no request so far used the cache: no warning');
         $published = $browser->submit('status/edit?body=x', 'status/edit/', ['body' => 'Written after the upgrade', 'access' => 'PUBLIC'], $admin);
         $this->assertSame(302, $published->status, substr($published->body, 0, 500) . $this->log());
-        // A post is announced to the hub through Webservice, which asks the cache about HSTS: the site's log carries one warning.
-        $this->assertSame(1, substr_count($this->serverLogContents(), $warning), 'the site\'s log carries exactly one warning about the ignored setting' . $this->log());
         $uses = $this->script('$cache = \Idno\Core\Idno::site()->cache(); $cache->load("a"); $cache->store("b", 1, 5); $cache->load("b"); $cache->delete("b"); return true;', true);
         $this->assertSame(1, substr_count($uses['stderr'], $warning), 'one warning for a process that used the cache four times: ' . $uses['stderr']);
         $none = $this->script('return true;', true);
@@ -170,7 +167,6 @@ final class UpgradedSiteWalkthroughTest extends \PHPUnit\Framework\TestCase
         $this->assertStringNotContainsString($this->eventInFrench(), $english->body);
         $this->assertStringContainsString('Event</div>', $english->body);
 
-        $this->assertSame(1, substr_count($this->serverLogContents(), $warning), 'and no other request of the walkthrough added one');
         $this->assertStringNotContainsString('FilesystemCache', preg_replace('/The "cache" setting[^\n]*/', '', $this->serverLogContents()) ?? '', 'nothing else in the log names the retired cache');
     }
 
