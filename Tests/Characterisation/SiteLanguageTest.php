@@ -139,7 +139,7 @@ final class SiteLanguageTest extends PrivateSiteTestCase
         $this->storeSettings(['language' => 'de_DE']);
         $form = $this->site()->request('GET', 'admin/', ['Cookie' => $cookie]);
 
-        foreach (['xx_YY', ['sw_KE']] as $bad) { // the other values are in AdminPagesTest
+        foreach (['xx_YY', ['sw_KE']] as $bad) { // the other values are in AdminControllerTest
             $post = $this->site()->request('POST', 'admin/', ['Cookie' => $cookie], $this->formToken($form->body, 'admin/') + ['title' => 'Saved Anyway', 'language' => $bad]);
 
             $this->assertSame(302, $post->status, $this->serverLog());

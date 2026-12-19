@@ -13,7 +13,7 @@ use Idno\Storage\IndexedFields;
 
 /**
  * Adapts the plugins and themes pages to the legacy application: facts only (what the site stores and loads and what is on the disk),
- * never a rule about which name is acceptable or what to list: those are in the service (`ExtensionPages`).
+ * never a rule about which name is acceptable or what to list: those are in the controller (`ExtensionsController`).
  */
 final class LegacyExtensions implements Extensions
 {

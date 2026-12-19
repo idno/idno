@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Unit\Http\Controller\Member;
 
 use Idno\Http\Controller\Member\MemberLists;
-use Idno\Http\Controller\Member\MemberPages;
 use Idno\Http\Controller\MemberPagesController;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\SitePage;
@@ -22,18 +21,18 @@ require_once dirname(__DIR__) . '/Discovery/DiscoveryDoubles.php';
  * The member's drafts page on a double of what they ask the site and a real renderer over a recording drawer, and what the controller
  * declares for it.
  */
-final class MemberPagesTest extends TestCase
+final class MemberPagesControllerTest extends TestCase
 {
     private RecordingDrawer $drawer;
 
     private RecordingLists $lists;
 
-    private function pages(): MemberPages
+    private function pages(): MemberPagesController
     {
         $this->drawer = DiscoveryDoubles::drawer();
         $this->lists = new RecordingLists();
 
-        return new MemberPages($this->lists, DiscoveryDoubles::renderer($this->drawer), new class implements \Idno\Templating\TemplateTranslation {
+        return new MemberPagesController($this->lists, DiscoveryDoubles::renderer($this->drawer), new class implements \Idno\Templating\TemplateTranslation {
             /** The English rule, the count alone when no values are given. */
             public function plural(string $singular, string $plural, int $count, array $subs = []): string
             {

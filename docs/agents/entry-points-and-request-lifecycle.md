@@ -91,7 +91,7 @@ Two kinds of page therefore take two paths through the kernel:
   (`kernel.controller`, priority 0) refuses an undeclared method (405), begins the page (`LegacyPageLifecycle`: `page/ready`, the template type),
   refuses an API request on an account page, answers OPTIONS, applies the walled garden and enters it (`page/head`, the form token for a
   state-changing method, `page/<method>`); 4. `onControllerArguments()` (priority -10100) wraps the controller so an `\Error` becomes a `PageError`;
-  5. the controller calls its page service, which draws through `PageRenderer` and returns a `Response`; 6. on `kernel.response`,
+  5. the controller runs the page's logic, draws through `PageRenderer` and returns a `Response`; 6. on `kernel.response`,
   `PageRequestListener::onResponse()` (16) adds the standard headers, the page's headers and a forward, and `LegacyHeaderReconciler` (8, then -20,
   -250 and -300) reconciles the response with what PHP queued for it (the session's caching lines, `header()` calls made while drawing); 7. on an
   exception, `PageRequestListener::onException()` (10) answers a `PageRedirect` and `PageExceptionListener` (2) the site's 404, 410, 403 and 500

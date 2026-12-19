@@ -113,7 +113,7 @@ docs/agents/                    The area reference files this file points to
 
 Two kinds of page take two paths through the kernel (`docs/agents/entry-points-and-request-lifecycle.md`):
 
-- A **site page** (a controller marked `#[SitePage]`): the controller calls a page service, which draws
+- A **site page** (a controller marked `#[SitePage]`): the controller holds the page's logic, draws
   through `PageRenderer` and returns a `Response`. A listener runs the page's lifecycle around it
   (events, template type, walled garden, form token, headers) and its exceptions are drawn as the site's
   own error pages. This is how every new page is written (`docs/agents/routes-and-site-pages.md`).

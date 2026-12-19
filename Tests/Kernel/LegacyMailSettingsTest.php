@@ -9,7 +9,7 @@ use Tests\Support\PrivateSiteTestCase;
 /**
  * What the email settings page and the test mail ask the site (`Idno\Legacy\LegacyMailSettings`), on a site of the test's own, each method against the
  * legacy expression it wraps. The adapter holds facts and writes what it is given: when the stored password is kept or removed, and what is acceptable, are
- * `MailSettingsPages`' (a unit test).
+ * `MailSettingsController`'s (a unit test).
  */
 final class LegacyMailSettingsTest extends PrivateSiteTestCase
 {

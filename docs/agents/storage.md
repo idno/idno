@@ -299,7 +299,7 @@ The container's services and the legacy filesystem:
   `FlysystemFile::$internal_filename` is the upload root joined with `FileStore::path()` on a local
   directory and `''` on S3. `Idno\Files\LocalFileSystem`, `LocalFile` and `CDNStorable` are gone;
   `Idno\Files\FileSystem` and `File` remain the bases.
-- The file page (`Idno\Http\Controller\File\FilePages`, see "Site pages, routed pages and legacy pages" (docs/agents/routes-and-site-pages.md)) opens a range request's bytes with `ServedFile::openRange($from, $to)`
+- The file page (`Idno\Http\Controller\FileController`, see "Site pages, routed pages and legacy pages" (docs/agents/routes-and-site-pages.md)) opens a range request's bytes with `ServedFile::openRange($from, $to)`
   (`FlysystemFile::getRangeResource()`, `FileStore::readRange()`: one ranged read on S3, a positioned stream on disk; `FileStream::seekTo()` stays for a file that cannot read a range), and
   streams the range's bytes (both positions inclusive) to the output 8 KiB at a time with `FileStream::streamRange()` (a range of any size is never held in memory: `Tests/Pages/File/LargeRangeStreamingTest`, 64 MiB under `memory_limit=32M`, and `Tests/Characterisation/FileStreamingTest` through the page), which stops at the end of the stream or on an empty or
   failed read (a stream shorter than the stored size never makes the page wait). Both it and `streamAll()` (the
@@ -429,7 +429,7 @@ its `#[AsEntity]`: `#[\Idno\Storage\Attribute\IndexedField('slug')]` (options: `
   steps and `idno:upgrade`) before any copy, on the still empty tables, held by the newest migration
   (a failure keeps the site closed); a new core declaration ships with a new, empty migration.
   PLUGIN declarations, bundled plugins included: created when the plugin is enabled in the admin panel
-  (`Idno\Http\Controller\Admin\ExtensionPages`, through `Extensions::reconcilePluginIndexes()`; skipped on a non-SQL site; a failure is logged and shown as an error
+  (`Idno\Http\Controller\ExtensionsController`, through `Extensions::reconcilePluginIndexes()`; skipped on a non-SQL site; a failure is logged and shown as an error
   message, and the plugin is enabled anyway), and by `php bin/console idno:upgrade` for every enabled
   plugin, after the schema is current and any copy has finished (a failure is a warning: the plugin is
   skipped). The upgrade page never creates them: a site upgraded only through the browser has no

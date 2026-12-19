@@ -29,7 +29,7 @@ EOD;
             $found = Idno::container()->get(\Idno\Http\Webmention\WebmentionTargets::class)->resolve($target);
             $this->assertNotNull($found, 'the profile address is a page that takes webmentions');
             $this->assertSame('Idno\Pages\User\View', $found->page);
-            $result = Idno::container()->get(\Idno\Http\Controller\Profile\ProfilePages::class)
+            $result = Idno::container()->get(\Idno\Http\Controller\ProfileController::class)
                 ->receiveWebmention($found->route, $found->arguments, new \Idno\Http\Webmention\ReceivedWebmention($source, $target, $sourceResp, $sourceMf2));
 
             $this->assertTrue($result, 'webmentionContent should return true for a valid mention.');

@@ -326,13 +326,13 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     of `account/settings/tools` and `account/settings/following` changed only in how the site's address is written inside their scripts.
     `form_urlencode` (`urlencode()`: a tag link writes a space as `+`, as it always did).
   - The admin pages are Twig too (`templates/default/admin/**`: 25 files). A page that needs a lookup only its templates
-    use computes it and passes it as a variable: `ExtensionPages` passes `plugins_visible` (the plugins the site does not hide, each with its
+    use computes it and passes it as a variable: `ExtensionsController` passes `plugins_visible` (the plugins the site does not hide, each with its
     `shortname`, by name: what the page listed after `isVisible()` and `ksort()`) and `themes_with_preview` (the themes with a
     `preview.png`: a template does not touch the file system) and `LegacyTables` passes `restored_message`; the JSON of those pages gains those keys. New
     functions: `system_info()` (`idno`, `build` and `php`), `extension_loaded(name)`, `version_compare(a, b)`,
     `can_make_site_private()` and `legacy_tables_in_menu()` (the admin menu's entry for the tables an upgrade left). The settings page and the menu read
     stored settings with `setting()`. The email form never prints the stored SMTP password (an empty password field keeps the stored one, a typed one replaces it, `smtp_password_remove` or an empty user name clears it;
-    the form has only `has_password`), and prints the stored user name only in its own field: `Admin\MailSettingsPages` draws the body on a COPY of the page's template (`PageRenderer::templateOnACopy()`)
+    the form has only `has_password`), and prints the stored user name only in its own field: `MailSettingsController` draws the body on a COPY of the page's template (`PageRenderer::templateOnACopy()`)
     that holds the form's values, so none is a variable of the page, which the JSON and JSONP output of a page prints (`TemplateEscapingTest::testTheEmailFormNeverPrintsTheStoredPasswordAndPrintsTheUserNameOnlyInItsField`).
     The form checks what was typed (`Idno\Mail\MailSettingsInput`: a host name or an IP address with no scheme, path or port; a port from 1 to 65535, filled in from the security
     when empty; a From address once a host is set; valid addresses; a From name under 100 characters): a form with a wrong value is not saved, is answered 400 and drawn again with a message
@@ -405,7 +405,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   `DefaultTemplate::sendShellHeaders()` sends it (`DefaultTemplate::renderPage($status, $shell)` is `drawPage(false)` with the list returned and nothing sent, for
   `PageRenderer`), called
   by `drawPage()` and by the page that draws the shell with `draw('shell')` (the registration and password-reset pages draw it through `PageRenderer::pageInExactShell()`);
-  the simple shell (`shell/simple`) and `DefaultTemplate::sendSimpleShellHeaders()` are gone with the onboarding pages; `Discovery\SiteFiles` (a service, not `SiteFilesController`) sends `robots.txt` as `text/plain`; `chrome/manifest` is no template: it builds the JSON and answers
+  the simple shell (`shell/simple`) and `DefaultTemplate::sendSimpleShellHeaders()` are gone with the onboarding pages; `SiteFilesController` sends `robots.txt` as `text/plain`; `chrome/manifest` is no template: it builds the JSON and answers
   `application/json`, so a theme's override of it no longer applies. A new template must not call `header()`: `Tests/Unit/Templating/ShellHeadersTest::testNoCoreOrBundledTemplateCallsHeader` fails for a core or bundled template that does (it scans every `.php` file, `.tpl.php` and plain, by tokens, `\header(` included, and every `.twig` file; a third party's `.tpl.php` shell that still calls it keeps working). Header values are unchanged
   (`Tests/Characterisation/PageHeadersTest`; `Tests/Kernel/ShellHeadersDrawTest` pins `DefaultTemplate::shellHeaders()` per type and status). Two behaviours changed with the table: `drawPageWithoutSideEffects()`
   no longer sends the two HTML headers (`text/html; charset=utf-8`, `nosniff`) for JSONP on an `/admin` or `/account` page (it sends no header at all, as it says; the

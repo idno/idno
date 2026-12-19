@@ -33,7 +33,7 @@ final class ShortlinkWebmentionTest extends \Tests\IdnoTestCase
     private function receiver(): \Idno\Http\Webmention\ReceivesWebmentions
     {
         $receiver = Idno::container()->get(WebmentionReceiverProbe::class)->receiverOf('Idno\\Pages\\Entity\\Shortlink');
-        $this->assertInstanceOf(\Idno\Http\Controller\Permalink\ShortlinkPages::class, $receiver);
+        $this->assertInstanceOf(\Idno\Http\Controller\ShortlinkController::class, $receiver);
 
         return $receiver;
     }

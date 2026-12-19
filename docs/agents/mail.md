@@ -68,7 +68,7 @@ mailer is switched off in `config/packages/framework.php` (it needs a configured
   `temporary`, `unknown`, and `unconfigured` or `message`) and `Email::explanation()` say more: `Idno\Mail\MailFailure::classify()` reads the exception (pure) and
   the adapter gives ONE fixed sentence for the kind, naming the host and port the settings mean, followed by the mail server's own reply with the user name and
   password taken out in every form they travel in (as they are, base64, the AUTH PLAIN blob) and cut at 300 characters. The explanation never holds exception text, a user name,
-  a password or the DSN, and is shown to administrators only (the admin test mail, `Admin\MailSettingsPages::sendTest()`); the log line holds the exception's class and the kind. The
+  a password or the DSN, and is shown to administrators only (the admin test mail, `MailSettingsController::sendTest()`); the log line holds the exception's class and the kind. The
   recipient's address and the sender's can be in the server's reply: administrator-only, as the page is. The email settings (`from_name`, `reply_to_email`) are stored
   settings: the From name is `from_name`, else the title, and a Reply-To of the settings is added unless the message names one. `Email::isConfigured()` is a host and a valid
   From address. `Email::useMailer(?MailerInterface)` replaces the mailer for tests.

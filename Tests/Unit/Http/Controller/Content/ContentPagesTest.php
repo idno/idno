@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Tests\Unit\Http\Controller\Permalink\PermalinkDrawerDouble;
 use Tests\Unit\Http\Controller\Permalink\PermalinksDouble;
 
-require_once __DIR__ . '/../Permalink/PermalinkPagesTest.php';
+require_once __DIR__ . '/../Permalink/PermalinkControllerTest.php';
 
 /**
  * The one implementation of every content type's form and delete (`ContentPages`), on a double of what it asks the site: the rules a recording of a page

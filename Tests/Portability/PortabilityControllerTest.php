@@ -6,7 +6,7 @@ namespace Tests\Portability;
 
 use Idno\Core\Idno;
 use Idno\Http\Controller\Portability\JobQueue;
-use Idno\Http\Controller\Portability\PortabilityPages;
+use Idno\Http\Controller\PortabilityController;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\SitePage;
 use Idno\Legacy\LegacySiteFacts;
@@ -38,7 +38,7 @@ require_once dirname(__DIR__) . '/Unit/Http/Controller/Discovery/DiscoveryDouble
  * a feed cannot be built, an upload cannot be kept. The jobs, the state and the file store are the real classes on doubles of their storage, so what
  * is left behind (a running flag, a stored upload) is read from them.
  */
-final class PortabilityPagesTest extends PortabilityTestCase
+final class PortabilityControllerTest extends PortabilityTestCase
 {
     private RecordingMessages $messages;
 
@@ -146,7 +146,7 @@ final class PortabilityPagesTest extends PortabilityTestCase
         );
     }
 
-    private function pages(bool $zip = true, ?PortabilityJobs $jobs = null, ?FeedExporter $feeds = null): PortabilityPages
+    private function pages(bool $zip = true, ?PortabilityJobs $jobs = null, ?FeedExporter $feeds = null): PortabilityController
     {
         $security = $this->createMock(\Symfony\Bundle\SecurityBundle\Security::class);
         $security->method('getUser')->willReturn($this->requester);
@@ -159,7 +159,7 @@ final class PortabilityPagesTest extends PortabilityTestCase
             }
         }, new \Psr\Log\NullLogger());
 
-        return new PortabilityPages(
+        return new PortabilityController(
             DiscoveryDoubles::renderer(DiscoveryDoubles::drawer()),
             $this->queue,
             $this->messages,
@@ -254,8 +254,8 @@ final class PortabilityPagesTest extends PortabilityTestCase
         }, new \Psr\Log\NullLogger());
         $pages = $this->pages(true, null, $failing);
 
-        $member = $pages->feed($this->page(), true, false);
-        $administrator = $pages->feed($this->page(), false, true);
+        $member = $pages->accountRss($this->page());
+        $administrator = $pages->adminWxr($this->page());
 
         $this->assertNotInstanceOf(StreamedResponse::class, $member);
         $this->assertSame('https://example.com/account/export/', $member->headers->get('Location'));
@@ -275,8 +275,8 @@ final class PortabilityPagesTest extends PortabilityTestCase
 
         foreach ([
             fn () => $this->pages()->startExport($this->page()),
-            fn () => $this->pages()->feed($this->page(), true, false),
-            fn () => $this->pages()->upload($this->page(['import_type' => 'WordPress'], $this->upload('<rss/>'))),
+            fn () => $this->pages()->accountRss($this->page()),
+            fn () => $this->pages()->adminImportUpload($this->page(['import_type' => 'WordPress'], $this->upload('<rss/>'))),
         ] as $request) {
             try {
                 $request();
@@ -298,7 +298,7 @@ final class PortabilityPagesTest extends PortabilityTestCase
         $this->queue->async = true;
         $this->queue->accepts = false;
 
-        $answer = $this->pages()->upload($this->page(['import_type' => 'WordPress'], $this->upload('<rss/>')));
+        $answer = $this->pages()->adminImportUpload($this->page(['import_type' => 'WordPress'], $this->upload('<rss/>')));
 
         $this->assertSame('https://example.com/admin/import/', $answer->headers->get('Location'));
         $this->assertSame(['alert-danger'], $this->kinds());
@@ -318,7 +318,7 @@ final class PortabilityPagesTest extends PortabilityTestCase
         $this->store = new FileStore(new Filesystem($adapter), 'uploads');
         $this->queue->async = true;
 
-        $answer = $this->pages()->upload($this->page(['import_type' => 'WordPress'], $this->upload('<rss/>')));
+        $answer = $this->pages()->adminImportUpload($this->page(['import_type' => 'WordPress'], $this->upload('<rss/>')));
 
         $this->assertSame('https://example.com/admin/import/', $answer->headers->get('Location'));
         $this->assertSame(['alert-danger'], $this->kinds());
@@ -334,7 +334,7 @@ final class PortabilityPagesTest extends PortabilityTestCase
         $this->queue->async = true;
         $page = $this->page(['import_type' => ' Blogger '], $this->upload('<feed/>'));
 
-        $this->pages()->upload($page);
+        $this->pages()->adminImportUpload($page);
 
         $this->assertCount(1, $this->queue->enqueued);
         [$event, $data, $runAs] = $this->queue->enqueued[0];
@@ -351,7 +351,7 @@ final class PortabilityPagesTest extends PortabilityTestCase
     {
         $page = $this->page(['import_type' => 'WordPress'], $this->upload('<rss/>'));
 
-        $this->pages()->upload($page);
+        $this->pages()->adminImportUpload($page);
 
         $this->assertSame([], $this->queue->enqueued);
         $this->assertCount(1, $page->afterResponseWork());
@@ -382,7 +382,7 @@ final class PortabilityPagesTest extends PortabilityTestCase
             // new doubles for each case, so that one case cannot hide what another left behind
             $this->freshDoubles();
             $this->queue->async = true;
-            $answer = $this->pages()->upload($page);
+            $answer = $this->pages()->adminImportUpload($page);
 
             $this->assertSame('https://example.com/admin/import/', $answer->headers->get('Location'), $name);
             $this->assertSame(['alert-danger'], $this->kinds(), $name . ' is told to the administrator, once');

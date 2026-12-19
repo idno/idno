@@ -10,7 +10,7 @@ use Tests\Support\RecordedAnswers;
  * What the post permalink does with a webmention, recorded from the legacy page, on a site of the test's own (a webmention writes an annotation).
  *
  * What the page does once the endpoint has fetched a source that links to its target is recorded by handing the page the mention in the site, as the endpoint
- * does: the permalink's receiver (`PermalinkPages::receiveWebmention()`) with the last segment of the target as its argument (the router's choice) (`result`:
+ * does: the permalink's receiver (`PermalinkController::receiveWebmention()`) with the last segment of the target as its argument (the router's choice) (`result`:
  * what it returned, and `stored`: the annotations the post holds afterwards, with the time left out). What the endpoint answers to a mention of each kind of
  * target, from a source it really fetches, is `WebmentionAnswersTest`'s.
  * The answers are `Tests/Characterisation/fixtures/answers/permalink-webmentions/`.
@@ -52,7 +52,7 @@ final class PermalinkWebmentionsTest extends PermalinkSiteCase
             . '<a class="p-author h-card" href="https://remote.example/">Remote Author</a></body></html>';
         $response = ['response' => 200, 'content' => $content];
         $parsed = \Idno\Core\Webmention::parseContent($content, $source);
-        $result = \Idno\Core\Idno::container()->get(\Idno\Http\Controller\Permalink\PermalinkPages::class)
+        $result = \Idno\Core\Idno::container()->get(\Idno\Http\Controller\PermalinkController::class)
             ->receiveWebmention('idno_permalink', [basename(rtrim(%TARGET%, '/'))], new \Idno\Http\Webmention\ReceivedWebmention($source, $target, $response, $parsed));
         $stored = null;
         if (%ID% !== null) {

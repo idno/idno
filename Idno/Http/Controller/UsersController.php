@@ -4,56 +4,229 @@ declare(strict_types=1);
 
 namespace Idno\Http\Controller;
 
-use Idno\Http\Controller\Admin\UserPages;
+use Idno\Http\Controller\Admin\Members;
 use Idno\Http\Page\PageContext;
+use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SessionMessages;
+use Idno\Http\Page\SiteAddresses;
 use Idno\Http\Page\SitePage;
+use Idno\Templating\TemplateTranslation;
+use Idno\Translation\TranslatedText;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The administrator's Users page and the user search its script asks. The class asks for an administrator, so every action does (a browser session: a
- * signed API request is never one), and the page is a settings page, so its Markdown form is a title and one line and a JSONP request is answered as
- * HTML. The page that reads and the form that acts are two actions on one address, the one that reads declared first. The search is at `/search/users/`,
- * not under `/admin`, so the gate test names it, and it is a settings page for what that means (a JSONP request is the HTML settings shell, never a
- * script); a request that names no type is answered as JSON.
+ * The administrator's Users page, with the members of the site, the invitations waiting, the usernames kept back for deleted accounts and the blocked
+ * addresses and what an administrator does there, and the user search its script asks. The class asks for an administrator, and a POST for the form token,
+ * before an action runs, so nothing here checks who is asking (a browser session: a signed API request is never one). The page is a settings page, so its
+ * Markdown form is a title and one line and a JSONP request is answered as HTML. The page that reads and the form that acts are two actions on one address,
+ * the one that reads declared first. The search is at `/search/users/`, not under `/admin`, so the gate test names it, and it is a settings page for what
+ * that means (a JSONP request is the HTML settings shell, never a script); a request that names no type is answered as JSON.
+ *
+ * A POST does one thing, named by `action` (and, for a member, by the `user` field: the member's record id, never an address) (an action nobody knows changes nothing), and sends the administrator back to the page, where the message it
+ * left is shown. Every field is read as text: a field sent as an array is an empty one. The refusals that keep the site from being left without an
+ * administrator (nobody takes away or deletes their own account, nobody the last administrator's) are the site's, asked in `Members`; giving rights needs
+ * nothing more than the form token. A message is markup, so whatever a person supplied (a name, a username, an address) is escaped where it is added.
+ *
+ * The search (`search()`, what the page's own script asks for the list it shows) answers JSON: how many members match and their rows, drawn with the controls
+ * of an administrator and each member's email address, so it is for administrators only (the class asks for one). A sort or an order the page does not
+ * have is a 400 with a JSON error, never an exception: nothing about the request is reported as a failure of the site.
+ *
+ * What the page asks the site is the interface `Members`, so the controller is built and tested without the legacy application.
  */
 #[AsController]
 #[IsGranted('ROLE_ADMIN')]
 final class UsersController
 {
-    public function __construct(private readonly UserPages $pages)
+    /** The most rows the search answers with at once. */
+    private const MAX_ROWS = 100;
+
+    public function __construct(
+        private readonly PageRenderer $renderer,
+        private readonly Members $members,
+        private readonly TemplateTranslation $translation,
+        private readonly SessionMessages $messages,
+        private readonly SiteAddresses $addresses,
+        private readonly Security $security,
+    )
     {
     }
 
-    /**
-     * The Users page: the site's members, waiting invitations, reserved usernames and blocked addresses.
-     */
+    /** The page: a page of the members, and the rest of what an administrator manages. */
     #[Route('/{lead}admin/users{slash}', name: 'idno_admin_users', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Users', settingsPage: true)]
     public function list(PageContext $page): Response
     {
-        return $this->pages->list($page);
+        $offset = max(0, (int) $page->text('offset'));
+        $limit = (int) $page->text('limit');
+        $limit = $limit > 0 ? min($limit, self::MAX_ROWS) : self::MAX_ROWS;
+        $reservedOffset = max(0, (int) $page->text('reserved_offset'));
+
+        return $this->renderer->page($page, [
+            'title' => $this->translation->translate('User Management'),
+            'body' => $this->renderer->template('admin/users', $this->members->listing($limit, $offset, $reservedOffset)),
+        ]);
     }
 
-    /**
-     * Finds members by name or email address for the Users page's script and answers JSON: how many matched and their rows.
-     */
+    /** The members that match `query` (a name, or an email address), a page of them, as `{count, rendered}`. */
     #[Route('/{lead}search/users{slash}', name: 'idno_search_users', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Search\User', settingsPage: true, defaultType: 'json')]
     public function search(PageContext $page): Response
     {
-        return $this->pages->search($page);
+        $sort = $this->field($page, 'sort', 'created');
+        if ($sort !== 'created' && $sort !== 'name') {
+            return $this->refused($this->translation->translate('Invalid sort type %s', [self::shortened($sort)]));
+        }
+        $order = $this->field($page, 'order', 'desc');
+        if ($order !== 'asc' && $order !== 'desc') {
+            return $this->refused($this->translation->translate('Invalid sort order %s', [self::shortened($order)]));
+        }
+        // a page of at most 100 rows: a number above that is cut to it, and nothing, a number below one or text is a full page
+        $limit = (int) $page->text('limit');
+        $limit = $limit > 0 ? min($limit, self::MAX_ROWS) : self::MAX_ROWS;
+
+        // (written as the page always wrote it, with no escapes of `<`, `>`, `&` and quotes: the type is JSON and `nosniff` is sent, so it is never read as markup)
+        $found = $this->members->search(
+            trim($page->text('query')),
+            $limit,
+            max(0, (int) $page->text('offset')),
+            $sort,
+            $order,
+            $this->field($page, 'template', 'forms/components/usersearch/user'),
+        );
+
+        // (the options come first: a name that is not UTF-8 shows a replacement character and never fails the answer)
+        return (new JsonResponse(null, 200, ['X-Content-Type-Options' => 'nosniff']))->setEncodingOptions(JSON_INVALID_UTF8_SUBSTITUTE)->setData($found);
     }
 
-    /**
-     * Does what the Users page's form asks (the `action` field names it) and goes back to the page with a message. A POST with the form token.
-     */
+    /** The administrator who is signed in, as the firewall knows them (never from the request: the class asks for an administrator's browser session). */
+    private function actingMember(): string
+    {
+        return (string) $this->security->getUser()?->getUserIdentifier();
+    }
+
+    /** A field of the request as text, or the default when the request has none. */
+    private function field(PageContext $page, string $name, string $default): string
+    {
+        return $page->input($name) === null ? $default : $page->text($name);
+    }
+
+    private function refused(string $message): JsonResponse
+    {
+        return new JsonResponse(['error' => 'invalid_request', 'message' => $message], 400, ['X-Content-Type-Options' => 'nosniff']);
+    }
+
+    /** What a request supplied, cut short for an answer that repeats it. */
+    private static function shortened(string $value): string
+    {
+        return mb_strlen($value) > 40 ? mb_substr($value, 0, 40) . '...' : $value;
+    }
+
+    /** Does what the form asks, and goes back to the page. */
     #[Route('/{lead}admin/users{slash}', name: 'idno_admin_users_save', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Users', settingsPage: true, methods: ['POST'])]
     public function act(PageContext $page): Response
     {
-        return $this->pages->act($page);
+        match ($page->text('action')) {
+            'add_rights' => $this->addRights($page->text('user')),
+            'remove_rights' => $this->removeRights($page->text('user')),
+            'delete' => $this->deleteMember($page->text('user')),
+            'release_handle' => $this->releaseHandle(trim($page->text('handle'))),
+            'invite_users' => $this->members->invite(
+                $page->text('invitation_emails'),
+                $page->text('invitation_role') === Members::ROLE_ADMIN ? Members::ROLE_ADMIN : Members::ROLE_MEMBER,
+                (bool) $page->text('confirm_admin'),
+            ),
+            'remove_invitation' => $this->withdraw($page->text('invitation_id')),
+            'resend_invitation' => $this->resend($page->text('invitation_id')),
+            'block_emails' => $this->blocked($this->members->blockEmails($page->text('blocked_emails')), 'blocked'),
+            'unblock_emails' => $this->blocked($this->members->unblockEmails($page->text('blocked_emails')), 'unblocked'),
+            default => null,
+        };
+
+        return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/users');
+    }
+
+    private function addRights(string $id): void
+    {
+        $name = $this->members->grantAdmin($id);
+        if ($name !== null) {
+            $this->messages->add($this->escaped('%s was given administration rights.', [$name]));
+        }
+    }
+
+    private function removeRights(string $id): void
+    {
+        $name = $this->members->revokeAdmin($id, $this->actingMember());
+        if ($name !== null) {
+            $this->messages->add($this->escaped('%s was stripped of their administration rights.', [$name]));
+        }
+    }
+
+    private function deleteMember(string $id): void
+    {
+        $name = $this->members->delete($id, $this->actingMember());
+        if ($name !== null) {
+            $this->messages->add($this->escaped('%s was removed from your site.', [$name]));
+        }
+    }
+
+    private function releaseHandle(string $handle): void
+    {
+        if ($handle !== '' && $this->members->releaseHandle($handle)) {
+            $this->messages->add($this->escaped('The username %s can be registered again.', [$handle]));
+        }
+    }
+
+    /** An invitation is named by an id of letters, digits and hyphens: any other value is no invitation. */
+    private function isInvitationId(string $id): bool
+    {
+        return preg_match('/^[A-Za-z0-9-]+$/', $id) === 1;
+    }
+
+    private function withdraw(string $id): void
+    {
+        if (!$this->isInvitationId($id)) {
+            return;
+        }
+        $address = $this->members->withdrawInvitation($id);
+        if ($address !== null) {
+            $this->messages->add($this->escaped('The invitation for %s was withdrawn. Its link no longer works.', [$address]));
+        }
+    }
+
+    private function resend(string $id): void
+    {
+        if ($this->isInvitationId($id)) {
+            $this->members->resendInvitation($id);
+        }
+    }
+
+    /** What a block or an unblock did: how many addresses it found. */
+    private function blocked(int $count, string $what): void
+    {
+        if ($count === 0) {
+            $this->messages->add($this->translation->translate('No email addresses were found.'));
+
+            return;
+        }
+        $text = $what === 'blocked'
+            ? $this->translation->plural('The email address was blocked.', '%d emails were blocked.', $count)
+            : $this->translation->plural('The email address was unblocked.', '%d emails were unblocked.', $count);
+        $this->messages->add(htmlentities($text, ENT_QUOTES, 'UTF-8'));
+    }
+
+    /**
+     * A translated sentence with values in it, as markup: whatever a person supplied is escaped.
+     *
+     * @param list<string|int> $values
+     */
+    private function escaped(#[TranslatedText] string $text, array $values): string
+    {
+        return htmlentities($this->translation->translate($text, $values), ENT_QUOTES, 'UTF-8');
     }
 }

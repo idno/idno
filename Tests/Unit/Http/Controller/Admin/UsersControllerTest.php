@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Http\Controller\Admin;
 
 use Idno\Http\Controller\Admin\Members;
-use Idno\Http\Controller\Admin\UserPages;
+use Idno\Http\Controller\UsersController;
 use Idno\Http\Page\DrawnPage;
 use Idno\Http\Page\ExactShellDrawer;
 use Idno\Http\Page\PageContext;
@@ -21,7 +21,7 @@ use Tests\Unit\Http\Page\RecordingMessages;
  * The administrator's Users page on a double of what it asks the site: which action a form asks for, what the administrator is told, and that the page
  * always goes back to itself.
  */
-final class UserPagesTest extends TestCase
+final class UsersControllerTest extends TestCase
 {
     private MembersDouble $members;
 
@@ -37,7 +37,7 @@ final class UserPagesTest extends TestCase
         $this->acting = $uuid;
     }
 
-    private function pages(): UserPages
+    private function pages(): UsersController
     {
         $this->members = new MembersDouble();
         $this->acting = 'admin-uuid';
@@ -63,7 +63,7 @@ final class UserPagesTest extends TestCase
             }
         };
 
-        return new UserPages(new PageRenderer($this->drawer, $translation, $this->drawer), $this->members, $translation, $this->messages, new FixedAddresses(), $security);
+        return new UsersController(new PageRenderer($this->drawer, $translation, $this->drawer), $this->members, $translation, $this->messages, new FixedAddresses(), $security);
     }
 
     /** @param array<string, mixed> $fields */
@@ -74,7 +74,7 @@ final class UserPagesTest extends TestCase
         return $this->pages->act($page);
     }
 
-    private UserPages $pages;
+    private UsersController $pages;
 
     protected function setUp(): void
     {

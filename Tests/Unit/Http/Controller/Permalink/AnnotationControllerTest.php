@@ -6,7 +6,7 @@ namespace Tests\Unit\Http\Controller\Permalink;
 
 use Idno\Common\Entity;
 use Idno\Entities\User;
-use Idno\Http\Controller\Permalink\AnnotationPages;
+use Idno\Http\Controller\AnnotationController;
 use Idno\Http\Controller\Permalink\Annotations;
 use Idno\Http\Page\DrawnPage;
 use Idno\Http\Page\PageContext;
@@ -19,16 +19,16 @@ use Tests\Unit\Http\Page\FixedAddresses;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * The annotation pages' one implementation (`AnnotationPages`), on a double of what it asks the site and a real renderer over a double of the drawing: the
+ * The annotation pages' one implementation (`AnnotationController`), on a double of what it asks the site and a real renderer over a double of the drawing: the
  * order of its checks, what it draws and with which variables, which annotation an address names, who is answered what, and what a delete does.
  */
-final class AnnotationPagesTest extends TestCase
+final class AnnotationControllerTest extends TestCase
 {
     private AnnotationsDouble $site;
 
     private AnnotationDrawerDouble $drawer;
 
-    private AnnotationPages $pages;
+    private AnnotationController $pages;
 
     protected function setUp(): void
     {
@@ -51,7 +51,7 @@ final class AnnotationPagesTest extends TestCase
                 return $text;
             }
         };
-        $this->pages = new AnnotationPages(new PageRenderer($this->drawer, $translation), $this->site, new FixedAddresses(), $translation);
+        $this->pages = new AnnotationController(new PageRenderer($this->drawer, $translation), $this->site, new FixedAddresses(), $translation);
         $this->site->entity = $this->getMockBuilder(Entity::class)->disableOriginalConstructor()->getMock();
     }
 

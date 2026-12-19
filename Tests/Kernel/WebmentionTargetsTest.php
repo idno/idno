@@ -11,7 +11,7 @@ use Idno\Core\Idno;
 use Idno\Core\PageHandler;
 use Idno\Http\Controller\FallbackController;
 use Idno\Http\Controller\Home\HomePages;
-use Idno\Http\Controller\Permalink\PermalinkPages;
+use Idno\Http\Controller\PermalinkController;
 use Idno\Http\Webmention\ReceivedWebmention;
 use Idno\Http\Webmention\ReceivesWebmentions;
 use Idno\Http\Webmention\WebmentionTarget;
@@ -157,7 +157,7 @@ final class WebmentionTargetsTest extends TestCase
         // a code the route does not take is no address of a page
         $this->assertNull($this->targets()->resolve($this->base() . 's/ab_12'));
         $this->assertNull($this->targets()->resolve($this->base() . 's/'));
-        $this->assertInstanceOf(\Idno\Http\Controller\Permalink\ShortlinkPages::class, Idno::container()->get(WebmentionReceiverProbe::class)->receiverOf('Idno\Pages\Entity\Shortlink'));
+        $this->assertInstanceOf(\Idno\Http\Controller\ShortlinkController::class, Idno::container()->get(WebmentionReceiverProbe::class)->receiverOf('Idno\Pages\Entity\Shortlink'));
     }
 
     public function testAProfileIsATarget(): void
@@ -168,7 +168,7 @@ final class WebmentionTargetsTest extends TestCase
         // an address that names no page of the profile's patterns
         $this->assertNull($this->targets()->resolve($this->base() . 'profile/'));
         $this->assertNull($this->targets()->resolve($this->base() . 'profile/ada/123'));
-        $this->assertInstanceOf(\Idno\Http\Controller\Profile\ProfilePages::class, Idno::container()->get(WebmentionReceiverProbe::class)->receiverOf('Idno\Pages\User\View'));
+        $this->assertInstanceOf(\Idno\Http\Controller\ProfileController::class, Idno::container()->get(WebmentionReceiverProbe::class)->receiverOf('Idno\Pages\User\View'));
     }
 
     public function testAnAnnotationListTakesNoMention(): void
@@ -625,7 +625,7 @@ final class WebmentionTargetsTest extends TestCase
             $facts,
             $receivers ?? new ServiceLocator([
                 'Idno\Pages\Homepage' => static fn (): HomePages => Idno::container()->get(HomePages::class),
-                'Idno\Pages\Entity\View' => static fn (): PermalinkPages => Idno::container()->get(PermalinkPages::class),
+                'Idno\Pages\Entity\View' => static fn (): PermalinkController => Idno::container()->get(PermalinkController::class),
             ]),
             static fn (): LoggerInterface => $logger,
             $this->createStub(PluginGate::class),

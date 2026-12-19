@@ -7,7 +7,7 @@ namespace Tests\Unit\Http\Controller\Profile;
 use Idno\Common\Entity;
 use Idno\Entities\User;
 use Idno\Http\Controller\Profile\ProfileKinds;
-use Idno\Http\Controller\Profile\ProfilePages;
+use Idno\Http\Controller\ProfileController;
 use Idno\Http\Controller\Profile\Profiles;
 use Idno\Http\Page\DrawnPage;
 use Idno\Http\Page\PageContext;
@@ -23,11 +23,11 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * The profile page's one implementation (`ProfilePages`), on a double of what it asks the site and a real renderer over a double of the drawing: what it
+ * The profile page's one implementation (`ProfileController`), on a double of what it asks the site and a real renderer over a double of the drawing: what it
  * looks up and in which order, what it draws and with which variables, the headers it asks for, what it does with the edit form's POST, and the
  * webmentions it takes.
  */
-final class ProfilePagesTest extends TestCase
+final class ProfileControllerTest extends TestCase
 {
     private ProfilesDouble $site;
 
@@ -35,7 +35,7 @@ final class ProfilePagesTest extends TestCase
 
     private ProfileLogger $logger;
 
-    private ProfilePages $pages;
+    private ProfileController $pages;
 
     protected function setUp(): void
     {
@@ -59,7 +59,7 @@ final class ProfilePagesTest extends TestCase
                 return vsprintf($text, $subs);
             }
         };
-        $this->pages = new ProfilePages(new PageRenderer($this->drawer, $translation), $this->site, new ProfileKinds($this->site, $translation), $translation, fn () => $this->logger);
+        $this->pages = new ProfileController(new PageRenderer($this->drawer, $translation), $this->site, new ProfileKinds($this->site, $translation), $translation, fn () => $this->logger);
     }
 
     /** @param list<string> $arguments */
@@ -188,7 +188,7 @@ final class ProfilePagesTest extends TestCase
         $this->site->url = 'https://example.com/profile/ada';
         $this->site->saved = true;
 
-        $response = $this->pages->save($this->context(['ada'], 'POST'));
+        $response = $this->pages->view($this->context(['ada'], 'POST'));
 
         $this->assertSame(302, $response->getStatusCode());
         $this->assertSame('https://example.com/profile/ada', $response->headers->get('Location'));
@@ -200,7 +200,7 @@ final class ProfilePagesTest extends TestCase
         $this->site->saved = false;
         $this->site->referrer = 'https://example.com/somewhere';
 
-        $response = $this->pages->save($this->context(['ada'], 'POST'));
+        $response = $this->pages->view($this->context(['ada'], 'POST'));
 
         $this->assertSame(302, $response->getStatusCode());
         $this->assertSame('https://example.com/somewhere', $response->headers->get('Location'));
@@ -213,16 +213,16 @@ final class ProfilePagesTest extends TestCase
 
         foreach ([false, true] as $script) {
             $page = $this->context(['nobody'], 'POST');
-            $response = $this->pages->save($page);
+            $response = $this->pages->view($page);
             $this->assertSame(404, $response->getStatusCode(), $script ? 'a script' : 'a request');
         }
         $this->assertNotContains('saveFromInput', $this->site->calls);
-        $this->assertSame(404, $this->pages->save($this->context([], 'POST'))->getStatusCode(), 'no handle');
+        $this->assertSame(404, $this->pages->view($this->context([], 'POST'))->getStatusCode(), 'no handle');
     }
 
     public function testTheEditFormIsDrawnForTheAccountsOwnMemberAndOnlyThem(): void
     {
-        $response = $this->pages->editForm($this->context(['ada']), 'ada');
+        $response = $this->pages->edit($this->context(['ada']), 'ada');
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame(['entity/User/edit'], array_column($this->drawer->templates, 0));
         $this->assertSame(['user' => $this->site->user], $this->drawer->templates[0][1]);
@@ -231,7 +231,7 @@ final class ProfilePagesTest extends TestCase
         // a requester who may not edit the account (another member, an administrator, a visitor) is refused and never shown the form
         $this->site->mayEdit = false;
         $this->drawer->templates = [];
-        $this->assertSame(403, $this->pages->editForm($this->context(['ada']), 'ada')->getStatusCode());
+        $this->assertSame(403, $this->pages->edit($this->context(['ada']), 'ada')->getStatusCode());
         $this->assertNotContains('entity/User/edit', array_column($this->drawer->templates, 0));
     }
 
@@ -240,7 +240,7 @@ final class ProfilePagesTest extends TestCase
         $this->site->user = null;
 
         foreach (['nobody', '0', ''] as $handle) {
-            $response = $this->pages->editForm($this->context([$handle]), $handle);
+            $response = $this->pages->edit($this->context([$handle]), $handle);
             $this->assertSame(302, $response->getStatusCode(), $handle);
         }
         $this->assertNotContains('canEdit', $this->site->calls);
@@ -250,7 +250,7 @@ final class ProfilePagesTest extends TestCase
     {
         // the permission is the site's (the account's own `canEdit()`), asked inside the one call that stores: the service stores nothing itself
         $this->site->saved = false;
-        $this->pages->save($this->context(['ada'], 'POST'));
+        $this->pages->view($this->context(['ada'], 'POST'));
 
         $this->assertSame(['byHandle:ada', 'saveFromInput'], array_slice($this->site->calls, 0, 2));
         $this->assertSame(1, count(array_keys($this->site->calls, 'saveFromInput', true)));
@@ -269,7 +269,7 @@ final class ProfilePagesTest extends TestCase
     public function testItIsTheReceiverOfTheProfileUnderItsPagesName(): void
     {
         $this->assertInstanceOf(ReceivesWebmentions::class, $this->pages);
-        $attributes = (new \ReflectionClass(ProfilePages::class))->getAttributes(AsTaggedItem::class);
+        $attributes = (new \ReflectionClass(ProfileController::class))->getAttributes(AsTaggedItem::class);
         $this->assertCount(1, $attributes);
         $this->assertSame('Idno\Pages\User\View', $attributes[0]->newInstance()->index);
     }

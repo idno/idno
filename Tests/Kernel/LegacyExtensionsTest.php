@@ -9,7 +9,7 @@ use Tests\Support\PrivateSiteTestCase;
 
 /**
  * What the plugins and themes pages ask the site (`Idno\Legacy\LegacyExtensions`), on a site of the test's own, each method against the legacy expression it
- * wraps. The adapter holds facts only: which name is acceptable and what the page lists are `ExtensionPages`' (a unit test).
+ * wraps. The adapter holds facts only: which name is acceptable and what the page lists are `ExtensionsController`'s (a unit test).
  */
 final class LegacyExtensionsTest extends PrivateSiteTestCase
 {

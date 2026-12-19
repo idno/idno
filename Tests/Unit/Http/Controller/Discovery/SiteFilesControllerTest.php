@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Controller\Discovery;
 
-use Idno\Http\Controller\Discovery\SiteFiles;
+use Idno\Http\Controller\SiteFilesController;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/DiscoveryDoubles.php';
@@ -12,15 +12,15 @@ require_once __DIR__ . '/DiscoveryDoubles.php';
 /**
  * Robots.txt, the manifest and the service worker on doubles of the site's icons and a real renderer over a recording drawer.
  */
-final class SiteFilesTest extends TestCase
+final class SiteFilesControllerTest extends TestCase
 {
     private RecordingDrawer $drawer;
 
-    private function files(?string $projectDir = null, string $display = 'https://example.com/'): SiteFiles
+    private function files(?string $projectDir = null, string $display = 'https://example.com/'): SiteFilesController
     {
         $this->drawer = DiscoveryDoubles::drawer();
 
-        return new SiteFiles(DiscoveryDoubles::renderer($this->drawer), new FixedIcons($display), $projectDir ?? dirname(__DIR__, 5));
+        return new SiteFilesController(DiscoveryDoubles::renderer($this->drawer), new FixedIcons($display), $projectDir ?? dirname(__DIR__, 5));
     }
 
     public function testRobotsIsPlainText(): void

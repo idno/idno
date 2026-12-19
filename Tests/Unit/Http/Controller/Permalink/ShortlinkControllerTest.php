@@ -6,7 +6,7 @@ namespace Tests\Unit\Http\Controller\Permalink;
 
 use Idno\Common\Entity;
 use Idno\Http\Controller\Permalink\Permalinks;
-use Idno\Http\Controller\Permalink\ShortlinkPages;
+use Idno\Http\Controller\ShortlinkController;
 use Idno\Http\Page\DrawnPage;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageDrawer;
@@ -18,10 +18,10 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * The shortlink's one implementation (`ShortlinkPages`), on a double of what it asks the site and a real renderer over a double of the drawing: a code that names
+ * The shortlink's one implementation (`ShortlinkController`), on a double of what it asks the site and a real renderer over a double of the drawing: a code that names
  * a post is moved permanently to the post's address, one that names none is gone, and a webmention to a shortlink is taken as one to the post.
  */
-final class ShortlinkPagesTest extends TestCase
+final class ShortlinkControllerTest extends TestCase
 {
     /** @var list<string> */
     private array $asked = [];
@@ -35,7 +35,7 @@ final class ShortlinkPagesTest extends TestCase
     /** @var list<ReceivedWebmention> */
     private array $mentions = [];
 
-    private ShortlinkPages $pages;
+    private ShortlinkController $pages;
 
     private ShortlinkDrawerDouble $drawer;
 
@@ -72,7 +72,7 @@ final class ShortlinkPagesTest extends TestCase
 
             return $this->taken;
         });
-        $this->pages = new ShortlinkPages(new PageRenderer($this->drawer, $translation), $permalinks);
+        $this->pages = new ShortlinkController(new PageRenderer($this->drawer, $translation), $permalinks);
     }
 
     private function context(string $code): PageContext

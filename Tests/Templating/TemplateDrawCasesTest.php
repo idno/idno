@@ -1798,7 +1798,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $config->config = $saved;
         $out['menu'] = $draw('admin/menu');
 
-        $pages = \Idno\Core\Idno::container()->get(\Idno\Http\Controller\Admin\ExtensionPages::class);
+        $pages = \Idno\Core\Idno::container()->get(\Idno\Http\Controller\ExtensionsController::class);
         $visible = static fn (array $stored): array => $pages->visiblePlugins($stored);
         $first = array_key_first($loaded);
         $other = array_key_last($stored);

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Controller\Admin;
 
-use Idno\Http\Controller\Admin\ExtensionPages;
+use Idno\Http\Controller\ExtensionsController;
 use Idno\Http\Controller\Admin\Extensions;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\SitePage;
@@ -24,7 +24,7 @@ require_once dirname(__DIR__) . '/Discovery/DiscoveryDoubles.php';
 /**
  * The plugins and themes pages on a double of what they ask the site: what a save may name, what it tells the administrator and what the lists hold.
  */
-final class ExtensionPagesTest extends TestCase
+final class ExtensionsControllerTest extends TestCase
 {
     private FakeExtensions $site;
 
@@ -32,14 +32,14 @@ final class ExtensionPagesTest extends TestCase
 
     private RecordingMessages $messages;
 
-    private function pages(): ExtensionPages
+    private function pages(): ExtensionsController
     {
         $this->site = new FakeExtensions();
         $this->messages = new RecordingMessages();
 
         $this->drawer = DiscoveryDoubles::drawer();
 
-        return new ExtensionPages(DiscoveryDoubles::renderer($this->drawer), $this->site, new class implements \Idno\Templating\TemplateTranslation {
+        return new ExtensionsController(DiscoveryDoubles::renderer($this->drawer), $this->site, new class implements \Idno\Templating\TemplateTranslation {
             /** The English rule, the count alone when no values are given. */
             public function plural(string $singular, string $plural, int $count, array $subs = []): string
             {

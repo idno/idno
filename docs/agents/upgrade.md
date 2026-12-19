@@ -586,7 +586,7 @@ and nothing at all on a site whose database is not SQL, where every list is empt
   outside the fourteen refers to a legacy table and must be dealt with first; the console prints it. Never dropped: the rejects, the progress rows, the
   reappeared tables, any other `legacy_` table (`legacy_other`).
 - `/admin/legacytables` (`Idno\Http\Controller\LegacyTablesController`, `idno_admin_legacytables` for the GET and `idno_admin_legacytables_delete` for the POST,
-  both `settingsPage: true` under the class's `ROLE_ADMIN`; the form token is the lifecycle's, checked before the gate; the page class `Idno\Pages\Admin\LegacyTables` is deleted; one service, `Idno\Http\Controller\Admin\LegacyTablesPages`, which takes
+  both `settingsPage: true` under the class's `ROLE_ADMIN`; the form token is the lifecycle's, checked before the gate; the page class `Idno\Pages\Admin\LegacyTables` is deleted; the controller, `Idno\Http\Controller\LegacyTablesController`, holds the logic and takes
   `Idno\Upgrade\LegacyTables` as a service closure, `SessionMessages`, `SiteAddresses`, `TemplateTranslation` and the logger as a closure; templates
   `templates/default/admin/legacytables.html.twig`, `templates/classic/admin/legacytables.tpl.php` and the shared `admin/legacytables/body`, which escapes every value from the database): GET (admins)
   changes nothing and lists the tables with their approximate counts (with the 1.x `entities` tables back beside the upgrade: no delete form, and the gate's message instead; the gate is closed then,

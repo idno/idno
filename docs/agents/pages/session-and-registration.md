@@ -25,7 +25,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
 
 - THE CURRENT-USER PAGE (`/currentUser`). `Idno\Pages\Session\CurrentUser` is deleted (no shell is kept: nothing extends it in the repository; a plugin that does must be disabled before the upgrade). `Idno\Http\Controller\CurrentUserController::show()`
   has `#[Route('/{lead}currentUser{slash}', name: 'idno_current_user')]` (GET, HEAD, OPTIONS and POST) and `#[SitePage(name: 'Idno\Pages\Session\CurrentUser', methods: ['GET', 'POST'])]`, one call of
-  `Idno\Http\Controller\Session\CurrentUserPages::show()`; no `#[IsGranted]`, because nobody is the site's 404 page. It is the API's "who am I" (a signed request and a bearer token use it), so POST is kept and is answered as a GET: the
+  `Idno\Http\Controller\CurrentUserController::show()`; no `#[IsGranted]`, because nobody is the site's 404 page. It is the API's "who am I" (a signed request and a bearer token use it), so POST is kept and is answered as a GET: the
   lifecycle checks the session's form token for a browser and asks none of a signed request. A signed request is answered about the member that signed it even when it carries another member's cookie. The page is the member's profile drawn
   as a permalink (the body `entity/User/profile`, the title the member's, the description `The %s profile for %s`), asked of the site through `SignIn` (`currentUser()`, `siteTitle()`, `userTitle()`); a member's email address, API key and
   password hash are in no form of it. Held by the `current-user-*` recordings of `SignInAnswersTest`, `SignInWalledAnswersTest`

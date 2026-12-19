@@ -10,7 +10,7 @@ use Tests\Support\PrivateSiteTestCase;
 /**
  * What the Users page and the user search ask the site (`Idno\Legacy\LegacyMembers`), on a site of the test's own, each method against what it wraps and
  * what is then stored. The adapter does the work on accounts, invitations and blocked addresses; which action a form asks for and what is said about it
- * are `UserPages`' (a unit test), and every answer of the page is recorded in `UsersAnswersTest`.
+ * are `UsersController`'s (a unit test), and every answer of the page is recorded in `UsersAnswersTest`.
  */
 final class LegacyMembersTest extends PrivateSiteTestCase
 {

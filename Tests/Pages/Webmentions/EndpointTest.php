@@ -70,7 +70,7 @@ EOD;
         $sourceResp = ['response' => 200, 'content' => $sourceContent];
         $sourceMf2 = (new \Mf2\Parser($sourceContent, $source))->parse();
 
-        $result = Idno::container()->get(\Idno\Http\Controller\Permalink\PermalinkPages::class)
+        $result = Idno::container()->get(\Idno\Http\Controller\PermalinkController::class)
             ->receiveWebmention($found->route, $found->arguments, new \Idno\Http\Webmention\ReceivedWebmention($source, $target, $sourceResp, $sourceMf2));
 
         $this->assertTrue($result, 'Same-site cross-post webmention should be accepted.');
@@ -112,7 +112,7 @@ EOD;
         return new \Idno\Http\Webmention\WebmentionEndpoint(
             Idno::container()->get(\Idno\Http\Webmention\WebmentionTargets::class),
             Idno::container()->get(\Idno\Http\Webmention\WebmentionSources::class),
-            new \Symfony\Component\DependencyInjection\ServiceLocator(['Idno\\Pages\\Entity\\View' => static fn () => Idno::container()->get(\Idno\Http\Controller\Permalink\PermalinkPages::class)]),
+            new \Symfony\Component\DependencyInjection\ServiceLocator(['Idno\\Pages\\Entity\\View' => static fn () => Idno::container()->get(\Idno\Http\Controller\PermalinkController::class)]),
             Idno::container()->get(\Idno\Http\Page\PageRenderer::class),
             $translation
         );
@@ -223,7 +223,7 @@ EOD;
         $sourceMf2 = (new \Mf2\Parser($sourceContent, $url))->parse();
 
         // the permalink's receiver checks $source != $target, so this should be a no-op
-        $result = Idno::container()->get(\Idno\Http\Controller\Permalink\PermalinkPages::class)
+        $result = Idno::container()->get(\Idno\Http\Controller\PermalinkController::class)
             ->receiveWebmention($found->route, $found->arguments, new \Idno\Http\Webmention\ReceivedWebmention($url, $url, $sourceResp, $sourceMf2));
 
         // It returns true (accepted) but does NOT create an annotation

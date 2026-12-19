@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Controller\Admin;
 
-use Idno\Http\Controller\Admin\AdminPages;
+use Idno\Http\Controller\AdminController;
 use Idno\Http\Controller\Admin\DiagnosticsChecks;
 use Idno\Http\Controller\Admin\ReleaseCheck;
 use Idno\Http\Controller\Admin\SiteAdministration;
@@ -27,7 +27,7 @@ require_once dirname(__DIR__) . '/Discovery/DiscoveryDoubles.php';
 /**
  * The administration information pages on a double of what they ask the site and a real renderer over a recording drawer.
  */
-final class AdminPagesTest extends TestCase
+final class AdminControllerTest extends TestCase
 {
     private RecordingDrawer $drawer;
 
@@ -61,13 +61,13 @@ final class AdminPagesTest extends TestCase
     }
 
     /** @param array<string, mixed> $stored what the site's settings hold */
-    private function pages(array $stored = []): AdminPages
+    private function pages(array $stored = []): AdminController
     {
         $this->drawer = DiscoveryDoubles::drawer();
         $this->site = new FakeAdministration();
         $this->messages = new RecordingMessages();
 
-        return new AdminPages(DiscoveryDoubles::renderer($this->drawer), $this->site, new DiagnosticsChecks($this->site, DiscoveryDoubles::translation()), new class implements \Idno\Templating\TemplateTranslation {
+        return new AdminController(DiscoveryDoubles::renderer($this->drawer), $this->site, new DiagnosticsChecks($this->site, DiscoveryDoubles::translation()), new class implements \Idno\Templating\TemplateTranslation {
             /** The English rule, the count alone when no values are given. */
             public function plural(string $singular, string $plural, int $count, array $subs = []): string
             {
@@ -601,7 +601,7 @@ final class FakeAdministration implements SiteAdministration
 
     public function releaseSession(): void
     {
-        AdminPagesTest::$order[] = 'release';
+        AdminControllerTest::$order[] = 'release';
     }
 
     public function installedVersion(): string

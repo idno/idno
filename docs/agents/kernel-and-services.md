@@ -459,7 +459,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   `page($types, $query, $offset)` (published posts only, by the viewer's read groups: `Entity::countFromX()` then `getFromX()` with `items_per_page`; `items` is
   what the finder returned, false included), `creatableTypes()` (the logged-in member's content types, each with `editUrl` set; false for a visitor), `titles()`,
   `siteAddress()` (the configured `url` as written: where the search page sends a query), `lastModified($timestamp)` (the page's `Last-Modified`, from its first item's `updated`, asked for with `PageContext::addHeader()`) 
-  (a webmention to the home page of a single-user site is the profile's: `HomePages` hands it to the profile's receiver, `ProfilePages::receiveWebmention()`, found among the services tagged `idno.webmention_receiver`). `$query` is `string|array|null` because a
+  (a webmention to the home page of a single-user site is the profile's: `HomePages` hands it to the profile's receiver, `ProfileController::receiveWebmention()`, found among the services tagged `idno.webmention_receiver`). `$query` is `string|array|null` because a
   request can carry `q[]`, which the stores read as a query that matches nothing. `HomePages::serve()` (the one flow of the home page, the feed and the tag page) is the flow `Homepage::getContent()` had: on a site with no user
   every one of them answers the installation's "being set up" page (`InstallPage::pending()`: 503, `Retry-After: 300`, a Content-Security-Policy with a nonce of its own,
   and `no-store` asked with `PageContext::setCaching()`; nothing drawn in the shell), the single-user owner is set as the page's owner when it has none, then the types, the page, the
@@ -964,7 +964,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   value an earlier site stored is ignored. What a post is known by elsewhere never depended on the layout: the entity's `uuid` is stored once at its first save
   (`<url>/view/<id>`), and it is the ActivityPub object's `id`, the RSS `guid` and the JSON Feed `id` (the `url` of those is `getURL()`). The two other layouts a
   site could choose, `/YYYY/MM/<slug>` and `/YYYY/MM/DD/<slug>`, are registered by core (`Idno::registerPages()`, after the permalink's key) for the placeholder
-  `Idno\Legacy\Placeholder\PermalinkOtherLayout`, whose action `PermalinkController::otherLayout()` (`PermalinkPages::otherLayout()`) answers a GET or HEAD with a
+  `Idno\Legacy\Placeholder\PermalinkOtherLayout`, whose action `PermalinkController::otherLayout()` answers a GET or HEAD with a
   301 to the address `displayUrl()` builds from the post (never from the request), and a post that is not there and one the viewer may not read with the same 410 page;
   their `.md` and POST forms are not answered (404). The address of an ANNOTATION in those layouts (`/YYYY/MM/<slug>/annotations/<id>` and the one with the day) is answered the same way by
   `Idno\Legacy\Placeholder\AnnotationOtherLayout` and `AnnotationController::otherLayout()` (a 301 to `<the post's address>/annotations/<id>`, or to the list), because a site that chose a layout stored the

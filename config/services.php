@@ -502,26 +502,23 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(\Idno\Http\Controller\Home\HomeStream::class, \Idno\Legacy\LegacyHomeStream::class)->public();
     // The home page itself, and what it does with a webmention; public: tests ask it with Idno::container()->get()
     $services->set(\Idno\Http\Controller\Home\HomePages::class)->public();
-    // The post permalink, over the legacy finders, and what it does with a webmention; public: tests ask it with Idno::container()->get()
+    // The post permalink, over the legacy finders (its controller takes the webmentions to it)
     $services->set(\Idno\Legacy\LegacyPermalinks::class);
     $services->alias(\Idno\Http\Controller\Permalink\Permalinks::class, \Idno\Legacy\LegacyPermalinks::class)->public();
     $services->set(\Idno\Http\Controller\Permalink\PostDeletion::class);
-    $services->set(\Idno\Http\Controller\Permalink\PermalinkPages::class)->public();
-    // A member's profile, over the legacy finders, and what it does with a webmention; public: tests ask it with Idno::container()->get()
+    // A member's profile, over the legacy finders (its controller takes the webmentions to it)
     $services->set(\Idno\Legacy\LegacyProfiles::class);
     $services->alias(\Idno\Http\Controller\Profile\Profiles::class, \Idno\Legacy\LegacyProfiles::class)->public();
     $services->set(\Idno\Http\Controller\Profile\ProfileKinds::class);
-    $services->set(\Idno\Http\Controller\Profile\ProfilePages::class)->public();
     // The member's drafts and following pages, over the legacy finders and session
     $services->set(\Idno\Legacy\LegacyMemberLists::class);
     $services->alias(\Idno\Http\Controller\Member\MemberLists::class, \Idno\Legacy\LegacyMemberLists::class);
     // The administration pages that tell the administrator about the site: what they ask of the legacy application
     $services->set(\Idno\Legacy\LegacySiteAdministration::class);
     $services->alias(\Idno\Http\Controller\Admin\SiteAdministration::class, \Idno\Legacy\LegacySiteAdministration::class);
-    // The plugins and themes pages, over the legacy plugin and theme registries; the page service is public so that a test can ask it what it lists
+    // The plugins and themes pages, over the legacy plugin and theme registries
     $services->set(\Idno\Legacy\LegacyExtensions::class);
     $services->alias(\Idno\Http\Controller\Admin\Extensions::class, \Idno\Legacy\LegacyExtensions::class);
-    $services->set(\Idno\Http\Controller\Admin\ExtensionPages::class)->public();
     // The email settings and the test mail, over the legacy settings and mail class
     $services->set(\Idno\Legacy\LegacyMailSettings::class);
     $services->alias(\Idno\Http\Controller\Admin\MailSettings::class, \Idno\Legacy\LegacyMailSettings::class);

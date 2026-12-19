@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit\Http\Controller\Admin;
 
 use Idno\Http\Controller\Admin\MailSettings;
-use Idno\Http\Controller\Admin\MailSettingsPages;
+use Idno\Http\Controller\MailSettingsController;
 use Idno\Http\Controller\Admin\MailTestResult;
 use Idno\Http\Page\DrawnPage;
 use Idno\Http\Page\ExactShellDrawer;
@@ -22,7 +22,7 @@ use Tests\Unit\Http\Page\RecordingMessages;
  * The email settings form and the test mail on a double of what they ask the site: when the stored password is kept, replaced or removed, what a form with
  * a wrong value does, and that what a mail server said is never printed as markup.
  */
-final class MailSettingsPagesTest extends TestCase
+final class MailSettingsControllerTest extends TestCase
 {
     private MailDouble $site;
 
@@ -30,7 +30,7 @@ final class MailSettingsPagesTest extends TestCase
 
     private RecordingMessages $messages;
 
-    private function pages(): MailSettingsPages
+    private function pages(): MailSettingsController
     {
         $this->site = new MailDouble();
         $this->drawer = new MailDrawer();
@@ -53,7 +53,7 @@ final class MailSettingsPagesTest extends TestCase
             }
         };
 
-        return new MailSettingsPages(new PageRenderer($this->drawer, $translation, $this->drawer), $this->site, $translation, $this->messages, new FixedAddresses());
+        return new MailSettingsController(new PageRenderer($this->drawer, $translation, $this->drawer), $this->site, $translation, $this->messages, new FixedAddresses());
     }
 
     /** @param array<string, mixed> $fields */

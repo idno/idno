@@ -21,7 +21,7 @@ use Tests\Storage\PrivateDatabase;
  * container's IndexedFields: the adapter's `reconcilePluginIndexes()` is called directly, with the
  * fixture classes' directories as the plugin's directory. The indexes are made in private databases,
  * never on the site's tables. A failure is logged and answered false (the page shows the message:
- * `ExtensionPagesTest`).
+ * `ExtensionsControllerTest`).
  */
 final class PluginIndexedFieldsTest extends TestCase
 {

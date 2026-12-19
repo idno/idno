@@ -6,7 +6,7 @@ namespace Tests\Unit\Http\Controller\Permalink;
 
 use Idno\Common\Entity;
 use Idno\Entities\User;
-use Idno\Http\Controller\Permalink\PermalinkPages;
+use Idno\Http\Controller\PermalinkController;
 use Idno\Http\Controller\Permalink\Permalinks;
 use Idno\Http\Controller\Permalink\PostDeletion;
 use Idno\Http\Page\DrawnPage;
@@ -23,11 +23,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * The post permalink's one implementation (`PermalinkPages`), on a double of what it asks the site and a real renderer over a double of the drawing: the
+ * The post permalink's one implementation (`PermalinkController`), on a double of what it asks the site and a real renderer over a double of the drawing: the
  * order of its checks, what it draws and with which variables, how it answers a conditional request, what it does with a POST and a DELETE, and the
  * webmentions it takes.
  */
-final class PermalinkPagesTest extends TestCase
+final class PermalinkControllerTest extends TestCase
 {
     private PermalinksDouble $site;
 
@@ -35,7 +35,7 @@ final class PermalinkPagesTest extends TestCase
 
     private PermalinkLogger $logger;
 
-    private PermalinkPages $pages;
+    private PermalinkController $pages;
 
     protected function setUp(): void
     {
@@ -60,7 +60,7 @@ final class PermalinkPagesTest extends TestCase
             }
         };
         $renderer = new PageRenderer($this->drawer, $translation);
-        $this->pages = new PermalinkPages($renderer, $this->site, fn () => $this->logger, new PostDeletion($renderer, $this->site));
+        $this->pages = new PermalinkController($renderer, $this->site, fn () => $this->logger, new PostDeletion($renderer, $this->site));
     }
 
     private function context(string $key = 'a-note', string $method = 'GET', array $headers = []): PageContext
@@ -258,13 +258,13 @@ final class PermalinkPagesTest extends TestCase
 
         // saved: sent to the post
         $this->site->saved = true;
-        $this->assertSame('https://example.com/2026/a-note', $this->pages->save($this->context())->headers->get('Location'));
+        $this->assertSame('https://example.com/2026/a-note', $this->pages->view($this->context('a-note', 'POST'))->headers->get('Location'));
         // not saved: sent back to where the request came from
         $this->site->saved = false;
-        $this->assertSame('https://example.com/where-from', $this->pages->save($this->context())->headers->get('Location'));
+        $this->assertSame('https://example.com/where-from', $this->pages->view($this->context('a-note', 'POST'))->headers->get('Location'));
         // deleted: sent back to where the request came from
         $this->site->calls = [];
-        $this->assertSame('https://example.com/where-from', $this->pages->delete($this->context())->headers->get('Location'));
+        $this->assertSame('https://example.com/where-from', $this->pages->view($this->context('a-note', 'DELETE'))->headers->get('Location'));
         $this->assertContains('delete', $this->site->calls);
     }
 
@@ -276,14 +276,14 @@ final class PermalinkPagesTest extends TestCase
             // a visitor is refused, and nothing but who they are is asked
             $this->site->loggedIn = false;
             $this->site->calls = [];
-            $this->assertSame(403, $this->pages->$action($this->context())->getStatusCode(), $action . ' of a visitor');
+            $this->assertSame(403, $this->pages->view($this->context('a-note', $action === 'save' ? 'POST' : 'DELETE'))->getStatusCode(), $action . ' of a visitor');
             $this->assertSame(['isLoggedIn'], $this->site->calls, $action . ' of a visitor');
 
             // a member who may not edit it is refused
             $this->site->loggedIn = true;
             $this->site->editable = false;
             $this->site->calls = [];
-            $this->assertSame(403, $this->pages->$action($this->context())->getStatusCode(), $action . ' of a member who may not edit');
+            $this->assertSame(403, $this->pages->view($this->context('a-note', $action === 'save' ? 'POST' : 'DELETE'))->getStatusCode(), $action . ' of a member who may not edit');
             $this->assertNotContains('saveFromInput', $this->site->calls);
             $this->assertNotContains('delete', $this->site->calls);
 
@@ -291,7 +291,7 @@ final class PermalinkPagesTest extends TestCase
             $this->site->editable = true;
             $this->site->readable = false;
             $this->site->calls = [];
-            $response = $this->pages->$action($this->context());
+            $response = $this->pages->view($this->context('a-note', $action === 'save' ? 'POST' : 'DELETE'));
             $this->assertSame(302, $response->getStatusCode(), $action . ' of a post the member may not read');
             $this->assertNotContains('saveFromInput', $this->site->calls);
             $this->assertNotContains('delete', $this->site->calls);
@@ -300,8 +300,8 @@ final class PermalinkPagesTest extends TestCase
         }
         // a post that is not there is answered the same way
         $this->site->entity = null;
-        $this->assertSame(302, $this->pages->save($this->context())->getStatusCode());
-        $this->assertSame(302, $this->pages->delete($this->context())->getStatusCode());
+        $this->assertSame(302, $this->pages->view($this->context('a-note', 'POST'))->getStatusCode());
+        $this->assertSame(302, $this->pages->view($this->context('a-note', 'DELETE'))->getStatusCode());
     }
 
     // Catches: a read-only member deleting their own post through the permalink while the content types' delete addresses refuse them
@@ -310,7 +310,7 @@ final class PermalinkPagesTest extends TestCase
         $this->site->entity = $this->entity();
         $this->site->writer = false;
 
-        $this->assertSame(403, $this->pages->delete($this->context())->getStatusCode());
+        $this->assertSame(403, $this->pages->view($this->context('a-note', 'DELETE'))->getStatusCode());
         $this->assertNotContains('delete', $this->site->calls);
     }
 
@@ -321,11 +321,11 @@ final class PermalinkPagesTest extends TestCase
         $this->site->editable = true;
         $this->site->administrator = false;
 
-        $this->assertSame(403, $this->pages->delete($this->context())->getStatusCode());
+        $this->assertSame(403, $this->pages->view($this->context('a-note', 'DELETE'))->getStatusCode());
         $this->assertNotContains('delete', $this->site->calls);
 
         $this->site->administrator = true;
-        $this->pages->delete($this->context());
+        $this->pages->view($this->context('a-note', 'DELETE'));
         $this->assertContains('delete', $this->site->calls);
     }
 
@@ -339,7 +339,7 @@ final class PermalinkPagesTest extends TestCase
         $this->site->administrator = true;
         $this->site->refusesAccount = true;
 
-        $response = $this->pages->delete($this->context());
+        $response = $this->pages->view($this->context('a-note', 'DELETE'));
 
         $this->assertSame(302, $response->getStatusCode());
         $this->assertContains('refusesToDeleteAccount', $this->site->calls);

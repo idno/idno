@@ -7,7 +7,7 @@ namespace Tests\Unit\Http\Controller\File;
 use Idno\Http\Controller\File\FileCaching;
 use Idno\Http\Controller\File\FileLookup;
 use Idno\Http\Controller\File\FileOutcome;
-use Idno\Http\Controller\File\FilePages;
+use Idno\Http\Controller\FileController;
 use Idno\Http\Controller\File\ServedFile;
 use Idno\Http\Controller\File\StoredFiles;
 use Idno\Http\Page\DrawnPage;
@@ -25,10 +25,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * The file page's one implementation (`FilePages`), on a double of what it asks the site and a real renderer over a double of the drawing: what each kind of
+ * The file page's one implementation (`FileController`), on a double of what it asks the site and a real renderer over a double of the drawing: what each kind of
  * file is answered, the headers of the three caching profiles, a download's name, each form of a `Range`, a conditional request, and that a HEAD reads nothing.
  */
-final class FilePagesTest extends TestCase
+final class FileControllerTest extends TestCase
 {
     /** The moment the page believes it is */
     private const NOW = 1_800_000_000;
@@ -48,7 +48,7 @@ final class FilePagesTest extends TestCase
     /** @var list<string> the bytes the page wrote, a piece each */
     private array $written = [];
 
-    private FilePages $pages;
+    private FileController $pages;
 
     protected function setUp(): void
     {
@@ -82,7 +82,7 @@ final class FilePagesTest extends TestCase
                 $this->logged[] = [(string) $level, (string) $message];
             }
         };
-        $this->pages = new FilePages(
+        $this->pages = new FileController(
             $this->files,
             new PageRenderer($this->drawer, $translation),
             static fn () => $logger,

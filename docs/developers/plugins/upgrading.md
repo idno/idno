@@ -876,33 +876,33 @@ Every core page is a Symfony controller now, not an `Idno\Common\Page` class. A 
 | `Idno\Pages\Feed` | `/feed.xml`, `/feed`, `/rss.xml` | `HomepageController::feed()`, `HomePages::feed()` |
 | `Idno\Pages\Search\Forward` | `/search` | `HomepageController::search()`, `HomePages::search()` |
 | `Idno\Pages\Search\Tags` | `/tag/<tag>` | `HomepageController::tag()`, `HomePages::tag()` |
-| `Idno\Pages\Txt\Robots` | `/robots.txt` | `SiteFilesController::robots()`, `Discovery\SiteFiles::robots()` |
-| `Idno\Pages\Chrome\Manifest` | `/chrome/manifest.json` | `SiteFilesController::manifest()`, `SiteFiles::manifest()` |
-| `Idno\Pages\Chrome\ServiceWorker` | `/service-worker.js`, `/service-worker.min.js` | `SiteFilesController::serviceWorker()`, `SiteFiles::serviceWorker()` |
+| `Idno\Pages\Txt\Robots` | `/robots.txt` | `SiteFilesController::robots()` |
+| `Idno\Pages\Chrome\Manifest` | `/chrome/manifest.json` | `SiteFilesController::manifest()` |
+| `Idno\Pages\Chrome\ServiceWorker` | `/service-worker.js`, `/service-worker.min.js` | `SiteFilesController::serviceWorker()` |
 | `Idno\Pages\Webfinger\View` | `/.well-known/webfinger` | `WebfingerController`, `Discovery\Webfinger::answer()` |
-| `Idno\Pages\Search\Mentions` | `/search/mentions.json` | `MentionSearchController`, `Discovery\MentionSearch::answer()` |
+| `Idno\Pages\Search\Mentions` | `/search/mentions.json` | `MentionSearchController` |
 | `Idno\Pages\Service\Security\CSRFToken` | `/service/security/csrftoken/` | `FormTokenController` |
 | `Idno\Pages\Entity\Bookmarklet` | `/bookmarklet.js` | none: the address is gone |
 | `IdnoPlugins\StaticPages\Pages\Homepage` | `/` (a subclass of the shell that hijacked the root) | the `homepage/replace` event, answered by `IdnoPlugins\StaticPages\HomepageReplacement` |
 | `Idno\Pages\Homepage` | `/`, `/content/<types>` | deleted: `HomepageController` and `HomePages` serve the page, which keeps the name for its body class and events |
-| `Idno\Pages\Entity\Shortlink` | `/s/<code>` | `ShortlinkController::go()`, `Idno\Http\Controller\Permalink\ShortlinkPages::go()` |
-| `Idno\Pages\Annotation\View` | `<post address>/annotations/<id>?`, `/view/<id>/annotations/<id>?` | `AnnotationController::show()`, `Idno\Http\Controller\Permalink\AnnotationPages::show()` |
+| `Idno\Pages\Entity\Shortlink` | `/s/<code>` | `ShortlinkController::go()` |
+| `Idno\Pages\Annotation\View` | `<post address>/annotations/<id>?`, `/view/<id>/annotations/<id>?` | `AnnotationController::show()` |
 | `Idno\Pages\Annotation\Post` | `/annotation/post` (a member's like or reply) | `AnnotationController::post()` |
 | `Idno\Pages\Annotation\Delete` | `<post address>/annotations/<id>/delete`, `<post address>/annotation/delete` | `AnnotationController::delete()` |
 | `Idno\Pages\Entity\Share` | `/share/` (the bookmarklet's page) | `ContentController::share()`, `Idno\Http\Controller\Content\ContentPages::share()` |
-| `Idno\Pages\Entity\View` | a post's permalink (every content type's, and `/view/<id>`) | kept as the route table's placeholder for a permalink pattern, and no page: `PermalinkController::view()` and `Idno\Http\Controller\Permalink\PermalinkPages` serve it |
-| `Idno\Pages\User\View` | a member's profile (`/profile/<handle>`, its friendly content paths, and `/actor/<handle>` where the ActivityPub plugin is not enabled) | kept as the route table's placeholder for a profile pattern, and no page: `ProfileController::view()` and `Idno\Http\Controller\Profile\ProfilePages` serve it |
-| `Idno\Pages\File\View` | `/file/<id>` and `/file/<id>/<name>` | `FileController::serve()`, `Idno\Http\Controller\File\FilePages::serve()` |
+| `Idno\Pages\Entity\View` | a post's permalink (every content type's, and `/view/<id>`) | kept as the route table's placeholder for a permalink pattern, and no page: `PermalinkController::view()` serves it |
+| `Idno\Pages\User\View` | a member's profile (`/profile/<handle>`, its friendly content paths, and `/actor/<handle>` where the ActivityPub plugin is not enabled) | kept as the route table's placeholder for a profile pattern, and no page: `ProfileController::view()` serves it |
+| `Idno\Pages\File\View` | `/file/<id>` and `/file/<id>/<name>` | `FileController::serve()` |
 | `Idno\Pages\Webmentions\Endpoint` | `/webmention/` | `WebmentionController`, `Idno\Http\Webmention\WebmentionEndpoint` |
 | `Idno\Pages\Pubsubhubbub\Callback` | `/pubsub/callback/<subscriber>/<subscription>` | `WebSubController`, `Idno\Http\Controller\WebSub\WebSubCallbacks` |
-| `Idno\Pages\Drafts` | `/drafts/` | `MemberPagesController::drafts()`, `Idno\Http\Controller\Member\MemberPages::drafts()` |
+| `Idno\Pages\Drafts` | `/drafts/` | `MemberPagesController::drafts()` |
 | `Idno\Pages\Session\Login` | `/session/login` | no longer a page: `SessionController::login()` and `Idno\Http\Controller\Session\SessionPages` serve the form |
 | `Idno\Pages\Session\CurrentUser` | `/currentUser` | `CurrentUserController::show()` |
 | `Idno\Pages\Session\Logout` | `/session/logout` | `SessionController::logout()` |
 | `Idno\Pages\Account\Register` | `/account/register` | `RegistrationController::register()` |
 | `Idno\Pages\Account\Password`, `Idno\Pages\Account\Password\Reset` | `/account/password`, `/account/password/reset` | `PasswordResetController::request()` and `reset()` |
-| `Idno\Pages\Admin\About`, `Welcome`, `Statistics` and `Diagnostics` | `/admin/about/`, `/admin/welcome/`, `/admin/statistics/`, `/admin/diagnostics/` | `AdminController` and `Idno\Http\Controller\Admin\AdminPages` |
-| `Idno\Pages\Admin\Home` | `/admin/` | `AdminController` and `Idno\Http\Controller\Admin\AdminPages` |
+| `Idno\Pages\Admin\About`, `Welcome`, `Statistics` and `Diagnostics` | `/admin/about/`, `/admin/welcome/`, `/admin/statistics/`, `/admin/diagnostics/` | `AdminController` |
+| `Idno\Pages\Admin\Home` | `/admin/` | `AdminController` |
 | `Idno\Pages\Admin\Homepage` | `/admin/homepage/` | the bundled `HomepageTypes` plugin's `IdnoPlugins\HomepageTypes\Http\AdminController` |
 | `IdnoPlugins\Like\Pages\Callback` | `/like/callback/` | the bundled `Like` plugin's `IdnoPlugins\Like\Http\CallbackController` |
 | `IdnoPlugins\Webhooks\Pages\Admin` | `/admin/webhooks/` | the bundled `Webhooks` plugin's `IdnoPlugins\Webhooks\Http\AdminController` |
@@ -911,14 +911,14 @@ Every core page is a Symfony controller now, not an `Idno\Common\Page` class. A 
 | `IdnoPlugins\IndiePub\Pages\IndieAuth\Auth` and `Token` | `/indieauth/auth/`, `/indieauth/token/` | the bundled `IndiePub` plugin's `IdnoPlugins\IndiePub\Http\AuthController` and `TokenController` |
 | `IdnoPlugins\Styles\Pages\Admin` | `/admin/styles/` | the bundled `Styles` plugin's `IdnoPlugins\Styles\Http\AdminController` |
 | `IdnoPlugins\Styles\Pages\Styles\Site` | `/styles/site/` | the bundled `Styles` plugin's `IdnoPlugins\Styles\Http\StylesheetController` |
-| `Idno\Pages\Admin\Plugins` and `Themes` | `/admin/plugins/`, `/admin/themes/` | `ExtensionsController` and `Idno\Http\Controller\Admin\ExtensionPages` |
-| `Idno\Pages\Admin\LegacyTables` | `/admin/legacytables/` | `LegacyTablesController` and `Idno\Http\Controller\Admin\LegacyTablesPages` |
-| `Idno\Pages\Admin\Email` and `EmailTest` | `/admin/email/`, `/admin/emailtest/` | `MailSettingsController` and `Idno\Http\Controller\Admin\MailSettingsPages` |
-| `Idno\Pages\Admin\Users` | `/admin/users/` | `UsersController` and `Idno\Http\Controller\Admin\UserPages` |
-| `Idno\Pages\Search\User` | `/search/users/` | `UsersController` and `Idno\Http\Controller\Admin\UserPages` |
-| `Idno\Pages\Account\Export`, `Export\RSS` and `Export\WXR` | `/account/export/`, `/account/export/rss/`, `/account/export/wxr/` | `PortabilityController` and `Idno\Http\Controller\Portability\PortabilityPages` |
-| `Idno\Pages\Admin\Export`, `Export\Generate`, `Export\RSS` and `Export\WXR` | `/admin/export/`, `/admin/export/generate/`, `/admin/export/rss/`, `/admin/export/wxr/` | `PortabilityController` and `PortabilityPages` |
-| `Idno\Pages\Admin\Import` | `/admin/import/` | `PortabilityController` and `PortabilityPages` |
+| `Idno\Pages\Admin\Plugins` and `Themes` | `/admin/plugins/`, `/admin/themes/` | `ExtensionsController` |
+| `Idno\Pages\Admin\LegacyTables` | `/admin/legacytables/` | `LegacyTablesController` |
+| `Idno\Pages\Admin\Email` and `EmailTest` | `/admin/email/`, `/admin/emailtest/` | `MailSettingsController` |
+| `Idno\Pages\Admin\Users` | `/admin/users/` | `UsersController` |
+| `Idno\Pages\Search\User` | `/search/users/` | `UsersController` |
+| `Idno\Pages\Account\Export`, `Export\RSS` and `Export\WXR` | `/account/export/`, `/account/export/rss/`, `/account/export/wxr/` | `PortabilityController` |
+| `Idno\Pages\Admin\Export`, `Export\Generate`, `Export\RSS` and `Export\WXR` | `/admin/export/`, `/admin/export/generate/`, `/admin/export/rss/`, `/admin/export/wxr/` | `PortabilityController` |
+| `Idno\Pages\Admin\Import` | `/admin/import/` | `PortabilityController` |
 | `Idno\Pages\Account\Settings` | `/account/settings/` | `AccountController` and `Idno\Http\Controller\Account\AccountPages` |
 | `Idno\Pages\Account\Settings\Tools` and `Following` | `/account/settings/tools/`, `/account/settings/following/` | `AccountController` and `AccountPages` |
 | `Idno\Pages\Account\Settings\Following\Bookmarklet` | `/account/settings/following/bookmarklet/` | `FollowController` and `Idno\Http\Controller\Account\FollowPages` |

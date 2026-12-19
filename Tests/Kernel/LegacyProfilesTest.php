@@ -209,7 +209,7 @@ final class LegacyProfilesTest extends PrivateSiteTestCase
     {
         $answers = $this->runInSite(self::SEED . <<<'PHP'
         $container = \Idno\Core\Idno::container();
-        $receiver = $container->get(\Idno\Http\Controller\Profile\ProfilePages::class);
+        $receiver = $container->get(\Idno\Http\Controller\ProfileController::class);
         $log = tempnam(sys_get_temp_dir(), 'idno-log-');
         ini_set('error_log', $log);
         $site->logging()->setLogLevel(\Idno\Core\Logging::LEVEL_DEBUG);

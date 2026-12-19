@@ -19,7 +19,7 @@ return [
         ['expression' => 'shell.body', 'reason' => 'the page\'s body: HTML the page (or the templates it drew) already built and escaped; the shell only places it'],
     ],
     'templates/default/admin/diagnostics.html.twig' => [
-        ['expression' => 'details.message', 'reason' => 'a diagnostic message is HTML the diagnostics page service (`Admin\\AdminPages`) and the listeners of `diagnostics/basics` write: a link to the update, a path already passed through `htmlspecialchars()`; the administrator\'s own page only places it'],
+        ['expression' => 'details.message', 'reason' => 'a diagnostic message is HTML the diagnostics page (`AdminController`) and the listeners of `diagnostics/basics` write: a link to the update, a path already passed through `htmlspecialchars()`; the administrator\'s own page only places it'],
     ],
     'templates/default/admin/users.html.twig' => [
         ['expression' => 't_plural(\'Your site has %s user.\', \'Your site has %s users.\', count, [\'@@count@@\'])|e|replace({\'@@count@@\': \'<strong>\' ~ count|e ~ \'</strong>\'})', 'reason' => 'the sentence is escaped (`|e`) and then the count, itself escaped, is put into its `<strong>` where the translation placed the marker; the translation holds no markup'],
