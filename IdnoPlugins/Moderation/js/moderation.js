@@ -238,7 +238,8 @@
         var buttons = el('div', 'mod-confirm-buttons');
         var cancel = el('button', 'mod-btn mod-btn-ghost', form.getAttribute('data-cancel-label') || '');
         cancel.type = 'button';
-        var go = el('button', 'mod-btn mod-btn-danger', form.getAttribute('data-mod-confirm-button') || '');
+        // (red for what takes something away; an action that gives something back, such as lifting a ban, says so with `data-mod-confirm-plain`)
+        var go = el('button', form.hasAttribute('data-mod-confirm-plain') ? 'mod-btn mod-btn-primary' : 'mod-btn mod-btn-danger', form.getAttribute('data-mod-confirm-button') || '');
         go.type = 'button';
         buttons.appendChild(cancel);
         buttons.appendChild(go);

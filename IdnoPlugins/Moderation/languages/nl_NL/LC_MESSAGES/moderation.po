@@ -6,137 +6,138 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 22:07+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/MemberController.php:70
-#: ./Http/QueueController.php:125
+#: ./Http/MemberController.php:73
+#: ./Http/QueueController.php:130
 #: ./templates/default/moderation/admin/header.html.twig:11
 #: ./templates/default/moderation/admin/menu.html.twig:5
 msgid "Moderation"
 msgstr "Moderatie"
 
-#: ./Http/MemberController.php:102
+#: ./Http/MemberController.php:105
 msgid "That isn't something you can do here."
 msgstr "Dat kunt u hier niet doen."
 
-#: ./Http/ReportController.php:72
+#: ./Http/ReportController.php:75
 msgid "A moderator will review it, and we'll email you when it has been looked at."
 msgstr "Een moderator bekijkt het, en we mailen u zodra het is beoordeeld."
 
-#: ./Http/ReportController.php:97
+#: ./Http/ReportController.php:100
 #: ./Service/Reporting.php:50
 msgid "You can't report yourself or something you posted."
 msgstr "U kunt uzelf of iets wat u plaatste niet melden."
 
-#: ./Http/ReportController.php:99
+#: ./Http/ReportController.php:102
 msgid "This person"
 msgstr "Deze persoon"
 
-#: ./Http/ReportController.php:101
+#: ./Http/ReportController.php:104
 msgid "Report this comment"
 msgstr "Deze reactie melden"
 
-#: ./Http/ReportController.php:102
-#: ./Service/ModerationTwigExtension.php:71
-#: ./Service/ModerationTwigExtension.php:116
+#: ./Http/ReportController.php:105
+#: ./Service/ModerationTwigExtension.php:74
+#: ./Service/ModerationTwigExtension.php:119
 #, php-format
 msgid "Report %s"
 msgstr "%s melden"
 
-#: ./Http/ReportController.php:103
+#: ./Http/ReportController.php:106
 msgid "Report this post"
 msgstr "Dit bericht melden"
 
-#: ./Http/SettingsController.php:53
+#: ./Http/SettingsController.php:56
 #: ./templates/default/moderation/admin/settings.html.twig:3
 msgid "These settings are fixed by the site's configuration."
 msgstr "Deze instellingen liggen vast in de configuratie van de site."
 
-#: ./Http/SettingsController.php:55
+#: ./Http/SettingsController.php:58
 msgid "That doesn't look like an email address."
 msgstr "Dat lijkt geen e-mailadres."
 
-#: ./Http/SettingsController.php:58
+#: ./Http/SettingsController.php:61
 msgid "Your moderation settings were saved."
 msgstr "Uw moderatie-instellingen zijn opgeslagen."
 
-#: ./Http/SettingsController.php:65
+#: ./Http/SettingsController.php:68
 msgid "Moderation settings"
 msgstr "Moderatie-instellingen"
 
 #: ./Service/Bans.php:38
-#: ./Service/Bans.php:73
+#: ./Service/Bans.php:81
 msgid "That member doesn't exist any more."
 msgstr "Dat lid bestaat niet meer."
 
-#: ./Service/Bans.php:42
+#: ./Service/Bans.php:51
 msgid "That member is already banned."
 msgstr "Dat lid is al geblokkeerd."
 
-#: ./Service/Bans.php:47
+#: ./Service/Bans.php:56
 msgid "You can't ban yourself."
 msgstr "U kunt uzelf niet blokkeren."
 
-#: ./Service/Bans.php:50
+#: ./Service/Bans.php:59
 msgid "The last administrator can't be banned."
 msgstr "De laatste beheerder kan niet worden geblokkeerd."
 
-#: ./Service/Bans.php:61
+#: ./Service/Bans.php:69
 #, php-format
 msgid "%s has been banned."
 msgstr "%s is geblokkeerd."
 
-#: ./Service/Bans.php:77
+#: ./Service/Bans.php:85
 msgid "That member isn't banned."
 msgstr "Dat lid is niet geblokkeerd."
 
-#: ./Service/Bans.php:87
+#: ./Service/Bans.php:95
 #, php-format
 msgid "%s's ban has been lifted."
 msgstr "De blokkade van %s is opgeheven."
 
-#: ./Service/CaseViews.php:67
-#: ./Service/CaseViews.php:210
+#: ./Service/CaseViews.php:73
+#: ./Service/CaseViews.php:217
 #: ./templates/email-text/moderation/mail.txt.twig:3
 #: ./templates/email/moderation/mail.html.twig:6
 msgid "someone"
 msgstr "iemand"
 
-#: ./Service/CaseViews.php:104
+#: ./Service/CaseViews.php:110
 #: ./templates/default/moderation/admin/header.html.twig:4
 #: ./templates/default/moderation/admin/member.html.twig:61
 msgid "Unresolved"
 msgstr "Onafgehandeld"
 
-#: ./Service/CaseViews.php:104
-#: ./Service/CaseViews.php:106
+#: ./Service/CaseViews.php:110
+#: ./Service/CaseViews.php:112
 #: ./templates/default/moderation/admin/header.html.twig:5
 msgid "Resolved"
 msgstr "Afgehandeld"
 
-#: ./Service/CaseViews.php:169
+#: ./Service/CaseViews.php:175
 msgid "Already gone"
 msgstr "Al verwijderd"
 
-#: ./Service/CaseViews.php:170
+#: ./Service/CaseViews.php:176
+#: ./Service/CaseViews.php:177
 msgid "Posts hidden"
 msgstr "Berichten verborgen"
 
-#: ./Service/CaseViews.php:213
+#: ./Service/CaseViews.php:220
 #, php-format
 msgid "Comment by %s"
 msgstr "Reactie van %s"
 
-#: ./Service/CaseViews.php:214
+#: ./Service/CaseViews.php:221
 #, php-format
 msgid "Profile: %s"
 msgstr "Profiel: %s"
 
-#: ./Service/CaseViews.php:215
+#: ./Service/CaseViews.php:222
 #, php-format
 msgid "Post by %s"
 msgstr "Bericht van %s"
@@ -162,93 +163,100 @@ msgid "Your note was added."
 msgstr "Uw notitie is toegevoegd."
 
 #: ./Service/Decisions.php:78
+#: ./Service/Decisions.php:89
+#: ./Service/Decisions.php:110
+#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:173
+#: ./Service/Decisions.php:191
+#: ./Service/Decisions.php:208
+#: ./Service/Decisions.php:224
 msgid "Another moderator has already handled this report, or it has changed. Have another look before you act."
 msgstr "Een andere moderator heeft deze melding al afgehandeld, of ze is gewijzigd. Kijk er nog eens naar voordat u iets doet."
 
 #: ./Service/Decisions.php:86
-#: ./Service/Decisions.php:96
-#: ./Service/Decisions.php:113
+#: ./Service/Decisions.php:98
+#: ./Service/Decisions.php:122
 msgid "This report is already resolved."
 msgstr "Deze melding is al afgehandeld."
 
-#: ./Service/Decisions.php:92
+#: ./Service/Decisions.php:94
 msgid "The report was dismissed."
 msgstr "De melding is afgewezen."
 
-#: ./Service/Decisions.php:99
+#: ./Service/Decisions.php:101
 msgid "A profile can't be removed. You can ban the member instead."
 msgstr "Een profiel kan niet worden verwijderd. U kunt in plaats daarvan het lid blokkeren."
 
-#: ./Service/Decisions.php:109
+#: ./Service/Decisions.php:118
 msgid "The content was removed."
 msgstr "De inhoud is verwijderd."
 
-#: ./Service/Decisions.php:109
+#: ./Service/Decisions.php:118
 msgid "The content was already gone. The report is resolved."
 msgstr "De inhoud was al weg. De melding is afgehandeld."
 
-#: ./Service/Decisions.php:117
+#: ./Service/Decisions.php:126
 msgid "There is no member of this site to ban here."
 msgstr "Hier is geen lid van deze site om te blokkeren."
 
-#: ./Service/Decisions.php:152
+#: ./Service/Decisions.php:163
 msgid "Only a dismissed report can be reopened."
 msgstr "Alleen een afgewezen melding kan worden heropend."
 
-#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:166
 msgid "There is a newer open report about the same thing. Handle that one instead."
 msgstr "Er is een nieuwere open melding over hetzelfde. Handel die af."
 
-#: ./Service/Decisions.php:164
+#: ./Service/Decisions.php:177
 msgid "The report is back in the unresolved queue."
 msgstr "De melding staat weer in de wachtrij met onafgehandelde meldingen."
 
-#: ./Service/Decisions.php:168
+#: ./Service/Decisions.php:181
 msgid "There is nothing to restore here."
 msgstr "Hier is niets om te herstellen."
 
-#: ./Service/Decisions.php:171
+#: ./Service/Decisions.php:184
 msgid "The content couldn't be restored: its post no longer exists."
 msgstr "De inhoud kon niet worden hersteld: het bijbehorende bericht bestaat niet meer."
 
-#: ./Service/Decisions.php:181
+#: ./Service/Decisions.php:196
 msgid "The content was restored."
 msgstr "De inhoud is hersteld."
 
-#: ./Service/Decisions.php:185
+#: ./Service/Decisions.php:200
 msgid "There is nothing to delete here."
 msgstr "Hier is niets om te verwijderen."
 
-#: ./Service/Decisions.php:188
+#: ./Service/Decisions.php:203
 msgid "The post couldn't be deleted."
 msgstr "Het bericht kon niet worden verwijderd."
 
-#: ./Service/Decisions.php:195
+#: ./Service/Decisions.php:212
 msgid "The content was deleted permanently."
 msgstr "De inhoud is definitief verwijderd."
 
-#: ./Service/Decisions.php:200
+#: ./Service/Decisions.php:217
 msgid "There is no ban to lift here."
 msgstr "Hier is geen blokkade om op te heffen."
 
-#: ./Service/Decisions.php:211
+#: ./Service/Decisions.php:230
 msgid "That isn't something you can do with a report."
 msgstr "Dat kunt u met een melding niet doen."
 
-#: ./Service/ModerationTwigExtension.php:64
-#: ./Service/ModerationTwigExtension.php:92
+#: ./Service/ModerationTwigExtension.php:67
+#: ./Service/ModerationTwigExtension.php:95
 msgid "View in moderation queue"
 msgstr "Bekijken in de moderatiewachtrij"
 
-#: ./Service/ModerationTwigExtension.php:68
+#: ./Service/ModerationTwigExtension.php:71
 msgid "Report post"
 msgstr "Bericht melden"
 
-#: ./Service/ModerationTwigExtension.php:97
+#: ./Service/ModerationTwigExtension.php:100
 msgid "Report comment"
 msgstr "Reactie melden"
 
-#: ./Service/ModerationTwigExtension.php:114
+#: ./Service/ModerationTwigExtension.php:117
 #: ./templates/default/moderation/admin/_case.html.twig:74
 #: ./templates/default/moderation/admin/useraction.html.twig:2
 msgid "Moderation record"
@@ -350,23 +358,28 @@ msgstr "Iets anders"
 msgid "Tell the moderators in your own words"
 msgstr "Vertel het de moderators in uw eigen woorden"
 
-#: ./Service/Reasons.php:77
+#: ./Service/Reasons.php:83
 msgid "Dismissed"
 msgstr "Afgewezen"
 
-#: ./Service/Reasons.php:78
+#: ./Service/Reasons.php:84
 msgid "Content removed"
 msgstr "Inhoud verwijderd"
 
-#: ./Service/Reasons.php:79
+#: ./Service/Reasons.php:85
+#: ./templates/default/moderation/admin/_case.html.twig:42
+msgid "Deleted permanently"
+msgstr "Definitief verwijderd"
+
+#: ./Service/Reasons.php:86
 msgid "Content restored"
 msgstr "Inhoud hersteld"
 
-#: ./Service/Reasons.php:80
+#: ./Service/Reasons.php:87
 msgid "Member banned"
 msgstr "Lid geblokkeerd"
 
-#: ./Service/Reasons.php:81
+#: ./Service/Reasons.php:88
 msgid "Ban lifted"
 msgstr "Blokkade opgeheven"
 
@@ -443,10 +456,6 @@ msgstr "Het profiel openen"
 #: ./templates/default/moderation/admin/_case.html.twig:41
 msgid "Open it on the site"
 msgstr "Op de site openen"
-
-#: ./templates/default/moderation/admin/_case.html.twig:42
-msgid "Deleted permanently"
-msgstr "Definitief verwijderd"
 
 #: ./templates/default/moderation/admin/_case.html.twig:43
 msgid "Removed"

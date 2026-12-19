@@ -11,7 +11,7 @@ final class RedrawnPage
 {
     /**
      * The page as the legacy page drew it, for the parts of it that were redrawn since the recording (the recording of an XHR case is not written again): the
-     * quick-create cards of audio and RSVP have icons of their own, a profile has its "More" menu and a heading class for it, and the Portfolios plugin's head lines and navigation item.
+     * quick-create cards of audio and RSVP have icons of their own, a profile has its "More" menu and a heading class for it, the Portfolios plugin's head lines and navigation item, the static pages' navigation item, the site's address on the root element and the script loaded as a module.
      */
     public static function asRecorded(string $body): string
     {
@@ -26,6 +26,15 @@ final class RedrawnPage
         // the Portfolios plugin (on for a new site): its style sheet and script in the head (a signed-in member's pages have them), its item in the side navigation
         $body = (string) preg_replace('#<link rel="stylesheet" href="[^"]*/IdnoPlugins/Portfolios/css/portfolios\.css">\n<script src="[^"]*/IdnoPlugins/Portfolios/js/portfolios\.js" defer></script>\n#', '', $body);
 
-        return (string) preg_replace('#<li>\n<a href="[^"]*/profile/[^"/]+/portfolios" class="idno-nav-item[^"]*"[^>]*>(?:(?!</a>).)*?<span class="idno-nav-label">Portfolios</span>\s*</a>\n</li>\n#s', '', $body);
+        $body = (string) preg_replace('#<li>\n<a href="[^"]*/profile/[^"/]+/portfolios" class="idno-nav-item[^"]*"[^>]*>(?:(?!</a>).)*?<span class="idno-nav-label">Portfolios</span>\s*</a>\n</li>\n#s', '', $body);
+        // the static pages' item in the side navigation (a site with a page the viewer may read has it)
+        $body = (string) preg_replace('#<li>\n<a href="[^"]*/pages/" class="idno-nav-item[^"]*"[^>]*>(?:(?!</a>).)*?<span class="idno-nav-label">Pages</span>\s*</a>\n</li>\n#s', '', $body);
+
+        // the site's address on the root element, and the look's script loaded as a module
+        return str_replace(
+            [' data-site-url="{site}/"', '<script type="module" src="{site}/js/idno-2026.min.js"></script>'],
+            ['', '<script src="{site}/js/idno-2026.min.js" defer></script>'],
+            $body
+        );
     }
 }

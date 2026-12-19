@@ -12,29 +12,29 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./ContentType.php:8
+#: ./ContentType.php:13
 msgid "Post"
 msgstr ""
 
-#: ./ContentType.php:9
+#: ./ContentType.php:14
 msgid "Posts"
 msgstr ""
 
-#: ./ContentType.php:17
+#: ./ContentType.php:25
 msgid "Write a post"
 msgstr ""
 
-#: ./ContentType.php:20
+#: ./ContentType.php:28
 #: ./templates/classic/entity/Entry/edit.tpl.php:58
 #: ./templates/default/entity/Entry/edit.html.twig:11
 msgid "Edit post"
 msgstr ""
 
-#: ./ContentType.php:25
+#: ./ContentType.php:36
 msgid "Long-form post"
 msgstr ""
 
-#: ./Entry.php:166
+#: ./Entry.php:195
 msgid "Add some text before saving your post."
 msgstr ""
 

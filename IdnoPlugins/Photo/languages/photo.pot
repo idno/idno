@@ -12,44 +12,44 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./ContentType.php:8
+#: ./ContentType.php:13
 msgid "Photo"
 msgstr ""
 
-#: ./ContentType.php:9
+#: ./ContentType.php:14
 msgid "Photos"
 msgstr ""
 
-#: ./ContentType.php:16
+#: ./ContentType.php:24
 msgid "Upload a photo"
 msgstr ""
 
-#: ./ContentType.php:19
+#: ./ContentType.php:27
 msgid "Edit photo details"
 msgstr ""
 
-#: ./ContentType.php:24
+#: ./ContentType.php:35
 msgid "Image post"
 msgstr ""
 
-#: ./Photo.php:15
+#: ./Photo.php:31
 msgid "Untitled"
 msgstr ""
 
-#: ./Photo.php:310
+#: ./Photo.php:336
 #, php-format
 msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
 msgstr ""
 
-#: ./Photo.php:316
+#: ./Photo.php:342
 msgid "This image seems to contain malicious code, so it can't be uploaded."
 msgstr ""
 
-#: ./Photo.php:326
+#: ./Photo.php:352
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr ""
 
-#: ./Photo.php:394
+#: ./Photo.php:420
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr ""
@@ -101,22 +101,23 @@ msgstr ""
 msgid "Publish"
 msgstr ""
 
-#: ./templates/default/entity/Photo.html.twig:12
+#: ./templates/default/entity/Photo.html.twig:13
 #, php-format
 msgid "%d picture"
 msgid_plural "%d pictures"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ./templates/default/entity/Photo.html.twig:27
+#: ./templates/default/entity/Photo.html.twig:28
 msgid "Previous picture"
 msgstr ""
 
-#: ./templates/default/entity/Photo.html.twig:28
+#: ./templates/default/entity/Photo.html.twig:29
 msgid "Next picture"
 msgstr ""
 
-#: ./templates/default/entity/Photo.html.twig:29
+#: ./templates/default/entity/Photo.html.twig:30
+#: ./templates/default/entity/Photo.html.twig:31
 #, php-format
 msgid "Picture %d of %d"
 msgstr ""

@@ -12,40 +12,40 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
-#: ./ContentType.php:9
+#: ./ContentType.php:13
+#: ./ContentType.php:14
 #: ./templates/markdown/entity/Media.tpl.php:20
 msgid "Audio"
 msgstr "오디오"
 
-#: ./ContentType.php:21
+#: ./ContentType.php:32
 #: ./templates/classic/entity/Media/edit.tpl.php:27
 #: ./templates/default/entity/Media/edit.html.twig:14
 msgid "Upload audio"
 msgstr "오디오 업로드"
 
-#: ./ContentType.php:24
+#: ./ContentType.php:35
 msgid "Edit audio details"
 msgstr "오디오 정보 수정"
 
-#: ./Media.php:12
+#: ./Media.php:26
 msgid "Untitled"
 msgstr "제목 없음"
 
-#: ./Media.php:139
+#: ./Media.php:216
 msgid "No file was attached."
 msgstr "첨부된 파일이 없습니다."
 
-#: ./Media.php:145
+#: ./Media.php:222
 #, php-format
 msgid "This doesn't seem to be a media file: %s"
 msgstr "미디어 파일이 아닌 것 같아요: %s"
 
-#: ./Media.php:151
+#: ./Media.php:228
 msgid "We couldn't access your media. Please try again."
 msgstr "미디어에 접근할 수 없었어요. 다시 시도해 주세요."
 
-#: ./Media.php:165
+#: ./Media.php:242
 msgid "An audio or video post needs a file, and none arrived, so nothing was saved. Choose a file and try again."
 msgstr "오디오 또는 동영상 게시물에는 파일이 필요한데 받은 파일이 없어서 아무것도 저장하지 않았어요. 파일을 선택하고 다시 시도해 주세요."
 

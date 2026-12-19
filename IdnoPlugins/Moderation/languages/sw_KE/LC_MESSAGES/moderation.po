@@ -6,137 +6,138 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 22:07+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/MemberController.php:70
-#: ./Http/QueueController.php:125
+#: ./Http/MemberController.php:73
+#: ./Http/QueueController.php:130
 #: ./templates/default/moderation/admin/header.html.twig:11
 #: ./templates/default/moderation/admin/menu.html.twig:5
 msgid "Moderation"
 msgstr "Usimamizi"
 
-#: ./Http/MemberController.php:102
+#: ./Http/MemberController.php:105
 msgid "That isn't something you can do here."
 msgstr "Huwezi kufanya hilo hapa."
 
-#: ./Http/ReportController.php:72
+#: ./Http/ReportController.php:75
 msgid "A moderator will review it, and we'll email you when it has been looked at."
 msgstr "Msimamizi atalipitia, na tutakutumia barua pepe litakapokaguliwa."
 
-#: ./Http/ReportController.php:97
+#: ./Http/ReportController.php:100
 #: ./Service/Reporting.php:50
 msgid "You can't report yourself or something you posted."
 msgstr "Huwezi kujiripoti wala kuripoti ulichochapisha."
 
-#: ./Http/ReportController.php:99
+#: ./Http/ReportController.php:102
 msgid "This person"
 msgstr "Mtu huyu"
 
-#: ./Http/ReportController.php:101
+#: ./Http/ReportController.php:104
 msgid "Report this comment"
 msgstr "Ripoti maoni haya"
 
-#: ./Http/ReportController.php:102
-#: ./Service/ModerationTwigExtension.php:71
-#: ./Service/ModerationTwigExtension.php:116
+#: ./Http/ReportController.php:105
+#: ./Service/ModerationTwigExtension.php:74
+#: ./Service/ModerationTwigExtension.php:119
 #, php-format
 msgid "Report %s"
 msgstr "Ripoti %s"
 
-#: ./Http/ReportController.php:103
+#: ./Http/ReportController.php:106
 msgid "Report this post"
 msgstr "Ripoti chapisho hili"
 
-#: ./Http/SettingsController.php:53
+#: ./Http/SettingsController.php:56
 #: ./templates/default/moderation/admin/settings.html.twig:3
 msgid "These settings are fixed by the site's configuration."
 msgstr "Mipangilio hii imewekwa na usanidi wa tovuti."
 
-#: ./Http/SettingsController.php:55
+#: ./Http/SettingsController.php:58
 msgid "That doesn't look like an email address."
 msgstr "Hiyo haionekani kama anwani ya barua pepe."
 
-#: ./Http/SettingsController.php:58
+#: ./Http/SettingsController.php:61
 msgid "Your moderation settings were saved."
 msgstr "Mipangilio yako ya usimamizi imehifadhiwa."
 
-#: ./Http/SettingsController.php:65
+#: ./Http/SettingsController.php:68
 msgid "Moderation settings"
 msgstr "Mipangilio ya usimamizi"
 
 #: ./Service/Bans.php:38
-#: ./Service/Bans.php:73
+#: ./Service/Bans.php:81
 msgid "That member doesn't exist any more."
 msgstr "Mwanachama huyo hayupo tena."
 
-#: ./Service/Bans.php:42
+#: ./Service/Bans.php:51
 msgid "That member is already banned."
 msgstr "Mwanachama huyo ameshazuiwa."
 
-#: ./Service/Bans.php:47
+#: ./Service/Bans.php:56
 msgid "You can't ban yourself."
 msgstr "Huwezi kujizuia mwenyewe."
 
-#: ./Service/Bans.php:50
+#: ./Service/Bans.php:59
 msgid "The last administrator can't be banned."
 msgstr "Msimamizi wa mwisho hawezi kuzuiwa."
 
-#: ./Service/Bans.php:61
+#: ./Service/Bans.php:69
 #, php-format
 msgid "%s has been banned."
 msgstr "%s amezuiwa."
 
-#: ./Service/Bans.php:77
+#: ./Service/Bans.php:85
 msgid "That member isn't banned."
 msgstr "Mwanachama huyo hajazuiwa."
 
-#: ./Service/Bans.php:87
+#: ./Service/Bans.php:95
 #, php-format
 msgid "%s's ban has been lifted."
 msgstr "Kizuizi cha %s kimeondolewa."
 
-#: ./Service/CaseViews.php:67
-#: ./Service/CaseViews.php:210
+#: ./Service/CaseViews.php:73
+#: ./Service/CaseViews.php:217
 #: ./templates/email-text/moderation/mail.txt.twig:3
 #: ./templates/email/moderation/mail.html.twig:6
 msgid "someone"
 msgstr "mtu fulani"
 
-#: ./Service/CaseViews.php:104
+#: ./Service/CaseViews.php:110
 #: ./templates/default/moderation/admin/header.html.twig:4
 #: ./templates/default/moderation/admin/member.html.twig:61
 msgid "Unresolved"
 msgstr "Haijatatuliwa"
 
-#: ./Service/CaseViews.php:104
-#: ./Service/CaseViews.php:106
+#: ./Service/CaseViews.php:110
+#: ./Service/CaseViews.php:112
 #: ./templates/default/moderation/admin/header.html.twig:5
 msgid "Resolved"
 msgstr "Zilizotatuliwa"
 
-#: ./Service/CaseViews.php:169
+#: ./Service/CaseViews.php:175
 msgid "Already gone"
 msgstr "Tayari imeondolewa"
 
-#: ./Service/CaseViews.php:170
+#: ./Service/CaseViews.php:176
+#: ./Service/CaseViews.php:177
 msgid "Posts hidden"
 msgstr "Machapisho yamefichwa"
 
-#: ./Service/CaseViews.php:213
+#: ./Service/CaseViews.php:220
 #, php-format
 msgid "Comment by %s"
 msgstr "Maoni ya %s"
 
-#: ./Service/CaseViews.php:214
+#: ./Service/CaseViews.php:221
 #, php-format
 msgid "Profile: %s"
 msgstr "Wasifu: %s"
 
-#: ./Service/CaseViews.php:215
+#: ./Service/CaseViews.php:222
 #, php-format
 msgid "Post by %s"
 msgstr "Chapisho la %s"
@@ -162,93 +163,100 @@ msgid "Your note was added."
 msgstr "Dokezo lako limeongezwa."
 
 #: ./Service/Decisions.php:78
+#: ./Service/Decisions.php:89
+#: ./Service/Decisions.php:110
+#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:173
+#: ./Service/Decisions.php:191
+#: ./Service/Decisions.php:208
+#: ./Service/Decisions.php:224
 msgid "Another moderator has already handled this report, or it has changed. Have another look before you act."
 msgstr "Msimamizi mwingine ameshashughulikia ripoti hii, au imebadilika. Iangalie tena kabla ya kuchukua hatua."
 
 #: ./Service/Decisions.php:86
-#: ./Service/Decisions.php:96
-#: ./Service/Decisions.php:113
+#: ./Service/Decisions.php:98
+#: ./Service/Decisions.php:122
 msgid "This report is already resolved."
 msgstr "Ripoti hii imeshatatuliwa."
 
-#: ./Service/Decisions.php:92
+#: ./Service/Decisions.php:94
 msgid "The report was dismissed."
 msgstr "Ripoti imetupiliwa mbali."
 
-#: ./Service/Decisions.php:99
+#: ./Service/Decisions.php:101
 msgid "A profile can't be removed. You can ban the member instead."
 msgstr "Wasifu hauwezi kuondolewa. Unaweza kumzuia mwanachama badala yake."
 
-#: ./Service/Decisions.php:109
+#: ./Service/Decisions.php:118
 msgid "The content was removed."
 msgstr "Maudhui yameondolewa."
 
-#: ./Service/Decisions.php:109
+#: ./Service/Decisions.php:118
 msgid "The content was already gone. The report is resolved."
 msgstr "Maudhui yalikuwa yameshaondoka. Ripoti imetatuliwa."
 
-#: ./Service/Decisions.php:117
+#: ./Service/Decisions.php:126
 msgid "There is no member of this site to ban here."
 msgstr "Hapa hakuna mwanachama wa tovuti hii wa kumzuia."
 
-#: ./Service/Decisions.php:152
+#: ./Service/Decisions.php:163
 msgid "Only a dismissed report can be reopened."
 msgstr "Ripoti iliyotupiliwa mbali pekee ndiyo inaweza kufunguliwa tena."
 
-#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:166
 msgid "There is a newer open report about the same thing. Handle that one instead."
 msgstr "Kuna ripoti mpya zaidi iliyo wazi kuhusu jambo hilohilo. Shughulikia hiyo badala yake."
 
-#: ./Service/Decisions.php:164
+#: ./Service/Decisions.php:177
 msgid "The report is back in the unresolved queue."
 msgstr "Ripoti imerudi kwenye foleni ya zisizotatuliwa."
 
-#: ./Service/Decisions.php:168
+#: ./Service/Decisions.php:181
 msgid "There is nothing to restore here."
 msgstr "Hapa hakuna cha kurejesha."
 
-#: ./Service/Decisions.php:171
+#: ./Service/Decisions.php:184
 msgid "The content couldn't be restored: its post no longer exists."
 msgstr "Maudhui hayakuweza kurejeshwa: chapisho lake halipo tena."
 
-#: ./Service/Decisions.php:181
+#: ./Service/Decisions.php:196
 msgid "The content was restored."
 msgstr "Maudhui yamerejeshwa."
 
-#: ./Service/Decisions.php:185
+#: ./Service/Decisions.php:200
 msgid "There is nothing to delete here."
 msgstr "Hapa hakuna cha kufuta."
 
-#: ./Service/Decisions.php:188
+#: ./Service/Decisions.php:203
 msgid "The post couldn't be deleted."
 msgstr "Chapisho halikuweza kufutwa."
 
-#: ./Service/Decisions.php:195
+#: ./Service/Decisions.php:212
 msgid "The content was deleted permanently."
 msgstr "Maudhui yamefutwa kabisa."
 
-#: ./Service/Decisions.php:200
+#: ./Service/Decisions.php:217
 msgid "There is no ban to lift here."
 msgstr "Hapa hakuna kizuizi cha kuondoa."
 
-#: ./Service/Decisions.php:211
+#: ./Service/Decisions.php:230
 msgid "That isn't something you can do with a report."
 msgstr "Huwezi kufanya hilo na ripoti."
 
-#: ./Service/ModerationTwigExtension.php:64
-#: ./Service/ModerationTwigExtension.php:92
+#: ./Service/ModerationTwigExtension.php:67
+#: ./Service/ModerationTwigExtension.php:95
 msgid "View in moderation queue"
 msgstr "Tazama kwenye foleni ya usimamizi"
 
-#: ./Service/ModerationTwigExtension.php:68
+#: ./Service/ModerationTwigExtension.php:71
 msgid "Report post"
 msgstr "Ripoti chapisho"
 
-#: ./Service/ModerationTwigExtension.php:97
+#: ./Service/ModerationTwigExtension.php:100
 msgid "Report comment"
 msgstr "Ripoti maoni"
 
-#: ./Service/ModerationTwigExtension.php:114
+#: ./Service/ModerationTwigExtension.php:117
 #: ./templates/default/moderation/admin/_case.html.twig:74
 #: ./templates/default/moderation/admin/useraction.html.twig:2
 msgid "Moderation record"
@@ -350,23 +358,28 @@ msgstr "Kitu kingine"
 msgid "Tell the moderators in your own words"
 msgstr "Waeleze wasimamizi kwa maneno yako mwenyewe"
 
-#: ./Service/Reasons.php:77
+#: ./Service/Reasons.php:83
 msgid "Dismissed"
 msgstr "Imetupiliwa mbali"
 
-#: ./Service/Reasons.php:78
+#: ./Service/Reasons.php:84
 msgid "Content removed"
 msgstr "Maudhui yameondolewa"
 
-#: ./Service/Reasons.php:79
+#: ./Service/Reasons.php:85
+#: ./templates/default/moderation/admin/_case.html.twig:42
+msgid "Deleted permanently"
+msgstr "Imefutwa kabisa"
+
+#: ./Service/Reasons.php:86
 msgid "Content restored"
 msgstr "Maudhui yamerejeshwa"
 
-#: ./Service/Reasons.php:80
+#: ./Service/Reasons.php:87
 msgid "Member banned"
 msgstr "Mwanachama amezuiwa"
 
-#: ./Service/Reasons.php:81
+#: ./Service/Reasons.php:88
 msgid "Ban lifted"
 msgstr "Kizuizi kimeondolewa"
 
@@ -443,10 +456,6 @@ msgstr "Fungua wasifu"
 #: ./templates/default/moderation/admin/_case.html.twig:41
 msgid "Open it on the site"
 msgstr "Ifungue kwenye tovuti"
-
-#: ./templates/default/moderation/admin/_case.html.twig:42
-msgid "Deleted permanently"
-msgstr "Imefutwa kabisa"
 
 #: ./templates/default/moderation/admin/_case.html.twig:43
 msgid "Removed"

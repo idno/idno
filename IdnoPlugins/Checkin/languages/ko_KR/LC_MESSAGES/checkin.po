@@ -12,45 +12,45 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./Checkin.php:39
+#: ./Checkin.php:52
 #, php-format
 msgid "Checked into %s"
 msgstr "%s에 체크인했어요"
 
-#: ./Checkin.php:40
+#: ./Checkin.php:53
 msgid "somewhere nearby"
 msgstr "근처 어딘가"
 
-#: ./Checkin.php:282
+#: ./Checkin.php:332
 msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
 msgstr "좌표에는 -90에서 90 사이의 위도와 -180에서 180 사이의 경도를 소수로 입력해야 해요. 둘 다 비워 두고 장소만 입력해도 돼요."
 
-#: ./Checkin.php:305
+#: ./Checkin.php:355
 msgid "Choose a location before saving your check-in."
 msgstr "체크인을 저장하기 전에 위치를 선택하세요."
 
-#: ./ContentType.php:8
+#: ./ContentType.php:14
 #: ./templates/classic/entity/Checkin/edit.tpl.php:34
 #: ./templates/default/entity/Checkin/edit.html.twig:21
 #: ./templates/markdown/entity/Checkin.tpl.php:18
 msgid "Location"
 msgstr "체크인"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:15
 msgid "Locations"
 msgstr "체크인"
 
-#: ./ContentType.php:19
+#: ./ContentType.php:28
 #: ./templates/classic/entity/Checkin/edit.tpl.php:39
 #: ./templates/default/entity/Checkin/edit.html.twig:26
 msgid "Where are you?"
 msgstr "지금 어디에 있나요?"
 
-#: ./ContentType.php:22
+#: ./ContentType.php:31
 msgid "Edit check-in"
 msgstr "체크인 수정"
 
-#: ./ContentType.php:27
+#: ./ContentType.php:39
 msgid "Share location"
 msgstr "위치 공유"
 

@@ -33,4 +33,26 @@ final class EventTimezoneTest extends PrivateSiteTestCase
             $this->assertStringContainsString('A meeting somewhere odd', $page->body, $address);
         }
     }
+
+    /** Catches: an event at 18:00 in Los Angeles published to calendars and readers as 18:00 UTC, eight hours early. */
+    public function testAnEventsPublishedTimesCarryItsOwnTimeZone(): void
+    {
+        $this->registerUser('ada');
+        $url = $this->runInSite(<<<'PHP'
+        $event = new \IdnoPlugins\Event\Event();
+        foreach (['title' => 'Garden meetup', 'body' => 'Bring gloves.', 'starttime' => '2027-01-15 18:00', 'endtime' => '2027-01-15 20:00', 'timezone' => 'America/Los_Angeles'] as $name => $value) {
+            $event->$name = $value;
+        }
+        $event->setOwner(\Idno\Entities\User::getByHandle('ada'));
+        $event->setAccess('PUBLIC');
+        $event->setPublishStatus('published');
+        $event->save(true);
+        return $event->getURL();
+        PHP);
+
+        $page = $this->site()->request('GET', (string) parse_url((string) $url, PHP_URL_PATH));
+        $this->assertSame(200, $page->status, $this->serverLog());
+        $this->assertMatchesRegularExpression('~class="dt-start"\s+datetime="2027-01-15T18:00:00-08:00"~', $page->body);
+        $this->assertMatchesRegularExpression('~class="dt-end"\s+datetime="2027-01-15T20:00:00-08:00"~', $page->body);
+    }
 }

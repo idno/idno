@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: indiepub\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 09:09+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -12,42 +12,42 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./Http/AccountController.php:49
+#: ./Http/AccountController.php:52
 msgid "IndiePub accounts"
 msgstr ""
 
-#: ./Http/AccountController.php:65
+#: ./Http/AccountController.php:71
 msgid "Client ID can't be blank."
 msgstr ""
 
-#: ./Http/AccountController.php:68
+#: ./Http/AccountController.php:74
 msgid "Redirect URI can't be blank."
 msgstr ""
 
-#: ./Http/AccountController.php:94
+#: ./Http/AccountController.php:103
 msgid "Nothing to revoke."
 msgstr ""
 
-#: ./Http/AccountController.php:96
+#: ./Http/AccountController.php:105
 msgid "No IndiePub account with that token."
 msgstr ""
 
-#: ./Http/ApproveController.php:60
+#: ./Http/ApproveController.php:66
 msgid "You can only approve a sign-in as yourself."
 msgstr ""
 
-#: ./Http/AuthController.php:75
+#: ./Http/AuthController.php:78
 #, php-format
 msgid "\"%s\" does not match the logged in user \"%s\"."
 msgstr ""
 
-#: ./Http/AuthController.php:96
+#: ./Http/AuthController.php:99
 #: ./templates/default/indiepub/auth.html.twig:5
 #: ./templates/default/indiepub/auth.html.twig:25
 msgid "Authenticate"
 msgstr ""
 
-#: ./Http/AuthController.php:96
+#: ./Http/AuthController.php:99
 #: ./templates/default/indiepub/auth.html.twig:5
 #: ./templates/default/indiepub/auth.html.twig:25
 msgid "Authorize"
@@ -104,34 +104,34 @@ msgid "Token:"
 msgstr ""
 
 #: ./templates/classic/account/indiepub.tpl.php:43
-#: ./templates/default/account/indiepub.html.twig:28
+#: ./templates/default/account/indiepub.html.twig:33
 msgid "Revoke access"
 msgstr ""
 
 #: ./templates/classic/account/indiepub.tpl.php:53
 #: ./templates/classic/account/indiepub.tpl.php:57
-#: ./templates/default/account/indiepub.html.twig:39
 #: ./templates/default/account/indiepub.html.twig:44
+#: ./templates/default/account/indiepub.html.twig:49
 msgid "Add Micropub account"
 msgstr ""
 
 #: ./templates/classic/account/indiepub.tpl.php:60
-#: ./templates/default/account/indiepub.html.twig:45
+#: ./templates/default/account/indiepub.html.twig:50
 msgid "To add a Micropub client account manually and generate an API token, enter the details below."
 msgstr ""
 
 #: ./templates/classic/account/indiepub.tpl.php:65
-#: ./templates/default/account/indiepub.html.twig:49
+#: ./templates/default/account/indiepub.html.twig:54
 msgid "Client ID"
 msgstr ""
 
 #: ./templates/classic/account/indiepub.tpl.php:71
-#: ./templates/default/account/indiepub.html.twig:53
+#: ./templates/default/account/indiepub.html.twig:58
 msgid "Redirect URI"
 msgstr ""
 
 #: ./templates/classic/account/indiepub.tpl.php:75
-#: ./templates/default/account/indiepub.html.twig:57
+#: ./templates/default/account/indiepub.html.twig:62
 msgid "Save"
 msgstr ""
 
@@ -144,7 +144,15 @@ msgstr ""
 msgid "Manage third-party apps authorized to post to your site via Micropub."
 msgstr ""
 
+#: ./templates/default/account/indiepub.html.twig:25
+msgid "Access token"
+msgstr ""
+
 #: ./templates/default/account/indiepub.html.twig:27
+msgid "Give this token to the app. Anyone who has it can post as you."
+msgstr ""
+
+#: ./templates/default/account/indiepub.html.twig:32
 msgid "Are you sure you want to revoke this token?"
 msgstr ""
 

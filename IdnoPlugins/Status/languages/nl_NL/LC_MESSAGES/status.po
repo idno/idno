@@ -12,30 +12,30 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
-#: ./Status.php:13
+#: ./ContentType.php:14
+#: ./Status.php:26
 msgid "Status update"
 msgstr "Statusupdate"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:15
 msgid "Status updates"
 msgstr "Statusupdates"
 
-#: ./ContentType.php:21
+#: ./ContentType.php:30
 msgid "What are you up to?"
 msgstr "Wat ben je aan het doen?"
 
-#: ./ContentType.php:24
+#: ./ContentType.php:33
 #: ./templates/classic/entity/Status/edit.tpl.php:32
 #: ./templates/default/entity/Status/edit.html.twig:8
 msgid "Edit status update"
 msgstr "Statusupdate bewerken"
 
-#: ./ContentType.php:40
+#: ./ContentType.php:54
 msgid "Short update"
 msgstr "Korte update"
 
-#: ./Status.php:135
+#: ./Status.php:172
 msgid "You can't save an empty status update."
 msgstr "Je kunt geen lege statusupdate opslaan."
 

@@ -463,4 +463,43 @@
     overflow: hidden;
     margin: var(--spacing-gap) 0;
   }
+
+  /* The members suggested while an @-mention is typed (js/modules/mentions.js places it under the field). */
+  .idno-mention-list {
+    position: absolute;
+    z-index: 60;
+    max-height: 14rem;
+    overflow-y: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+  }
+
+  .idno-mention-list[hidden] {
+    display: none;
+  }
+
+  .idno-mention-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    cursor: pointer;
+  }
+
+  .idno-mention-item:hover {
+    background: var(--color-bg);
+  }
+
+  .idno-mention-item img {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+  }
+
+  .idno-mention-item small {
+    color: var(--color-text-secondary);
+  }
 }

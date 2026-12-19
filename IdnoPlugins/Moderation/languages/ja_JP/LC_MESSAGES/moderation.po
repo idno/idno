@@ -6,137 +6,138 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 22:07+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/MemberController.php:70
-#: ./Http/QueueController.php:125
+#: ./Http/MemberController.php:73
+#: ./Http/QueueController.php:130
 #: ./templates/default/moderation/admin/header.html.twig:11
 #: ./templates/default/moderation/admin/menu.html.twig:5
 msgid "Moderation"
 msgstr "モデレーション"
 
-#: ./Http/MemberController.php:102
+#: ./Http/MemberController.php:105
 msgid "That isn't something you can do here."
 msgstr "ここではその操作はできません。"
 
-#: ./Http/ReportController.php:72
+#: ./Http/ReportController.php:75
 msgid "A moderator will review it, and we'll email you when it has been looked at."
 msgstr "モデレーターが確認し、確認が終わりましたらメールでお知らせします。"
 
-#: ./Http/ReportController.php:97
+#: ./Http/ReportController.php:100
 #: ./Service/Reporting.php:50
 msgid "You can't report yourself or something you posted."
 msgstr "自分自身や自分が投稿したものは通報できません。"
 
-#: ./Http/ReportController.php:99
+#: ./Http/ReportController.php:102
 msgid "This person"
 msgstr "この人"
 
-#: ./Http/ReportController.php:101
+#: ./Http/ReportController.php:104
 msgid "Report this comment"
 msgstr "このコメントを通報"
 
-#: ./Http/ReportController.php:102
-#: ./Service/ModerationTwigExtension.php:71
-#: ./Service/ModerationTwigExtension.php:116
+#: ./Http/ReportController.php:105
+#: ./Service/ModerationTwigExtension.php:74
+#: ./Service/ModerationTwigExtension.php:119
 #, php-format
 msgid "Report %s"
 msgstr "%s を通報"
 
-#: ./Http/ReportController.php:103
+#: ./Http/ReportController.php:106
 msgid "Report this post"
 msgstr "この投稿を通報"
 
-#: ./Http/SettingsController.php:53
+#: ./Http/SettingsController.php:56
 #: ./templates/default/moderation/admin/settings.html.twig:3
 msgid "These settings are fixed by the site's configuration."
 msgstr "これらの設定はサイトの構成で固定されています。"
 
-#: ./Http/SettingsController.php:55
+#: ./Http/SettingsController.php:58
 msgid "That doesn't look like an email address."
 msgstr "メールアドレスのようには見えません。"
 
-#: ./Http/SettingsController.php:58
+#: ./Http/SettingsController.php:61
 msgid "Your moderation settings were saved."
 msgstr "モデレーション設定を保存しました。"
 
-#: ./Http/SettingsController.php:65
+#: ./Http/SettingsController.php:68
 msgid "Moderation settings"
 msgstr "モデレーション設定"
 
 #: ./Service/Bans.php:38
-#: ./Service/Bans.php:73
+#: ./Service/Bans.php:81
 msgid "That member doesn't exist any more."
 msgstr "そのメンバーはもう存在しません。"
 
-#: ./Service/Bans.php:42
+#: ./Service/Bans.php:51
 msgid "That member is already banned."
 msgstr "そのメンバーはすでに凍結されています。"
 
-#: ./Service/Bans.php:47
+#: ./Service/Bans.php:56
 msgid "You can't ban yourself."
 msgstr "自分自身を凍結することはできません。"
 
-#: ./Service/Bans.php:50
+#: ./Service/Bans.php:59
 msgid "The last administrator can't be banned."
 msgstr "最後の管理者は凍結できません。"
 
-#: ./Service/Bans.php:61
+#: ./Service/Bans.php:69
 #, php-format
 msgid "%s has been banned."
 msgstr "%s は凍結されました。"
 
-#: ./Service/Bans.php:77
+#: ./Service/Bans.php:85
 msgid "That member isn't banned."
 msgstr "そのメンバーは凍結されていません。"
 
-#: ./Service/Bans.php:87
+#: ./Service/Bans.php:95
 #, php-format
 msgid "%s's ban has been lifted."
 msgstr "%s の凍結を解除しました。"
 
-#: ./Service/CaseViews.php:67
-#: ./Service/CaseViews.php:210
+#: ./Service/CaseViews.php:73
+#: ./Service/CaseViews.php:217
 #: ./templates/email-text/moderation/mail.txt.twig:3
 #: ./templates/email/moderation/mail.html.twig:6
 msgid "someone"
 msgstr "誰か"
 
-#: ./Service/CaseViews.php:104
+#: ./Service/CaseViews.php:110
 #: ./templates/default/moderation/admin/header.html.twig:4
 #: ./templates/default/moderation/admin/member.html.twig:61
 msgid "Unresolved"
 msgstr "未解決"
 
-#: ./Service/CaseViews.php:104
-#: ./Service/CaseViews.php:106
+#: ./Service/CaseViews.php:110
+#: ./Service/CaseViews.php:112
 #: ./templates/default/moderation/admin/header.html.twig:5
 msgid "Resolved"
 msgstr "解決済み"
 
-#: ./Service/CaseViews.php:169
+#: ./Service/CaseViews.php:175
 msgid "Already gone"
 msgstr "すでに削除済み"
 
-#: ./Service/CaseViews.php:170
+#: ./Service/CaseViews.php:176
+#: ./Service/CaseViews.php:177
 msgid "Posts hidden"
 msgstr "投稿を非表示にしました"
 
-#: ./Service/CaseViews.php:213
+#: ./Service/CaseViews.php:220
 #, php-format
 msgid "Comment by %s"
 msgstr "%s のコメント"
 
-#: ./Service/CaseViews.php:214
+#: ./Service/CaseViews.php:221
 #, php-format
 msgid "Profile: %s"
 msgstr "プロフィール: %s"
 
-#: ./Service/CaseViews.php:215
+#: ./Service/CaseViews.php:222
 #, php-format
 msgid "Post by %s"
 msgstr "%s の投稿"
@@ -162,93 +163,100 @@ msgid "Your note was added."
 msgstr "メモを追加しました。"
 
 #: ./Service/Decisions.php:78
+#: ./Service/Decisions.php:89
+#: ./Service/Decisions.php:110
+#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:173
+#: ./Service/Decisions.php:191
+#: ./Service/Decisions.php:208
+#: ./Service/Decisions.php:224
 msgid "Another moderator has already handled this report, or it has changed. Have another look before you act."
 msgstr "別のモデレーターがすでにこの通報に対応したか、内容が変わりました。操作する前にもう一度ご覧ください。"
 
 #: ./Service/Decisions.php:86
-#: ./Service/Decisions.php:96
-#: ./Service/Decisions.php:113
+#: ./Service/Decisions.php:98
+#: ./Service/Decisions.php:122
 msgid "This report is already resolved."
 msgstr "この通報はすでに解決済みです。"
 
-#: ./Service/Decisions.php:92
+#: ./Service/Decisions.php:94
 msgid "The report was dismissed."
 msgstr "通報を却下しました。"
 
-#: ./Service/Decisions.php:99
+#: ./Service/Decisions.php:101
 msgid "A profile can't be removed. You can ban the member instead."
 msgstr "プロフィールは削除できません。代わりにメンバーを凍結できます。"
 
-#: ./Service/Decisions.php:109
+#: ./Service/Decisions.php:118
 msgid "The content was removed."
 msgstr "コンテンツを削除しました。"
 
-#: ./Service/Decisions.php:109
+#: ./Service/Decisions.php:118
 msgid "The content was already gone. The report is resolved."
 msgstr "コンテンツはすでにありませんでした。通報は解決済みです。"
 
-#: ./Service/Decisions.php:117
+#: ./Service/Decisions.php:126
 msgid "There is no member of this site to ban here."
 msgstr "ここには凍結できるこのサイトのメンバーはいません。"
 
-#: ./Service/Decisions.php:152
+#: ./Service/Decisions.php:163
 msgid "Only a dismissed report can be reopened."
 msgstr "却下された通報だけを再開できます。"
 
-#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:166
 msgid "There is a newer open report about the same thing. Handle that one instead."
 msgstr "同じ件について、より新しい未対応の通報があります。そちらを処理してください。"
 
-#: ./Service/Decisions.php:164
+#: ./Service/Decisions.php:177
 msgid "The report is back in the unresolved queue."
 msgstr "通報は未解決の待ち行列に戻りました。"
 
-#: ./Service/Decisions.php:168
+#: ./Service/Decisions.php:181
 msgid "There is nothing to restore here."
 msgstr "ここには復元するものがありません。"
 
-#: ./Service/Decisions.php:171
+#: ./Service/Decisions.php:184
 msgid "The content couldn't be restored: its post no longer exists."
 msgstr "コンテンツを復元できませんでした。元の投稿がもう存在しません。"
 
-#: ./Service/Decisions.php:181
+#: ./Service/Decisions.php:196
 msgid "The content was restored."
 msgstr "コンテンツを復元しました。"
 
-#: ./Service/Decisions.php:185
+#: ./Service/Decisions.php:200
 msgid "There is nothing to delete here."
 msgstr "ここには削除するものがありません。"
 
-#: ./Service/Decisions.php:188
+#: ./Service/Decisions.php:203
 msgid "The post couldn't be deleted."
 msgstr "投稿を削除できませんでした。"
 
-#: ./Service/Decisions.php:195
+#: ./Service/Decisions.php:212
 msgid "The content was deleted permanently."
 msgstr "コンテンツを完全に削除しました。"
 
-#: ./Service/Decisions.php:200
+#: ./Service/Decisions.php:217
 msgid "There is no ban to lift here."
 msgstr "ここには解除できる凍結はありません。"
 
-#: ./Service/Decisions.php:211
+#: ./Service/Decisions.php:230
 msgid "That isn't something you can do with a report."
 msgstr "通報に対してその操作はできません。"
 
-#: ./Service/ModerationTwigExtension.php:64
-#: ./Service/ModerationTwigExtension.php:92
+#: ./Service/ModerationTwigExtension.php:67
+#: ./Service/ModerationTwigExtension.php:95
 msgid "View in moderation queue"
 msgstr "モデレーションの待ち行列で見る"
 
-#: ./Service/ModerationTwigExtension.php:68
+#: ./Service/ModerationTwigExtension.php:71
 msgid "Report post"
 msgstr "投稿を通報"
 
-#: ./Service/ModerationTwigExtension.php:97
+#: ./Service/ModerationTwigExtension.php:100
 msgid "Report comment"
 msgstr "コメントを通報"
 
-#: ./Service/ModerationTwigExtension.php:114
+#: ./Service/ModerationTwigExtension.php:117
 #: ./templates/default/moderation/admin/_case.html.twig:74
 #: ./templates/default/moderation/admin/useraction.html.twig:2
 msgid "Moderation record"
@@ -350,23 +358,28 @@ msgstr "その他"
 msgid "Tell the moderators in your own words"
 msgstr "モデレーターに自分の言葉で伝えてください"
 
-#: ./Service/Reasons.php:77
+#: ./Service/Reasons.php:83
 msgid "Dismissed"
 msgstr "却下済み"
 
-#: ./Service/Reasons.php:78
+#: ./Service/Reasons.php:84
 msgid "Content removed"
 msgstr "コンテンツを削除しました"
 
-#: ./Service/Reasons.php:79
+#: ./Service/Reasons.php:85
+#: ./templates/default/moderation/admin/_case.html.twig:42
+msgid "Deleted permanently"
+msgstr "完全に削除しました"
+
+#: ./Service/Reasons.php:86
 msgid "Content restored"
 msgstr "コンテンツを復元しました"
 
-#: ./Service/Reasons.php:80
+#: ./Service/Reasons.php:87
 msgid "Member banned"
 msgstr "メンバーを凍結しました"
 
-#: ./Service/Reasons.php:81
+#: ./Service/Reasons.php:88
 msgid "Ban lifted"
 msgstr "凍結を解除しました"
 
@@ -443,10 +456,6 @@ msgstr "プロフィールを開く"
 #: ./templates/default/moderation/admin/_case.html.twig:41
 msgid "Open it on the site"
 msgstr "サイトで開く"
-
-#: ./templates/default/moderation/admin/_case.html.twig:42
-msgid "Deleted permanently"
-msgstr "完全に削除しました"
 
 #: ./templates/default/moderation/admin/_case.html.twig:43
 msgid "Removed"

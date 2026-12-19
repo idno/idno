@@ -12,44 +12,44 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
+#: ./ContentType.php:13
 msgid "Photo"
 msgstr "照片"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:14
 msgid "Photos"
 msgstr "照片"
 
-#: ./ContentType.php:16
+#: ./ContentType.php:24
 msgid "Upload a photo"
 msgstr "上传照片"
 
-#: ./ContentType.php:19
+#: ./ContentType.php:27
 msgid "Edit photo details"
 msgstr "编辑照片详情"
 
-#: ./ContentType.php:24
+#: ./ContentType.php:35
 msgid "Image post"
 msgstr "图片帖子"
 
-#: ./Photo.php:15
+#: ./Photo.php:31
 msgid "Untitled"
 msgstr "无标题"
 
-#: ./Photo.php:310
+#: ./Photo.php:336
 #, php-format
 msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
 msgstr "“%s”不是这个站点能显示的图片，所以没有保存任何内容。照片可以是 %s。"
 
-#: ./Photo.php:316
+#: ./Photo.php:342
 msgid "This image seems to contain malicious code, so it can't be uploaded."
 msgstr "此图片似乎包含恶意代码，因此无法上传。"
 
-#: ./Photo.php:326
+#: ./Photo.php:352
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr "照片帖子需要一张照片，但没有收到，所以没有保存任何内容。请选择一张照片后重试。"
 
-#: ./Photo.php:394
+#: ./Photo.php:420
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr "这个站点无法存储“%s”，所以没有保存任何内容。请重试。"
@@ -100,21 +100,22 @@ msgstr "取消"
 msgid "Publish"
 msgstr "发布"
 
-#: ./templates/default/entity/Photo.html.twig:12
+#: ./templates/default/entity/Photo.html.twig:13
 #, php-format
 msgid "%d picture"
 msgid_plural "%d pictures"
 msgstr[0] "%d 张图片"
 
-#: ./templates/default/entity/Photo.html.twig:27
+#: ./templates/default/entity/Photo.html.twig:28
 msgid "Previous picture"
 msgstr "上一张图片"
 
-#: ./templates/default/entity/Photo.html.twig:28
+#: ./templates/default/entity/Photo.html.twig:29
 msgid "Next picture"
 msgstr "下一张图片"
 
-#: ./templates/default/entity/Photo.html.twig:29
+#: ./templates/default/entity/Photo.html.twig:30
+#: ./templates/default/entity/Photo.html.twig:31
 #, php-format
 msgid "Picture %d of %d"
 msgstr "第 %d 张，共 %d 张"

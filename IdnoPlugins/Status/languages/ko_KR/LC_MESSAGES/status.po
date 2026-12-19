@@ -12,30 +12,30 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
-#: ./Status.php:13
+#: ./ContentType.php:14
+#: ./Status.php:26
 msgid "Status update"
 msgstr "짧은 글"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:15
 msgid "Status updates"
 msgstr "짧은 글"
 
-#: ./ContentType.php:21
+#: ./ContentType.php:30
 msgid "What are you up to?"
 msgstr "무슨 일이 있나요?"
 
-#: ./ContentType.php:24
+#: ./ContentType.php:33
 #: ./templates/classic/entity/Status/edit.tpl.php:32
 #: ./templates/default/entity/Status/edit.html.twig:8
 msgid "Edit status update"
 msgstr "짧은 글 수정"
 
-#: ./ContentType.php:40
+#: ./ContentType.php:54
 msgid "Short update"
 msgstr "짧은 소식"
 
-#: ./Status.php:135
+#: ./Status.php:172
 msgid "You can't save an empty status update."
 msgstr "내용이 없는 짧은 글은 저장할 수 없어요."
 

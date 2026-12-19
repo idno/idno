@@ -12,108 +12,108 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/DeleteController.php:64
+#: ./Http/DeleteController.php:67
 msgid "Your portfolio was deleted. The posts that were in it are still on your profile."
 msgstr "你的作品集已删除。其中的帖子仍保留在你的个人资料中。"
 
-#: ./Http/DeleteController.php:65
+#: ./Http/DeleteController.php:68
 msgid "The portfolio was deleted. The posts that were in it are still on their owner's profile."
 msgstr "作品集已删除。其中的帖子仍保留在该成员的个人资料中。"
 
-#: ./Http/DeleteController.php:68
+#: ./Http/DeleteController.php:71
 msgid "We couldn't delete the portfolio."
 msgstr "无法删除该作品集。"
 
-#: ./Http/EditController.php:71
-#: ./Http/PickController.php:118
+#: ./Http/EditController.php:74
+#: ./Http/PickController.php:121
 #, php-format
 msgid "You can have %d portfolios at most. Delete one to make another."
 msgstr "每位成员最多可以有 %d 个作品集。请先删除一个，再创建新的。"
 
-#: ./Http/EditController.php:78
+#: ./Http/EditController.php:81
 #: ./templates/default/portfolios/list.html.twig:13
 #: ./templates/default/portfolios/pick.html.twig:26
 msgid "New portfolio"
 msgstr "新建作品集"
 
-#: ./Http/EditController.php:78
+#: ./Http/EditController.php:81
 msgid "Edit portfolio"
 msgstr "编辑作品集"
 
-#: ./Http/EditController.php:107
+#: ./Http/EditController.php:110
 msgid "Give your portfolio a name."
 msgstr "请为你的作品集起个名字。"
 
-#: ./Http/EditController.php:122
+#: ./Http/EditController.php:125
 msgid "We couldn't save your portfolio."
 msgstr "无法保存你的作品集。"
 
-#: ./Http/EditController.php:128
+#: ./Http/EditController.php:131
 msgid "Your portfolio was created. Add posts to it from the menu on each of your posts."
 msgstr "你的作品集已创建。请通过每篇帖子的菜单把帖子加进去。"
 
-#: ./Http/EditController.php:129
+#: ./Http/EditController.php:132
 msgid "Your portfolio is published."
 msgstr "你的作品集已发布。"
 
-#: ./Http/EditController.php:130
+#: ./Http/EditController.php:133
 msgid "Your portfolio is a draft again. Only you can see it."
 msgstr "你的作品集又变回草稿。只有你能看到。"
 
-#: ./Http/EditController.php:131
+#: ./Http/EditController.php:134
 msgid "Your portfolio was saved."
 msgstr "你的作品集已保存。"
 
-#: ./Http/IndexController.php:45
+#: ./Http/IndexController.php:48
 #: ./templates/default/portfolios/pick.html.twig:13
 #: ./templates/default/portfolios/view.html.twig:11
 msgid "Your portfolios"
 msgstr "你的作品集"
 
-#: ./Http/IndexController.php:45
+#: ./Http/IndexController.php:48
 #: ./templates/default/portfolios/view.html.twig:11
 #, php-format
 msgid "%s's portfolios"
 msgstr "%s的作品集"
 
-#: ./Http/IndexController.php:49
+#: ./Http/IndexController.php:52
 #, php-format
 msgid "Portfolios by %s"
 msgstr "%s的作品集"
 
-#: ./Http/ItemsController.php:73
+#: ./Http/ItemsController.php:76
 msgid "The post was taken out of this portfolio."
 msgstr "已将该帖子从此作品集中移除。"
 
-#: ./Http/ItemsController.php:78
-#: ./Http/PickController.php:130
+#: ./Http/ItemsController.php:81
+#: ./Http/PickController.php:133
 #, php-format
 msgid "A portfolio holds %d posts at most."
 msgstr "每个作品集最多包含 %d 篇帖子。"
 
-#: ./Http/ItemsController.php:79
+#: ./Http/ItemsController.php:82
 msgid "That post can't go into this portfolio."
 msgstr "该帖子无法加入此作品集。"
 
-#: ./Http/PickController.php:68
+#: ./Http/PickController.php:71
 #: ./templates/default/portfolios/menuitem.html.twig:4
 msgid "Add to portfolio"
 msgstr "加入作品集"
 
-#: ./Http/PickController.php:125
+#: ./Http/PickController.php:128
 msgid "Your new portfolio is a draft. Publish it when it is ready."
 msgstr "你的新作品集目前是草稿。准备好后再发布。"
 
-#: ./Http/PickController.php:133
+#: ./Http/PickController.php:136
 msgid "Your portfolios were updated."
 msgstr "你的作品集已更新。"
 
-#: ./Http/ViewController.php:55
+#: ./Http/ViewController.php:58
 #, php-format
 msgid "A portfolio by %s"
 msgstr "%s的作品集"
 
-#: ./Portfolio.php:393
+#: ./Portfolio.php:439
 msgid "Portfolio"
 msgstr "作品集"
 

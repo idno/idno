@@ -12,15 +12,15 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./Console/ExampleCommand.php:29
+#: ./Console/ExampleCommand.php:34
 msgid "Example plugin to show how to use the console plugin interface"
 msgstr ""
 
-#: ./Console/ExampleCommand.php:30
+#: ./Console/ExampleCommand.php:35
 msgid "Text to echo"
 msgstr ""
 
-#: ./Console/ExampleCommand.php:35
+#: ./Console/ExampleCommand.php:40
 #, php-format
 msgid "You said... %s"
 msgstr ""

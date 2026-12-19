@@ -12,40 +12,40 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
-#: ./ContentType.php:9
+#: ./ContentType.php:13
+#: ./ContentType.php:14
 #: ./templates/markdown/entity/Media.tpl.php:20
 msgid "Audio"
 msgstr "音声"
 
-#: ./ContentType.php:21
+#: ./ContentType.php:32
 #: ./templates/classic/entity/Media/edit.tpl.php:27
 #: ./templates/default/entity/Media/edit.html.twig:14
 msgid "Upload audio"
 msgstr "音声をアップロード"
 
-#: ./ContentType.php:24
+#: ./ContentType.php:35
 msgid "Edit audio details"
 msgstr "音声の詳細を編集"
 
-#: ./Media.php:12
+#: ./Media.php:26
 msgid "Untitled"
 msgstr "無題"
 
-#: ./Media.php:139
+#: ./Media.php:216
 msgid "No file was attached."
 msgstr "ファイルが添付されていません。"
 
-#: ./Media.php:145
+#: ./Media.php:222
 #, php-format
 msgid "This doesn't seem to be a media file: %s"
 msgstr "メディアファイルではないようです…%s"
 
-#: ./Media.php:151
+#: ./Media.php:228
 msgid "We couldn't access your media. Please try again."
 msgstr "メディアにアクセスできませんでした。もう一度お試しください。"
 
-#: ./Media.php:165
+#: ./Media.php:242
 msgid "An audio or video post needs a file, and none arrived, so nothing was saved. Choose a file and try again."
 msgstr "音声または動画の投稿にはファイルが必要ですが、届かなかったため、何も保存されませんでした。ファイルを選んで、もう一度お試しください。"
 

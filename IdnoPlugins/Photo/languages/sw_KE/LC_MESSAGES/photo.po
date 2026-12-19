@@ -12,44 +12,44 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
+#: ./ContentType.php:13
 msgid "Photo"
 msgstr "Picha"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:14
 msgid "Photos"
 msgstr "Picha"
 
-#: ./ContentType.php:16
+#: ./ContentType.php:24
 msgid "Upload a photo"
 msgstr "Pakia picha"
 
-#: ./ContentType.php:19
+#: ./ContentType.php:27
 msgid "Edit photo details"
 msgstr "Hariri maelezo ya picha"
 
-#: ./ContentType.php:24
+#: ./ContentType.php:35
 msgid "Image post"
 msgstr "Posti ya picha"
 
-#: ./Photo.php:15
+#: ./Photo.php:31
 msgid "Untitled"
 msgstr "Bila kichwa"
 
-#: ./Photo.php:310
+#: ./Photo.php:336
 #, php-format
 msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
 msgstr "\"%s\" si picha ambayo tovuti hii inaweza kuonyesha, kwa hiyo hakuna kilichohifadhiwa. Picha inaweza kuwa %s."
 
-#: ./Photo.php:316
+#: ./Photo.php:342
 msgid "This image seems to contain malicious code, so it can't be uploaded."
 msgstr "Picha hii inaonekana kuwa na msimbo hatari, kwa hivyo haiwezi kupakiwa."
 
-#: ./Photo.php:326
+#: ./Photo.php:352
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr "Posti ya picha inahitaji picha, na hakuna iliyofika, kwa hiyo hakuna kilichohifadhiwa. Chagua picha kisha ujaribu tena."
 
-#: ./Photo.php:394
+#: ./Photo.php:420
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr "Tovuti hii haikuweza kuhifadhi \"%s\", kwa hiyo hakuna kilichohifadhiwa. Tafadhali jaribu tena."
@@ -101,22 +101,23 @@ msgstr "Ghairi"
 msgid "Publish"
 msgstr "Chapisha"
 
-#: ./templates/default/entity/Photo.html.twig:12
+#: ./templates/default/entity/Photo.html.twig:13
 #, php-format
 msgid "%d picture"
 msgid_plural "%d pictures"
 msgstr[0] "Picha %d"
 msgstr[1] "Picha %d"
 
-#: ./templates/default/entity/Photo.html.twig:27
+#: ./templates/default/entity/Photo.html.twig:28
 msgid "Previous picture"
 msgstr "Picha iliyotangulia"
 
-#: ./templates/default/entity/Photo.html.twig:28
+#: ./templates/default/entity/Photo.html.twig:29
 msgid "Next picture"
 msgstr "Picha inayofuata"
 
-#: ./templates/default/entity/Photo.html.twig:29
+#: ./templates/default/entity/Photo.html.twig:30
+#: ./templates/default/entity/Photo.html.twig:31
 #, php-format
 msgid "Picture %d of %d"
 msgstr "Picha %d kati ya %d"

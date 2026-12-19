@@ -12,7 +12,7 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/AdminController.php:53
+#: ./Http/AdminController.php:56
 #: ./templates/classic/webhooks/admin/home.tpl.php:6
 #: ./templates/classic/webhooks/admin/menu.tpl.php:1
 #: ./templates/default/webhooks/admin/home.html.twig:1
@@ -20,12 +20,12 @@ msgstr ""
 msgid "Webhooks"
 msgstr "웹훅"
 
-#: ./Http/AdminController.php:62
+#: ./Http/AdminController.php:65
 #, php-format
 msgid "%s doesn't seem to be a valid URL."
 msgstr "올바른 URL이 아닌 것 같아요: %s"
 
-#: ./Http/AdminController.php:68
+#: ./Http/AdminController.php:71
 msgid "The webhooks were saved."
 msgstr "웹훅을 저장했습니다."
 

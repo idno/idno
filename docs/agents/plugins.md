@@ -14,7 +14,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
 | **Checkin** | Location check-ins (the location may be protected for 24 hours: see "Where a post is" (docs/agents/security.md) under Security) | `Note` + location | `/checkin/edit` |
 | **Like** | Bookmarks / likes | `Note` (description and a link named by the page title) | `/like/edit` |
 | **Video** | A video on another service, shown with its player | `Note` + link | `/video/edit`, `/video/delete/{id}`, `/admin/video/` |
-| **StaticPages** | CMS-style static pages | N/A (not federated) | `/staticpages/edit`, `/pages/{slug}` |
+| **StaticPages** | CMS-style static pages | N/A (not federated) | `/staticpages/edit`, `/pages/{slug}`, `/pages/` |
 
 Each content plugin has an entity class that defines
 `getActivityStreamsObjectType()` and content-specific behavior, and that decides how its posts are drawn for ActivityPub
@@ -84,6 +84,8 @@ text between tags stays). `Http/StylesheetController` (`/styles/site/`, `publicO
 `X-Content-Type-Options: nosniff` and `Content-Disposition: attachment; filename=style.site.css`, so a browser can neither read it as a page or a script nor navigate to it as one, and with an `ETag` (the first 16 hex digits of the
 SHA-256 of the CSS) that a request's `If-None-Match` is answered with a 304. The page asks to be kept for five minutes through `PageContext::setCaching()`: `Cache-Control: public, max-age=300`, `Pragma: public` and an
 `Expires` five minutes ahead (the last two replace the session's `no-cache` lines, which would otherwise be sent beside them). The head template links `styles/site/?v=<version>`, the same version worked out from the stored CSS each time the link is drawn (the Twig function `stylesheet_version()` of `Service/StylesheetTwigExtension`; nothing about it is stored), so a changed stylesheet is a new address and no page keeps showing the old one.
+
+Static pages are reached from the site menu: the plugin extends `shell/nav/items` (`staticpages/nav`) with "Pages", shown when there is a page the viewer may read, which leads to `/pages/` (`PageController::index`: the readable pages under their categories, in the administrator's order), and with "Posts" (`/content/all/`) while a static page is the home page. `StaticPagesTwigExtension` answers the three questions the entries ask.
 
 The StaticPages administration (`/admin/staticpages/` and its category, reorder and home page addresses) is `IdnoPlugins/StaticPages/Http/AdminController`, one action to an address, with `#[IsGranted('ROLE_ADMIN')]` on the class, so a visitor or
 member is refused on every address, a GET of a form address included. Adding, renaming and deleting a category and choosing or clearing the home page post and redirect back to the page (a GET of them redirects and changes

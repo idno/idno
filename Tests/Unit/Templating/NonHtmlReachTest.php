@@ -172,6 +172,8 @@ final class NonHtmlReachTest extends TestCase
         'IdnoPlugins/Portfolios/templates/default/portfolios/pick.html.twig',
         'IdnoPlugins/Portfolios/templates/default/portfolios/profilebutton.html.twig',
         'IdnoPlugins/Portfolios/templates/default/portfolios/view.html.twig',
+        'IdnoPlugins/StaticPages/templates/default/staticpages/index.html.twig',
+        'IdnoPlugins/StaticPages/templates/default/staticpages/nav.html.twig',
         'IdnoPlugins/StaticPages/templates/default/staticpages/page.html.twig',
         'IdnoPlugins/Status/templates/default/entity/Reply/icon.html.twig',
         'IdnoPlugins/Status/templates/default/entity/Status/icon.html.twig',

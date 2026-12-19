@@ -943,4 +943,25 @@
   .idno-input-narrow {
     max-width: 20rem;
   }
+
+  /* The About page: the logo beside what Idno is and the version. */
+  .idno-admin-about {
+    display: flex;
+    gap: 1.25rem;
+    align-items: flex-start;
+  }
+
+  .idno-admin-about img {
+    width: 4.5rem;
+    flex: none;
+  }
+
+  .idno-admin-about p {
+    margin-bottom: 0.5rem;
+  }
+
+  .idno-admin-about-lead {
+    font-size: 1.25rem;
+    color: var(--color-text-strong);
+  }
 }

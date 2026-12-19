@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19 07:44+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "Language: ms_MY\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -580,64 +580,6 @@ msgstr "Anda sudah log masuk sebagai %s. Untuk membuat akaun lain, log keluar da
 msgid "Create a new account"
 msgstr "Buat akaun baharu"
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:59
-msgid "Administration"
-msgstr "Pentadbiran"
-
-#. %1$s is the start of a list of things already joined, or the first of them; %2$s is the next one: "(a), b"
-#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
-#: ./Idno/Http/Controller/Admin/AdminPages.php:79
-#: ./Idno/Translation/Message.php:50
-#: ./templates/classic/entity/shell.tpl.php:65
-#: ./templates/default/entity/shell.html.twig:42
-#, php-format
-msgid "%1$s, %2$s"
-msgstr "%1$s, %2$s"
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:143
-msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
-msgstr "Hab WebSub tidak disimpan: ia mestilah alamat web yang bermula dengan http:// atau https://."
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:150
-msgid "Items per page must be a number from 1 to 100, and was not saved."
-msgstr "Item setiap halaman tidak disimpan: nilainya mestilah nombor dari 1 hingga 100."
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:161
-msgid "Choose a language from the list."
-msgstr "Pilih bahasa daripada senarai."
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:176
-msgid "Your settings could not be saved."
-msgstr "Tetapan anda tidak dapat disimpan."
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:178
-msgid "The site settings were saved."
-msgstr "Tetapan tapak telah disimpan."
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:188
-#: ./templates/default/admin/about.html.twig:4
-msgid "About Idno"
-msgstr "Tentang Idno"
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:211
-#: ./templates/default/admin/welcome.html.twig:1
-msgid "Your site is ready"
-msgstr "Tapak anda sudah sedia"
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:237
-#: ./templates/classic/admin/statistics.tpl.php:4
-#: ./templates/default/admin/menu.html.twig:35
-#: ./templates/default/admin/statistics.html.twig:1
-msgid "Statistics"
-msgstr "Statistik"
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:259
-#: ./templates/classic/admin/menu.tpl.php:13
-#: ./templates/default/admin/diagnostics.html.twig:1
-#: ./templates/default/admin/menu.html.twig:57
-msgid "Diagnostics"
-msgstr "Diagnostik"
-
 #: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:45
 msgid "You appear to be running directly from a git checkout. While this is fine, you might find a pre-packaged version of Idno more stable."
 msgstr "Anda nampaknya menjalankan Idno terus daripada checkout git. Walaupun tidak mengapa, anda mungkin mendapati versi Idno yang telah dipakejkan lebih stabil."
@@ -717,203 +659,70 @@ msgstr "Fail anda disimpan dalam storan objek, dan bucket berada di wilayah lain
 msgid "Your files are kept in object storage, and it could not be used for a reason Idno does not know. The server's error log has what the service answered."
 msgstr "Fail anda disimpan dalam storan objek, dan ia tidak dapat digunakan atas sebab yang tidak diketahui Idno. Log ralat pelayan mengandungi jawapan perkhidmatan."
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:56
-#: ./templates/classic/admin/menu.tpl.php:3
-#: ./templates/classic/admin/plugins.tpl.php:5
-#: ./templates/default/admin/menu.html.twig:15
-#: ./templates/default/admin/plugins.html.twig:1
-msgid "Plugins"
-msgstr "Pemalam"
+#: ./Idno/Http/Controller/AdminController.php:73
+msgid "Administration"
+msgstr "Pentadbiran"
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:139
-msgid "This plugin is always on in the server's configuration, so it cannot be disabled here."
-msgstr "Pemalam ini sentiasa aktif dalam konfigurasi pelayan, jadi ia tidak boleh dinyahaktifkan di sini."
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:142
-msgid "The plugin was disabled."
-msgstr "Pemalam telah dinyahaktifkan."
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:147
-msgid "This plugin is turned off in the server's configuration, so it cannot be enabled here."
-msgstr "Pemalam ini dimatikan dalam konfigurasi pelayan, jadi ia tidak boleh diaktifkan di sini."
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:150
-msgid "This plugin could not be loaded, so it cannot be enabled. The plugins page says why."
-msgstr "Pemalam ini tidak dapat dimuatkan, jadi ia tidak boleh diaktifkan. Halaman pemalam menyatakan sebabnya."
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:154
-msgid "The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged."
-msgstr "Pemalam telah diaktifkan, tetapi indeks yang diisytiharkannya tidak dapat dibuat. Tapak berfungsi tanpanya; ralat telah dilog."
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:157
-msgid "The plugin was enabled."
-msgstr "Pemalam telah diaktifkan."
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:194
-#: ./templates/classic/admin/menu.tpl.php:4
-#: ./templates/classic/admin/themes.tpl.php:4
-#: ./templates/default/admin/menu.html.twig:10
-#: ./templates/default/admin/themes.html.twig:1
-msgid "Themes"
-msgstr "Tema"
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:236
-#: ./templates/default/admin/themes.html.twig:9
-msgid "The theme is set in the server's configuration, so it cannot be changed here."
-msgstr "Tema ditetapkan dalam konfigurasi pelayan, jadi ia tidak boleh ditukar di sini."
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:66
-#: ./templates/classic/admin/legacytables.tpl.php:4
-#: ./templates/classic/admin/menu.tpl.php:11
-#: ./templates/default/admin/legacytables.html.twig:1
-#: ./templates/default/admin/menu.html.twig:41
-msgid "Legacy tables"
-msgstr "Jadual lama"
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:92
-msgid "Nothing was deleted: type delete in the box to confirm."
-msgstr "Tiada apa-apa dipadam: taip “delete” dalam kotak untuk mengesahkan."
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:94
-msgid "Nothing was deleted."
-msgstr "Tiada apa-apa dipadam."
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:96
-msgid "There were no legacy tables to delete."
-msgstr "Tiada jadual lama untuk dipadam."
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:98
-msgid "Nothing was deleted: the upgrade from Idno 1.x is not complete."
-msgstr "Tiada apa-apa dipadam: naik taraf daripada Idno 1.x belum lengkap."
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:110
+#. %1$s is the start of a list of things already joined, or the first of them; %2$s is the next one: "(a), b"
+#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
+#: ./Idno/Http/Controller/AdminController.php:93
+#: ./Idno/Translation/Message.php:50
+#: ./templates/classic/entity/shell.tpl.php:65
+#: ./templates/default/entity/shell.html.twig:42
 #, php-format
-msgid "Deleted %d legacy table: %s."
-msgid_plural "Deleted %d legacy tables: %s."
-msgstr[0] "%d jadual lama dipadam: %s."
+msgid "%1$s, %2$s"
+msgstr "%1$s, %2$s"
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:113
+#: ./Idno/Http/Controller/AdminController.php:159
+msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
+msgstr "Hab WebSub tidak disimpan: ia mestilah alamat web yang bermula dengan http:// atau https://."
+
+#: ./Idno/Http/Controller/AdminController.php:166
+msgid "Items per page must be a number from 1 to 100, and was not saved."
+msgstr "Item setiap halaman tidak disimpan: nilainya mestilah nombor dari 1 hingga 100."
+
+#: ./Idno/Http/Controller/AdminController.php:177
+msgid "Choose a language from the list."
+msgstr "Pilih bahasa daripada senarai."
+
+#: ./Idno/Http/Controller/AdminController.php:192
+msgid "Your settings could not be saved."
+msgstr "Tetapan anda tidak dapat disimpan."
+
+#: ./Idno/Http/Controller/AdminController.php:194
+msgid "The site settings were saved."
+msgstr "Tetapan tapak telah disimpan."
+
+#: ./Idno/Http/Controller/AdminController.php:206
+#: ./templates/default/admin/about.html.twig:1
+msgid "About Idno"
+msgstr "Tentang Idno"
+
+#: ./Idno/Http/Controller/AdminController.php:233
+#: ./templates/default/admin/welcome.html.twig:1
+msgid "Your site is ready"
+msgstr "Tapak anda sudah sedia"
+
+#: ./Idno/Http/Controller/AdminController.php:261
+#: ./templates/classic/admin/statistics.tpl.php:4
+#: ./templates/default/admin/menu.html.twig:35
+#: ./templates/default/admin/statistics.html.twig:1
+msgid "Statistics"
+msgstr "Statistik"
+
+#: ./Idno/Http/Controller/AdminController.php:285
+#: ./templates/classic/admin/menu.tpl.php:13
+#: ./templates/default/admin/diagnostics.html.twig:1
+#: ./templates/default/admin/menu.html.twig:57
+msgid "Diagnostics"
+msgstr "Diagnostik"
+
+#: ./Idno/Http/Controller/AnnotationController.php:93
+#: ./templates/classic/content/end.tpl.php:55
 #, php-format
-msgid "Deleted before the error: %s."
-msgstr "Dipadam sebelum ralat: %s."
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:115
-#, php-format
-msgid "A table outside the Idno 1.x tables refers to the legacy table %s (it has a foreign key into it), so that table cannot be deleted. Deal with the table that refers to it first (the server's error log names it), then delete the legacy tables again."
-msgstr "Jadual di luar jadual Idno 1.x merujuk jadual lama %s (ia mempunyai kunci asing ke dalamnya), jadi jadual itu tidak boleh dipadam. Uruskan jadual yang merujuknya dahulu (log ralat pelayan menamakannya), kemudian padam jadual lama sekali lagi."
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:117
-msgid "Not every legacy table could be deleted. The error was logged; try again, or see the server's error log."
-msgstr "Tidak semua jadual lama dapat dipadam. Ralat telah dilog; cuba lagi, atau lihat log ralat pelayan."
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:55
-#: ./templates/classic/admin/menu.tpl.php:6
-#: ./templates/default/account/settings/following/mf2user.html.twig:67
-#: ./templates/default/admin/email.html.twig:18
-#: ./templates/default/admin/menu.html.twig:25
-msgid "Email"
-msgstr "E-mel"
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:72
-msgid "Enter the name of the mail server only, such as smtp.example.com: no \"https://\" and no port."
-msgstr "Masukkan nama pelayan mel sahaja, seperti smtp.example.com: tanpa “https://” dan tanpa port."
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:73
-msgid "The port is a number between 1 and 65535. Mail services usually use 587 or 465."
-msgstr "Port ialah nombor antara 1 dengan 65535. Perkhidmatan mel biasanya menggunakan 587 atau 465."
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:74
-msgid "Enter the address mail is sent from."
-msgstr "Masukkan alamat yang digunakan untuk menghantar mel."
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:75
-msgid "Keep the name under 100 characters."
-msgstr "Pastikan nama kurang daripada 100 aksara."
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:76
-msgid "That doesn't look like an email address."
-msgstr "Itu tidak kelihatan seperti alamat e-mel."
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:97
-msgid "The email settings were not saved. Check the marked fields."
-msgstr "Tetapan e-mel tidak disimpan. Semak medan yang bertanda."
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:113
-msgid "The email settings could not be saved."
-msgstr "Tetapan e-mel tidak dapat disimpan."
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:117
-msgid "The email settings were saved. Send a test email to check them."
-msgstr "Tetapan e-mel telah disimpan. Hantar e-mel ujian untuk menyemaknya."
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:131
-msgid "Enter the email address to send the test to."
-msgstr "Masukkan alamat e-mel untuk menerima ujian."
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:135
-#, php-format
-msgid "The mail server accepted a test email for %s. Check that it arrives, and that it is not in the spam folder."
-msgstr "Pelayan mel menerima e-mel ujian untuk %s. Semak bahawa ia sampai, dan ia tidak berada dalam folder spam."
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:139
-#, php-format
-msgid "The test email to %s was not sent. %s"
-msgstr "E-mel ujian kepada %s tidak dihantar. %s"
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:58
-msgid "User Management"
-msgstr "Pengurusan pengguna"
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:68
-#, php-format
-msgid "Invalid sort type %s"
-msgstr "Jenis isihan tidak sah %s"
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:72
-#, php-format
-msgid "Invalid sort order %s"
-msgstr "Tertib isihan tidak sah %s"
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:142
-#, php-format
-msgid "%s was given administration rights."
-msgstr "%s telah diberi hak pentadbiran."
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:150
-#, php-format
-msgid "%s was stripped of their administration rights."
-msgstr "Hak pentadbiran %s telah ditarik balik."
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:158
-#, php-format
-msgid "%s was removed from your site."
-msgstr "%s telah dibuang daripada tapak anda."
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:165
-#, php-format
-msgid "The username %s can be registered again."
-msgstr "Nama pengguna %s boleh didaftarkan semula."
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:182
-#, php-format
-msgid "The invitation for %s was withdrawn. Its link no longer works."
-msgstr "Jemputan untuk %s telah ditarik balik. Pautannya tidak lagi berfungsi."
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:197
-msgid "No email addresses were found."
-msgstr "Tiada alamat e-mel ditemui."
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:202
-#, php-format
-msgid "The email address was blocked."
-msgid_plural "%d emails were blocked."
-msgstr[0] "%d alamat e-mel telah disekat."
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:203
-#, php-format
-msgid "The email address was unblocked."
-msgid_plural "%d emails were unblocked."
-msgstr[0] "%d alamat e-mel telah dinyahsekat."
+msgid "%d star"
+msgid_plural "%d stars"
+msgstr[0] "%d suka"
 
 #: ./Idno/Http/Controller/Content/ContentPages.php:86
 msgid "Your draft has been saved."
@@ -932,90 +741,233 @@ msgstr "Kami tidak dapat memadam %s."
 msgid "Share"
 msgstr "Kongsi"
 
-#: ./Idno/Http/Controller/Member/MemberPages.php:38
+#. %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
+#: ./Idno/Http/Controller/CurrentUserController.php:53
+#: ./Idno/Http/Controller/ProfileController.php:101
+#, php-format
+msgid "The %1$s profile for %2$s"
+msgstr "Profil %2$s di %1$s"
+
+#: ./Idno/Http/Controller/ExtensionsController.php:67
+#: ./templates/classic/admin/menu.tpl.php:3
+#: ./templates/classic/admin/plugins.tpl.php:5
+#: ./templates/default/admin/menu.html.twig:15
+#: ./templates/default/admin/plugins.html.twig:1
+msgid "Plugins"
+msgstr "Pemalam"
+
+#: ./Idno/Http/Controller/ExtensionsController.php:152
+msgid "This plugin is always on in the server's configuration, so it cannot be disabled here."
+msgstr "Pemalam ini sentiasa aktif dalam konfigurasi pelayan, jadi ia tidak boleh dinyahaktifkan di sini."
+
+#: ./Idno/Http/Controller/ExtensionsController.php:155
+msgid "The plugin was disabled."
+msgstr "Pemalam telah dinyahaktifkan."
+
+#: ./Idno/Http/Controller/ExtensionsController.php:160
+msgid "This plugin is turned off in the server's configuration, so it cannot be enabled here."
+msgstr "Pemalam ini dimatikan dalam konfigurasi pelayan, jadi ia tidak boleh diaktifkan di sini."
+
+#: ./Idno/Http/Controller/ExtensionsController.php:163
+msgid "This plugin could not be loaded, so it cannot be enabled. The plugins page says why."
+msgstr "Pemalam ini tidak dapat dimuatkan, jadi ia tidak boleh diaktifkan. Halaman pemalam menyatakan sebabnya."
+
+#: ./Idno/Http/Controller/ExtensionsController.php:167
+msgid "The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged."
+msgstr "Pemalam telah diaktifkan, tetapi indeks yang diisytiharkannya tidak dapat dibuat. Tapak berfungsi tanpanya; ralat telah dilog."
+
+#: ./Idno/Http/Controller/ExtensionsController.php:170
+msgid "The plugin was enabled."
+msgstr "Pemalam telah diaktifkan."
+
+#: ./Idno/Http/Controller/ExtensionsController.php:209
+#: ./templates/classic/admin/menu.tpl.php:4
+#: ./templates/classic/admin/themes.tpl.php:4
+#: ./templates/default/admin/menu.html.twig:10
+#: ./templates/default/admin/themes.html.twig:1
+msgid "Themes"
+msgstr "Tema"
+
+#: ./Idno/Http/Controller/ExtensionsController.php:253
+#: ./templates/default/admin/themes.html.twig:9
+msgid "The theme is set in the server's configuration, so it cannot be changed here."
+msgstr "Tema ditetapkan dalam konfigurasi pelayan, jadi ia tidak boleh ditukar di sini."
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:74
+#: ./templates/classic/admin/legacytables.tpl.php:4
+#: ./templates/classic/admin/menu.tpl.php:11
+#: ./templates/default/admin/legacytables.html.twig:1
+#: ./templates/default/admin/menu.html.twig:41
+msgid "Legacy tables"
+msgstr "Jadual lama"
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:102
+msgid "Nothing was deleted: type delete in the box to confirm."
+msgstr "Tiada apa-apa dipadam: taip “delete” dalam kotak untuk mengesahkan."
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:104
+msgid "Nothing was deleted."
+msgstr "Tiada apa-apa dipadam."
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:106
+msgid "There were no legacy tables to delete."
+msgstr "Tiada jadual lama untuk dipadam."
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:108
+msgid "Nothing was deleted: the upgrade from Idno 1.x is not complete."
+msgstr "Tiada apa-apa dipadam: naik taraf daripada Idno 1.x belum lengkap."
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:120
+#, php-format
+msgid "Deleted %d legacy table: %s."
+msgid_plural "Deleted %d legacy tables: %s."
+msgstr[0] "%d jadual lama dipadam: %s."
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:123
+#, php-format
+msgid "Deleted before the error: %s."
+msgstr "Dipadam sebelum ralat: %s."
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:125
+#, php-format
+msgid "A table outside the Idno 1.x tables refers to the legacy table %s (it has a foreign key into it), so that table cannot be deleted. Deal with the table that refers to it first (the server's error log names it), then delete the legacy tables again."
+msgstr "Jadual di luar jadual Idno 1.x merujuk jadual lama %s (ia mempunyai kunci asing ke dalamnya), jadi jadual itu tidak boleh dipadam. Uruskan jadual yang merujuknya dahulu (log ralat pelayan menamakannya), kemudian padam jadual lama sekali lagi."
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:127
+msgid "Not every legacy table could be deleted. The error was logged; try again, or see the server's error log."
+msgstr "Tidak semua jadual lama dapat dipadam. Ralat telah dilog; cuba lagi, atau lihat log ralat pelayan."
+
+#: ./Idno/Http/Controller/MailSettingsController.php:66
+#: ./templates/classic/admin/menu.tpl.php:6
+#: ./templates/default/account/settings/following/mf2user.html.twig:67
+#: ./templates/default/admin/email.html.twig:18
+#: ./templates/default/admin/menu.html.twig:25
+msgid "Email"
+msgstr "E-mel"
+
+#: ./Idno/Http/Controller/MailSettingsController.php:83
+msgid "Enter the name of the mail server only, such as smtp.example.com: no \"https://\" and no port."
+msgstr "Masukkan nama pelayan mel sahaja, seperti smtp.example.com: tanpa “https://” dan tanpa port."
+
+#: ./Idno/Http/Controller/MailSettingsController.php:84
+msgid "The port is a number between 1 and 65535. Mail services usually use 587 or 465."
+msgstr "Port ialah nombor antara 1 dengan 65535. Perkhidmatan mel biasanya menggunakan 587 atau 465."
+
+#: ./Idno/Http/Controller/MailSettingsController.php:85
+msgid "Enter the address mail is sent from."
+msgstr "Masukkan alamat yang digunakan untuk menghantar mel."
+
+#: ./Idno/Http/Controller/MailSettingsController.php:86
+msgid "Keep the name under 100 characters."
+msgstr "Pastikan nama kurang daripada 100 aksara."
+
+#: ./Idno/Http/Controller/MailSettingsController.php:87
+msgid "That doesn't look like an email address."
+msgstr "Itu tidak kelihatan seperti alamat e-mel."
+
+#: ./Idno/Http/Controller/MailSettingsController.php:110
+msgid "The email settings were not saved. Check the marked fields."
+msgstr "Tetapan e-mel tidak disimpan. Semak medan yang bertanda."
+
+#: ./Idno/Http/Controller/MailSettingsController.php:126
+msgid "The email settings could not be saved."
+msgstr "Tetapan e-mel tidak dapat disimpan."
+
+#: ./Idno/Http/Controller/MailSettingsController.php:130
+msgid "The email settings were saved. Send a test email to check them."
+msgstr "Tetapan e-mel telah disimpan. Hantar e-mel ujian untuk menyemaknya."
+
+#: ./Idno/Http/Controller/MailSettingsController.php:146
+msgid "Enter the email address to send the test to."
+msgstr "Masukkan alamat e-mel untuk menerima ujian."
+
+#: ./Idno/Http/Controller/MailSettingsController.php:150
+#, php-format
+msgid "The mail server accepted a test email for %s. Check that it arrives, and that it is not in the spam folder."
+msgstr "Pelayan mel menerima e-mel ujian untuk %s. Semak bahawa ia sampai, dan ia tidak berada dalam folder spam."
+
+#: ./Idno/Http/Controller/MailSettingsController.php:154
+#, php-format
+msgid "The test email to %s was not sent. %s"
+msgstr "E-mel ujian kepada %s tidak dihantar. %s"
+
+#: ./Idno/Http/Controller/MemberPagesController.php:48
 #: ./templates/default/shell/nav.html.twig:38
 msgid "Drafts"
 msgstr "Draf"
 
-#: ./Idno/Http/Controller/Permalink/AnnotationPages.php:76
-#: ./templates/classic/content/end.tpl.php:55
-#, php-format
-msgid "%d star"
-msgid_plural "%d stars"
-msgstr[0] "%d suka"
-
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:74
+#: ./Idno/Http/Controller/PortabilityController.php:86
 #: ./templates/classic/account/menu.tpl.php:8
 #: ./templates/default/account/menu.html.twig:18
 msgid "Export Data"
 msgstr "Eksport data"
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:86
+#: ./Idno/Http/Controller/PortabilityController.php:101
 msgid "Export data"
 msgstr "Eksport data"
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:114
+#: ./Idno/Http/Controller/PortabilityController.php:135
 msgid "The full archive needs the PHP zip extension, which this server does not have."
 msgstr "Arkib penuh memerlukan sambungan zip PHP, yang tiada pada pelayan ini."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:124
+#: ./Idno/Http/Controller/PortabilityController.php:145
 msgid "An export is already being made. Please wait for it to finish: we will email you."
 msgstr "Satu eksport sedang dibuat. Sila tunggu sehingga selesai: kami akan menghantar e-mel kepada anda."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:132
+#: ./Idno/Http/Controller/PortabilityController.php:153
 msgid "We couldn't start your export. Please try again."
 msgstr "Kami tidak dapat memulakan eksport anda. Sila cuba lagi."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:161
+#: ./Idno/Http/Controller/PortabilityController.php:226
 msgid "There was a problem generating your WXR export. Please try again later."
 msgstr "Terdapat masalah semasa menjana eksport WXR anda. Sila cuba lagi kemudian."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:162
+#: ./Idno/Http/Controller/PortabilityController.php:227
 msgid "There was a problem generating your export. Please try again later."
 msgstr "Terdapat masalah semasa menjana eksport anda. Sila cuba lagi kemudian."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:163
+#: ./Idno/Http/Controller/PortabilityController.php:228
 msgid "There was a problem generating the WXR export. Please try again later."
 msgstr "Terdapat masalah semasa menjana eksport WXR. Sila cuba lagi kemudian."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:164
+#: ./Idno/Http/Controller/PortabilityController.php:229
 msgid "There was a problem generating the export. Please try again later."
 msgstr "Terdapat masalah semasa menjana eksport. Sila cuba lagi kemudian."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:190
+#: ./Idno/Http/Controller/PortabilityController.php:258
 msgid "Import data"
 msgstr "Import data"
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:204
+#: ./Idno/Http/Controller/PortabilityController.php:275
 msgid "Choose where your file comes from: WordPress or Blogger."
 msgstr "Pilih asal fail anda: WordPress atau Blogger."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:209
+#: ./Idno/Http/Controller/PortabilityController.php:280
 msgid "You need to upload an import file to continue."
 msgstr "Anda perlu memuat naik fail import untuk meneruskan."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:212
+#: ./Idno/Http/Controller/PortabilityController.php:283
 msgid "That file is larger than this server accepts for uploads. Export a shorter period, and import the files one after another."
 msgstr "Fail itu lebih besar daripada yang diterima oleh pelayan ini untuk muat naik. Eksport tempoh yang lebih pendek, dan import fail satu demi satu."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:215
+#: ./Idno/Http/Controller/PortabilityController.php:286
 msgid "We couldn't open the file you uploaded. Please try again."
 msgstr "Kami tidak dapat membuka fail yang anda muat naik. Sila cuba lagi."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:218
+#: ./Idno/Http/Controller/PortabilityController.php:289
 #, php-format
 msgid "That file is larger than %d MB, which is the most an import reads. Export a shorter period, and import the files one after another."
 msgstr "Fail itu lebih besar daripada %d MB, iaitu paling banyak yang dibaca oleh import. Eksport tempoh yang lebih pendek, dan import fail satu demi satu."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:231
+#: ./Idno/Http/Controller/PortabilityController.php:302
 msgid "We couldn't keep the file you uploaded. Please try again."
 msgstr "Kami tidak dapat menyimpan fail yang anda muat naik. Sila cuba lagi."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:239
+#: ./Idno/Http/Controller/PortabilityController.php:310
 msgid "We couldn't start your import. Please try again."
 msgstr "Kami tidak dapat memulakan import anda. Sila cuba lagi."
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:246
+#: ./Idno/Http/Controller/PortabilityController.php:317
 msgid "Your import has started. We'll email you when it's done."
 msgstr "Import anda telah bermula. Kami akan menghantar e-mel kepada anda apabila ia selesai."
 
@@ -1023,14 +975,7 @@ msgstr "Import anda telah bermula. Kami akan menghantar e-mel kepada anda apabil
 msgid "All"
 msgstr "Semua"
 
-#. %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:81
-#: ./Idno/Http/Controller/Session/CurrentUserPages.php:44
-#, php-format
-msgid "The %1$s profile for %2$s"
-msgstr "Profil %2$s di %1$s"
-
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:119
+#: ./Idno/Http/Controller/ProfileController.php:141
 #, php-format
 msgid "Edit profile: %s"
 msgstr "Sunting profil: %s"
@@ -1051,6 +996,61 @@ msgstr "Alamak! Nama pengguna atau kata laluan itu tidak betul. Sila cuba lagi."
 #: ./Idno/Http/Controller/Session/SessionPages.php:154
 msgid "You've signed out. See you soon!"
 msgstr "Anda telah log keluar. Jumpa lagi!"
+
+#: ./Idno/Http/Controller/UsersController.php:70
+msgid "User Management"
+msgstr "Pengurusan pengguna"
+
+#: ./Idno/Http/Controller/UsersController.php:82
+#, php-format
+msgid "Invalid sort type %s"
+msgstr "Jenis isihan tidak sah %s"
+
+#: ./Idno/Http/Controller/UsersController.php:86
+#, php-format
+msgid "Invalid sort order %s"
+msgstr "Tertib isihan tidak sah %s"
+
+#: ./Idno/Http/Controller/UsersController.php:158
+#, php-format
+msgid "%s was given administration rights."
+msgstr "%s telah diberi hak pentadbiran."
+
+#: ./Idno/Http/Controller/UsersController.php:166
+#, php-format
+msgid "%s was stripped of their administration rights."
+msgstr "Hak pentadbiran %s telah ditarik balik."
+
+#: ./Idno/Http/Controller/UsersController.php:174
+#, php-format
+msgid "%s was removed from your site."
+msgstr "%s telah dibuang daripada tapak anda."
+
+#: ./Idno/Http/Controller/UsersController.php:181
+#, php-format
+msgid "The username %s can be registered again."
+msgstr "Nama pengguna %s boleh didaftarkan semula."
+
+#: ./Idno/Http/Controller/UsersController.php:198
+#, php-format
+msgid "The invitation for %s was withdrawn. Its link no longer works."
+msgstr "Jemputan untuk %s telah ditarik balik. Pautannya tidak lagi berfungsi."
+
+#: ./Idno/Http/Controller/UsersController.php:213
+msgid "No email addresses were found."
+msgstr "Tiada alamat e-mel ditemui."
+
+#: ./Idno/Http/Controller/UsersController.php:218
+#, php-format
+msgid "The email address was blocked."
+msgid_plural "%d emails were blocked."
+msgstr[0] "%d alamat e-mel telah disekat."
+
+#: ./Idno/Http/Controller/UsersController.php:219
+#, php-format
+msgid "The email address was unblocked."
+msgid_plural "%d emails were unblocked."
+msgstr[0] "%d alamat e-mel telah dinyahsekat."
 
 #: ./Idno/Http/Webmention/WebmentionEndpoint.php:53
 msgid "Webmention endpoint"
@@ -2809,7 +2809,7 @@ msgstr "%s menyukai siaran ini"
 #: ./templates/classic/entity/annotations/likes.tpl.php:31
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:31
 #: ./templates/classic/entity/annotations/shares.tpl.php:28
-#: ./templates/default/entity/annotations/likes.html.twig:32
+#: ./templates/default/entity/annotations/likes.html.twig:33
 #: ./templates/default/entity/annotations/rsvps.html.twig:14
 #: ./templates/default/entity/annotations/shares.html.twig:17
 #, php-format
@@ -3246,33 +3246,33 @@ msgstr "Kunci API anda"
 msgid "Admin"
 msgstr "Pentadbiran"
 
-#: ./templates/default/admin/about.html.twig:14
+#: ./templates/default/admin/about.html.twig:5
 msgid "Idno"
 msgstr "Idno"
 
 #. %s is always the product name, "Idno", as a link: "Idno is a social publishing platform for groups and individuals."
-#: ./templates/default/admin/about.html.twig:16
+#: ./templates/default/admin/about.html.twig:7
 #, php-format
 msgid "%s is a social publishing platform for groups and individuals."
 msgstr "%s ialah platform penerbitan sosial untuk kumpulan dan individu."
 
-#: ./templates/default/admin/about.html.twig:18
+#: ./templates/default/admin/about.html.twig:9
 msgid "Open source project details"
 msgstr "Butiran projek sumber terbuka"
 
-#: ./templates/default/admin/about.html.twig:21
+#: ./templates/default/admin/about.html.twig:12
 #: ./templates/default/admin/diagnostics.html.twig:2
 #, php-format
 msgid "Version: %s+%s"
 msgstr "Versi: %s+%s"
 
-#: ./templates/default/admin/about.html.twig:30
+#: ./templates/default/admin/about.html.twig:21
 #: ./templates/default/admin/home.html.twig:163
 #, php-format
 msgid "A newer version of Idno is available: %s"
 msgstr "Versi Idno yang lebih baharu tersedia: %s"
 
-#: ./templates/default/admin/about.html.twig:31
+#: ./templates/default/admin/about.html.twig:22
 msgid "You are running the newest version of Idno."
 msgstr "Anda menjalankan versi Idno terbaharu."
 

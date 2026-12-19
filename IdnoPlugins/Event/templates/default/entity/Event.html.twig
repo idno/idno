@@ -4,7 +4,9 @@
            class="u-url">{{ object.getTitle()|striptags }}</a>
     </h2>
 {% endif %}
+{# The machine-readable times carry the event's own time zone (Event::startsAt()); the words show the time as its author typed it. #}
 {% set starttime = entity_value(object, 'starttime')|to_timestamp %}{% set endtime = entity_value(object, 'endtime')|to_timestamp %}
+{% set starts_at = object.startsAt() %}{% set ends_at = object.endsAt() %}
 <div class="idno-event-details">
     {% if entity_value(object, 'summary') %}
     <p class="p-summary">
@@ -20,16 +22,16 @@
     {% if entity_value(object, 'starttime') %}
         <p>
             <time class="dt-start"
-                  datetime="{{ starttime|date('c') }}">{{ starttime|local_date('l, jS F Y h:i A') }}</time>
+                  datetime="{{ starts_at ? starts_at.format('c') : starttime|date('c') }}">{{ starttime|local_date('l, jS F Y h:i A') }}</time>
             {% if endtime and endtime < starttime + 86400 %}- <time class="dt-end"
-                  datetime="{{ endtime|date('c') }}">{{ endtime|local_date('h:i A') }}</time>{% endif %}
+                  datetime="{{ ends_at ? ends_at.format('c') : endtime|date('c') }}">{{ endtime|local_date('h:i A') }}</time>{% endif %}
         </p>
     {% endif %}
     {% if endtime and endtime >= starttime + 86400 %}
         <p>
         {{ t('Ends:') }}
             <time class="dt-end"
-                  datetime="{{ endtime|date('c') }}">{{ endtime|local_date('l, jS F Y h:i A') }}</time>
+                  datetime="{{ ends_at ? ends_at.format('c') : endtime|date('c') }}">{{ endtime|local_date('l, jS F Y h:i A') }}</time>
         </p>
     {% endif %}
     {% if entity_value(object, 'timezone') %}

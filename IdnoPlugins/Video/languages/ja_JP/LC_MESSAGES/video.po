@@ -6,65 +6,65 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 03:44+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "Language: ja_JP\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
-#: ./Http/SettingsController.php:54
-#: ./Video.php:76
+#: ./ContentType.php:14
+#: ./Http/SettingsController.php:57
+#: ./Video.php:78
 #: ./templates/default/video/admin.html.twig:1
 #: ./templates/default/video/admin/menu.html.twig:4
 #: ./templates/markdown/entity/Video.tpl.php:14
 msgid "Video"
 msgstr "動画"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:15
 msgid "Videos"
 msgstr "動画"
 
-#: ./ContentType.php:18
+#: ./ContentType.php:27
 #: ./templates/classic/entity/Video/edit.tpl.php:22
 #: ./templates/default/entity/Video/edit.html.twig:6
 msgid "New video"
 msgstr "新しい動画"
 
-#: ./ContentType.php:21
+#: ./ContentType.php:30
 #: ./templates/classic/entity/Video/edit.tpl.php:24
 #: ./templates/default/entity/Video/edit.html.twig:6
 msgid "Edit video"
 msgstr "動画を編集"
 
-#: ./ContentType.php:32
+#: ./ContentType.php:47
 msgid "Share a video link"
 msgstr "動画へのリンクを共有"
 
-#: ./Http/SettingsController.php:44
+#: ./Http/SettingsController.php:47
 #: ./templates/default/video/admin.html.twig:9
 msgid "These settings are fixed by the site's configuration."
 msgstr "これらの設定はサイトの構成で固定されています。"
 
-#: ./Http/SettingsController.php:47
+#: ./Http/SettingsController.php:50
 msgid "Your video settings were saved."
 msgstr "動画の設定を保存しました。"
 
-#: ./Video.php:73
+#: ./Video.php:75
 #, php-format
 msgid "Video on %s"
 msgstr "%s の動画"
 
-#: ./Video.php:166
+#: ./Video.php:193
 msgid "We couldn't find a video in that Bluesky post. Check the address, or try again in a moment."
 msgstr "その Bluesky の投稿には動画が見つかりませんでした。アドレスを確認するか、しばらくしてからもう一度お試しください。"
 
-#: ./Video.php:175
+#: ./Video.php:202
 #, php-format
 msgid "We couldn't find that video on %s. Check the address, or try again in a moment."
 msgstr "%s でその動画が見つかりませんでした。アドレスを確認するか、しばらくしてからもう一度お試しください。"
 
-#: ./Video.php:269
+#: ./Video.php:299
 #, php-format
 msgid "That doesn't look like the address of a video we can show. Paste the address of a video on one of: %s."
 msgstr "表示できる動画のアドレスではないようです。次のいずれかのサービスの動画のアドレスを貼り付けてください: %s。"
@@ -101,11 +101,6 @@ msgid "Description"
 msgstr "説明"
 
 #: ./templates/classic/entity/Video/edit.tpl.php:72
-#: ./templates/default/entity/Video/edit.html.twig:60
-msgid "Cancel"
-msgstr "キャンセル"
-
-#: ./templates/classic/entity/Video/edit.tpl.php:73
 #: ./templates/default/video/admin.html.twig:23
 msgid "Save"
 msgstr "保存"
@@ -134,6 +129,10 @@ msgstr "投稿する"
 #: ./templates/default/entity/Video/edit.html.twig:57
 msgid "Save as draft"
 msgstr "下書きとして保存"
+
+#: ./templates/default/entity/Video/edit.html.twig:60
+msgid "Cancel"
+msgstr "キャンセル"
 
 #: ./templates/default/video/admin.html.twig:3
 #, php-format

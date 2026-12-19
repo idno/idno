@@ -12,29 +12,29 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
+#: ./ContentType.php:13
 msgid "Post"
 msgstr "Article"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:14
 msgid "Posts"
 msgstr "Articles"
 
-#: ./ContentType.php:17
+#: ./ContentType.php:25
 msgid "Write a post"
 msgstr "Écrire une publication"
 
-#: ./ContentType.php:20
+#: ./ContentType.php:28
 #: ./templates/classic/entity/Entry/edit.tpl.php:58
 #: ./templates/default/entity/Entry/edit.html.twig:11
 msgid "Edit post"
 msgstr "Modifier l’article"
 
-#: ./ContentType.php:25
+#: ./ContentType.php:36
 msgid "Long-form post"
 msgstr "Article"
 
-#: ./Entry.php:166
+#: ./Entry.php:195
 msgid "Add some text before saving your post."
 msgstr "Ajoutez du texte avant d’enregistrer votre publication."
 

@@ -37,7 +37,7 @@ interface SiteAdministration
     /** The build of this release. */
     public function build(): string;
 
-    /** Whether this is a packaged release (it names a revision) and not a git checkout. */
+    /** Whether this is not a git checkout: a packaged release (it names a revision), or a copy with no `.git` in it. */
     public function isPackaged(): bool;
 
     /** Whether the request came over HTTPS. */

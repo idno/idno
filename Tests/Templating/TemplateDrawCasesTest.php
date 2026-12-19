@@ -124,6 +124,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         ['visitor', 'account/register/?email=new%40example.com&code=abc'],
         ['visitor', 'account/password/'],
         ['visitor', 'pages/about-this-site'],
+        ['visitor', 'pages/'],
         ['visitor', 'robots.txt'],
         ['visitor', 'tag/nothing-is-tagged-with-this'],
         ['visitor', '?q=zzzznothingmatches'],

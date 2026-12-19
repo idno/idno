@@ -8,20 +8,21 @@
  * field rather than at the cursor, and arrow keys do not move through it (Escape closes it).
  */
 
+import { siteUrl } from './site.js';
+
 let usersCache = null;
 
 /**
  * Fetch the list of mentionable users from the server. The answer is kept, so later fields on the page reuse it.
  * A failed request gives an empty list and is tried again next time.
  *
- * @param {string} [baseUrl] – Site base URL. Left out, the page's own (`window.known.config.displayUrl`).
+ * @param {string} [baseUrl] – Site base URL. Left out, the page's own (site.js).
  * @returns {Promise<Array<{username: string, name: string, image: string}>>}
  */
 async function fetchUsers(baseUrl) {
     if (usersCache) return usersCache;
 
-    const base = baseUrl || window.known?.config?.displayUrl || '/';
-    const url = new URL('search/mentions.json', base).toString();
+    const url = new URL('search/mentions.json', baseUrl || siteUrl()).toString();
 
     try {
         const res = await fetch(url, {
@@ -44,11 +45,8 @@ async function fetchUsers(baseUrl) {
  */
 function createDropdown() {
     const dropdown = document.createElement('div');
-    dropdown.className = 'mention-dropdown';
-    dropdown.style.cssText =
-        'position:absolute;z-index:9999;background:#fff;border:1px solid #ccc;' +
-        'border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.15);max-height:200px;' +
-        'overflow-y:auto;display:none;';
+    dropdown.className = 'idno-mention-list';
+    dropdown.hidden = true;
     document.body.appendChild(dropdown);
     return dropdown;
 }
@@ -83,7 +81,7 @@ function attachMentions(el) {
     let active = false;
 
     function hide() {
-        dropdown.style.display = 'none';
+        dropdown.hidden = true;
         dropdown.innerHTML = '';
         active = false;
     }
@@ -113,11 +111,15 @@ function attachMentions(el) {
         dropdown.innerHTML = '';
         filtered.forEach((user) => {
             const item = document.createElement('div');
-            item.style.cssText =
-                'padding:6px 10px;cursor:pointer;display:flex;align-items:center;gap:8px;';
-            item.innerHTML =
-                `<img src="${user.image || ''}" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover;">` +
-                `<span><strong>${escapeHtml(user.name)}</strong> <small style="color:#666">@${escapeHtml(user.username)}</small></span>`;
+            item.className = 'idno-mention-item';
+            const picture = document.createElement('img');
+            picture.alt = '';
+            picture.src = user.image || '';
+            const name = document.createElement('strong');
+            name.textContent = user.name;
+            const handle = document.createElement('small');
+            handle.textContent = `@${user.username}`;
+            item.append(picture, name, handle);
 
             item.addEventListener('mousedown', (e) => {
                 e.preventDefault(); // keep focus on textarea
@@ -129,13 +131,6 @@ function attachMentions(el) {
                 hide();
             });
 
-            item.addEventListener('mouseenter', () => {
-                item.style.background = '#f0f0f0';
-            });
-            item.addEventListener('mouseleave', () => {
-                item.style.background = '';
-            });
-
             dropdown.appendChild(item);
         });
 
@@ -144,7 +139,7 @@ function attachMentions(el) {
         dropdown.style.left = `${rect.left + window.scrollX}px`;
         dropdown.style.top = `${rect.bottom + window.scrollY + 2}px`;
         dropdown.style.width = `${Math.min(rect.width, 320)}px`;
-        dropdown.style.display = 'block';
+        dropdown.hidden = false;
         active = true;
     }
 
@@ -158,13 +153,6 @@ function attachMentions(el) {
             hide();
         }
     });
-}
-
-// Text made safe to put inside markup built as a string
-function escapeHtml(str) {
-    const div = document.createElement('div');
-    div.textContent = str;
-    return div.innerHTML;
 }
 
 /**

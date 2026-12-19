@@ -12,108 +12,108 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/DeleteController.php:64
+#: ./Http/DeleteController.php:67
 msgid "Your portfolio was deleted. The posts that were in it are still on your profile."
 msgstr "Je portfolio is verwijderd. De berichten erin staan nog op je profiel."
 
-#: ./Http/DeleteController.php:65
+#: ./Http/DeleteController.php:68
 msgid "The portfolio was deleted. The posts that were in it are still on their owner's profile."
 msgstr "Het portfolio is verwijderd. De berichten erin staan nog op het profiel van het lid."
 
-#: ./Http/DeleteController.php:68
+#: ./Http/DeleteController.php:71
 msgid "We couldn't delete the portfolio."
 msgstr "We konden het portfolio niet verwijderen."
 
-#: ./Http/EditController.php:71
-#: ./Http/PickController.php:118
+#: ./Http/EditController.php:74
+#: ./Http/PickController.php:121
 #, php-format
 msgid "You can have %d portfolios at most. Delete one to make another."
 msgstr "Je kunt maximaal %d portfolio's hebben. Verwijder er een om een nieuw te maken."
 
-#: ./Http/EditController.php:78
+#: ./Http/EditController.php:81
 #: ./templates/default/portfolios/list.html.twig:13
 #: ./templates/default/portfolios/pick.html.twig:26
 msgid "New portfolio"
 msgstr "Nieuw portfolio"
 
-#: ./Http/EditController.php:78
+#: ./Http/EditController.php:81
 msgid "Edit portfolio"
 msgstr "Portfolio bewerken"
 
-#: ./Http/EditController.php:107
+#: ./Http/EditController.php:110
 msgid "Give your portfolio a name."
 msgstr "Geef je portfolio een naam."
 
-#: ./Http/EditController.php:122
+#: ./Http/EditController.php:125
 msgid "We couldn't save your portfolio."
 msgstr "We konden je portfolio niet opslaan."
 
-#: ./Http/EditController.php:128
+#: ./Http/EditController.php:131
 msgid "Your portfolio was created. Add posts to it from the menu on each of your posts."
 msgstr "Je portfolio is gemaakt. Voeg er berichten aan toe via het menu bij elk van je berichten."
 
-#: ./Http/EditController.php:129
+#: ./Http/EditController.php:132
 msgid "Your portfolio is published."
 msgstr "Je portfolio is gepubliceerd."
 
-#: ./Http/EditController.php:130
+#: ./Http/EditController.php:133
 msgid "Your portfolio is a draft again. Only you can see it."
 msgstr "Je portfolio is weer een concept. Alleen jij kunt het zien."
 
-#: ./Http/EditController.php:131
+#: ./Http/EditController.php:134
 msgid "Your portfolio was saved."
 msgstr "Je portfolio is opgeslagen."
 
-#: ./Http/IndexController.php:45
+#: ./Http/IndexController.php:48
 #: ./templates/default/portfolios/pick.html.twig:13
 #: ./templates/default/portfolios/view.html.twig:11
 msgid "Your portfolios"
 msgstr "Je portfolio’s"
 
-#: ./Http/IndexController.php:45
+#: ./Http/IndexController.php:48
 #: ./templates/default/portfolios/view.html.twig:11
 #, php-format
 msgid "%s's portfolios"
 msgstr "Portfolio’s van %s"
 
-#: ./Http/IndexController.php:49
+#: ./Http/IndexController.php:52
 #, php-format
 msgid "Portfolios by %s"
 msgstr "Portfolio’s van %s"
 
-#: ./Http/ItemsController.php:73
+#: ./Http/ItemsController.php:76
 msgid "The post was taken out of this portfolio."
 msgstr "Het bericht is uit dit portfolio gehaald."
 
-#: ./Http/ItemsController.php:78
-#: ./Http/PickController.php:130
+#: ./Http/ItemsController.php:81
+#: ./Http/PickController.php:133
 #, php-format
 msgid "A portfolio holds %d posts at most."
 msgstr "Een portfolio bevat maximaal %d berichten."
 
-#: ./Http/ItemsController.php:79
+#: ./Http/ItemsController.php:82
 msgid "That post can't go into this portfolio."
 msgstr "Dat bericht kan niet in dit portfolio."
 
-#: ./Http/PickController.php:68
+#: ./Http/PickController.php:71
 #: ./templates/default/portfolios/menuitem.html.twig:4
 msgid "Add to portfolio"
 msgstr "Aan portfolio toevoegen"
 
-#: ./Http/PickController.php:125
+#: ./Http/PickController.php:128
 msgid "Your new portfolio is a draft. Publish it when it is ready."
 msgstr "Je nieuwe portfolio is een concept. Publiceer het als het klaar is."
 
-#: ./Http/PickController.php:133
+#: ./Http/PickController.php:136
 msgid "Your portfolios were updated."
 msgstr "Je portfolio’s zijn bijgewerkt."
 
-#: ./Http/ViewController.php:55
+#: ./Http/ViewController.php:58
 #, php-format
 msgid "A portfolio by %s"
 msgstr "Een portfolio van %s"
 
-#: ./Portfolio.php:393
+#: ./Portfolio.php:439
 msgid "Portfolio"
 msgstr "Portfolio"
 

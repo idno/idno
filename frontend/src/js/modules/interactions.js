@@ -11,9 +11,11 @@
  *     `__bTk` and `__bTs` fields are replaced with a fresh token from `service/security/csrftoken/`, so a form left
  *     open for a long time still submits.
  *
- * It reads the site's address from `window.known.config.displayUrl`, which the page's script block sets
- * (templates/default/js/idno.html.twig). The exported functions send the requests and can be used by other scripts.
+ * It reads the site's address from the page's root element (see site.js). The exported functions send the requests
+ * and can be used by other scripts.
  */
+
+import { siteUrl } from './site.js';
 
 /**
  * Fetch a fresh form token from the server.
@@ -23,8 +25,7 @@
  * @returns {Promise<{token: string, time: number}>}
  */
 export async function getCSRFToken(pageUrl) {
-    const base = (window.known?.config?.displayUrl) || '/';
-    const url = new URL('service/security/csrftoken/', base);
+    const url = new URL('service/security/csrftoken/', siteUrl());
     if (pageUrl) {
         url.searchParams.set('url', pageUrl);
     }

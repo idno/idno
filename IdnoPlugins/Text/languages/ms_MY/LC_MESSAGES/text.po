@@ -12,29 +12,29 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
+#: ./ContentType.php:13
 msgid "Post"
 msgstr "Siaran"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:14
 msgid "Posts"
 msgstr "Siaran"
 
-#: ./ContentType.php:17
+#: ./ContentType.php:25
 msgid "Write a post"
 msgstr "Tulis catatan"
 
-#: ./ContentType.php:20
+#: ./ContentType.php:28
 #: ./templates/classic/entity/Entry/edit.tpl.php:58
 #: ./templates/default/entity/Entry/edit.html.twig:11
 msgid "Edit post"
 msgstr "Sunting siaran"
 
-#: ./ContentType.php:25
+#: ./ContentType.php:36
 msgid "Long-form post"
 msgstr "Siaran panjang"
 
-#: ./Entry.php:166
+#: ./Entry.php:195
 msgid "Add some text before saving your post."
 msgstr "Tambah sedikit teks sebelum menyimpan catatan anda."
 

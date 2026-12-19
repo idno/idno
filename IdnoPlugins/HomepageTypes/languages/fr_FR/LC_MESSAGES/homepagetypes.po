@@ -12,14 +12,14 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/AdminController.php:56
+#: ./Http/AdminController.php:59
 #: ./templates/classic/homepagetypes/admin/menu.tpl.php:1
 #: ./templates/default/homepagetypes/admin.html.twig:1
 #: ./templates/default/homepagetypes/admin/menu.html.twig:4
 msgid "Homepage content"
 msgstr "Contenu de la page d’accueil"
 
-#: ./Http/AdminController.php:69
+#: ./Http/AdminController.php:72
 msgid "The default homepage content types were saved."
 msgstr "Les types de contenu de la page d’accueil par défaut ont été enregistrés."
 

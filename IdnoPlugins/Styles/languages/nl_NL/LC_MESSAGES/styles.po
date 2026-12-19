@@ -6,15 +6,19 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 09:09+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/AdminController.php:48
+#: ./Http/AdminController.php:53
 msgid "Site styles"
 msgstr "Websitestijlen"
+
+#: ./Http/AdminController.php:67
+msgid "The styles were saved."
+msgstr "De stijlen zijn opgeslagen."
 
 #: ./templates/classic/styles/admin.tpl.php:5
 #: ./templates/classic/styles/admin/menu.tpl.php:1

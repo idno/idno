@@ -12,45 +12,45 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./Checkin.php:39
+#: ./Checkin.php:52
 #, php-format
 msgid "Checked into %s"
 msgstr "在%s签到"
 
-#: ./Checkin.php:40
+#: ./Checkin.php:53
 msgid "somewhere nearby"
 msgstr "附近的某个地方"
 
-#: ./Checkin.php:282
+#: ./Checkin.php:332
 msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
 msgstr "位置需要纬度（-90 到 90）和经度（-180 到 180），均为十进制数。你也可以两项都留空，只填写地点。"
 
-#: ./Checkin.php:305
+#: ./Checkin.php:355
 msgid "Choose a location before saving your check-in."
 msgstr "保存签到之前，请先选择地点。"
 
-#: ./ContentType.php:8
+#: ./ContentType.php:14
 #: ./templates/classic/entity/Checkin/edit.tpl.php:34
 #: ./templates/default/entity/Checkin/edit.html.twig:21
 #: ./templates/markdown/entity/Checkin.tpl.php:18
 msgid "Location"
 msgstr "位置"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:15
 msgid "Locations"
 msgstr "位置"
 
-#: ./ContentType.php:19
+#: ./ContentType.php:28
 #: ./templates/classic/entity/Checkin/edit.tpl.php:39
 #: ./templates/default/entity/Checkin/edit.html.twig:26
 msgid "Where are you?"
 msgstr "你在哪里？"
 
-#: ./ContentType.php:22
+#: ./ContentType.php:31
 msgid "Edit check-in"
 msgstr "编辑签到"
 
-#: ./ContentType.php:27
+#: ./ContentType.php:39
 msgid "Share location"
 msgstr "分享位置"
 

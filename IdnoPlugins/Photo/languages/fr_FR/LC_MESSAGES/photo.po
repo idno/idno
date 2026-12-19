@@ -12,44 +12,44 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
+#: ./ContentType.php:13
 msgid "Photo"
 msgstr "Photo"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:14
 msgid "Photos"
 msgstr "Photos"
 
-#: ./ContentType.php:16
+#: ./ContentType.php:24
 msgid "Upload a photo"
 msgstr "Téléverser une photo"
 
-#: ./ContentType.php:19
+#: ./ContentType.php:27
 msgid "Edit photo details"
 msgstr "Modifier les détails de la photo"
 
-#: ./ContentType.php:24
+#: ./ContentType.php:35
 msgid "Image post"
 msgstr "Publication photo"
 
-#: ./Photo.php:15
+#: ./Photo.php:31
 msgid "Untitled"
 msgstr "Sans titre"
 
-#: ./Photo.php:310
+#: ./Photo.php:336
 #, php-format
 msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
 msgstr "« %s » n’est pas une image que ce site peut afficher : rien n’a été enregistré. Une photo doit être dans l’un de ces formats : %s."
 
-#: ./Photo.php:316
+#: ./Photo.php:342
 msgid "This image seems to contain malicious code, so it can't be uploaded."
 msgstr "Cette image semble contenir du code malveillant : elle ne peut pas être téléversée."
 
-#: ./Photo.php:326
+#: ./Photo.php:352
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr "Une publication photo a besoin d’une photo, et aucune n’est arrivée : rien n’a été enregistré. Choisissez une photo et réessayez."
 
-#: ./Photo.php:394
+#: ./Photo.php:420
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr "Ce site n’a pas pu stocker « %s » : rien n’a été enregistré. Veuillez réessayer."
@@ -101,22 +101,23 @@ msgstr "Annuler"
 msgid "Publish"
 msgstr "Publier"
 
-#: ./templates/default/entity/Photo.html.twig:12
+#: ./templates/default/entity/Photo.html.twig:13
 #, php-format
 msgid "%d picture"
 msgid_plural "%d pictures"
 msgstr[0] "%d image"
 msgstr[1] "%d images"
 
-#: ./templates/default/entity/Photo.html.twig:27
+#: ./templates/default/entity/Photo.html.twig:28
 msgid "Previous picture"
 msgstr "Image précédente"
 
-#: ./templates/default/entity/Photo.html.twig:28
+#: ./templates/default/entity/Photo.html.twig:29
 msgid "Next picture"
 msgstr "Image suivante"
 
-#: ./templates/default/entity/Photo.html.twig:29
+#: ./templates/default/entity/Photo.html.twig:30
+#: ./templates/default/entity/Photo.html.twig:31
 #, php-format
 msgid "Picture %d of %d"
 msgstr "Image %d sur %d"

@@ -1495,7 +1495,7 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
         return true;
         PHP);
 
-        foreach ([['admin/webhooks/', 'key-hook-8812', 'x-data="{ webhooks: ['], ['account/indiepub/', 'token-secret-6620', 'name="token" type="hidden" value="token-secret-6620"']] as [$path, $secret, $where]) {
+        foreach ([['admin/webhooks/', 'key-hook-8812', 'x-data="{ webhooks: ['], ['account/indiepub/', 'token-secret-6620', 'name="token" type="text" value="token-secret-6620"']] as [$path, $secret, $where]) {
             $html = $this->site()->request('GET', $path, ['Cookie' => $admin])->body;
             $this->assertSame(1, substr_count($html, $secret), $path . ': the secret is printed once');
             $this->assertStringContainsString($where, $html, $path . ': in its place');

@@ -1,0 +1,12 @@
+{#- The list of the static pages the viewer may read (/pages/), under the categories the administrator put them in. `groups` is a list of {name, pages}; a group with no name holds the pages of no category. -#}
+<div class="idno-entry idno-page-list">
+    <h1 class="idno-entry-title">{{ t('Pages') }}</h1>
+    {% for group in groups %}
+    {% if group.name != '' and groups|length > 1 %}<h2>{{ group.name }}</h2>{% endif %}
+    <ul>
+        {% for page in group.pages %}
+        <li><a href="{{ page.getDisplayURL()|http_url }}">{{ page.getTitle()|striptags }}</a></li>
+        {% endfor %}
+    </ul>
+    {% endfor %}
+</div>

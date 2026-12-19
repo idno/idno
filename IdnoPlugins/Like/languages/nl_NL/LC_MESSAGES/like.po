@@ -12,43 +12,43 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
+#: ./ContentType.php:13
 msgid "Bookmark"
 msgstr "Bladwijzer"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:14
 msgid "Bookmarked pages"
 msgstr "Pagina’s met bladwijzer"
 
-#: ./ContentType.php:16
+#: ./ContentType.php:24
 #: ./templates/classic/entity/Like/edit.tpl.php:11
 #: ./templates/default/entity/Like/edit.html.twig:6
 msgid "New bookmark"
 msgstr "Nieuwe bladwijzer"
 
-#: ./ContentType.php:19
+#: ./ContentType.php:27
 #: ./templates/classic/entity/Like/edit.tpl.php:13
 #: ./templates/default/entity/Like/edit.html.twig:6
 msgid "Edit bookmark"
 msgstr "Bladwijzer bewerken"
 
-#: ./ContentType.php:48
+#: ./ContentType.php:65
 msgid "Save a link"
 msgstr "Een link opslaan"
 
-#: ./Http/CallbackController.php:56
+#: ./Http/CallbackController.php:59
 msgid "URL to page title callback"
 msgstr "Callback van URL naar paginatitel"
 
-#: ./Like.php:172
+#: ./Like.php:228
 msgid "Add a title before saving your bookmark."
 msgstr "Voeg een titel toe voordat je je bladwijzer opslaat."
 
-#: ./Like.php:201
+#: ./Like.php:257
 msgid "Add a link to bookmark."
 msgstr "Voeg een link toe om als bladwijzer op te slaan."
 
-#: ./Like.php:205
+#: ./Like.php:261
 msgid "That doesn't look like a valid link address."
 msgstr "Dat lijkt geen geldig linkadres."
 

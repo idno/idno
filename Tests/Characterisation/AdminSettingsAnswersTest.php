@@ -198,7 +198,7 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
         $this->postSiteSettings($open, ['walled_garden' => 'true']);
         $this->assertTrue((bool) $this->storedSettings()['walled_garden']);
         $form = $refusing->request('GET', '/admin/', $this->asViewer('admin'))->body;
-        $this->assertMatchesRegularExpression('/name="walled_garden" value="true"\s+checked/', $form, 'the form draws the box ticked for a private site whose plugin refuses privacy: saving it as drawn keeps the site private');
+        $this->assertMatchesRegularExpression('/name="walled_garden" value="true"[^>]*\schecked/', $form, 'the form draws the box ticked for a private site whose plugin refuses privacy: saving it as drawn keeps the site private');
         $this->postSiteSettings($refusing, ['walled_garden' => 'true', 'title' => 'Saved While Private']);
         $this->assertTrue((bool) $this->storedSettings()['walled_garden'], 'a save that leaves the box ticked does not open the site');
         $this->postSiteSettings($refusing, ['title' => 'Opened']);

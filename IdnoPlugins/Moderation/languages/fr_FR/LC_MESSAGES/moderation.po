@@ -6,137 +6,138 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 22:07+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "Language: fr_FR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/MemberController.php:70
-#: ./Http/QueueController.php:125
+#: ./Http/MemberController.php:73
+#: ./Http/QueueController.php:130
 #: ./templates/default/moderation/admin/header.html.twig:11
 #: ./templates/default/moderation/admin/menu.html.twig:5
 msgid "Moderation"
 msgstr "Modération"
 
-#: ./Http/MemberController.php:102
+#: ./Http/MemberController.php:105
 msgid "That isn't something you can do here."
 msgstr "Vous ne pouvez pas faire cela ici."
 
-#: ./Http/ReportController.php:72
+#: ./Http/ReportController.php:75
 msgid "A moderator will review it, and we'll email you when it has been looked at."
 msgstr "Un modérateur l'examinera, et nous vous écrirons quand ce sera fait."
 
-#: ./Http/ReportController.php:97
+#: ./Http/ReportController.php:100
 #: ./Service/Reporting.php:50
 msgid "You can't report yourself or something you posted."
 msgstr "Vous ne pouvez pas vous signaler vous-même ni signaler ce que vous avez publié."
 
-#: ./Http/ReportController.php:99
+#: ./Http/ReportController.php:102
 msgid "This person"
 msgstr "Cette personne"
 
-#: ./Http/ReportController.php:101
+#: ./Http/ReportController.php:104
 msgid "Report this comment"
 msgstr "Signaler ce commentaire"
 
-#: ./Http/ReportController.php:102
-#: ./Service/ModerationTwigExtension.php:71
-#: ./Service/ModerationTwigExtension.php:116
+#: ./Http/ReportController.php:105
+#: ./Service/ModerationTwigExtension.php:74
+#: ./Service/ModerationTwigExtension.php:119
 #, php-format
 msgid "Report %s"
 msgstr "Signaler %s"
 
-#: ./Http/ReportController.php:103
+#: ./Http/ReportController.php:106
 msgid "Report this post"
 msgstr "Signaler cette publication"
 
-#: ./Http/SettingsController.php:53
+#: ./Http/SettingsController.php:56
 #: ./templates/default/moderation/admin/settings.html.twig:3
 msgid "These settings are fixed by the site's configuration."
 msgstr "Ces réglages sont fixés par la configuration du site."
 
-#: ./Http/SettingsController.php:55
+#: ./Http/SettingsController.php:58
 msgid "That doesn't look like an email address."
 msgstr "Cela ne ressemble pas à une adresse e-mail."
 
-#: ./Http/SettingsController.php:58
+#: ./Http/SettingsController.php:61
 msgid "Your moderation settings were saved."
 msgstr "Vos réglages de modération ont été enregistrés."
 
-#: ./Http/SettingsController.php:65
+#: ./Http/SettingsController.php:68
 msgid "Moderation settings"
 msgstr "Réglages de la modération"
 
 #: ./Service/Bans.php:38
-#: ./Service/Bans.php:73
+#: ./Service/Bans.php:81
 msgid "That member doesn't exist any more."
 msgstr "Ce membre n'existe plus."
 
-#: ./Service/Bans.php:42
+#: ./Service/Bans.php:51
 msgid "That member is already banned."
 msgstr "Ce membre est déjà banni."
 
-#: ./Service/Bans.php:47
+#: ./Service/Bans.php:56
 msgid "You can't ban yourself."
 msgstr "Vous ne pouvez pas vous bannir vous-même."
 
-#: ./Service/Bans.php:50
+#: ./Service/Bans.php:59
 msgid "The last administrator can't be banned."
 msgstr "Le dernier administrateur ne peut pas être banni."
 
-#: ./Service/Bans.php:61
+#: ./Service/Bans.php:69
 #, php-format
 msgid "%s has been banned."
 msgstr "%s a été banni."
 
-#: ./Service/Bans.php:77
+#: ./Service/Bans.php:85
 msgid "That member isn't banned."
 msgstr "Ce membre n'est pas banni."
 
-#: ./Service/Bans.php:87
+#: ./Service/Bans.php:95
 #, php-format
 msgid "%s's ban has been lifted."
 msgstr "Le bannissement de %s a été levé."
 
-#: ./Service/CaseViews.php:67
-#: ./Service/CaseViews.php:210
+#: ./Service/CaseViews.php:73
+#: ./Service/CaseViews.php:217
 #: ./templates/email-text/moderation/mail.txt.twig:3
 #: ./templates/email/moderation/mail.html.twig:6
 msgid "someone"
 msgstr "quelqu'un"
 
-#: ./Service/CaseViews.php:104
+#: ./Service/CaseViews.php:110
 #: ./templates/default/moderation/admin/header.html.twig:4
 #: ./templates/default/moderation/admin/member.html.twig:61
 msgid "Unresolved"
 msgstr "Non résolu"
 
-#: ./Service/CaseViews.php:104
-#: ./Service/CaseViews.php:106
+#: ./Service/CaseViews.php:110
+#: ./Service/CaseViews.php:112
 #: ./templates/default/moderation/admin/header.html.twig:5
 msgid "Resolved"
 msgstr "Résolu"
 
-#: ./Service/CaseViews.php:169
+#: ./Service/CaseViews.php:175
 msgid "Already gone"
 msgstr "Déjà supprimé"
 
-#: ./Service/CaseViews.php:170
+#: ./Service/CaseViews.php:176
+#: ./Service/CaseViews.php:177
 msgid "Posts hidden"
 msgstr "Publications masquées"
 
-#: ./Service/CaseViews.php:213
+#: ./Service/CaseViews.php:220
 #, php-format
 msgid "Comment by %s"
 msgstr "Commentaire de %s"
 
-#: ./Service/CaseViews.php:214
+#: ./Service/CaseViews.php:221
 #, php-format
 msgid "Profile: %s"
 msgstr "Profil : %s"
 
-#: ./Service/CaseViews.php:215
+#: ./Service/CaseViews.php:222
 #, php-format
 msgid "Post by %s"
 msgstr "Publication de %s"
@@ -162,93 +163,100 @@ msgid "Your note was added."
 msgstr "Votre note a été ajoutée."
 
 #: ./Service/Decisions.php:78
+#: ./Service/Decisions.php:89
+#: ./Service/Decisions.php:110
+#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:173
+#: ./Service/Decisions.php:191
+#: ./Service/Decisions.php:208
+#: ./Service/Decisions.php:224
 msgid "Another moderator has already handled this report, or it has changed. Have another look before you act."
 msgstr "Un autre modérateur a déjà traité ce signalement, ou il a changé. Regardez-le de nouveau avant d'agir."
 
 #: ./Service/Decisions.php:86
-#: ./Service/Decisions.php:96
-#: ./Service/Decisions.php:113
+#: ./Service/Decisions.php:98
+#: ./Service/Decisions.php:122
 msgid "This report is already resolved."
 msgstr "Ce signalement est déjà résolu."
 
-#: ./Service/Decisions.php:92
+#: ./Service/Decisions.php:94
 msgid "The report was dismissed."
 msgstr "Le signalement a été rejeté."
 
-#: ./Service/Decisions.php:99
+#: ./Service/Decisions.php:101
 msgid "A profile can't be removed. You can ban the member instead."
 msgstr "Un profil ne peut pas être retiré. Vous pouvez bannir le membre à la place."
 
-#: ./Service/Decisions.php:109
+#: ./Service/Decisions.php:118
 msgid "The content was removed."
 msgstr "Le contenu a été retiré."
 
-#: ./Service/Decisions.php:109
+#: ./Service/Decisions.php:118
 msgid "The content was already gone. The report is resolved."
 msgstr "Le contenu avait déjà disparu. Le signalement est résolu."
 
-#: ./Service/Decisions.php:117
+#: ./Service/Decisions.php:126
 msgid "There is no member of this site to ban here."
 msgstr "Il n'y a ici aucun membre de ce site à bannir."
 
-#: ./Service/Decisions.php:152
+#: ./Service/Decisions.php:163
 msgid "Only a dismissed report can be reopened."
 msgstr "Seul un signalement rejeté peut être rouvert."
 
-#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:166
 msgid "There is a newer open report about the same thing. Handle that one instead."
 msgstr "Un signalement ouvert plus récent concerne la même chose. Traitez plutôt celui-là."
 
-#: ./Service/Decisions.php:164
+#: ./Service/Decisions.php:177
 msgid "The report is back in the unresolved queue."
 msgstr "Le signalement est de retour dans la file des signalements non résolus."
 
-#: ./Service/Decisions.php:168
+#: ./Service/Decisions.php:181
 msgid "There is nothing to restore here."
 msgstr "Il n'y a rien à rétablir ici."
 
-#: ./Service/Decisions.php:171
+#: ./Service/Decisions.php:184
 msgid "The content couldn't be restored: its post no longer exists."
 msgstr "Le contenu n'a pas pu être rétabli : sa publication n'existe plus."
 
-#: ./Service/Decisions.php:181
+#: ./Service/Decisions.php:196
 msgid "The content was restored."
 msgstr "Le contenu a été rétabli."
 
-#: ./Service/Decisions.php:185
+#: ./Service/Decisions.php:200
 msgid "There is nothing to delete here."
 msgstr "Il n'y a rien à supprimer ici."
 
-#: ./Service/Decisions.php:188
+#: ./Service/Decisions.php:203
 msgid "The post couldn't be deleted."
 msgstr "La publication n'a pas pu être supprimée."
 
-#: ./Service/Decisions.php:195
+#: ./Service/Decisions.php:212
 msgid "The content was deleted permanently."
 msgstr "Le contenu a été supprimé définitivement."
 
-#: ./Service/Decisions.php:200
+#: ./Service/Decisions.php:217
 msgid "There is no ban to lift here."
 msgstr "Il n'y a aucun bannissement à lever ici."
 
-#: ./Service/Decisions.php:211
+#: ./Service/Decisions.php:230
 msgid "That isn't something you can do with a report."
 msgstr "Vous ne pouvez pas faire cela avec un signalement."
 
-#: ./Service/ModerationTwigExtension.php:64
-#: ./Service/ModerationTwigExtension.php:92
+#: ./Service/ModerationTwigExtension.php:67
+#: ./Service/ModerationTwigExtension.php:95
 msgid "View in moderation queue"
 msgstr "Voir dans la file de modération"
 
-#: ./Service/ModerationTwigExtension.php:68
+#: ./Service/ModerationTwigExtension.php:71
 msgid "Report post"
 msgstr "Signaler la publication"
 
-#: ./Service/ModerationTwigExtension.php:97
+#: ./Service/ModerationTwigExtension.php:100
 msgid "Report comment"
 msgstr "Signaler le commentaire"
 
-#: ./Service/ModerationTwigExtension.php:114
+#: ./Service/ModerationTwigExtension.php:117
 #: ./templates/default/moderation/admin/_case.html.twig:74
 #: ./templates/default/moderation/admin/useraction.html.twig:2
 msgid "Moderation record"
@@ -350,23 +358,28 @@ msgstr "Autre chose"
 msgid "Tell the moderators in your own words"
 msgstr "Expliquez-le aux modérateurs avec vos mots"
 
-#: ./Service/Reasons.php:77
+#: ./Service/Reasons.php:83
 msgid "Dismissed"
 msgstr "Rejeté"
 
-#: ./Service/Reasons.php:78
+#: ./Service/Reasons.php:84
 msgid "Content removed"
 msgstr "Contenu retiré"
 
-#: ./Service/Reasons.php:79
+#: ./Service/Reasons.php:85
+#: ./templates/default/moderation/admin/_case.html.twig:42
+msgid "Deleted permanently"
+msgstr "Supprimé définitivement"
+
+#: ./Service/Reasons.php:86
 msgid "Content restored"
 msgstr "Contenu rétabli"
 
-#: ./Service/Reasons.php:80
+#: ./Service/Reasons.php:87
 msgid "Member banned"
 msgstr "Membre banni"
 
-#: ./Service/Reasons.php:81
+#: ./Service/Reasons.php:88
 msgid "Ban lifted"
 msgstr "Bannissement levé"
 
@@ -443,10 +456,6 @@ msgstr "Ouvrir le profil"
 #: ./templates/default/moderation/admin/_case.html.twig:41
 msgid "Open it on the site"
 msgstr "L'ouvrir sur le site"
-
-#: ./templates/default/moderation/admin/_case.html.twig:42
-msgid "Deleted permanently"
-msgstr "Supprimé définitivement"
 
 #: ./templates/default/moderation/admin/_case.html.twig:43
 msgid "Removed"

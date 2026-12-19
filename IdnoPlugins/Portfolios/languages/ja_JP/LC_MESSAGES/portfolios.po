@@ -12,108 +12,108 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/DeleteController.php:64
+#: ./Http/DeleteController.php:67
 msgid "Your portfolio was deleted. The posts that were in it are still on your profile."
 msgstr "ポートフォリオを削除しました。含まれていた投稿はプロフィールに残っています。"
 
-#: ./Http/DeleteController.php:65
+#: ./Http/DeleteController.php:68
 msgid "The portfolio was deleted. The posts that were in it are still on their owner's profile."
 msgstr "ポートフォリオを削除しました。含まれていた投稿はメンバーのプロフィールに残っています。"
 
-#: ./Http/DeleteController.php:68
+#: ./Http/DeleteController.php:71
 msgid "We couldn't delete the portfolio."
 msgstr "ポートフォリオを削除できませんでした。"
 
-#: ./Http/EditController.php:71
-#: ./Http/PickController.php:118
+#: ./Http/EditController.php:74
+#: ./Http/PickController.php:121
 #, php-format
 msgid "You can have %d portfolios at most. Delete one to make another."
 msgstr "ポートフォリオは最大%d個まで作れます。新しく作るには、どれかを削除してください。"
 
-#: ./Http/EditController.php:78
+#: ./Http/EditController.php:81
 #: ./templates/default/portfolios/list.html.twig:13
 #: ./templates/default/portfolios/pick.html.twig:26
 msgid "New portfolio"
 msgstr "新しいポートフォリオ"
 
-#: ./Http/EditController.php:78
+#: ./Http/EditController.php:81
 msgid "Edit portfolio"
 msgstr "ポートフォリオを編集"
 
-#: ./Http/EditController.php:107
+#: ./Http/EditController.php:110
 msgid "Give your portfolio a name."
 msgstr "ポートフォリオに名前を付けてください。"
 
-#: ./Http/EditController.php:122
+#: ./Http/EditController.php:125
 msgid "We couldn't save your portfolio."
 msgstr "ポートフォリオを保存できませんでした。"
 
-#: ./Http/EditController.php:128
+#: ./Http/EditController.php:131
 msgid "Your portfolio was created. Add posts to it from the menu on each of your posts."
 msgstr "ポートフォリオを作成しました。各投稿のメニューから投稿を追加してください。"
 
-#: ./Http/EditController.php:129
+#: ./Http/EditController.php:132
 msgid "Your portfolio is published."
 msgstr "ポートフォリオを公開しました。"
 
-#: ./Http/EditController.php:130
+#: ./Http/EditController.php:133
 msgid "Your portfolio is a draft again. Only you can see it."
 msgstr "ポートフォリオは再び下書きになりました。自分だけが見られます。"
 
-#: ./Http/EditController.php:131
+#: ./Http/EditController.php:134
 msgid "Your portfolio was saved."
 msgstr "ポートフォリオを保存しました。"
 
-#: ./Http/IndexController.php:45
+#: ./Http/IndexController.php:48
 #: ./templates/default/portfolios/pick.html.twig:13
 #: ./templates/default/portfolios/view.html.twig:11
 msgid "Your portfolios"
 msgstr "あなたのポートフォリオ"
 
-#: ./Http/IndexController.php:45
+#: ./Http/IndexController.php:48
 #: ./templates/default/portfolios/view.html.twig:11
 #, php-format
 msgid "%s's portfolios"
 msgstr "%sのポートフォリオ"
 
-#: ./Http/IndexController.php:49
+#: ./Http/IndexController.php:52
 #, php-format
 msgid "Portfolios by %s"
 msgstr "%sのポートフォリオ"
 
-#: ./Http/ItemsController.php:73
+#: ./Http/ItemsController.php:76
 msgid "The post was taken out of this portfolio."
 msgstr "この投稿をポートフォリオから外しました。"
 
-#: ./Http/ItemsController.php:78
-#: ./Http/PickController.php:130
+#: ./Http/ItemsController.php:81
+#: ./Http/PickController.php:133
 #, php-format
 msgid "A portfolio holds %d posts at most."
 msgstr "1つのポートフォリオに入れられる投稿は最大%d件です。"
 
-#: ./Http/ItemsController.php:79
+#: ./Http/ItemsController.php:82
 msgid "That post can't go into this portfolio."
 msgstr "この投稿はこのポートフォリオに追加できません。"
 
-#: ./Http/PickController.php:68
+#: ./Http/PickController.php:71
 #: ./templates/default/portfolios/menuitem.html.twig:4
 msgid "Add to portfolio"
 msgstr "ポートフォリオに追加"
 
-#: ./Http/PickController.php:125
+#: ./Http/PickController.php:128
 msgid "Your new portfolio is a draft. Publish it when it is ready."
 msgstr "新しいポートフォリオは下書きです。準備ができたら公開してください。"
 
-#: ./Http/PickController.php:133
+#: ./Http/PickController.php:136
 msgid "Your portfolios were updated."
 msgstr "ポートフォリオを更新しました。"
 
-#: ./Http/ViewController.php:55
+#: ./Http/ViewController.php:58
 #, php-format
 msgid "A portfolio by %s"
 msgstr "%sのポートフォリオ"
 
-#: ./Portfolio.php:393
+#: ./Portfolio.php:439
 msgid "Portfolio"
 msgstr "ポートフォリオ"
 

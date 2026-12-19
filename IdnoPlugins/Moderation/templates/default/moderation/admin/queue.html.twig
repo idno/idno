@@ -66,7 +66,7 @@
                         <form method="post" action="{{ member.url|http_url }}" data-close-label="{{ t('Close') }}" data-cancel-label="{{ t('Cancel') }}"
                               data-mod-confirm-title="{{ t('Lift the ban on %s?', [member.name]) }}"
                               data-mod-confirm-text="{{ t('They will be able to sign in and post again, and any posts the ban hid will come back. They get an email saying so.') }}"
-                              data-mod-confirm-button="{{ t('Lift ban') }}">
+                              data-mod-confirm-button="{{ t('Lift ban') }}" data-mod-confirm-plain>
                             <input type="hidden" name="action" value="unban">
                             <input type="hidden" name="back" value="banned">
                             {{ form_token(member.url) }}

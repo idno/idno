@@ -12,40 +12,40 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
-#: ./ContentType.php:9
+#: ./ContentType.php:13
+#: ./ContentType.php:14
 #: ./templates/markdown/entity/Media.tpl.php:20
 msgid "Audio"
 msgstr "Audio"
 
-#: ./ContentType.php:21
+#: ./ContentType.php:32
 #: ./templates/classic/entity/Media/edit.tpl.php:27
 #: ./templates/default/entity/Media/edit.html.twig:14
 msgid "Upload audio"
 msgstr "Subir audio"
 
-#: ./ContentType.php:24
+#: ./ContentType.php:35
 msgid "Edit audio details"
 msgstr "Editar los detalles del audio"
 
-#: ./Media.php:12
+#: ./Media.php:26
 msgid "Untitled"
 msgstr "Sin título"
 
-#: ./Media.php:139
+#: ./Media.php:216
 msgid "No file was attached."
 msgstr "No se adjuntó ningún archivo."
 
-#: ./Media.php:145
+#: ./Media.php:222
 #, php-format
 msgid "This doesn't seem to be a media file: %s"
 msgstr "Esto no parece un archivo multimedia: %s"
 
-#: ./Media.php:151
+#: ./Media.php:228
 msgid "We couldn't access your media. Please try again."
 msgstr "No pudimos acceder a tu archivo multimedia. Inténtalo de nuevo."
 
-#: ./Media.php:165
+#: ./Media.php:242
 msgid "An audio or video post needs a file, and none arrived, so nothing was saved. Choose a file and try again."
 msgstr "Una publicación de audio o video necesita un archivo, y no llegó ninguno, así que no se guardó nada. Elige un archivo e inténtalo de nuevo."
 

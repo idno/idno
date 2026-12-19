@@ -21,7 +21,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * A static page: its form (for a new page and a stored one), its delete and the page itself at `/pages/<slug>`. The form, the delete and the save are
+ * A static page: its form (for a new page and a stored one), its delete, the page itself at `/pages/<slug>` and the list of pages at `/pages/`. The form, the delete and the save are
  * the administrator's; the page is anyone's who may read it, and answers as Markdown when it is asked for as Markdown. A form that cannot be saved (a
  * category the list does not have) is drawn again, at 400, with what was typed.
  */
@@ -105,6 +105,36 @@ final class PageController
         }
 
         return $this->renderer->redirect($page, $this->afterDelete($page, $own));
+    }
+
+    /**
+     * The list of the pages the viewer may read, under their categories in the administrator's order; pages of no category (or of one that is gone) come
+     * last. With no page to show it is the site's missing page.
+     */
+    #[Route('/{lead}pages{slash}', name: 'index', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
+    #[SitePage(name: 'IdnoPlugins\StaticPages\Pages\Index', methods: ['GET'])]
+    public function index(PageContext $page): Response
+    {
+        $stored = $this->pages->byCategory();
+        $groups = [];
+        foreach ($this->categories->all() as $name) {
+            if (!empty($stored[$name])) {
+                $groups[] = ['name' => $name, 'pages' => $stored[$name]];
+                unset($stored[$name]);
+            }
+        }
+        $rest = array_merge(...array_values($stored));
+        if ($rest !== []) {
+            $groups[] = ['name' => '', 'pages' => $rest];
+        }
+        if ($groups === []) {
+            return $this->renderer->notFound($page);
+        }
+
+        return $this->renderer->page($page, [
+            'title' => $this->translation->translate('Pages'),
+            'body' => $this->renderer->template('staticpages/index', ['groups' => $groups]),
+        ]);
     }
 
     /**

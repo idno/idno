@@ -6,137 +6,138 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16 22:07+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/MemberController.php:70
-#: ./Http/QueueController.php:125
+#: ./Http/MemberController.php:73
+#: ./Http/QueueController.php:130
 #: ./templates/default/moderation/admin/header.html.twig:11
 #: ./templates/default/moderation/admin/menu.html.twig:5
 msgid "Moderation"
 msgstr "운영 관리"
 
-#: ./Http/MemberController.php:102
+#: ./Http/MemberController.php:105
 msgid "That isn't something you can do here."
 msgstr "여기서는 할 수 없는 작업입니다."
 
-#: ./Http/ReportController.php:72
+#: ./Http/ReportController.php:75
 msgid "A moderator will review it, and we'll email you when it has been looked at."
 msgstr "운영자가 검토하며, 검토가 끝나면 이메일로 알려 드립니다."
 
-#: ./Http/ReportController.php:97
+#: ./Http/ReportController.php:100
 #: ./Service/Reporting.php:50
 msgid "You can't report yourself or something you posted."
 msgstr "자기 자신이나 본인이 게시한 것은 신고할 수 없습니다."
 
-#: ./Http/ReportController.php:99
+#: ./Http/ReportController.php:102
 msgid "This person"
 msgstr "이 사람"
 
-#: ./Http/ReportController.php:101
+#: ./Http/ReportController.php:104
 msgid "Report this comment"
 msgstr "이 댓글 신고"
 
-#: ./Http/ReportController.php:102
-#: ./Service/ModerationTwigExtension.php:71
-#: ./Service/ModerationTwigExtension.php:116
+#: ./Http/ReportController.php:105
+#: ./Service/ModerationTwigExtension.php:74
+#: ./Service/ModerationTwigExtension.php:119
 #, php-format
 msgid "Report %s"
 msgstr "%s 신고"
 
-#: ./Http/ReportController.php:103
+#: ./Http/ReportController.php:106
 msgid "Report this post"
 msgstr "이 게시물 신고"
 
-#: ./Http/SettingsController.php:53
+#: ./Http/SettingsController.php:56
 #: ./templates/default/moderation/admin/settings.html.twig:3
 msgid "These settings are fixed by the site's configuration."
 msgstr "이 설정은 사이트 구성에서 고정되어 있습니다."
 
-#: ./Http/SettingsController.php:55
+#: ./Http/SettingsController.php:58
 msgid "That doesn't look like an email address."
 msgstr "이메일 주소처럼 보이지 않습니다."
 
-#: ./Http/SettingsController.php:58
+#: ./Http/SettingsController.php:61
 msgid "Your moderation settings were saved."
 msgstr "운영 관리 설정을 저장했습니다."
 
-#: ./Http/SettingsController.php:65
+#: ./Http/SettingsController.php:68
 msgid "Moderation settings"
 msgstr "운영 관리 설정"
 
 #: ./Service/Bans.php:38
-#: ./Service/Bans.php:73
+#: ./Service/Bans.php:81
 msgid "That member doesn't exist any more."
 msgstr "해당 회원은 더 이상 존재하지 않습니다."
 
-#: ./Service/Bans.php:42
+#: ./Service/Bans.php:51
 msgid "That member is already banned."
 msgstr "해당 회원은 이미 차단되어 있습니다."
 
-#: ./Service/Bans.php:47
+#: ./Service/Bans.php:56
 msgid "You can't ban yourself."
 msgstr "자기 자신을 차단할 수 없습니다."
 
-#: ./Service/Bans.php:50
+#: ./Service/Bans.php:59
 msgid "The last administrator can't be banned."
 msgstr "마지막 관리자는 차단할 수 없습니다."
 
-#: ./Service/Bans.php:61
+#: ./Service/Bans.php:69
 #, php-format
 msgid "%s has been banned."
 msgstr "%s 님이 차단되었습니다."
 
-#: ./Service/Bans.php:77
+#: ./Service/Bans.php:85
 msgid "That member isn't banned."
 msgstr "해당 회원은 차단되어 있지 않습니다."
 
-#: ./Service/Bans.php:87
+#: ./Service/Bans.php:95
 #, php-format
 msgid "%s's ban has been lifted."
 msgstr "%s 님의 차단이 해제되었습니다."
 
-#: ./Service/CaseViews.php:67
-#: ./Service/CaseViews.php:210
+#: ./Service/CaseViews.php:73
+#: ./Service/CaseViews.php:217
 #: ./templates/email-text/moderation/mail.txt.twig:3
 #: ./templates/email/moderation/mail.html.twig:6
 msgid "someone"
 msgstr "누군가"
 
-#: ./Service/CaseViews.php:104
+#: ./Service/CaseViews.php:110
 #: ./templates/default/moderation/admin/header.html.twig:4
 #: ./templates/default/moderation/admin/member.html.twig:61
 msgid "Unresolved"
 msgstr "미해결"
 
-#: ./Service/CaseViews.php:104
-#: ./Service/CaseViews.php:106
+#: ./Service/CaseViews.php:110
+#: ./Service/CaseViews.php:112
 #: ./templates/default/moderation/admin/header.html.twig:5
 msgid "Resolved"
 msgstr "해결됨"
 
-#: ./Service/CaseViews.php:169
+#: ./Service/CaseViews.php:175
 msgid "Already gone"
 msgstr "이미 삭제됨"
 
-#: ./Service/CaseViews.php:170
+#: ./Service/CaseViews.php:176
+#: ./Service/CaseViews.php:177
 msgid "Posts hidden"
 msgstr "게시물 숨김"
 
-#: ./Service/CaseViews.php:213
+#: ./Service/CaseViews.php:220
 #, php-format
 msgid "Comment by %s"
 msgstr "%s 님의 댓글"
 
-#: ./Service/CaseViews.php:214
+#: ./Service/CaseViews.php:221
 #, php-format
 msgid "Profile: %s"
 msgstr "프로필: %s"
 
-#: ./Service/CaseViews.php:215
+#: ./Service/CaseViews.php:222
 #, php-format
 msgid "Post by %s"
 msgstr "%s 님의 게시물"
@@ -162,93 +163,100 @@ msgid "Your note was added."
 msgstr "메모를 추가했습니다."
 
 #: ./Service/Decisions.php:78
+#: ./Service/Decisions.php:89
+#: ./Service/Decisions.php:110
+#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:173
+#: ./Service/Decisions.php:191
+#: ./Service/Decisions.php:208
+#: ./Service/Decisions.php:224
 msgid "Another moderator has already handled this report, or it has changed. Have another look before you act."
 msgstr "다른 운영자가 이미 이 신고를 처리했거나 내용이 바뀌었습니다. 조치하기 전에 다시 확인해 주세요."
 
 #: ./Service/Decisions.php:86
-#: ./Service/Decisions.php:96
-#: ./Service/Decisions.php:113
+#: ./Service/Decisions.php:98
+#: ./Service/Decisions.php:122
 msgid "This report is already resolved."
 msgstr "이 신고는 이미 해결되었습니다."
 
-#: ./Service/Decisions.php:92
+#: ./Service/Decisions.php:94
 msgid "The report was dismissed."
 msgstr "신고가 기각되었습니다."
 
-#: ./Service/Decisions.php:99
+#: ./Service/Decisions.php:101
 msgid "A profile can't be removed. You can ban the member instead."
 msgstr "프로필은 삭제할 수 없습니다. 대신 회원을 차단할 수 있습니다."
 
-#: ./Service/Decisions.php:109
+#: ./Service/Decisions.php:118
 msgid "The content was removed."
 msgstr "콘텐츠가 삭제되었습니다."
 
-#: ./Service/Decisions.php:109
+#: ./Service/Decisions.php:118
 msgid "The content was already gone. The report is resolved."
 msgstr "콘텐츠가 이미 없었습니다. 신고는 해결되었습니다."
 
-#: ./Service/Decisions.php:117
+#: ./Service/Decisions.php:126
 msgid "There is no member of this site to ban here."
 msgstr "여기에는 차단할 이 사이트의 회원이 없습니다."
 
-#: ./Service/Decisions.php:152
+#: ./Service/Decisions.php:163
 msgid "Only a dismissed report can be reopened."
 msgstr "기각된 신고만 다시 열 수 있습니다."
 
-#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:166
 msgid "There is a newer open report about the same thing. Handle that one instead."
 msgstr "같은 건에 대해 더 최근의 열린 신고가 있습니다. 대신 그 신고를 처리하세요."
 
-#: ./Service/Decisions.php:164
+#: ./Service/Decisions.php:177
 msgid "The report is back in the unresolved queue."
 msgstr "신고가 미해결 대기열로 돌아갔습니다."
 
-#: ./Service/Decisions.php:168
+#: ./Service/Decisions.php:181
 msgid "There is nothing to restore here."
 msgstr "여기에는 복원할 것이 없습니다."
 
-#: ./Service/Decisions.php:171
+#: ./Service/Decisions.php:184
 msgid "The content couldn't be restored: its post no longer exists."
 msgstr "콘텐츠를 복원할 수 없었습니다. 원래 게시물이 더 이상 존재하지 않습니다."
 
-#: ./Service/Decisions.php:181
+#: ./Service/Decisions.php:196
 msgid "The content was restored."
 msgstr "콘텐츠가 복원되었습니다."
 
-#: ./Service/Decisions.php:185
+#: ./Service/Decisions.php:200
 msgid "There is nothing to delete here."
 msgstr "여기에는 삭제할 것이 없습니다."
 
-#: ./Service/Decisions.php:188
+#: ./Service/Decisions.php:203
 msgid "The post couldn't be deleted."
 msgstr "게시물을 삭제할 수 없었습니다."
 
-#: ./Service/Decisions.php:195
+#: ./Service/Decisions.php:212
 msgid "The content was deleted permanently."
 msgstr "콘텐츠가 영구 삭제되었습니다."
 
-#: ./Service/Decisions.php:200
+#: ./Service/Decisions.php:217
 msgid "There is no ban to lift here."
 msgstr "여기에는 해제할 차단이 없습니다."
 
-#: ./Service/Decisions.php:211
+#: ./Service/Decisions.php:230
 msgid "That isn't something you can do with a report."
 msgstr "신고에는 할 수 없는 작업입니다."
 
-#: ./Service/ModerationTwigExtension.php:64
-#: ./Service/ModerationTwigExtension.php:92
+#: ./Service/ModerationTwigExtension.php:67
+#: ./Service/ModerationTwigExtension.php:95
 msgid "View in moderation queue"
 msgstr "운영 대기열에서 보기"
 
-#: ./Service/ModerationTwigExtension.php:68
+#: ./Service/ModerationTwigExtension.php:71
 msgid "Report post"
 msgstr "게시물 신고"
 
-#: ./Service/ModerationTwigExtension.php:97
+#: ./Service/ModerationTwigExtension.php:100
 msgid "Report comment"
 msgstr "댓글 신고"
 
-#: ./Service/ModerationTwigExtension.php:114
+#: ./Service/ModerationTwigExtension.php:117
 #: ./templates/default/moderation/admin/_case.html.twig:74
 #: ./templates/default/moderation/admin/useraction.html.twig:2
 msgid "Moderation record"
@@ -350,23 +358,28 @@ msgstr "기타"
 msgid "Tell the moderators in your own words"
 msgstr "운영자에게 직접 설명해 주세요"
 
-#: ./Service/Reasons.php:77
+#: ./Service/Reasons.php:83
 msgid "Dismissed"
 msgstr "기각됨"
 
-#: ./Service/Reasons.php:78
+#: ./Service/Reasons.php:84
 msgid "Content removed"
 msgstr "콘텐츠 삭제됨"
 
-#: ./Service/Reasons.php:79
+#: ./Service/Reasons.php:85
+#: ./templates/default/moderation/admin/_case.html.twig:42
+msgid "Deleted permanently"
+msgstr "영구 삭제됨"
+
+#: ./Service/Reasons.php:86
 msgid "Content restored"
 msgstr "콘텐츠 복원됨"
 
-#: ./Service/Reasons.php:80
+#: ./Service/Reasons.php:87
 msgid "Member banned"
 msgstr "회원 차단됨"
 
-#: ./Service/Reasons.php:81
+#: ./Service/Reasons.php:88
 msgid "Ban lifted"
 msgstr "차단 해제됨"
 
@@ -443,10 +456,6 @@ msgstr "프로필 열기"
 #: ./templates/default/moderation/admin/_case.html.twig:41
 msgid "Open it on the site"
 msgstr "사이트에서 열기"
-
-#: ./templates/default/moderation/admin/_case.html.twig:42
-msgid "Deleted permanently"
-msgstr "영구 삭제됨"
 
 #: ./templates/default/moderation/admin/_case.html.twig:43
 msgid "Removed"

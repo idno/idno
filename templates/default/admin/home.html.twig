@@ -75,18 +75,18 @@
 
             <div class="idno-form-group">
                 <div class="idno-checkbox-group">
-                    <input type="checkbox" name="open_registration" value="true"
+                    <input type="checkbox" name="open_registration" value="true" id="site-open-registration"
                            {% if setting('open_registration') %}checked{% endif %}>
-                    <label>{{ t('Allow registration') }}</label>
+                    <label for="site-open-registration">{{ t('Allow registration') }}</label>
                 </div>
             </div>
 
             {% if setting('walled_garden') or can_make_site_private() %}
             <div class="idno-form-group">
                 <div class="idno-checkbox-group">
-                    <input type="checkbox" name="walled_garden" value="true"
+                    <input type="checkbox" name="walled_garden" value="true" id="site-walled-garden"
                            {% if setting('walled_garden') %}checked{% endif %}>
-                    <label>{{ t('Make site private') }}</label>
+                    <label for="site-walled-garden">{{ t('Make site private') }}</label>
                 </div>
                 <p class="idno-form-help">{{ t('On a private site people join by invitation only, whether or not registration is allowed.') }}</p>
             </div>
@@ -95,9 +95,9 @@
             {% if setting('show_privacy') or can_make_site_private() %}
             <div class="idno-form-group">
                 <div class="idno-checkbox-group">
-                    <input type="checkbox" name="show_privacy" value="true"
+                    <input type="checkbox" name="show_privacy" value="true" id="site-show-privacy"
                            {% if setting('show_privacy') %}checked{% endif %}>
-                    <label>{{ t('Per-post privacy') }}</label>
+                    <label for="site-show-privacy">{{ t('Per-post privacy') }}</label>
                 </div>
             </div>
             {% endif %}
@@ -119,9 +119,9 @@
 
             <div class="idno-form-group">
                 <div class="idno-checkbox-group">
-                    <input type="checkbox" name="user_avatar_favicons" value="true"
+                    <input type="checkbox" name="user_avatar_favicons" value="true" id="site-user-avatar-favicons"
                            {% if setting('user_avatar_favicons') %}checked{% endif %}>
-                    <label>{{ t('Avatar as favicon') }}</label>
+                    <label for="site-user-avatar-favicons">{{ t('Avatar as favicon') }}</label>
                 </div>
             </div>
 
@@ -135,9 +135,9 @@
 
             <div class="idno-form-group">
                 <div class="idno-checkbox-group">
-                    <input type="checkbox" name="indieweb_reference" value="true"
+                    <input type="checkbox" name="indieweb_reference" value="true" id="site-indieweb-reference"
                            {% if setting('indieweb_reference') %}checked{% endif %}>
-                    <label>{{ t('Include permalinks when syndicating') }}</label>
+                    <label for="site-indieweb-reference">{{ t('Include permalinks when syndicating') }}</label>
                 </div>
             </div>
 

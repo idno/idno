@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 07:44+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -580,64 +580,6 @@ msgstr ""
 msgid "Create a new account"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/AdminPages.php:59
-msgid "Administration"
-msgstr ""
-
-#. %1$s is the start of a list of things already joined, or the first of them; %2$s is the next one: "(a), b"
-#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
-#: ./Idno/Http/Controller/Admin/AdminPages.php:79
-#: ./Idno/Translation/Message.php:50
-#: ./templates/classic/entity/shell.tpl.php:65
-#: ./templates/default/entity/shell.html.twig:42
-#, php-format
-msgid "%1$s, %2$s"
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:143
-msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:150
-msgid "Items per page must be a number from 1 to 100, and was not saved."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:161
-msgid "Choose a language from the list."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:176
-msgid "Your settings could not be saved."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:178
-msgid "The site settings were saved."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:188
-#: ./templates/default/admin/about.html.twig:4
-msgid "About Idno"
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:211
-#: ./templates/default/admin/welcome.html.twig:1
-msgid "Your site is ready"
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:237
-#: ./templates/classic/admin/statistics.tpl.php:4
-#: ./templates/default/admin/menu.html.twig:35
-#: ./templates/default/admin/statistics.html.twig:1
-msgid "Statistics"
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/AdminPages.php:259
-#: ./templates/classic/admin/menu.tpl.php:13
-#: ./templates/default/admin/diagnostics.html.twig:1
-#: ./templates/default/admin/menu.html.twig:57
-msgid "Diagnostics"
-msgstr ""
-
 #: ./Idno/Http/Controller/Admin/DiagnosticsChecks.php:45
 msgid "You appear to be running directly from a git checkout. While this is fine, you might find a pre-packaged version of Idno more stable."
 msgstr ""
@@ -717,204 +659,69 @@ msgstr ""
 msgid "Your files are kept in object storage, and it could not be used for a reason Idno does not know. The server's error log has what the service answered."
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:56
-#: ./templates/classic/admin/menu.tpl.php:3
-#: ./templates/classic/admin/plugins.tpl.php:5
-#: ./templates/default/admin/menu.html.twig:15
-#: ./templates/default/admin/plugins.html.twig:1
-msgid "Plugins"
+#: ./Idno/Http/Controller/AdminController.php:73
+msgid "Administration"
 msgstr ""
 
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:139
-msgid "This plugin is always on in the server's configuration, so it cannot be disabled here."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:142
-msgid "The plugin was disabled."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:147
-msgid "This plugin is turned off in the server's configuration, so it cannot be enabled here."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:150
-msgid "This plugin could not be loaded, so it cannot be enabled. The plugins page says why."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:154
-msgid "The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:157
-msgid "The plugin was enabled."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:194
-#: ./templates/classic/admin/menu.tpl.php:4
-#: ./templates/classic/admin/themes.tpl.php:4
-#: ./templates/default/admin/menu.html.twig:10
-#: ./templates/default/admin/themes.html.twig:1
-msgid "Themes"
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/ExtensionPages.php:236
-#: ./templates/default/admin/themes.html.twig:9
-msgid "The theme is set in the server's configuration, so it cannot be changed here."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:66
-#: ./templates/classic/admin/legacytables.tpl.php:4
-#: ./templates/classic/admin/menu.tpl.php:11
-#: ./templates/default/admin/legacytables.html.twig:1
-#: ./templates/default/admin/menu.html.twig:41
-msgid "Legacy tables"
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:92
-msgid "Nothing was deleted: type delete in the box to confirm."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:94
-msgid "Nothing was deleted."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:96
-msgid "There were no legacy tables to delete."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:98
-msgid "Nothing was deleted: the upgrade from Idno 1.x is not complete."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:110
+#. %1$s is the start of a list of things already joined, or the first of them; %2$s is the next one: "(a), b"
+#. %1$s is a link to a post that was replied to, or several of them already joined; %2$s is the next link: "(a.example), b.example"
+#: ./Idno/Http/Controller/AdminController.php:93
+#: ./Idno/Translation/Message.php:50
+#: ./templates/classic/entity/shell.tpl.php:65
+#: ./templates/default/entity/shell.html.twig:42
 #, php-format
-msgid "Deleted %d legacy table: %s."
-msgid_plural "Deleted %d legacy tables: %s."
-msgstr[0] ""
-msgstr[1] ""
+msgid "%1$s, %2$s"
+msgstr ""
 
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:113
+#: ./Idno/Http/Controller/AdminController.php:159
+msgid "The WebSub hub must be a web address that starts with http:// or https://, and was not saved."
+msgstr ""
+
+#: ./Idno/Http/Controller/AdminController.php:166
+msgid "Items per page must be a number from 1 to 100, and was not saved."
+msgstr ""
+
+#: ./Idno/Http/Controller/AdminController.php:177
+msgid "Choose a language from the list."
+msgstr ""
+
+#: ./Idno/Http/Controller/AdminController.php:192
+msgid "Your settings could not be saved."
+msgstr ""
+
+#: ./Idno/Http/Controller/AdminController.php:194
+msgid "The site settings were saved."
+msgstr ""
+
+#: ./Idno/Http/Controller/AdminController.php:206
+#: ./templates/default/admin/about.html.twig:1
+msgid "About Idno"
+msgstr ""
+
+#: ./Idno/Http/Controller/AdminController.php:233
+#: ./templates/default/admin/welcome.html.twig:1
+msgid "Your site is ready"
+msgstr ""
+
+#: ./Idno/Http/Controller/AdminController.php:261
+#: ./templates/classic/admin/statistics.tpl.php:4
+#: ./templates/default/admin/menu.html.twig:35
+#: ./templates/default/admin/statistics.html.twig:1
+msgid "Statistics"
+msgstr ""
+
+#: ./Idno/Http/Controller/AdminController.php:285
+#: ./templates/classic/admin/menu.tpl.php:13
+#: ./templates/default/admin/diagnostics.html.twig:1
+#: ./templates/default/admin/menu.html.twig:57
+msgid "Diagnostics"
+msgstr ""
+
+#: ./Idno/Http/Controller/AnnotationController.php:93
+#: ./templates/classic/content/end.tpl.php:55
 #, php-format
-msgid "Deleted before the error: %s."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:115
-#, php-format
-msgid "A table outside the Idno 1.x tables refers to the legacy table %s (it has a foreign key into it), so that table cannot be deleted. Deal with the table that refers to it first (the server's error log names it), then delete the legacy tables again."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/LegacyTablesPages.php:117
-msgid "Not every legacy table could be deleted. The error was logged; try again, or see the server's error log."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:55
-#: ./templates/classic/admin/menu.tpl.php:6
-#: ./templates/default/account/settings/following/mf2user.html.twig:67
-#: ./templates/default/admin/email.html.twig:18
-#: ./templates/default/admin/menu.html.twig:25
-msgid "Email"
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:72
-msgid "Enter the name of the mail server only, such as smtp.example.com: no \"https://\" and no port."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:73
-msgid "The port is a number between 1 and 65535. Mail services usually use 587 or 465."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:74
-msgid "Enter the address mail is sent from."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:75
-msgid "Keep the name under 100 characters."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:76
-msgid "That doesn't look like an email address."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:97
-msgid "The email settings were not saved. Check the marked fields."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:113
-msgid "The email settings could not be saved."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:117
-msgid "The email settings were saved. Send a test email to check them."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:131
-msgid "Enter the email address to send the test to."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:135
-#, php-format
-msgid "The mail server accepted a test email for %s. Check that it arrives, and that it is not in the spam folder."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/MailSettingsPages.php:139
-#, php-format
-msgid "The test email to %s was not sent. %s"
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:58
-msgid "User Management"
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:68
-#, php-format
-msgid "Invalid sort type %s"
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:72
-#, php-format
-msgid "Invalid sort order %s"
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:142
-#, php-format
-msgid "%s was given administration rights."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:150
-#, php-format
-msgid "%s was stripped of their administration rights."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:158
-#, php-format
-msgid "%s was removed from your site."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:165
-#, php-format
-msgid "The username %s can be registered again."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:182
-#, php-format
-msgid "The invitation for %s was withdrawn. Its link no longer works."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:197
-msgid "No email addresses were found."
-msgstr ""
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:202
-#, php-format
-msgid "The email address was blocked."
-msgid_plural "%d emails were blocked."
-msgstr[0] ""
-msgstr[1] ""
-
-#: ./Idno/Http/Controller/Admin/UserPages.php:203
-#, php-format
-msgid "The email address was unblocked."
-msgid_plural "%d emails were unblocked."
+msgid "%d star"
+msgid_plural "%d stars"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -935,91 +742,234 @@ msgstr ""
 msgid "Share"
 msgstr ""
 
-#: ./Idno/Http/Controller/Member/MemberPages.php:38
+#. %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
+#: ./Idno/Http/Controller/CurrentUserController.php:53
+#: ./Idno/Http/Controller/ProfileController.php:101
+#, php-format
+msgid "The %1$s profile for %2$s"
+msgstr ""
+
+#: ./Idno/Http/Controller/ExtensionsController.php:67
+#: ./templates/classic/admin/menu.tpl.php:3
+#: ./templates/classic/admin/plugins.tpl.php:5
+#: ./templates/default/admin/menu.html.twig:15
+#: ./templates/default/admin/plugins.html.twig:1
+msgid "Plugins"
+msgstr ""
+
+#: ./Idno/Http/Controller/ExtensionsController.php:152
+msgid "This plugin is always on in the server's configuration, so it cannot be disabled here."
+msgstr ""
+
+#: ./Idno/Http/Controller/ExtensionsController.php:155
+msgid "The plugin was disabled."
+msgstr ""
+
+#: ./Idno/Http/Controller/ExtensionsController.php:160
+msgid "This plugin is turned off in the server's configuration, so it cannot be enabled here."
+msgstr ""
+
+#: ./Idno/Http/Controller/ExtensionsController.php:163
+msgid "This plugin could not be loaded, so it cannot be enabled. The plugins page says why."
+msgstr ""
+
+#: ./Idno/Http/Controller/ExtensionsController.php:167
+msgid "The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged."
+msgstr ""
+
+#: ./Idno/Http/Controller/ExtensionsController.php:170
+msgid "The plugin was enabled."
+msgstr ""
+
+#: ./Idno/Http/Controller/ExtensionsController.php:209
+#: ./templates/classic/admin/menu.tpl.php:4
+#: ./templates/classic/admin/themes.tpl.php:4
+#: ./templates/default/admin/menu.html.twig:10
+#: ./templates/default/admin/themes.html.twig:1
+msgid "Themes"
+msgstr ""
+
+#: ./Idno/Http/Controller/ExtensionsController.php:253
+#: ./templates/default/admin/themes.html.twig:9
+msgid "The theme is set in the server's configuration, so it cannot be changed here."
+msgstr ""
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:74
+#: ./templates/classic/admin/legacytables.tpl.php:4
+#: ./templates/classic/admin/menu.tpl.php:11
+#: ./templates/default/admin/legacytables.html.twig:1
+#: ./templates/default/admin/menu.html.twig:41
+msgid "Legacy tables"
+msgstr ""
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:102
+msgid "Nothing was deleted: type delete in the box to confirm."
+msgstr ""
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:104
+msgid "Nothing was deleted."
+msgstr ""
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:106
+msgid "There were no legacy tables to delete."
+msgstr ""
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:108
+msgid "Nothing was deleted: the upgrade from Idno 1.x is not complete."
+msgstr ""
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:120
+#, php-format
+msgid "Deleted %d legacy table: %s."
+msgid_plural "Deleted %d legacy tables: %s."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:123
+#, php-format
+msgid "Deleted before the error: %s."
+msgstr ""
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:125
+#, php-format
+msgid "A table outside the Idno 1.x tables refers to the legacy table %s (it has a foreign key into it), so that table cannot be deleted. Deal with the table that refers to it first (the server's error log names it), then delete the legacy tables again."
+msgstr ""
+
+#: ./Idno/Http/Controller/LegacyTablesController.php:127
+msgid "Not every legacy table could be deleted. The error was logged; try again, or see the server's error log."
+msgstr ""
+
+#: ./Idno/Http/Controller/MailSettingsController.php:66
+#: ./templates/classic/admin/menu.tpl.php:6
+#: ./templates/default/account/settings/following/mf2user.html.twig:67
+#: ./templates/default/admin/email.html.twig:18
+#: ./templates/default/admin/menu.html.twig:25
+msgid "Email"
+msgstr ""
+
+#: ./Idno/Http/Controller/MailSettingsController.php:83
+msgid "Enter the name of the mail server only, such as smtp.example.com: no \"https://\" and no port."
+msgstr ""
+
+#: ./Idno/Http/Controller/MailSettingsController.php:84
+msgid "The port is a number between 1 and 65535. Mail services usually use 587 or 465."
+msgstr ""
+
+#: ./Idno/Http/Controller/MailSettingsController.php:85
+msgid "Enter the address mail is sent from."
+msgstr ""
+
+#: ./Idno/Http/Controller/MailSettingsController.php:86
+msgid "Keep the name under 100 characters."
+msgstr ""
+
+#: ./Idno/Http/Controller/MailSettingsController.php:87
+msgid "That doesn't look like an email address."
+msgstr ""
+
+#: ./Idno/Http/Controller/MailSettingsController.php:110
+msgid "The email settings were not saved. Check the marked fields."
+msgstr ""
+
+#: ./Idno/Http/Controller/MailSettingsController.php:126
+msgid "The email settings could not be saved."
+msgstr ""
+
+#: ./Idno/Http/Controller/MailSettingsController.php:130
+msgid "The email settings were saved. Send a test email to check them."
+msgstr ""
+
+#: ./Idno/Http/Controller/MailSettingsController.php:146
+msgid "Enter the email address to send the test to."
+msgstr ""
+
+#: ./Idno/Http/Controller/MailSettingsController.php:150
+#, php-format
+msgid "The mail server accepted a test email for %s. Check that it arrives, and that it is not in the spam folder."
+msgstr ""
+
+#: ./Idno/Http/Controller/MailSettingsController.php:154
+#, php-format
+msgid "The test email to %s was not sent. %s"
+msgstr ""
+
+#: ./Idno/Http/Controller/MemberPagesController.php:48
 #: ./templates/default/shell/nav.html.twig:38
 msgid "Drafts"
 msgstr ""
 
-#: ./Idno/Http/Controller/Permalink/AnnotationPages.php:76
-#: ./templates/classic/content/end.tpl.php:55
-#, php-format
-msgid "%d star"
-msgid_plural "%d stars"
-msgstr[0] ""
-msgstr[1] ""
-
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:74
+#: ./Idno/Http/Controller/PortabilityController.php:86
 #: ./templates/classic/account/menu.tpl.php:8
 #: ./templates/default/account/menu.html.twig:18
 msgid "Export Data"
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:86
+#: ./Idno/Http/Controller/PortabilityController.php:101
 msgid "Export data"
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:114
+#: ./Idno/Http/Controller/PortabilityController.php:135
 msgid "The full archive needs the PHP zip extension, which this server does not have."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:124
+#: ./Idno/Http/Controller/PortabilityController.php:145
 msgid "An export is already being made. Please wait for it to finish: we will email you."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:132
+#: ./Idno/Http/Controller/PortabilityController.php:153
 msgid "We couldn't start your export. Please try again."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:161
+#: ./Idno/Http/Controller/PortabilityController.php:226
 msgid "There was a problem generating your WXR export. Please try again later."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:162
+#: ./Idno/Http/Controller/PortabilityController.php:227
 msgid "There was a problem generating your export. Please try again later."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:163
+#: ./Idno/Http/Controller/PortabilityController.php:228
 msgid "There was a problem generating the WXR export. Please try again later."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:164
+#: ./Idno/Http/Controller/PortabilityController.php:229
 msgid "There was a problem generating the export. Please try again later."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:190
+#: ./Idno/Http/Controller/PortabilityController.php:258
 msgid "Import data"
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:204
+#: ./Idno/Http/Controller/PortabilityController.php:275
 msgid "Choose where your file comes from: WordPress or Blogger."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:209
+#: ./Idno/Http/Controller/PortabilityController.php:280
 msgid "You need to upload an import file to continue."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:212
+#: ./Idno/Http/Controller/PortabilityController.php:283
 msgid "That file is larger than this server accepts for uploads. Export a shorter period, and import the files one after another."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:215
+#: ./Idno/Http/Controller/PortabilityController.php:286
 msgid "We couldn't open the file you uploaded. Please try again."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:218
+#: ./Idno/Http/Controller/PortabilityController.php:289
 #, php-format
 msgid "That file is larger than %d MB, which is the most an import reads. Export a shorter period, and import the files one after another."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:231
+#: ./Idno/Http/Controller/PortabilityController.php:302
 msgid "We couldn't keep the file you uploaded. Please try again."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:239
+#: ./Idno/Http/Controller/PortabilityController.php:310
 msgid "We couldn't start your import. Please try again."
 msgstr ""
 
-#: ./Idno/Http/Controller/Portability/PortabilityPages.php:246
+#: ./Idno/Http/Controller/PortabilityController.php:317
 msgid "Your import has started. We'll email you when it's done."
 msgstr ""
 
@@ -1027,14 +977,7 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#. %1$s is the title of the site, %2$s is the name of the member: "The Example Community profile for Ada"
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:81
-#: ./Idno/Http/Controller/Session/CurrentUserPages.php:44
-#, php-format
-msgid "The %1$s profile for %2$s"
-msgstr ""
-
-#: ./Idno/Http/Controller/Profile/ProfilePages.php:119
+#: ./Idno/Http/Controller/ProfileController.php:141
 #, php-format
 msgid "Edit profile: %s"
 msgstr ""
@@ -1055,6 +998,63 @@ msgstr ""
 #: ./Idno/Http/Controller/Session/SessionPages.php:154
 msgid "You've signed out. See you soon!"
 msgstr ""
+
+#: ./Idno/Http/Controller/UsersController.php:70
+msgid "User Management"
+msgstr ""
+
+#: ./Idno/Http/Controller/UsersController.php:82
+#, php-format
+msgid "Invalid sort type %s"
+msgstr ""
+
+#: ./Idno/Http/Controller/UsersController.php:86
+#, php-format
+msgid "Invalid sort order %s"
+msgstr ""
+
+#: ./Idno/Http/Controller/UsersController.php:158
+#, php-format
+msgid "%s was given administration rights."
+msgstr ""
+
+#: ./Idno/Http/Controller/UsersController.php:166
+#, php-format
+msgid "%s was stripped of their administration rights."
+msgstr ""
+
+#: ./Idno/Http/Controller/UsersController.php:174
+#, php-format
+msgid "%s was removed from your site."
+msgstr ""
+
+#: ./Idno/Http/Controller/UsersController.php:181
+#, php-format
+msgid "The username %s can be registered again."
+msgstr ""
+
+#: ./Idno/Http/Controller/UsersController.php:198
+#, php-format
+msgid "The invitation for %s was withdrawn. Its link no longer works."
+msgstr ""
+
+#: ./Idno/Http/Controller/UsersController.php:213
+msgid "No email addresses were found."
+msgstr ""
+
+#: ./Idno/Http/Controller/UsersController.php:218
+#, php-format
+msgid "The email address was blocked."
+msgid_plural "%d emails were blocked."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./Idno/Http/Controller/UsersController.php:219
+#, php-format
+msgid "The email address was unblocked."
+msgid_plural "%d emails were unblocked."
+msgstr[0] ""
+msgstr[1] ""
 
 #: ./Idno/Http/Webmention/WebmentionEndpoint.php:53
 msgid "Webmention endpoint"
@@ -2817,7 +2817,7 @@ msgstr ""
 #: ./templates/classic/entity/annotations/likes.tpl.php:31
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:31
 #: ./templates/classic/entity/annotations/shares.tpl.php:28
-#: ./templates/default/entity/annotations/likes.html.twig:32
+#: ./templates/default/entity/annotations/likes.html.twig:33
 #: ./templates/default/entity/annotations/rsvps.html.twig:14
 #: ./templates/default/entity/annotations/shares.html.twig:17
 #, php-format
@@ -3254,33 +3254,33 @@ msgstr ""
 msgid "Admin"
 msgstr ""
 
-#: ./templates/default/admin/about.html.twig:14
+#: ./templates/default/admin/about.html.twig:5
 msgid "Idno"
 msgstr ""
 
 #. %s is always the product name, "Idno", as a link: "Idno is a social publishing platform for groups and individuals."
-#: ./templates/default/admin/about.html.twig:16
+#: ./templates/default/admin/about.html.twig:7
 #, php-format
 msgid "%s is a social publishing platform for groups and individuals."
 msgstr ""
 
-#: ./templates/default/admin/about.html.twig:18
+#: ./templates/default/admin/about.html.twig:9
 msgid "Open source project details"
 msgstr ""
 
-#: ./templates/default/admin/about.html.twig:21
+#: ./templates/default/admin/about.html.twig:12
 #: ./templates/default/admin/diagnostics.html.twig:2
 #, php-format
 msgid "Version: %s+%s"
 msgstr ""
 
-#: ./templates/default/admin/about.html.twig:30
+#: ./templates/default/admin/about.html.twig:21
 #: ./templates/default/admin/home.html.twig:163
 #, php-format
 msgid "A newer version of Idno is available: %s"
 msgstr ""
 
-#: ./templates/default/admin/about.html.twig:31
+#: ./templates/default/admin/about.html.twig:22
 msgid "You are running the newest version of Idno."
 msgstr ""
 

@@ -1,7 +1,7 @@
 {% set shell = shell_variables() %}
 {% do idno_include('shell/headers', shell) %}
 <!DOCTYPE html>
-<html lang="{{ shell.lang }}"{{ shell.html_className|raw }}>
+<html lang="{{ shell.lang }}" data-site-url="{{ site_url() }}"{{ shell.html_className|raw }}>
 <head>
 {% block head %}
 {{- idno_include('shell/metatags', shell) -}}

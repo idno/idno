@@ -411,4 +411,21 @@
   .idno-entry-permalink:hover {
     text-decoration: underline;
   }
+
+  /* A plain list of links inside a card (the list of static pages). */
+  .idno-page-list h2 {
+    margin-top: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .idno-page-list ul {
+    margin-top: 0.5rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .idno-page-list li {
+    margin: 0.25rem 0;
+  }
 }

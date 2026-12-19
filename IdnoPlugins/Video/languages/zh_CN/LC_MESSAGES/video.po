@@ -6,65 +6,65 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 03:44+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "Language: zh_CN\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
-#: ./Http/SettingsController.php:54
-#: ./Video.php:76
+#: ./ContentType.php:14
+#: ./Http/SettingsController.php:57
+#: ./Video.php:78
 #: ./templates/default/video/admin.html.twig:1
 #: ./templates/default/video/admin/menu.html.twig:4
 #: ./templates/markdown/entity/Video.tpl.php:14
 msgid "Video"
 msgstr "视频"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:15
 msgid "Videos"
 msgstr "视频"
 
-#: ./ContentType.php:18
+#: ./ContentType.php:27
 #: ./templates/classic/entity/Video/edit.tpl.php:22
 #: ./templates/default/entity/Video/edit.html.twig:6
 msgid "New video"
 msgstr "新视频"
 
-#: ./ContentType.php:21
+#: ./ContentType.php:30
 #: ./templates/classic/entity/Video/edit.tpl.php:24
 #: ./templates/default/entity/Video/edit.html.twig:6
 msgid "Edit video"
 msgstr "编辑视频"
 
-#: ./ContentType.php:32
+#: ./ContentType.php:47
 msgid "Share a video link"
 msgstr "分享视频链接"
 
-#: ./Http/SettingsController.php:44
+#: ./Http/SettingsController.php:47
 #: ./templates/default/video/admin.html.twig:9
 msgid "These settings are fixed by the site's configuration."
 msgstr "这些设置由网站的配置固定。"
 
-#: ./Http/SettingsController.php:47
+#: ./Http/SettingsController.php:50
 msgid "Your video settings were saved."
 msgstr "你的视频设置已保存。"
 
-#: ./Video.php:73
+#: ./Video.php:75
 #, php-format
 msgid "Video on %s"
 msgstr "%s 上的视频"
 
-#: ./Video.php:166
+#: ./Video.php:193
 msgid "We couldn't find a video in that Bluesky post. Check the address, or try again in a moment."
 msgstr "在那条 Bluesky 帖子中没有找到视频。请检查地址，或稍后再试。"
 
-#: ./Video.php:175
+#: ./Video.php:202
 #, php-format
 msgid "We couldn't find that video on %s. Check the address, or try again in a moment."
 msgstr "在 %s 上没有找到那个视频。请检查地址，或稍后再试。"
 
-#: ./Video.php:269
+#: ./Video.php:299
 #, php-format
 msgid "That doesn't look like the address of a video we can show. Paste the address of a video on one of: %s."
 msgstr "这看起来不是我们能显示的视频地址。请粘贴以下服务之一的视频地址：%s。"
@@ -101,11 +101,6 @@ msgid "Description"
 msgstr "描述"
 
 #: ./templates/classic/entity/Video/edit.tpl.php:72
-#: ./templates/default/entity/Video/edit.html.twig:60
-msgid "Cancel"
-msgstr "取消"
-
-#: ./templates/classic/entity/Video/edit.tpl.php:73
 #: ./templates/default/video/admin.html.twig:23
 msgid "Save"
 msgstr "保存"
@@ -134,6 +129,10 @@ msgstr "发布"
 #: ./templates/default/entity/Video/edit.html.twig:57
 msgid "Save as draft"
 msgstr "存为草稿"
+
+#: ./templates/default/entity/Video/edit.html.twig:60
+msgid "Cancel"
+msgstr "取消"
 
 #: ./templates/default/video/admin.html.twig:3
 #, php-format

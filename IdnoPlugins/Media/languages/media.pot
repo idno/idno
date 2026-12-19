@@ -12,40 +12,40 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./ContentType.php:8
-#: ./ContentType.php:9
+#: ./ContentType.php:13
+#: ./ContentType.php:14
 #: ./templates/markdown/entity/Media.tpl.php:20
 msgid "Audio"
 msgstr ""
 
-#: ./ContentType.php:21
+#: ./ContentType.php:32
 #: ./templates/classic/entity/Media/edit.tpl.php:27
 #: ./templates/default/entity/Media/edit.html.twig:14
 msgid "Upload audio"
 msgstr ""
 
-#: ./ContentType.php:24
+#: ./ContentType.php:35
 msgid "Edit audio details"
 msgstr ""
 
-#: ./Media.php:12
+#: ./Media.php:26
 msgid "Untitled"
 msgstr ""
 
-#: ./Media.php:139
+#: ./Media.php:216
 msgid "No file was attached."
 msgstr ""
 
-#: ./Media.php:145
+#: ./Media.php:222
 #, php-format
 msgid "This doesn't seem to be a media file: %s"
 msgstr ""
 
-#: ./Media.php:151
+#: ./Media.php:228
 msgid "We couldn't access your media. Please try again."
 msgstr ""
 
-#: ./Media.php:165
+#: ./Media.php:242
 msgid "An audio or video post needs a file, and none arrived, so nothing was saved. Choose a file and try again."
 msgstr ""
 

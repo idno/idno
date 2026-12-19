@@ -25,7 +25,8 @@
     }
 
     function load(box) {
-        if (window.L) {
+        // The library is there when its `map` is: another script's global of the same name is not it
+        if (window.L && typeof window.L.map === 'function') {
             return Promise.resolve(window.L);
         }
         if (loading === null) {

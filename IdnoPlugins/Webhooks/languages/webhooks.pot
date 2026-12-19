@@ -12,7 +12,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./Http/AdminController.php:53
+#: ./Http/AdminController.php:56
 #: ./templates/classic/webhooks/admin/home.tpl.php:6
 #: ./templates/classic/webhooks/admin/menu.tpl.php:1
 #: ./templates/default/webhooks/admin/home.html.twig:1
@@ -20,12 +20,12 @@ msgstr ""
 msgid "Webhooks"
 msgstr ""
 
-#: ./Http/AdminController.php:62
+#: ./Http/AdminController.php:65
 #, php-format
 msgid "%s doesn't seem to be a valid URL."
 msgstr ""
 
-#: ./Http/AdminController.php:68
+#: ./Http/AdminController.php:71
 msgid "The webhooks were saved."
 msgstr ""
 

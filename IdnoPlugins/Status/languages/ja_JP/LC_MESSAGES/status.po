@@ -12,30 +12,30 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
-#: ./Status.php:13
+#: ./ContentType.php:14
+#: ./Status.php:26
 msgid "Status update"
 msgstr "ステータス"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:15
 msgid "Status updates"
 msgstr "ステータス"
 
-#: ./ContentType.php:21
+#: ./ContentType.php:30
 msgid "What are you up to?"
 msgstr "いま何をしていますか？"
 
-#: ./ContentType.php:24
+#: ./ContentType.php:33
 #: ./templates/classic/entity/Status/edit.tpl.php:32
 #: ./templates/default/entity/Status/edit.html.twig:8
 msgid "Edit status update"
 msgstr "ステータスを編集"
 
-#: ./ContentType.php:40
+#: ./ContentType.php:54
 msgid "Short update"
 msgstr "短い投稿"
 
-#: ./Status.php:135
+#: ./Status.php:172
 msgid "You can't save an empty status update."
 msgstr "空のステータスは保存できません。"
 

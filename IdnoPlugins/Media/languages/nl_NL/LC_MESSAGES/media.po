@@ -12,40 +12,40 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
-#: ./ContentType.php:9
+#: ./ContentType.php:13
+#: ./ContentType.php:14
 #: ./templates/markdown/entity/Media.tpl.php:20
 msgid "Audio"
 msgstr "Audio"
 
-#: ./ContentType.php:21
+#: ./ContentType.php:32
 #: ./templates/classic/entity/Media/edit.tpl.php:27
 #: ./templates/default/entity/Media/edit.html.twig:14
 msgid "Upload audio"
 msgstr "Audio uploaden"
 
-#: ./ContentType.php:24
+#: ./ContentType.php:35
 msgid "Edit audio details"
 msgstr "Audiogegevens bewerken"
 
-#: ./Media.php:12
+#: ./Media.php:26
 msgid "Untitled"
 msgstr "Zonder titel"
 
-#: ./Media.php:139
+#: ./Media.php:216
 msgid "No file was attached."
 msgstr "Er is geen bestand bijgevoegd."
 
-#: ./Media.php:145
+#: ./Media.php:222
 #, php-format
 msgid "This doesn't seem to be a media file: %s"
 msgstr "Dit lijkt geen mediabestand te zijn .. %s"
 
-#: ./Media.php:151
+#: ./Media.php:228
 msgid "We couldn't access your media. Please try again."
 msgstr "We hadden geen toegang tot je media. Probeer het opnieuw."
 
-#: ./Media.php:165
+#: ./Media.php:242
 msgid "An audio or video post needs a file, and none arrived, so nothing was saved. Choose a file and try again."
 msgstr "Voor een audio- of videobericht is een bestand nodig en er is er geen aangekomen, dus er is niets opgeslagen. Kies een bestand en probeer het opnieuw."
 

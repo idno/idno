@@ -6,65 +6,65 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 03:44+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
-#: ./Http/SettingsController.php:54
-#: ./Video.php:76
+#: ./ContentType.php:14
+#: ./Http/SettingsController.php:57
+#: ./Video.php:78
 #: ./templates/default/video/admin.html.twig:1
 #: ./templates/default/video/admin/menu.html.twig:4
 #: ./templates/markdown/entity/Video.tpl.php:14
 msgid "Video"
 msgstr "Video"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:15
 msgid "Videos"
 msgstr "Video's"
 
-#: ./ContentType.php:18
+#: ./ContentType.php:27
 #: ./templates/classic/entity/Video/edit.tpl.php:22
 #: ./templates/default/entity/Video/edit.html.twig:6
 msgid "New video"
 msgstr "Nieuwe video"
 
-#: ./ContentType.php:21
+#: ./ContentType.php:30
 #: ./templates/classic/entity/Video/edit.tpl.php:24
 #: ./templates/default/entity/Video/edit.html.twig:6
 msgid "Edit video"
 msgstr "Video bewerken"
 
-#: ./ContentType.php:32
+#: ./ContentType.php:47
 msgid "Share a video link"
 msgstr "Een videolink delen"
 
-#: ./Http/SettingsController.php:44
+#: ./Http/SettingsController.php:47
 #: ./templates/default/video/admin.html.twig:9
 msgid "These settings are fixed by the site's configuration."
 msgstr "Deze instellingen liggen vast in de configuratie van de site."
 
-#: ./Http/SettingsController.php:47
+#: ./Http/SettingsController.php:50
 msgid "Your video settings were saved."
 msgstr "Je video-instellingen zijn opgeslagen."
 
-#: ./Video.php:73
+#: ./Video.php:75
 #, php-format
 msgid "Video on %s"
 msgstr "Video op %s"
 
-#: ./Video.php:166
+#: ./Video.php:193
 msgid "We couldn't find a video in that Bluesky post. Check the address, or try again in a moment."
 msgstr "We hebben geen video gevonden in dat Bluesky-bericht. Controleer het adres of probeer het zo meteen opnieuw."
 
-#: ./Video.php:175
+#: ./Video.php:202
 #, php-format
 msgid "We couldn't find that video on %s. Check the address, or try again in a moment."
 msgstr "We hebben die video niet gevonden op %s. Controleer het adres of probeer het zo meteen opnieuw."
 
-#: ./Video.php:269
+#: ./Video.php:299
 #, php-format
 msgid "That doesn't look like the address of a video we can show. Paste the address of a video on one of: %s."
 msgstr "Dat lijkt niet het adres van een video die we kunnen tonen. Plak het adres van een video van een van deze diensten: %s."
@@ -101,11 +101,6 @@ msgid "Description"
 msgstr "Beschrijving"
 
 #: ./templates/classic/entity/Video/edit.tpl.php:72
-#: ./templates/default/entity/Video/edit.html.twig:60
-msgid "Cancel"
-msgstr "Annuleren"
-
-#: ./templates/classic/entity/Video/edit.tpl.php:73
 #: ./templates/default/video/admin.html.twig:23
 msgid "Save"
 msgstr "Opslaan"
@@ -134,6 +129,10 @@ msgstr "Publiceren"
 #: ./templates/default/entity/Video/edit.html.twig:57
 msgid "Save as draft"
 msgstr "Opslaan als concept"
+
+#: ./templates/default/entity/Video/edit.html.twig:60
+msgid "Cancel"
+msgstr "Annuleren"
 
 #: ./templates/default/video/admin.html.twig:3
 #, php-format

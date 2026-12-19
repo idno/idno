@@ -88,7 +88,8 @@ final class LegacySiteAdministration implements SiteAdministration
      */
     public function isPackaged(): bool
     {
-        return (bool) Version::get('revision');
+        // (a copy with no revision and no `.git` directory is neither: nothing tells its administrator to prefer a package)
+        return (bool) Version::get('revision') || !is_dir(dirname(__DIR__, 2) . '/.git') && !is_file(dirname(__DIR__, 2) . '/.git');
     }
 
     public function isSecure(): bool

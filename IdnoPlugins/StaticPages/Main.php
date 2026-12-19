@@ -30,11 +30,13 @@ namespace IdnoPlugins\StaticPages {
         }
 
         /**
-         * Adds the plugin to the admin menu. The pages and their administration are its controllers' routes.
+         * Adds the plugin to the admin menu, and the list of pages (and, when a page is the home page, the posts) to the site menu. The pages and their
+         * administration are its controllers' routes.
          */
         function registerPages()
         {
             \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'staticpages/admin/menu');
+            \Idno\Core\Idno::site()->template()->extendTemplate('shell/nav/items', 'staticpages/nav');
         }
 
         /**

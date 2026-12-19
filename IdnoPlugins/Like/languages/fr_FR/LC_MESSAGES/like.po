@@ -12,43 +12,43 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
+#: ./ContentType.php:13
 msgid "Bookmark"
 msgstr "Signet"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:14
 msgid "Bookmarked pages"
 msgstr "Pages en signet"
 
-#: ./ContentType.php:16
+#: ./ContentType.php:24
 #: ./templates/classic/entity/Like/edit.tpl.php:11
 #: ./templates/default/entity/Like/edit.html.twig:6
 msgid "New bookmark"
 msgstr "Nouveau signet"
 
-#: ./ContentType.php:19
+#: ./ContentType.php:27
 #: ./templates/classic/entity/Like/edit.tpl.php:13
 #: ./templates/default/entity/Like/edit.html.twig:6
 msgid "Edit bookmark"
 msgstr "Modifier le signet"
 
-#: ./ContentType.php:48
+#: ./ContentType.php:65
 msgid "Save a link"
 msgstr "Enregistrer un lien"
 
-#: ./Http/CallbackController.php:56
+#: ./Http/CallbackController.php:59
 msgid "URL to page title callback"
 msgstr "Titre de la page à partir de l’URL"
 
-#: ./Like.php:172
+#: ./Like.php:228
 msgid "Add a title before saving your bookmark."
 msgstr "Ajoutez un titre avant d’enregistrer votre favori."
 
-#: ./Like.php:201
+#: ./Like.php:257
 msgid "Add a link to bookmark."
 msgstr "Ajoutez un lien à mettre en favori."
 
-#: ./Like.php:205
+#: ./Like.php:261
 msgid "That doesn't look like a valid link address."
 msgstr "Cela ne ressemble pas à une adresse de lien valide."
 

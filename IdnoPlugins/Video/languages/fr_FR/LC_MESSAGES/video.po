@@ -6,65 +6,65 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17 03:44+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "Language: fr_FR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
-#: ./Http/SettingsController.php:54
-#: ./Video.php:76
+#: ./ContentType.php:14
+#: ./Http/SettingsController.php:57
+#: ./Video.php:78
 #: ./templates/default/video/admin.html.twig:1
 #: ./templates/default/video/admin/menu.html.twig:4
 #: ./templates/markdown/entity/Video.tpl.php:14
 msgid "Video"
 msgstr "Vidéo"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:15
 msgid "Videos"
 msgstr "Vidéos"
 
-#: ./ContentType.php:18
+#: ./ContentType.php:27
 #: ./templates/classic/entity/Video/edit.tpl.php:22
 #: ./templates/default/entity/Video/edit.html.twig:6
 msgid "New video"
 msgstr "Nouvelle vidéo"
 
-#: ./ContentType.php:21
+#: ./ContentType.php:30
 #: ./templates/classic/entity/Video/edit.tpl.php:24
 #: ./templates/default/entity/Video/edit.html.twig:6
 msgid "Edit video"
 msgstr "Modifier la vidéo"
 
-#: ./ContentType.php:32
+#: ./ContentType.php:47
 msgid "Share a video link"
 msgstr "Partager un lien vers une vidéo"
 
-#: ./Http/SettingsController.php:44
+#: ./Http/SettingsController.php:47
 #: ./templates/default/video/admin.html.twig:9
 msgid "These settings are fixed by the site's configuration."
 msgstr "Ces réglages sont fixés par la configuration du site."
 
-#: ./Http/SettingsController.php:47
+#: ./Http/SettingsController.php:50
 msgid "Your video settings were saved."
 msgstr "Vos réglages vidéo ont été enregistrés."
 
-#: ./Video.php:73
+#: ./Video.php:75
 #, php-format
 msgid "Video on %s"
 msgstr "Vidéo sur %s"
 
-#: ./Video.php:166
+#: ./Video.php:193
 msgid "We couldn't find a video in that Bluesky post. Check the address, or try again in a moment."
 msgstr "Nous n'avons trouvé aucune vidéo dans ce message Bluesky. Vérifiez l'adresse ou réessayez dans un instant."
 
-#: ./Video.php:175
+#: ./Video.php:202
 #, php-format
 msgid "We couldn't find that video on %s. Check the address, or try again in a moment."
 msgstr "Nous n'avons pas trouvé cette vidéo sur %s. Vérifiez l'adresse ou réessayez dans un instant."
 
-#: ./Video.php:269
+#: ./Video.php:299
 #, php-format
 msgid "That doesn't look like the address of a video we can show. Paste the address of a video on one of: %s."
 msgstr "Cela ne ressemble pas à l'adresse d'une vidéo que nous pouvons afficher. Collez l'adresse d'une vidéo hébergée sur l'un de ces services : %s."
@@ -101,11 +101,6 @@ msgid "Description"
 msgstr "Description"
 
 #: ./templates/classic/entity/Video/edit.tpl.php:72
-#: ./templates/default/entity/Video/edit.html.twig:60
-msgid "Cancel"
-msgstr "Annuler"
-
-#: ./templates/classic/entity/Video/edit.tpl.php:73
 #: ./templates/default/video/admin.html.twig:23
 msgid "Save"
 msgstr "Enregistrer"
@@ -134,6 +129,10 @@ msgstr "Publier"
 #: ./templates/default/entity/Video/edit.html.twig:57
 msgid "Save as draft"
 msgstr "Enregistrer comme brouillon"
+
+#: ./templates/default/entity/Video/edit.html.twig:60
+msgid "Cancel"
+msgstr "Annuler"
 
 #: ./templates/default/video/admin.html.twig:3
 #, php-format

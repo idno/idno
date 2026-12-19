@@ -12,29 +12,29 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
+#: ./ContentType.php:13
 msgid "Post"
 msgstr "記事"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:14
 msgid "Posts"
 msgstr "記事"
 
-#: ./ContentType.php:17
+#: ./ContentType.php:25
 msgid "Write a post"
 msgstr "投稿を書く"
 
-#: ./ContentType.php:20
+#: ./ContentType.php:28
 #: ./templates/classic/entity/Entry/edit.tpl.php:58
 #: ./templates/default/entity/Entry/edit.html.twig:11
 msgid "Edit post"
 msgstr "記事を編集"
 
-#: ./ContentType.php:25
+#: ./ContentType.php:36
 msgid "Long-form post"
 msgstr "長文の投稿"
 
-#: ./Entry.php:166
+#: ./Entry.php:195
 msgid "Add some text before saving your post."
 msgstr "投稿を保存する前にテキストを追加してください。"
 

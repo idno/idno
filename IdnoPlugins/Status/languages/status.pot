@@ -12,30 +12,30 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ./ContentType.php:8
-#: ./Status.php:13
+#: ./ContentType.php:14
+#: ./Status.php:26
 msgid "Status update"
 msgstr ""
 
-#: ./ContentType.php:9
+#: ./ContentType.php:15
 msgid "Status updates"
 msgstr ""
 
-#: ./ContentType.php:21
+#: ./ContentType.php:30
 msgid "What are you up to?"
 msgstr ""
 
-#: ./ContentType.php:24
+#: ./ContentType.php:33
 #: ./templates/classic/entity/Status/edit.tpl.php:32
 #: ./templates/default/entity/Status/edit.html.twig:8
 msgid "Edit status update"
 msgstr ""
 
-#: ./ContentType.php:40
+#: ./ContentType.php:54
 msgid "Short update"
 msgstr ""
 
-#: ./Status.php:135
+#: ./Status.php:172
 msgid "You can't save an empty status update."
 msgstr ""
 

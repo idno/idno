@@ -67,6 +67,28 @@ final class StaticPagesHomepageTest extends PrivateSiteTestCase
         $this->assertSame('a note in the stream', $json['items'][0]['content']);
     }
 
+    /** Catches: a static page nobody can reach, because no page of the site links to it. */
+    public function testTheSiteMenuLeadsToTheListOfPagesAndTheListToThePage(): void
+    {
+        $home = $this->site()->request('GET', '/');
+        $this->assertSame(200, $home->status);
+        $this->assertStringContainsString('href="' . $this->site()->baseUrl() . 'pages/"', $home->body);
+
+        $list = $this->site()->request('GET', '/pages/');
+        $this->assertSame(200, $list->status, $this->serverLog());
+        $this->assertMatchesRegularExpression('~<a href="[^"]*/pages/about-this-fixture"[^>]*>About this fixture</a>~', $list->body);
+    }
+
+    /** Catches: a site whose home page is a static page offering its visitors no way to the posts. */
+    public function testTheSiteMenuLeadsToThePostsWhenTheHomePageIsAStaticPage(): void
+    {
+        $this->assertStringNotContainsString('href="' . $this->site()->baseUrl() . 'content/all/"', $this->site()->request('GET', '/')->body);
+
+        $this->setAsHomepage();
+
+        $this->assertStringContainsString('href="' . $this->site()->baseUrl() . 'content/all/"', $this->site()->request('GET', '/')->body);
+    }
+
     public function testClearingTheHomePageRestoresTheStream(): void
     {
         $this->setAsHomepage();

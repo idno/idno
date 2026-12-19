@@ -81,15 +81,9 @@ namespace IdnoPlugins\Event {
             if (!empty($this->summary)) {
                 $object['summary'] = htmlspecialchars((string) $this->summary, ENT_QUOTES);
             }
-            foreach (['startTime' => $this->starttime, 'endTime' => $this->endtime] as $key => $time) {
-                if (!is_string($time) || trim($time) === '') {
-                    continue;
-                }
-                try {
-                    $zone = new \DateTimeZone(!empty($this->timezone) ? (string) $this->timezone : date_default_timezone_get());
-                    $object[$key] = (new \DateTimeImmutable(trim($time), $zone))->format(\DateTime::RFC3339);
-                } catch (\Exception $e) {
-                    // a time that is not one is left out
+            foreach (['startTime' => $this->startsAt(), 'endTime' => $this->endsAt()] as $key => $time) {
+                if ($time !== null) {
+                    $object[$key] = $time->format(\DateTime::RFC3339);
                 }
             }
             if (!empty($this->location) && is_string($this->location)) {
@@ -97,6 +91,40 @@ namespace IdnoPlugins\Event {
             }
 
             return $object;
+        }
+
+        /**
+         * When the event starts: the time its author typed, read in the event's time zone (the site's when the event has none
+         * or names one that does not exist). Null when there is no time or it cannot be read.
+         */
+        function startsAt(): ?\DateTimeImmutable
+        {
+            return $this->timeInItsZone($this->starttime);
+        }
+
+        /**
+         * When the event ends, read as startsAt() reads the start.
+         */
+        function endsAt(): ?\DateTimeImmutable
+        {
+            return $this->timeInItsZone($this->endtime);
+        }
+
+        private function timeInItsZone(mixed $time): ?\DateTimeImmutable
+        {
+            if (!is_string($time) || trim($time) === '') {
+                return null;
+            }
+            try {
+                $zone = new \DateTimeZone(!empty($this->timezone) ? (string) $this->timezone : date_default_timezone_get());
+            } catch (\Exception $e) {
+                $zone = new \DateTimeZone(date_default_timezone_get());
+            }
+            try {
+                return new \DateTimeImmutable(trim($time), $zone);
+            } catch (\Exception $e) {
+                return null;
+            }
         }
 
         /**

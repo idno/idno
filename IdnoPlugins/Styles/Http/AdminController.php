@@ -6,6 +6,7 @@ namespace IdnoPlugins\Styles\Http;
 
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
+use Idno\Http\Page\SessionMessages;
 use Idno\Http\Page\SiteAddresses;
 use Idno\Http\Page\SitePage;
 use Idno\Templating\TemplateTranslation;
@@ -28,6 +29,7 @@ final class AdminController
         private readonly Stylesheet $stylesheet,
         private readonly TemplateTranslation $translation,
         private readonly SiteAddresses $addresses,
+        private readonly SessionMessages $messages,
     )
     {
     }
@@ -62,6 +64,7 @@ final class AdminController
             $css = (string) @file_get_contents($import->path);
         }
         $this->stylesheet->save(Stylesheet::clean($css));
+        $this->messages->add($this->translation->translate('The styles were saved.'));
 
         return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/styles/');
     }

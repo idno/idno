@@ -12,8 +12,8 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./Http/AccountController.php:71
-#: ./Http/AdminController.php:56
+#: ./Http/AccountController.php:74
+#: ./Http/AdminController.php:59
 #: ./templates/classic/atmosphere/account/menu.tpl.php:5
 #: ./templates/classic/atmosphere/account/settings.tpl.php:5
 #: ./templates/classic/atmosphere/admin/menu.tpl.php:5
@@ -25,110 +25,110 @@ msgstr ""
 msgid "Atmosphere"
 msgstr "Atmosphere"
 
-#: ./Http/AccountController.php:97
-#: ./Http/AccountController.php:235
+#: ./Http/AccountController.php:100
+#: ./Http/AccountController.php:244
 #: ./templates/classic/atmosphere/account/settings.tpl.php:23
 #: ./templates/default/atmosphere/account/settings.html.twig:16
 msgid "Syncing is not currently available. A site administrator needs to enable it before you can connect."
 msgstr "La synchronisation n’est pas disponible pour le moment. Une personne qui administre le site doit l’activer avant que vous puissiez vous connecter."
 
-#: ./Http/AccountController.php:102
+#: ./Http/AccountController.php:105
 msgid "Please enter your AT Protocol handle."
 msgstr "Veuillez saisir votre handle AT Protocol."
 
-#: ./Http/AccountController.php:108
+#: ./Http/AccountController.php:111
 msgid "That is not a valid AT Protocol handle. A handle looks like yourname.bsky.social."
 msgstr "Ce n'est pas un identifiant AT Protocol valide. Un identifiant ressemble à votrenom.bsky.social."
 
-#: ./Http/AccountController.php:117
+#: ./Http/AccountController.php:120
 #, php-format
 msgid "Failed to start authentication: %s"
 msgstr "Impossible de démarrer l’authentification : %s"
 
-#: ./Http/AccountController.php:141
+#: ./Http/AccountController.php:144
 msgid "Your choice has been saved."
 msgstr "Votre choix a été enregistré."
 
-#: ./Http/AccountController.php:162
+#: ./Http/AccountController.php:165
 msgid "Your server did not approve the connection."
 msgstr "Votre serveur n’a pas approuvé la connexion."
 
-#: ./Http/AccountController.php:164
-#: ./Http/AccountController.php:189
+#: ./Http/AccountController.php:167
+#: ./Http/AccountController.php:192
 msgid "Invalid authentication state. Please try again."
 msgstr "État d’authentification non valide. Veuillez réessayer."
 
-#: ./Http/AccountController.php:172
+#: ./Http/AccountController.php:175
 msgid "No authorization code received."
 msgstr "Aucun code d’autorisation reçu."
 
-#: ./Http/AccountController.php:181
+#: ./Http/AccountController.php:184
 #, php-format
 msgid "Authentication failed: %s"
 msgstr "Échec de l’authentification : %s"
 
-#: ./Http/AccountController.php:187
+#: ./Http/AccountController.php:190
 msgid "Authentication session expired. Please try again."
 msgstr "La session d’authentification a expiré. Veuillez réessayer."
 
-#: ./Http/AccountController.php:191
+#: ./Http/AccountController.php:194
 #, php-format
 msgid "Successfully connected to your AT Protocol account (%s)."
 msgstr "Connexion à votre compte AT Protocol réussie (%s)."
 
-#: ./Http/AccountController.php:207
+#: ./Http/AccountController.php:213
 msgid "Disconnected from your AT Protocol account."
 msgstr "Connexion à votre compte AT Protocol interrompue."
 
-#: ./Http/AccountController.php:210
+#: ./Http/AccountController.php:216
 #, php-format
 msgid "%d record could not be removed from your account before it was disconnected. It stays there until you remove it from your own account."
 msgid_plural "%d records could not be removed from your account before it was disconnected. They stay there until you remove them from your own account."
 msgstr[0] "%d enregistrement n’a pas pu être retiré de votre compte avant la déconnexion. Il y reste jusqu’à ce que vous le retiriez depuis votre propre compte."
 msgstr[1] "%d enregistrements n’ont pas pu être retirés de votre compte avant la déconnexion. Ils y restent jusqu’à ce que vous les retiriez depuis votre propre compte."
 
-#: ./Http/AccountController.php:232
+#: ./Http/AccountController.php:241
 msgid "This site is private, so its posts are not synced to a PDS."
 msgstr "Ce site est privé : ses publications ne sont donc pas synchronisées avec un PDS."
 
-#: ./Http/AccountController.php:238
+#: ./Http/AccountController.php:247
 msgid "Not connected to an AT Protocol account."
 msgstr "Non connecté à un compte AT Protocol."
 
-#: ./Http/AccountController.php:241
+#: ./Http/AccountController.php:250
 #, php-format
 msgid "Failed to create publication record: %s"
 msgstr "Impossible de créer l’enregistrement de publication : %s"
 
-#: ./Http/AccountController.php:244
+#: ./Http/AccountController.php:253
 msgid "No content found to backfill."
 msgstr "Aucun contenu à synchroniser."
 
-#: ./Http/AccountController.php:248
+#: ./Http/AccountController.php:257
 #, php-format
 msgid "Backfill started: %d post queued for sync to your account. It will be processed in the background."
 msgid_plural "Backfill started: %d posts queued for sync to your account. They will be processed in the background."
 msgstr[0] "Synchronisation lancée : %d publication a été mise en file d’attente pour votre compte. Elle sera traitée en arrière-plan."
 msgstr[1] "Synchronisation lancée : %d publications ont été mises en file d’attente pour votre compte. Elles seront traitées en arrière-plan."
 
-#: ./Http/AccountController.php:255
+#: ./Http/AccountController.php:264
 #, php-format
 msgid "Backfill complete: %d post processed."
 msgid_plural "Backfill complete: %d posts processed."
 msgstr[0] "Synchronisation terminée : %d publication traitée."
 msgstr[1] "Synchronisation terminée : %d publications traitées."
 
-#: ./Http/AdminController.php:43
+#: ./Http/AdminController.php:46
 #: ./templates/classic/atmosphere/admin/settings.tpl.php:17
 #: ./templates/default/atmosphere/admin/settings.html.twig:10
 msgid "This setting is fixed by the site's configuration."
 msgstr "Ce paramètre est imposé par la configuration du site."
 
-#: ./Http/AdminController.php:48
+#: ./Http/AdminController.php:51
 msgid "Syncing to the Atmosphere is on for this site. Members can now connect their accounts from their account settings."
 msgstr "La synchronisation avec Atmosphere est activée pour ce site. Les membres peuvent désormais connecter leur compte depuis les paramètres de leur compte."
 
-#: ./Http/AdminController.php:49
+#: ./Http/AdminController.php:52
 msgid "Syncing to the Atmosphere is off."
 msgstr "La synchronisation avec Atmosphere est désactivée."
 

@@ -24,6 +24,14 @@ final class StoredPages implements CategoryPages
         return $page instanceof StaticPage ? $page : null;
     }
 
+    /** Whether there is a page the viewer may read. */
+    public function any(): bool
+    {
+        $pages = StaticPage::get([], [], 1);
+
+        return is_array($pages) && $pages !== [];
+    }
+
     /**
      * Every page, read once, grouped by its category as the list reads it (without the spaces around the name: a page filed under a padded name, as an
      * older rename stored it, is in the category) and in the order they are shown: the highest priority first.

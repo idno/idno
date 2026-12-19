@@ -13,17 +13,22 @@
         <h2 class="idno-admin-card-title">
             <a href="{{ details.client_id|http_url }}" target="_blank">{{ details.client_id }}</a>
         </h2>
-        <p style="font-size:0.875rem;color:var(--color-muted,#6b7280);">
+        <p class="idno-form-help">
             {% set issued %}<strong>{{ details.issued_at|local_date('M j, Y') }}</strong>{% endset %}{% set scope %}<strong>{{ details.scope }}</strong>{% endset %}
             {# translators: %1$s is the date the app was given access, "Jan 5, 2026"; %2$s is the name of the access it was given (its scope), such as "create update": "Authorized on Jan 5, 2026 with the scope create update." #}
             {{ t_html('Authorized on %1$s with the scope %2$s.', [issued, scope]) }}
         </p>
-        <p style="font-size:0.875rem;color:var(--color-muted,#6b7280);margin-top:0.25rem;">
+        <p class="idno-form-help">
             {{ t('Redirect URI:') }} {{ details.redirect_uri }}
         </p>
-        <form action="{{ site_url() }}account/indiepub/revoke" method="POST" style="margin-top:0.75rem;">
-            <input name="token" type="hidden" value="{{ token }}">
-            <button type="submit" class="idno-btn" style="color:var(--color-danger,#dc2626);border-color:var(--color-danger,#dc2626);"
+        {#- The token is printed once: the field that shows it is also the one the revoke form sends. -#}
+        <form action="{{ site_url() }}account/indiepub/revoke" method="POST">
+            <div class="idno-form-group">
+                <label class="idno-label" for="indiepub-token-{{ loop.index }}">{{ t('Access token') }}</label>
+                <input name="token" type="text" value="{{ token }}" id="indiepub-token-{{ loop.index }}" class="idno-input" readonly autocomplete="off" spellcheck="false">
+                <p class="idno-form-help">{{ t('Give this token to the app. Anyone who has it can post as you.') }}</p>
+            </div>
+            <button type="submit" class="idno-btn idno-btn-danger"
                     onclick="return confirm({{ js_string(t('Are you sure you want to revoke this token?')) }});">
                 {{ t('Revoke access') }}
             </button>

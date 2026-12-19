@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
-"POT-Creation-Date: 2026-12-16 09:09+0000\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -13,74 +13,98 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./ContentType.php:8
+#: ./ContentType.php:11
 msgid "Event"
 msgstr "Évènement"
 
-#: ./ContentType.php:9
+#: ./ContentType.php:12
 msgid "Events"
 msgstr "Évènements"
 
-#: ./ContentType.php:17
+#: ./ContentType.php:23
 #: ./templates/classic/entity/Event/edit.tpl.php:10
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "New event"
 msgstr "Nouvel évènement"
 
-#: ./ContentType.php:20
+#: ./ContentType.php:26
 #: ./templates/classic/entity/Event/edit.tpl.php:12
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Edit event"
 msgstr "Modifier l’évènement"
 
-#: ./ContentType.php:25
+#: ./ContentType.php:34
 msgid "Date & location"
 msgstr "Date et lieu"
 
-#: ./Event.php:11
+#: ./Event.php:24
 msgid "Untitled"
 msgstr "Sans titre"
 
-#: ./Event.php:102
+#: ./Event.php:192
 msgid "Add a description before saving your event."
 msgstr "Ajoutez une description avant d’enregistrer votre événement."
 
-#: ./RSVP.php:124
+#: ./RSVP.php:112
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Yes:"
+msgstr "Oui :"
+
+#: ./RSVP.php:112
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "No:"
+msgstr "Non :"
+
+#: ./RSVP.php:112
+#: ./templates/classic/entity/RSVP.tpl.php:10
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "Maybe:"
+msgstr "Peut-être :"
+
+#: ./RSVP.php:113
+#: ./templates/classic/entity/RSVP.tpl.php:11
+#: ./templates/default/entity/RSVP.html.twig:1
+msgid "RSVP:"
+msgstr "RSVP :"
+
+#: ./RSVP.php:173
 msgid "Your RSVP was saved."
 msgstr "Votre réponse a été enregistrée."
 
-#: ./RSVP.php:128
+#: ./RSVP.php:177
 msgid "Choose whether you're going before saving your RSVP."
 msgstr "Indiquez si vous venez avant d’enregistrer votre réponse."
 
-#: ./RSVPContentType.php:8
+#: ./RSVPContentType.php:11
 msgid "RSVP"
 msgstr "RSVP"
 
-#: ./RSVPContentType.php:24
+#: ./RSVPContentType.php:33
 #: ./templates/classic/entity/RSVP/edit.tpl.php:12
 #: ./templates/default/entity/RSVP/edit.html.twig:7
 msgid "New RSVP"
 msgstr "Nouveau RSVP"
 
-#: ./RSVPContentType.php:27
+#: ./RSVPContentType.php:36
 #: ./templates/classic/entity/RSVP/edit.tpl.php:14
 #: ./templates/default/entity/RSVP/edit.html.twig:7
 msgid "Edit RSVP"
 msgstr "Modifier le RSVP"
 
 #: ./templates/classic/entity/Event.tpl.php:21
-#: ./templates/default/entity/Event.html.twig:16
+#: ./templates/default/entity/Event.html.twig:18
 msgid "Location:"
 msgstr "Lieu :"
 
 #: ./templates/classic/entity/Event.tpl.php:44
-#: ./templates/default/entity/Event.html.twig:30
+#: ./templates/default/entity/Event.html.twig:32
 msgid "Ends:"
 msgstr "Fin :"
 
 #: ./templates/classic/entity/Event.tpl.php:54
-#: ./templates/default/entity/Event.html.twig:37
+#: ./templates/default/entity/Event.html.twig:39
 msgid "Time zone:"
 msgstr "Fuseau horaire :"
 
@@ -156,26 +180,6 @@ msgstr "Annuler"
 #: ./templates/default/entity/RSVP/edit.html.twig:60
 msgid "Save"
 msgstr "Enregistrer"
-
-#: ./templates/classic/entity/RSVP.tpl.php:10
-#: ./templates/default/entity/RSVP.html.twig:1
-msgid "Yes:"
-msgstr "Oui :"
-
-#: ./templates/classic/entity/RSVP.tpl.php:10
-#: ./templates/default/entity/RSVP.html.twig:1
-msgid "No:"
-msgstr "Non :"
-
-#: ./templates/classic/entity/RSVP.tpl.php:10
-#: ./templates/default/entity/RSVP.html.twig:1
-msgid "Maybe:"
-msgstr "Peut-être :"
-
-#: ./templates/classic/entity/RSVP.tpl.php:11
-#: ./templates/default/entity/RSVP.html.twig:1
-msgid "RSVP:"
-msgstr "RSVP :"
 
 #: ./templates/classic/entity/RSVP/edit.tpl.php:22
 #: ./templates/default/entity/RSVP/edit.html.twig:13

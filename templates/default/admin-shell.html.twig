@@ -1,7 +1,7 @@
 {% set shell = shell_variables() %}
 {% do idno_include('shell/headers', shell) %}
 <!DOCTYPE html>
-<html lang="{{ shell.lang }}">
+<html lang="{{ shell.lang }}" data-site-url="{{ site_url() }}">
 <head>
 {% block head %}
     <meta charset="utf-8">
@@ -39,7 +39,7 @@
         </main>
     </div>
 {% block footer %}
-    <script src="{{ static_url('js/idno-2026.min.js') }}" defer></script>
+    <script type="module" src="{{ static_url('js/idno-2026.min.js') }}"></script>
 {% for asset in page_assets('javascript') %}
     <script src="{{ asset }}"></script>
 {% endfor %}
