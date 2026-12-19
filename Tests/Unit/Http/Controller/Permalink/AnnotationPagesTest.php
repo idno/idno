@@ -229,6 +229,8 @@ final class AnnotationPagesTest extends TestCase
 
     public function testTheListDrawsEachAnnotationAndLeavesOnlyThePostOnThePage(): void
     {
+        // any type but the built-in look's, which draws the likes as one group (the next test)
+        $this->site->type = 'json';
         $this->site->annotations = [
             'reply' => ['k1' => ['content' => 'one'], 'k2' => ['content' => 'two']],
             'like' => ['k3' => ['content' => 'three']],
@@ -239,6 +241,7 @@ final class AnnotationPagesTest extends TestCase
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame(['k1', 'k2', 'k3'], array_column(array_column($this->drawer->templates, 1), 'permalink'));
         $this->assertSame(['reply', 'reply', 'like'], array_column(array_column($this->drawer->templates, 1), 'subtype'));
+        $this->assertSame([], array_filter(array_column($this->drawer->templates, 1), static fn (array $vars): bool => isset($vars['group'])), 'only the built-in look draws the likes as one group');
         $this->assertSame(
             [['annotation', 'annotation_permalink', 'annotations', 'action', 'subtype', 'permalink']],
             array_values(array_unique($this->site->forgotten, SORT_REGULAR)),
@@ -249,6 +252,24 @@ final class AnnotationPagesTest extends TestCase
         $this->assertSame('<entity/annotations/shell><entity/annotations/shell><entity/annotations/shell>', $this->drawer->pages[0][0]['body']);
         $this->assertSame('Description', $this->drawer->pages[0][0]['description']);
         $this->assertArrayNotHasKey('annotations', $this->drawer->pages[0][0]);
+    }
+
+    /** Catches: the responses page of the built-in look listing each like on its own again, or dropping a like from the group. */
+    public function testTheBuiltInLooksListDrawsTheLikesOnceAsOneGroupBeforeTheRest(): void
+    {
+        $this->site->type = 'default';
+        $this->site->annotations = [
+            'reply' => ['k1' => ['content' => 'one']],
+            'like' => ['k2' => ['content' => 'two'], 'k3' => ['content' => 'three']],
+        ];
+
+        $this->pages->show($this->context(['a-note']));
+
+        $drawn = array_column($this->drawer->templates, 1);
+        $this->assertSame(['like', 'reply'], array_column($drawn, 'subtype'));
+        $this->assertSame(['k2' => ['content' => 'two'], 'k3' => ['content' => 'three']], $drawn[0]['group']);
+        $this->assertArrayNotHasKey('group', $drawn[1]);
+        $this->assertContains('group', $this->site->forgotten[0], 'the group is not left on the page');
     }
 
     public function testAnRssListNamesItsAnnotationsAndNotThePost(): void

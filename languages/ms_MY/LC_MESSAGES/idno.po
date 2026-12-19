@@ -6,79 +6,79 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18 03:48+0000\n"
+"POT-Creation-Date: 2026-12-19 07:44+0000\n"
 "Language: ms_MY\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./Idno/Common/ContentType.php:68
+#: ./Idno/Common/ContentType.php:79
 #, php-format
 msgid "New %s"
 msgstr "%s baharu"
 
-#: ./Idno/Common/ContentType.php:71
+#: ./Idno/Common/ContentType.php:82
 #, php-format
 msgid "Edit %s"
 msgstr "Sunting %s"
 
-#: ./Idno/Common/Entity.php:1276
+#: ./Idno/Common/Entity.php:1337
 msgid "There was a problem syndicating."
 msgstr "Terdapat masalah semasa menyebarkan ke perkhidmatan lain."
 
-#: ./Idno/Common/Entity.php:1581
+#: ./Idno/Common/Entity.php:1649
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "Laman ini tidak dapat memaut fail anda kepada hantaran, jadi tiada apa yang disimpan. Sila cuba lagi."
 
-#: ./Idno/Common/Page.php:435
-#: ./Idno/Common/Page.php:436
-#: ./Idno/Legacy/LegacyPageLifecycle.php:182
-#: ./Idno/Legacy/LegacyPageLifecycle.php:183
+#: ./Idno/Common/Page.php:460
+#: ./Idno/Common/Page.php:461
+#: ./Idno/Legacy/LegacyPageLifecycle.php:211
+#: ./Idno/Legacy/LegacyPageLifecycle.php:212
 msgid "Invalid token."
 msgstr "Token tidak sah."
 
-#: ./Idno/Common/Page.php:453
+#: ./Idno/Common/Page.php:478
 #: ./templates/default/pages/500.html.twig:6
 msgid "Something went wrong."
 msgstr "Sesuatu tidak kena."
 
-#: ./Idno/Common/Page.php:681
-#: ./Idno/Legacy/LegacyPageLifecycle.php:180
+#: ./Idno/Common/Page.php:713
+#: ./Idno/Legacy/LegacyPageLifecycle.php:209
 msgid "The page you were on timed out."
 msgstr "Halaman yang anda buka telah tamat masa."
 
-#: ./Idno/Common/Page.php:721
-#: ./Idno/Common/Page.php:810
+#: ./Idno/Common/Page.php:753
+#: ./Idno/Common/Page.php:843
 msgid "Couldn't say anything about execution, probably something went wrong"
 msgstr "Tiada maklumat tentang pelaksanaan, mungkin ada sesuatu yang tidak kena"
 
-#: ./Idno/Common/Page.php:880
-#: ./Idno/Http/Page/PageRenderer.php:119
+#: ./Idno/Common/Page.php:916
+#: ./Idno/Http/Page/PageRenderer.php:125
 msgid "This content isn't here."
 msgstr "Kandungan ini tiada di sini."
 
-#: ./Idno/Common/Page.php:893
-#: ./Idno/Http/Page/PageRenderer.php:109
+#: ./Idno/Common/Page.php:929
+#: ./Idno/Http/Page/PageRenderer.php:112
 msgid "This page can't be found."
 msgstr "Halaman ini tidak ditemui."
 
-#: ./Idno/Common/Page.php:1082
+#: ./Idno/Common/Page.php:1122
 #: ./Idno/Http/Controller/Content/ContentPages.php:183
-#: ./Idno/Legacy/LegacyPermalinks.php:148
+#: ./Idno/Legacy/LegacyPermalinks.php:176
 #, php-format
 msgid "%s was deleted."
 msgstr "%s telah dipadam."
 
-#: ./Idno/Common/Plugin.php:91
+#: ./Idno/Common/Plugin.php:107
 #, php-format
 msgid "Plugin %s doesn't have a version"
 msgstr "Pemalam %s tidak mempunyai versi"
 
-#: ./Idno/Console/Application.php:310
+#: ./Idno/Console/Application.php:317
 msgid "Returns the current Idno version as defined in version.idno"
 msgstr "Memulangkan versi Idno semasa seperti yang ditakrifkan dalam version.idno"
 
-#: ./Idno/Console/Application.php:319
+#: ./Idno/Console/Application.php:326
 #, php-format
 msgid ""
 "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\n"
@@ -87,103 +87,97 @@ msgstr ""
 "AMARAN: Binaan Idno anda ketinggalan berbanding versi terkini daripada Github (%s - %s). Jika anda menghadapi masalah, anda mungkin mahu mencuba mengemas kini kepada versi terkini.\n"
 "Kemas kini sekarang: https://github.com/idno/idno\n"
 
-#: ./Idno/Core/Actions.php:27
+#: ./Idno/Core/Actions.php:34
 msgid "Are you sure?"
 msgstr "Adakah anda pasti?"
 
-#: ./Idno/Core/Email.php:517
+#: ./Idno/Core/Email.php:521
 #, php-format
 msgid "The mail setting %s cannot be used. Check it on this page."
 msgstr "Tetapan mel %s tidak boleh digunakan. Semak tetapan itu pada halaman ini."
 
-#: ./Idno/Core/Email.php:524
+#: ./Idno/Core/Email.php:528
 msgid "The site has no address to send mail from. Set one in the email settings."
 msgstr "Tapak tiada alamat untuk menghantar mel. Tetapkan satu dalam tetapan e-mel."
 
-#: ./Idno/Core/Email.php:527
+#: ./Idno/Core/Email.php:531
 msgid "The message could not be sent: one of the addresses in it is not a valid email address."
 msgstr "Mesej tidak dapat dihantar: salah satu alamat di dalamnya bukan alamat e-mel yang sah."
 
-#: ./Idno/Core/Email.php:540
+#: ./Idno/Core/Email.php:544
 #, php-format
 msgid "port %d"
 msgstr "port %d"
 
-#: ./Idno/Core/Email.php:542
+#: ./Idno/Core/Email.php:546
 #, php-format
 msgid "The server said: %s"
 msgstr "Pelayan menjawab: %s"
 
-#: ./Idno/Core/Email.php:545
+#: ./Idno/Core/Email.php:549
 #, php-format
 msgid "The mail server (%s) did not accept the user name and password. Check both: many services want a fixed user name and an API key as the password."
 msgstr "Pelayan mel (%s) tidak menerima nama pengguna dan kata laluan itu. Semak kedua-duanya: banyak perkhidmatan mahukan nama pengguna yang tetap dan kunci API sebagai kata laluan."
 
-#: ./Idno/Core/Email.php:546
+#: ./Idno/Core/Email.php:550
 #, php-format
 msgid "The mail server's security certificate could not be verified (%s). Check that the host name is exactly the one your mail service gives."
 msgstr "Sijil keselamatan pelayan mel tidak dapat disahkan (%s). Semak bahawa nama hos tepat seperti yang diberikan oleh perkhidmatan mel anda."
 
-#: ./Idno/Core/Email.php:547
+#: ./Idno/Core/Email.php:551
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). This port may expect STARTTLS instead of TLS: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "Sambungan selamat ke pelayan mel tidak dapat dibuat (%s). Port ini mungkin menjangkakan STARTTLS dan bukan TLS: port 587 menggunakan STARTTLS, port 465 menggunakan TLS."
 
-#: ./Idno/Core/Email.php:548
+#: ./Idno/Core/Email.php:552
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). The server may not offer STARTTLS on this port: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "Sambungan selamat ke pelayan mel tidak dapat dibuat (%s). Pelayan mungkin tidak menawarkan STARTTLS pada port ini: port 587 menggunakan STARTTLS, port 465 menggunakan TLS."
 
-#: ./Idno/Core/Email.php:549
+#: ./Idno/Core/Email.php:553
 #, php-format
 msgid "The mail server %s could not be found. Check the spelling of the host name."
 msgstr "Pelayan mel %s tidak ditemui. Semak ejaan nama hos."
 
-#: ./Idno/Core/Email.php:550
+#: ./Idno/Core/Email.php:554
 #, php-format
 msgid "The mail server refused the connection (%s). Check the host name and the port."
 msgstr "Pelayan mel menolak sambungan (%s). Semak nama hos dan port."
 
-#: ./Idno/Core/Email.php:551
+#: ./Idno/Core/Email.php:555
 #, php-format
 msgid "The mail server did not answer (%s). Check the host name and the port, and that the security setting matches the port: 587 goes with STARTTLS, 465 with TLS. Some web hosts also block outgoing mail ports."
 msgstr "Pelayan mel tidak menjawab (%s). Semak nama hos dan port, dan bahawa tetapan keselamatan sepadan dengan port: 587 menggunakan STARTTLS, 465 menggunakan TLS. Sesetengah hos web juga menyekat port mel keluar."
 
-#: ./Idno/Core/Email.php:552
+#: ./Idno/Core/Email.php:556
 msgid "The mail server would not send from this address. The From address must be one your mail service has verified, or on a domain it is set up to send for."
 msgstr "Pelayan mel tidak mahu menghantar daripada alamat ini. Alamat pengirim mesti alamat yang telah disahkan oleh perkhidmatan mel anda, atau alamat pada domain yang dibenarkan menghantar mel melaluinya."
 
-#: ./Idno/Core/Email.php:553
+#: ./Idno/Core/Email.php:557
 msgid "The mail server refused the message."
 msgstr "Pelayan mel menolak mesej itu."
 
-#: ./Idno/Core/Email.php:554
+#: ./Idno/Core/Email.php:558
 msgid "The mail server could not take the message just now. Try again in a few minutes."
 msgstr "Pelayan mel tidak dapat menerima mesej itu sekarang. Cuba lagi dalam beberapa minit."
 
-#: ./Idno/Core/Email.php:555
+#: ./Idno/Core/Email.php:559
 msgid "The mail could not be sent."
 msgstr "Mel tidak dapat dihantar."
 
-#: ./Idno/Core/ExceptionMessage.php:97
+#: ./Idno/Core/ExceptionMessage.php:99
 msgid "The database was busy."
 msgstr "Pangkalan data sedang sibuk."
 
-#: ./Idno/Core/ExceptionMessage.php:106
+#: ./Idno/Core/ExceptionMessage.php:108
 #: ./templates/default/pages/500.html.twig:31
 msgid "Oh no! Something went wrong."
 msgstr "Alamak! Ada yang tidak kena."
 
-#: ./Idno/Core/Idno.php:454
+#: ./Idno/Core/Idno.php:428
 #, php-format
 msgid "Site entity for \"%s\" could not be created"
 msgstr "Entiti tapak untuk “%s” tidak dapat dibuat"
-
-#: ./Idno/Core/PageHandler.php:418
-#: ./Idno/Legacy/LegacyPageLifecycle.php:102
-#: ./Idno/Legacy/PageShell.php:97
-msgid "Account pages are not available to API requests."
-msgstr "Halaman akaun tidak tersedia untuk permintaan API."
 
 #: ./Idno/Core/Service.php:25
 msgid "Missing X-Idno-Service-Signature, service call is not possible."
@@ -209,197 +203,197 @@ msgstr "Jawapan daripada titik akhir perkhidmatan bukan JSON"
 msgid "No result from endpoint."
 msgstr "Tiada hasil daripada titik akhir."
 
-#: ./Idno/Core/Session.php:700
+#: ./Idno/Core/Session.php:724
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr "Amaran: Bukti kelayakan akses dihantar melalui sambungan yang tidak selamat! Untuk mematikan amaran ini, tetapkan disable_cleartext_warning dalam config.ini anda"
 
-#: ./Idno/Core/Session.php:878
+#: ./Idno/Core/Session.php:911
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr "Kata laluan anda telah ditukar, jadi anda telah dilog keluar di sini. Sila log masuk semula."
 
-#: ./Idno/Core/Themes.php:115
+#: ./Idno/Core/Themes.php:127
 #, php-format
 msgid "The %s theme has been retired. Your site now uses Idno 2026."
 msgstr "Tema %s telah dihentikan. Tapak anda kini menggunakan Idno 2026."
 
-#: ./Idno/Core/Themes.php:167
+#: ./Idno/Core/Themes.php:182
 msgid "Idno 2026 (built in)"
 msgstr "Idno 2026 (terbina dalam)"
 
-#: ./Idno/Core/Themes.php:172
+#: ./Idno/Core/Themes.php:187
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "Rupa asal yang disertakan bersama Idno. Tema yang dipasang menggantikan templatnya."
 
-#: ./Idno/Core/Time.php:111
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d jam"
 
-#: ./Idno/Core/Time.php:112
+#: ./Idno/Core/Time.php:115
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] "%d minit"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:114
+#: ./Idno/Core/Time.php:117
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:118
+#: ./Idno/Core/Time.php:121
 #, php-format
 msgid "%s ahead"
 msgstr "%s ke hadapan"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:122
+#: ./Idno/Core/Time.php:125
 #, php-format
 msgid "%s behind"
 msgstr "%s ke belakang"
 
-#: ./Idno/Core/TokenProvider.php:34
+#: ./Idno/Core/TokenProvider.php:41
 msgid "Token was generated using an a cryptographically weak algorithm, this probably means your version of OpenSSL is broken or very old."
 msgstr "Token dijana menggunakan algoritma yang lemah dari segi kriptografi, ini mungkin bermakna versi OpenSSL anda rosak atau sangat lama."
 
-#: ./Idno/Core/Upload.php:130
+#: ./Idno/Core/Upload.php:147
 #, php-format
 msgid "Up to %s per file, %s in all."
 msgstr "Sehingga %s setiap fail, %s kesemuanya."
 
-#: ./Idno/Core/Upload.php:133
+#: ./Idno/Core/Upload.php:150
 #, php-format
 msgid "Up to %s."
 msgstr "Sehingga %s."
 
-#: ./Idno/Core/Upload.php:177
+#: ./Idno/Core/Upload.php:198
 msgid "The file"
 msgstr "Fail itu"
 
-#: ./Idno/Core/Upload.php:183
+#: ./Idno/Core/Upload.php:204
 msgid "No file arrived, so nothing was saved."
 msgstr "Tiada fail diterima, jadi tiada apa-apa disimpan."
 
-#: ./Idno/Core/Upload.php:186
+#: ./Idno/Core/Upload.php:207
 #, php-format
 msgid "%s is too large: this site accepts files of up to %s. Nothing was saved."
 msgstr "%s terlalu besar: tapak ini menerima fail sehingga %s. Tiada apa-apa disimpan."
 
-#: ./Idno/Core/Upload.php:189
+#: ./Idno/Core/Upload.php:210
 #, php-format
 msgid "%s is larger than this site accepts. Nothing was saved."
 msgstr "%s lebih besar daripada yang diterima oleh tapak ini. Tiada apa-apa disimpan."
 
-#: ./Idno/Core/Upload.php:192
+#: ./Idno/Core/Upload.php:213
 #, php-format
 msgid "%s did not finish uploading. Nothing was saved: please try again."
 msgstr "%s tidak selesai dimuat naik. Tiada apa-apa disimpan: sila cuba lagi."
 
-#: ./Idno/Core/Upload.php:197
+#: ./Idno/Core/Upload.php:218
 #, php-format
 msgid "This site could not store %s. Nothing was saved. The problem is with the site, not with your file: please tell its administrator."
 msgstr "Tapak ini tidak dapat menyimpan %s. Tiada apa-apa disimpan. Masalahnya ada pada tapak, bukan fail anda: sila maklumkan kepada pentadbirnya."
 
-#: ./Idno/Core/Upload.php:270
+#: ./Idno/Core/Upload.php:294
 #, php-format
 msgid "What you sent was larger than this site accepts at once (%s), so none of it arrived and nothing was saved. Please try again with a smaller file, or with fewer files."
 msgstr "Apa yang anda hantar lebih besar daripada yang diterima oleh tapak ini sekali gus (%s), jadi tiada satu pun yang sampai dan tiada apa-apa disimpan. Sila cuba lagi dengan fail yang lebih kecil, atau lebih sedikit fail."
 
-#: ./Idno/Core/Webservice.php:798
+#: ./Idno/Core/Webservice.php:834
 msgid "Your version of PHP doesn't support CURLFile."
 msgstr "Versi PHP anda tidak menyokong CURLFile."
 
-#: ./Idno/Entities/GenericDataItem.php:46
+#: ./Idno/Entities/GenericDataItem.php:67
 msgid "GenericDataItem classes must have a datatype label set."
 msgstr "Kelas GenericDataItem mesti mempunyai label jenis data ditetapkan."
 
-#: ./Idno/Entities/Mutate.php:21
+#: ./Idno/Entities/Mutate.php:30
 #, php-format
 msgid "%s is not a parent or child of %s"
 msgstr "%s bukan induk atau anak kepada %s"
 
-#: ./Idno/Entities/User.php:1305
+#: ./Idno/Entities/User.php:1351
 msgid "Your picture was not changed."
 msgstr "Gambar anda tidak ditukar."
 
-#: ./Idno/Entities/User.php:1308
+#: ./Idno/Entities/User.php:1354
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Gambar anda tidak ditukar: gambar profil boleh berupa JPEG, PNG atau GIF."
 
-#: ./Idno/Entities/User.php:1676
+#: ./Idno/Entities/User.php:1734
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Terlalu banyak akaun sedang dipadam serentak. Tunggu sehingga sebahagiannya selesai, kemudian cuba lagi."
 
-#: ./Idno/Entities/User.php:1681
+#: ./Idno/Entities/User.php:1739
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s tidak dapat ditutup, jadi tiada apa-apa dipadam. Sila cuba lagi."
 
-#: ./Idno/Entities/User.php:1687
+#: ./Idno/Entities/User.php:1745
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s telah ditutup, tetapi pemadaman akaun tidak dapat dimulakan. Padam sekali lagi untuk meneruskan."
 
-#: ./Idno/Entities/User.php:1689
+#: ./Idno/Entities/User.php:1747
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s telah ditutup dan sedang dipadam: kandungannya dibuang di latar belakang, dan akaun itu dipadam apabila tiada lagi kandungannya yang tinggal."
 
-#: ./Idno/Entities/User.php:1712
+#: ./Idno/Entities/User.php:1770
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s telah ditutup dan sedang dipadam: baki kandungannya sedang dipadam sekarang."
 
-#: ./Idno/Entities/User.php:1714
+#: ./Idno/Entities/User.php:1772
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s sedang dipadam oleh tugas lain."
 
-#: ./Idno/Entities/User.php:1716
+#: ./Idno/Entities/User.php:1774
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s telah ditutup dan sedang dipadam, tetapi sesuatu yang dimilikinya tidak dapat dipadam (mungkin pemalam enggan). Senarai pengguna menyatakan apa yang tinggal. Padam sekali lagi untuk mencuba semula."
 
-#: ./Idno/Entities/User.php:2227
+#: ./Idno/Entities/User.php:2294
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Anda tidak boleh membuang hak pentadbiran sendiri atau memadam akaun sendiri di sini. Pentadbir lain boleh melakukannya."
 
-#: ./Idno/Entities/User.php:2229
+#: ./Idno/Entities/User.php:2296
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s ialah satu-satunya pentadbir, jadi tiada apa-apa diubah."
 
-#: ./Idno/Files/FileSystem.php:81
+#: ./Idno/Files/FileSystem.php:85
 msgid "There is no error, the file uploaded with success"
 msgstr "Tiada ralat, fail berjaya dimuat naik"
 
-#: ./Idno/Files/FileSystem.php:82
+#: ./Idno/Files/FileSystem.php:86
 msgid "The uploaded file exceeds the upload_max_filesize directive in php.ini"
 msgstr "Fail yang dimuat naik melebihi arahan upload_max_filesize dalam php.ini"
 
-#: ./Idno/Files/FileSystem.php:83
+#: ./Idno/Files/FileSystem.php:87
 msgid "The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form"
 msgstr "Fail yang dimuat naik melebihi arahan MAX_FILE_SIZE yang ditetapkan dalam borang HTML"
 
-#: ./Idno/Files/FileSystem.php:84
+#: ./Idno/Files/FileSystem.php:88
 msgid "The uploaded file was only partially uploaded"
 msgstr "Fail yang dimuat naik hanya dimuat naik sebahagian"
 
-#: ./Idno/Files/FileSystem.php:85
+#: ./Idno/Files/FileSystem.php:89
 msgid "No file was uploaded"
 msgstr "Tiada fail dimuat naik"
 
-#: ./Idno/Files/FileSystem.php:86
+#: ./Idno/Files/FileSystem.php:90
 msgid "Missing a temporary folder"
 msgstr "Folder sementara tiada"
 
-#: ./Idno/Files/FileSystem.php:87
+#: ./Idno/Files/FileSystem.php:91
 msgid "Failed to write file to disk."
 msgstr "Gagal menulis fail ke cakera."
 
-#: ./Idno/Files/FileSystem.php:88
+#: ./Idno/Files/FileSystem.php:92
 msgid "A PHP extension stopped the file upload."
 msgstr "Satu sambungan PHP menghentikan muat naik fail."
 
@@ -1062,50 +1056,50 @@ msgstr "Anda telah log keluar. Jumpa lagi!"
 msgid "Webmention endpoint"
 msgstr "Titik akhir Webmention"
 
-#: ./Idno/Install/AdministratorDetails.php:48
+#: ./Idno/Install/AdministratorDetails.php:55
 msgid "Choose a username."
 msgstr "Pilih nama pengguna."
 
-#: ./Idno/Install/AdministratorDetails.php:50
+#: ./Idno/Install/AdministratorDetails.php:57
 #, php-format
 msgid "A username can be at most %d characters long."
 msgstr "Nama pengguna tidak boleh melebihi %d aksara."
 
-#: ./Idno/Install/AdministratorDetails.php:52
+#: ./Idno/Install/AdministratorDetails.php:59
 msgid "A username can only have letters, numbers and underscores."
 msgstr "Nama pengguna hanya boleh mengandungi huruf, nombor dan garis bawah."
 
-#: ./Idno/Install/AdministratorDetails.php:55
+#: ./Idno/Install/AdministratorDetails.php:62
 msgid "That does not look like an email address."
 msgstr "Itu tidak kelihatan seperti alamat e-mel."
 
-#: ./Idno/Install/AdministratorDetails.php:59
+#: ./Idno/Install/AdministratorDetails.php:66
 #, php-format
 msgid "The password must be at least %d characters long."
 msgstr "Kata laluan mesti sekurang-kurangnya %d aksara."
 
-#: ./Idno/Install/AdministratorDetails.php:61
+#: ./Idno/Install/AdministratorDetails.php:68
 msgid "That password is too long."
 msgstr "Kata laluan itu terlalu panjang."
 
-#: ./Idno/Install/AdministratorDetails.php:63
+#: ./Idno/Install/AdministratorDetails.php:70
 msgid "The two passwords are not the same. Type the password again."
 msgstr "Kedua-dua kata laluan tidak sama. Taip semula kata laluan."
 
-#: ./Idno/Install/ConfigFile.php:47
+#: ./Idno/Install/ConfigFile.php:48
 msgid "Configuration template could not be loaded."
 msgstr "Templat konfigurasi tidak dapat dimuatkan."
 
-#: ./Idno/Install/ConfigFile.php:80
+#: ./Idno/Install/ConfigFile.php:81
 #, php-format
 msgid "The installer cannot write the value of the setting %s to the configuration file: it contains a quote, a line break or another control character, or ends in a backslash. Put that value in configuration/config.ini by hand."
 msgstr "Pemasang tidak dapat menulis nilai tetapan %s ke dalam fail konfigurasi: nilai itu mengandungi tanda petikan, pemisah baris atau aksara kawalan lain, atau berakhir dengan garis condong terbalik. Letakkan nilai itu dalam configuration/config.ini secara manual."
 
-#: ./Idno/Install/ConfigFile.php:103
+#: ./Idno/Install/ConfigFile.php:104
 msgid "The configuration file could not be created: the web server cannot write to the folder configuration."
 msgstr "Fail konfigurasi tidak dapat dibuat: pelayan web tidak dapat menulis ke folder configuration."
 
-#: ./Idno/Install/ConfigFile.php:109
+#: ./Idno/Install/ConfigFile.php:110
 msgid "The configuration file could not be written: the disk may be full."
 msgstr "Fail konfigurasi tidak dapat ditulis: cakera mungkin penuh."
 
@@ -1142,7 +1136,7 @@ msgid "The name of the database cannot contain a space, a semicolon or an equals
 msgstr "Nama pangkalan data tidak boleh mengandungi ruang kosong, koma bertitik atau tanda sama dengan."
 
 #: ./Idno/Install/DatabaseChoice.php:249
-#: ./Idno/Install/WebInstaller.php:264
+#: ./Idno/Install/WebInstaller.php:268
 msgid "Idno cannot use this database."
 msgstr "Idno tidak dapat menggunakan pangkalan data ini."
 
@@ -1207,7 +1201,7 @@ msgid "Enter the domain alone, for example notes.example.com: no https://, no sl
 msgstr "Masukkan domain sahaja, contohnya notes.example.com: tanpa https://, tanpa garis condong dan tiada apa-apa selepasnya."
 
 #: ./Idno/Install/InstallPage.php:34
-#: ./Idno/Install/InstallPage.php:259
+#: ./Idno/Install/InstallPage.php:266
 msgid "Needs fixing"
 msgstr "Perlu dibetulkan"
 
@@ -1469,24 +1463,24 @@ msgstr "Tapak ini mempunyai fail konfigurasi, tetapi pelayan web tidak dibenarka
 msgid "In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "Dalam pengurus fail pengehosan anda, buka kebenaran fail config.ini dalam folder configuration dan benarkan pemilik dan kumpulan membacanya (selalunya ditunjukkan sebagai 640 atau 644). Atau, daripada terminal dalam folder tempat Idno berada, jalankan arahan ini dengan www-data digantikan oleh pengguna yang menjalankan pelayan web anda:"
 
-#: ./Idno/Install/InstallPage.php:252
+#: ./Idno/Install/InstallPage.php:259
 msgid "Set up Idno"
 msgstr "Sediakan Idno"
 
-#: ./Idno/Install/InstallPage.php:252
+#: ./Idno/Install/InstallPage.php:259
 #, php-format
 msgid "Step %d of %d"
 msgstr "Langkah %d daripada %d"
 
-#: ./Idno/Install/InstallPage.php:258
+#: ./Idno/Install/InstallPage.php:265
 msgid "OK"
 msgstr "OK"
 
-#: ./Idno/Install/InstallPage.php:260
+#: ./Idno/Install/InstallPage.php:267
 msgid "Worth knowing"
 msgstr "Perlu diketahui"
 
-#: ./Idno/Install/InstallPage.php:281
+#: ./Idno/Install/InstallPage.php:288
 msgid "One thing needs another look:"
 msgid_plural "A few things need another look:"
 msgstr[0] "Perkara berikut perlu disemak semula:"
@@ -1610,15 +1604,15 @@ msgstr "Dalam pengurus fail pengehosan anda, buka kebenaran folder %s dan benark
 msgid "In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "Dalam pengurus fail pengehosan anda, buat folder %s, buka kebenarannya dan benarkan pemilik dan kumpulan menulis (selalunya ditunjukkan sebagai 775). Atau, daripada terminal dalam folder tempat Idno berada, jalankan arahan ini dengan www-data digantikan oleh pengguna yang menjalankan pelayan web anda:"
 
-#: ./Idno/Install/SetupGateListener.php:161
+#: ./Idno/Install/SetupGateListener.php:164
 msgid "That form was opened too long ago. Please fill it in again."
 msgstr "Borang itu telah dibuka terlalu lama. Sila isi semula."
 
-#: ./Idno/Install/SetupGateListener.php:178
+#: ./Idno/Install/SetupGateListener.php:181
 msgid "The account could not be created. Please try again."
 msgstr "Akaun tidak dapat dibuat. Sila cuba lagi."
 
-#: ./Idno/Install/SetupToken.php:41
+#: ./Idno/Install/SetupToken.php:42
 msgid "The folder configuration cannot be written to."
 msgstr "Folder configuration tidak boleh ditulis."
 
@@ -1626,158 +1620,161 @@ msgstr "Folder configuration tidak boleh ditulis."
 msgid "Idno could not connect to that database with these settings. Check the database's name, the user, the password and the server name, and try again. If they are right, the reason is in the web server's error log."
 msgstr "Idno tidak dapat menyambung ke pangkalan data itu dengan tetapan ini. Semak nama pangkalan data, pengguna, kata laluan dan nama pelayan, kemudian cuba lagi. Jika semuanya betul, puncanya ada dalam log ralat pelayan web."
 
-#: ./Idno/Install/WebInstaller.php:85
+#: ./Idno/Install/WebInstaller.php:89
 msgid "That form was opened too long ago, or in another browser. Please start again from here."
 msgstr "Borang itu telah dibuka terlalu lama, atau dalam pelayar lain. Sila mulakan semula dari sini."
 
-#: ./Idno/Install/WebInstaller.php:213
+#: ./Idno/Install/WebInstaller.php:217
 msgid "That choice is not available on this server. Choose the other one."
 msgstr "Pilihan itu tidak tersedia pada pelayan ini. Pilih yang satu lagi."
 
-#: ./Idno/Install/WebInstaller.php:224
+#: ./Idno/Install/WebInstaller.php:228
 msgid "Enter the name of the database."
 msgstr "Masukkan nama pangkalan data."
 
-#: ./Idno/Install/WebInstaller.php:227
+#: ./Idno/Install/WebInstaller.php:231
 msgid "Enter the database server. It is almost always localhost."
 msgstr "Masukkan pelayan pangkalan data. Biasanya localhost."
 
-#: ./Idno/Install/WebInstaller.php:241
+#: ./Idno/Install/WebInstaller.php:245
 #, php-format
 msgid "Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server's files."
 msgstr "Idno menemui apa yang ditinggalkan oleh tapak Idno terdahulu pada pelayan ini (%s), dan tiada fail konfigurasi. Selagi tapak belum disediakan, pemasang ini melayan sesiapa yang mula-mula sampai ke alamat ini; maka menyediakan tapak di sini memerlukan bukti bahawa anda boleh mencapai fail pelayan ini."
 
-#: ./Idno/Install/WebInstaller.php:268
+#: ./Idno/Install/WebInstaller.php:272
 msgid "That database already holds an Idno site. To use it, show that you can reach this server's files."
 msgstr "Pangkalan data itu sudah mengandungi tapak Idno. Untuk menggunakannya, tunjukkan bahawa anda boleh mencapai fail pelayan ini."
 
-#: ./Idno/Install/WebInstaller.php:305
+#: ./Idno/Install/WebInstaller.php:309
 msgid "Idno could not read that database. Check its settings and try again."
 msgstr "Idno tidak dapat membaca pangkalan data itu. Semak tetapannya dan cuba lagi."
 
-#: ./Idno/Install/WebInstaller.php:338
+#: ./Idno/Install/WebInstaller.php:342
 #, php-format
 msgid "%s Idno cannot write that code: the folder configuration cannot be written to. Restore the site's configuration file, or install from the command line: php bin/console idno:install"
 msgstr "%s Idno tidak dapat menulis kod itu: folder configuration tidak boleh ditulis. Pulihkan fail konfigurasi tapak, atau pasang daripada baris perintah: php bin/console idno:install"
 
-#: ./Idno/Install/WebInstaller.php:342
+#: ./Idno/Install/WebInstaller.php:346
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address; to keep the site that is in the database, also tick the box. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno telah menulis satu kod ke dalam fail %s dalam folder Idno. Baca kod itu pada pelayan (contohnya, daripada folder Idno: sudo cat %s), taipkannya di bawah dan semak alamat tapak; untuk mengekalkan tapak yang ada dalam pangkalan data, tandakan juga kotak itu. Kod ini sah selama satu jam. Tiada apa-apa dalam pangkalan data diganti. Jika tapak terdahulu itu milik anda, memulihkan configuration/config.ini miliknya lebih mudah."
 
-#: ./Idno/Install/WebInstaller.php:343
+#: ./Idno/Install/WebInstaller.php:347
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno telah menulis satu kod ke dalam fail %s dalam folder Idno. Baca kod itu pada pelayan (contohnya, daripada folder Idno: sudo cat %s), taipkannya di bawah dan semak alamat tapak. Kod ini sah selama satu jam. Tiada apa-apa dalam pangkalan data diganti. Jika tapak terdahulu itu milik anda, memulihkan configuration/config.ini miliknya lebih mudah."
 
-#: ./Idno/Install/WebInstaller.php:345
+#: ./Idno/Install/WebInstaller.php:349
 #, php-format
 msgid "That is not the code in %s, or it has expired (then a new one has been written there). Read the file again."
 msgstr "Itu bukan kod dalam %s, atau ia telah tamat tempoh (jika begitu, kod baharu telah ditulis di situ). Baca fail itu sekali lagi."
 
-#: ./Idno/Legacy/FlysystemFileSystem.php:170
+#: ./Idno/Legacy/FlysystemFileSystem.php:173
 msgid "Something went wrong saving your file."
 msgstr "Sesuatu tidak kena semasa menyimpan fail anda."
 
-#: ./Idno/Legacy/FlysystemFileSystem.php:172
+#: ./Idno/Legacy/FlysystemFileSystem.php:175
 msgid "Check that your upload directory is writeable by the web server and try again."
 msgstr "Semak bahawa folder muat naik anda boleh ditulis oleh pelayan web dan cuba lagi."
 
-#: ./Idno/Legacy/LegacyAnnotations.php:58
+#: ./Idno/Legacy/LegacyAnnotations.php:62
 #, php-format
 msgid "Annotations on: %s"
 msgstr "Anotasi pada: %s"
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:29
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:35
 msgid "That username is already taken on this site. Choose another."
 msgstr "Nama pengguna itu sudah diambil di tapak ini. Pilih yang lain."
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:33
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:39
 msgid "That email address cannot be used on this site."
 msgstr "Alamat e-mel itu tidak boleh digunakan di tapak ini."
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:35
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:41
 msgid "There is already an account with that email address on this site."
 msgstr "Sudah ada akaun dengan alamat e-mel itu di tapak ini."
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:39
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:45
 msgid "That password is not strong enough for this site. Choose a longer one."
 msgstr "Kata laluan itu tidak cukup kuat untuk tapak ini. Pilih yang lebih panjang."
 
-#: ./Idno/Legacy/LegacyHomeStream.php:134
+#: ./Idno/Legacy/LegacyHomeStream.php:154
 msgid "An independent social website, powered by Idno."
 msgstr "Laman web sosial bebas, dikuasakan oleh Idno."
 
-#: ./Idno/Legacy/LegacyMembers.php:151
+#: ./Idno/Legacy/LegacyMembers.php:169
 #, php-format
 msgid "%s is blocked from this site, so the invitation was not sent."
 msgstr "%s disekat daripada tapak ini, jadi jemputan tidak dihantar."
 
-#: ./Idno/Legacy/LegacyMembers.php:156
+#: ./Idno/Legacy/LegacyMembers.php:174
 #, php-format
 msgid "%s is already a member, so the invitation was not sent."
 msgstr "%s sudah menjadi ahli, jadi jemputan tidak dihantar."
 
-#: ./Idno/Legacy/LegacyMembers.php:162
-#: ./Idno/Legacy/LegacyMembers.php:209
+#: ./Idno/Legacy/LegacyMembers.php:180
+#: ./Idno/Legacy/LegacyMembers.php:227
 msgid "You can't add any more users to your site."
 msgstr "Anda tidak boleh menambah lagi pengguna ke tapak anda."
 
-#: ./Idno/Legacy/LegacyMembers.php:169
+#: ./Idno/Legacy/LegacyMembers.php:187
 #, php-format
 msgid "The invitation was sent to %s again."
 msgstr "Jemputan telah dihantar semula kepada %s."
 
-#: ./Idno/Legacy/LegacyMembers.php:171
+#: ./Idno/Legacy/LegacyMembers.php:189
 #, php-format
 msgid "The invitation for %s is still good, but the email was not sent. %s You can copy its link from the list below and send it yourself."
 msgstr "Jemputan untuk %s masih sah, tetapi e-mel tidak dihantar. %s Anda boleh menyalin pautannya daripada senarai di bawah dan menghantarnya sendiri."
 
-#: ./Idno/Legacy/LegacyMembers.php:189
+#: ./Idno/Legacy/LegacyMembers.php:207
 msgid "Nobody was invited. To invite someone as an administrator, tick the box that says you understand what administrators can do."
 msgstr "Tiada sesiapa dijemput. Untuk menjemput seseorang sebagai pentadbir, tandakan kotak yang menyatakan anda faham apa yang boleh dilakukan oleh pentadbir."
 
-#: ./Idno/Legacy/LegacyMembers.php:196
+#: ./Idno/Legacy/LegacyMembers.php:214
 #, php-format
 msgid "These don't look like email addresses and were skipped: %s"
 msgstr "Ini tidak kelihatan seperti alamat e-mel dan telah dilangkau: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:199
+#: ./Idno/Legacy/LegacyMembers.php:217
 msgid "No email addresses were found. Enter one or more addresses, separated by commas or new lines."
 msgstr "Tiada alamat e-mel ditemui. Masukkan satu atau lebih alamat, dipisahkan dengan koma atau baris baharu."
 
-#: ./Idno/Legacy/LegacyMembers.php:204
+#: ./Idno/Legacy/LegacyMembers.php:222
 #, php-format
 msgid "Nobody was invited: that is %d addresses, and at most %d can be invited at once."
 msgstr "Tiada sesiapa dijemput: itu ialah %d alamat, dan paling banyak %d boleh dijemput sekali gus."
 
-#: ./Idno/Legacy/LegacyMembers.php:252
+#: ./Idno/Legacy/LegacyMembers.php:270
 #, php-format
 msgid "Invited as administrators: %s"
 msgstr "Dijemput sebagai pentadbir: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:254
+#: ./Idno/Legacy/LegacyMembers.php:272
 #, php-format
 msgid "Invited: %s"
 msgstr "Dijemput: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:258
+#: ./Idno/Legacy/LegacyMembers.php:276
 #, php-format
 msgid "Invitations were made for %s, but the email was not sent. %s You can copy each invitation's link from the list below and send it yourself."
 msgstr "Jemputan telah dibuat untuk %s, tetapi e-mel tidak dihantar. %s Anda boleh menyalin pautan setiap jemputan daripada senarai di bawah dan menghantarnya sendiri."
 
-#: ./Idno/Legacy/LegacyMembers.php:261
+#: ./Idno/Legacy/LegacyMembers.php:279
 #, php-format
 msgid "Already members, so not invited: %s"
 msgstr "Sudah menjadi ahli, jadi tidak dijemput: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:264
+#: ./Idno/Legacy/LegacyMembers.php:282
 #, php-format
 msgid "These addresses are blocked from this site, so they were not invited: %s"
 msgstr "Alamat ini disekat daripada tapak ini, jadi tidak dijemput: %s"
 
-#: ./Idno/Stats/Timer.php:41
-#: ./Idno/Stats/TotalTimer.php:46
+#: ./Idno/Legacy/LegacyPageLifecycle.php:112
+msgid "Account pages are not available to API requests."
+msgstr "Halaman akaun tidak tersedia untuk permintaan API."
+
+#: ./Idno/Stats/Timer.php:47
 #, php-format
 msgid "Timer %s has not been started."
 msgstr "Pemasa %s belum dimulakan."
@@ -2803,7 +2800,7 @@ msgid "Leave Comment"
 msgstr "Tinggalkan komen"
 
 #: ./templates/classic/entity/annotations/likes.tpl.php:27
-#: ./templates/default/entity/annotations/likes.html.twig:11
+#: ./templates/default/entity/annotations/likes.html.twig:9
 #, php-format
 msgid "%s liked this post"
 msgstr "%s menyukai siaran ini"
@@ -2812,7 +2809,7 @@ msgstr "%s menyukai siaran ini"
 #: ./templates/classic/entity/annotations/likes.tpl.php:31
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:31
 #: ./templates/classic/entity/annotations/shares.tpl.php:28
-#: ./templates/default/entity/annotations/likes.html.twig:17
+#: ./templates/default/entity/annotations/likes.html.twig:32
 #: ./templates/default/entity/annotations/rsvps.html.twig:14
 #: ./templates/default/entity/annotations/shares.html.twig:17
 #, php-format
@@ -4032,6 +4029,19 @@ msgstr "Jenis pos"
 #: ./templates/default/entity/annotations/comment/main.html.twig:17
 msgid "Comment"
 msgstr "Komen"
+
+#. %1$s and %2$s are the names of the two people who liked the post: "Ada and Grace liked this post"
+#: ./templates/default/entity/annotations/likes.html.twig:12
+#, php-format
+msgid "%1$s and %2$s liked this post"
+msgstr "%1$s dan %2$s menyukai siaran ini"
+
+#. %1$s is the name of one person who liked the post, %2$d the number of other people who liked it too: "Ada and 3 more people liked this post". Put the name and the number in the order your language needs.
+#: ./templates/default/entity/annotations/likes.html.twig:15
+#, php-format
+msgid "%1$s and %2$d more person liked this post"
+msgid_plural "%1$s and %2$d more people liked this post"
+msgstr[0] "%1$s dan %2$d orang lagi menyukai siaran ini"
 
 #: ./templates/default/entity/annotations/menu.html.twig:4
 #, php-format

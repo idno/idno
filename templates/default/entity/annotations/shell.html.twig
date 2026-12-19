@@ -1,3 +1,4 @@
+{#- One response on a page of its own, or (`group`, a post's likes) several of one kind drawn together -#}
 <div class="idno-content">
-    {{ idno_include('entity/annotations/' ~ subtype, {annotations: {(permalink): annotation}}) }}
+    {{ idno_include('entity/annotations/' ~ subtype, {annotations: group ?? {(permalink): annotation}}) }}
 </div>

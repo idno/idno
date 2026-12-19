@@ -6,79 +6,79 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18 03:48+0000\n"
+"POT-Creation-Date: 2026-12-19 07:44+0000\n"
 "Language: ko_KR\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Idno-Review: machine\n"
 
-#: ./Idno/Common/ContentType.php:68
+#: ./Idno/Common/ContentType.php:79
 #, php-format
 msgid "New %s"
 msgstr "새 %s"
 
-#: ./Idno/Common/ContentType.php:71
+#: ./Idno/Common/ContentType.php:82
 #, php-format
 msgid "Edit %s"
 msgstr "%s 수정"
 
-#: ./Idno/Common/Entity.php:1276
+#: ./Idno/Common/Entity.php:1337
 msgid "There was a problem syndicating."
 msgstr "동시 게시 중에 문제가 생겼어요."
 
-#: ./Idno/Common/Entity.php:1581
+#: ./Idno/Common/Entity.php:1649
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "이 사이트가 파일을 게시물에 연결하지 못해 아무것도 저장되지 않았습니다. 다시 시도해 주세요."
 
-#: ./Idno/Common/Page.php:435
-#: ./Idno/Common/Page.php:436
-#: ./Idno/Legacy/LegacyPageLifecycle.php:182
-#: ./Idno/Legacy/LegacyPageLifecycle.php:183
+#: ./Idno/Common/Page.php:460
+#: ./Idno/Common/Page.php:461
+#: ./Idno/Legacy/LegacyPageLifecycle.php:211
+#: ./Idno/Legacy/LegacyPageLifecycle.php:212
 msgid "Invalid token."
 msgstr "토큰이 올바르지 않아요."
 
-#: ./Idno/Common/Page.php:453
+#: ./Idno/Common/Page.php:478
 #: ./templates/default/pages/500.html.twig:6
 msgid "Something went wrong."
 msgstr "문제가 생겼어요."
 
-#: ./Idno/Common/Page.php:681
-#: ./Idno/Legacy/LegacyPageLifecycle.php:180
+#: ./Idno/Common/Page.php:713
+#: ./Idno/Legacy/LegacyPageLifecycle.php:209
 msgid "The page you were on timed out."
 msgstr "보고 있던 페이지의 시간이 초과됐어요."
 
-#: ./Idno/Common/Page.php:721
-#: ./Idno/Common/Page.php:810
+#: ./Idno/Common/Page.php:753
+#: ./Idno/Common/Page.php:843
 msgid "Couldn't say anything about execution, probably something went wrong"
 msgstr "실행에 대해 알 수 없어요. 아마 문제가 생긴 것 같아요."
 
-#: ./Idno/Common/Page.php:880
-#: ./Idno/Http/Page/PageRenderer.php:119
+#: ./Idno/Common/Page.php:916
+#: ./Idno/Http/Page/PageRenderer.php:125
 msgid "This content isn't here."
 msgstr "이 콘텐츠는 여기에 없어요."
 
-#: ./Idno/Common/Page.php:893
-#: ./Idno/Http/Page/PageRenderer.php:109
+#: ./Idno/Common/Page.php:929
+#: ./Idno/Http/Page/PageRenderer.php:112
 msgid "This page can't be found."
 msgstr "이 페이지를 찾을 수 없어요."
 
-#: ./Idno/Common/Page.php:1082
+#: ./Idno/Common/Page.php:1122
 #: ./Idno/Http/Controller/Content/ContentPages.php:183
-#: ./Idno/Legacy/LegacyPermalinks.php:148
+#: ./Idno/Legacy/LegacyPermalinks.php:176
 #, php-format
 msgid "%s was deleted."
 msgstr "삭제했어요: %s"
 
-#: ./Idno/Common/Plugin.php:91
+#: ./Idno/Common/Plugin.php:107
 #, php-format
 msgid "Plugin %s doesn't have a version"
 msgstr "플러그인에 버전이 없어요: %s"
 
-#: ./Idno/Console/Application.php:310
+#: ./Idno/Console/Application.php:317
 msgid "Returns the current Idno version as defined in version.idno"
 msgstr "version.idno에 정의된 현재 Idno 버전을 알려 줘요."
 
-#: ./Idno/Console/Application.php:319
+#: ./Idno/Console/Application.php:326
 #, php-format
 msgid ""
 "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\n"
@@ -87,103 +87,97 @@ msgstr ""
 "경고: 이 Idno 빌드가 GitHub의 최신 버전(%s - %s)보다 오래됐어요. 문제가 있다면 최신 버전으로 업데이트해 보세요.\n"
 "지금 업데이트: https://github.com/idno/idno\n"
 
-#: ./Idno/Core/Actions.php:27
+#: ./Idno/Core/Actions.php:34
 msgid "Are you sure?"
 msgstr "정말 진행할까요?"
 
-#: ./Idno/Core/Email.php:517
+#: ./Idno/Core/Email.php:521
 #, php-format
 msgid "The mail setting %s cannot be used. Check it on this page."
 msgstr "메일 설정을 사용할 수 없어요: %s. 이 페이지에서 확인하세요."
 
-#: ./Idno/Core/Email.php:524
+#: ./Idno/Core/Email.php:528
 msgid "The site has no address to send mail from. Set one in the email settings."
 msgstr "사이트에 메일을 보낼 주소가 없어요. 이메일 설정에서 주소를 지정하세요."
 
-#: ./Idno/Core/Email.php:527
+#: ./Idno/Core/Email.php:531
 msgid "The message could not be sent: one of the addresses in it is not a valid email address."
 msgstr "메시지를 보내지 못했어요. 메시지에 포함된 주소 중 하나가 올바른 이메일 주소가 아니에요."
 
-#: ./Idno/Core/Email.php:540
+#: ./Idno/Core/Email.php:544
 #, php-format
 msgid "port %d"
 msgstr "포트 %d"
 
-#: ./Idno/Core/Email.php:542
+#: ./Idno/Core/Email.php:546
 #, php-format
 msgid "The server said: %s"
 msgstr "서버 응답: %s"
 
-#: ./Idno/Core/Email.php:545
+#: ./Idno/Core/Email.php:549
 #, php-format
 msgid "The mail server (%s) did not accept the user name and password. Check both: many services want a fixed user name and an API key as the password."
 msgstr "메일 서버(%s)가 사용자 이름과 비밀번호를 받아들이지 않았어요. 둘 다 확인하세요. 많은 서비스에서 고정된 사용자 이름과 API 키를 비밀번호로 사용해요."
 
-#: ./Idno/Core/Email.php:546
+#: ./Idno/Core/Email.php:550
 #, php-format
 msgid "The mail server's security certificate could not be verified (%s). Check that the host name is exactly the one your mail service gives."
 msgstr "메일 서버의 보안 인증서를 확인할 수 없어요(%s). 호스트 이름이 메일 서비스에서 알려 준 이름과 정확히 같은지 확인하세요."
 
-#: ./Idno/Core/Email.php:547
+#: ./Idno/Core/Email.php:551
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). This port may expect STARTTLS instead of TLS: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "메일 서버와 보안 연결을 만들 수 없어요(%s). 이 포트는 TLS 대신 STARTTLS를 사용해야 할 수 있어요. 587번 포트는 STARTTLS, 465번 포트는 TLS와 함께 사용해요."
 
-#: ./Idno/Core/Email.php:548
+#: ./Idno/Core/Email.php:552
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). The server may not offer STARTTLS on this port: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "메일 서버와 보안 연결을 만들 수 없어요(%s). 서버가 이 포트에서 STARTTLS를 제공하지 않을 수 있어요. 587번 포트는 STARTTLS, 465번 포트는 TLS와 함께 사용해요."
 
-#: ./Idno/Core/Email.php:549
+#: ./Idno/Core/Email.php:553
 #, php-format
 msgid "The mail server %s could not be found. Check the spelling of the host name."
 msgstr "메일 서버를 찾을 수 없어요: %s. 호스트 이름의 철자를 확인하세요."
 
-#: ./Idno/Core/Email.php:550
+#: ./Idno/Core/Email.php:554
 #, php-format
 msgid "The mail server refused the connection (%s). Check the host name and the port."
 msgstr "메일 서버가 연결을 거부했어요(%s). 호스트 이름과 포트를 확인하세요."
 
-#: ./Idno/Core/Email.php:551
+#: ./Idno/Core/Email.php:555
 #, php-format
 msgid "The mail server did not answer (%s). Check the host name and the port, and that the security setting matches the port: 587 goes with STARTTLS, 465 with TLS. Some web hosts also block outgoing mail ports."
 msgstr "메일 서버가 응답하지 않았어요(%s). 호스트 이름과 포트를 확인하고, 보안 설정이 포트와 맞는지도 확인하세요. 587번 포트는 STARTTLS, 465번 포트는 TLS와 함께 사용해요. 일부 웹 호스팅 업체는 나가는 메일 포트를 막기도 해요."
 
-#: ./Idno/Core/Email.php:552
+#: ./Idno/Core/Email.php:556
 msgid "The mail server would not send from this address. The From address must be one your mail service has verified, or on a domain it is set up to send for."
 msgstr "메일 서버가 이 주소로는 메일을 보내지 않아요. 보낸 사람 주소는 메일 서비스에서 인증한 주소이거나, 서비스가 보내도록 설정된 도메인의 주소여야 해요."
 
-#: ./Idno/Core/Email.php:553
+#: ./Idno/Core/Email.php:557
 msgid "The mail server refused the message."
 msgstr "메일 서버가 메시지를 거부했어요."
 
-#: ./Idno/Core/Email.php:554
+#: ./Idno/Core/Email.php:558
 msgid "The mail server could not take the message just now. Try again in a few minutes."
 msgstr "메일 서버가 지금은 메시지를 받을 수 없어요. 몇 분 뒤에 다시 시도하세요."
 
-#: ./Idno/Core/Email.php:555
+#: ./Idno/Core/Email.php:559
 msgid "The mail could not be sent."
 msgstr "메일을 보내지 못했어요."
 
-#: ./Idno/Core/ExceptionMessage.php:97
+#: ./Idno/Core/ExceptionMessage.php:99
 msgid "The database was busy."
 msgstr "데이터베이스가 사용 중이었어요."
 
-#: ./Idno/Core/ExceptionMessage.php:106
+#: ./Idno/Core/ExceptionMessage.php:108
 #: ./templates/default/pages/500.html.twig:31
 msgid "Oh no! Something went wrong."
 msgstr "이런! 문제가 생겼어요."
 
-#: ./Idno/Core/Idno.php:454
+#: ./Idno/Core/Idno.php:428
 #, php-format
 msgid "Site entity for \"%s\" could not be created"
 msgstr "\"%s\"의 사이트 항목을 만들 수 없었어요."
-
-#: ./Idno/Core/PageHandler.php:418
-#: ./Idno/Legacy/LegacyPageLifecycle.php:102
-#: ./Idno/Legacy/PageShell.php:97
-msgid "Account pages are not available to API requests."
-msgstr "계정 페이지는 API 요청으로 열 수 없어요."
 
 #: ./Idno/Core/Service.php:25
 msgid "Missing X-Idno-Service-Signature, service call is not possible."
@@ -209,197 +203,197 @@ msgstr "서비스 엔드포인트의 응답이 JSON이 아니에요."
 msgid "No result from endpoint."
 msgstr "엔드포인트에서 받은 결과가 없어요."
 
-#: ./Idno/Core/Session.php:700
+#: ./Idno/Core/Session.php:724
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr "경고: 접근 자격 증명이 보안되지 않은 연결로 전송됐어요! 이 경고를 끄려면 config.ini에서 disable_cleartext_warning 설정을 지정하세요."
 
-#: ./Idno/Core/Session.php:878
+#: ./Idno/Core/Session.php:911
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr "비밀번호가 변경되어 여기서 로그아웃됐어요. 다시 로그인하세요."
 
-#: ./Idno/Core/Themes.php:115
+#: ./Idno/Core/Themes.php:127
 #, php-format
 msgid "The %s theme has been retired. Your site now uses Idno 2026."
 msgstr "%s 테마는 더 이상 지원되지 않아요. 이제 사이트에서 Idno 2026을 사용해요."
 
-#: ./Idno/Core/Themes.php:167
+#: ./Idno/Core/Themes.php:182
 msgid "Idno 2026 (built in)"
 msgstr "Idno 2026(내장)"
 
-#: ./Idno/Core/Themes.php:172
+#: ./Idno/Core/Themes.php:187
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "Idno에 기본으로 들어 있는 디자인이에요. 설치한 테마가 이 디자인의 템플릿을 대체해요."
 
-#: ./Idno/Core/Time.php:111
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d시간"
 
-#: ./Idno/Core/Time.php:112
+#: ./Idno/Core/Time.php:115
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
 msgstr[0] "%d분"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:114
+#: ./Idno/Core/Time.php:117
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s %2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:118
+#: ./Idno/Core/Time.php:121
 #, php-format
 msgid "%s ahead"
 msgstr "%s 빠름"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:122
+#: ./Idno/Core/Time.php:125
 #, php-format
 msgid "%s behind"
 msgstr "%s 느림"
 
-#: ./Idno/Core/TokenProvider.php:34
+#: ./Idno/Core/TokenProvider.php:41
 msgid "Token was generated using an a cryptographically weak algorithm, this probably means your version of OpenSSL is broken or very old."
 msgstr "암호학적으로 약한 알고리즘으로 토큰이 생성됐어요. OpenSSL이 손상되었거나 매우 오래된 버전일 수 있어요."
 
-#: ./Idno/Core/Upload.php:130
+#: ./Idno/Core/Upload.php:147
 #, php-format
 msgid "Up to %s per file, %s in all."
 msgstr "파일당 최대 %s, 전체 최대 %s."
 
-#: ./Idno/Core/Upload.php:133
+#: ./Idno/Core/Upload.php:150
 #, php-format
 msgid "Up to %s."
 msgstr "최대 %s."
 
-#: ./Idno/Core/Upload.php:177
+#: ./Idno/Core/Upload.php:198
 msgid "The file"
 msgstr "파일"
 
-#: ./Idno/Core/Upload.php:183
+#: ./Idno/Core/Upload.php:204
 msgid "No file arrived, so nothing was saved."
 msgstr "받은 파일이 없어서 아무것도 저장하지 않았어요."
 
-#: ./Idno/Core/Upload.php:186
+#: ./Idno/Core/Upload.php:207
 #, php-format
 msgid "%s is too large: this site accepts files of up to %s. Nothing was saved."
 msgstr "%s의 크기가 너무 커요. 이 사이트에서는 최대 %s 크기의 파일을 받을 수 있어요. 아무것도 저장하지 않았어요."
 
-#: ./Idno/Core/Upload.php:189
+#: ./Idno/Core/Upload.php:210
 #, php-format
 msgid "%s is larger than this site accepts. Nothing was saved."
 msgstr "%s의 크기가 이 사이트에서 받을 수 있는 한도를 넘어요. 아무것도 저장하지 않았어요."
 
-#: ./Idno/Core/Upload.php:192
+#: ./Idno/Core/Upload.php:213
 #, php-format
 msgid "%s did not finish uploading. Nothing was saved: please try again."
 msgstr "%s의 업로드가 끝나지 않았어요. 아무것도 저장하지 않았어요. 다시 시도하세요."
 
-#: ./Idno/Core/Upload.php:197
+#: ./Idno/Core/Upload.php:218
 #, php-format
 msgid "This site could not store %s. Nothing was saved. The problem is with the site, not with your file: please tell its administrator."
 msgstr "%s의 저장에 실패했어요. 아무것도 저장하지 않았어요. 파일의 문제가 아니라 사이트의 문제예요. 사이트 관리자에게 알려 주세요."
 
-#: ./Idno/Core/Upload.php:270
+#: ./Idno/Core/Upload.php:294
 #, php-format
 msgid "What you sent was larger than this site accepts at once (%s), so none of it arrived and nothing was saved. Please try again with a smaller file, or with fewer files."
 msgstr "보낸 내용이 이 사이트에서 한 번에 받을 수 있는 크기(%s)를 넘어서 아무것도 전달되지 않았고 저장도 하지 않았어요. 더 작은 파일을 선택하거나 파일 수를 줄여서 다시 시도하세요."
 
-#: ./Idno/Core/Webservice.php:798
+#: ./Idno/Core/Webservice.php:834
 msgid "Your version of PHP doesn't support CURLFile."
 msgstr "사용 중인 PHP 버전은 CURLFile을 지원하지 않아요."
 
-#: ./Idno/Entities/GenericDataItem.php:46
+#: ./Idno/Entities/GenericDataItem.php:67
 msgid "GenericDataItem classes must have a datatype label set."
 msgstr "GenericDataItem 클래스에는 데이터 유형 레이블을 지정해야 해요."
 
-#: ./Idno/Entities/Mutate.php:21
+#: ./Idno/Entities/Mutate.php:30
 #, php-format
 msgid "%s is not a parent or child of %s"
 msgstr "부모와 자식 관계가 아니에요: %s, %s"
 
-#: ./Idno/Entities/User.php:1305
+#: ./Idno/Entities/User.php:1351
 msgid "Your picture was not changed."
 msgstr "사진이 변경되지 않았어요."
 
-#: ./Idno/Entities/User.php:1308
+#: ./Idno/Entities/User.php:1354
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "사진이 변경되지 않았어요. 프로필 사진은 JPEG, PNG, GIF 형식만 쓸 수 있어요."
 
-#: ./Idno/Entities/User.php:1676
+#: ./Idno/Entities/User.php:1734
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "한꺼번에 너무 많은 계정을 삭제하고 있어요. 일부가 삭제될 때까지 기다린 뒤 다시 시도하세요."
 
-#: ./Idno/Entities/User.php:1681
+#: ./Idno/Entities/User.php:1739
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s 계정의 삭제를 시작하지 못해서 아무것도 삭제하지 않았어요. 다시 시도하세요."
 
-#: ./Idno/Entities/User.php:1687
+#: ./Idno/Entities/User.php:1745
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s 계정은 더 이상 사용할 수 없지만 계정 삭제를 시작하지 못했어요. 계속하려면 다시 삭제하세요."
 
-#: ./Idno/Entities/User.php:1689
+#: ./Idno/Entities/User.php:1747
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이에요. 콘텐츠는 백그라운드에서 삭제되며, 남은 것이 없으면 계정도 삭제돼요."
 
-#: ./Idno/Entities/User.php:1712
+#: ./Idno/Entities/User.php:1770
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이에요. 남은 콘텐츠를 지금 삭제하고 있어요."
 
-#: ./Idno/Entities/User.php:1714
+#: ./Idno/Entities/User.php:1772
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s 계정은 이미 다른 작업에서 삭제 중이에요."
 
-#: ./Idno/Entities/User.php:1716
+#: ./Idno/Entities/User.php:1774
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s 계정은 더 이상 사용할 수 없고 삭제 중이지만, 이 계정에 속한 일부를 삭제하지 못했어요(플러그인이 거부했을 수 있어요). 회원 목록에 남은 항목이 표시돼요. 다시 시도하려면 한 번 더 삭제하세요."
 
-#: ./Idno/Entities/User.php:2227
+#: ./Idno/Entities/User.php:2294
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "여기서는 내 관리자 권한을 해제하거나 내 계정을 삭제할 수 없어요. 다른 관리자는 할 수 있어요."
 
-#: ./Idno/Entities/User.php:2229
+#: ./Idno/Entities/User.php:2296
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s님이 유일한 관리자라서 아무것도 변경하지 않았어요."
 
-#: ./Idno/Files/FileSystem.php:81
+#: ./Idno/Files/FileSystem.php:85
 msgid "There is no error, the file uploaded with success"
 msgstr "오류 없이 파일이 업로드됐어요"
 
-#: ./Idno/Files/FileSystem.php:82
+#: ./Idno/Files/FileSystem.php:86
 msgid "The uploaded file exceeds the upload_max_filesize directive in php.ini"
 msgstr "업로드한 파일이 php.ini의 upload_max_filesize 지시어 한도를 넘어요"
 
-#: ./Idno/Files/FileSystem.php:83
+#: ./Idno/Files/FileSystem.php:87
 msgid "The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form"
 msgstr "업로드한 파일이 HTML 양식에 지정된 MAX_FILE_SIZE 지시어 한도를 넘어요"
 
-#: ./Idno/Files/FileSystem.php:84
+#: ./Idno/Files/FileSystem.php:88
 msgid "The uploaded file was only partially uploaded"
 msgstr "파일이 일부만 업로드됐어요"
 
-#: ./Idno/Files/FileSystem.php:85
+#: ./Idno/Files/FileSystem.php:89
 msgid "No file was uploaded"
 msgstr "업로드된 파일이 없어요"
 
-#: ./Idno/Files/FileSystem.php:86
+#: ./Idno/Files/FileSystem.php:90
 msgid "Missing a temporary folder"
 msgstr "임시 폴더가 없어요"
 
-#: ./Idno/Files/FileSystem.php:87
+#: ./Idno/Files/FileSystem.php:91
 msgid "Failed to write file to disk."
 msgstr "파일을 디스크에 쓰지 못했어요."
 
-#: ./Idno/Files/FileSystem.php:88
+#: ./Idno/Files/FileSystem.php:92
 msgid "A PHP extension stopped the file upload."
 msgstr "PHP 확장 모듈이 파일 업로드를 중단했어요."
 
@@ -1062,50 +1056,50 @@ msgstr "로그아웃했어요. 또 만나요!"
 msgid "Webmention endpoint"
 msgstr "Webmention 엔드포인트"
 
-#: ./Idno/Install/AdministratorDetails.php:48
+#: ./Idno/Install/AdministratorDetails.php:55
 msgid "Choose a username."
 msgstr "사용자 이름을 선택하세요."
 
-#: ./Idno/Install/AdministratorDetails.php:50
+#: ./Idno/Install/AdministratorDetails.php:57
 #, php-format
 msgid "A username can be at most %d characters long."
 msgstr "사용자 이름은 %d자까지 쓸 수 있어요."
 
-#: ./Idno/Install/AdministratorDetails.php:52
+#: ./Idno/Install/AdministratorDetails.php:59
 msgid "A username can only have letters, numbers and underscores."
 msgstr "사용자 이름에는 영문자, 숫자, 밑줄(_)만 쓸 수 있어요."
 
-#: ./Idno/Install/AdministratorDetails.php:55
+#: ./Idno/Install/AdministratorDetails.php:62
 msgid "That does not look like an email address."
 msgstr "이메일 주소처럼 보이지 않아요."
 
-#: ./Idno/Install/AdministratorDetails.php:59
+#: ./Idno/Install/AdministratorDetails.php:66
 #, php-format
 msgid "The password must be at least %d characters long."
 msgstr "비밀번호는 %d자 이상이어야 해요."
 
-#: ./Idno/Install/AdministratorDetails.php:61
+#: ./Idno/Install/AdministratorDetails.php:68
 msgid "That password is too long."
 msgstr "비밀번호가 너무 길어요."
 
-#: ./Idno/Install/AdministratorDetails.php:63
+#: ./Idno/Install/AdministratorDetails.php:70
 msgid "The two passwords are not the same. Type the password again."
 msgstr "두 비밀번호가 같지 않아요. 비밀번호를 다시 입력하세요."
 
-#: ./Idno/Install/ConfigFile.php:47
+#: ./Idno/Install/ConfigFile.php:48
 msgid "Configuration template could not be loaded."
 msgstr "설정 템플릿을 불러올 수 없어요."
 
-#: ./Idno/Install/ConfigFile.php:80
+#: ./Idno/Install/ConfigFile.php:81
 #, php-format
 msgid "The installer cannot write the value of the setting %s to the configuration file: it contains a quote, a line break or another control character, or ends in a backslash. Put that value in configuration/config.ini by hand."
 msgstr "설치 프로그램이 설정 %s의 값을 설정 파일에 쓸 수 없어요. 값에 따옴표, 줄바꿈 또는 다른 제어 문자가 들어 있거나 백슬래시로 끝나요. 그 값을 configuration/config.ini에 직접 입력하세요."
 
-#: ./Idno/Install/ConfigFile.php:103
+#: ./Idno/Install/ConfigFile.php:104
 msgid "The configuration file could not be created: the web server cannot write to the folder configuration."
 msgstr "설정 파일을 만들 수 없어요. 웹 서버가 configuration 폴더에 쓸 수 없어요."
 
-#: ./Idno/Install/ConfigFile.php:109
+#: ./Idno/Install/ConfigFile.php:110
 msgid "The configuration file could not be written: the disk may be full."
 msgstr "설정 파일을 쓸 수 없어요. 디스크가 가득 찼을 수 있어요."
 
@@ -1142,7 +1136,7 @@ msgid "The name of the database cannot contain a space, a semicolon or an equals
 msgstr "데이터베이스 이름에는 공백, 세미콜론, 등호를 쓸 수 없어요."
 
 #: ./Idno/Install/DatabaseChoice.php:249
-#: ./Idno/Install/WebInstaller.php:264
+#: ./Idno/Install/WebInstaller.php:268
 msgid "Idno cannot use this database."
 msgstr "이 데이터베이스는 사용할 수 없어요."
 
@@ -1207,7 +1201,7 @@ msgid "Enter the domain alone, for example notes.example.com: no https://, no sl
 msgstr "도메인만 입력하세요. 예: notes.example.com(https://, 슬래시, 그 뒤의 어떤 것도 붙이지 마세요)"
 
 #: ./Idno/Install/InstallPage.php:34
-#: ./Idno/Install/InstallPage.php:259
+#: ./Idno/Install/InstallPage.php:266
 msgid "Needs fixing"
 msgstr "수정 필요"
 
@@ -1469,24 +1463,24 @@ msgstr "이 사이트에는 설정 파일이 있지만 웹 서버가 읽을 수 
 msgid "In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "호스팅 파일 관리자에서 configuration 폴더의 config.ini 파일 권한을 열고 소유자와 그룹이 읽을 수 있게 하세요(보통 640 또는 644로 표시돼요). 또는 Idno 폴더에서 터미널을 열고 다음 명령을 실행하세요. www-data는 웹 서버를 실행하는 사용자 이름으로 바꾸세요:"
 
-#: ./Idno/Install/InstallPage.php:252
+#: ./Idno/Install/InstallPage.php:259
 msgid "Set up Idno"
 msgstr "Idno 설정"
 
-#: ./Idno/Install/InstallPage.php:252
+#: ./Idno/Install/InstallPage.php:259
 #, php-format
 msgid "Step %d of %d"
 msgstr "전체 %2$d단계 중 %1$d단계"
 
-#: ./Idno/Install/InstallPage.php:258
+#: ./Idno/Install/InstallPage.php:265
 msgid "OK"
 msgstr "정상"
 
-#: ./Idno/Install/InstallPage.php:260
+#: ./Idno/Install/InstallPage.php:267
 msgid "Worth knowing"
 msgstr "참고"
 
-#: ./Idno/Install/InstallPage.php:281
+#: ./Idno/Install/InstallPage.php:288
 msgid "One thing needs another look:"
 msgid_plural "A few things need another look:"
 msgstr[0] "다시 확인해야 할 항목이 있어요:"
@@ -1610,15 +1604,15 @@ msgstr "호스팅 파일 관리자에서 %s 폴더의 권한을 열고 소유자
 msgid "In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "호스팅 파일 관리자에서 %s 폴더를 만들고, 권한을 열어 소유자와 그룹이 쓸 수 있게 하세요(보통 775로 표시돼요). 또는 Idno 폴더에서 터미널을 열고 다음 명령을 실행하세요. www-data는 웹 서버를 실행하는 사용자 이름으로 바꾸세요:"
 
-#: ./Idno/Install/SetupGateListener.php:161
+#: ./Idno/Install/SetupGateListener.php:164
 msgid "That form was opened too long ago. Please fill it in again."
 msgstr "양식을 연 지 너무 오래됐어요. 다시 작성하세요."
 
-#: ./Idno/Install/SetupGateListener.php:178
+#: ./Idno/Install/SetupGateListener.php:181
 msgid "The account could not be created. Please try again."
 msgstr "계정을 만들지 못했어요. 다시 시도하세요."
 
-#: ./Idno/Install/SetupToken.php:41
+#: ./Idno/Install/SetupToken.php:42
 msgid "The folder configuration cannot be written to."
 msgstr "configuration 폴더에 쓸 수 없어요."
 
@@ -1626,158 +1620,161 @@ msgstr "configuration 폴더에 쓸 수 없어요."
 msgid "Idno could not connect to that database with these settings. Check the database's name, the user, the password and the server name, and try again. If they are right, the reason is in the web server's error log."
 msgstr "이 설정으로는 데이터베이스에 연결할 수 없어요. 데이터베이스 이름, 사용자, 비밀번호, 서버 이름을 확인한 뒤 다시 시도하세요. 모두 맞다면 웹 서버의 오류 로그에서 이유를 확인할 수 있어요."
 
-#: ./Idno/Install/WebInstaller.php:85
+#: ./Idno/Install/WebInstaller.php:89
 msgid "That form was opened too long ago, or in another browser. Please start again from here."
 msgstr "양식을 연 지 너무 오래됐거나 다른 브라우저에서 열었어요. 여기서부터 다시 시작하세요."
 
-#: ./Idno/Install/WebInstaller.php:213
+#: ./Idno/Install/WebInstaller.php:217
 msgid "That choice is not available on this server. Choose the other one."
 msgstr "이 서버에서는 사용할 수 없는 선택이에요. 다른 쪽을 선택하세요."
 
-#: ./Idno/Install/WebInstaller.php:224
+#: ./Idno/Install/WebInstaller.php:228
 msgid "Enter the name of the database."
 msgstr "데이터베이스 이름을 입력하세요."
 
-#: ./Idno/Install/WebInstaller.php:227
+#: ./Idno/Install/WebInstaller.php:231
 msgid "Enter the database server. It is almost always localhost."
 msgstr "데이터베이스 서버를 입력하세요. 거의 항상 localhost예요."
 
-#: ./Idno/Install/WebInstaller.php:241
+#: ./Idno/Install/WebInstaller.php:245
 #, php-format
 msgid "Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server's files."
 msgstr "이전 Idno 사이트가 이 서버에 남긴 것(%s)을 찾았지만 설정 파일은 없어요. 사이트를 설정하기 전에는 이 주소에 가장 먼저 접속한 사람이 설치 프로그램을 쓸 수 있어요. 그래서 여기서 사이트를 설정하려면 이 서버의 파일에 접근할 수 있다는 증거가 필요해요."
 
-#: ./Idno/Install/WebInstaller.php:268
+#: ./Idno/Install/WebInstaller.php:272
 msgid "That database already holds an Idno site. To use it, show that you can reach this server's files."
 msgstr "이 데이터베이스에는 이미 Idno 사이트가 있어요. 사용하려면 이 서버의 파일에 접근할 수 있다는 것을 증명하세요."
 
-#: ./Idno/Install/WebInstaller.php:305
+#: ./Idno/Install/WebInstaller.php:309
 msgid "Idno could not read that database. Check its settings and try again."
 msgstr "데이터베이스를 읽을 수 없어요. 설정을 확인한 뒤 다시 시도하세요."
 
-#: ./Idno/Install/WebInstaller.php:338
+#: ./Idno/Install/WebInstaller.php:342
 #, php-format
 msgid "%s Idno cannot write that code: the folder configuration cannot be written to. Restore the site's configuration file, or install from the command line: php bin/console idno:install"
 msgstr "%s 코드를 기록할 수 없어요. configuration 폴더에 쓸 수 없어요. 사이트의 설정 파일을 복원하거나 명령줄에서 설치하세요: php bin/console idno:install"
 
-#: ./Idno/Install/WebInstaller.php:342
+#: ./Idno/Install/WebInstaller.php:346
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address; to keep the site that is in the database, also tick the box. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno 폴더의 %s 파일에 코드를 기록했어요. 서버에서 그 파일을 읽고(예: Idno 폴더에서 sudo cat %s), 아래에 코드를 입력한 뒤 사이트 주소를 확인하세요. 데이터베이스에 있는 사이트를 그대로 쓰려면 체크 상자도 선택하세요. 코드는 한 시간 동안 유효해요. 데이터베이스의 내용은 아무것도 대체되지 않아요. 이전 사이트가 내 것이라면 configuration/config.ini를 되돌려 놓는 편이 더 간단해요."
 
-#: ./Idno/Install/WebInstaller.php:343
+#: ./Idno/Install/WebInstaller.php:347
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno 폴더의 %s 파일에 코드를 기록했어요. 서버에서 그 파일을 읽고(예: Idno 폴더에서 sudo cat %s), 아래에 코드를 입력한 뒤 사이트 주소를 확인하세요. 코드는 한 시간 동안 유효해요. 데이터베이스의 내용은 아무것도 대체되지 않아요. 이전 사이트가 내 것이라면 configuration/config.ini를 되돌려 놓는 편이 더 간단해요."
 
-#: ./Idno/Install/WebInstaller.php:345
+#: ./Idno/Install/WebInstaller.php:349
 #, php-format
 msgid "That is not the code in %s, or it has expired (then a new one has been written there). Read the file again."
 msgstr "%s에 있는 코드가 아니거나 만료됐어요(그럴 때는 새 코드가 기록돼요). 파일을 다시 읽어 보세요."
 
-#: ./Idno/Legacy/FlysystemFileSystem.php:170
+#: ./Idno/Legacy/FlysystemFileSystem.php:173
 msgid "Something went wrong saving your file."
 msgstr "파일을 저장하는 중에 문제가 생겼어요."
 
-#: ./Idno/Legacy/FlysystemFileSystem.php:172
+#: ./Idno/Legacy/FlysystemFileSystem.php:175
 msgid "Check that your upload directory is writeable by the web server and try again."
 msgstr "웹 서버가 업로드 폴더에 쓸 수 있는지 확인한 뒤 다시 시도하세요."
 
-#: ./Idno/Legacy/LegacyAnnotations.php:58
+#: ./Idno/Legacy/LegacyAnnotations.php:62
 #, php-format
 msgid "Annotations on: %s"
 msgstr "반응: %s"
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:29
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:35
 msgid "That username is already taken on this site. Choose another."
 msgstr "이미 이 사이트에서 사용 중인 사용자 이름이에요. 다른 이름을 선택하세요."
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:33
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:39
 msgid "That email address cannot be used on this site."
 msgstr "이 이메일 주소는 이 사이트에서 사용할 수 없어요."
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:35
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:41
 msgid "There is already an account with that email address on this site."
 msgstr "이 사이트에 해당 이메일 주소의 계정이 이미 있어요."
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:39
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:45
 msgid "That password is not strong enough for this site. Choose a longer one."
 msgstr "이 비밀번호는 이 사이트에서 쓰기에 충분히 안전하지 않아요. 더 긴 비밀번호를 선택하세요."
 
-#: ./Idno/Legacy/LegacyHomeStream.php:134
+#: ./Idno/Legacy/LegacyHomeStream.php:154
 msgid "An independent social website, powered by Idno."
 msgstr "Idno 기반의 독립 소셜 웹사이트."
 
-#: ./Idno/Legacy/LegacyMembers.php:151
+#: ./Idno/Legacy/LegacyMembers.php:169
 #, php-format
 msgid "%s is blocked from this site, so the invitation was not sent."
 msgstr "이 사이트에서 차단된 주소라서 초대를 보내지 않았어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:156
+#: ./Idno/Legacy/LegacyMembers.php:174
 #, php-format
 msgid "%s is already a member, so the invitation was not sent."
 msgstr "이미 회원이라서 초대를 보내지 않았어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:162
-#: ./Idno/Legacy/LegacyMembers.php:209
+#: ./Idno/Legacy/LegacyMembers.php:180
+#: ./Idno/Legacy/LegacyMembers.php:227
 msgid "You can't add any more users to your site."
 msgstr "이 사이트에 회원을 더 추가할 수 없어요."
 
-#: ./Idno/Legacy/LegacyMembers.php:169
+#: ./Idno/Legacy/LegacyMembers.php:187
 #, php-format
 msgid "The invitation was sent to %s again."
 msgstr "초대를 다시 보냈어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:171
+#: ./Idno/Legacy/LegacyMembers.php:189
 #, php-format
 msgid "The invitation for %s is still good, but the email was not sent. %s You can copy its link from the list below and send it yourself."
 msgstr "%s 주소로 보낸 초대는 아직 유효하지만 이메일은 보내지 못했어요. %s 아래 목록에서 초대 링크를 복사해 직접 보내세요."
 
-#: ./Idno/Legacy/LegacyMembers.php:189
+#: ./Idno/Legacy/LegacyMembers.php:207
 msgid "Nobody was invited. To invite someone as an administrator, tick the box that says you understand what administrators can do."
 msgstr "아무도 초대하지 않았어요. 관리자로 초대하려면 관리자가 할 수 있는 일을 이해했다는 항목을 선택하세요."
 
-#: ./Idno/Legacy/LegacyMembers.php:196
+#: ./Idno/Legacy/LegacyMembers.php:214
 #, php-format
 msgid "These don't look like email addresses and were skipped: %s"
 msgstr "이메일 주소처럼 보이지 않아 건너뛰었어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:199
+#: ./Idno/Legacy/LegacyMembers.php:217
 msgid "No email addresses were found. Enter one or more addresses, separated by commas or new lines."
 msgstr "이메일 주소를 찾지 못했어요. 쉼표나 줄바꿈으로 구분해 주소를 하나 이상 입력하세요."
 
-#: ./Idno/Legacy/LegacyMembers.php:204
+#: ./Idno/Legacy/LegacyMembers.php:222
 #, php-format
 msgid "Nobody was invited: that is %d addresses, and at most %d can be invited at once."
 msgstr "아무도 초대하지 않았어요. 주소가 %d개인데, 한 번에 최대 %d개까지 초대할 수 있어요."
 
-#: ./Idno/Legacy/LegacyMembers.php:252
+#: ./Idno/Legacy/LegacyMembers.php:270
 #, php-format
 msgid "Invited as administrators: %s"
 msgstr "관리자로 초대했어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:254
+#: ./Idno/Legacy/LegacyMembers.php:272
 #, php-format
 msgid "Invited: %s"
 msgstr "초대했어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:258
+#: ./Idno/Legacy/LegacyMembers.php:276
 #, php-format
 msgid "Invitations were made for %s, but the email was not sent. %s You can copy each invitation's link from the list below and send it yourself."
 msgstr "%s 앞으로 초대를 만들었지만 이메일은 보내지 못했어요. %s 아래 목록에서 각 초대의 링크를 복사해 직접 보내세요."
 
-#: ./Idno/Legacy/LegacyMembers.php:261
+#: ./Idno/Legacy/LegacyMembers.php:279
 #, php-format
 msgid "Already members, so not invited: %s"
 msgstr "이미 회원이라서 초대하지 않았어요: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:264
+#: ./Idno/Legacy/LegacyMembers.php:282
 #, php-format
 msgid "These addresses are blocked from this site, so they were not invited: %s"
 msgstr "이 사이트에서 차단된 주소라서 초대하지 않았어요: %s"
 
-#: ./Idno/Stats/Timer.php:41
-#: ./Idno/Stats/TotalTimer.php:46
+#: ./Idno/Legacy/LegacyPageLifecycle.php:112
+msgid "Account pages are not available to API requests."
+msgstr "계정 페이지는 API 요청으로 열 수 없어요."
+
+#: ./Idno/Stats/Timer.php:47
 #, php-format
 msgid "Timer %s has not been started."
 msgstr "타이머가 시작되지 않았어요: %s"
@@ -2803,7 +2800,7 @@ msgid "Leave Comment"
 msgstr "댓글 등록"
 
 #: ./templates/classic/entity/annotations/likes.tpl.php:27
-#: ./templates/default/entity/annotations/likes.html.twig:11
+#: ./templates/default/entity/annotations/likes.html.twig:9
 #, php-format
 msgid "%s liked this post"
 msgstr "%s님이 이 게시물을 좋아해요"
@@ -2812,7 +2809,7 @@ msgstr "%s님이 이 게시물을 좋아해요"
 #: ./templates/classic/entity/annotations/likes.tpl.php:31
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:31
 #: ./templates/classic/entity/annotations/shares.tpl.php:28
-#: ./templates/default/entity/annotations/likes.html.twig:17
+#: ./templates/default/entity/annotations/likes.html.twig:32
 #: ./templates/default/entity/annotations/rsvps.html.twig:14
 #: ./templates/default/entity/annotations/shares.html.twig:17
 #, php-format
@@ -4032,6 +4029,19 @@ msgstr "게시물 종류"
 #: ./templates/default/entity/annotations/comment/main.html.twig:17
 msgid "Comment"
 msgstr "댓글 등록"
+
+#. %1$s and %2$s are the names of the two people who liked the post: "Ada and Grace liked this post"
+#: ./templates/default/entity/annotations/likes.html.twig:12
+#, php-format
+msgid "%1$s and %2$s liked this post"
+msgstr "%1$s님과 %2$s님이 이 게시물을 좋아해요"
+
+#. %1$s is the name of one person who liked the post, %2$d the number of other people who liked it too: "Ada and 3 more people liked this post". Put the name and the number in the order your language needs.
+#: ./templates/default/entity/annotations/likes.html.twig:15
+#, php-format
+msgid "%1$s and %2$d more person liked this post"
+msgid_plural "%1$s and %2$d more people liked this post"
+msgstr[0] "%1$s님 외 %2$d명이 이 게시물을 좋아해요"
 
 #: ./templates/default/entity/annotations/menu.html.twig:4
 #, php-format

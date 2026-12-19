@@ -118,23 +118,27 @@ Fixture Site
 </div>
 <a name="pagecontent"></a>
 <div class="idno-content">
-<div class="idno-annotation">
+<details class="idno-likes">
+<summary class="idno-likes-summary">
+<span class="idno-likes-faces" aria-hidden="true"><img class="idno-annotation-avatar" src="https://example.org/dave.png" alt="" /></span>
+<span class="idno-likes-sentence">Dave liked this post</span>
+</summary>
+<ul class="idno-likes-list">
+<li class="idno-annotation p-like h-cite">
 <img class="idno-annotation-avatar"
-                 src="https://example.org/dave.png"
-                 alt="Dave" />
+                     src="https://example.org/dave.png"
+                     alt="" />
 <div class="idno-annotation-content">
-<span>
-<a href="https://example.org/dave" rel="nofollow">Dave</a>
-liked this post
-</span>
-<br>
+<a href="https://example.org/dave" class="p-author h-card idno-annotation-author" rel="nofollow">Dave</a>
 <span class="idno-entry-meta">
-<a href="https://example.org/dave/like" rel="nofollow">Mar 1, 2026</a>
+<a href="https://example.org/dave/like" class="u-url" rel="nofollow"><time class="dt-published" datetime="2026-03-01T14:00:00+00:00">Mar 1, 2026</time></a>
 on
 <a href="https://example.org/dave/like" rel="nofollow">example.org</a>
 </span>
 </div>
-</div>
+</li>
+</ul>
+</details>
 </div>
 </div>
 </main>

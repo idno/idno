@@ -11,6 +11,94 @@
     border-top: 1px solid var(--color-border-subtle);
   }
 
+  /*
+   * A post's likes, as one group above the other responses (templates/default/entity/annotations/likes.html.twig):
+   * a <details> element whose summary says who liked the post and opens the list of everyone.
+   */
+  .idno-likes {
+    padding: 0.5rem 0;
+  }
+
+  .idno-likes + .idno-annotation {
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .idno-likes-summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-gap);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    line-height: 1.4;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+  }
+
+  .idno-likes-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .idno-likes-summary::marker {
+    content: "";
+  }
+
+  .idno-likes-summary:hover .idno-likes-sentence {
+    text-decoration: underline;
+  }
+
+  .idno-likes-summary:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+
+  /* A small arrow after the sentence that turns when the list is open */
+  .idno-likes-summary::after {
+    content: "";
+    flex-shrink: 0;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 1.5px solid var(--color-text-muted);
+    border-bottom: 1.5px solid var(--color-text-muted);
+    transform: translateY(-0.1rem) rotate(45deg);
+  }
+
+  .idno-likes[open] > .idno-likes-summary::after {
+    transform: translateY(0.1rem) rotate(-135deg);
+  }
+
+  /* The pictures of the first people, each over the edge of the one before */
+  .idno-likes-faces {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .idno-likes-faces:empty {
+    display: none;
+  }
+
+  .idno-likes-faces .idno-annotation-avatar + .idno-annotation-avatar {
+    margin-left: -0.5rem;
+  }
+
+  .idno-likes-faces .idno-annotation-avatar {
+    box-shadow: 0 0 0 2px var(--color-surface);
+  }
+
+  .idno-likes-list {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+  }
+
+  .idno-likes-list .idno-annotation {
+    align-items: center;
+  }
+
+  .idno-likes-list .idno-annotation:last-child {
+    padding-bottom: 0;
+  }
+
   .idno-annotation-avatar {
     width: 1.5rem;
     height: 1.5rem;

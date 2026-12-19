@@ -124,6 +124,42 @@ Fixture Site
 </div>
 <a name="pagecontent"></a>
 <div class="idno-content">
+<details class="idno-likes">
+<summary class="idno-likes-summary">
+<span class="idno-likes-faces" aria-hidden="true"><img class="idno-annotation-avatar" src="https://example.org/dave.png" alt="" /><img class="idno-annotation-avatar" src="https://example.org/erin.png" alt="" /></span>
+<span class="idno-likes-sentence">
+Dave and Erin liked this post</span>
+</summary>
+<ul class="idno-likes-list">
+<li class="idno-annotation p-like h-cite">
+<img class="idno-annotation-avatar"
+                     src="https://example.org/dave.png"
+                     alt="" />
+<div class="idno-annotation-content">
+<a href="https://example.org/dave" class="p-author h-card idno-annotation-author" rel="nofollow">Dave</a>
+<span class="idno-entry-meta">
+<a href="https://example.org/dave/like" class="u-url" rel="nofollow"><time class="dt-published" datetime="2026-03-15T14:00:00+00:00">Mar 15, 2026</time></a>
+on
+<a href="https://example.org/dave/like" rel="nofollow">example.org</a>
+</span>
+</div>
+</li>
+<li class="idno-annotation p-like h-cite">
+<img class="idno-annotation-avatar"
+                     src="https://example.org/erin.png"
+                     alt="" />
+<div class="idno-annotation-content">
+<a href="https://example.org/erin" class="p-author h-card idno-annotation-author" rel="nofollow">Erin</a>
+<span class="idno-entry-meta">
+<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/f5ddaf0ca7929578b408c909429f68f2" class="u-url" rel="nofollow"><time class="dt-published" datetime="2026-03-15T15:00:00+00:00">Mar 15, 2026</time></a>
+on
+<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/f5ddaf0ca7929578b408c909429f68f2" rel="nofollow">127.0.0.1</a>
+</span>
+</div>
+</li>
+</ul>
+</details>
+</div><div class="idno-content">
 <div class="idno-annotation h-cite" id="annotation-e84afaab83ecb301b3d97ce4174d2773">
 <a href="https://example.org/carol" class="u-url">
 <img class="idno-annotation-avatar u-photo"
@@ -163,42 +199,6 @@ example.org
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>
 </span>
-</div>
-</div><div class="idno-content">
-<div class="idno-annotation">
-<img class="idno-annotation-avatar"
-                 src="https://example.org/dave.png"
-                 alt="Dave" />
-<div class="idno-annotation-content">
-<span>
-<a href="https://example.org/dave" rel="nofollow">Dave</a>
-liked this post
-</span>
-<br>
-<span class="idno-entry-meta">
-<a href="https://example.org/dave/like" rel="nofollow">Mar 15, 2026</a>
-on
-<a href="https://example.org/dave/like" rel="nofollow">example.org</a>
-</span>
-</div>
-</div>
-</div><div class="idno-content">
-<div class="idno-annotation">
-<img class="idno-annotation-avatar"
-                 src="https://example.org/erin.png"
-                 alt="Erin" />
-<div class="idno-annotation-content">
-<span>
-<a href="https://example.org/erin" rel="nofollow">Erin</a>
-liked this post
-</span>
-<br>
-<span class="idno-entry-meta">
-<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/f5ddaf0ca7929578b408c909429f68f2" rel="nofollow">Mar 15, 2026</a>
-on
-<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/f5ddaf0ca7929578b408c909429f68f2" rel="nofollow">127.0.0.1</a>
-</span>
-</div>
 </div>
 </div>
 </div>

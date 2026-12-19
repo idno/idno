@@ -147,10 +147,20 @@ final class AnnotationPages
 
     private function list(PageContext $page, Entity $entity): Response
     {
-        $rss = $this->annotations->templateType() === 'rss';
+        $type = $this->annotations->templateType();
+        $rss = $type === 'rss';
         $body = '';
         $items = [];
-        foreach ($this->annotations->all($entity) as $subtype => $list) {
+        $all = $this->annotations->all($entity);
+        // the built-in look draws a post's likes as one group, above the other responses (every other type lists each annotation, as before)
+        if ($type === 'default' && isset($all['like']) && is_array($all['like']) && $all['like'] !== []) {
+            $likes = $all['like'];
+            unset($all['like']);
+            $body .= $this->renderer->template('entity/annotations/shell', ['annotation' => reset($likes), 'subtype' => 'like', 'permalink' => array_key_first($likes), 'group' => $likes, 'object' => $entity]);
+            $this->annotations->forgetTemplateVariables(['annotation', 'annotation_permalink', 'annotations', 'action', 'subtype', 'permalink', 'group']);
+            array_push($items, ...array_values($likes));
+        }
+        foreach ($all as $subtype => $list) {
             foreach ($list as $permalink => $annotation) {
                 $body .= $this->renderer->template('entity/annotations/shell', ['annotation' => $annotation, 'subtype' => $subtype, 'permalink' => $permalink, 'object' => $entity]);
                 // what the shell drew is not left on the page; an RSS list does not name the post either (it lists the annotations)

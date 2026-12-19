@@ -6,79 +6,79 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18 03:48+0000\n"
+"POT-Creation-Date: 2026-12-19 07:44+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./Idno/Common/ContentType.php:68
+#: ./Idno/Common/ContentType.php:79
 #, php-format
 msgid "New %s"
 msgstr "Ongeza %s"
 
-#: ./Idno/Common/ContentType.php:71
+#: ./Idno/Common/ContentType.php:82
 #, php-format
 msgid "Edit %s"
 msgstr "Hariri %s"
 
-#: ./Idno/Common/Entity.php:1276
+#: ./Idno/Common/Entity.php:1337
 msgid "There was a problem syndicating."
 msgstr "Kulikuwa na tatizo la kusambaza."
 
-#: ./Idno/Common/Entity.php:1581
+#: ./Idno/Common/Entity.php:1649
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "Tovuti hii haikuweza kuunganisha faili zako na chapisho, kwa hivyo hakuna kilichohifadhiwa. Tafadhali jaribu tena."
 
-#: ./Idno/Common/Page.php:435
-#: ./Idno/Common/Page.php:436
-#: ./Idno/Legacy/LegacyPageLifecycle.php:182
-#: ./Idno/Legacy/LegacyPageLifecycle.php:183
+#: ./Idno/Common/Page.php:460
+#: ./Idno/Common/Page.php:461
+#: ./Idno/Legacy/LegacyPageLifecycle.php:211
+#: ./Idno/Legacy/LegacyPageLifecycle.php:212
 msgid "Invalid token."
 msgstr "Tokeni si sahihi."
 
-#: ./Idno/Common/Page.php:453
+#: ./Idno/Common/Page.php:478
 #: ./templates/default/pages/500.html.twig:6
 msgid "Something went wrong."
 msgstr "Hitilafu imetokea."
 
-#: ./Idno/Common/Page.php:681
-#: ./Idno/Legacy/LegacyPageLifecycle.php:180
+#: ./Idno/Common/Page.php:713
+#: ./Idno/Legacy/LegacyPageLifecycle.php:209
 msgid "The page you were on timed out."
 msgstr "Muda wa ukurasa uliokuwa ukiutumia umeisha."
 
-#: ./Idno/Common/Page.php:721
-#: ./Idno/Common/Page.php:810
+#: ./Idno/Common/Page.php:753
+#: ./Idno/Common/Page.php:843
 msgid "Couldn't say anything about execution, probably something went wrong"
 msgstr "Hakuna lolote lililoweza kusemwa kuhusu utekelezaji; huenda kuna hitilafu iliyotokea"
 
-#: ./Idno/Common/Page.php:880
-#: ./Idno/Http/Page/PageRenderer.php:119
+#: ./Idno/Common/Page.php:916
+#: ./Idno/Http/Page/PageRenderer.php:125
 msgid "This content isn't here."
 msgstr "Maudhui haya hayapo hapa."
 
-#: ./Idno/Common/Page.php:893
-#: ./Idno/Http/Page/PageRenderer.php:109
+#: ./Idno/Common/Page.php:929
+#: ./Idno/Http/Page/PageRenderer.php:112
 msgid "This page can't be found."
 msgstr "Ukurasa huu haukuweza kupatikana."
 
-#: ./Idno/Common/Page.php:1082
+#: ./Idno/Common/Page.php:1122
 #: ./Idno/Http/Controller/Content/ContentPages.php:183
-#: ./Idno/Legacy/LegacyPermalinks.php:148
+#: ./Idno/Legacy/LegacyPermalinks.php:176
 #, php-format
 msgid "%s was deleted."
 msgstr "Imefutwa: %s."
 
-#: ./Idno/Common/Plugin.php:91
+#: ./Idno/Common/Plugin.php:107
 #, php-format
 msgid "Plugin %s doesn't have a version"
 msgstr "Plugin %s haina toleo"
 
-#: ./Idno/Console/Application.php:310
+#: ./Idno/Console/Application.php:317
 msgid "Returns the current Idno version as defined in version.idno"
 msgstr "Inaonyesha toleo la sasa la Idno kama lilivyowekwa kwenye version.idno"
 
-#: ./Idno/Console/Application.php:319
+#: ./Idno/Console/Application.php:326
 #, php-format
 msgid ""
 "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\n"
@@ -87,103 +87,97 @@ msgstr ""
 "ONYO: Build yako ya Idno iko nyuma ya toleo jipya zaidi kwenye Github (%s - %s). Kama una matatizo, huenda ukataka kusasisha hadi toleo jipya zaidi.\n"
 "Sasisha sasa: https://github.com/idno/idno\n"
 
-#: ./Idno/Core/Actions.php:27
+#: ./Idno/Core/Actions.php:34
 msgid "Are you sure?"
 msgstr "Una uhakika?"
 
-#: ./Idno/Core/Email.php:517
+#: ./Idno/Core/Email.php:521
 #, php-format
 msgid "The mail setting %s cannot be used. Check it on this page."
 msgstr "Mpangilio wa barua pepe %s hauwezi kutumika. Uangalie kwenye ukurasa huu."
 
-#: ./Idno/Core/Email.php:524
+#: ./Idno/Core/Email.php:528
 msgid "The site has no address to send mail from. Set one in the email settings."
 msgstr "Tovuti haina anwani ya kutuma barua pepe kutoka kwayo. Iweke kwenye mipangilio ya barua pepe."
 
-#: ./Idno/Core/Email.php:527
+#: ./Idno/Core/Email.php:531
 msgid "The message could not be sent: one of the addresses in it is not a valid email address."
 msgstr "Ujumbe haukuweza kutumwa: mojawapo ya anwani zilizomo si anwani sahihi ya barua pepe."
 
-#: ./Idno/Core/Email.php:540
+#: ./Idno/Core/Email.php:544
 #, php-format
 msgid "port %d"
 msgstr "port %d"
 
-#: ./Idno/Core/Email.php:542
+#: ./Idno/Core/Email.php:546
 #, php-format
 msgid "The server said: %s"
 msgstr "Seva ilisema: %s"
 
-#: ./Idno/Core/Email.php:545
+#: ./Idno/Core/Email.php:549
 #, php-format
 msgid "The mail server (%s) did not accept the user name and password. Check both: many services want a fixed user name and an API key as the password."
 msgstr "Seva ya barua pepe (%s) haikukubali jina la mtumiaji na nenosiri. Angalia vyote viwili: huduma nyingi zinataka jina la mtumiaji lisilobadilika na ufunguo wa API kama nenosiri."
 
-#: ./Idno/Core/Email.php:546
+#: ./Idno/Core/Email.php:550
 #, php-format
 msgid "The mail server's security certificate could not be verified (%s). Check that the host name is exactly the one your mail service gives."
 msgstr "Cheti cha usalama cha seva ya barua pepe hakikuweza kuthibitishwa (%s). Hakikisha jina la host ni lile lile hasa ambalo huduma yako ya barua pepe inakupa."
 
-#: ./Idno/Core/Email.php:547
+#: ./Idno/Core/Email.php:551
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). This port may expect STARTTLS instead of TLS: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "Muunganisho salama na seva ya barua pepe haukuweza kufanyika (%s). Huenda port hii inatarajia STARTTLS badala ya TLS: port 587 inaenda na STARTTLS, port 465 na TLS."
 
-#: ./Idno/Core/Email.php:548
+#: ./Idno/Core/Email.php:552
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). The server may not offer STARTTLS on this port: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "Muunganisho salama na seva ya barua pepe haukuweza kufanyika (%s). Huenda seva haitoi STARTTLS kwenye port hii: port 587 inaenda na STARTTLS, port 465 na TLS."
 
-#: ./Idno/Core/Email.php:549
+#: ./Idno/Core/Email.php:553
 #, php-format
 msgid "The mail server %s could not be found. Check the spelling of the host name."
 msgstr "Seva ya barua pepe %s haikupatikana. Angalia jinsi jina la host lilivyoandikwa."
 
-#: ./Idno/Core/Email.php:550
+#: ./Idno/Core/Email.php:554
 #, php-format
 msgid "The mail server refused the connection (%s). Check the host name and the port."
 msgstr "Seva ya barua pepe ilikataa muunganisho (%s). Angalia jina la host na port."
 
-#: ./Idno/Core/Email.php:551
+#: ./Idno/Core/Email.php:555
 #, php-format
 msgid "The mail server did not answer (%s). Check the host name and the port, and that the security setting matches the port: 587 goes with STARTTLS, 465 with TLS. Some web hosts also block outgoing mail ports."
 msgstr "Seva ya barua pepe haikujibu (%s). Angalia jina la host na port, na kwamba mpangilio wa usalama unalingana na port: 587 inaenda na STARTTLS, 465 na TLS. Baadhi ya kampuni za hosting pia huzuia port za kutuma barua pepe."
 
-#: ./Idno/Core/Email.php:552
+#: ./Idno/Core/Email.php:556
 msgid "The mail server would not send from this address. The From address must be one your mail service has verified, or on a domain it is set up to send for."
 msgstr "Seva ya barua pepe haikukubali kutuma kutoka anwani hii. Anwani ya mtumaji (From) lazima iwe imethibitishwa na huduma yako ya barua pepe, au iwe kwenye domain ambayo huduma imewekwa kutuma kwa niaba yake."
 
-#: ./Idno/Core/Email.php:553
+#: ./Idno/Core/Email.php:557
 msgid "The mail server refused the message."
 msgstr "Seva ya barua pepe ilikataa ujumbe."
 
-#: ./Idno/Core/Email.php:554
+#: ./Idno/Core/Email.php:558
 msgid "The mail server could not take the message just now. Try again in a few minutes."
 msgstr "Seva ya barua pepe haikuweza kupokea ujumbe kwa sasa. Jaribu tena baada ya dakika chache."
 
-#: ./Idno/Core/Email.php:555
+#: ./Idno/Core/Email.php:559
 msgid "The mail could not be sent."
 msgstr "Barua pepe haikuweza kutumwa."
 
-#: ./Idno/Core/ExceptionMessage.php:97
+#: ./Idno/Core/ExceptionMessage.php:99
 msgid "The database was busy."
 msgstr "Database ilikuwa na shughuli nyingi."
 
-#: ./Idno/Core/ExceptionMessage.php:106
+#: ./Idno/Core/ExceptionMessage.php:108
 #: ./templates/default/pages/500.html.twig:31
 msgid "Oh no! Something went wrong."
 msgstr "Lo! Hitilafu imetokea."
 
-#: ./Idno/Core/Idno.php:454
+#: ./Idno/Core/Idno.php:428
 #, php-format
 msgid "Site entity for \"%s\" could not be created"
 msgstr "Rekodi ya tovuti ya \"%s\" haikuweza kuundwa"
-
-#: ./Idno/Core/PageHandler.php:418
-#: ./Idno/Legacy/LegacyPageLifecycle.php:102
-#: ./Idno/Legacy/PageShell.php:97
-msgid "Account pages are not available to API requests."
-msgstr "Kurasa za akaunti hazipatikani kwa maombi ya API."
 
 #: ./Idno/Core/Service.php:25
 msgid "Missing X-Idno-Service-Signature, service call is not possible."
@@ -209,35 +203,35 @@ msgstr "Jibu kutoka kwa huduma halikuwa JSON"
 msgid "No result from endpoint."
 msgstr "Hakuna jibu kutoka kwa huduma."
 
-#: ./Idno/Core/Session.php:700
+#: ./Idno/Core/Session.php:724
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr "Onyo: Maelezo ya kuingia yalitumwa kupitia muunganisho usio salama! Ili kuzima onyo hili weka disable_cleartext_warning kwenye config.ini yako"
 
-#: ./Idno/Core/Session.php:878
+#: ./Idno/Core/Session.php:911
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr "Nenosiri lako lilibadilishwa, kwa hiyo umetolewa nje hapa. Tafadhali ingia tena."
 
-#: ./Idno/Core/Themes.php:115
+#: ./Idno/Core/Themes.php:127
 #, php-format
 msgid "The %s theme has been retired. Your site now uses Idno 2026."
 msgstr "Mandhari %s haitumiki tena. Tovuti yako sasa inatumia Idno 2026."
 
-#: ./Idno/Core/Themes.php:167
+#: ./Idno/Core/Themes.php:182
 msgid "Idno 2026 (built in)"
 msgstr "Idno 2026 (iliyojengwa ndani)"
 
-#: ./Idno/Core/Themes.php:172
+#: ./Idno/Core/Themes.php:187
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "Muonekano unaokuja na Idno. Mandhari iliyosakinishwa inachukua nafasi ya templates zake."
 
-#: ./Idno/Core/Time.php:111
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "saa %d"
 msgstr[1] "saa %d"
 
-#: ./Idno/Core/Time.php:112
+#: ./Idno/Core/Time.php:115
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
@@ -245,163 +239,163 @@ msgstr[0] "dakika %d"
 msgstr[1] "dakika %d"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:114
+#: ./Idno/Core/Time.php:117
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s na %2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:118
+#: ./Idno/Core/Time.php:121
 #, php-format
 msgid "%s ahead"
 msgstr "mbele kwa %s"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:122
+#: ./Idno/Core/Time.php:125
 #, php-format
 msgid "%s behind"
 msgstr "nyuma kwa %s"
 
-#: ./Idno/Core/TokenProvider.php:34
+#: ./Idno/Core/TokenProvider.php:41
 msgid "Token was generated using an a cryptographically weak algorithm, this probably means your version of OpenSSL is broken or very old."
 msgstr "Tokeni ilitengenezwa kwa algorithm dhaifu ya usimbaji; huenda toleo lako la OpenSSL lina hitilafu au ni la zamani sana."
 
-#: ./Idno/Core/Upload.php:130
+#: ./Idno/Core/Upload.php:147
 #, php-format
 msgid "Up to %s per file, %s in all."
 msgstr "Hadi %s kwa kila faili, %s kwa jumla."
 
-#: ./Idno/Core/Upload.php:133
+#: ./Idno/Core/Upload.php:150
 #, php-format
 msgid "Up to %s."
 msgstr "Hadi %s."
 
-#: ./Idno/Core/Upload.php:177
+#: ./Idno/Core/Upload.php:198
 msgid "The file"
 msgstr "Faili"
 
-#: ./Idno/Core/Upload.php:183
+#: ./Idno/Core/Upload.php:204
 msgid "No file arrived, so nothing was saved."
 msgstr "Hakuna faili lililofika, kwa hiyo hakuna kilichohifadhiwa."
 
-#: ./Idno/Core/Upload.php:186
+#: ./Idno/Core/Upload.php:207
 #, php-format
 msgid "%s is too large: this site accepts files of up to %s. Nothing was saved."
 msgstr "%s ni kubwa mno: tovuti hii inakubali mafaili yasiyozidi %s. Hakuna kilichohifadhiwa."
 
-#: ./Idno/Core/Upload.php:189
+#: ./Idno/Core/Upload.php:210
 #, php-format
 msgid "%s is larger than this site accepts. Nothing was saved."
 msgstr "%s ni kubwa kuliko tovuti hii inavyokubali. Hakuna kilichohifadhiwa."
 
-#: ./Idno/Core/Upload.php:192
+#: ./Idno/Core/Upload.php:213
 #, php-format
 msgid "%s did not finish uploading. Nothing was saved: please try again."
 msgstr "Upakiaji wa %s haukukamilika. Hakuna kilichohifadhiwa: tafadhali jaribu tena."
 
-#: ./Idno/Core/Upload.php:197
+#: ./Idno/Core/Upload.php:218
 #, php-format
 msgid "This site could not store %s. Nothing was saved. The problem is with the site, not with your file: please tell its administrator."
 msgstr "Tovuti hii haikuweza kuhifadhi %s. Hakuna kilichohifadhiwa. Tatizo liko kwenye tovuti, si kwenye faili lako: tafadhali mjulishe msimamizi wake."
 
-#: ./Idno/Core/Upload.php:270
+#: ./Idno/Core/Upload.php:294
 #, php-format
 msgid "What you sent was larger than this site accepts at once (%s), so none of it arrived and nothing was saved. Please try again with a smaller file, or with fewer files."
 msgstr "Ulichotuma kilikuwa kikubwa kuliko tovuti hii inavyokubali kwa wakati mmoja (%s), kwa hiyo hakuna kilichofika na hakuna kilichohifadhiwa. Tafadhali jaribu tena kwa faili dogo zaidi, au kwa mafaili machache zaidi."
 
-#: ./Idno/Core/Webservice.php:798
+#: ./Idno/Core/Webservice.php:834
 msgid "Your version of PHP doesn't support CURLFile."
 msgstr "Toleo lako la PHP haliauni CURLFile."
 
-#: ./Idno/Entities/GenericDataItem.php:46
+#: ./Idno/Entities/GenericDataItem.php:67
 msgid "GenericDataItem classes must have a datatype label set."
 msgstr "Klasi za GenericDataItem lazima ziwe na lebo ya aina ya data."
 
-#: ./Idno/Entities/Mutate.php:21
+#: ./Idno/Entities/Mutate.php:30
 #, php-format
 msgid "%s is not a parent or child of %s"
 msgstr "%s si mzazi wala mtoto wa %s"
 
-#: ./Idno/Entities/User.php:1305
+#: ./Idno/Entities/User.php:1351
 msgid "Your picture was not changed."
 msgstr "Picha yako haikubadilishwa."
 
-#: ./Idno/Entities/User.php:1308
+#: ./Idno/Entities/User.php:1354
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Picha yako haikubadilishwa: picha ya wasifu inaweza kuwa JPEG, PNG au GIF."
 
-#: ./Idno/Entities/User.php:1676
+#: ./Idno/Entities/User.php:1734
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Akaunti nyingi mno zinafutwa kwa wakati mmoja. Subiri hadi baadhi yake ziishe, kisha ujaribu tena."
 
-#: ./Idno/Entities/User.php:1681
+#: ./Idno/Entities/User.php:1739
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "Akaunti ya %s haikuweza kufungwa, kwa hiyo hakuna kilichofutwa. Tafadhali jaribu tena."
 
-#: ./Idno/Entities/User.php:1687
+#: ./Idno/Entities/User.php:1745
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "Akaunti ya %s imefungwa, lakini kuiondoa hakukuweza kuanzishwa. Ifute tena ili kuendelea."
 
-#: ./Idno/Entities/User.php:1689
+#: ./Idno/Entities/User.php:1747
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "Akaunti ya %s imefungwa na inafutwa: maudhui yake yanaondolewa chinichini, na akaunti yenyewe itaondolewa yasipobaki maudhui yoyote."
 
-#: ./Idno/Entities/User.php:1712
+#: ./Idno/Entities/User.php:1770
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "Akaunti ya %s imefungwa na inafutwa: maudhui yake yaliyobaki yanafutwa sasa."
 
-#: ./Idno/Entities/User.php:1714
+#: ./Idno/Entities/User.php:1772
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "Akaunti ya %s tayari inafutwa na kazi nyingine."
 
-#: ./Idno/Entities/User.php:1716
+#: ./Idno/Entities/User.php:1774
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "Akaunti ya %s imefungwa na inafutwa, lakini kitu fulani chake hakikuweza kufutwa (huenda plugin imekataa). Orodha ya watumiaji inaonyesha kilichobaki. Ifute tena ili kujaribu tena."
 
-#: ./Idno/Entities/User.php:2227
+#: ./Idno/Entities/User.php:2294
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Huwezi kujiondolea haki zako za usimamizi wala kufuta akaunti yako mwenyewe hapa. Msimamizi mwingine anaweza."
 
-#: ./Idno/Entities/User.php:2229
+#: ./Idno/Entities/User.php:2296
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s ndiye msimamizi pekee, kwa hiyo hakuna kilichobadilishwa."
 
-#: ./Idno/Files/FileSystem.php:81
+#: ./Idno/Files/FileSystem.php:85
 msgid "There is no error, the file uploaded with success"
 msgstr "Hakuna hitilafu, faili limepakiwa"
 
-#: ./Idno/Files/FileSystem.php:82
+#: ./Idno/Files/FileSystem.php:86
 msgid "The uploaded file exceeds the upload_max_filesize directive in php.ini"
 msgstr "Faili lililopakiwa linazidi kiwango cha upload_max_filesize kwenye php.ini"
 
-#: ./Idno/Files/FileSystem.php:83
+#: ./Idno/Files/FileSystem.php:87
 msgid "The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form"
 msgstr "Faili lililopakiwa linazidi kiwango cha MAX_FILE_SIZE kilichowekwa kwenye fomu ya HTML"
 
-#: ./Idno/Files/FileSystem.php:84
+#: ./Idno/Files/FileSystem.php:88
 msgid "The uploaded file was only partially uploaded"
 msgstr "Faili lililopakiwa lilipakiwa sehemu tu"
 
-#: ./Idno/Files/FileSystem.php:85
+#: ./Idno/Files/FileSystem.php:89
 msgid "No file was uploaded"
 msgstr "Hakuna faili lililopakiwa"
 
-#: ./Idno/Files/FileSystem.php:86
+#: ./Idno/Files/FileSystem.php:90
 msgid "Missing a temporary folder"
 msgstr "Folda ya muda haipo"
 
-#: ./Idno/Files/FileSystem.php:87
+#: ./Idno/Files/FileSystem.php:91
 msgid "Failed to write file to disk."
 msgstr "Imeshindikana kuandika faili kwenye diski."
 
-#: ./Idno/Files/FileSystem.php:88
+#: ./Idno/Files/FileSystem.php:92
 msgid "A PHP extension stopped the file upload."
 msgstr "Kiendelezi cha PHP kilisimamisha upakiaji wa faili."
 
@@ -1068,50 +1062,50 @@ msgstr "Umeondoka. Tutaonana hivi karibuni!"
 msgid "Webmention endpoint"
 msgstr "Anwani ya kupokea Webmention"
 
-#: ./Idno/Install/AdministratorDetails.php:48
+#: ./Idno/Install/AdministratorDetails.php:55
 msgid "Choose a username."
 msgstr "Chagua jina la mtumiaji."
 
-#: ./Idno/Install/AdministratorDetails.php:50
+#: ./Idno/Install/AdministratorDetails.php:57
 #, php-format
 msgid "A username can be at most %d characters long."
 msgstr "Jina la mtumiaji haliwezi kuzidi herufi %d."
 
-#: ./Idno/Install/AdministratorDetails.php:52
+#: ./Idno/Install/AdministratorDetails.php:59
 msgid "A username can only have letters, numbers and underscores."
 msgstr "Jina la mtumiaji linaweza kuwa na herufi, namba na vistari vya chini (_) tu."
 
-#: ./Idno/Install/AdministratorDetails.php:55
+#: ./Idno/Install/AdministratorDetails.php:62
 msgid "That does not look like an email address."
 msgstr "Hiyo haionekani kuwa anwani ya barua pepe."
 
-#: ./Idno/Install/AdministratorDetails.php:59
+#: ./Idno/Install/AdministratorDetails.php:66
 #, php-format
 msgid "The password must be at least %d characters long."
 msgstr "Nenosiri lazima liwe na angalau herufi %d."
 
-#: ./Idno/Install/AdministratorDetails.php:61
+#: ./Idno/Install/AdministratorDetails.php:68
 msgid "That password is too long."
 msgstr "Nenosiri hilo ni refu mno."
 
-#: ./Idno/Install/AdministratorDetails.php:63
+#: ./Idno/Install/AdministratorDetails.php:70
 msgid "The two passwords are not the same. Type the password again."
 msgstr "Manenosiri mawili hayafanani. Andika nenosiri tena."
 
-#: ./Idno/Install/ConfigFile.php:47
+#: ./Idno/Install/ConfigFile.php:48
 msgid "Configuration template could not be loaded."
 msgstr "Kiolezo cha usanidi hakikuweza kupakiwa."
 
-#: ./Idno/Install/ConfigFile.php:80
+#: ./Idno/Install/ConfigFile.php:81
 #, php-format
 msgid "The installer cannot write the value of the setting %s to the configuration file: it contains a quote, a line break or another control character, or ends in a backslash. Put that value in configuration/config.ini by hand."
 msgstr "Kisakinishi hakiwezi kuandika thamani ya mpangilio %s kwenye faili la usanidi: ina alama ya nukuu, mstari mpya au herufi nyingine ya udhibiti, au inaishia kwa backslash. Weka thamani hiyo kwenye configuration/config.ini mwenyewe."
 
-#: ./Idno/Install/ConfigFile.php:103
+#: ./Idno/Install/ConfigFile.php:104
 msgid "The configuration file could not be created: the web server cannot write to the folder configuration."
 msgstr "Faili la usanidi halikuweza kuundwa: seva ya wavuti haiwezi kuandika kwenye folda configuration."
 
-#: ./Idno/Install/ConfigFile.php:109
+#: ./Idno/Install/ConfigFile.php:110
 msgid "The configuration file could not be written: the disk may be full."
 msgstr "Faili la usanidi halikuweza kuandikwa: huenda diski imejaa."
 
@@ -1148,7 +1142,7 @@ msgid "The name of the database cannot contain a space, a semicolon or an equals
 msgstr "Jina la database haliwezi kuwa na nafasi, semikoloni wala alama ya sawa."
 
 #: ./Idno/Install/DatabaseChoice.php:249
-#: ./Idno/Install/WebInstaller.php:264
+#: ./Idno/Install/WebInstaller.php:268
 msgid "Idno cannot use this database."
 msgstr "Idno haiwezi kutumia database hii."
 
@@ -1213,7 +1207,7 @@ msgid "Enter the domain alone, for example notes.example.com: no https://, no sl
 msgstr "Andika domain peke yake, kwa mfano notes.example.com: bila https://, bila mkwaju na bila chochote baada yake."
 
 #: ./Idno/Install/InstallPage.php:34
-#: ./Idno/Install/InstallPage.php:259
+#: ./Idno/Install/InstallPage.php:266
 msgid "Needs fixing"
 msgstr "Inahitaji kurekebishwa"
 
@@ -1476,24 +1470,24 @@ msgstr "Tovuti hii ina faili la usanidi, lakini seva ya wavuti hairuhusiwi kulis
 msgid "In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "Kwenye kidhibiti faili cha hosting yako, fungua ruhusa za faili config.ini lililo kwenye folda configuration na umruhusu mmiliki na kikundi kulisoma (mara nyingi huonyeshwa kama 640 au 644). Au, kutoka kwenye terminal ndani ya folda ilimo Idno, endesha amri hii, ukibadilisha www-data na mtumiaji ambaye seva yako ya wavuti inatumia:"
 
-#: ./Idno/Install/InstallPage.php:252
+#: ./Idno/Install/InstallPage.php:259
 msgid "Set up Idno"
 msgstr "Sanidi Idno"
 
-#: ./Idno/Install/InstallPage.php:252
+#: ./Idno/Install/InstallPage.php:259
 #, php-format
 msgid "Step %d of %d"
 msgstr "Hatua ya %d kati ya %d"
 
-#: ./Idno/Install/InstallPage.php:258
+#: ./Idno/Install/InstallPage.php:265
 msgid "OK"
 msgstr "Sawa"
 
-#: ./Idno/Install/InstallPage.php:260
+#: ./Idno/Install/InstallPage.php:267
 msgid "Worth knowing"
 msgstr "Vizuri kujua"
 
-#: ./Idno/Install/InstallPage.php:281
+#: ./Idno/Install/InstallPage.php:288
 msgid "One thing needs another look:"
 msgid_plural "A few things need another look:"
 msgstr[0] "Kitu kimoja kinahitaji kuangaliwa tena:"
@@ -1618,15 +1612,15 @@ msgstr "Kwenye kidhibiti faili cha hosting yako, fungua ruhusa za folda %s na um
 msgid "In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "Kwenye kidhibiti faili cha hosting yako, unda folda %s, fungua ruhusa zake na umruhusu mmiliki na kikundi kuandika (mara nyingi huonyeshwa kama 775). Au, kutoka kwenye terminal ndani ya folda ilimo Idno, endesha amri hii, ukibadilisha www-data na mtumiaji ambaye seva yako ya wavuti inatumia:"
 
-#: ./Idno/Install/SetupGateListener.php:161
+#: ./Idno/Install/SetupGateListener.php:164
 msgid "That form was opened too long ago. Please fill it in again."
 msgstr "Fomu hiyo ilifunguliwa muda mrefu uliopita. Tafadhali ijaze tena."
 
-#: ./Idno/Install/SetupGateListener.php:178
+#: ./Idno/Install/SetupGateListener.php:181
 msgid "The account could not be created. Please try again."
 msgstr "Akaunti haikuweza kuundwa. Tafadhali jaribu tena."
 
-#: ./Idno/Install/SetupToken.php:41
+#: ./Idno/Install/SetupToken.php:42
 msgid "The folder configuration cannot be written to."
 msgstr "Folda configuration haiwezi kuandikiwa."
 
@@ -1634,158 +1628,161 @@ msgstr "Folda configuration haiwezi kuandikiwa."
 msgid "Idno could not connect to that database with these settings. Check the database's name, the user, the password and the server name, and try again. If they are right, the reason is in the web server's error log."
 msgstr "Idno haikuweza kuunganishwa na database hiyo kwa mipangilio hii. Angalia jina la database, mtumiaji, nenosiri na jina la seva, kisha ujaribu tena. Kama viko sahihi, sababu iko kwenye logi ya hitilafu ya seva ya wavuti."
 
-#: ./Idno/Install/WebInstaller.php:85
+#: ./Idno/Install/WebInstaller.php:89
 msgid "That form was opened too long ago, or in another browser. Please start again from here."
 msgstr "Fomu hiyo ilifunguliwa muda mrefu uliopita, au kwenye kivinjari kingine. Tafadhali anza tena kuanzia hapa."
 
-#: ./Idno/Install/WebInstaller.php:213
+#: ./Idno/Install/WebInstaller.php:217
 msgid "That choice is not available on this server. Choose the other one."
 msgstr "Chaguo hilo halipatikani kwenye seva hii. Chagua lile jingine."
 
-#: ./Idno/Install/WebInstaller.php:224
+#: ./Idno/Install/WebInstaller.php:228
 msgid "Enter the name of the database."
 msgstr "Andika jina la database."
 
-#: ./Idno/Install/WebInstaller.php:227
+#: ./Idno/Install/WebInstaller.php:231
 msgid "Enter the database server. It is almost always localhost."
 msgstr "Andika seva ya database. Karibu kila mara ni localhost."
 
-#: ./Idno/Install/WebInstaller.php:241
+#: ./Idno/Install/WebInstaller.php:245
 #, php-format
 msgid "Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server's files."
 msgstr "Idno imepata vitu vilivyoachwa na tovuti ya awali ya Idno kwenye seva hii (%s), lakini hakuna faili la usanidi. Hadi tovuti isanidiwe, kisakinishi hiki kinamjibu yeyote atakayefika kwenye anwani hii kwanza; kwa hiyo kusanidi tovuti hapa kunahitaji uthibitisho kwamba unaweza kufikia mafaili ya seva hii."
 
-#: ./Idno/Install/WebInstaller.php:268
+#: ./Idno/Install/WebInstaller.php:272
 msgid "That database already holds an Idno site. To use it, show that you can reach this server's files."
 msgstr "Database hiyo tayari ina tovuti ya Idno. Ili uitumie, thibitisha kwamba unaweza kufikia mafaili ya seva hii."
 
-#: ./Idno/Install/WebInstaller.php:305
+#: ./Idno/Install/WebInstaller.php:309
 msgid "Idno could not read that database. Check its settings and try again."
 msgstr "Idno haikuweza kusoma database hiyo. Angalia mipangilio yake kisha ujaribu tena."
 
-#: ./Idno/Install/WebInstaller.php:338
+#: ./Idno/Install/WebInstaller.php:342
 #, php-format
 msgid "%s Idno cannot write that code: the folder configuration cannot be written to. Restore the site's configuration file, or install from the command line: php bin/console idno:install"
 msgstr "%s Idno haiwezi kuandika msimbo huo: folda configuration haiwezi kuandikiwa. Rudisha faili la usanidi la tovuti, au sakinisha kutoka kwenye terminal: php bin/console idno:install"
 
-#: ./Idno/Install/WebInstaller.php:342
+#: ./Idno/Install/WebInstaller.php:346
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address; to keep the site that is in the database, also tick the box. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno imeandika msimbo kwenye faili %s ndani ya folda ya Idno. Usome kwenye seva (kwa mfano, kutoka kwenye folda ya Idno: sudo cat %s), uuandike hapa chini na uhakikishe anwani ya tovuti; ili kubakiza tovuti iliyo kwenye database, weka pia alama kwenye kisanduku. Msimbo unadumu kwa saa moja. Hakuna kitu kwenye database kitakachobadilishwa. Kama tovuti ya awali ni yako, ni rahisi zaidi kurudisha configuration/config.ini yake."
 
-#: ./Idno/Install/WebInstaller.php:343
+#: ./Idno/Install/WebInstaller.php:347
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno imeandika msimbo kwenye faili %s ndani ya folda ya Idno. Usome kwenye seva (kwa mfano, kutoka kwenye folda ya Idno: sudo cat %s), uuandike hapa chini na uhakikishe anwani ya tovuti. Msimbo unadumu kwa saa moja. Hakuna kitu kwenye database kitakachobadilishwa. Kama tovuti ya awali ni yako, ni rahisi zaidi kurudisha configuration/config.ini yake."
 
-#: ./Idno/Install/WebInstaller.php:345
+#: ./Idno/Install/WebInstaller.php:349
 #, php-format
 msgid "That is not the code in %s, or it has expired (then a new one has been written there). Read the file again."
 msgstr "Huo si msimbo ulio kwenye %s, au muda wake umeisha (basi msimbo mpya umeandikwa humo). Soma faili tena."
 
-#: ./Idno/Legacy/FlysystemFileSystem.php:170
+#: ./Idno/Legacy/FlysystemFileSystem.php:173
 msgid "Something went wrong saving your file."
 msgstr "Hitilafu imetokea wakati wa kuhifadhi faili lako."
 
-#: ./Idno/Legacy/FlysystemFileSystem.php:172
+#: ./Idno/Legacy/FlysystemFileSystem.php:175
 msgid "Check that your upload directory is writeable by the web server and try again."
 msgstr "Hakikisha seva ya wavuti inaweza kuandika kwenye folda ya mafaili yanayopakiwa, kisha ujaribu tena."
 
-#: ./Idno/Legacy/LegacyAnnotations.php:58
+#: ./Idno/Legacy/LegacyAnnotations.php:62
 #, php-format
 msgid "Annotations on: %s"
 msgstr "Maoni na majibu kuhusu: %s"
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:29
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:35
 msgid "That username is already taken on this site. Choose another."
 msgstr "Jina hilo la mtumiaji tayari limechukuliwa kwenye tovuti hii. Chagua jingine."
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:33
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:39
 msgid "That email address cannot be used on this site."
 msgstr "Anwani hiyo ya barua pepe haiwezi kutumika kwenye tovuti hii."
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:35
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:41
 msgid "There is already an account with that email address on this site."
 msgstr "Tayari kuna akaunti yenye anwani hiyo ya barua pepe kwenye tovuti hii."
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:39
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:45
 msgid "That password is not strong enough for this site. Choose a longer one."
 msgstr "Nenosiri hilo si imara vya kutosha kwa tovuti hii. Chagua refu zaidi."
 
-#: ./Idno/Legacy/LegacyHomeStream.php:134
+#: ./Idno/Legacy/LegacyHomeStream.php:154
 msgid "An independent social website, powered by Idno."
 msgstr "Tovuti huru ya kijamii, inayoendeshwa na Idno."
 
-#: ./Idno/Legacy/LegacyMembers.php:151
+#: ./Idno/Legacy/LegacyMembers.php:169
 #, php-format
 msgid "%s is blocked from this site, so the invitation was not sent."
 msgstr "%s imezuiwa kwenye tovuti hii, kwa hiyo mwaliko haukutumwa."
 
-#: ./Idno/Legacy/LegacyMembers.php:156
+#: ./Idno/Legacy/LegacyMembers.php:174
 #, php-format
 msgid "%s is already a member, so the invitation was not sent."
 msgstr "%s tayari ni mwanachama, kwa hiyo mwaliko haukutumwa."
 
-#: ./Idno/Legacy/LegacyMembers.php:162
-#: ./Idno/Legacy/LegacyMembers.php:209
+#: ./Idno/Legacy/LegacyMembers.php:180
+#: ./Idno/Legacy/LegacyMembers.php:227
 msgid "You can't add any more users to your site."
 msgstr "Huwezi kuongeza watumiaji zaidi kwenye tovuti yako."
 
-#: ./Idno/Legacy/LegacyMembers.php:169
+#: ./Idno/Legacy/LegacyMembers.php:187
 #, php-format
 msgid "The invitation was sent to %s again."
 msgstr "Mwaliko umetumwa tena kwa %s."
 
-#: ./Idno/Legacy/LegacyMembers.php:171
+#: ./Idno/Legacy/LegacyMembers.php:189
 #, php-format
 msgid "The invitation for %s is still good, but the email was not sent. %s You can copy its link from the list below and send it yourself."
 msgstr "Mwaliko wa %s bado unafanya kazi, lakini barua pepe haikutumwa. %s Unaweza kunakili link yake kutoka kwenye orodha iliyo hapa chini na kuituma mwenyewe."
 
-#: ./Idno/Legacy/LegacyMembers.php:189
+#: ./Idno/Legacy/LegacyMembers.php:207
 msgid "Nobody was invited. To invite someone as an administrator, tick the box that says you understand what administrators can do."
 msgstr "Hakuna aliyealikwa. Ili kumwalika mtu kama msimamizi, weka alama kwenye kisanduku kinachosema unaelewa wasimamizi wanaweza kufanya nini."
 
-#: ./Idno/Legacy/LegacyMembers.php:196
+#: ./Idno/Legacy/LegacyMembers.php:214
 #, php-format
 msgid "These don't look like email addresses and were skipped: %s"
 msgstr "Hizi hazionekani kuwa anwani za barua pepe, kwa hiyo zimerukwa: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:199
+#: ./Idno/Legacy/LegacyMembers.php:217
 msgid "No email addresses were found. Enter one or more addresses, separated by commas or new lines."
 msgstr "Hakuna anwani za barua pepe zilizopatikana. Andika anwani moja au zaidi, zikitenganishwa kwa koma au mistari mipya."
 
-#: ./Idno/Legacy/LegacyMembers.php:204
+#: ./Idno/Legacy/LegacyMembers.php:222
 #, php-format
 msgid "Nobody was invited: that is %d addresses, and at most %d can be invited at once."
 msgstr "Hakuna aliyealikwa: hizo ni anwani %d, na zisizozidi %d ndizo zinazoweza kualikwa kwa wakati mmoja."
 
-#: ./Idno/Legacy/LegacyMembers.php:252
+#: ./Idno/Legacy/LegacyMembers.php:270
 #, php-format
 msgid "Invited as administrators: %s"
 msgstr "Wamealikwa kama wasimamizi: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:254
+#: ./Idno/Legacy/LegacyMembers.php:272
 #, php-format
 msgid "Invited: %s"
 msgstr "Wamealikwa: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:258
+#: ./Idno/Legacy/LegacyMembers.php:276
 #, php-format
 msgid "Invitations were made for %s, but the email was not sent. %s You can copy each invitation's link from the list below and send it yourself."
 msgstr "Mialiko imeundwa kwa %s, lakini barua pepe haikutumwa. %s Unaweza kunakili link ya kila mwaliko kutoka kwenye orodha iliyo hapa chini na kuituma mwenyewe."
 
-#: ./Idno/Legacy/LegacyMembers.php:261
+#: ./Idno/Legacy/LegacyMembers.php:279
 #, php-format
 msgid "Already members, so not invited: %s"
 msgstr "Tayari ni wanachama, kwa hiyo hawakualikwa: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:264
+#: ./Idno/Legacy/LegacyMembers.php:282
 #, php-format
 msgid "These addresses are blocked from this site, so they were not invited: %s"
 msgstr "Anwani hizi zimezuiwa kwenye tovuti hii, kwa hiyo hazikualikwa: %s"
 
-#: ./Idno/Stats/Timer.php:41
-#: ./Idno/Stats/TotalTimer.php:46
+#: ./Idno/Legacy/LegacyPageLifecycle.php:112
+msgid "Account pages are not available to API requests."
+msgstr "Kurasa za akaunti hazipatikani kwa maombi ya API."
+
+#: ./Idno/Stats/Timer.php:47
 #, php-format
 msgid "Timer %s has not been started."
 msgstr "Kipima muda %s hakijaanzishwa."
@@ -2813,7 +2810,7 @@ msgid "Leave Comment"
 msgstr "Toa maoni"
 
 #: ./templates/classic/entity/annotations/likes.tpl.php:27
-#: ./templates/default/entity/annotations/likes.html.twig:11
+#: ./templates/default/entity/annotations/likes.html.twig:9
 #, php-format
 msgid "%s liked this post"
 msgstr "%s amependa posti hii"
@@ -2822,7 +2819,7 @@ msgstr "%s amependa posti hii"
 #: ./templates/classic/entity/annotations/likes.tpl.php:31
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:31
 #: ./templates/classic/entity/annotations/shares.tpl.php:28
-#: ./templates/default/entity/annotations/likes.html.twig:17
+#: ./templates/default/entity/annotations/likes.html.twig:32
 #: ./templates/default/entity/annotations/rsvps.html.twig:14
 #: ./templates/default/entity/annotations/shares.html.twig:17
 #, php-format
@@ -4046,6 +4043,20 @@ msgstr "Aina za machapisho"
 #: ./templates/default/entity/annotations/comment/main.html.twig:17
 msgid "Comment"
 msgstr "Toa maoni"
+
+#. %1$s and %2$s are the names of the two people who liked the post: "Ada and Grace liked this post"
+#: ./templates/default/entity/annotations/likes.html.twig:12
+#, php-format
+msgid "%1$s and %2$s liked this post"
+msgstr "%1$s na %2$s wamependa posti hii"
+
+#. %1$s is the name of one person who liked the post, %2$d the number of other people who liked it too: "Ada and 3 more people liked this post". Put the name and the number in the order your language needs.
+#: ./templates/default/entity/annotations/likes.html.twig:15
+#, php-format
+msgid "%1$s and %2$d more person liked this post"
+msgid_plural "%1$s and %2$d more people liked this post"
+msgstr[0] "%1$s na mtu %2$d mwingine wamependa posti hii"
+msgstr[1] "%1$s na watu wengine %2$d wamependa posti hii"
 
 #: ./templates/default/entity/annotations/menu.html.twig:4
 #, php-format

@@ -159,6 +159,31 @@ Fixture Site
 </div>
 <a name="pagecontent"></a>
 <div class="idno-content">
+<details class="idno-likes">
+<summary class="idno-likes-summary">
+<span class="idno-likes-faces" aria-hidden="true"><img class="idno-annotation-avatar" src="https://example.org/dave.png" alt="" /></span>
+<span class="idno-likes-sentence">Dave liked this post</span>
+</summary>
+<ul class="idno-likes-list">
+<li class="idno-annotation p-like h-cite">
+<img class="idno-annotation-avatar"
+                     src="https://example.org/dave.png"
+                     alt="" />
+<div class="idno-annotation-content">
+<a href="https://example.org/dave" class="p-author h-card idno-annotation-author" rel="nofollow">Dave</a>
+<span class="idno-entry-meta">
+<a href="https://example.org/dave/like" class="u-url" rel="nofollow"><time class="dt-published" datetime="2026-03-01T14:00:00+00:00">Mar 1, 2026</time></a>
+on
+<a href="https://example.org/dave/like" rel="nofollow">example.org</a>
+</span>
+</div>
+<span class="idno-annotation-delete">
+<a data-form-id="{form-2}"   href="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotation/delete?permalink={base64:{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/be1ab1632e4285edc3733b142935c60b}" onclick="var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; ">Delete</a>
+</span>
+</li>
+</ul>
+</details>
+</div><div class="idno-content">
 <div class="idno-annotation h-cite" id="annotation-e84afaab83ecb301b3d97ce4174d2773">
 <a href="https://example.org/carol" class="u-url">
 <img class="idno-annotation-avatar u-photo"
@@ -194,31 +219,10 @@ example.org
 </summary>
 <div class="idno-more-list" role="menu" aria-label="More options for this comment by Carol">
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to#annotation-e84afaab83ecb301b3d97ce4174d2773">Copy link</a>
-<a data-form-id="{form-2}"  class="idno-more-item idno-more-item-danger"   href="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotation/delete?permalink={base64:{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/e84afaab83ecb301b3d97ce4174d2773}" onclick="var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; ">Delete</a>
+<a data-form-id="{form-3}"  class="idno-more-item idno-more-item-danger"   href="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotation/delete?permalink={base64:{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/e84afaab83ecb301b3d97ce4174d2773}" onclick="var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; ">Delete</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
 </details>
-</span>
-</div>
-</div><div class="idno-content">
-<div class="idno-annotation">
-<img class="idno-annotation-avatar"
-                 src="https://example.org/dave.png"
-                 alt="Dave" />
-<div class="idno-annotation-content">
-<span>
-<a href="https://example.org/dave" rel="nofollow">Dave</a>
-liked this post
-</span>
-<br>
-<span class="idno-entry-meta">
-<a href="https://example.org/dave/like" rel="nofollow">Mar 1, 2026</a>
-on
-<a href="https://example.org/dave/like" rel="nofollow">example.org</a>
-</span>
-</div>
-<span class="idno-annotation-delete">
-<a data-form-id="{form-3}"   href="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotation/delete?permalink={base64:{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/be1ab1632e4285edc3733b142935c60b}" onclick="var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; ">Delete</a>
 </span>
 </div>
 </div><div class="idno-content">
@@ -330,19 +334,19 @@ Search
 </div>
 <script src="{site}/js/idno-2026.min.js" defer></script>
 <div class="blank-footer">
-</div><form action="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotation/delete?permalink={base64:{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/e84afaab83ecb301b3d97ce4174d2773}" style="display: none; margin: 0; padding: 0" id="{form-2}" method="POST">
-<textarea name="json">[]</textarea>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
-<input type="hidden" name="__bTs" value="{token-time}" />
-<input type="hidden" name="__bTk" value="{token}" />
-<input type="hidden" name="__bTa" value="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotation/delete?permalink={base64:{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/e84afaab83ecb301b3d97ce4174d2773}" />
-</form>
-<form action="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotation/delete?permalink={base64:{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/be1ab1632e4285edc3733b142935c60b}" style="display: none; margin: 0; padding: 0" id="{form-3}" method="POST">
+</div><form action="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotation/delete?permalink={base64:{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/be1ab1632e4285edc3733b142935c60b}" style="display: none; margin: 0; padding: 0" id="{form-2}" method="POST">
 <textarea name="json">[]</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotation/delete?permalink={base64:{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/be1ab1632e4285edc3733b142935c60b}" />
+</form>
+<form action="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotation/delete?permalink={base64:{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/e84afaab83ecb301b3d97ce4174d2773}" style="display: none; margin: 0; padding: 0" id="{form-3}" method="POST">
+<textarea name="json">[]</textarea>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotation/delete?permalink={base64:{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/e84afaab83ecb301b3d97ce4174d2773}" />
 </form>
 <form action="{site}/session/logout" style="display: none; margin: 0; padding: 0" id="{form-1}" method="POST">
 <textarea name="json">[]</textarea>

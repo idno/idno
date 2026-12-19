@@ -211,18 +211,20 @@ in it.</p>
 </div>
 <div class="idno-annotations">
 <a name="comments"></a>
-<div class="idno-annotation">
+<details class="idno-likes">
+<summary class="idno-likes-summary">
+<span class="idno-likes-faces" aria-hidden="true"><img class="idno-annotation-avatar" src="https://example.org/dave.png" alt="" /></span>
+<span class="idno-likes-sentence">Dave liked this post</span>
+</summary>
+<ul class="idno-likes-list">
+<li class="idno-annotation p-like h-cite">
 <img class="idno-annotation-avatar"
-                 src="https://example.org/dave.png"
-                 alt="Dave" />
+                     src="https://example.org/dave.png"
+                     alt="" />
 <div class="idno-annotation-content">
-<span>
-<a href="https://example.org/dave" rel="nofollow">Dave</a>
-liked this post
-</span>
-<br>
+<a href="https://example.org/dave" class="p-author h-card idno-annotation-author" rel="nofollow">Dave</a>
 <span class="idno-entry-meta">
-<a href="https://example.org/dave/like" rel="nofollow">Mar 1, 2026</a>
+<a href="https://example.org/dave/like" class="u-url" rel="nofollow"><time class="dt-published" datetime="2026-03-01T14:00:00+00:00">Mar 1, 2026</time></a>
 on
 <a href="https://example.org/dave/like" rel="nofollow">example.org</a>
 </span>
@@ -230,7 +232,9 @@ on
 <span class="idno-annotation-delete">
 <a data-form-id="{form-4}"   href="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotation/delete?permalink={base64:{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/be1ab1632e4285edc3733b142935c60b}" onclick="var f = document.getElementById('{form-4}'); if (f) { f.submit(); } return false; ">Delete</a>
 </span>
-</div>
+</li>
+</ul>
+</details>
 <div class="idno-annotation">
 <img class="idno-annotation-avatar"
                  src="https://example.org/frank.png"

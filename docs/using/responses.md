@@ -20,8 +20,11 @@ posts now and then.
 ## Starring a post
 
 Every post has a star in its bottom bar, with a count beside it. Press the star to star the post, and press it again to take your star away.
-The star is filled in while you have starred the post. On the post's own page, a line under it says "Jane liked this post" for
-each person who starred it.
+The star is filled in while you have starred the post. On the post's own page, one line above the comments says who starred
+it: "Jane liked this post", "Jane and Sam liked this post", or, for three or more people, "Jane and 3 more people liked
+this post". Choose the line to open the list of everyone, with each person's picture, the date and the site the like came
+from. Choose it again to close the list. If you may remove a like (yours, or any like on your own post), **Delete** is
+beside it in the list.
 
 A star is how this site says "like". It is quick and carries no words. Use a comment when you have something to say.
 
@@ -56,9 +59,9 @@ bookmark is a way to say "this is worth reading". See [Kinds of post](posting.md
 
 Under a post's own page, people's answers are gathered in groups.
 
+- **Stars**, first, as one line that says who liked the post and opens the list of everyone.
 - **Comments** from people signed in to your site, and replies from other sites, each with the person's name, picture and
   the date. A reply from another site ends with "via" and that site's name, linked to the original.
-- **Stars**, as a list of names with "liked this post".
 - **Reshares**, from people on other sites who shared your post, with "reshared this post".
 - **Mentions**, from pages on other sites that linked to your post, headed "Mentioned in:".
 - **Event answers**, under an event: "Attending", "Maybe attending", "Not attending" and "Other responses".

@@ -69,18 +69,20 @@ Bob Member
 </div>
 <div class="idno-annotations">
 <a name="comments"></a>
-<div class="idno-annotation">
+<details class="idno-likes">
+<summary class="idno-likes-summary">
+<span class="idno-likes-faces" aria-hidden="true"><img class="idno-annotation-avatar" src="{site}/gfx/users/default-02.png" alt="" /></span>
+<span class="idno-likes-sentence">Carol Member liked this post</span>
+</summary>
+<ul class="idno-likes-list">
+<li class="idno-annotation p-like h-cite">
 <img class="idno-annotation-avatar"
-                 src="{site}/gfx/users/default-02.png"
-                 alt="Carol Member" />
+                     src="{site}/gfx/users/default-02.png"
+                     alt="" />
 <div class="idno-annotation-content">
-<span>
-<a href="{site}/profile/carol" rel="nofollow">Carol Member</a>
-liked this post
-</span>
-<br>
+<a href="{site}/profile/carol" class="p-author h-card idno-annotation-author" rel="nofollow">Carol Member</a>
 <span class="idno-entry-meta">
-<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/88e43f251a16e6e5295c865e937976c1" rel="nofollow">Apr 2, 2026</a>
+<a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/88e43f251a16e6e5295c865e937976c1" class="u-url" rel="nofollow"><time class="dt-published" datetime="2026-04-02T12:00:00+00:00">Apr 2, 2026</time></a>
 on
 <a href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/88e43f251a16e6e5295c865e937976c1" rel="nofollow">127.0.0.1</a>
 </span>
@@ -88,7 +90,9 @@ on
 <span class="idno-annotation-delete">
 <a data-form-id="{form-3}"   href="{site}/2026/bob-publishes-a-note-anyone-can-read/annotation/delete?permalink={base64:{site}/2026/bob-publishes-a-note-anyone-can-read/annotations/88e43f251a16e6e5295c865e937976c1},," onclick="var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; ">Delete</a>
 </span>
-</div>
+</li>
+</ul>
+</details>
 <div class="idno-annotation h-cite" id="annotation-a8446fa1484696514f77dbb79ff4ba8f">
 <a href="{site}/profile/carol" class="u-url">
 <img class="idno-annotation-avatar u-photo"

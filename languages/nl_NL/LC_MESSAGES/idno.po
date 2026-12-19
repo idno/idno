@@ -6,79 +6,79 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18 03:48+0000\n"
+"POT-Creation-Date: 2026-12-19 07:44+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Idno-Review: machine\n"
 
-#: ./Idno/Common/ContentType.php:68
+#: ./Idno/Common/ContentType.php:79
 #, php-format
 msgid "New %s"
 msgstr "Nieuw: %s"
 
-#: ./Idno/Common/ContentType.php:71
+#: ./Idno/Common/ContentType.php:82
 #, php-format
 msgid "Edit %s"
 msgstr "Bewerken: %s"
 
-#: ./Idno/Common/Entity.php:1276
+#: ./Idno/Common/Entity.php:1337
 msgid "There was a problem syndicating."
 msgstr "Er ging iets mis bij het sturen naar andere diensten."
 
-#: ./Idno/Common/Entity.php:1581
+#: ./Idno/Common/Entity.php:1649
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "Deze site kon je bestanden niet aan het bericht koppelen, dus er is niets opgeslagen. Probeer het opnieuw."
 
-#: ./Idno/Common/Page.php:435
-#: ./Idno/Common/Page.php:436
-#: ./Idno/Legacy/LegacyPageLifecycle.php:182
-#: ./Idno/Legacy/LegacyPageLifecycle.php:183
+#: ./Idno/Common/Page.php:460
+#: ./Idno/Common/Page.php:461
+#: ./Idno/Legacy/LegacyPageLifecycle.php:211
+#: ./Idno/Legacy/LegacyPageLifecycle.php:212
 msgid "Invalid token."
 msgstr "Ongeldig token."
 
-#: ./Idno/Common/Page.php:453
+#: ./Idno/Common/Page.php:478
 #: ./templates/default/pages/500.html.twig:6
 msgid "Something went wrong."
 msgstr "Er ging iets mis."
 
-#: ./Idno/Common/Page.php:681
-#: ./Idno/Legacy/LegacyPageLifecycle.php:180
+#: ./Idno/Common/Page.php:713
+#: ./Idno/Legacy/LegacyPageLifecycle.php:209
 msgid "The page you were on timed out."
 msgstr "De pagina waar je op zat is verlopen."
 
-#: ./Idno/Common/Page.php:721
-#: ./Idno/Common/Page.php:810
+#: ./Idno/Common/Page.php:753
+#: ./Idno/Common/Page.php:843
 msgid "Couldn't say anything about execution, probably something went wrong"
 msgstr "Over de uitvoering is niets bekend, waarschijnlijk is er iets misgegaan"
 
-#: ./Idno/Common/Page.php:880
-#: ./Idno/Http/Page/PageRenderer.php:119
+#: ./Idno/Common/Page.php:916
+#: ./Idno/Http/Page/PageRenderer.php:125
 msgid "This content isn't here."
 msgstr "Deze inhoud is niet te vinden."
 
-#: ./Idno/Common/Page.php:893
-#: ./Idno/Http/Page/PageRenderer.php:109
+#: ./Idno/Common/Page.php:929
+#: ./Idno/Http/Page/PageRenderer.php:112
 msgid "This page can't be found."
 msgstr "Deze pagina is niet te vinden."
 
-#: ./Idno/Common/Page.php:1082
+#: ./Idno/Common/Page.php:1122
 #: ./Idno/Http/Controller/Content/ContentPages.php:183
-#: ./Idno/Legacy/LegacyPermalinks.php:148
+#: ./Idno/Legacy/LegacyPermalinks.php:176
 #, php-format
 msgid "%s was deleted."
 msgstr "Verwijderd: %s"
 
-#: ./Idno/Common/Plugin.php:91
+#: ./Idno/Common/Plugin.php:107
 #, php-format
 msgid "Plugin %s doesn't have a version"
 msgstr "Plug-in %s heeft geen versie"
 
-#: ./Idno/Console/Application.php:310
+#: ./Idno/Console/Application.php:317
 msgid "Returns the current Idno version as defined in version.idno"
 msgstr "Geeft de huidige Idno-versie terug, zoals vastgelegd in version.idno"
 
-#: ./Idno/Console/Application.php:319
+#: ./Idno/Console/Application.php:326
 #, php-format
 msgid ""
 "WARNING: Your build of Idno is behind the latest version from Github (%s - %s). If you're having problems, you may want to try updating to the latest version.\n"
@@ -87,103 +87,97 @@ msgstr ""
 "WAARSCHUWING: je versie van Idno loopt achter op de nieuwste versie op GitHub (%s - %s). Als je problemen hebt, probeer dan bij te werken naar de nieuwste versie.\n"
 "Nu bijwerken: https://github.com/idno/idno\n"
 
-#: ./Idno/Core/Actions.php:27
+#: ./Idno/Core/Actions.php:34
 msgid "Are you sure?"
 msgstr "Weet je het zeker?"
 
-#: ./Idno/Core/Email.php:517
+#: ./Idno/Core/Email.php:521
 #, php-format
 msgid "The mail setting %s cannot be used. Check it on this page."
 msgstr "De e-mailinstelling %s kan niet worden gebruikt. Controleer die op deze pagina."
 
-#: ./Idno/Core/Email.php:524
+#: ./Idno/Core/Email.php:528
 msgid "The site has no address to send mail from. Set one in the email settings."
 msgstr "De website heeft geen adres om e-mail vanaf te versturen. Stel er een in bij de e-mailinstellingen."
 
-#: ./Idno/Core/Email.php:527
+#: ./Idno/Core/Email.php:531
 msgid "The message could not be sent: one of the addresses in it is not a valid email address."
 msgstr "Het bericht kon niet worden verstuurd: een van de adressen is geen geldig e-mailadres."
 
-#: ./Idno/Core/Email.php:540
+#: ./Idno/Core/Email.php:544
 #, php-format
 msgid "port %d"
 msgstr "poort %d"
 
-#: ./Idno/Core/Email.php:542
+#: ./Idno/Core/Email.php:546
 #, php-format
 msgid "The server said: %s"
 msgstr "De server meldde: %s"
 
-#: ./Idno/Core/Email.php:545
+#: ./Idno/Core/Email.php:549
 #, php-format
 msgid "The mail server (%s) did not accept the user name and password. Check both: many services want a fixed user name and an API key as the password."
 msgstr "De mailserver (%s) heeft de gebruikersnaam en het wachtwoord niet geaccepteerd. Controleer beide: veel diensten willen een vaste gebruikersnaam en een API-sleutel als wachtwoord."
 
-#: ./Idno/Core/Email.php:546
+#: ./Idno/Core/Email.php:550
 #, php-format
 msgid "The mail server's security certificate could not be verified (%s). Check that the host name is exactly the one your mail service gives."
 msgstr "Het beveiligingscertificaat van de mailserver kon niet worden gecontroleerd (%s). Controleer of de hostnaam precies overeenkomt met wat je e-mailservice opgeeft."
 
-#: ./Idno/Core/Email.php:547
+#: ./Idno/Core/Email.php:551
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). This port may expect STARTTLS instead of TLS: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "Er kon geen beveiligde verbinding met de mailserver worden gemaakt (%s). Deze poort verwacht mogelijk STARTTLS in plaats van TLS: poort 587 hoort bij STARTTLS, poort 465 bij TLS."
 
-#: ./Idno/Core/Email.php:548
+#: ./Idno/Core/Email.php:552
 #, php-format
 msgid "A secure connection to the mail server could not be made (%s). The server may not offer STARTTLS on this port: port 587 goes with STARTTLS, port 465 with TLS."
 msgstr "Er kon geen beveiligde verbinding met de mailserver worden gemaakt (%s). De server biedt STARTTLS op deze poort mogelijk niet aan: poort 587 hoort bij STARTTLS, poort 465 bij TLS."
 
-#: ./Idno/Core/Email.php:549
+#: ./Idno/Core/Email.php:553
 #, php-format
 msgid "The mail server %s could not be found. Check the spelling of the host name."
 msgstr "De mailserver %s is niet gevonden. Controleer de spelling van de hostnaam."
 
-#: ./Idno/Core/Email.php:550
+#: ./Idno/Core/Email.php:554
 #, php-format
 msgid "The mail server refused the connection (%s). Check the host name and the port."
 msgstr "De mailserver weigerde de verbinding (%s). Controleer de hostnaam en de poort."
 
-#: ./Idno/Core/Email.php:551
+#: ./Idno/Core/Email.php:555
 #, php-format
 msgid "The mail server did not answer (%s). Check the host name and the port, and that the security setting matches the port: 587 goes with STARTTLS, 465 with TLS. Some web hosts also block outgoing mail ports."
 msgstr "De mailserver gaf geen antwoord (%s). Controleer de hostnaam en de poort, en of de beveiligingsinstelling bij de poort past: 587 hoort bij STARTTLS, 465 bij TLS. Sommige webhosts blokkeren ook uitgaande mailpoorten."
 
-#: ./Idno/Core/Email.php:552
+#: ./Idno/Core/Email.php:556
 msgid "The mail server would not send from this address. The From address must be one your mail service has verified, or on a domain it is set up to send for."
 msgstr "De mailserver wil niet versturen vanaf dit adres. Het afzenderadres moet een adres zijn dat je e-mailservice heeft geverifieerd, of op een domein staan waarvoor die service is ingesteld."
 
-#: ./Idno/Core/Email.php:553
+#: ./Idno/Core/Email.php:557
 msgid "The mail server refused the message."
 msgstr "De mailserver weigerde het bericht."
 
-#: ./Idno/Core/Email.php:554
+#: ./Idno/Core/Email.php:558
 msgid "The mail server could not take the message just now. Try again in a few minutes."
 msgstr "De mailserver kon het bericht nu niet aannemen. Probeer het over een paar minuten opnieuw."
 
-#: ./Idno/Core/Email.php:555
+#: ./Idno/Core/Email.php:559
 msgid "The mail could not be sent."
 msgstr "De e-mail kon niet worden verstuurd."
 
-#: ./Idno/Core/ExceptionMessage.php:97
+#: ./Idno/Core/ExceptionMessage.php:99
 msgid "The database was busy."
 msgstr "De database was bezet."
 
-#: ./Idno/Core/ExceptionMessage.php:106
+#: ./Idno/Core/ExceptionMessage.php:108
 #: ./templates/default/pages/500.html.twig:31
 msgid "Oh no! Something went wrong."
 msgstr "Oh nee! Er ging iets mis."
 
-#: ./Idno/Core/Idno.php:454
+#: ./Idno/Core/Idno.php:428
 #, php-format
 msgid "Site entity for \"%s\" could not be created"
 msgstr "Het site-object voor “%s” kon niet worden aangemaakt"
-
-#: ./Idno/Core/PageHandler.php:418
-#: ./Idno/Legacy/LegacyPageLifecycle.php:102
-#: ./Idno/Legacy/PageShell.php:97
-msgid "Account pages are not available to API requests."
-msgstr "Accountpagina’s zijn niet beschikbaar voor API-verzoeken."
 
 #: ./Idno/Core/Service.php:25
 msgid "Missing X-Idno-Service-Signature, service call is not possible."
@@ -209,35 +203,35 @@ msgstr "Het antwoord van het service-eindpunt was geen JSON"
 msgid "No result from endpoint."
 msgstr "Geen resultaat van het eindpunt."
 
-#: ./Idno/Core/Session.php:700
+#: ./Idno/Core/Session.php:724
 msgid "Warning: Access credentials were sent over a non-secured connection! To disable this warning set disable_cleartext_warning in your config.ini"
 msgstr "Waarschuwing: inloggegevens zijn verstuurd via een onbeveiligde verbinding! Om deze waarschuwing uit te zetten, stel je disable_cleartext_warning in in je config.ini"
 
-#: ./Idno/Core/Session.php:878
+#: ./Idno/Core/Session.php:911
 msgid "Your password was changed, so you have been signed out here. Please sign in again."
 msgstr "Je wachtwoord is gewijzigd, dus je bent hier uitgelogd. Log opnieuw in."
 
-#: ./Idno/Core/Themes.php:115
+#: ./Idno/Core/Themes.php:127
 #, php-format
 msgid "The %s theme has been retired. Your site now uses Idno 2026."
 msgstr "Het thema %s wordt niet meer gebruikt. Je website gebruikt nu Idno 2026."
 
-#: ./Idno/Core/Themes.php:167
+#: ./Idno/Core/Themes.php:182
 msgid "Idno 2026 (built in)"
 msgstr "Idno 2026 (ingebouwd)"
 
-#: ./Idno/Core/Themes.php:172
+#: ./Idno/Core/Themes.php:187
 msgid "The look Idno comes with. An installed theme overrides its templates."
 msgstr "De vormgeving waarmee Idno wordt geleverd. Een geïnstalleerd thema vervangt de sjablonen ervan."
 
-#: ./Idno/Core/Time.php:111
+#: ./Idno/Core/Time.php:114
 #, php-format
 msgid "%d hour"
 msgid_plural "%d hours"
 msgstr[0] "%d uur"
 msgstr[1] "%d uur"
 
-#: ./Idno/Core/Time.php:112
+#: ./Idno/Core/Time.php:115
 #, php-format
 msgid "%d minute"
 msgid_plural "%d minutes"
@@ -245,163 +239,163 @@ msgstr[0] "%d minuut"
 msgstr[1] "%d minuten"
 
 #. the hours and the minutes of a time zone's difference, such as "5 hours 30 minutes": a language may order or punctuate them
-#: ./Idno/Core/Time.php:114
+#: ./Idno/Core/Time.php:117
 #, php-format
 msgid "%1$s %2$s"
 msgstr "%1$s en %2$s"
 
 #. how far a time zone is ahead of the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:118
+#: ./Idno/Core/Time.php:121
 #, php-format
 msgid "%s ahead"
 msgstr "%s later"
 
 #. how far a time zone is behind the time zone of the person looking at the page, not UTC; %s is a length of time such as "5 hours 30 minutes"
-#: ./Idno/Core/Time.php:122
+#: ./Idno/Core/Time.php:125
 #, php-format
 msgid "%s behind"
 msgstr "%s eerder"
 
-#: ./Idno/Core/TokenProvider.php:34
+#: ./Idno/Core/TokenProvider.php:41
 msgid "Token was generated using an a cryptographically weak algorithm, this probably means your version of OpenSSL is broken or very old."
 msgstr "Het token is gemaakt met een cryptografisch zwak algoritme. Waarschijnlijk is je versie van OpenSSL defect of erg oud."
 
-#: ./Idno/Core/Upload.php:130
+#: ./Idno/Core/Upload.php:147
 #, php-format
 msgid "Up to %s per file, %s in all."
 msgstr "Maximaal %s per bestand, %s in totaal."
 
-#: ./Idno/Core/Upload.php:133
+#: ./Idno/Core/Upload.php:150
 #, php-format
 msgid "Up to %s."
 msgstr "Maximaal %s."
 
-#: ./Idno/Core/Upload.php:177
+#: ./Idno/Core/Upload.php:198
 msgid "The file"
 msgstr "Het bestand"
 
-#: ./Idno/Core/Upload.php:183
+#: ./Idno/Core/Upload.php:204
 msgid "No file arrived, so nothing was saved."
 msgstr "Er is geen bestand aangekomen, dus er is niets opgeslagen."
 
-#: ./Idno/Core/Upload.php:186
+#: ./Idno/Core/Upload.php:207
 #, php-format
 msgid "%s is too large: this site accepts files of up to %s. Nothing was saved."
 msgstr "%s is te groot: deze website accepteert bestanden tot %s. Er is niets opgeslagen."
 
-#: ./Idno/Core/Upload.php:189
+#: ./Idno/Core/Upload.php:210
 #, php-format
 msgid "%s is larger than this site accepts. Nothing was saved."
 msgstr "%s is groter dan deze website accepteert. Er is niets opgeslagen."
 
-#: ./Idno/Core/Upload.php:192
+#: ./Idno/Core/Upload.php:213
 #, php-format
 msgid "%s did not finish uploading. Nothing was saved: please try again."
 msgstr "%s is niet helemaal geüpload. Er is niets opgeslagen: probeer het opnieuw."
 
-#: ./Idno/Core/Upload.php:197
+#: ./Idno/Core/Upload.php:218
 #, php-format
 msgid "This site could not store %s. Nothing was saved. The problem is with the site, not with your file: please tell its administrator."
 msgstr "Deze website kon %s niet opslaan. Er is niets opgeslagen. Het probleem ligt bij de website, niet bij je bestand: meld het aan de beheerder."
 
-#: ./Idno/Core/Upload.php:270
+#: ./Idno/Core/Upload.php:294
 #, php-format
 msgid "What you sent was larger than this site accepts at once (%s), so none of it arrived and nothing was saved. Please try again with a smaller file, or with fewer files."
 msgstr "Wat je hebt verstuurd was groter dan deze website in één keer accepteert (%s), dus er is niets aangekomen en niets opgeslagen. Probeer het opnieuw met een kleiner bestand of met minder bestanden."
 
-#: ./Idno/Core/Webservice.php:798
+#: ./Idno/Core/Webservice.php:834
 msgid "Your version of PHP doesn't support CURLFile."
 msgstr "Je versie van PHP ondersteunt CURLFile niet."
 
-#: ./Idno/Entities/GenericDataItem.php:46
+#: ./Idno/Entities/GenericDataItem.php:67
 msgid "GenericDataItem classes must have a datatype label set."
 msgstr "GenericDataItem-klassen moeten een datatype-label hebben."
 
-#: ./Idno/Entities/Mutate.php:21
+#: ./Idno/Entities/Mutate.php:30
 #, php-format
 msgid "%s is not a parent or child of %s"
 msgstr "%s is geen bovenliggende of onderliggende klasse van %s"
 
-#: ./Idno/Entities/User.php:1305
+#: ./Idno/Entities/User.php:1351
 msgid "Your picture was not changed."
 msgstr "Je foto is niet gewijzigd."
 
-#: ./Idno/Entities/User.php:1308
+#: ./Idno/Entities/User.php:1354
 msgid "Your picture was not changed: a profile picture can be JPEG, PNG or GIF."
 msgstr "Je foto is niet gewijzigd: een profielfoto kan JPEG, PNG of GIF zijn."
 
-#: ./Idno/Entities/User.php:1676
+#: ./Idno/Entities/User.php:1734
 msgid "Too many accounts are being deleted at once. Wait until some of them are gone, then try again."
 msgstr "Er worden te veel accounts tegelijk verwijderd. Wacht tot een deel ervan weg is en probeer het dan opnieuw."
 
-#: ./Idno/Entities/User.php:1681
+#: ./Idno/Entities/User.php:1739
 #, php-format
 msgid "%s could not be closed, so nothing was deleted. Please try again."
 msgstr "%s kon niet worden gesloten, dus er is niets verwijderd. Probeer het opnieuw."
 
-#: ./Idno/Entities/User.php:1687
+#: ./Idno/Entities/User.php:1745
 #, php-format
 msgid "%s is closed, but removing the account could not be started. Delete it again to carry on."
 msgstr "%s is gesloten, maar het verwijderen van het account kon niet worden gestart. Verwijder het opnieuw om verder te gaan."
 
-#: ./Idno/Entities/User.php:1689
+#: ./Idno/Entities/User.php:1747
 #, php-format
 msgid "%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left."
 msgstr "%s is gesloten en wordt verwijderd: de inhoud wordt op de achtergrond verwijderd en het account zelf zodra er niets meer van over is."
 
-#: ./Idno/Entities/User.php:1712
+#: ./Idno/Entities/User.php:1770
 #, php-format
 msgid "%s is closed and is being deleted: the rest of its content is being deleted now."
 msgstr "%s is gesloten en wordt verwijderd: de rest van de inhoud wordt nu verwijderd."
 
-#: ./Idno/Entities/User.php:1714
+#: ./Idno/Entities/User.php:1772
 #, php-format
 msgid "%s is being deleted by another job already."
 msgstr "%s wordt al door een andere taak verwijderd."
 
-#: ./Idno/Entities/User.php:1716
+#: ./Idno/Entities/User.php:1774
 #, php-format
 msgid "%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again."
 msgstr "%s is gesloten en wordt verwijderd, maar iets wat erbij hoort kon niet worden verwijderd (misschien heeft een plug-in geweigerd). In de ledenlijst staat wat er nog is. Verwijder het opnieuw om het nog eens te proberen."
 
-#: ./Idno/Entities/User.php:2227
+#: ./Idno/Entities/User.php:2294
 msgid "You can't take away your own administration rights or delete your own account here. Another administrator can."
 msgstr "Je kunt hier je eigen beheerdersrechten niet intrekken en je eigen account niet verwijderen. Een andere beheerder kan dat wel."
 
-#: ./Idno/Entities/User.php:2229
+#: ./Idno/Entities/User.php:2296
 #, php-format
 msgid "%s is the only administrator, so nothing was changed."
 msgstr "%s is de enige beheerder, dus er is niets gewijzigd."
 
-#: ./Idno/Files/FileSystem.php:81
+#: ./Idno/Files/FileSystem.php:85
 msgid "There is no error, the file uploaded with success"
 msgstr "Er is geen fout: het bestand is geüpload"
 
-#: ./Idno/Files/FileSystem.php:82
+#: ./Idno/Files/FileSystem.php:86
 msgid "The uploaded file exceeds the upload_max_filesize directive in php.ini"
 msgstr "Het geüploade bestand is groter dan de instelling upload_max_filesize in php.ini"
 
-#: ./Idno/Files/FileSystem.php:83
+#: ./Idno/Files/FileSystem.php:87
 msgid "The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form"
 msgstr "Het geüploade bestand is groter dan de instelling MAX_FILE_SIZE die in het HTML-formulier is opgegeven"
 
-#: ./Idno/Files/FileSystem.php:84
+#: ./Idno/Files/FileSystem.php:88
 msgid "The uploaded file was only partially uploaded"
 msgstr "Het bestand is maar gedeeltelijk geüpload"
 
-#: ./Idno/Files/FileSystem.php:85
+#: ./Idno/Files/FileSystem.php:89
 msgid "No file was uploaded"
 msgstr "Er is geen bestand geüpload"
 
-#: ./Idno/Files/FileSystem.php:86
+#: ./Idno/Files/FileSystem.php:90
 msgid "Missing a temporary folder"
 msgstr "Er ontbreekt een tijdelijke map"
 
-#: ./Idno/Files/FileSystem.php:87
+#: ./Idno/Files/FileSystem.php:91
 msgid "Failed to write file to disk."
 msgstr "Het bestand kon niet naar schijf worden geschreven."
 
-#: ./Idno/Files/FileSystem.php:88
+#: ./Idno/Files/FileSystem.php:92
 msgid "A PHP extension stopped the file upload."
 msgstr "Een PHP-extensie heeft het uploaden gestopt."
 
@@ -1068,50 +1062,50 @@ msgstr "Je bent uitgelogd. Tot snel!"
 msgid "Webmention endpoint"
 msgstr "Webmention-eindpunt"
 
-#: ./Idno/Install/AdministratorDetails.php:48
+#: ./Idno/Install/AdministratorDetails.php:55
 msgid "Choose a username."
 msgstr "Kies een gebruikersnaam."
 
-#: ./Idno/Install/AdministratorDetails.php:50
+#: ./Idno/Install/AdministratorDetails.php:57
 #, php-format
 msgid "A username can be at most %d characters long."
 msgstr "Een gebruikersnaam mag maximaal %d tekens lang zijn."
 
-#: ./Idno/Install/AdministratorDetails.php:52
+#: ./Idno/Install/AdministratorDetails.php:59
 msgid "A username can only have letters, numbers and underscores."
 msgstr "Een gebruikersnaam mag alleen letters, cijfers en underscores bevatten."
 
-#: ./Idno/Install/AdministratorDetails.php:55
+#: ./Idno/Install/AdministratorDetails.php:62
 msgid "That does not look like an email address."
 msgstr "Dat lijkt geen e-mailadres."
 
-#: ./Idno/Install/AdministratorDetails.php:59
+#: ./Idno/Install/AdministratorDetails.php:66
 #, php-format
 msgid "The password must be at least %d characters long."
 msgstr "Het wachtwoord moet minstens %d tekens lang zijn."
 
-#: ./Idno/Install/AdministratorDetails.php:61
+#: ./Idno/Install/AdministratorDetails.php:68
 msgid "That password is too long."
 msgstr "Dat wachtwoord is te lang."
 
-#: ./Idno/Install/AdministratorDetails.php:63
+#: ./Idno/Install/AdministratorDetails.php:70
 msgid "The two passwords are not the same. Type the password again."
 msgstr "De twee wachtwoorden zijn niet gelijk. Typ het wachtwoord opnieuw."
 
-#: ./Idno/Install/ConfigFile.php:47
+#: ./Idno/Install/ConfigFile.php:48
 msgid "Configuration template could not be loaded."
 msgstr "Het configuratiesjabloon kon niet worden geladen."
 
-#: ./Idno/Install/ConfigFile.php:80
+#: ./Idno/Install/ConfigFile.php:81
 #, php-format
 msgid "The installer cannot write the value of the setting %s to the configuration file: it contains a quote, a line break or another control character, or ends in a backslash. Put that value in configuration/config.ini by hand."
 msgstr "Het installatieprogramma kan de waarde van de instelling %s niet naar het configuratiebestand schrijven: die bevat een aanhalingsteken, een regeleinde of een ander stuurteken, of eindigt op een backslash. Zet die waarde met de hand in configuration/config.ini."
 
-#: ./Idno/Install/ConfigFile.php:103
+#: ./Idno/Install/ConfigFile.php:104
 msgid "The configuration file could not be created: the web server cannot write to the folder configuration."
 msgstr "Het configuratiebestand kon niet worden aangemaakt: de webserver kan niet schrijven naar de map configuration."
 
-#: ./Idno/Install/ConfigFile.php:109
+#: ./Idno/Install/ConfigFile.php:110
 msgid "The configuration file could not be written: the disk may be full."
 msgstr "Het configuratiebestand kon niet worden geschreven: misschien is de schijf vol."
 
@@ -1148,7 +1142,7 @@ msgid "The name of the database cannot contain a space, a semicolon or an equals
 msgstr "De naam van de database mag geen spatie, puntkomma of gelijkteken bevatten."
 
 #: ./Idno/Install/DatabaseChoice.php:249
-#: ./Idno/Install/WebInstaller.php:264
+#: ./Idno/Install/WebInstaller.php:268
 msgid "Idno cannot use this database."
 msgstr "Idno kan deze database niet gebruiken."
 
@@ -1213,7 +1207,7 @@ msgid "Enter the domain alone, for example notes.example.com: no https://, no sl
 msgstr "Vul alleen het domein in, bijvoorbeeld notes.example.com: zonder https://, zonder slash en zonder iets erachter."
 
 #: ./Idno/Install/InstallPage.php:34
-#: ./Idno/Install/InstallPage.php:259
+#: ./Idno/Install/InstallPage.php:266
 msgid "Needs fixing"
 msgstr "Moet worden opgelost"
 
@@ -1476,24 +1470,24 @@ msgstr "Deze website heeft een configuratiebestand, maar de webserver mag het ni
 msgid "In your hosting file manager, open the permissions of the file config.ini in the folder configuration and allow the owner and the group to read it (often shown as 640 or 644). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "Open in de bestandsbeheerder van je hosting de rechten van het bestand config.ini in de map configuration en geef de eigenaar en de groep leesrechten (vaak weergegeven als 640 of 644). Of voer vanuit een terminal in de map waarin Idno staat dit commando uit en vervang www-data door de gebruiker waarmee je webserver draait:"
 
-#: ./Idno/Install/InstallPage.php:252
+#: ./Idno/Install/InstallPage.php:259
 msgid "Set up Idno"
 msgstr "Idno instellen"
 
-#: ./Idno/Install/InstallPage.php:252
+#: ./Idno/Install/InstallPage.php:259
 #, php-format
 msgid "Step %d of %d"
 msgstr "Stap %d van %d"
 
-#: ./Idno/Install/InstallPage.php:258
+#: ./Idno/Install/InstallPage.php:265
 msgid "OK"
 msgstr "OK"
 
-#: ./Idno/Install/InstallPage.php:260
+#: ./Idno/Install/InstallPage.php:267
 msgid "Worth knowing"
 msgstr "Goed om te weten"
 
-#: ./Idno/Install/InstallPage.php:281
+#: ./Idno/Install/InstallPage.php:288
 msgid "One thing needs another look:"
 msgid_plural "A few things need another look:"
 msgstr[0] "Eén punt vraagt nog aandacht:"
@@ -1618,15 +1612,15 @@ msgstr "Open in de bestandsbeheerder van je hosting de rechten van de map %s en 
 msgid "In your hosting file manager, create the folder %s, open its permissions and allow the owner and the group to write (often shown as 775). Or, from a terminal in the folder Idno is in, run this command, replacing www-data with the user your web server runs as:"
 msgstr "Maak in de bestandsbeheerder van je hosting de map %s aan, open de rechten ervan en geef de eigenaar en de groep schrijfrechten (vaak weergegeven als 775). Of voer vanuit een terminal in de map waarin Idno staat dit commando uit en vervang www-data door de gebruiker waarmee je webserver draait:"
 
-#: ./Idno/Install/SetupGateListener.php:161
+#: ./Idno/Install/SetupGateListener.php:164
 msgid "That form was opened too long ago. Please fill it in again."
 msgstr "Dat formulier is te lang geleden geopend. Vul het opnieuw in."
 
-#: ./Idno/Install/SetupGateListener.php:178
+#: ./Idno/Install/SetupGateListener.php:181
 msgid "The account could not be created. Please try again."
 msgstr "Het account kon niet worden aangemaakt. Probeer het opnieuw."
 
-#: ./Idno/Install/SetupToken.php:41
+#: ./Idno/Install/SetupToken.php:42
 msgid "The folder configuration cannot be written to."
 msgstr "Naar de map configuration kan niet worden geschreven."
 
@@ -1634,158 +1628,161 @@ msgstr "Naar de map configuration kan niet worden geschreven."
 msgid "Idno could not connect to that database with these settings. Check the database's name, the user, the password and the server name, and try again. If they are right, the reason is in the web server's error log."
 msgstr "Idno kon met deze instellingen geen verbinding maken met die database. Controleer de naam van de database, de gebruiker, het wachtwoord en de servernaam en probeer het opnieuw. Als die kloppen, staat de reden in het foutenlogboek van de webserver."
 
-#: ./Idno/Install/WebInstaller.php:85
+#: ./Idno/Install/WebInstaller.php:89
 msgid "That form was opened too long ago, or in another browser. Please start again from here."
 msgstr "Dat formulier is te lang geleden of in een andere browser geopend. Begin hier opnieuw."
 
-#: ./Idno/Install/WebInstaller.php:213
+#: ./Idno/Install/WebInstaller.php:217
 msgid "That choice is not available on this server. Choose the other one."
 msgstr "Die keuze is op deze server niet beschikbaar. Kies de andere."
 
-#: ./Idno/Install/WebInstaller.php:224
+#: ./Idno/Install/WebInstaller.php:228
 msgid "Enter the name of the database."
 msgstr "Vul de naam van de database in."
 
-#: ./Idno/Install/WebInstaller.php:227
+#: ./Idno/Install/WebInstaller.php:231
 msgid "Enter the database server. It is almost always localhost."
 msgstr "Vul de databaseserver in. Dat is bijna altijd localhost."
 
-#: ./Idno/Install/WebInstaller.php:241
+#: ./Idno/Install/WebInstaller.php:245
 #, php-format
 msgid "Idno found what an earlier Idno site left on this server (%s), and no configuration file. Until a site is set up, this installer answers whoever reaches this address first; so setting one up here needs proof that you can reach this server's files."
 msgstr "Idno heeft gevonden wat een eerdere Idno-website op deze server heeft achtergelaten (%s), maar geen configuratiebestand. Zolang er geen website is ingesteld, reageert dit installatieprogramma op iedereen die dit adres als eerste bereikt; om er hier een in te stellen is dus bewijs nodig dat je bij de bestanden van deze server kunt."
 
-#: ./Idno/Install/WebInstaller.php:268
+#: ./Idno/Install/WebInstaller.php:272
 msgid "That database already holds an Idno site. To use it, show that you can reach this server's files."
 msgstr "Die database bevat al een Idno-website. Laat zien dat je bij de bestanden van deze server kunt om hem te gebruiken."
 
-#: ./Idno/Install/WebInstaller.php:305
+#: ./Idno/Install/WebInstaller.php:309
 msgid "Idno could not read that database. Check its settings and try again."
 msgstr "Idno kon die database niet lezen. Controleer de instellingen en probeer het opnieuw."
 
-#: ./Idno/Install/WebInstaller.php:338
+#: ./Idno/Install/WebInstaller.php:342
 #, php-format
 msgid "%s Idno cannot write that code: the folder configuration cannot be written to. Restore the site's configuration file, or install from the command line: php bin/console idno:install"
 msgstr "%s Idno kan die code niet schrijven: naar de map configuration kan niet worden geschreven. Herstel het configuratiebestand van de website of installeer vanaf de opdrachtregel: php bin/console idno:install"
 
-#: ./Idno/Install/WebInstaller.php:342
+#: ./Idno/Install/WebInstaller.php:346
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address; to keep the site that is in the database, also tick the box. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno heeft een code geschreven naar het bestand %s in de map van Idno. Lees de code op de server (bijvoorbeeld vanuit de map van Idno: sudo cat %s), typ de code hieronder en controleer het adres van de website; om de website in de database te behouden, vink je ook het vakje aan. De code is een uur geldig. Er wordt niets in een database vervangen. Als de eerdere website van jou is, is het eenvoudiger om de configuration/config.ini ervan terug te zetten."
 
-#: ./Idno/Install/WebInstaller.php:343
+#: ./Idno/Install/WebInstaller.php:347
 #, php-format
 msgid "%s Idno has written a code to the file %s in Idno's folder. Read it on the server (for example, from Idno's folder: sudo cat %s), type it below and check the site's address. The code lasts an hour. Nothing in a database is replaced. If the earlier site is yours, putting back its configuration/config.ini is simpler."
 msgstr "%s Idno heeft een code geschreven naar het bestand %s in de map van Idno. Lees de code op de server (bijvoorbeeld vanuit de map van Idno: sudo cat %s), typ de code hieronder en controleer het adres van de website. De code is een uur geldig. Er wordt niets in een database vervangen. Als de eerdere website van jou is, is het eenvoudiger om de configuration/config.ini ervan terug te zetten."
 
-#: ./Idno/Install/WebInstaller.php:345
+#: ./Idno/Install/WebInstaller.php:349
 #, php-format
 msgid "That is not the code in %s, or it has expired (then a new one has been written there). Read the file again."
 msgstr "Dat is niet de code in %s, of hij is verlopen (dan is daar een nieuwe geschreven). Lees het bestand opnieuw."
 
-#: ./Idno/Legacy/FlysystemFileSystem.php:170
+#: ./Idno/Legacy/FlysystemFileSystem.php:173
 msgid "Something went wrong saving your file."
 msgstr "Er ging iets mis bij het opslaan van je bestand."
 
-#: ./Idno/Legacy/FlysystemFileSystem.php:172
+#: ./Idno/Legacy/FlysystemFileSystem.php:175
 msgid "Check that your upload directory is writeable by the web server and try again."
 msgstr "Controleer of de uploadmap beschrijfbaar is voor de webserver en probeer het opnieuw."
 
-#: ./Idno/Legacy/LegacyAnnotations.php:58
+#: ./Idno/Legacy/LegacyAnnotations.php:62
 #, php-format
 msgid "Annotations on: %s"
 msgstr "Reacties op: %s"
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:29
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:35
 msgid "That username is already taken on this site. Choose another."
 msgstr "Die gebruikersnaam is al in gebruik op deze website. Kies een andere."
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:33
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:39
 msgid "That email address cannot be used on this site."
 msgstr "Dat e-mailadres kan niet op deze website worden gebruikt."
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:35
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:41
 msgid "There is already an account with that email address on this site."
 msgstr "Er bestaat al een account met dat e-mailadres op deze website."
 
-#: ./Idno/Legacy/LegacyFirstAdministrator.php:39
+#: ./Idno/Legacy/LegacyFirstAdministrator.php:45
 msgid "That password is not strong enough for this site. Choose a longer one."
 msgstr "Dat wachtwoord is niet sterk genoeg voor deze website. Kies een langer wachtwoord."
 
-#: ./Idno/Legacy/LegacyHomeStream.php:134
+#: ./Idno/Legacy/LegacyHomeStream.php:154
 msgid "An independent social website, powered by Idno."
 msgstr "Een onafhankelijke sociale website, mogelijk gemaakt door Idno."
 
-#: ./Idno/Legacy/LegacyMembers.php:151
+#: ./Idno/Legacy/LegacyMembers.php:169
 #, php-format
 msgid "%s is blocked from this site, so the invitation was not sent."
 msgstr "%s is geblokkeerd op deze website, dus de uitnodiging is niet verstuurd."
 
-#: ./Idno/Legacy/LegacyMembers.php:156
+#: ./Idno/Legacy/LegacyMembers.php:174
 #, php-format
 msgid "%s is already a member, so the invitation was not sent."
 msgstr "%s is al lid, dus de uitnodiging is niet verstuurd."
 
-#: ./Idno/Legacy/LegacyMembers.php:162
-#: ./Idno/Legacy/LegacyMembers.php:209
+#: ./Idno/Legacy/LegacyMembers.php:180
+#: ./Idno/Legacy/LegacyMembers.php:227
 msgid "You can't add any more users to your site."
 msgstr "Je kunt geen leden meer aan je website toevoegen."
 
-#: ./Idno/Legacy/LegacyMembers.php:169
+#: ./Idno/Legacy/LegacyMembers.php:187
 #, php-format
 msgid "The invitation was sent to %s again."
 msgstr "De uitnodiging is opnieuw verstuurd naar %s."
 
-#: ./Idno/Legacy/LegacyMembers.php:171
+#: ./Idno/Legacy/LegacyMembers.php:189
 #, php-format
 msgid "The invitation for %s is still good, but the email was not sent. %s You can copy its link from the list below and send it yourself."
 msgstr "De uitnodiging voor %s is nog geldig, maar de e-mail is niet verstuurd. %s Je kunt de link uit de lijst hieronder kopiëren en zelf versturen."
 
-#: ./Idno/Legacy/LegacyMembers.php:189
+#: ./Idno/Legacy/LegacyMembers.php:207
 msgid "Nobody was invited. To invite someone as an administrator, tick the box that says you understand what administrators can do."
 msgstr "Er is niemand uitgenodigd. Om iemand als beheerder uit te nodigen, vink je het vakje aan waarmee je bevestigt dat je weet wat beheerders mogen doen."
 
-#: ./Idno/Legacy/LegacyMembers.php:196
+#: ./Idno/Legacy/LegacyMembers.php:214
 #, php-format
 msgid "These don't look like email addresses and were skipped: %s"
 msgstr "Dit lijken geen e-mailadressen en zijn overgeslagen: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:199
+#: ./Idno/Legacy/LegacyMembers.php:217
 msgid "No email addresses were found. Enter one or more addresses, separated by commas or new lines."
 msgstr "Er zijn geen e-mailadressen gevonden. Vul een of meer adressen in, gescheiden door komma’s of regeleinden."
 
-#: ./Idno/Legacy/LegacyMembers.php:204
+#: ./Idno/Legacy/LegacyMembers.php:222
 #, php-format
 msgid "Nobody was invited: that is %d addresses, and at most %d can be invited at once."
 msgstr "Er is niemand uitgenodigd: dat zijn %d adressen en er kunnen er maximaal %d tegelijk worden uitgenodigd."
 
-#: ./Idno/Legacy/LegacyMembers.php:252
+#: ./Idno/Legacy/LegacyMembers.php:270
 #, php-format
 msgid "Invited as administrators: %s"
 msgstr "Uitgenodigd als beheerders: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:254
+#: ./Idno/Legacy/LegacyMembers.php:272
 #, php-format
 msgid "Invited: %s"
 msgstr "Uitgenodigd: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:258
+#: ./Idno/Legacy/LegacyMembers.php:276
 #, php-format
 msgid "Invitations were made for %s, but the email was not sent. %s You can copy each invitation's link from the list below and send it yourself."
 msgstr "Er zijn uitnodigingen gemaakt voor %s, maar de e-mail is niet verstuurd. %s Je kunt de link van elke uitnodiging uit de lijst hieronder kopiëren en zelf versturen."
 
-#: ./Idno/Legacy/LegacyMembers.php:261
+#: ./Idno/Legacy/LegacyMembers.php:279
 #, php-format
 msgid "Already members, so not invited: %s"
 msgstr "Al lid, dus niet uitgenodigd: %s"
 
-#: ./Idno/Legacy/LegacyMembers.php:264
+#: ./Idno/Legacy/LegacyMembers.php:282
 #, php-format
 msgid "These addresses are blocked from this site, so they were not invited: %s"
 msgstr "Deze adressen zijn geblokkeerd op deze website en zijn daarom niet uitgenodigd: %s"
 
-#: ./Idno/Stats/Timer.php:41
-#: ./Idno/Stats/TotalTimer.php:46
+#: ./Idno/Legacy/LegacyPageLifecycle.php:112
+msgid "Account pages are not available to API requests."
+msgstr "Accountpagina’s zijn niet beschikbaar voor API-verzoeken."
+
+#: ./Idno/Stats/Timer.php:47
 #, php-format
 msgid "Timer %s has not been started."
 msgstr "Timer %s is niet gestart."
@@ -2813,7 +2810,7 @@ msgid "Leave Comment"
 msgstr "Reactie plaatsen"
 
 #: ./templates/classic/entity/annotations/likes.tpl.php:27
-#: ./templates/default/entity/annotations/likes.html.twig:11
+#: ./templates/default/entity/annotations/likes.html.twig:9
 #, php-format
 msgid "%s liked this post"
 msgstr "%s vond dit bericht leuk"
@@ -2822,7 +2819,7 @@ msgstr "%s vond dit bericht leuk"
 #: ./templates/classic/entity/annotations/likes.tpl.php:31
 #: ./templates/classic/entity/annotations/rsvps.tpl.php:31
 #: ./templates/classic/entity/annotations/shares.tpl.php:28
-#: ./templates/default/entity/annotations/likes.html.twig:17
+#: ./templates/default/entity/annotations/likes.html.twig:32
 #: ./templates/default/entity/annotations/rsvps.html.twig:14
 #: ./templates/default/entity/annotations/shares.html.twig:17
 #, php-format
@@ -4046,6 +4043,20 @@ msgstr "Soorten berichten"
 #: ./templates/default/entity/annotations/comment/main.html.twig:17
 msgid "Comment"
 msgstr "Reageren"
+
+#. %1$s and %2$s are the names of the two people who liked the post: "Ada and Grace liked this post"
+#: ./templates/default/entity/annotations/likes.html.twig:12
+#, php-format
+msgid "%1$s and %2$s liked this post"
+msgstr "%1$s en %2$s vonden dit bericht leuk"
+
+#. %1$s is the name of one person who liked the post, %2$d the number of other people who liked it too: "Ada and 3 more people liked this post". Put the name and the number in the order your language needs.
+#: ./templates/default/entity/annotations/likes.html.twig:15
+#, php-format
+msgid "%1$s and %2$d more person liked this post"
+msgid_plural "%1$s and %2$d more people liked this post"
+msgstr[0] "%1$s en %2$d andere persoon vonden dit bericht leuk"
+msgstr[1] "%1$s en %2$d anderen vonden dit bericht leuk"
 
 #: ./templates/default/entity/annotations/menu.html.twig:4
 #, php-format
