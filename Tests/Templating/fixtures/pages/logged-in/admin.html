@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-site-url="{site}/">
 <head>
 <meta charset="utf-8">
 <title>Fixture Site — Admin</title>
@@ -171,24 +171,24 @@ Site configuration</h1>
 <h2 class="idno-admin-card-title">Registration and privacy</h2>
 <div class="idno-form-group">
 <div class="idno-checkbox-group">
-<input type="checkbox" name="open_registration" value="true"
+<input type="checkbox" name="open_registration" value="true" id="site-open-registration"
                            checked>
-<label>Allow registration</label>
+<label for="site-open-registration">Allow registration</label>
 </div>
 </div>
 <div class="idno-form-group">
 <div class="idno-checkbox-group">
-<input type="checkbox" name="walled_garden" value="true"
+<input type="checkbox" name="walled_garden" value="true" id="site-walled-garden"
                            >
-<label>Make site private</label>
+<label for="site-walled-garden">Make site private</label>
 </div>
 <p class="idno-form-help">On a private site people join by invitation only, whether or not registration is allowed.</p>
 </div>
 <div class="idno-form-group">
 <div class="idno-checkbox-group">
-<input type="checkbox" name="show_privacy" value="true"
+<input type="checkbox" name="show_privacy" value="true" id="site-show-privacy"
                            checked>
-<label>Per-post privacy</label>
+<label for="site-show-privacy">Per-post privacy</label>
 </div>
 </div>
 </div>
@@ -201,9 +201,9 @@ Site configuration</h1>
 </div>
 <div class="idno-form-group">
 <div class="idno-checkbox-group">
-<input type="checkbox" name="user_avatar_favicons" value="true"
+<input type="checkbox" name="user_avatar_favicons" value="true" id="site-user-avatar-favicons"
                            checked>
-<label>Avatar as favicon</label>
+<label for="site-user-avatar-favicons">Avatar as favicon</label>
 </div>
 </div>
 <div class="idno-form-group">
@@ -215,9 +215,9 @@ Site configuration</h1>
 </div>
 <div class="idno-form-group">
 <div class="idno-checkbox-group">
-<input type="checkbox" name="indieweb_reference" value="true"
+<input type="checkbox" name="indieweb_reference" value="true" id="site-indieweb-reference"
                            >
-<label>Include permalinks when syndicating</label>
+<label for="site-indieweb-reference">Include permalinks when syndicating</label>
 </div>
 </div>
 </div>
@@ -251,7 +251,7 @@ Site configuration</h1>
 </div>
 </main>
 </div>
-<script src="{site}/js/idno-2026.min.js" defer></script>
+<script type="module" src="{site}/js/idno-2026.min.js"></script>
 <div class="blank-footer">
 </div></body>
 </html>

@@ -5,18 +5,21 @@ Manage third-party apps authorized to post to your site via Micropub.</p>
 <h2 class="idno-admin-card-title">
 <a href="https://client.example/" target="_blank">https://client.example/</a>
 </h2>
-<p style="font-size:0.875rem;color:var(--color-muted,#6b7280);">
+<p class="idno-form-help">
 Authorized on
 <strong>Mar 8, 2026</strong>
 with the scope
 <strong>create update</strong>.
 </p>
-<p style="font-size:0.875rem;color:var(--color-muted,#6b7280);margin-top:0.25rem;">
+<p class="idno-form-help">
 Redirect URI: https://client.example/cb
-</p>
-<form action="{site}/account/indiepub/revoke" method="POST" style="margin-top:0.75rem;">
-<input name="token" type="hidden" value="tok-aaaa">
-<button type="submit" class="idno-btn" style="color:var(--color-danger,#dc2626);border-color:var(--color-danger,#dc2626);"
+</p><form action="{site}/account/indiepub/revoke" method="POST">
+<div class="idno-form-group">
+<label class="idno-label" for="indiepub-token-1">Access token</label>
+<input name="token" type="text" value="tok-aaaa" id="indiepub-token-1" class="idno-input" readonly autocomplete="off" spellcheck="false">
+<p class="idno-form-help">Give this token to the app. Anyone who has it can post as you.</p>
+</div>
+<button type="submit" class="idno-btn idno-btn-danger"
                     onclick="return confirm('Are you sure you want to revoke this token?');">
 Revoke access
 </button>
@@ -30,18 +33,21 @@ Revoke access
 <h2 class="idno-admin-card-title">
 <a href="https://other.example/app" target="_blank">https://other.example/app</a>
 </h2>
-<p style="font-size:0.875rem;color:var(--color-muted,#6b7280);">
+<p class="idno-form-help">
 Authorized on
 <strong>Nov 14, 2023</strong>
 with the scope
 <strong></strong>.
 </p>
-<p style="font-size:0.875rem;color:var(--color-muted,#6b7280);margin-top:0.25rem;">
+<p class="idno-form-help">
 Redirect URI: https://other.example/cb
-</p>
-<form action="{site}/account/indiepub/revoke" method="POST" style="margin-top:0.75rem;">
-<input name="token" type="hidden" value="tok-bbbb">
-<button type="submit" class="idno-btn" style="color:var(--color-danger,#dc2626);border-color:var(--color-danger,#dc2626);"
+</p><form action="{site}/account/indiepub/revoke" method="POST">
+<div class="idno-form-group">
+<label class="idno-label" for="indiepub-token-2">Access token</label>
+<input name="token" type="text" value="tok-bbbb" id="indiepub-token-2" class="idno-input" readonly autocomplete="off" spellcheck="false">
+<p class="idno-form-help">Give this token to the app. Anyone who has it can post as you.</p>
+</div>
+<button type="submit" class="idno-btn idno-btn-danger"
                     onclick="return confirm('Are you sure you want to revoke this token?');">
 Revoke access
 </button>

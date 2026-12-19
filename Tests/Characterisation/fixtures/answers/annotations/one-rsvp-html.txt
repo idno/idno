@@ -17,7 +17,7 @@ x-clacks-overhead: GNU Terry Pratchett
 x-powered-by: https://idno.co
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-site-url="{site}/">
 <head>
 <meta charset="utf-8">
 <title>Fixture meetup</title>
@@ -101,6 +101,12 @@ Fixture Site
 </a>
 </li>
 <li>
+<a href="{site}/pages/" class="idno-nav-item">
+<svg aria-hidden="true" class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+<span class="idno-nav-label">Pages</span>
+</a>
+</li>
+<li>
 <button type="button" class="idno-nav-item" x-data x-on:click="$dispatch('open-search')">
 <svg class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
 <span class="idno-nav-label">Search</span>
@@ -150,7 +156,7 @@ Search
 </div>
 </div>
 </div>
-<script src="{site}/js/idno-2026.min.js" defer></script>
+<script type="module" src="{site}/js/idno-2026.min.js"></script>
 <div class="blank-footer">
 </div></body>
 </html>

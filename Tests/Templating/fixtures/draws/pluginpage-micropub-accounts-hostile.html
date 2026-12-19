@@ -5,18 +5,21 @@ Manage third-party apps authorized to post to your site via Micropub.</p>
 <h2 class="idno-admin-card-title">
 <a href="" target="_blank">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</a>
 </h2>
-<p style="font-size:0.875rem;color:var(--color-muted,#6b7280);">
+<p class="idno-form-help">
 Authorized on
 <strong>Jan 1, 1970</strong>
 with the scope
 <strong>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</strong>.
 </p>
-<p style="font-size:0.875rem;color:var(--color-muted,#6b7280);margin-top:0.25rem;">
+<p class="idno-form-help">
 Redirect URI: &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;
-</p>
-<form action="{site}/account/indiepub/revoke" method="POST" style="margin-top:0.75rem;">
-<input name="token" type="hidden" value="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;">
-<button type="submit" class="idno-btn" style="color:var(--color-danger,#dc2626);border-color:var(--color-danger,#dc2626);"
+</p><form action="{site}/account/indiepub/revoke" method="POST">
+<div class="idno-form-group">
+<label class="idno-label" for="indiepub-token-1">Access token</label>
+<input name="token" type="text" value="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;" id="indiepub-token-1" class="idno-input" readonly autocomplete="off" spellcheck="false">
+<p class="idno-form-help">Give this token to the app. Anyone who has it can post as you.</p>
+</div>
+<button type="submit" class="idno-btn idno-btn-danger"
                     onclick="return confirm('Are you sure you want to revoke this token?');">
 Revoke access
 </button>
