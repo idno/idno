@@ -59,7 +59,7 @@ post's title in its place on your site, and is sent with no description to other
 
 A post with several pictures is shown as a **carousel**: one picture at a time, shown whole in a square frame, on the
 post's page and in streams. Visitors move through it with previous and next buttons, the arrow keys, or by swiping or
-scrolling sideways, and a row of dots under the picture shows where they are (a screen reader is told "Picture 2 of 5"). Without scripts the pictures are a
+scrolling sideways, and a row of dots under the picture shows where they are and goes to a picture when its dot is chosen (a screen reader is told "Picture 2 of 5"). Without scripts the pictures are a
 row that scrolls sideways. A feed lists every picture.
 
 ![A photo post with several pictures shown as a carousel, with a next button and a row of dots under it](../img/screens/using-carousel.png)

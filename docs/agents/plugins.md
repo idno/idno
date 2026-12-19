@@ -31,8 +31,8 @@ plain multiple file field and only stored pictures have alt fields. `PostSync` a
 
 **A photo post with several pictures is a carousel** (`entity/Photo`: `[data-carousel]` around a `[data-carousel-track]` that holds one `.idno-photo-view` for each
 picture, every picture of the post in a stream too). The styles alone make it a row that scrolls sideways and stops on each picture (scroll snap), so it works with no
-script; the built-in look's `frontend/src/js/modules/carousel.js` adds the previous and next buttons, whole-picture arrow keys, the row of dots (`[data-carousel-dots]`: one `.idno-carousel-dot` for each picture, drawn by the template and hidden from
-screen readers; past five pictures only the dots near the current one show) and the line that tells a screen reader which picture
+script; the built-in look's `frontend/src/js/modules/carousel.js` adds the previous and next buttons, whole-picture arrow keys, the row of dots (`[data-carousel-dots]`: one `.idno-carousel-dot` button for each picture, drawn by the template and labelled with the
+translated sentence, which goes to its picture and is marked at once; past five pictures only the dots near the current one show) and the line that tells a screen reader which picture
 is shown (`[data-carousel-count]`, visually hidden; `data-carousel-label`, the sentence translated for picture 8 of 9, whose two digits the script replaces, so a language may put them in either order). The
 component is the look's, not the Photo plugin's: any template may draw the same markup. A post with one picture has no carousel. Feeds draw the `classic` template,
 which lists the pictures.

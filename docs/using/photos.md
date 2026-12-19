@@ -60,8 +60,8 @@ A post with more than one picture shows them as a row you move through one pictu
 - On a touch screen, swipe sideways. With a trackpad or a mouse wheel, scroll sideways. The row stops on each picture.
 - With a keyboard, press Tab until the row has focus, then press the Left arrow or Right arrow to move one picture. People who ask their
   device to reduce motion see the next picture appear at once.
-- A row of dots under the picture shows where you are: one dot for each picture, with the current one darker. A post with
-  many pictures shows only the dots near the current one. Someone using a screen reader hears the number of pictures, and
+- A row of dots under the picture shows where you are: one dot for each picture, with the current one darker. Choose a dot
+  to go straight to its picture. A post with many pictures shows only the dots near the current one. Someone using a screen reader hears the number of pictures, and
   "Picture 2 of 5" is announced as it changes.
 
 A post with a single picture shows only that picture. On a post's own page, choosing a picture opens its full-size file.
