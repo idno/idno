@@ -137,52 +137,56 @@ x-powered-by: https://idno.co
   <wp:post_date_gmt>2025-12-07 12:00:00</wp:post_date_gmt>
   <wp:post_name>bobs-party</wp:post_name>
   <dc:creator>Bob Member</dc:creator>
-  <description><![CDATA[<div class="idno-event-details">
-        <p class="p-summary">
-        <strong>A party</strong>
-    </p>
-            <p>
-        Location: <span
-                class="p-location">Bob&#039;s house</span>
-    </p>
-                <p>
-            <time class="dt-start"
-                  datetime="2026-05-10T18:00:00+00:00">Sunday, 10th May 2026 06:00 PM</time>
-            - <time class="dt-end"
-                  datetime="2026-05-10T20:00:00+00:00">08:00 PM</time>        </p>
-                <p>
-        Time Zone:
-        <span class="timezone" data-timezone="UTC" data-timezone-offset="0">UTC 
-    
-                        </span>
-    </p>
+  <description><![CDATA[<div class="idno-event">
+    <div class="idno-event-head">
+                <div class="idno-event-heading">
+                                    <p class="idno-event-summary p-summary">A party</p>
+                    </div>
     </div>
+    <ul class="idno-event-facts">
+                <li class="idno-event-fact">
+                        <div>
+                <span class="idno-event-when">
+                    <time class="dt-start"
+                          datetime="2026-05-10T18:00:00+00:00">Sunday, 10th May 2026 · 6:00 PM</time>
+                    – <time class="dt-end"
+                          datetime="2026-05-10T20:00:00+00:00">8:00 PM</time>                    <abbr class="idno-event-zone" title="UTC">UTC</abbr>                </span>
+                                            </div>
+        </li>
+                        <li class="idno-event-fact">
+                        <div>
+                                <span class="p-location">Bob&#039;s house</span>            </div>
+        </li>
+            </ul>
+</div>
 <div class="idno-entry-body e-content">
     
 <p>Bob has a party.</p>
 
 </div>
 ]]></description>
-  <content:encoded><![CDATA[<div class="idno-event-details">
-        <p class="p-summary">
-        <strong>A party</strong>
-    </p>
-            <p>
-        Location: <span
-                class="p-location">Bob&#039;s house</span>
-    </p>
-                <p>
-            <time class="dt-start"
-                  datetime="2026-05-10T18:00:00+00:00">Sunday, 10th May 2026 06:00 PM</time>
-            - <time class="dt-end"
-                  datetime="2026-05-10T20:00:00+00:00">08:00 PM</time>        </p>
-                <p>
-        Time Zone:
-        <span class="timezone" data-timezone="UTC" data-timezone-offset="0">UTC 
-    
-                        </span>
-    </p>
+  <content:encoded><![CDATA[<div class="idno-event">
+    <div class="idno-event-head">
+                <div class="idno-event-heading">
+                                    <p class="idno-event-summary p-summary">A party</p>
+                    </div>
     </div>
+    <ul class="idno-event-facts">
+                <li class="idno-event-fact">
+                        <div>
+                <span class="idno-event-when">
+                    <time class="dt-start"
+                          datetime="2026-05-10T18:00:00+00:00">Sunday, 10th May 2026 · 6:00 PM</time>
+                    – <time class="dt-end"
+                          datetime="2026-05-10T20:00:00+00:00">8:00 PM</time>                    <abbr class="idno-event-zone" title="UTC">UTC</abbr>                </span>
+                                            </div>
+        </li>
+                        <li class="idno-event-fact">
+                        <div>
+                                <span class="p-location">Bob&#039;s house</span>            </div>
+        </li>
+            </ul>
+</div>
 <div class="idno-entry-body e-content">
     
 <p>Bob has a party.</p>

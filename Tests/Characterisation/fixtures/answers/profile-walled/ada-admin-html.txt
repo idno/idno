@@ -629,35 +629,92 @@ Ada Admin
 </div>
 </div>
 <div class="idno-entry-body">
+<div class="idno-event">
+<div class="idno-event-head">
+<div class="idno-event-date" aria-hidden="true">
+<span class="idno-event-month">Apr</span>
+<span class="idno-event-day">10</span>
+</div>
+<div class="idno-event-heading">
 <h2 class="idno-entry-title p-name">
 <a href="{site}/2026/fixture-meetup"
-           class="u-url">Fixture meetup</a>
+                   class="u-url">Fixture meetup</a>
 </h2>
-<div class="idno-event-details">
-<p class="p-summary">
-<strong>A meetup</strong>
-</p>
-<p>
-Location:
-<span
-                class="p-location">The Library, Springfield</span>
-</p>
-<p>
+<p class="idno-event-summary p-summary">A meetup</p>
+</div>
+</div>
+<ul class="idno-event-facts">
+<li class="idno-event-fact">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+<div>
+<span class="idno-event-when">
 <time class="dt-start"
-                  datetime="2026-04-10T18:00:00+00:00">Friday, 10th April 2026 06:00 PM</time>
--
+                          datetime="2026-04-10T18:00:00+00:00">Friday, 10th April 2026 · 6:00 PM</time>
+–
 <time class="dt-end"
-                  datetime="2026-04-10T20:00:00+00:00">08:00 PM</time>
-</p>
-<p>
-Time zone:
-<span class="timezone" data-timezone="UTC" data-timezone-offset="0">UTC
+                          datetime="2026-04-10T20:00:00+00:00">8:00 PM</time>
+<abbr class="idno-event-zone" title="UTC">UTC</abbr>
 </span>
-</p>
+<span class="idno-event-local" data-event-local data-start="2026-04-10T18:00:00+00:00" data-end="2026-04-10T20:00:00+00:00" data-label="%s in your time zone" hidden></span>
+</div>
+</li>
+<li class="idno-event-fact">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+<div>
+<span class="p-location">The Library, Springfield</span>
+</div>
+</li>
+</ul>
 </div>
 <div class="idno-entry-body e-content">
 <p>We meet and say hello.</p>
 </div>
+<div class="idno-event-actions">
+<details class="idno-more idno-event-calendar">
+<summary class="idno-btn">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/></svg>
+Add to calendar
+</summary>
+<div class="idno-more-list">
+<a class="idno-more-item" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Fixture%20meetup&amp;dates=20260410T180000Z%2F20260410T200000Z&amp;details=A%20meetup%0A%0A{site}%2F2026%2Ffixture-meetup&amp;location=The%20Library%2C%20Springfield" target="_blank" rel="noopener nofollow">Google Calendar</a>
+<a class="idno-more-item" href="{site}/calendar/event/00000000-0000-4000-8000-000000000015.ics" rel="nofollow">Apple Calendar</a>
+<a class="idno-more-item" href="https://outlook.live.com/calendar/0/action/compose?rru=addevent&amp;subject=Fixture%20meetup&amp;startdt=2026-04-10T18%3A00%3A00Z&amp;enddt=2026-04-10T20%3A00%3A00Z&amp;body=A%20meetup%0A%0A{site}%2F2026%2Ffixture-meetup&amp;location=The%20Library%2C%20Springfield" target="_blank" rel="noopener nofollow">Outlook.com</a>
+<a class="idno-more-item" href="https://outlook.office.com/calendar/0/action/compose?rru=addevent&amp;subject=Fixture%20meetup&amp;startdt=2026-04-10T18%3A00%3A00Z&amp;enddt=2026-04-10T20%3A00%3A00Z&amp;body=A%20meetup%0A%0A{site}%2F2026%2Ffixture-meetup&amp;location=The%20Library%2C%20Springfield" target="_blank" rel="noopener nofollow">Microsoft 365</a>
+<a class="idno-more-item" href="https://calendar.yahoo.com/?v=60&amp;title=Fixture%20meetup&amp;st=20260410T180000Z&amp;et=20260410T200000Z&amp;desc=A%20meetup%0A%0A{site}%2F2026%2Ffixture-meetup&amp;in_loc=The%20Library%2C%20Springfield" target="_blank" rel="noopener nofollow">Yahoo Calendar</a>
+<div class="idno-more-separator"></div>
+<a class="idno-more-item" href="{site}/calendar/event/00000000-0000-4000-8000-000000000015.ics" download rel="nofollow">Download calendar file</a>
+</div>
+</details>
+</div>
+<div class="idno-event-answers">
+<details class="idno-likes idno-rsvps idno-rsvps-yes">
+<summary class="idno-likes-summary">
+<span class="idno-likes-faces" aria-hidden="true"><img class="idno-annotation-avatar" src="https://example.org/gina.png" alt="" /></span>
+<span class="idno-likes-sentence">1 person is going</span>
+</summary>
+<ul class="idno-likes-list">
+<li class="idno-annotation h-cite">
+<img class="idno-annotation-avatar"
+                     src="https://example.org/gina.png"
+                     alt="" />
+<div class="idno-annotation-content">
+<a href="https://example.org/gina" class="p-author h-card idno-annotation-author" rel="nofollow">Gina</a>
+<data class="p-rsvp" value="yes"></data>
+<span class="idno-rsvp-note p-content">Gina will come.</span>
+<span class="idno-entry-meta">
+<a href="https://example.org/gina/rsvp" class="u-url" rel="nofollow"><time class="dt-published" datetime="2026-03-05T13:00:00+00:00">Mar 5, 2026</time></a>
+on
+<a href="https://example.org/gina/rsvp" rel="nofollow">example.org</a>
+</span>
+</div>
+<span class="idno-annotation-delete">
+<a data-form-id="{form-16}"   href="{site}/2026/fixture-meetup/annotation/delete?permalink={base64:{site}/2026/fixture-meetup/annotations/2e8d4fedbba9b86eefec01941de3627e}" onclick="var f = document.getElementById('{form-16}'); if (f) { f.submit(); } return false; ">Delete</a>
+</span>
+</li>
+</ul>
+</details>
+</div>
+<script src="{site}/IdnoPlugins/Event/event.js" defer></script>
 </div>
 <footer class="idno-entry-footer">
 <div class="idno-entry-footer-bar">
@@ -665,7 +722,7 @@ Time zone:
                       datetime="2026-03-05T12:00:00+00:00">05 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-16}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-16}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-17}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-17}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/fixture-meetup#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -687,7 +744,7 @@ Time zone:
 <div class="idno-more-list" role="menu" aria-label="More options for this post by Ada Admin">
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{site}/2026/fixture-meetup">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/event/edit/00000000-0000-4000-8000-000000000015">Edit</a>
-<a data-form-id="{form-17}"  class="idno-more-item idno-more-item-danger"   href="{site}/event/delete/00000000-0000-4000-8000-000000000015" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-17}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a data-form-id="{form-18}"  class="idno-more-item idno-more-item-danger"   href="{site}/event/delete/00000000-0000-4000-8000-000000000015" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-18}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
 <a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object=00000000-0000-4000-8000-000000000015">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
@@ -727,7 +784,7 @@ Ada Admin
                       datetime="2026-03-04T12:00:00+00:00">04 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-18}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-18}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-19}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-19}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/interesting#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -743,7 +800,7 @@ Ada Admin
 <div class="idno-more-list" role="menu" aria-label="More options for this post by Ada Admin">
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{site}/2026/interesting">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/like/edit/00000000-0000-4000-8000-000000000014">Edit</a>
-<a data-form-id="{form-19}"  class="idno-more-item idno-more-item-danger"   href="{site}/like/delete/00000000-0000-4000-8000-000000000014" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-19}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a data-form-id="{form-20}"  class="idno-more-item idno-more-item-danger"   href="{site}/like/delete/00000000-0000-4000-8000-000000000014" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-20}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
 <a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object=00000000-0000-4000-8000-000000000014">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
@@ -792,7 +849,7 @@ Ada Admin
                       datetime="2026-03-03T12:00:00+00:00">03 March 2026</time></a>
 <span class="idno-entry-footer-right">
 <span class="idno-entry-action">
-<a data-form-id="{form-20}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-20}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a data-form-id="{form-21}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-21}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
 <a href="{site}/2026/a-fixture-photo#comments">0</a>
 </span>
 <span class="idno-entry-action">
@@ -808,7 +865,7 @@ Ada Admin
 <div class="idno-more-list" role="menu" aria-label="More options for this post by Ada Admin">
 <a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{site}/2026/a-fixture-photo">Copy link</a>
 <a class="idno-more-item" role="menuitem" href="{site}/photo/edit/00000000-0000-4000-8000-000000000013">Edit</a>
-<a data-form-id="{form-21}"  class="idno-more-item idno-more-item-danger"   href="{site}/photo/delete/00000000-0000-4000-8000-000000000013" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-21}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a data-form-id="{form-22}"  class="idno-more-item idno-more-item-danger"   href="{site}/photo/delete/00000000-0000-4000-8000-000000000013" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-22}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
 <a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object=00000000-0000-4000-8000-000000000013">Add to portfolio</a>
 </div>
 <span class="idno-more-status" role="status" aria-live="polite"></span>
@@ -1037,42 +1094,49 @@ Search
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="{site}/reply/delete/00000000-0000-4000-8000-000000000016" />
 </form>
-<form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-16}" method="POST">
+<form action="{site}/2026/fixture-meetup/annotation/delete?permalink={base64:{site}/2026/fixture-meetup/annotations/2e8d4fedbba9b86eefec01941de3627e}" style="display: none; margin: 0; padding: 0" id="{form-16}" method="POST">
+<textarea name="json">[]</textarea>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="{site}/2026/fixture-meetup/annotation/delete?permalink={base64:{site}/2026/fixture-meetup/annotations/2e8d4fedbba9b86eefec01941de3627e}" />
+</form>
+<form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-17}" method="POST">
 <textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;00000000-0000-4000-8000-000000000015&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="{site}/annotation/post" />
 </form>
-<form action="{site}/event/delete/00000000-0000-4000-8000-000000000015" style="display: none; margin: 0; padding: 0" id="{form-17}" method="POST">
+<form action="{site}/event/delete/00000000-0000-4000-8000-000000000015" style="display: none; margin: 0; padding: 0" id="{form-18}" method="POST">
 <textarea name="json">[]</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="{site}/event/delete/00000000-0000-4000-8000-000000000015" />
 </form>
-<form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-18}" method="POST">
+<form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-19}" method="POST">
 <textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;00000000-0000-4000-8000-000000000014&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="{site}/annotation/post" />
 </form>
-<form action="{site}/like/delete/00000000-0000-4000-8000-000000000014" style="display: none; margin: 0; padding: 0" id="{form-19}" method="POST">
+<form action="{site}/like/delete/00000000-0000-4000-8000-000000000014" style="display: none; margin: 0; padding: 0" id="{form-20}" method="POST">
 <textarea name="json">[]</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="{site}/like/delete/00000000-0000-4000-8000-000000000014" />
 </form>
-<form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-20}" method="POST">
+<form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-21}" method="POST">
 <textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;00000000-0000-4000-8000-000000000013&quot;}</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="{site}/annotation/post" />
 </form>
-<form action="{site}/photo/delete/00000000-0000-4000-8000-000000000013" style="display: none; margin: 0; padding: 0" id="{form-21}" method="POST">
+<form action="{site}/photo/delete/00000000-0000-4000-8000-000000000013" style="display: none; margin: 0; padding: 0" id="{form-22}" method="POST">
 <textarea name="json">[]</textarea>
 <span class="known-security-token" style="display: none;" id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />

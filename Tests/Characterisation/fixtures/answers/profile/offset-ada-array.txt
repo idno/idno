@@ -471,35 +471,89 @@ Ada Admin
 </div>
 </div>
 <div class="idno-entry-body">
+<div class="idno-event">
+<div class="idno-event-head">
+<div class="idno-event-date" aria-hidden="true">
+<span class="idno-event-month">Apr</span>
+<span class="idno-event-day">10</span>
+</div>
+<div class="idno-event-heading">
 <h2 class="idno-entry-title p-name">
 <a href="{site}/2026/fixture-meetup"
-           class="u-url">Fixture meetup</a>
+                   class="u-url">Fixture meetup</a>
 </h2>
-<div class="idno-event-details">
-<p class="p-summary">
-<strong>A meetup</strong>
-</p>
-<p>
-Location:
-<span
-                class="p-location">The Library, Springfield</span>
-</p>
-<p>
+<p class="idno-event-summary p-summary">A meetup</p>
+</div>
+</div>
+<ul class="idno-event-facts">
+<li class="idno-event-fact">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+<div>
+<span class="idno-event-when">
 <time class="dt-start"
-                  datetime="2026-04-10T18:00:00+00:00">Friday, 10th April 2026 06:00 PM</time>
--
+                          datetime="2026-04-10T18:00:00+00:00">Friday, 10th April 2026 · 6:00 PM</time>
+–
 <time class="dt-end"
-                  datetime="2026-04-10T20:00:00+00:00">08:00 PM</time>
-</p>
-<p>
-Time zone:
-<span class="timezone" data-timezone="UTC" data-timezone-offset="0">UTC
+                          datetime="2026-04-10T20:00:00+00:00">8:00 PM</time>
+<abbr class="idno-event-zone" title="UTC">UTC</abbr>
 </span>
-</p>
+<span class="idno-event-local" data-event-local data-start="2026-04-10T18:00:00+00:00" data-end="2026-04-10T20:00:00+00:00" data-label="%s in your time zone" hidden></span>
+</div>
+</li>
+<li class="idno-event-fact">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+<div>
+<span class="p-location">The Library, Springfield</span>
+</div>
+</li>
+</ul>
 </div>
 <div class="idno-entry-body e-content">
 <p>We meet and say hello.</p>
 </div>
+<div class="idno-event-actions">
+<details class="idno-more idno-event-calendar">
+<summary class="idno-btn">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/></svg>
+Add to calendar
+</summary>
+<div class="idno-more-list">
+<a class="idno-more-item" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Fixture%20meetup&amp;dates=20260410T180000Z%2F20260410T200000Z&amp;details=A%20meetup%0A%0A{site}%2F2026%2Ffixture-meetup&amp;location=The%20Library%2C%20Springfield" target="_blank" rel="noopener nofollow">Google Calendar</a>
+<a class="idno-more-item" href="{site}/calendar/event/00000000-0000-4000-8000-000000000015.ics" rel="nofollow">Apple Calendar</a>
+<a class="idno-more-item" href="https://outlook.live.com/calendar/0/action/compose?rru=addevent&amp;subject=Fixture%20meetup&amp;startdt=2026-04-10T18%3A00%3A00Z&amp;enddt=2026-04-10T20%3A00%3A00Z&amp;body=A%20meetup%0A%0A{site}%2F2026%2Ffixture-meetup&amp;location=The%20Library%2C%20Springfield" target="_blank" rel="noopener nofollow">Outlook.com</a>
+<a class="idno-more-item" href="https://outlook.office.com/calendar/0/action/compose?rru=addevent&amp;subject=Fixture%20meetup&amp;startdt=2026-04-10T18%3A00%3A00Z&amp;enddt=2026-04-10T20%3A00%3A00Z&amp;body=A%20meetup%0A%0A{site}%2F2026%2Ffixture-meetup&amp;location=The%20Library%2C%20Springfield" target="_blank" rel="noopener nofollow">Microsoft 365</a>
+<a class="idno-more-item" href="https://calendar.yahoo.com/?v=60&amp;title=Fixture%20meetup&amp;st=20260410T180000Z&amp;et=20260410T200000Z&amp;desc=A%20meetup%0A%0A{site}%2F2026%2Ffixture-meetup&amp;in_loc=The%20Library%2C%20Springfield" target="_blank" rel="noopener nofollow">Yahoo Calendar</a>
+<div class="idno-more-separator"></div>
+<a class="idno-more-item" href="{site}/calendar/event/00000000-0000-4000-8000-000000000015.ics" download rel="nofollow">Download calendar file</a>
+</div>
+</details>
+</div>
+<div class="idno-event-answers">
+<details class="idno-likes idno-rsvps idno-rsvps-yes">
+<summary class="idno-likes-summary">
+<span class="idno-likes-faces" aria-hidden="true"><img class="idno-annotation-avatar" src="https://example.org/gina.png" alt="" /></span>
+<span class="idno-likes-sentence">1 person is going</span>
+</summary>
+<ul class="idno-likes-list">
+<li class="idno-annotation h-cite">
+<img class="idno-annotation-avatar"
+                     src="https://example.org/gina.png"
+                     alt="" />
+<div class="idno-annotation-content">
+<a href="https://example.org/gina" class="p-author h-card idno-annotation-author" rel="nofollow">Gina</a>
+<data class="p-rsvp" value="yes"></data>
+<span class="idno-rsvp-note p-content">Gina will come.</span>
+<span class="idno-entry-meta">
+<a href="https://example.org/gina/rsvp" class="u-url" rel="nofollow"><time class="dt-published" datetime="2026-03-05T13:00:00+00:00">Mar 5, 2026</time></a>
+on
+<a href="https://example.org/gina/rsvp" rel="nofollow">example.org</a>
+</span>
+</div>
+</li>
+</ul>
+</details>
+</div>
+<script src="{site}/IdnoPlugins/Event/event.js" defer></script>
 </div>
 <footer class="idno-entry-footer">
 <div class="idno-entry-footer-bar">

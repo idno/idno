@@ -174,35 +174,80 @@ Bob Member
 </div>
 </div>
 <div class="idno-entry-body">
+<div class="idno-event">
+<div class="idno-event-head">
+<div class="idno-event-date" aria-hidden="true">
+<span class="idno-event-month">May</span>
+<span class="idno-event-day">10</span>
+</div>
+<div class="idno-event-heading">
 <h2 class="idno-entry-title p-name">
 <a href="{site}/2025/bobs-party"
-           class="u-url">Bob&#039;s party</a>
+                   class="u-url">Bob&#039;s party</a>
 </h2>
-<div class="idno-event-details">
-<p class="p-summary">
-<strong>A party</strong>
-</p>
-<p>
-Location:
-<span
-                class="p-location">Bob&#039;s house</span>
-</p>
-<p>
+<p class="idno-event-summary p-summary">A party</p>
+</div>
+</div>
+<ul class="idno-event-facts">
+<li class="idno-event-fact">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+<div>
+<span class="idno-event-when">
 <time class="dt-start"
-                  datetime="2026-05-10T18:00:00+00:00">Sunday, 10th May 2026 06:00 PM</time>
--
+                          datetime="2026-05-10T18:00:00+00:00">Sunday, 10th May 2026 · 6:00 PM</time>
+–
 <time class="dt-end"
-                  datetime="2026-05-10T20:00:00+00:00">08:00 PM</time>
-</p>
-<p>
-Time zone:
-<span class="timezone" data-timezone="UTC" data-timezone-offset="0">UTC
+                          datetime="2026-05-10T20:00:00+00:00">8:00 PM</time>
+<abbr class="idno-event-zone" title="UTC">UTC</abbr>
 </span>
-</p>
+<span class="idno-event-local" data-event-local data-start="2026-05-10T18:00:00+00:00" data-end="2026-05-10T20:00:00+00:00" data-label="%s in your time zone" hidden></span>
+</div>
+</li>
+<li class="idno-event-fact">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+<div>
+<span class="p-location">Bob&#039;s house</span>
+</div>
+</li>
+</ul>
 </div>
 <div class="idno-entry-body e-content">
 <p>Bob has a party.</p>
 </div>
+<div class="idno-event-actions">
+<form action="{site}/rsvp/edit/" method="post" class="idno-event-rsvp">
+<span class="idno-event-rsvp-label" id="rsvp-label-00000000000040008000000000000067">Are you going?</span>
+<span class="idno-event-rsvp-buttons" role="group" aria-labelledby="rsvp-label-00000000000040008000000000000067">
+<button type="submit" name="rsvp" value="yes" class="idno-btn" aria-pressed="false">Going</button>
+<button type="submit" name="rsvp" value="maybe" class="idno-btn" aria-pressed="false">Maybe</button>
+<button type="submit" name="rsvp" value="no" class="idno-btn" aria-pressed="false">Can&#039;t go</button>
+</span>
+<input type="hidden" name="inreplyto" value="{site}/2025/bobs-party">
+<input type="hidden" name="body" value="">
+<input type="hidden" name="access" value="PUBLIC">
+<input type="hidden" name="forward-to" value="{site}/2025/bobs-party">
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/status/edit" />
+</form>
+<details class="idno-more idno-event-calendar">
+<summary class="idno-btn">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/></svg>
+Add to calendar
+</summary>
+<div class="idno-more-list">
+<a class="idno-more-item" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Bob%27s%20party&amp;dates=20260510T180000Z%2F20260510T200000Z&amp;details=A%20party%0A%0A{site}%2F2025%2Fbobs-party&amp;location=Bob%27s%20house" target="_blank" rel="noopener nofollow">Google Calendar</a>
+<a class="idno-more-item" href="{site}/calendar/event/00000000000040008000000000000067.ics" rel="nofollow">Apple Calendar</a>
+<a class="idno-more-item" href="https://outlook.live.com/calendar/0/action/compose?rru=addevent&amp;subject=Bob%27s%20party&amp;startdt=2026-05-10T18%3A00%3A00Z&amp;enddt=2026-05-10T20%3A00%3A00Z&amp;body=A%20party%0A%0A{site}%2F2025%2Fbobs-party&amp;location=Bob%27s%20house" target="_blank" rel="noopener nofollow">Outlook.com</a>
+<a class="idno-more-item" href="https://outlook.office.com/calendar/0/action/compose?rru=addevent&amp;subject=Bob%27s%20party&amp;startdt=2026-05-10T18%3A00%3A00Z&amp;enddt=2026-05-10T20%3A00%3A00Z&amp;body=A%20party%0A%0A{site}%2F2025%2Fbobs-party&amp;location=Bob%27s%20house" target="_blank" rel="noopener nofollow">Microsoft 365</a>
+<a class="idno-more-item" href="https://calendar.yahoo.com/?v=60&amp;title=Bob%27s%20party&amp;st=20260510T180000Z&amp;et=20260510T200000Z&amp;desc=A%20party%0A%0A{site}%2F2025%2Fbobs-party&amp;in_loc=Bob%27s%20house" target="_blank" rel="noopener nofollow">Yahoo Calendar</a>
+<div class="idno-more-separator"></div>
+<a class="idno-more-item" href="{site}/calendar/event/00000000000040008000000000000067.ics" download rel="nofollow">Download calendar file</a>
+</div>
+</details>
+</div>
+<script src="{site}/IdnoPlugins/Event/event.js" defer></script>
 </div>
 <footer class="idno-entry-footer">
 <div class="idno-entry-footer-bar">
