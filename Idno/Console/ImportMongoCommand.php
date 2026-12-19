@@ -202,7 +202,7 @@ final class ImportMongoCommand extends Command
             $pinned = self::text($config['file_path_host'] ?? null) !== null;
             $importer = new MongoImporter($source, $connection, $files, $this->logger, static function () use (&$directory, $pinned): ?string {
                 return $pinned ? null : $directory;
-            }, new \Idno\Upgrade\References\KnownAddresses($this->bootConfig));
+            }, new \Idno\Upgrade\References\KnownAddresses($this->bootConfig), $this->bootConfig->all());
             $result = $importer->run(static function (string $line) use ($output): void {
                 $output->writeln($line, OutputInterface::OUTPUT_PLAIN);
             });

@@ -23,6 +23,6 @@ $kernel->boot();
 $routes = $kernel->getContainer()->get('router')->getRouteCollection();
 
 echo json_encode([
-    'idno_legacy' => $routes->get('idno_legacy')?->getPath(),
+    'idno_fallback' => $routes->get('idno_fallback')?->getPath(),
     'idno_test_ping' => $routes->get('idno_test_ping')?->getPath(),
 ]);

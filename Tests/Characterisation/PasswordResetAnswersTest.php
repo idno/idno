@@ -29,7 +29,7 @@ final class PasswordResetAnswersTest extends SignInSiteCase
 
     private const SIGNED_IN_WHY = 'a member who is signed in is sent to the home page with a message (the pages answered the 403 page saying the account lacks permissions); the page the browser lands on is the home page, which shows the message once (a JSON request keeps its type in the address it is sent to)';
 
-    private const HOST_WHY = 'a request with a malformed Host is served by the legacy router, which has no page for the address now: its 404 page (the legacy page drew the form)';
+    private const HOST_WHY = 'a request with a malformed Host is refused before any page runs: a 400 (the legacy page drew the form)';
 
     private const XHR_WHY = 'an XHR GET gets the headers of the same request that is not XHR';
 
@@ -360,8 +360,8 @@ final class PasswordResetAnswersTest extends SignInSiteCase
     }
 
     /**
-     * Catches: an XHR GET answered with the legacy router's second `Cache-Control` line, a request with a malformed Host served by a page that does not
-     * exist for it, a PUT or DELETE reaching a handler, and a script's POST with no form token forwarded where a script cannot follow (an empty 200 that looks like success) instead of refused,
+     * Catches: an XHR GET answered with the legacy router's second `Cache-Control` line, a request with a malformed Host served a page rather than refused,
+     * a PUT or DELETE reaching a handler, and a script's POST with no form token forwarded where a script cannot follow (an empty 200 that looks like success) instead of refused,
      * with the password changed behind it.
      */
     public function testWhatTheControllersAnswerDifferentlyFromTheLegacyPages(): void
@@ -382,7 +382,7 @@ final class PasswordResetAnswersTest extends SignInSiteCase
         }
 
         foreach ([$valid, '/account/password'] as $path) {
-            $this->assertSame(404, $this->site()->request('GET', $path, ['Host' => 'bad host!'])->status, $path);
+            $this->assertSame(400, $this->site()->request('GET', $path, ['Host' => 'bad host!'])->status, $path);
         }
 
         // the other methods, by a visitor with the token in the address and with none: the legacy router's 404 page, and nothing changes

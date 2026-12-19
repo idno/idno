@@ -13,8 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * A stored file, at `/file/<id>` and `/file/<id>/<name>` (the name is what a download is called): served on a private site too, as the legacy page was
- * registered, and streamed (see `FilePages`). Core still registers the legacy pattern `/file/(:id)(/.*)?`, held by `Idno\Legacy\ControllerRoute`, so that the
- * legacy router's rules decide what a plugin's registration does to it.
+ * registered, and streamed (see `FilePages`).
  */
 #[AsController]
 final class FileController

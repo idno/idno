@@ -17,7 +17,7 @@ final class RoutedActions
     /**
      * Every action that carries the attribute, in `Idno/`, `IdnoPlugins/` and `Tests/Fixtures/`.
      *
-     * @return array<string, array{action: string, hasRoute: bool, hasPage: bool, shell: bool}> route name => the action as `Class::method`, whether it also has a `#[Route]` and a `#[SitePage]`, and whether the page is a kept shell's
+     * @return array<string, array{action: string, hasRoute: bool, hasPage: bool}> route name => the action as `Class::method`, whether it also has a `#[Route]` and a `#[SitePage]`
      */
     public static function actions(): array
     {
@@ -30,7 +30,6 @@ final class RoutedActions
                         'action' => $class . '::' . $method->getName(),
                         'hasRoute' => $method->getAttributes(Route::class) !== [] || (new \ReflectionClass($class))->getAttributes(Route::class) !== [],
                         'hasPage' => $page !== null,
-                        'shell' => $page !== null && $page->shell,
                     ];
                 }
             }

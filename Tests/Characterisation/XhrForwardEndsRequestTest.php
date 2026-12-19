@@ -27,6 +27,8 @@ final class XhrForwardEndsRequestTest extends PrivateSiteTestCase
 
     protected function seedSharedSite(): void
     {
+        // (the legacy pages the controller's pages are held to are served by the Legacy pages plugin)
+        $this->assertTrue((bool) $this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable("LegacyPages");'));
         $this->addUser('ada', 'correct-horse-battery-9', null, true);
         $this->apiKeyOf('ada');
     }

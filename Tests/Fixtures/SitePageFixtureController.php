@@ -73,15 +73,6 @@ final class SitePageFixtureController
     #[SitePage(name: 'Tests\Fixtures\SitePageFixture', methods: ['GET', 'POST', 'PUT'])]
     public function post(Request $request): JsonResponse
     {
-        if ($request->query->get('construct') !== null) {
-            // what the webmention endpoint does for a target: the legacy router builds the page registered for an address (here the shell of a page that takes
-            // no form token) without serving it; who the request is must not change
-            Idno::site()->routes()->getRoute('/_test/fixture-shell-tokenless/');
-            $uuid = Idno::site()->session()->currentUserId();
-
-            return new JsonResponse(['user' => $uuid, 'api' => Idno::site()->session()->isAPIRequest()]);
-        }
-
         return $this->describe($request);
     }
 
@@ -365,25 +356,6 @@ final class SitePageFixtureController
         }
 
         throw $exception;
-    }
-
-    /**
-     * Routing fixtures (IDNO_TEST_CLAIM_ROUTES, TestEventHooks): `claimable` is the path of a shell (ReplacedPage, which the legacy router
-     * still registers: the attribute says `shell`) and `unclaimed` one with no shell. A page another class has been registered for (a plugin's
-     * `addRoute()` or `hijackRoute()`) is served by the legacy router, the controller's route notwithstanding.
-     */
-    #[Route('/{lead}_test/claimable{slash}', name: 'idno_test_claimable', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
-    #[SitePage(name: ReplacedPage::class, shell: true, markdownPermalink: true)]
-    public function claimable(): Response
-    {
-        return new Response('controller');
-    }
-
-    #[Route('/{lead}_test/unclaimed{slash}', name: 'idno_test_unclaimed', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
-    #[SitePage(name: 'Tests\Fixtures\UnclaimedPage')]
-    public function unclaimed(): Response
-    {
-        return new Response('controller');
     }
 
     /** A route whose last parameter may hold any byte: it is not UTF-8 only (`utf8: false`), as the legacy router took any path. */

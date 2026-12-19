@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Idno\Legacy;
 
 use Idno\Core\PageHandler;
+use Idno\Http\ControllerAddresses;
+use Idno\Http\Controller\FallbackController;
 use Idno\Http\Page\SitePage;
 use Idno\Kernel\PluginGate;
 use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
@@ -17,28 +19,28 @@ use Symfony\Component\Routing\RouterInterface;
 
 /**
  * What serves a GET of an address of this site, found as the request is routed and with no page built: a page a controller serves (Symfony's router), else
- * what the legacy route table serves (`PageHandler::routedFor()`, the legacy router's own lookup). The webmention targets and the record resolver both ask it,
- * so the two cannot disagree about what an address is.
+ * a controller action the route table routes to (`PageHandler::routedFor()`). The webmention targets and the record resolver both ask it, so the two cannot
+ * disagree about what an address is.
  *
  * 1. A GET `Request` for the address (see `requestFor()`) is matched by Symfony's router, the router's `RequestContext` set from it and put back as it was, whatever
- *    happens. A route whose controller is a site page (`#[SitePage]`) that `LegacyRouteOverride::handsBack()` does not hand back is the page: its name, the route's
- *    name and its path parameters. A route that is no site page's is no page of the site's: nothing. A plugin's route (`_idno_plugin`) whose plugin is not on
- *    (`PluginGate`) is the legacy router's, as a GET of it is.
- * 2. Otherwise the legacy route table: a class that names a routed action in its own `ACTION` (`#[RoutedByLegacyTable]`) is that action's page; any other class is
- *    found as a legacy class, for the caller to decide whether it takes what it asks.
+ *    happens. A route whose controller is a site page (`#[SitePage]`) is the page: its name, the route's name and its path parameters. A route that is no site
+ *    page's is no page of the site's: nothing. A plugin's route (`_idno_plugin`) whose plugin is not on (`PluginGate`) is the fallback's, as a GET of it is.
+ * 2. The fallback route (an address no route takes in a GET, nor in any other method: `ControllerAddresses`): the route table. A class that names a routed action in its own `ACTION` (`#[RoutedByLegacyTable]`) is that
+ *    action's page; anything else is nothing.
  *
- * It needs the legacy application booted (the dispatcher is a service closure); a caller checks first.
+ * It needs the legacy application booted (the route table is a service closure); a caller checks first.
  */
 final class LegacyRouteLookup
 {
     /**
-     * @param \Closure(): LegacyDispatcher $dispatcher
+     * @param \Closure(): PageHandler $routes
      */
     public function __construct(
         private readonly RouterInterface $router,
-        #[AutowireServiceClosure(LegacyDispatcher::class)]
-        private readonly \Closure $dispatcher,
+        #[AutowireServiceClosure(PageHandler::class)]
+        private readonly \Closure $routes,
         private readonly PluginGate $plugins,
+        private readonly ControllerAddresses $controllers,
     )
     {
     }
@@ -73,34 +75,35 @@ final class LegacyRouteLookup
     public function find(Request $request): ?FoundRoute
     {
         $match = $this->match($request);
-        if ($match !== null && ($route = $match['_route'] ?? null) !== 'idno_legacy') {
-            // a route of Symfony's own that is no page of the site's (and no legacy page) is not one a GET of the address shows
+        if ($match !== null && ($route = $match['_route'] ?? null) !== FallbackController::ROUTE) {
+            // a route of Symfony's own that is no page of the site's is not one a GET of the address shows
             $controller = $match['_controller'] ?? null;
             $page = is_string($controller) || is_array($controller) ? SitePage::of($controller) : null;
             if ($page === null || !is_string($route)) {
                 return null;
             }
-            // a plugin that is not on has no page here: the address is the legacy router's (PluginRouteGate)
+            // a plugin that is not on has no page here: the address is the fallback's (PluginRouteGate)
             $plugin = $match['_idno_plugin'] ?? null;
             if (is_string($plugin) && !$this->plugins->isEnabled($plugin)) {
                 return $this->fromTable($request);
             }
-            if (LegacyRouteOverride::handsBack($page, ($this->dispatcher)()->routes(), $request)) {
-                return $this->fromTable($request);
-            }
 
             return new FoundRoute($page->name, $route, $this->argumentsOf($route, $match), null, is_string($plugin) ? $plugin : null);
+        }
+        // an address a controller takes in another method is that page's, which a GET is not: nothing (as LegacyRoutedPages answers it)
+        if ($match !== null && $this->controllers->takenByAController($request)) {
+            return null;
         }
 
         return $this->fromTable($request);
     }
 
     /**
-     * What the legacy route table serves the request with.
+     * The controller action the route table routes the request to; null when the table names none.
      */
     private function fromTable(Request $request): ?FoundRoute
     {
-        $routed = PageHandler::routedFor(($this->dispatcher)()->routes(), 'GET', PageHandler::toroPath($request));
+        $routed = PageHandler::routedFor(($this->routes)(), 'GET', PageHandler::toroPath($request));
         if ($routed === null) {
             return null;
         }
@@ -112,7 +115,7 @@ final class LegacyRouteLookup
             return new FoundRoute($page->name, $routedBy->route, $routed['arguments'], $class);
         }
 
-        return new FoundRoute('', '', $routed['arguments'], $class);
+        return null;
     }
 
     /**

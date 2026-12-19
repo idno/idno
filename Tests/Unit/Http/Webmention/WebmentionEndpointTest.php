@@ -387,20 +387,6 @@ final class WebmentionEndpointTest extends TestCase
         $this->refusal($this->mention(), 'target_not_found');
     }
 
-    public function testALegacyPageReceivesThroughItsOwnClosure(): void
-    {
-        $seen = [];
-        $this->resolved = new WebmentionTarget('Plugin\Page', '', ['x'], static function (ReceivedWebmention $mention) use (&$seen): bool {
-            $seen[] = $mention;
-
-            return true;
-        });
-
-        $this->assertSame(202, $this->mention()->getStatusCode());
-        $this->assertCount(1, $seen);
-        $this->assertSame([], $this->received, 'no service took it');
-    }
-
     public function testEveryAnswerIsNeverSniffedAndNothingTheSenderWroteIsMarkupInARefusal(): void
     {
         $this->resolved = null;

@@ -29,7 +29,7 @@ final class AnnotationAnswersTest extends PermalinkSiteCase
      */
     private const METHOD_WHY = 'a method the page does not take is the legacy router\'s 404 page, as for every page that moved to a controller (the legacy page answered the invalid-token redirect, or the site\'s 403 page)';
 
-    private const HOST_WHY = 'a request with a malformed Host is served by the legacy router, which has no page for the address now: its 404 page (the legacy page drew the list)';
+    private const HOST_WHY = 'a request with a malformed Host is refused before any page runs: a 400 (the legacy page drew the list)';
 
     private const CHANGED = [
         'list-post' => self::METHOD_WHY,
@@ -42,7 +42,7 @@ final class AnnotationAnswersTest extends PermalinkSiteCase
         'go-put' => self::METHOD_WHY,
         'go-delete' => self::METHOD_WHY,
         'go-signed-api' => 'the JSON that tells a signed request where to go is sent as application/json (the legacy page sent it as text/html)',
-        'go-malformed-host' => 'a request with a malformed Host is served by the legacy router, which has no page for the address now: its 404 page (the legacy page redirected)',
+        'go-malformed-host' => 'a request with a malformed Host is refused before any page runs: a 400 (the legacy page redirected)',
     ];
 
     /**
@@ -306,8 +306,8 @@ final class AnnotationAnswersTest extends PermalinkSiteCase
         $this->record('list-invalid-utf8', 'GET', '/2026/%FF/annotations/');
         $this->record('list-nul', 'GET', '/2026/%00/annotations/');
         $this->record('list-double-slash', 'GET', '/' . ltrim($list, '/') . '/');
-        $this->assertTheRouters404($this->record('list-malformed-host', 'GET', $list, ['Host' => 'bad host!']), 'a malformed Host, the list');
-        $this->assertTheRouters404($this->record('one-malformed-host', 'GET', $one, ['Host' => 'bad host!']), 'a malformed Host, one annotation');
+        $this->assertSame(400, $this->record('list-malformed-host', 'GET', $list, ['Host' => 'bad host!'])->status, 'a malformed Host, the list');
+        $this->assertSame(400, $this->record('one-malformed-host', 'GET', $one, ['Host' => 'bad host!'])->status, 'a malformed Host, one annotation');
         // The methods the page does not take, with no form token (a state-changing request carries one): nothing is changed whatever the answer. A page a
         // controller serves answers the methods it declares: the others are the legacy router's 404 page (the legacy page answered a request with no form
         // token with a redirect or the 403 page, one with a token with what its own handlers did: it had none)
@@ -371,9 +371,9 @@ final class AnnotationAnswersTest extends PermalinkSiteCase
         $expected = str_replace("pragma: no-cache\n", "pragma: no-cache\nvary: Accept\n", $expected);
         $this->assertNotSame($recorded, $expected, 'the recording holds the legacy type');
         $this->assertSame($expected, self::normalise($signed, $this->baseUrl()));
-        // the router's 404 page: a malformed Host is served by the legacy router, which has no page for the address, and the methods the page does not take
-        // are not its (the legacy page redirected a request with a malformed Host, and answered the others with the invalid-token redirect or the 403 page)
-        $this->assertTheRouters404($this->recordGo('go-malformed-host', 'GET', $code, ['Host' => 'bad host!']), 'a malformed Host');
+        // a malformed Host is refused before any page runs (the legacy page redirected it), and the methods the page does not take are the site's 404 page
+        // (the legacy page answered them with the invalid-token redirect or the 403 page)
+        $this->assertSame(400, $this->recordGo('go-malformed-host', 'GET', $code, ['Host' => 'bad host!'])->status, 'a malformed Host');
         $this->assertTheRouters404($this->recordGo('go-post', 'POST', $code, [], 'visitor', ['x' => 'y']), 'POST');
         $this->assertTheRouters404($this->recordGo('go-put', 'PUT', $code, [], 'visitor', ['x' => 'y']), 'PUT');
         $this->assertTheRouters404($this->recordGo('go-delete', 'DELETE', $code), 'DELETE');

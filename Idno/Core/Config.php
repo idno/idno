@@ -26,13 +26,16 @@ namespace Idno\Core {
     class Config extends \Idno\Common\Component
     {
 
+        /** The plugins a site runs on while its settings hold no list of plugins (the boot configuration's `initial_plugins` replaces them entry by entry) */
+        public const INITIAL_PLUGINS = array('Status', 'Text', 'Photo', 'IndiePub', 'ActivityPub', 'Portfolios');
+
         public $config = array(
             'database'               => 'mysql',
             'dbname'                 => 'idno', // Default database name
             'sessionname'            => 'idno', // Default session name
             'boolean_search'         => true, // Should search be boolean?
             'open_registration'      => true, // Can anyone register for this system?
-            'initial_plugins'        => array('Status', 'Text', 'Photo', 'IndiePub', 'ActivityPub', 'Portfolios'),
+            'initial_plugins'        => self::INITIAL_PLUGINS,
             'plugins'                => array(), // Default plugins
             'assets'                 => [],    // Assets to be included: the names of templates under assets/ (none ships)
             'themes'                 => array(),

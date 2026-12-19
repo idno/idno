@@ -22,7 +22,9 @@ use Idno\Upgrade\References\StoredStorageCredentials;
  * ...` for a key the settings table refuses). With none usable the settings stay empty.
  *
  * The settings are the 1.x document as it was, but for what HomepageTypesPlugin::added() does: when `default_feed_content` is a non-empty list it appends
- * the home page plugin to the stored `plugins` (leaving only the names in that list); the read-back holds the document with it.
+ * the home page plugin to the stored `plugins` (leaving only the names in that list); and LegacyPagesPlugin::added(), which appends the plugin that
+ * serves a 1.x plugin's pages, for every site; the read-back holds the document with them. Both read the boot configuration (`$boot`, BootConfig::all()) to
+ * keep the plugins the site ran on (StoredPlugins).
  * And for what RetiredHub::without() does: the hub 1.x filled in for every site is not carried over.
  *
  * A config table holds a handful of rows; one with more than MAX_ROWS stops the upgrade with a message.
@@ -33,10 +35,14 @@ final class ConfigCopier
 {
     public const MAX_ROWS = 1000;
 
+    /**
+     * @param array<int|string, mixed> $boot the boot configuration (BootConfig::all()): the plugins the site ran on are kept (StoredPlugins)
+     */
     public function __construct(
         private readonly Connection $connection,
         private readonly Dialect $dialect,
         private readonly RowWriter $writer,
+        private readonly array $boot = [],
     )
     {
     }
@@ -70,7 +76,7 @@ final class ConfigCopier
             }
             $reason = DocumentCheck::problem($row['contents']);
             if ($reason === null) {
-                $reason = self::settingsProblem($row['contents']);
+                $reason = $this->settingsProblem($row['contents']);
             }
             if ($reason !== null) {
                 $reasons[$uuid] = $reason;
@@ -131,24 +137,24 @@ final class ConfigCopier
 
     /**
      * The settings a 1.x configuration row makes: its document, with the home page plugin on the list of plugins when the site had chosen its home
-     * page content (HomepageTypesPlugin). Worked out from the SOURCE row each time, so the copy and the verify pass's recompute agree.
+     * page content (HomepageTypesPlugin), and the plugin that serves a 1.x plugin's pages (LegacyPagesPlugin). Worked out from the SOURCE row each time, so the copy and the verify pass's recompute agree.
      *
      * @return array<int|string, mixed>
      */
-    private static function settingsOf(string $contents): array
+    private function settingsOf(string $contents): array
     {
         $document = json_decode($contents, true);
 
-        return is_array($document) ? RetiredHub::without(HomepageTypesPlugin::added($document)) : [];
+        return is_array($document) ? RetiredHub::without(LegacyPagesPlugin::added(HomepageTypesPlugin::added($document, $this->boot), $this->boot)) : [];
     }
 
     /**
      * Why the settings table cannot hold the document (SettingsRecordStore::rowsOf()), or null.
      */
-    private static function settingsProblem(string $contents): ?string
+    private function settingsProblem(string $contents): ?string
     {
         try {
-            SettingsRecordStore::rowsOf(self::settingsOf($contents));
+            SettingsRecordStore::rowsOf($this->settingsOf($contents));
         } catch (\InvalidArgumentException $e) {
             return RowWriter::reason('cannot be the settings: ' . $e->getMessage());
         }
@@ -176,7 +182,7 @@ final class ConfigCopier
     private function writeSettings(string $contents): ?string
     {
         try {
-            $rows = SettingsRecordStore::rowsOf(self::settingsOf($contents));
+            $rows = SettingsRecordStore::rowsOf($this->settingsOf($contents));
         } catch (\InvalidArgumentException $e) {
             return RowWriter::reason('cannot be the settings: ' . $e->getMessage());
         }

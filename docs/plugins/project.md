@@ -41,6 +41,7 @@ How each of these appears on the fediverse and on the AT Protocol is on [Content
 | Moderation | No | Members report posts, comments and people. Administrators review the reports, take content down and ban accounts. See [Moderation](../admin/moderation.md). |
 | Homepage content (`HomepageTypes`) | No | Choose which kinds of post your homepage lists. Without it, the homepage lists every kind. See [Site settings](../admin/site-settings.md#homepage-content). |
 | Custom CSS (`Styles`) | No | A stylesheet editor to change how your site looks without writing a theme. See [Plugin settings](../admin/plugin-settings.md#custom-css). |
+| Legacy pages (`LegacyPages`) | No | Keeps the pages of plugins written for Idno 1.x working until those plugins are updated. Enable it only if a plugin you rely on shows "page not found" for its pages. See [Upgrading Idno](../install/upgrade.md). |
 
 ## Console plugins
 

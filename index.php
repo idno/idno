@@ -3,9 +3,8 @@
 /**
  * Idno front controller: every HTTP request starts here.
  *
- * The Symfony kernel (Idno\Kernel) handles the request. Routes defined the new way
- * (controllers with #[Route] attributes) are matched first; everything else is served by
- * the legacy router through Idno\Legacy\LegacyController.
+ * The Symfony kernel (Idno\Kernel) handles the request: a controller's route, else an address
+ * the site's route table holds (a post's permalink, a profile), else the site's 404 page.
  *
  * Project homepage:    https://idno.co/
  * Project repo:        https://github.com/idno/idno

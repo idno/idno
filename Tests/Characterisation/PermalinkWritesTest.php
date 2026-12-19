@@ -38,12 +38,14 @@ final class PermalinkWritesTest extends PermalinkSiteCase
     private const CHANGED = [
         'delete-no-token-owner' => 'a DELETE with no form token is refused with the site\'s 403 page, nothing reported and nobody mailed (the legacy page threw the exception of a timed out page: the reported 500 page)',
         'delete-visitor' => 'the same, for a visitor',
-        'put-no-token-owner' => 'a PUT with no form token is refused the same way (it was the reported 500 page)',
+        'put-token-owner' => 'a PUT is the site\'s 404 page, as a PATCH already was: the permalink takes GET, POST and DELETE only (the legacy page, which had no handler for it, forwarded a request with a valid token)',
+        'put-no-token-owner' => 'the same, without the form token (the legacy page refused it with the 403 page, and before that with the reported 500 page)',
         'put-visitor' => 'the same, for a visitor',
         'post-signed-owner' => 'the JSON that tells a signed request where to go is sent as application/json (the legacy page sent it as text/html)',
         'post-signed-json-owner' => 'the same',
         'post-signed-missing-post' => 'the same',
         'delete-signed-owner' => 'the same',
+        'post-xhr-no-token-owner' => 'a script\'s POST (`X-Requested-With`) with no form token is the site\'s 403 page, the rule of every site page (the legacy page answered it with an empty JSON 200, as if it had been taken)',
     ];
 
     /** The note the scenario deletes: Bob's, with a fixed id. */
@@ -127,6 +129,14 @@ final class PermalinkWritesTest extends PermalinkSiteCase
         $this->assertStringNotContainsString('{main}', $answer->body, $who . ': no trace of an exception');
         $this->assertSame([], $this->mailLog(), $who . ': nobody is mailed');
         $this->assertStringNotContainsString('timed out', $this->serverLogContents(), $who . ': nothing is reported');
+    }
+
+    /** A method the permalink does not take: the site's 404 page, nothing reported and nobody mailed. */
+    private function assertNotFoundAndNotReported(SiteResponse $answer, string $who): void
+    {
+        $this->assertSame(404, $answer->status, $who);
+        $this->assertStringContainsString('This page can&#039;t be found.', $answer->body, $who);
+        $this->assertSame([], $this->mailLog(), $who . ': nobody is mailed');
     }
 
     /**
@@ -280,7 +290,7 @@ final class PermalinkWritesTest extends PermalinkSiteCase
         $this->record('post-token-private-post-visitor', 'POST', '/' . $paths['bob-owner'], $elsewhere, 'member', ['__bTk' => $this->tokenOf('member'), 'body' => 'x'], $this->scrubAll());
         // an XHR request and a JSON one
         $xhr = ['X-Requested-With' => 'XMLHttpRequest'];
-        $this->record('post-xhr-no-token-owner', 'POST', $note, $xhr, 'owner', ['body' => 'x'], $this->scrubAll());
+        $this->assertSame(403, $this->record('post-xhr-no-token-owner', 'POST', $note, $xhr, 'owner', ['body' => 'x'], $this->scrubAll())->status, 'a script\'s POST with no form token is refused');
         $this->record('post-xhr-token-owner', 'POST', $note, $xhr, 'owner', ['__bTk' => $this->tokenOf('owner'), 'body' => 'Bob changes it by XHR.'], $this->scrubAll());
         $this->record('post-json-no-token-owner', 'POST', $note . '?_t=json', [], 'owner', ['body' => 'x'], $this->scrubAll());
         $this->record('post-json-token-owner', 'POST', $note . '?_t=json', [], 'owner', ['__bTk' => $this->tokenOf('owner'), 'body' => 'Bob changes it, as JSON.'], $this->scrubAll());
@@ -303,9 +313,9 @@ final class PermalinkWritesTest extends PermalinkSiteCase
         $this->record('delete-token-missing-post-admin', 'DELETE', '/2026/no-such-slug-here?__bTk=' . $this->tokenOf('admin'), $referer, 'admin', null, $this->scrubAll());
 
         // the methods the page has no handler for
-        $this->record('put-token-owner', 'PUT', $note . '?__bTk=' . $this->tokenOf('owner'), [], 'owner', ['body' => 'x'], $this->scrubAll());
-        $this->assertRefusedAndNotReported($this->record('put-no-token-owner', 'PUT', $note, [], 'owner', ['body' => 'x'], $this->scrubAll()), 'the owner\'s PUT');
-        $this->assertRefusedAndNotReported($this->record('put-visitor', 'PUT', $note, [], 'visitor', ['body' => 'x'], $this->scrubAll()), 'a visitor\'s PUT');
+        $this->assertNotFoundAndNotReported($this->record('put-token-owner', 'PUT', $note . '?__bTk=' . $this->tokenOf('owner'), [], 'owner', ['body' => 'x'], $this->scrubAll()), 'the owner\'s PUT with the token');
+        $this->assertNotFoundAndNotReported($this->record('put-no-token-owner', 'PUT', $note, [], 'owner', ['body' => 'x'], $this->scrubAll()), 'the owner\'s PUT');
+        $this->assertNotFoundAndNotReported($this->record('put-visitor', 'PUT', $note, [], 'visitor', ['body' => 'x'], $this->scrubAll()), 'a visitor\'s PUT');
         $this->record('patch-token-owner', 'PATCH', $note . '?__bTk=' . $this->tokenOf('owner'), [], 'owner', ['body' => 'x'], $this->scrubAll());
         $this->record('patch-visitor', 'PATCH', $note, [], 'visitor', ['body' => 'x'], $this->scrubAll());
 

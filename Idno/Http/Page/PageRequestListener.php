@@ -71,6 +71,21 @@ final class PageRequestListener
             throw new \LogicException('#[Cache] is not applied to a site page: ask for caching with PageContext::setCaching() (or setNoCache()).');
         }
         $request = $event->getRequest();
+        // An address nothing serves: the page is begun (`page/ready`), its template type is read from the request, and the controller answers the 404,
+        // whatever the method. No walled garden, form token or page event of its own: there is no page to protect.
+        if ($page->notFound) {
+            $context = new PageContext($request, $page);
+            $context->attachTo($request);
+            $lifecycle = ($this->lifecycle)();
+            try {
+                $lifecycle->begin($context);
+                $lifecycle->detectTemplateType($context);
+            } catch (\Error $error) {
+                throw new PageError($error);
+            }
+
+            return;
+        }
         // A method the page did not declare never reaches it with another method's semantics: nothing is begun, no event fires.
         if (!$page->allows($request->getMethod())) {
             throw new MethodNotAllowedHttpException($page->allowedMethods());

@@ -10,13 +10,19 @@ use Tests\Support\PrivateSiteTestCase;
  * The site's own form and delete serve a content type's addresses only where its plugin asked for them (`PageHandler::addContentEditRoute()` and `addContentDeleteRoute()`), and a plugin's
  * own page keeps its addresses: on a site with `IDNO_TEST_CLAIM_ROUTES=content-pages` (`Tests\Fixtures\TestEventHooks`), a third-party content type with an
  * edit page of its own (`/thirdparty/edit/`), one that opts in (`/optedin/edit/`, `/optedin/delete/<id>`) and a plugin that registers the status form's own
- * pattern for its page after the Status plugin did.
+ * pattern for its page after the Status plugin did. A plugin's own page is an `Idno\Common\Page`, served while the Legacy pages plugin is on, as here.
  */
 final class ContentPagesRoutingTest extends PrivateSiteTestCase
 {
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_TEST_CLAIM_ROUTES' => 'content-pages'];
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->assertTrue((bool) $this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable("LegacyPages");'));
     }
 
     /** The session's form token, as the token endpoint gives it to a script. */

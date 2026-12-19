@@ -17,6 +17,7 @@ use Idno\Storage\SchemaCatalog;
 use Idno\Storage\SchemaMigrator;
 use Idno\Storage\SettingsRecordStore;
 use Idno\Upgrade\HomepageTypesPlugin;
+use Idno\Upgrade\LegacyPagesPlugin;
 use Idno\Upgrade\RetiredHub;
 use Idno\Upgrade\RowWriter;
 use Idno\Upgrade\ServerVersion;
@@ -68,8 +69,9 @@ use Psr\Log\LoggerInterface;
  *     config.ini names MongoDB until the command has exited 0 (touchedTarget() tells the command to
  *     say so after a failure).
  *
- * The settings are the loaded configuration document as it was, but for what HomepageTypesPlugin::added() does to the stored `plugins` (it appends the home page plugin for a site that had chosen its content types); the
- * read-back compares with the document including it.
+ * The settings are the loaded configuration document as it was, but for what HomepageTypesPlugin::added() does to the stored `plugins` (it appends the home page plugin for a site that had chosen its content types)
+ * and LegacyPagesPlugin::added() (it appends the plugin that serves a 1.x plugin's pages, for every site); the read-back compares with the document including them.
+ * Both read the boot configuration (`$boot`, BootConfig::all()) to keep the plugins the site ran on (StoredPlugins).
  *
  * Every other collection is named in the result (`notImported`) and not imported. A \RuntimeException
  * (its message is for the console) stops the import at the first problem it cannot count: a target
@@ -114,6 +116,9 @@ final class MongoImporter
 
     private bool $touched = false;
 
+    /**
+     * @param array<int|string, mixed> $boot the boot configuration (BootConfig::all()): the plugins the site ran on are kept (StoredPlugins)
+     */
     public function __construct(
         private readonly MongoSource $source,
         private readonly Connection $target,
@@ -121,6 +126,7 @@ final class MongoImporter
         private readonly LoggerInterface $logger,
         private readonly ?\Closure $filesFolder = null,
         private readonly ?\Idno\Upgrade\References\KnownAddresses $knownAddresses = null,
+        private readonly array $boot = [],
     )
     {
     }
@@ -362,8 +368,9 @@ final class MongoImporter
                 if ($item['document'] === null) {
                     throw new \InvalidArgumentException($item['reason'] ?? 'the document cannot be read');
                 }
-                // a site that had chosen its home page content keeps the choice: the plugin that reads it is on the stored list
-                $document = RetiredHub::without(HomepageTypesPlugin::added(MongoDocument::unescapeKeys($item['document'])));
+                // a site that had chosen its home page content keeps the choice: the plugin that reads it is on the stored list; and a 1.x site keeps
+                // its plugins' pages: the plugin that serves them is on it too
+                $document = RetiredHub::without(LegacyPagesPlugin::added(HomepageTypesPlugin::added(MongoDocument::unescapeKeys($item['document']), $this->boot), $this->boot));
                 SettingsRecordStore::rowsOf($document);
             } catch (\UnexpectedValueException | \InvalidArgumentException $e) {
                 throw new \RuntimeException(sprintf(

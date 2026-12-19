@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * What the small endpoints' controllers declare: each route and page, and whether a visitor of a private site may reach it (their classes are
- * deleted, so none is a shell). That core still registers their legacy patterns is `Tests/Kernel/SitePageClaimsTest`'s to hold.
+ * deleted, so none is a shell).
  */
 final class DiscoveryControllersTest extends TestCase
 {
@@ -49,7 +49,6 @@ final class DiscoveryControllersTest extends TestCase
             $this->assertSame(['lead' => '', 'slash' => ''], $route->defaults);
         }
         $this->assertSame($name, $page->name);
-        $this->assertFalse($page->shell, 'the class is deleted: no shell is shadowed');
         $this->assertSame($public, $page->publicOnPrivateSite);
     }
 }

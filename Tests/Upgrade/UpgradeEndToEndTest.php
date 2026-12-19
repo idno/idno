@@ -675,9 +675,9 @@ final class UpgradeEndToEndTest extends TestCase
     }
 
     /**
-     * A 1.x site that had chosen which content types its home page lists is upgraded with the HomepageTypes plugin on, and an administrator who switches
-     * it off under Plugins finds it stays off: through further requests, a settings save and a second `idno:upgrade`. Catches: the plugin coming back
-     * after the administrator switched it off, and a site that chose losing its choice in the upgrade.
+     * A 1.x site that had chosen which content types its home page lists is upgraded with the HomepageTypes plugin on (and, as every 1.x site, the
+     * LegacyPages plugin), and an administrator who switches them off under Plugins finds they stay off: through further requests, a settings save and a
+     * second `idno:upgrade`. Catches: a plugin coming back after the administrator switched it off, and a site that chose losing its choice in the upgrade.
      */
     public function testAPluginTheAdministratorSwitchedOffAfterTheUpgradeStaysOff(): void
     {
@@ -689,7 +689,7 @@ final class UpgradeEndToEndTest extends TestCase
         $this->runner()->run(static function (string $line): void {
         });
         $stored = fn (): array => (array) json_decode((string) $this->db()->fetchOne("select value from idno_settings where name = 'plugins'"), true);
-        $this->assertSame(['Status', 'Text', 'HomepageTypes'], $stored(), 'the upgrade enables the plugin for a site that had chosen');
+        $this->assertSame(['Status', 'Text', 'HomepageTypes', 'LegacyPages'], $stored(), 'the upgrade enables the home page plugin for a site that had chosen, and the legacy pages plugin for every 1.x site');
         // The rig keeps HomepageTypes always on, which an administrator cannot switch off: this site's server keeps none on.
         $this->extraEnvironment = ['IDNO_ALWAYSPLUGINS' => 'none'];
         $this->startServer();
@@ -698,9 +698,11 @@ final class UpgradeEndToEndTest extends TestCase
         $this->assertSame(200, $this->request('GET', '/admin/homepage/', $html)['status'], 'the plugin is on: its page is there');
 
         $token = $this->formToken($this->request('GET', '/admin/plugins/', $html)['body'], 'admin/plugins/');
-        $off = $this->request('POST', '/admin/plugins/', $html, http_build_query($token + ['plugin' => 'HomepageTypes', 'plugin_action' => 'uninstall']));
-        $this->assertSame(['action' => 'uninstall', 'status' => true, 'message' => 'The plugin was disabled.'], json_decode($off['body'], true), $off['body']);
-        $this->assertNotContains('HomepageTypes', $stored());
+        foreach (['HomepageTypes', 'LegacyPages'] as $plugin) {
+            $off = $this->request('POST', '/admin/plugins/', $html, http_build_query($token + ['plugin' => $plugin, 'plugin_action' => 'uninstall']));
+            $this->assertSame(['action' => 'uninstall', 'status' => true, 'message' => 'The plugin was disabled.'], json_decode($off['body'], true), $plugin . ': ' . $off['body']);
+            $this->assertNotContains($plugin, $stored());
+        }
         $this->assertSame(404, $this->request('GET', '/admin/homepage/', $html)['status'], 'switched off means not loaded: its page is gone');
 
         $this->assertSame(200, $this->request('GET', '/', ['Accept: text/html'])['status']);
@@ -712,6 +714,7 @@ final class UpgradeEndToEndTest extends TestCase
         $this->assertSame(200, $this->request('GET', '/', ['Accept: text/html'])['status']);
 
         $this->assertNotContains('HomepageTypes', $stored(), 'still off (a settings save stores the plugins the server keeps on as well)');
+        $this->assertNotContains('LegacyPages', $stored(), 'still off: the upgrade switches it on only when it carries a 1.x site over');
         $this->assertSame(['statusupdates'], json_decode((string) $this->db()->fetchOne("select value from idno_settings where name = 'default_feed_content'"), true), 'the choice is kept');
     }
 

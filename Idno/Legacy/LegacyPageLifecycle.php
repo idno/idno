@@ -149,7 +149,7 @@ final class LegacyPageLifecycle implements PageLifecycle
         if ($context->markdownSuffixRequested()) {
             $page->selectMarkdownIfWanted();
         }
-        $site->template()->autodetectTemplateType();
+        $this->detectTemplateType($context);
 
         $method = $context->request()->getMethod();
         $data = ['page_class' => $context->page()->name, 'arguments' => $context->arguments()];
@@ -166,6 +166,14 @@ final class LegacyPageLifecycle implements PageLifecycle
             $this->requireFormToken($method, $page, $context->request());
         }
         $site->events()->triggerEvent('page/' . strtolower($method), $data);
+    }
+
+    /**
+     * Picks the template type from the request's `Accept` header, as a legacy page did once its visitor was let in.
+     */
+    public function detectTemplateType(PageContext $context): void
+    {
+        Idno::site()->template()->autodetectTemplateType();
     }
 
     /**

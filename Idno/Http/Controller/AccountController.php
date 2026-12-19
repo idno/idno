@@ -16,8 +16,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * The member's own account pages. The class asks for a signed-in member the site lets write, so every action does (a signed API request never gets this
  * far: these are account pages, which an API key must not change). The form that reads and the form that saves are two actions on one address, the one
- * that reads declared first. Core still registers each legacy pattern, held by `Idno\Legacy\ControllerRoute`, so that the legacy router's rules decide
- * what a plugin's registration does to it.
+ * that reads declared first.
  */
 #[AsController]
 #[IsGranted(SitePermission::WRITE)]

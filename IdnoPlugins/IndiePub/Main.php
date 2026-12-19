@@ -26,18 +26,10 @@ namespace IdnoPlugins\IndiePub {
         }
 
         /**
-         * Reserves the IndieAuth and Micropub addresses and the member's account pages for this plugin's controllers, and adds the discovery links to the page head and the entry to the account menu.
+         * Adds the discovery links to the page head and the entry to the account menu. The IndieAuth and Micropub addresses and the member's account pages are its controllers' routes.
          */
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->reserveForController('/indieauth/auth/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/indieauth/approve/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/indieauth/token/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/micropub/endpoint/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/account/indiepub/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/account/indiepub/revoke/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/account/indiepub/add/?');
-
             \Idno\Core\Idno::site()->template()->extendTemplate('shell/head', 'indiepub/shell/head');
             \Idno\Core\Idno::site()->template()->extendTemplate('account/menu/items', 'account/menu/items/indiepub');
         }

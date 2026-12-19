@@ -25,7 +25,7 @@ final class DraftsPageTest extends PermalinkSiteCase
 
     private const METHOD_WHY = 'a method the page does not take is the legacy router\'s 404 page, as for every page that moved to a controller (the legacy page answered the invalid-token redirect)';
 
-    private const HOST_WHY = 'a request with a malformed Host is served by the legacy router, which has no page for the address now: its 404 page (the legacy page drew the answer for the request)';
+    private const HOST_WHY = 'a request with a malformed Host is refused before any page runs: a 400 (the legacy page drew the answer for the request)';
 
     private const XHR_WHY = 'an XHR GET gets the headers of the same request that is not XHR';
 
@@ -186,14 +186,14 @@ final class DraftsPageTest extends PermalinkSiteCase
         }
     }
 
-    /** A method the drafts page does not take, and a request with a malformed Host, reach the legacy router, which has no page for the address: its 404 page. */
-    public function testOtherMethodsAndAMalformedHostAreTheRoutersNotFoundPage(): void
+    /** A method the drafts page does not take is the site's 404 page, and a request with a malformed Host is refused before any page runs. */
+    public function testOtherMethodsAreTheSites404AndAMalformedHostIsRefused(): void
     {
         $answers = [
             'drafts-post-visitor' => $this->site()->request('POST', '/drafts/', [], ['a' => 'b']),
             'drafts-post-owner-with-token' => $this->site()->request('POST', '/drafts/', $this->asViewer('owner'), ['a' => 'b', '__bTk' => $this->tokenOf('owner')]),
-            'drafts-malformed-host' => $this->site()->request('GET', '/drafts/', ['Host' => 'bad host!']),
         ];
+        $this->assertSame(400, $this->site()->request('GET', '/drafts/', ['Host' => 'bad host!'])->status, 'drafts-malformed-host');
         foreach ($answers as $case => $answer) {
             $this->assertSame(404, $answer->status, $case);
             $this->assertStringContainsString("This page can't be found", html_entity_decode($answer->body, ENT_QUOTES), $case);

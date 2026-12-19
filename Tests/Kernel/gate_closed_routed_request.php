@@ -11,7 +11,7 @@ if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg') {
 /**
  * Subprocess helper for SchemaGateBootTest: boots the kernel as the front controller does, on the database the environment names (IDNO_DBNAME), and
  * handles a request for the address of a page routed by the legacy table while the schema gate is closed. Prints one line of JSON: whether the legacy
- * application booted, the status, whether the legacy router's dispatcher was built, and whether the request was given the router's choice or routed.
+ * application booted, the status, whether the route table was built, and whether the request was given the router's choice or routed.
  *
  * Usage: IDNO_DBNAME=<database> php gate_closed_routed_request.php
  */
@@ -26,7 +26,7 @@ $response = $kernel->handle($request);
 echo json_encode([
     'legacy' => $kernel->legacyBooted(),
     'status' => $response->getStatusCode(),
-    'dispatcher' => $kernel->getContainer()->initialized(\Idno\Legacy\LegacyDispatcher::class),
+    'table' => $kernel->getContainer()->initialized(\Idno\Core\PageHandler::class),
     'choice' => $request->attributes->has('_idno_legacy_choice'),
     'routed' => $request->attributes->has('_idno_legacy_routed'),
 ]) . "\n";

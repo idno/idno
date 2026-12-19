@@ -10,7 +10,6 @@ use Idno\Http\Page\SitePage;
 use Idno\Kernel;
 use Idno\Legacy\HeaderQueue;
 use Idno\Legacy\LegacyHeaderReconciler;
-use Idno\Legacy\LegacyResponse;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\Request;
@@ -281,7 +280,7 @@ final class LegacyHeaderReconcilerTest extends TestCase
         $this->assertNotContains('remove Date', $queue->calls);
     }
 
-    public function testNonSitePageAndLegacyResponsesAreLeftAlone(): void
+    public function testResponsesThatAreNoSitePagesAreLeftAlone(): void
     {
         $reconciler = new LegacyHeaderReconciler($this->kernel(), $queue = new RecordingHeaderQueue(self::SESSION));
 
@@ -296,13 +295,6 @@ final class LegacyHeaderReconcilerTest extends TestCase
         $sub = new Response('x');
         $reconciler->onResponse($this->event($request, $sub, HttpKernelInterface::SUB_REQUEST));
         $this->assertTrue($sub->headers->has('Cache-Control'));
-
-        // a response a legacy page writes itself
-        $legacy = new LegacyResponse(static function (): void {
-        });
-        $legacy->headers->set('Cache-Control', 'public');
-        $reconciler->onResponse($this->event($request, $legacy));
-        $this->assertTrue($legacy->headers->hasCacheControlDirective('public'));
 
         $this->assertSame([], $queue->calls);
 

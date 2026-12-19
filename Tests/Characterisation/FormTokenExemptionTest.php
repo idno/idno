@@ -61,7 +61,7 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
 
     protected function siteEnvironment(): array
     {
-        return ['IDNO_TEST_RECORD_PAGES' => self::$recordFile, 'IDNO_TEST_FIXTURE_SHELL' => '1'];
+        return ['IDNO_TEST_RECORD_PAGES' => self::$recordFile];
     }
 
     protected function siteIni(): array
@@ -162,11 +162,11 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
     }
 
     /**
-     * @return array<string, array{0: string}> the pages that take a request with no form token: the controller's and its shell's
+     * @return array<string, array{0: string}> the pages that take a request with no form token
      */
     public static function pages(): array
     {
-        return ['the controller' => [self::TOKENLESS], 'the shell' => ['/_test/fixture-shell-tokenless/']];
+        return ['the controller' => [self::TOKENLESS]];
     }
 
     /** What each `case` of the fixture answers: the status (null: any below 400) for a POST. */
@@ -314,41 +314,5 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
         $this->assertSame(200, $ok->status);
         $this->assertSame(['page/ready', 'page/head', 'page/post'], array_column($okEvents, 'event'));
         $this->assertTrue($ok->json()['site_page'], 'a page without the exemption is begun as it was');
-    }
-
-    public function testConstructingAShellDuringAnOrdinaryRequestChangesNothing(): void
-    {
-        $cookie = $this->administratorCookie();
-        $xhr = ['Cookie' => $cookie, 'X-Requested-With' => 'XMLHttpRequest'];
-        $token = $this->site()->request('GET', 'service/security/csrftoken/', $xhr)->json()['token'];
-
-        $response = $this->site()->request('POST', '/_test/site-page/post?construct=1', ['Cookie' => $cookie], ['__bTk' => $token]);
-
-        $this->assertSame(200, $response->status, $response->body);
-        $this->assertIsString($response->json()['user'], 'the page that only builds the shell is still the member\'s request');
-        $this->assertFalse($response->json()['api']);
-        $this->assertSame($token, $this->site()->request('GET', 'service/security/csrftoken/', $xhr)->json()['token'], 'and the session is intact');
-        $this->assertStringContainsString('session/logout', $this->site()->request('GET', '/_test/site-page/draw-new?case=draw', ['Cookie' => $cookie])->body);
-    }
-
-    public function testAGetOfTheExemptShellKeepsTheBrowsersUserAndItsPostIsNobodyAtEveryEvent(): void
-    {
-        $cookie = $this->administratorCookie();
-        $shell = '/_test/fixture-shell-tokenless/';
-
-        [$get, $getEvents] = $this->recorded('GET', $shell, ['Cookie' => $cookie]);
-        $this->assertIsString($get->json()['user'], 'a GET is the member\'s');
-        $this->assertContains('page/ready', array_column($getEvents, 'event'));
-        foreach ($getEvents as $event) {
-            $this->assertIsString($event['user'], $event['event']);
-        }
-
-        [$post, $events] = $this->recorded('POST', $shell, ['Cookie' => $cookie]);
-        $this->assertSame(200, $post->status, $post->body);
-        $this->assertNull($post->json()['user']);
-        $this->assertContains('page/ready', array_column($events, 'event'), 'the shell\'s page/ready is recorded');
-        foreach ($events as $event) {
-            $this->assertNull($event['user'], 'nobody at ' . $event['event']);
-        }
     }
 }

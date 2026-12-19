@@ -54,13 +54,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->autoconfigure(false)
         ->tag('doctrine.middleware');
 
-    // The registrations of a "plugin" that come after every core component's (IDNO_TEST_CLAIM_ROUTES, `moved-*`): see Tests\Fixtures\LateRoutes. Inert otherwise.
-    $container->services()
-        ->set(\Tests\Fixtures\LateRoutes::class)
-        ->autowire(false)
-        ->autoconfigure(false)
-        ->tag('kernel.event_listener', ['event' => 'kernel.request', 'priority' => 1000]);
-
     // When the environment variable IDNO_TEST_TEMPLATE_TRACE names a file, every template draw of a request appends
     // a line to it (type, name, the file found): see Tests\Fixtures\TemplateTrace. Inert otherwise.
     $container->services()
@@ -98,18 +91,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ->autoconfigure();
     }
 
-    // The fixture page a controller and a shell both serve through one service (FixtureShellPages: the same answer from both paths).
+    // The page routed by the route table (RoutedFixtureController: no #[Route])
     if ($builder->hasDefinition(\Idno\Http\Page\PageRenderer::class)) {
-        $container->services()
-            ->set(\Tests\Fixtures\FixtureShellPages::class)
-            ->autowire()
-            ->autoconfigure()
-            ->public();
-        $container->services()
-            ->set(\Tests\Fixtures\FixtureShellController::class)
-            ->autowire()
-            ->autoconfigure();
-        // The pages routed by the legacy route table (RoutedFixtureController: no #[Route]), one implementation for the controller and its shell
         $container->services()
             ->set(\Tests\Fixtures\RoutedFixturePages::class)
             ->autowire()

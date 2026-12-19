@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Tests\Kernel;
 
 use Idno\Core\Idno;
-use Idno\Core\Logging;
 use Idno\Http\FrontController;
 use Idno\Kernel;
-use Idno\Legacy\LegacyFallbackListener;
-use Idno\Legacy\LegacyResponse;
+use Idno\Http\Controller\FallbackController;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -25,14 +23,16 @@ final class FrontControllerTest extends TestCase
         $this->kernel = null;
     }
 
-    public function testUnmatchedPathsReachTheLegacyController(): void
+    // An address no page takes, in any method and any spelling, must reach the fallback (the site's 404, or a page the route table routes), never
+    // Symfony's own 404 or 405 page
+    public function testUnmatchedPathsReachTheFallback(): void
     {
         $this->kernel = new Kernel('test', true, bootLegacy: false);
         $this->kernel->boot();
         $router = $this->kernel->getContainer()->get('router');
 
         $paths = ['/', '//', '/this.has.dots/and%20space', '/foo/', '/foo%0Abar', '/%FF', '/feed.xml', '/view/x', '/index.php/foo', '/a%2Fb'];
-        // the feed is a controller's, for the methods the page serves (the legacy router has the others)
+        // the feed is a controller's, for the methods the page serves (the fallback has the others)
         $served = ['/', '//', '/feed.xml'];
         foreach (['GET', 'HEAD', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS', 'PROPFIND'] as $method) {
             foreach ($paths as $path) {
@@ -45,12 +45,12 @@ final class FrontControllerTest extends TestCase
                     'HTTP_HOST' => 'localhost',
                 ]);
                 $match = $router->matchRequest($request);
-                // the home page is a controller's: its root, for the methods the page serves (the legacy router has the others)
+                // the home page is a controller's: its root, for the methods the page serves (the fallback has the others)
                 if (in_array($path, $served, true) && in_array($method, ['GET', 'HEAD', 'OPTIONS'], true)) {
                     continue;
                 }
-                $this->assertSame('idno_legacy', $match['_route'], "$method $path");
-                $this->assertSame(\Idno\Legacy\LegacyController::class, $match['_controller'], "$method $path");
+                $this->assertSame(FallbackController::ROUTE, $match['_route'], "$method $path");
+                $this->assertSame(FallbackController::class, $match['_controller'], "$method $path");
             }
         }
     }
@@ -75,7 +75,7 @@ final class FrontControllerTest extends TestCase
         // what the pattern of the legacy page left out: no type, a digit, a deeper dot
         foreach (['/content/', '/content', '/content/a1', '/content/a.b'] as $path) {
             $request = new Request(server: ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => $path, 'SCRIPT_NAME' => '/index.php', 'SCRIPT_FILENAME' => dirname(__DIR__, 2) . '/index.php', 'HTTP_HOST' => 'localhost']);
-            $this->assertSame('idno_legacy', $router->matchRequest($request)['_route'], $path);
+            $this->assertSame(FallbackController::ROUTE, $router->matchRequest($request)['_route'], $path);
         }
     }
 
@@ -103,7 +103,7 @@ final class FrontControllerTest extends TestCase
         // what is not theirs: no tag, a space in the tag, any other method, a third slash, a longer name
         foreach ([['GET', '/tag/'], ['GET', '/tag'], ['GET', '/tag/a%20b'], ['POST', '/feed.xml'], ['PUT', '/search'], ['DELETE', '/tag/x'], ['PATCH', '/rss.xml'], ['GET', '///feed.xml'], ['GET', '/feeds']] as [$method, $path]) {
             $request = new Request(server: ['REQUEST_METHOD' => $method, 'REQUEST_URI' => $path, 'SCRIPT_NAME' => '/index.php', 'SCRIPT_FILENAME' => dirname(__DIR__, 2) . '/index.php', 'HTTP_HOST' => 'localhost']);
-            $this->assertSame('idno_legacy', $router->matchRequest($request)['_route'], "$method $path");
+            $this->assertSame(FallbackController::ROUTE, $router->matchRequest($request)['_route'], "$method $path");
         }
     }
 
@@ -130,101 +130,31 @@ final class FrontControllerTest extends TestCase
                 }
             }
         }
-        // any other method, and the bookmarklet's address (no page now), are the legacy router's
+        // any other method, and the bookmarklet's address (no page now), are the fallback's
         foreach ([['POST', '/robots.txt'], ['PUT', '/chrome/manifest.json'], ['DELETE', '/search/mentions.json'], ['POST', '/.well-known/webfinger'], ['POST', '/service/security/csrftoken'], ['GET', '/bookmarklet.js']] as [$method, $path]) {
             $request = new Request(server: ['REQUEST_METHOD' => $method, 'REQUEST_URI' => $path, 'SCRIPT_NAME' => '/index.php', 'SCRIPT_FILENAME' => dirname(__DIR__, 2) . '/index.php', 'HTTP_HOST' => 'localhost']);
-            $this->assertSame('idno_legacy', $router->matchRequest($request)['_route'], "$method $path");
+            $this->assertSame(FallbackController::ROUTE, $router->matchRequest($request)['_route'], "$method $path");
         }
     }
 
-    /**
-     * @return array<string, array{0: Request}>
-     */
-    public static function requestsSymfonyRejects(): array
+    // A request Symfony refuses while routing (a malformed Host, a method override that is no method) is answered with its 400, and reaches no page
+    public function testARequestSymfonyRejectsBeforeRoutingIsABadRequest(): void
     {
         $server = ['REQUEST_URI' => '/', 'SCRIPT_NAME' => '/index.php'];
-
-        return [
-            // RouterListener: SuspiciousOperationException "Invalid Host".
-            'malformed Host' => [new Request(server: $server + ['REQUEST_METHOD' => 'GET', 'HTTP_HOST' => 'bad host!'])],
-            // Request::getMethod(): SuspiciousOperationException "Invalid HTTP method override".
-            'invalid method override' => [new Request(server: $server + ['REQUEST_METHOD' => 'POST', 'HTTP_HOST' => 'localhost', 'HTTP_X_HTTP_METHOD_OVERRIDE' => 'BAD METHOD'])],
-        ];
-    }
-
-    /**
-     * Symfony rejects these requests while routing (as BadRequestHttpException); the
-     * legacy front controller served them. They must still reach legacy code, with one
-     * warning in the legacy log format.
-     *
-     * Uses the kernel that booted the legacy application (Tests/_bootstrap.php), through
-     * its http_kernel service, so the warning goes through Idno::site()->logging().
-     *
-     * @dataProvider requestsSymfonyRejects
-     */
-    public function testRequestRejectedBeforeRoutingFallsBackToLegacyWithAWarning(Request $request): void
-    {
-        [$response, $lines] = $this->handleWithLegacyKernel($request);
-
-        $this->assertInstanceOf(LegacyResponse::class, $response);
-        $this->assertCount(1, $lines, implode("\n", $lines));
-        $this->assertMatchesRegularExpression(
-            '/Idno \([^)]*\): warning - Request rejected by Symfony before routing \(SuspiciousOperationException\), served by the legacy router instead: /',
-            $lines[0]
-        );
-    }
-
-    public function testRejectedRequestDetailIsSanitisedAndBounded(): void
-    {
-        $server = ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/', 'SCRIPT_NAME' => '/index.php'];
-        foreach (["evil\e[31mred\e[0m\x07bell" => 'evil?[31mred?[0m?bell', str_repeat('a', 6000) . '!' => null] as $host => $expected) {
-            [$response, $lines] = $this->handleWithLegacyKernel(new Request(server: $server + ['HTTP_HOST' => $host]));
-
-            $this->assertInstanceOf(LegacyResponse::class, $response);
-            $this->assertCount(1, $lines);
-            $this->assertDoesNotMatchRegularExpression('/[\x00-\x1F\x7F]/', $lines[0]);
-            $this->assertStringNotContainsString(str_repeat('a', LegacyFallbackListener::MAX_DETAIL_LENGTH), $lines[0]);
-            $this->assertLessThan(1000, strlen($lines[0]));
-            if ($expected !== null) {
-                $this->assertStringContainsString($expected, $lines[0]);
-            }
-        }
-    }
-
-    public function testRejectedRequestIsNotLoggedWhenTheSiteLogLevelIsOff(): void
-    {
-        $logging = Idno::site()->logging();
-        $previous = $logging->loglevel_filter;
-        $logging->setLogLevel(Logging::LEVEL_OFF);
-        try {
-            [$response, $lines] = $this->handleWithLegacyKernel(self::requestsSymfonyRejects()['malformed Host'][0]);
-        } finally {
-            $logging->setLogLevel($previous);
-        }
-
-        $this->assertInstanceOf(LegacyResponse::class, $response);
-        $this->assertSame([], $lines);
-    }
-
-    /**
-     * Handles the request with the kernel that booted the legacy application, without
-     * sending the response, and returns it with the lines written to the PHP error log.
-     *
-     * @return array{0: \Symfony\Component\HttpFoundation\Response, 1: list<string>}
-     */
-    private function handleWithLegacyKernel(Request $request): array
-    {
         $log = tempnam(sys_get_temp_dir(), 'idno-test-log-');
         $previous = ini_set('error_log', $log);
         try {
-            $response = Idno::container()->get('http_kernel')->handle($request);
+            foreach ([
+                'malformed Host' => new Request(server: $server + ['REQUEST_METHOD' => 'GET', 'HTTP_HOST' => 'bad host!']),
+                'invalid method override' => new Request(server: $server + ['REQUEST_METHOD' => 'POST', 'HTTP_HOST' => 'localhost', 'HTTP_X_HTTP_METHOD_OVERRIDE' => 'BAD METHOD']),
+            ] as $label => $request) {
+                $response = Idno::container()->get('http_kernel')->handle($request);
+                $this->assertSame(400, $response->getStatusCode(), $label);
+            }
         } finally {
             ini_set('error_log', (string) $previous);
+            unlink($log);
         }
-        $lines = file($log, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-        unlink($log);
-
-        return [$response, $lines];
     }
 
     public function testOtherExceptionBeforeRoutingIsNotServedByLegacy(): void
@@ -258,7 +188,6 @@ final class FrontControllerTest extends TestCase
         }
 
         $this->assertSame($handler, $handlerAfter, 'the PHP error handler was replaced');
-        $this->assertNotInstanceOf(LegacyResponse::class, $response);
         // Symfony's error page for the RuntimeException.
         $this->assertSame(500, $response->getStatusCode());
         $this->assertStringContainsString('broken before routing', (string) $response->getContent());

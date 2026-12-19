@@ -191,6 +191,35 @@ Support IndieAuth and Micropub for single-user Idno sites. Must be used with a s
 </div>
 </div>
 </div>
+<div class="idno-admin-card" id="plugin-legacypages">
+<div class="idno-plugin-row">
+<div class="idno-plugin-info">
+<div class="idno-plugin-name">
+Legacy pages
+<span class="idno-plugin-version">1.0.0</span>
+</div>
+<div class="idno-plugin-author">
+by
+<a href="https://idno.co">Idno</a>
+</div>
+<div class="idno-plugin-description">
+Keeps the pages of plugins written for Idno 1.x working: each page class a plugin registers is served by the old router, as it was in 1.x. Turn it on only if a plugin you rely on has not been updated.
+</div>
+</div>
+<div class="idno-plugin-action">
+<form action="{site}/admin/plugins/" method="post">
+<input type="hidden" name="plugin" value="LegacyPages">
+<input type="hidden" name="container" value="plugin-legacypages">
+<input type="hidden" name="plugin_action" value="install">
+<button type="submit" class="idno-btn idno-btn-sm idno-btn-enable">Enable</button>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="{site}/admin/plugins/" />
+</form>
+</div>
+</div>
+</div>
 <div class="idno-admin-card" id="plugin-moderation">
 <div class="idno-plugin-row">
 <div class="idno-plugin-info">

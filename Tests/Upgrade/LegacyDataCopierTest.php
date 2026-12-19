@@ -101,7 +101,10 @@ final class LegacyDataCopierTest extends TestCase
             self::assertSame('https://legacy.example/profile/owner', $copied['owner']);
             self::assertSame('published', $copied['publish_status']);
         }
-        self::assertSame(json_decode($configRow['contents'], true), $store->findLatest('config'));
+        // (the copy switches on the plugin that serves a 1.x plugin's pages)
+        $expectedSettings = json_decode($configRow['contents'], true);
+        $expectedSettings['plugins'][] = 'LegacyPages';
+        self::assertSame($expectedSettings, $store->findLatest('config'));
         foreach (LegacyDataCopier::COLLECTIONS as $collection) {
             $counts = $progress->collections[$collection];
             self::assertSame($counts['source'], $counts['copied'] + $counts['rejected'], $collection);
@@ -274,9 +277,11 @@ final class LegacyDataCopierTest extends TestCase
 
         $progress = $this->complete($this->copier());
 
-        self::assertSame(json_decode($newest['contents'], true), $this->store()->findLatest('config'));
+        // A site with no stored list ran on the default plugins: it keeps them, and gets the plugin that serves a 1.x plugin's pages
+        $settings = json_decode($newest['contents'], true) + ['plugins' => [...\Idno\Core\Config::INITIAL_PLUGINS, 'LegacyPages']];
+        self::assertSame($settings, $this->store()->findLatest('config'));
         self::assertSame(
-            array_map(static fn (string $json): string => $json, SettingsRecordStore::rowsOf(json_decode($newest['contents'], true))),
+            array_map(static fn (string $json): string => $json, SettingsRecordStore::rowsOf($settings)),
             $this->settingsRows(),
         );
         $rejects = self::sortRejects($this->rejects());
@@ -353,8 +358,23 @@ final class LegacyDataCopierTest extends TestCase
 
         self::assertTrue($progress->complete);
         $settings = $this->store()->findLatest('config');
-        self::assertSame(['Status', 'Text', 'HomepageTypes'], $settings['plugins'] ?? null);
+        self::assertSame(['Status', 'Text', 'HomepageTypes', 'LegacyPages'], $settings['plugins'] ?? null);
         self::assertSame(['photos'], $settings['default_feed_content'] ?? null);
+    }
+
+    /**
+     * Catches: a site upgraded from 1.x whose plugins' own pages (Idno\Common\Page classes) are not found after the upgrade, because the plugin that
+     * serves them is off; and a copy that fails its own verification once the plugin is added.
+     */
+    public function testASiteFrom1xHasTheLegacyPagesPluginOn(): void
+    {
+        $fixture = $this->fixture();
+        $fixture->insert('config', ['title' => 'My site', 'plugins' => ['Status', 'Text'], 'created' => 1_700_000_500]);
+
+        $progress = $this->complete($this->copier());
+
+        self::assertTrue($progress->complete);
+        self::assertSame(['Status', 'Text', 'LegacyPages'], $this->store()->findLatest('config')['plugins'] ?? null);
     }
 
     /**
@@ -1573,7 +1593,7 @@ final class LegacyDataCopierTest extends TestCase
 
         $progress = $this->complete($this->copier());
 
-        self::assertSame(json_decode($middle['contents'], true), $this->store()->findLatest('config'));
+        self::assertSame(json_decode($middle['contents'], true) + ['plugins' => [...\Idno\Core\Config::INITIAL_PLUGINS, 'LegacyPages']], $this->store()->findLatest('config'));
         $reasons = [];
         foreach ($this->rejects() as $reject) {
             $reasons[$reject['legacy_uuid']] = $reject['reason'];

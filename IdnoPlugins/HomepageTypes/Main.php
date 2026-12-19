@@ -12,12 +12,10 @@ namespace IdnoPlugins\HomepageTypes {
     class Main extends \Idno\Common\Plugin
     {
         /**
-         * Reserves the admin address for this plugin's controller and adds the plugin to the admin menu.
+         * Adds the plugin to the admin menu (its admin page is its controller's route).
          */
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->reserveForController('/admin/homepage/?');
-
             \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'homepagetypes/admin/menu');
         }
 

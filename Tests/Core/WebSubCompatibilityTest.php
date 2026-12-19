@@ -5,7 +5,6 @@ namespace Tests\Core {
     use Idno\Core\Event;
     use Idno\Core\EventDispatcher;
     use Idno\Core\Idno;
-    use Idno\Core\PageHandler;
     use Idno\Core\WebSub;
 
     /**
@@ -193,15 +192,6 @@ namespace Tests\Core {
                 Idno::site()->config()->url . 'pubsub/callback/' . $this->user()->getID() . '/' . $this->admin()->getID(),
                 $url
             );
-        }
-
-        public function testCallbackAddressIsHeldWhereCoreRegistersIt()
-        {
-            $path = '/pubsub/callback/' . $this->user()->getID() . '/' . $this->admin()->getID();
-
-            foreach ([$path, $path . '/'] as $address) {
-                $this->assertSame(\Idno\Legacy\ControllerRoute::class, PageHandler::chosenFor(Idno::site()->routes(), $address), "$address should be held by the placeholder, where core registers it.");
-            }
         }
 
     }

@@ -6,6 +6,7 @@ namespace Idno\Upgrade;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
+use Idno\Config\BootConfig;
 use Idno\Storage\Files\FilesCheck;
 use Idno\Storage\Platform\Dialect;
 use Idno\Storage\SettingsRecordStore;
@@ -168,10 +169,11 @@ final class LegacyDataCopier
         ?int $packetLimit = null,
         ?UploadedFiles $uploadedFiles = null,
         ?KnownAddresses $knownAddresses = null,
+        ?BootConfig $bootConfig = null,
     )
     {
         $this->writer = new RowWriter($connection, $dialect, $types, $packetLimit);
-        $this->config = new ConfigCopier($connection, $dialect, $this->writer);
+        $this->config = new ConfigCopier($connection, $dialect, $this->writer, $bootConfig?->all() ?? []);
         $this->converter = new ReferenceConverter($connection, new UnresolvedReferences($connection), $uploadedFiles, $knownAddresses);
     }
 

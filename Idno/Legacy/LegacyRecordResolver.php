@@ -105,7 +105,7 @@ final class LegacyRecordResolver implements RecordResolver
     {
         $request = $this->routes->requestFor($located);
         $found = $request !== null ? $this->routes->find($request) : null;
-        if ($found === null || $found->isLegacyClass()) {
+        if ($found === null) {
             return null;
         }
         $key = $found->arguments[0] ?? '';

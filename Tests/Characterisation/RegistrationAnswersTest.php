@@ -38,7 +38,7 @@ final class RegistrationAnswersTest extends SignInSiteCase
 
     protected const GROUP = 'registration';
 
-    private const HOST_WHY = 'a request with a malformed Host is served by the legacy router, which has no page for the address now: its 404 page (the legacy page drew the form, and a POST made the account)';
+    private const HOST_WHY = 'a request with a malformed Host is refused before any page runs: a 400 (the legacy page drew the form, and a POST made the account)';
 
     private const METHOD_WHY = 'a method the page does not take is the legacy router\'s 404 page, as for every page that moved to a controller (the legacy page answered the 403 of a missing token, or the redirect home of a page with no handler)';
 
@@ -415,16 +415,16 @@ final class RegistrationAnswersTest extends SignInSiteCase
     }
 
     /**
-     * Catches: a method the page does not take (a PUT or DELETE) or a request with a malformed Host being given the registration page again: the answer is
-     * the site's 404 page, as for every address no page takes, and it makes no account.
+     * Catches: a method the page does not take (a PUT or DELETE) or a request with a malformed Host being given the registration page again: a method is
+     * the site's 404 page, as for every address no page takes, a malformed Host is refused before any page runs, and neither makes an account.
      */
-    public function testOtherMethodsAndAMalformedHostAreTheRoutersNotFoundPage(): void
+    public function testOtherMethodsAreTheSites404AndAMalformedHostIsRefused(): void
     {
         $this->seedRegistration();
         [$cookie, $token] = $this->visitorSession();
         $x = ['name' => 'x'];
+        $this->assertSame(400, $this->site()->request('GET', '/account/register', ['Host' => 'bad host!'])->status, 'GET with a malformed Host');
         $cases = [
-            'GET with a malformed Host' => $this->site()->request('GET', '/account/register', ['Host' => 'bad host!']),
             'PUT' => $this->site()->request('PUT', '/account/register', [], $x),
             'PUT with a token' => $this->site()->request('PUT', '/account/register?__bTk=' . $token, ['Cookie' => $cookie], $x),
             'DELETE' => $this->site()->request('DELETE', '/account/register', [], $x),
@@ -663,8 +663,8 @@ final class RegistrationAnswersTest extends SignInSiteCase
             [$cookie, $token] = $this->visitorSession();
             $answer = $this->site()->request('POST', '/account/register', ['Cookie' => $cookie, 'Host' => 'bad host!'], ['__bTk' => $token] + self::dana());
             $this->answer('register-post-malformed-host', $answer, $this->scrubWithNonce($token));
-            // (the legacy router served the registration of a request whose Host Symfony refused, and made the account: it is the 404 page now)
-            $this->assertSame(404, $answer->status);
+            // (the legacy router served the registration of a request whose Host Symfony refused, and made the account: it is refused now)
+            $this->assertSame(400, $answer->status);
             $this->assertFalse($seen($before, $this->handles()), 'a request with a malformed Host makes no account');
             $this->putBack(true);
 

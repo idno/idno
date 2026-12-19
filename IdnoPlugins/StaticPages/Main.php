@@ -30,26 +30,10 @@ namespace IdnoPlugins\StaticPages {
         }
 
         /**
-         * Reserves the page, category and administration addresses for this plugin's controllers, and adds the plugin to the admin menu.
+         * Adds the plugin to the admin menu. The pages and their administration are its controllers' routes.
          */
         function registerPages()
         {
-
-            \Idno\Core\Idno::site()->routes()->reserveForController('/staticpages?/edit/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/staticpages?/edit/([A-Za-z0-9\-]+)/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/staticpages?/delete/([A-Za-z0-9\-]+)/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/staticpages?/homepage/set/([A-Za-z0-9\-]+)/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/staticpages?/homepage/clear/([A-Za-z0-9\-]+)/?');
-
-            \Idno\Core\Idno::site()->routes()->reserveForController('/admin/staticpages/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/admin/staticpages/add/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/admin/staticpages/edit/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/admin/staticpages/delete/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/admin/staticpages/reorder/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/admin/staticpages/reorder/page/?');
-
-            \Idno\Core\Idno::site()->routes()->reserveForController('/pages/([^/.]+)/?');
-
             \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'staticpages/admin/menu');
         }
 

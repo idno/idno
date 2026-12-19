@@ -28,6 +28,12 @@ final class SitePageDrawingHeadersTest extends PrivateSiteTestCase
         return ['IDNO_TEST_DRAW_HEADERS' => '1'];
     }
 
+    protected function seedSharedSite(): void
+    {
+        // (the legacy page the controller's answer is held to is drawn by the Legacy pages plugin)
+        $this->assertTrue((bool) $this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable("LegacyPages");'));
+    }
+
     /**
      * @return array<string, string>
      */

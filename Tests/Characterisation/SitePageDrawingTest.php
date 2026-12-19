@@ -46,6 +46,8 @@ final class SitePageDrawingTest extends PrivateSiteTestCase
 
     protected function seedSharedSite(): void
     {
+        // (the legacy pages the controller's pages are held to are served by the Legacy pages plugin)
+        $this->assertTrue((bool) $this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable("LegacyPages");'));
         $this->addUser('ada', self::PASSWORD, null, true);
         // a member whose address the site blocks (for the signed request of a blocked member), and one who is neither blocked nor the administrator
         $this->addUser('bob');

@@ -43,29 +43,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Adds the `/admin/` routes (settings, plugins, themes, email, users, export, import, diagnostics,
-         * statistics, legacy tables, welcome and version) and gives them the settings page shell.
+         * Gives the `/admin/` pages the settings page shell.
          */
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/plugins/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/themes/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/email/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/emailtest/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/about/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/users/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/generate/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/rss/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/wxr/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/import/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/diagnostics/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/statistics/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/legacytables/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/welcome/?', \Idno\Legacy\ControllerRoute::class);
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/version/?', \Idno\Legacy\ControllerRoute::class);
-
             // Override the page shell
             \Idno\Core\Idno::site()->template()->addUrlShellOverride('admin', 'settings-shell');
         }

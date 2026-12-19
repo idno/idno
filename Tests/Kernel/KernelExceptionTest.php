@@ -6,7 +6,6 @@ namespace Tests\Kernel;
 
 use Idno\Http\FrontController;
 use Idno\Kernel;
-use Idno\Legacy\LegacyResponse;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -14,9 +13,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Tests\Fixtures\ThrowingController;
 
 /**
- * Exceptions that Symfony handles (before routing, or thrown by a new-style controller):
- * Idno\Legacy\LegacyFallbackListener leaves them alone without building the legacy logger,
- * and Symfony's own log records reach PHP's error log through the error_log handler for
+ * Exceptions that Symfony handles (before routing, or thrown by a new-style controller) are
+ * handled without building the legacy logger, and Symfony's own log records reach PHP's error log through the error_log handler for
  * every channel except "idno" (config/packages/monolog.php).
  */
 final class KernelExceptionTest extends TestCase
@@ -67,7 +65,6 @@ final class KernelExceptionTest extends TestCase
         // "LogicException: The logger needs the legacy application" instead.
         $this->assertNull($result['thrown'], (string) $result['message']);
         $this->assertSame(500, $result['status']);
-        $this->assertNotSame(LegacyResponse::class, $result['response_class']);
         $this->assertTrue($result['error_handler_unchanged']);
         $this->assertStringNotContainsString('The logger needs the legacy application', implode("\n", $lines));
     }
@@ -92,15 +89,6 @@ final class KernelExceptionTest extends TestCase
         $this->assertCount(1, $symfony, implode("\n", $lines));
         $this->assertStringContainsString('RuntimeException', $symfony[0]);
         $this->assertStringContainsString(ThrowingController::MESSAGE, $symfony[0]);
-    }
-
-    public function testARequestForTheLegacyCatchAllLogsNothing(): void
-    {
-        [$result, $lines] = $this->probe('legacy');
-
-        $this->assertNull($result['thrown'], (string) $result['message']);
-        $this->assertSame(LegacyResponse::class, $result['response_class']);
-        $this->assertSame([], $lines);
     }
 
     public function testHandlingAnIgnoredExceptionOnASecondKernelKeepsThePhpErrorHandler(): void

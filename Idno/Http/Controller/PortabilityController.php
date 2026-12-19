@@ -14,10 +14,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * The pages for taking a site's content out. A member's export page and its two feeds are account pages (a signed API request is refused) that ask for a
- * member; the administrator's export page, the start of a full archive, its two feeds and the import page are settings pages that ask for an administrator (a browser
- * session: a signed API request is never one). Each gate is the action's, because the two kinds share the class. Each feed and the start are POSTs, with the
- * session's form token the lifecycle checks; the start's address answers a GET with a redirect to the export page. Core still registers each legacy pattern, held by
- * `Idno\Legacy\ControllerRoute`, so that the legacy router's rules decide what a plugin's registration does to it.
+ * member; the administrator's export page, the start of a full archive, its two feeds and the import page are settings pages that ask for an
+ * administrator (a browser session: a signed API request is never one). Each gate is the action's, because the two kinds share the class. Each feed and
+ * the start are POSTs, with the session's form token the lifecycle checks; the start's address answers a GET with a redirect to the export page.
  */
 #[AsController]
 final class PortabilityController

@@ -21,20 +21,10 @@ namespace IdnoPlugins\Portfolios {
         }
 
         /**
-         * Reserves the portfolio addresses (under a member's profile, and the edit, delete, items and picker pages) for this plugin's controllers, and adds "Add to portfolio" to the menu of a member's own posts.
+         * Adds "Add to portfolio" to the menu of a member's own posts. The portfolio pages (under a member's profile, and the edit, delete, items and picker pages) are its controllers' routes.
          */
         function registerPages()
         {
-            // Ahead of the core route that reads the rest of a profile address as kinds of post
-            $routes = \Idno\Core\Idno::site()->routes();
-            $routes->reserveForController('/profile/([^\/]+)/portfolios/?');
-            $routes->reserveForController('/profile/([^\/]+)/portfolio/([^\/.]+)/?');
-            $routes->reserveForController('/portfolio/edit/?');
-            $routes->reserveForController('/portfolio/edit/([A-Za-z0-9\-]+)/?');
-            $routes->reserveForController('/portfolio/delete/([A-Za-z0-9\-]+)/?');
-            $routes->reserveForController('/portfolio/items/([A-Za-z0-9\-]+)/?');
-            $routes->reserveForController('/portfolio/pick/?');
-
             $template = \Idno\Core\Idno::site()->template();
             // "Add to portfolio" in the "More" menu of a member's own posts
             $template->extendTemplate('content/menu/items', 'portfolios/menuitem');

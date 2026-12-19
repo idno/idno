@@ -22,18 +22,10 @@ namespace IdnoPlugins\Moderation {
         }
 
         /**
-         * Reserves the report and admin addresses for this plugin's controllers, and adds report links to posts, comments and profiles, and the moderation queue to the admin menu.
+         * Adds report links to posts, comments and profiles, and the moderation queue to the admin menu. The report and admin pages are its controllers' routes.
          */
         function registerPages()
         {
-            $routes = \Idno\Core\Idno::site()->routes();
-            $routes->reserveForController('/moderation/report/?');
-            $routes->reserveForController('/admin/moderation/?');
-            $routes->reserveForController('/admin/moderation/settings/?');
-            $routes->reserveForController('/admin/moderation/case/([A-Za-z0-9\-]+)/?');
-            $routes->reserveForController('/admin/moderation/case/([A-Za-z0-9\-]+)/action/?');
-            $routes->reserveForController('/admin/moderation/member/([A-Za-z0-9\-]+)/?');
-
             $template = \Idno\Core\Idno::site()->template();
             $template->extendTemplate('shell/head', 'moderation/shell/head');
             $template->extendTemplate('admin/menu/items', 'moderation/admin/menu');

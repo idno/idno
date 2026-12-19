@@ -239,16 +239,6 @@ namespace Idno\Core {
         }
 
         /**
-         * Registers the callback address hubs call to verify a subscription and to deliver content.
-         */
-        function registerPages()
-        {
-            // Create an endpoint for subscription pings
-            Idno::site()->routes()->addRoute('/' . self::CALLBACK_PATH . ':id/:id/?', \Idno\Legacy\ControllerRoute::class);
-
-        }
-
-        /**
          * Find all hub urls for a given url, by looking at its feeds.
          *
          * Looks for `rel="hub"` links in the page, then in its first RSS or Atom feed. The pages are

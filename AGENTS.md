@@ -24,9 +24,9 @@ documentation site.
 |---|---|---|
 | `docs/agents/testing.md` | Test tiers, the rig (SQLite and MySQL), private sites, recorded answers, the settings matrix, goldens, CI, memory guard | `Tests/`, `phpunit*.xml`, `Tests/rig/`, `.github/workflows/` |
 | `docs/agents/directory-layout.md` | The full directory tree with what each directory holds | any new directory or file placement |
-| `docs/agents/entry-points-and-request-lifecycle.md` | `index.php`, `bin/console`, `Idno/start.php`, the request lifecycle and the four request paths | `index.php`, `bin/console`, `Idno/Kernel.php`, `Idno/Http/FrontController.php` |
+| `docs/agents/entry-points-and-request-lifecycle.md` | `index.php`, `bin/console`, `Idno/start.php`, the request lifecycle and the two request paths | `index.php`, `bin/console`, `Idno/Kernel.php`, `Idno/Http/FrontController.php` |
 | `docs/agents/installation.md` | Web installer, setup step, install commands | `Idno/Install/`, `Idno/Console/Install*.php`, `AdminCreateCommand.php`, `SetupLinkCommand.php` |
-| `docs/agents/routes-and-site-pages.md` | Adding a route, routed pages, shells, the route convention, the page lifecycle, errors, drawing, headers | `Idno/Http/Controller/`, `Idno/Http/Page/`, `Idno/Legacy/Legacy*Page*`, `Idno/Pages/`, `config/routes*` |
+| `docs/agents/routes-and-site-pages.md` | Adding a route, routed pages, the fallback, the Legacy pages plugin, the route convention, the page lifecycle, errors, drawing, headers | `Idno/Http/Controller/`, `Idno/Http/Page/`, `Idno/Legacy/Legacy*Page*`, `Idno/Pages/`, `IdnoPlugins/LegacyPages/`, `config/routes*` |
 | `docs/agents/pages/permalink-and-annotations.md` | Post permalink, shortlink, annotation pages | `PermalinkController`, `AnnotationController`, `Idno/Http/Controller/Permalink/`, `Idno/Pages/Entity/` |
 | `docs/agents/pages/content-editing.md` | A content type's form and delete (`addContentEditRoute()` and `addContentDeleteRoute()`, the generic content pages) | `ContentController`, `Idno/Http/Controller/Content/`, `Idno/Legacy/LegacyContentEditing.php`, `Idno/Legacy/Placeholder/Content*`, `IdnoPlugins/*/Main.php` |
 | `docs/agents/pages/profile.md` | Member profile page | `ProfileController`, `Idno/Http/Controller/Profile/`, `Idno/Pages/User/` |
@@ -92,9 +92,9 @@ index.php, bin/console          HTTP front controller; command line (idno.php an
 Idno/Kernel.php, Kernel/        The Symfony kernel and its compiler passes, cache directory, code fingerprint
 Idno/Config/                    Boot configuration and site settings
 Idno/Http/                      Front controller, page attributes and lifecycle, controllers of site pages, HTTP clients
-Idno/Legacy/                    Shims between the kernel and the legacy application (adapters, placeholders, shells)
+Idno/Legacy/                    Shims between the kernel and the legacy application (adapters, placeholders)
 Idno/Core/, Common/             Legacy singletons, services and base classes (Idno, Config, Session, Entity, Plugin, ...)
-Idno/Pages/                     The three deprecated shells (and the login helpers); no legacy page handler is left
+Idno/Pages/                     The placeholders of the permalink and the profile (and the login helpers); no page handler is left
 Idno/Entities/                  Core entity types (User, File, AccessGroup, ...)
 Idno/Storage/                   Record stores, entity repository, schema migrations, file store (`Files/`)
 Idno/Identity/                  Record ids and published ids: what an address names (`RecordResolver`), the site's addresses
@@ -111,21 +111,19 @@ Tests/                          Unit, kernel, storage, console, upgrade, import,
 docs/agents/                    The area reference files this file points to
 ```
 
-Four kinds of request take four paths through the kernel (`docs/agents/entry-points-and-request-lifecycle.md`):
+Two kinds of page take two paths through the kernel (`docs/agents/entry-points-and-request-lifecycle.md`):
 
-- A **legacy page** (`Idno\Common\Page`: a third-party plugin's page; no core
-  page and no bundled plugin's is one): the router, the catch-all route, `LegacyController`, a
-  `LegacyResponse`. The page writes with `header()`, `echo` and `exit`, and its exceptions are the legacy
-  handler's.
 - A **site page** (a controller marked `#[SitePage]`): the controller calls a page service, which draws
   through `PageRenderer` and returns a `Response`. A listener runs the page's lifecycle around it
   (events, template type, walled garden, form token, headers) and its exceptions are drawn as the site's
   own error pages. This is how every new page is written (`docs/agents/routes-and-site-pages.md`).
-- A **shell** (a deprecated class under `Idno\Pages\` that extends `PageShell`): the legacy path, with
-  every handler delegating to the same page service the controller calls.
 - A **routed page** (a `#[RoutedByLegacyTable]` action, for addresses decided at run time such as a
-  post's permalink): the legacy route table chooses the page class, and when that class names an
-  action, the controller serves the request as a site page.
+  post's permalink): the route table chooses a placeholder class, which names the action, and the
+  controller serves the request as a site page.
+
+An address no route takes reaches the fallback route, the site's 404 page. Core never runs an
+`Idno\Common\Page`: the bundled Legacy pages plugin (`IdnoPlugins/LegacyPages`, off on a new site, switched on once by the upgrade of a 1.x site) serves a
+1.x plugin's page classes while it is on.
 
 New HTTP endpoints are Symfony controllers, not `Idno\Common\Page` classes. A controller that changes
 state for a logged-in browser asks for both a user (`#[IsGranted]`) and the form token
@@ -166,7 +164,7 @@ reach into the legacy application (`Idno::site()`) where that is what they test.
   `FrontController::requestFromGlobals()`)
 - PHP's session is touched only through `Idno\Security\NativeSession` (no `session_*` call but `session_status()`, and no `ini_set('session.…')`, anywhere else:
   `SessionOwnerTest`); to close it early call `Idno::site()->session()->finishEarly()`
-- no dependency on `Idno\Legacy\` (see "Legacy pages and routes")
+- no dependency on `Idno\Legacy\` (see "Site pages, routed pages and legacy pages")
 - a new top-level directory that must not be served (code, configuration, data), or a new
   script meant to be run from the command line, needs
   deny rules in the root `.htaccess`, every sample config in `warmup/webserver-configs/`,
@@ -201,7 +199,7 @@ reach into the legacy application (`Idno::site()`) where that is what they test.
   `\LogicException` saying so. In a unit test, pass a `Psr\Log\NullLogger` (or a test double) to the
   class's constructor directly. The restriction is that the site's level filter is the legacy `Idno\Core\Logging`'s.
 - Never put request data or other untrusted input into a log message without replacing control
-  characters and bounding its length (see `Idno\Legacy\LegacyFallbackListener`).
+  characters and bounding its length (`Idno\Http\Page\LogText::clean()`).
 - `\Idno\Core\Idno::site()->logging()` is the legacy accessor for the same object; do not use
   it in new code.
 - Always pass `$overrideAccess = true` to `save()` on system-level entities (queue events, followers)

@@ -153,50 +153,28 @@ namespace Idno\Core {
         }
 
         /**
-         * Registers the core routes (home page, posts and their annotations, profiles, files, search, tags, robots.txt,
-         * drafts and a few small services), then loads the plugins and the theme.
+         * Registers the core addresses the site decides at run time (a post's permalink and its annotations, a member's profile: every other page is a
+         * controller with routes of its own), then loads the plugins and the theme.
          *
-         * Plugins and the theme load last so a plugin that registers a route for one of these addresses is
-         * handled after the core's registration.
+         * Plugins and the theme load last so a content type registers its own permalink patterns after the core's.
          */
         function registerPages()
         {
             $permalink_route = \Idno\Common\Entity::getPermalinkRoute();
 
             /**
-             * Homepage
-            */
-            $this->routes()->addRoute('/?', '\Idno\Pages\Homepage');
-            // (the feeds, search, tags, small files and the token endpoint are served by controllers: core's registrations stay where they were, held by a
-            // placeholder, so that the legacy router's rules still decide what a plugin's registration does to them: see \Idno\Legacy\ControllerRoute)
-            $this->routes()->addRoute('/feed\.xml', \Idno\Legacy\ControllerRoute::class);
-            $this->routes()->addRoute('/feed/?', \Idno\Legacy\ControllerRoute::class);
-            $this->routes()->addRoute('/rss\.xml', \Idno\Legacy\ControllerRoute::class);
-            // (a content type's name in another language may hold accented letters: the bytes of UTF-8, \x80-\xFF, are part of a name)
-            $this->routes()->addRoute('/content/([A-Za-z\x80-\xFF\-\/]+)', '\Idno\Pages\Homepage');
-
-            /**
-             * Individual entities / posting / deletion
+             * Individual entities
             */
             $this->routes()->addRoute('/view/:id/?', '\Idno\Pages\Entity\View');
-            $this->routes()->addRoute('/s/:id/?', \Idno\Legacy\ControllerRoute::class);
             $this->routes()->addRoute($permalink_route . '/?', '\Idno\Pages\Entity\View');
-            // (the edit, delete and attachment pages are served by controllers: core's registrations stay where they were, held by the placeholder)
-            $this->routes()->addRoute('/edit/:id/?', \Idno\Legacy\ControllerRoute::class);
-            $this->routes()->addRoute('/delete/:id/?', \Idno\Legacy\ControllerRoute::class);
-
-            $this->routes()->addRoute('/attachment/:id/:id/?', \Idno\Legacy\ControllerRoute::class);
 
             /**
              * Annotations
             */
-            // (the pages of a post's annotations are served by controllers: core's registrations stay where they were, held by placeholders that name the
-            // controller actions, so that the legacy router's rules still decide what a plugin's registration does to them)
             $this->routes()->addRoute('/view/:id/annotations/:id?', \Idno\Legacy\Placeholder\AnnotationView::class);
             $this->routes()->addRoute($permalink_route . '/annotations/:id?', \Idno\Legacy\Placeholder\AnnotationView::class);
             $this->routes()->addRoute($permalink_route . '/annotations/:id/delete/?', \Idno\Legacy\Placeholder\AnnotationDelete::class); // Delete annotation
             $this->routes()->addRoute($permalink_route .'/annotation/delete/?', \Idno\Legacy\Placeholder\AnnotationDelete::class); // Delete annotation alternate
-            $this->routes()->addRoute('/annotation/post/?', \Idno\Legacy\ControllerRoute::class);
             // the other layouts a site could choose for a post's address, before it had one: a post's address, and the address of one of its annotations, are
             // sent to the address they have now. After the annotation routes, so that an address of the one layout is never taken for another's (the list of
             // the annotations of a post whose slug is two digits, `/2026/12/annotations/`, is the annotation route's)
@@ -206,57 +184,11 @@ namespace Idno\Core {
             $this->routes()->addRoute('/[0-9]{4}/[0-9]{2}/[0-9]{2}/([^/.]+)/annotations/:id?', \Idno\Legacy\Placeholder\AnnotationOtherLayout::class);
 
             /**
-             * Bookmarklets and sharing
-            */
-            $this->routes()->addRoute('/share/?', \Idno\Legacy\ControllerRoute::class);
-
-            /**
-             * Mobile integrations
-            */
-            $this->routes()->addRoute('/chrome/manifest\.json', \Idno\Legacy\ControllerRoute::class);
-
-            /**
-             * Service worker
-            */
-            $this->routes()->addRoute('/service-worker(\.min)?\.js', \Idno\Legacy\ControllerRoute::class);
-
-            /**
-             * Files
-            */
-            $this->routes()->addRoute('/file/(:id)(/.*)?', \Idno\Legacy\ControllerRoute::class, true);
-
-            /**
              * Users
             */
             $this->routes()->addRoute('/profile/([^\/]+)/?', '\Idno\Pages\User\View');
-            $this->routes()->addRoute('/profile/([^\/]+)/edit/?', \Idno\Legacy\ControllerRoute::class);
             $this->routes()->addRoute('/profile/([^\/]+)/([A-Za-z\-\/]+)+', '\Idno\Pages\User\View');
             $this->routes()->addRoute('/actor/([^\/]+)/?', '\Idno\Pages\User\View');
-
-            /**
-             * Search
-            */
-            $this->routes()->addRoute('/search/?', \Idno\Legacy\ControllerRoute::class);
-            $this->routes()->addRoute('/search/mentions\.json', \Idno\Legacy\ControllerRoute::class);
-            $this->routes()->addRoute('/tag/([^\s]+)\/?', \Idno\Legacy\ControllerRoute::class);
-            $this->routes()->addRoute('/search/users/?', \Idno\Legacy\ControllerRoute::class);
-
-            /**
-             * robots.txt
-            */
-            $this->routes()->addRoute('/robots\.txt', \Idno\Legacy\ControllerRoute::class);
-
-            /**
-             * The member's drafts
-            */
-            $this->routes()->addRoute('/drafts/?', \Idno\Legacy\ControllerRoute::class);
-
-            /**
-             * Add some services
-            */
-            $this->routes()->addRoute('/service/security/csrftoken/?', \Idno\Legacy\ControllerRoute::class);
-            $this->routes()->addRoute('/service/geo/geocoder/?', \Idno\Legacy\ControllerRoute::class);
-            // Shared inbox route is registered by the ActivityPub plugin
 
             // These must be loaded last
             $this->plugins = self::container()->get(Plugins::class);

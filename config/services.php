@@ -89,7 +89,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         // the importer, the key unescaping helper, its record defaults and stream) is built with new by
         // the import command. References/ (the conversion of stored references to record ids: its map, the converter, the document and file
         // helpers) is built with new by LegacyDataCopier; only UploadedFiles, which needs the boot configuration, is wired by hand below.
-        'Upgrade' => ['ConfigCopier.php', 'Mongo', 'References', 'DocumentCheck.php', 'HomepageTypesPlugin.php', 'LegacySource.php', 'LegacyTableReferenced.php', 'RowWriter.php', 'PublicMessage.php', 'SchemaStatus.php', 'ServerVersion.php', 'UpgradePage.php', 'UpgradeProgress.php'],
+        'Upgrade' => ['ConfigCopier.php', 'Mongo', 'References', 'DocumentCheck.php', 'HomepageTypesPlugin.php', 'LegacyPagesPlugin.php', 'StoredPlugins.php', 'LegacySource.php', 'LegacyTableReferenced.php', 'RowWriter.php', 'PublicMessage.php', 'SchemaStatus.php', 'ServerVersion.php', 'UpgradePage.php', 'UpgradeProgress.php'],
         // The message is a value object; the three interfaces are implemented by Idno\Legacy adapters, aliased below;
         // ResilientTransport decorates the idno transport (below).
         'Queue' => ['EventTrigger.php', 'EntityCache.php', 'EntityReloader.php', 'KeepFailedMessage.php', 'QueuedEvent.php', 'ResilientTransport.php', 'SiteLanguageContext.php', 'SitePrivacyContext.php', 'StopWhenQueueIsEmpty.php', 'UserContext.php', 'WorkerSiteUrl.php'],
@@ -112,7 +112,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         // The installer's value objects, static helpers and the classes it builds with new; the paths, the web
         // installer, the setup token and the two listeners are services (the paths are wired below).
         'Install' => ['AdministratorDetails.php', 'CheckResult.php', 'ConfigFile.php', 'DatabaseChoice.php', 'DatabaseConnectionFailed.php', 'DatabaseFinding.php', 'EarlierSite.php', 'FirstAdministrator.php', 'InstallCode.php', 'InstallForm.php', 'InstallPage.php', 'InstallProblem.php', 'ServerChecks.php', 'SiteAddress.php', 'UploadFolder.php'],
-        'Legacy' => ['BarePage.php', 'ControllerRoute.php', 'ControllerPage.php', 'FatalErrorPage.php', 'FlysystemFile.php', 'FoundRoute.php', 'FlysystemFileSystem.php', 'LateLogger.php', 'LegacyBootstrap.php', 'LegacyCurrentUserSource.php', 'LegacyForbiddenPage.php', 'LegacyResponse.php', 'LegacyServiceFactory.php', 'LegacySiteSettings.php', 'LegacySqlMaintenance.php', 'LegacyTemplateHelpers.php', 'LegacyTemplateTranslation.php', 'MessengerEventQueue.php', 'NotInstalledException.php', 'PageShell.php', 'Placeholder', 'RepositoryDataConcierge.php'],
+        'Legacy' => ['BarePage.php', 'ControllerPage.php', 'FatalErrorPage.php', 'FlysystemFile.php', 'FoundRoute.php', 'FlysystemFileSystem.php', 'LateLogger.php', 'LegacyBootstrap.php', 'LegacyCurrentUserSource.php', 'LegacyForbiddenPage.php', 'LegacyServiceFactory.php', 'LegacySiteSettings.php', 'LegacySqlMaintenance.php', 'LegacyTemplateHelpers.php', 'LegacyTemplateTranslation.php', 'MessengerEventQueue.php', 'NotInstalledException.php', 'Placeholder', 'RepositoryDataConcierge.php'],
     ];
     foreach (CodeFingerprint::SERVICE_DIRECTORIES as $dir) {
         $path = $projectDir . '/Idno/' . $dir;
@@ -184,11 +184,9 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->set(\Idno\Legacy\LegacyPluginGate::class);
     // Public: the console application, which is not a service, asks it which old-style console plugins to load.
     $services->alias(\Idno\Kernel\PluginGate::class, \Idno\Legacy\LegacyPluginGate::class)->public();
-    // The routes of the plugins' controllers (config/routes.php imports them after core's); a plugin that is not on answers as the legacy router does.
+    // The routes of the plugins' controllers (config/routes.php imports them after core's); a plugin that is not on answers as an address nobody registered.
     $services->set(\Idno\Http\PluginRouteLoader::class)
         ->tag('routing.loader');
-    $services->set(\Idno\Http\PluginRouteGate::class)
-        ->arg('$legacyController', \Idno\Legacy\LegacyController::class);
 
     // BootConfig is built at runtime from config files and the environment by a
     // factory, so none of its values are compiled into the cached container.
@@ -386,6 +384,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->arg('$logger', service('monolog.logger.upgrade'))
         ->arg('$uploadedFiles', service(\Idno\Upgrade\References\UploadedFiles::class))
         ->arg('$knownAddresses', service(\Idno\Upgrade\References\KnownAddresses::class))
+        ->arg('$bootConfig', service(BootConfig::class))
         ->public();
 
     // The schema gate: Idno\Kernel asks it when it boots, before the legacy application (so it is
@@ -486,9 +485,6 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // The lifecycle of a page a controller serves (Idno\Http\Page\PageRequestListener), over the legacy application: public so that a
     // test can tell it was never built for a request that is not a site page.
     $services->set(\Idno\Legacy\LegacyPageLifecycle::class)->public();
-    // The legacy router's dispatcher is public so that a test can tell it was never built for a request the legacy router did not serve
-    // (nothing builds it for one: LegacyFallbackListener and LegacyRouteOverride take what needs it as service closures).
-    $services->set(\Idno\Legacy\LegacyDispatcher::class)->public();
     $services->alias(\Idno\Http\Page\PageLifecycle::class, \Idno\Legacy\LegacyPageLifecycle::class)->public();
     // What a controller draws a site page with (Idno\Http\Page\PageRenderer), over the site's template object: the drawer is built
     // when the renderer is, and touches the legacy application only when a page is drawn.
@@ -501,17 +497,17 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(\Idno\Legacy\HeaderQueue::class, \Idno\Legacy\PhpHeaders::class);
     // public: the page a controller serves (Idno\Legacy\ControllerPage) takes the rule of a forward from it
     $services->set(\Idno\Http\Page\PageRenderer::class)->autowire()->public();
-    // What the home page lists, over the legacy finders; public: the legacy home page asks for it with Idno::container()->get()
+    // What the home page lists, over the legacy finders; public: tests ask it what it lists with Idno::container()->get()
     $services->set(\Idno\Legacy\LegacyHomeStream::class);
     $services->alias(\Idno\Http\Controller\Home\HomeStream::class, \Idno\Legacy\LegacyHomeStream::class)->public();
-    // The home page itself; public: the deprecated legacy page (Idno\Pages\Homepage) draws it through the service, as the controller does
+    // The home page itself, and what it does with a webmention; public: tests ask it with Idno::container()->get()
     $services->set(\Idno\Http\Controller\Home\HomePages::class)->public();
-    // The post permalink, over the legacy finders; public: the deprecated legacy page (Idno\Pages\Entity\View) draws it through the service, as the controller does
+    // The post permalink, over the legacy finders, and what it does with a webmention; public: tests ask it with Idno::container()->get()
     $services->set(\Idno\Legacy\LegacyPermalinks::class);
     $services->alias(\Idno\Http\Controller\Permalink\Permalinks::class, \Idno\Legacy\LegacyPermalinks::class)->public();
     $services->set(\Idno\Http\Controller\Permalink\PostDeletion::class);
     $services->set(\Idno\Http\Controller\Permalink\PermalinkPages::class)->public();
-    // A member's profile, over the legacy finders; public: the deprecated legacy page (Idno\Pages\User\View) serves its POST and webmentions through the service, as the controller serves its GET
+    // A member's profile, over the legacy finders, and what it does with a webmention; public: tests ask it with Idno::container()->get()
     $services->set(\Idno\Legacy\LegacyProfiles::class);
     $services->alias(\Idno\Http\Controller\Profile\Profiles::class, \Idno\Legacy\LegacyProfiles::class)->public();
     $services->set(\Idno\Http\Controller\Profile\ProfileKinds::class);
@@ -578,6 +574,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services->alias(\Idno\Http\Webmention\WebmentionTargets::class, \Idno\Legacy\LegacyWebmentionTargets::class)->public();
     // How a GET of an address is routed, without a page built; the record resolver asks it (LegacyWebmentionTargets makes its own, from the same pieces)
     $services->set(\Idno\Legacy\LegacyRouteLookup::class);
+    // Whether a controller's route takes an address in another method, so the route table is not asked for it (the lookup above and LegacyRoutedPages ask)
+    $services->set(\Idno\Http\ControllerAddresses::class);
     // Which of the site's records an address names (its own addresses and the ones it had before), over the legacy application; public: the legacy entity finders ask for it with Idno::container()->get()
     $services->set(\Idno\Legacy\LegacyRecordResolver::class)->public();
     $services->alias(\Idno\Identity\RecordResolver::class, \Idno\Legacy\LegacyRecordResolver::class)->public();

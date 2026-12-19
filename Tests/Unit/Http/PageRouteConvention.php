@@ -17,6 +17,8 @@ final class PageRouteConvention
     private const EXEMPT = [
         // routes more methods than its page declares, to prove the lifecycle refuses a method the page did not
         'idno_test_site_page_undeclared' => true,
+        // the address no other route takes, in any method and any spelling: the site's 404 page (or what the route table routes)
+        'idno_fallback' => true,
     ];
 
     /**

@@ -56,7 +56,7 @@ final class SapiGuardTest extends TestCase
     }
 
     /** The directories whose PHP scripts (files that declare no class) are found by scripts(). */
-    private const SCRIPT_DIRECTORIES = ['Tests/Kernel', 'Tests/rig', 'Tests/Storage', 'Tests/Support', 'Tests/Unit/Upgrade/Mongo'];
+    private const SCRIPT_DIRECTORIES = ['Tests/Kernel', 'Tests/rig', 'Tests/Storage', 'Tests/Support', 'Tests/Unit/Upgrade/Mongo', 'IdnoPlugins/LegacyPages/Tests'];
 
     /**
      * The PHP scripts (files that declare no class, interface or trait) in SCRIPT_DIRECTORIES, from
@@ -111,7 +111,7 @@ final class SapiGuardTest extends TestCase
         foreach (['Tests/Kernel/boot_routes.php', 'Tests/Kernel/boot_cache_dir.php', 'Tests/Kernel/boot_db_backend.php', 'Tests/Storage/sqlite_writer.php'] as $script) {
             $this->assertContains($script, $scripts['cli']);
         }
-        foreach (['Tests/rig/router.php', 'Tests/Kernel/legacy_response_server.php', 'Tests/Kernel/boot_db_unreachable.php', 'Tests/Support/fake-object-store-router.php'] as $script) {
+        foreach (['Tests/rig/router.php', 'Tests/Kernel/boot_db_unreachable.php', 'Tests/Support/fake-object-store-router.php'] as $script) {
             $this->assertContains($script, $scripts['server']);
         }
         $this->assertNotContains('Tests/Kernel/SapiGuardTest.php', [...$scripts['cli'], ...$scripts['server']], 'test classes are not scripts');

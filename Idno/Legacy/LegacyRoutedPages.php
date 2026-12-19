@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Idno\Legacy;
 
 use Idno\Core\PageHandler;
+use Idno\Http\ControllerAddresses;
+use Idno\Http\Controller\FallbackController;
 use Idno\Http\Page\RoutedByLegacyTable;
 use Idno\Http\Page\SitePage;
 use Idno\Kernel;
@@ -15,20 +17,19 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
 /**
- * Serves a request with a controller action that is routed by the legacy route table (`#[RoutedByLegacyTable]`), for the addresses the site decides at
- * run time: content types and plugins register their own permalink patterns at boot, so no compiled `#[Route]` can say them.
+ * Serves a request with a controller action that is routed by the route table (`#[RoutedByLegacyTable]`), for the addresses the site decides at run time:
+ * content types and plugins register their own permalink patterns at boot, so no compiled `#[Route]` can say them.
  *
- * It acts on a request Symfony matched to the catch-all (`idno_legacy`: the legacy router's, a request `LegacyRouteOverride` handed back included) and asks the
- * legacy router what it will do with it (`PageHandler::choiceFor()`: the page class, the arguments, the `.md` rule, an exact key first and then the patterns in
- * order, Toro's own lookup) ONCE: the answer is kept on the request, and the dispatcher that serves a legacy page reads it, giving Toro the one entry
- * it chose, so a legacy request pays one lookup of the table, not two. When the class chosen is a page that NAMES an action (it declares the public
- * constant `ACTION` itself: a placeholder of its own, or a kept shell and not a subclass of one, which is served through the shell, as a plugin's page), the
- * action carries `#[RoutedByLegacyTable]` and its `#[SitePage]` takes the request's method, the request is routed to it: `_controller`, `_route`, the route's
- * parameters (`argument0`, `argument1`, ...: Toro's captured groups, in order) and the Markdown flag of the `.md` rule. Any other request is left as it was, and
- * so are the methods the action does not take (the real method and the one an override header names: Toro serves the first).
+ * It acts on a request no route took (Symfony matched the fallback route, `FallbackController::ROUTE`) and asks the table what it holds for it
+ * (`PageHandler::choiceFor()`: the class, the arguments, the `.md` rule; an exact key first and then the patterns in order). When the class names an action
+ * (the public constant `ACTION`, which it declares itself: a placeholder, never a subclass of one), the action carries `#[RoutedByLegacyTable]` and its
+ * `#[SitePage]` takes the request's method, the request is routed to it: `_controller`, `_route`, the route's parameters (`argument0`, `argument1`, ...: the
+ * pattern's captured groups, in order) and the Markdown flag of the `.md` rule. Any other request is left to the fallback, the site's 404 page, and so are
+ * the methods the action does not take (the real method and the one an override header names) and an address a controller takes in another method
+ * (`ControllerAddresses`: a POST of the profile form's address is not the profile's friendly content path).
  *
- * It does nothing, and builds nothing, when this kernel did not boot the legacy application, and for a request that is not the catch-all's: the dispatcher
- * is a service closure, fetched only for a request it acts on.
+ * It does nothing, and builds nothing, when this kernel did not boot the legacy application, and for a request that is not the fallback's: the table is a
+ * service closure, fetched only for a request it acts on.
  */
 final class LegacyRoutedPages
 {
@@ -39,20 +40,21 @@ final class LegacyRoutedPages
     private static array $routedBy = [];
 
     /**
-     * @param \Closure(): LegacyDispatcher $dispatcher
+     * @param \Closure(): PageHandler $routes
      */
     public function __construct(
         #[Autowire(service: 'kernel')]
         private readonly Kernel $kernel,
-        #[AutowireServiceClosure(LegacyDispatcher::class)]
-        private readonly \Closure $dispatcher,
+        #[AutowireServiceClosure(PageHandler::class)]
+        private readonly \Closure $routes,
+        private readonly ControllerAddresses $controllers,
     )
     {
     }
 
     /**
-     * Routes a catch-all request to the controller action that the legacy route table chose for it, when the page class names one. Runs after
-     * RouterListener (32), PluginRouteGate (31) and LegacyRouteOverride (30), which may hand a request to the catch-all, and before the firewall (8).
+     * Routes a request no route took to the controller action that the route table holds for it, when the class names one. Runs after RouterListener (32)
+     * and PluginRouteGate (31), which may hand a request to the fallback, and before the firewall (8).
      */
     #[AsEventListener(event: KernelEvents::REQUEST, priority: 29)]
     public function onRequest(RequestEvent $event): void
@@ -61,11 +63,11 @@ final class LegacyRoutedPages
             return;
         }
         $request = $event->getRequest();
-        if ($request->attributes->get('_route') !== 'idno_legacy') {
+        if ($request->attributes->get('_route') !== FallbackController::ROUTE) {
             return;
         }
 
-        $choice = PageHandler::choiceFor(($this->dispatcher)()->routes(), $request);
+        $choice = PageHandler::choiceFor(($this->routes)(), $request);
         if ($choice === []) {
             return;
         }
@@ -76,6 +78,10 @@ final class LegacyRoutedPages
         $routed = self::routedBy($action);
         $page = SitePage::of($action);
         if ($routed === null || $page === null || !$page->allows($request->getMethod()) || !$page->allows($request->getRealMethod())) {
+            return;
+        }
+        // an address a controller takes in another method is that page's, and this method one it does not take: the site's 404 page
+        if ($this->controllers->takenByAController($request)) {
             return;
         }
 
@@ -94,8 +100,8 @@ final class LegacyRoutedPages
     }
 
     /**
-     * The action a page class names in its own `ACTION`: the class declares the constant itself (a subclass inherits it and is no page of that action), is no
-     * deprecated shell but with its own class as `SHELL`, and the constant is not null. Null for anything else.
+     * The action a class names in its own `ACTION`: the class declares the constant itself (a subclass inherits it and is no page of that action) and the
+     * constant is not null. Null for anything else.
      *
      * @return array{0: class-string, 1: string}|null
      */
@@ -110,14 +116,7 @@ final class LegacyRoutedPages
             $constant = $reflection->getReflectionConstant('ACTION');
             $value = $constant !== false && $constant->getDeclaringClass()->getName() === $reflection->getName() ? $constant->getValue() : null;
             if (is_array($value) && count($value) === 2 && is_string($value[0]) && is_string($value[1])) {
-                $own = true;
-                if ($reflection->isSubclassOf(PageShell::class)) {
-                    $shell = $reflection->getReflectionConstant('SHELL');
-                    $own = $shell !== false && $shell->getValue() === $reflection->getName();
-                }
-                if ($own) {
-                    $action = [$value[0], $value[1]];
-                }
+                $action = [$value[0], $value[1]];
             }
         }
 

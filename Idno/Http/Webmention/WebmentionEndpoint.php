@@ -20,13 +20,13 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * 1. both are text, present, different, of at most `MAX_ADDRESS` bytes and without white space or a control character, or `unknown_error`;
  * 2. the target, less its fragment, is a page of this site that takes mentions (`WebmentionTargets::resolve()`: on the site's own host, found as a GET of it
- *    is routed, with a service or a legacy page to take the mention), or `target_not_found`;
+ *    is routed, with a service to take the mention), or `target_not_found`;
  * 3. a source of this site is not the target's own page, or `target_not_supported` ("a page can't webmention itself");
  * 4. the site may fetch the source (an http or https address that resolves to a public one), or `source_not_allowed`;
  * 5. the source is fetched through the client that refuses private networks on every hop, or `source_not_found`;
  * 6. the source holds the target (or answered 410: a source that has gone is how a mention is withdrawn), or `no_link_found`;
- * 7. the page takes the mention, or `source_not_supported`: a page a controller serves gives it to the service that receives its mentions (none, or one that
- *    takes no mention for the route, is `target_not_found`), a legacy page (a plugin's) receives it as it always did. 202 and no body when it does.
+ * 7. the page takes the mention, or `source_not_supported`: the page gives it to the service that receives its mentions (none, or one that takes no mention
+ *    for the route, is `target_not_found`). 202 and no body when it does.
  */
 final class WebmentionEndpoint
 {
@@ -84,8 +84,8 @@ final class WebmentionEndpoint
         }
         // A page of the site that takes mentions, and a target that names something there (a visitor may see): a mention of an address that names nothing, or
         // something a visitor may not see, is refused as one answer, before the source is looked at (a private post, a draft, a deleted post and a missing one are the same)
-        $receiver = $resolved->isLegacy() ? null : ($this->receivers->has($resolved->page) ? $this->receivers->get($resolved->page) : null);
-        if (!$resolved->isLegacy() && (!$receiver instanceof ReceivesWebmentions || !$receiver->receivesFor($resolved->route) || !$receiver->accepts($resolved->route, $resolved->arguments))) {
+        $receiver = $this->receivers->has($resolved->page) ? $this->receivers->get($resolved->page) : null;
+        if (!$receiver instanceof ReceivesWebmentions || !$receiver->receivesFor($resolved->route) || !$receiver->accepts($resolved->route, $resolved->arguments)) {
             $this->sources->log('error', 'Could not find handler for ' . self::line($target));
 
             return $this->refusal('target_not_found', 'The target page ' . $target . ' does not exist.');
@@ -112,7 +112,7 @@ final class WebmentionEndpoint
         }
 
         $mention = new ReceivedWebmention($source, $target, $answer, $this->sources->parse($content, $source));
-        $taken = $receiver === null ? $resolved->receiveLegacy($mention) : $receiver->receiveWebmention($resolved->route, $resolved->arguments, $mention);
+        $taken = $receiver->receiveWebmention($resolved->route, $resolved->arguments, $mention);
 
         return $taken ? new Response('', 202, ['X-Content-Type-Options' => 'nosniff']) : $this->refusal('source_not_supported', 'Could not interpret source as a comment.');
     }

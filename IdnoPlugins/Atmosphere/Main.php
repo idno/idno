@@ -31,28 +31,11 @@ class Main extends Plugin
     }
 
     /**
-     * Reserves the plugin's addresses for its controllers (the admin settings, the member's connection and its OAuth return, the client metadata and the publication address) and adds its menu entries and the `<head>` link to post pages.
+     * Adds the plugin's menu entries and the `<head>` link to post pages. Its pages (the admin settings, the member's connection and its OAuth return, the
+     * client metadata and the publication address) are its controllers' routes, in `Http/`.
      */
     public function registerPages()
     {
-        // The pages are controllers in Http/; each address is reserved so that the legacy router leaves it to them
-        $routes = \Idno\Core\Idno::site()->routes();
-
-        // Admin settings (site-wide enable/disable)
-        $routes->reserveForController('/admin/atmosphere/?');
-
-        // User account settings (per-user PDS connection), the OAuth callback, disconnect and backfill
-        $routes->reserveForController('/account/settings/atmosphere/?');
-        $routes->reserveForController('/account/settings/atmosphere/callback/?');
-        $routes->reserveForController('/account/settings/atmosphere/disconnect/?');
-        $routes->reserveForController('/account/settings/atmosphere/backfill/?');
-
-        // Client metadata endpoint (public, required by AT Protocol OAuth)
-        $routes->reserveForController('/atmosphere/client-metadata\\.json');
-
-        // .well-known/site.standard.publication endpoint (public)
-        $routes->reserveForController('/.well-known/site\\.standard\\.publication');
-
         // Admin menu item
         \Idno\Core\Idno::site()->template()->extendTemplate(
             'admin/menu/items',

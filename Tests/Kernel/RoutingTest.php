@@ -7,15 +7,15 @@ namespace Tests\Kernel;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The legacy catch-all exists in every environment; the test-only fixture routes exist
+ * The fallback route (an address no other route takes) exists in every environment; the test-only fixture routes exist
  * only in the test environment.
  */
 final class RoutingTest extends TestCase
 {
-    public function testProdHasTheLegacyCatchAllAndNoTestRoutes(): void
+    public function testProdHasTheFallbackAndNoTestRoutes(): void
     {
         $this->assertSame(
-            ['idno_legacy' => '/{path}', 'idno_test_ping' => null],
+            ['idno_fallback' => '/{path}', 'idno_test_ping' => null],
             $this->routesInCleanProcess('prod', false)
         );
     }
@@ -23,7 +23,7 @@ final class RoutingTest extends TestCase
     public function testTestEnvironmentHasThePingRoute(): void
     {
         $this->assertSame(
-            ['idno_legacy' => '/{path}', 'idno_test_ping' => '/_test/ping'],
+            ['idno_fallback' => '/{path}', 'idno_test_ping' => '/_test/ping'],
             $this->routesInCleanProcess('test', true)
         );
     }

@@ -368,7 +368,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         // A page of the site is being served: the templates read its address and the page itself
         $uri = '/content/all/?a=1&b=2';
         $_SERVER['REQUEST_URI'] = $uri;
-        \Idno\Core\Idno::site()->setCurrentPage(new \Idno\Pages\Homepage());
+        \Idno\Core\Idno::site()->setCurrentPage(new \Idno\Legacy\BarePage());
         \Idno\Core\Idno::container()->get('request_stack')->push(\Symfony\Component\HttpFoundation\Request::create($uri, 'GET', [], [], [], ['REQUEST_URI' => $uri]));
         $drawn = [];
         foreach (json_decode(%DRAWS%, true) as [$type, $name, $vars]) {
@@ -397,7 +397,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $code = <<<'PHP'
         $uri = '/profile/ada';
         $_SERVER['REQUEST_URI'] = $uri;
-        \Idno\Core\Idno::site()->setCurrentPage(new \Idno\Pages\Homepage());
+        \Idno\Core\Idno::site()->setCurrentPage(new \Idno\Legacy\BarePage());
         \Idno\Core\Idno::container()->get('request_stack')->push(\Symfony\Component\HttpFoundation\Request::create($uri, 'GET', [], [], [], ['REQUEST_URI' => $uri]));
         $user = \Idno\Entities\User::getByHandle('ada');
         $user->profile = ['url' => ['https://example.org/ada', '@ada_l', 'mailto:ada@example.com', 'SMS:+15555550100', 'tel:+15555550100', 'javascript:alert(1)', 'data:text/html,x', 'mailto:a b@c', '']];
@@ -438,7 +438,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
             $ada->image = $images['ada'] ?? null;
             $status->getOwner()->image = $images['ada'] ?? null;
             $bob->image = $images['bob'] ?? null;
-            $page = new \Idno\Pages\Homepage();
+            $page = new \Idno\Legacy\BarePage();
             if ($owner) {
                 $page->setOwner($owner);
             }
@@ -486,7 +486,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         \$uri = '{$path}';
         \$_SERVER['REQUEST_URI'] = \$uri;
         \\Idno\\Core\\Idno::container()->get('request_stack')->push(\\Symfony\\Component\\HttpFoundation\\Request::create(\$uri, 'GET', [], [], [], ['REQUEST_URI' => \$uri]));
-        \\Idno\\Core\\Idno::site()->setCurrentPage(new \\Idno\\Pages\\Homepage());
+        \\Idno\\Core\\Idno::site()->setCurrentPage(new \\Idno\\Legacy\\BarePage());
         \$site = \\Idno\\Core\\Idno::site();
         \$ada = \\Idno\\Entities\\User::getByHandle('ada');
         \$bob = \\Idno\\Entities\\User::getByHandle('bob');
@@ -579,7 +579,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $code = $this->siteDrawPrelude() . <<<'PHP'
         $base = $site->config()->getURL();
         $page = static function (bool $permalink) use ($site): void {
-            $page = new \Idno\Pages\Homepage();
+            $page = new \Idno\Legacy\BarePage();
             $property = new \ReflectionProperty(\Idno\Common\Page::class, 'isPermalinkPage');
             $property->setValue($page, $permalink);
             $site->setCurrentPage($page);
@@ -926,7 +926,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         ] as $label => $links) {
             $object->posse = $links;
             foreach ([true, false] as $permalink) {
-                $page = new \Idno\Pages\Homepage();
+                $page = new \Idno\Legacy\BarePage();
                 $property = new \ReflectionProperty(\Idno\Common\Page::class, 'isPermalinkPage');
                 $property->setValue($page, $permalink);
                 $site->setCurrentPage($page);
@@ -1173,11 +1173,11 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $out['image field, a visitor'] = $draw('forms/input/image-file', ['name' => 'photo', 'object' => $photo]);
 
         // In an XHR response no shell draws the forms of the links: the link is followed by its form
-        $xhrPage = new \Idno\Pages\Homepage();
+        $xhrPage = new \Idno\Legacy\BarePage();
         $xhrPage->xhr = true;
         $site->setCurrentPage($xhrPage);
         $out['a link in an XHR response'] = $draw('forms/link', ['url' => '/status/delete', 'label' => 'Remove', 'data' => ['uuid' => 'abc'], 'confirm' => false, 'method' => 'POST']);
-        $site->setCurrentPage(new \Idno\Pages\Homepage());
+        $site->setCurrentPage(new \Idno\Legacy\BarePage());
 
         // A row of the user search, for another member and for oneself, with a member blocked
         $site->session()->logUserOn($ada);

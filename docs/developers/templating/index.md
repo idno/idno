@@ -85,25 +85,23 @@ Things to know:
 
 The Markdown is made from the HTML your entity template draws for a feed. The `markdown` template type falls back to `classic` and then `default`, like the feed types, so a content type that draws well in an RSS feed already has a Markdown form. To draw something else, add `templates/markdown/entity/<YourClass>.tpl.php` to your plugin. It prints simple, escaped HTML (paragraphs, links, images, lists); Idno converts it. It must not print Markdown itself, because its output is treated as HTML.
 
-A plugin whose entities have a permalink page of their own (not `\Idno\Pages\Entity\View`) gives it a Markdown form like this:
+A plugin whose entities have a permalink page of their own (not `\Idno\Pages\Entity\View`) gives it a Markdown form with `markdownPermalink: true` on the page's `#[SitePage]`, and a route whose last placeholder takes an optional `.md`. This is the StaticPages plugin's page, trimmed:
 
 ```php
-class View extends \Idno\Common\Page implements \Idno\Common\MarkdownPermalink
+#[Route('/{lead}pages/{slug}{slash}', name: 'view', requirements: ['lead' => '/?', 'slash' => '/?', 'slug' => '[^/.]+(?:\.md)?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'], utf8: false)]
+#[SitePage(name: 'IdnoPlugins\StaticPages\Pages\View', methods: ['GET'], markdownPermalink: true)]
+public function view(PageContext $page, string $slug): Response
 {
-    function getContent()
-    {
-        $this->sendVaryAccept();
-        $this->selectMarkdownIfWanted();
-        // ... find $object, and answer 410 or 403 if it is missing or the viewer may not read it ...
-        if ($this->wantsMarkdown()) {
-            $this->drawMarkdown($object);
-        }
-        // ... draw the HTML page ...
+    $this->permalinks->selectMarkdownIfWanted($page);
+    // ... find $stored, and answer 410 if it is missing or the viewer may not read it ...
+    if ($this->permalinks->wantsMarkdown($page)) {
+        return $this->permalinks->markdown($page, $stored);
     }
+    // ... draw the HTML page ...
 }
 ```
 
-Implementing `MarkdownPermalink` is what makes `<address>.md` reach the page. Call `drawMarkdown()` only after the page has decided that the viewer may read the entity. A page that is not a permalink needs nothing: `?_t=markdown` draws its body, and its list of posts if it passes `items` to its template as a feed page does.
+`$this->permalinks` is `Idno\Http\Controller\Permalink\Permalinks`, taken in the controller's constructor. Idno takes the `.md` off `$slug` before your action sees it, so the action reads the same slug in both forms. Draw the Markdown only after the page has decided that the viewer may read the entity. A page that is not a permalink needs nothing: `?_t=markdown` draws its body, and its list of posts if it passes `items` to its template as a feed page does.
 
 ## Template locations
 

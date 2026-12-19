@@ -164,7 +164,7 @@ final class LegacyPermalinksTest extends PrivateSiteTestCase
         $permalinks = new \Idno\Legacy\LegacyPermalinks();
         $out = [];
         $contextOf = static function (string $uri): \Idno\Http\Page\PageContext {
-            $context = new \Idno\Http\Page\PageContext(\Symfony\Component\HttpFoundation\Request::create($uri), new \Idno\Http\Page\SitePage('Idno\Pages\Entity\View', shell: true, markdownPermalink: true));
+            $context = new \Idno\Http\Page\PageContext(\Symfony\Component\HttpFoundation\Request::create($uri), new \Idno\Http\Page\SitePage('Idno\Pages\Entity\View', markdownPermalink: true));
             $site = \Idno\Core\Idno::site();
             $site->setCurrentPage(new \Idno\Legacy\ControllerPage($context));
 

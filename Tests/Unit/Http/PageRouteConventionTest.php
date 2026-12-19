@@ -51,7 +51,7 @@ final class PageRouteConventionTest extends TestCase
         $routes->add('undeclared_method', self::route('/{lead}x{slash}', methods: ['GET', 'HEAD', 'OPTIONS', 'POST']));
         $routes->add('free_but_utf8', self::route('/{lead}tag/{name}{slash}', requirements: ['lead' => '/?', 'slash' => '/?', 'name' => '[^/]+']));
         $routes->add('free_dot', self::route('/{lead}tag/{name}{slash}', requirements: ['lead' => '/?', 'slash' => '/?', 'name' => '.+']));
-        $routes->add('not_a_page', new Route('/anything', ['_controller' => 'Idno\Legacy\LegacyController']));
+        $routes->add('not_a_page', new Route('/anything', ['_controller' => 'Vendor\Plugin\PlainController']));
 
         $found = PageRouteConvention::violations($routes);
 

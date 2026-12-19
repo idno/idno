@@ -6,14 +6,13 @@ namespace Tests\Characterisation;
 
 use Idno\Legacy\ControllerPage;
 use Tests\Fixtures\RoutedPlaceholder;
-use Tests\Fixtures\SubclassedRoutedShell;
 use Tests\Support\LogsIn;
 use Tests\Support\PrivateSiteTestCase;
 
 /**
- * A page routed by the legacy route table over HTTP (`IDNO_TEST_ROUTED=1`: `Tests\Fixtures\RoutedFixtureController`, no `#[Route]`): the placeholder
- * `RoutedPlaceholder` at `/_test/routed/word/:id/?` and the kept shell `RoutedFixtureShell` at `/_test/routed-shell/:id/.*`. The legacy router's own choice
- * decides who serves a request, so a plugin's registration still wins, and everything the action does not take stays the router's.
+ * A page routed by the route table over HTTP (`IDNO_TEST_ROUTED=1`: `Tests\Fixtures\RoutedFixtureController`, no `#[Route]`): the placeholder
+ * `RoutedPlaceholder` at `/_test/routed/word/:id/?`. The table's choice decides which action serves a request, and everything the action does not take is
+ * the site's 404 page.
  *
  * Who answered is read from the page events the site records (`IDNO_TEST_RECORD_PAGES`): `ControllerPage` is the current page of a controller's page.
  */
@@ -154,6 +153,22 @@ final class RoutedPagesTest extends PrivateSiteTestCase
         return array_values(array_map(static fn (array $event): string => (string) $event['current'], array_filter($response['events'], static fn (array $event): bool => $event['event'] === 'page/ready')));
     }
 
+    /**
+     * Whether the routed action ran for the request: a page event of the placeholder it serves (the site's 404 page is a page of its own).
+     *
+     * @param array{events: list<array<string, mixed>>} $response
+     */
+    private static function ranTheAction(array $response): bool
+    {
+        foreach ($response['events'] as $event) {
+            if (($event['page_class'] ?? null) === RoutedPlaceholder::class) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private static function arguments(string $body): ?array
     {
         return preg_match('~arguments=(\[[^\]]*\]) markdown=(yes|no)~', html_entity_decode($body), $m) === 1 ? [json_decode($m[1], true), $m[2]] : null;
@@ -178,59 +193,20 @@ final class RoutedPagesTest extends PrivateSiteTestCase
         $this->assertSame(204, $options['status']);
     }
 
-    public function testAShellsPatternIsServedByItsController(): void
-    {
-        $response = $this->raw($this->server(), 'GET', '/_test/routed-shell/abc/anything');
-
-        $this->assertSame(200, $response['status'], $response['body']);
-        $this->assertSame([['abc'], 'no'], self::arguments($response['body']));
-        $this->assertSame([ControllerPage::class], self::pages($response));
-        $this->assertStringContainsString('Accept', implode(',', $response['headers']['vary'] ?? []), 'a Markdown permalink answers by Accept');
-    }
-
-    public function testTheMarkdownSuffixReachesTheController(): void
-    {
-        $response = $this->raw($this->server(), 'GET', '/_test/routed-shell/abc/anything.md');
-
-        $this->assertSame(200, $response['status'], $response['body']);
-        $this->assertStringContainsString('text/markdown', implode(',', $response['headers']['content-type'] ?? []));
-        $this->assertStringContainsString('markdown=yes', html_entity_decode($response['body']), 'the action is told the Markdown form was asked');
-        $this->assertStringContainsString('arguments=["abc"]', str_replace('\\', '', html_entity_decode($response['body'])), 'and its argument is the slug without the suffix');
-        $this->assertSame([ControllerPage::class], self::pages($response));
-        // a page that is not a Markdown permalink has no Markdown form: the address is the router's, which has no route for it
-        $plain = $this->raw($this->server(), 'GET', '/_test/routed/word/abc.md');
-        $this->assertSame(404, $plain['status']);
-        $this->assertNotContains(ControllerPage::class, self::pages($plain));
-    }
-
-    public function testAPluginsHijackStillWins(): void
-    {
-        $base = $this->server('routed-hijack');
-
-        $claimed = $this->raw($base, 'GET', '/_test/routed/word/abc');
-        $this->assertSame(200, $claimed['status']);
-        $this->assertSame('claimed', $claimed['body'], 'the legacy router chose the plugin\'s page');
-        $this->assertNotContains(ControllerPage::class, self::pages($claimed));
-
-        // a subclass of a routed shell is served through the shell, as a plugin's page, and is no page of the action
-        $subclass = $this->raw($base, 'GET', '/_test/routed-shell/abc/anything');
-        $this->assertSame(200, $subclass['status'], $subclass['body']);
-        $this->assertSame([SubclassedRoutedShell::class], self::pages($subclass));
-    }
-
-    public function testAMethodThePageDoesNotTakeReachesTheLegacyRouter(): void
+    // a method the action does not take (or one an override header names) must not reach the action: the site's 404 page
+    public function testAMethodThePageDoesNotTakeIsTheSites404(): void
     {
         $base = $this->server();
 
-        foreach (['/_test/routed/word/abc', '/_test/routed-shell/abc/anything'] as $path) {
+        foreach (['/_test/routed/word/abc'] as $path) {
             $post = $this->raw($base, 'POST', $path, ['Content-Type' => 'application/x-www-form-urlencoded'], 'a=b');
-            $this->assertContains($post['status'], [302, 404], $path . ': the router\'s answer (the shell\'s invalid-token redirect, the placeholder\'s 404): ' . $post['body']);
-            $this->assertNotContains(ControllerPage::class, self::pages($post), $path);
+            $this->assertSame(404, $post['status'], $path . ': ' . $post['body']);
+            $this->assertFalse(self::ranTheAction($post), $path);
             $put = $this->raw($base, 'PUT', $path);
-            $this->assertNotSame(200, $put['status'], $path);
-            // a POST that names GET in an override header is served by the router as a POST: it is no page of the action
+            $this->assertSame(404, $put['status'], $path);
+            // a POST that names GET in an override header is still a POST: it is no page of the action
             $override = $this->raw($base, 'POST', $path, ['X-HTTP-Method-Override' => 'GET', 'Content-Type' => 'application/x-www-form-urlencoded'], 'a=b');
-            $this->assertNotContains(ControllerPage::class, self::pages($override), $path);
+            $this->assertFalse(self::ranTheAction($override), $path);
         }
     }
 
@@ -244,7 +220,7 @@ final class RoutedPagesTest extends PrivateSiteTestCase
             $this->assertSame([['abc'], 'no'], self::arguments($response['body']), $target);
             $this->assertSame([ControllerPage::class], self::pages($response), $target);
         }
-        // one more trailing slash is what a legacy page of the same kind answers (the server's own path handling, and a pattern that ends in `/?`)
+        // one more trailing slash is what a page of the same kind answers (the server's own path handling, and a pattern that ends in `/?`)
         $this->assertSame($this->raw($base, 'GET', '/session/login//')['status'], $this->raw($base, 'GET', '/_test/routed/word/abc//')['status']);
         // an encoded spelling: the server gives the router the path decoded here, so the argument is what the router captured
         $encoded = $this->raw($base, 'GET', '/_test/routed/word/a%62c');
@@ -259,9 +235,6 @@ final class RoutedPagesTest extends PrivateSiteTestCase
         $this->assertSame(200, $response['status'], $response['body']);
         $this->assertSame([['abc'], 'no'], self::arguments($response['body']));
         $this->assertSame([ControllerPage::class], self::pages($response));
-        $markdown = $this->raw($blog, 'GET', '/blog/_test/routed-shell/abc/anything.md');
-        $this->assertSame(200, $markdown['status'], $markdown['body']);
-        $this->assertStringContainsString('text/markdown', implode(',', $markdown['headers']['content-type'] ?? []));
 
         $raw = $this->server('', true);
         foreach (['GET /_test/routed/word/abc', 'GET //_test/routed/word/abc/'] as $line) {
@@ -274,25 +247,28 @@ final class RoutedPagesTest extends PrivateSiteTestCase
         // a server that gives the router only the raw path: the encoded spelling is one its pattern cannot match, as for any legacy page
         $encoded = $this->raw($raw, 'GET', '/_test/routed/word/a%62c');
         $this->assertSame(404, $encoded['status']);
-        $this->assertNotContains(ControllerPage::class, self::pages($encoded));
+        $this->assertFalse(self::ranTheAction($encoded));
     }
 
-    public function testAMalformedHostIsTheLegacyRoutersAndItsPlaceholdersAre404s(): void
+    // a request whose Host header is no host name must be refused before any page runs
+    public function testAMalformedHostIsRefusedAndNoPageRuns(): void
     {
-        $base = $this->server();
-        $placeholder = $this->raw($base, 'GET', '/_test/routed/word/abc', ['Host' => 'bad host']);
-        $this->assertSame(404, $placeholder['status'], $placeholder['body']);
-        $this->assertNotContains(ControllerPage::class, self::pages($placeholder));
-        $shell = $this->raw($base, 'GET', '/_test/routed-shell/abc/anything', ['Host' => 'bad host']);
-        $this->assertSame(200, $shell['status'], 'a kept shell still serves: ' . $shell['body']);
+        $placeholder = $this->raw($this->server(), 'GET', '/_test/routed/word/abc', ['Host' => 'bad host']);
+        $this->assertSame(400, $placeholder['status'], $placeholder['body']);
+        $this->assertFalse(self::ranTheAction($placeholder));
     }
 
-    public function testALegacyPageIsServedWithTheOneEntryTheRouterChose(): void
+    // a page a third-party plugin registered with addRoute() (an Idno\Common\Page) must not be served while the Legacy pages plugin is off
+    public function testALegacyPageIsTheSites404WhileTheLegacyPagesPluginIsOff(): void
     {
-        $legacy = $this->raw($this->server(), 'GET', '/_test/legacy-plain');
-        $this->assertSame(200, $legacy['status']);
-        $this->assertNotContains(ControllerPage::class, self::pages($legacy));
-        $none = $this->raw($this->server(), 'GET', '/no/such/page/here');
-        $this->assertSame(404, $none['status']);
+        foreach (['GET', 'POST'] as $method) {
+            $legacy = $this->raw($this->server(), $method, '/_test/legacy-plain');
+            $this->assertSame(404, $legacy['status'], $method . ': ' . $legacy['body']);
+            $this->assertStringNotContainsString('text/plain', implode(',', $legacy['headers']['content-type'] ?? []), $method . ': the page did not run');
+        }
+        foreach (['GET', 'POST'] as $method) {
+            $none = $this->raw($this->server(), $method, '/no/such/page/here');
+            $this->assertSame(404, $none['status'], $method);
+        }
     }
 }

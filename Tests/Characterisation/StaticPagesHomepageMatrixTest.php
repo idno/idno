@@ -390,21 +390,4 @@ final class StaticPagesHomepageMatrixTest extends PrivateSiteTestCase
         $this->assertSame(200, $r['status']);
         $this->assertStringContainsString('<title class="p-name">Marker public page</title>', $r['body']);
     }
-
-    /**
-     * A subclass of the home page's shell that a plugin registered for the root is its own page: it is not replaced when a static page is
-     * chosen (it asked to be the home page, and the shell never offers the root to the event).
-     */
-    public function testAThirdPartyPageThatTookTheRootIsNotReplaced(): void
-    {
-        $this->choose(self::$ids['public']);
-        $base = $this->startExtraServer(['IDNO_TEST_CLAIM_ROUTES' => 'homepage-hijack']);
-
-        $r = $this->raw($base, 'GET', '/');
-
-        $this->assertSame(200, $r['status']);
-        $this->assertStringContainsString(self::STREAM, $r['body']);
-        $this->assertStringNotContainsString('<title class="p-name">Marker public page</title>', $r['body']);
-        $this->assertStringContainsString('<body class="tests_fixtures_thirdpartyhomepage', $r['body']);
-    }
 }

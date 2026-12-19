@@ -12,8 +12,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * The shortlink of a post, `/s/<code>`: sent permanently to the post's address. Core still registers the legacy pattern `/s/:id/?`, held by
- * `Idno\Legacy\ControllerRoute`, so that the legacy router's rules decide what a plugin's registration does to it.
+ * The shortlink of a post, `/s/<code>`: sent permanently to the post's address.
  */
 #[AsController]
 final class ShortlinkController

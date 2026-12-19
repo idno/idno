@@ -41,6 +41,12 @@ interface PageLifecycle
     public function enter(PageContext $context): void;
 
     /**
+     * The template type the request's `Accept` header asks for, where `_t` named none: what `enter()` does before the page's events, and all the page
+     * for an address nothing serves does before its 404.
+     */
+    public function detectTemplateType(PageContext $context): void;
+
+    /**
      * The headers every page sends, by name.
      *
      * @return array<string, string>

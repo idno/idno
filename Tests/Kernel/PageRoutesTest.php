@@ -12,7 +12,7 @@ use Symfony\Component\Routing\RouterInterface;
 use Tests\Unit\Http\PageRouteConvention;
 
 /**
- * The shape every route of a site page has, so that one controller answers the spellings of an address that the legacy router
+ * The shape every route of a site page has, so that one controller answers the spellings of an address that the old router
  * answered (`/x`, `/x/`, `//x`, `//x/`) and nothing else about the address changes: a `{lead}` that may hold the doubled leading
  * slash and a `{slash}` that may hold the trailing one, both optional and empty by default, so the router redirects nothing; GET,
  * HEAD and OPTIONS for a page that reads, and exactly the methods a page declares otherwise; and a route whose last parameter may
@@ -57,11 +57,15 @@ final class PageRoutesTest extends TestCase
 
         $this->assertGreaterThan(0, $pages, 'the scan saw site page routes (the fixture\'s)');
         $this->assertSame([], PageRouteConvention::violations($routes));
+        // the fallback, which the convention does not apply to, takes every method and every path
+        $fallback = $routes->get('idno_fallback');
+        $this->assertNotNull($fallback);
+        $this->assertSame([], $fallback->getMethods());
     }
 
     public function testNoRouteServesAnActionRoutedByTheLegacyTable(): void
     {
-        // an action routed by the legacy table is reached through the table, never through the router's collection (the convention is for routes)
+        // an action routed by the table is reached through the table, never through the router's collection (the convention is for routes)
         foreach ($this->router()->getRouteCollection() as $name => $route) {
             $controller = $route->getDefault('_controller');
             if (!is_string($controller) || !str_contains($controller, '::')) {
@@ -78,14 +82,14 @@ final class PageRoutesTest extends TestCase
     {
         $router = $this->router();
 
-        foreach (['/_test/unclaimed', '//_test/unclaimed', '/_test/unclaimed/', '//_test/unclaimed/'] as $uri) {
+        foreach (['/_test/site-page/public', '//_test/site-page/public', '/_test/site-page/public/', '//_test/site-page/public/'] as $uri) {
             foreach (['GET', 'HEAD'] as $method) {
                 $match = $router->matchRequest($this->request($uri, $method));
-                $this->assertSame('idno_test_unclaimed', $match['_route'], $method . ' ' . $uri);
+                $this->assertSame('idno_test_site_page_public', $match['_route'], $method . ' ' . $uri);
                 $this->assertArrayNotHasKey('_controller_redirect', $match);
             }
         }
-        $this->assertSame('idno_legacy', $router->matchRequest($this->request('///_test/unclaimed'))['_route'], 'a third slash is no address of the page, as the legacy router saw it');
+        $this->assertSame('idno_fallback', $router->matchRequest($this->request('///_test/site-page/public'))['_route'], 'a third slash is no address of the page, as it never was one');
     }
 
     public function testTheRouteMatchesABytePathThatIsNotUtf8(): void
@@ -96,13 +100,13 @@ final class PageRoutesTest extends TestCase
         $this->assertSame("ab\xFF", $match['rest']);
     }
 
-    public function testOtherMethodsReachTheCatchAll(): void
+    public function testOtherMethodsReachTheFallback(): void
     {
         $router = $this->router();
 
         foreach (['POST', 'PUT', 'DELETE', 'PATCH'] as $method) {
-            foreach (['/_test/unclaimed', '//_test/unclaimed/', '/_test/claimable'] as $uri) {
-                $this->assertSame('idno_legacy', $router->matchRequest($this->request($uri, $method))['_route'], $method . ' ' . $uri);
+            foreach (['/_test/site-page/public', '//_test/site-page/public/'] as $uri) {
+                $this->assertSame('idno_fallback', $router->matchRequest($this->request($uri, $method))['_route'], $method . ' ' . $uri);
             }
         }
     }
@@ -111,8 +115,8 @@ final class PageRoutesTest extends TestCase
     {
         $router = $this->router();
 
-        foreach (['/_test/unclaimed', '//_test/unclaimed/', '/_test/claimable'] as $uri) {
-            $this->assertNotSame('idno_legacy', $router->matchRequest($this->request($uri, 'OPTIONS'))['_route'], $uri);
+        foreach (['/_test/site-page/public', '//_test/site-page/public/'] as $uri) {
+            $this->assertNotSame('idno_fallback', $router->matchRequest($this->request($uri, 'OPTIONS'))['_route'], $uri);
         }
     }
 
@@ -121,10 +125,10 @@ final class PageRoutesTest extends TestCase
         $router = $this->router();
         $server = ['SCRIPT_NAME' => '/blog/index.php', 'SCRIPT_FILENAME' => '/srv/blog/index.php', 'PHP_SELF' => '/blog/index.php'];
 
-        $request = $this->request('/blog/_test/unclaimed/', 'GET', $server);
+        $request = $this->request('/blog/_test/site-page/public/', 'GET', $server);
         $this->assertSame('/blog', $request->getBaseUrl());
-        $this->assertSame('idno_test_unclaimed', $router->matchRequest($request)['_route']);
-        $this->assertSame('idno_test_unclaimed', $router->matchRequest($this->request('/blog/_test/unclaimed', 'HEAD', $server))['_route']);
-        $this->assertSame('idno_legacy', $router->matchRequest($this->request('/blog/_test/unclaimed', 'POST', $server))['_route']);
+        $this->assertSame('idno_test_site_page_public', $router->matchRequest($request)['_route']);
+        $this->assertSame('idno_test_site_page_public', $router->matchRequest($this->request('/blog/_test/site-page/public', 'HEAD', $server))['_route']);
+        $this->assertSame('idno_fallback', $router->matchRequest($this->request('/blog/_test/site-page/public', 'POST', $server))['_route']);
     }
 }

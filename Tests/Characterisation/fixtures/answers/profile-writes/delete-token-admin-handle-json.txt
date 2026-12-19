@@ -1,17 +1,20 @@
-status 302
+status 404
+access-control-allow-credentials: true
+access-control-allow-headers: Authorization, Content-Type
+access-control-allow-origin: *
 cache-control: no-store, no-cache, must-revalidate
-content-type: text/html; charset=UTF-8
+content-length: <the length of the body>
+content-type: application/json
 expires: <past>
 link: <{site}/indieauth/auth>; rel="authorization_endpoint"
 link: <{site}/indieauth/token>; rel="token_endpoint"
 link: <{site}/micropub/endpoint>; rel="micropub"
-link: <{site}/webmention/>; rel="http://webmention.org/"
-link: <{site}/webmention/>; rel="webmention"
-link: <https://hub.example/>; rel="hub"
-link: <{site}/profile/bob?_t=json&__bTk={form-token}>; rel="self"
-location: {site}/?_t=json
 pragma: no-cache
 vary: Accept
 x-clacks-overhead: GNU Terry Pratchett
 x-powered-by: https://idno.co
 
+{
+    "title": "This page can't be found.",
+    "messages": []
+}

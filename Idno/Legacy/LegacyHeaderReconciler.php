@@ -243,7 +243,7 @@ final class LegacyHeaderReconciler
     private function contextOf(ResponseEvent $event): ?PageContext
     {
         $request = $event->getRequest();
-        if (!$event->isMainRequest() || !$this->kernel->legacyBooted() || !PageContext::has($request) || $event->getResponse() instanceof LegacyResponse) {
+        if (!$event->isMainRequest() || !$this->kernel->legacyBooted() || !PageContext::has($request)) {
             return null;
         }
 

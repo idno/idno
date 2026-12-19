@@ -105,7 +105,6 @@ final class MemberPagesTest extends TestCase
             $this->assertSame(['lead' => '/?', 'slash' => '/?'], $route->requirements, $action);
             $this->assertSame(['lead' => '', 'slash' => ''], $route->defaults, $action);
             $this->assertSame($class, $page->name, $action);
-            $this->assertFalse($page->shell, $action . ': the class is deleted');
             $this->assertFalse($page->accountPage, $action);
             $this->assertCount(1, $granted, $action . ' asks for a member');
             $this->assertSame('ROLE_USER', $granted[0]->newInstance()->attribute, $action);

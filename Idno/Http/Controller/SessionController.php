@@ -12,10 +12,8 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * The login page (`/session/login`: the form for a GET, signing in for a POST) and the logout (`/session/logout`, a POST). Core still registers the legacy
- * patterns, held by `Idno\Legacy\ControllerRoute`, the login page as public (a visitor of a private site has to be able to sign in), so that the legacy
- * router's rules decide what a plugin's registration (a single sign-on plugin's page) does to them. Both POSTs need the session's form token, which the
- * page's lifecycle checks.
+ * The login page (`/session/login`: the form for a GET, signing in for a POST) and the logout (`/session/logout`, a POST). Both POSTs need the session's
+ * form token, which the page's lifecycle checks.
  */
 #[AsController]
 final class SessionController

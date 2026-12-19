@@ -61,13 +61,11 @@ namespace Tests\Characterisation {
                 // An XHR GET is the HTML page, not JSON, with the headers of a GET that is not XHR: a controller serves it (the legacy router
                 // gave an XHR request Toro's own Expires date and a longer Cache-Control).
                 ['GET', '/', $xhr, 200, 'text/html', null, $html, true, $std, true],
-                // A request whose Host header is not a host name is served as the home page.
-                ['GET', '/', ['Host' => 'bad host!'], 200, 'text/html', null, $html, true, $std, true],
-                // A POST without a form token is a redirect to the home page; PUT and DELETE are the site's 403 page (they were a reported 500 page,
-                // which a stranger could make mail the administrator) and PATCH a 404 page.
-                ['POST', '/', [], 302, 'text/html', '/', '', false, $std, false],
-                ['PUT', '/', [], 403, 'text/html', null, 'The page you were on timed out.', false, $std, true],
-                ['DELETE', '/', [], 403, 'text/html', null, 'The page you were on timed out.', false, $std, true],
+                // A POST, PUT, DELETE or PATCH is the site's 404 page: the home page takes none (the legacy home page refused a POST without a
+                // form token with a redirect home, and a PUT or DELETE with the 403 page). A malformed Host is held by its own test.
+                ['POST', '/', [], 404, 'text/html', null, $notFound, false, $std, true],
+                ['PUT', '/', [], 404, 'text/html', null, $notFound, false, $std, true],
+                ['DELETE', '/', [], 404, 'text/html', null, $notFound, false, $std, true],
                 ['PATCH', '/', [], 404, 'text/html', null, $notFound, false, $std, true],
                 // the streams
                 ['GET', '/content/all', [], 200, 'text/html', null, $html, true, $std, true],
@@ -87,10 +85,8 @@ namespace Tests\Characterisation {
                 // An Accept header does not choose the type of the feed: it is RSS still.
                 ['GET', '/feed.xml', ['Accept' => 'application/json'], 200, 'application/rss+xml', null, $rss, true, $std, false],
                 // The class that served the feed is deleted, so only GET, HEAD and OPTIONS of its address are the controller's; any other method
-                // is an address the legacy router has no page for: its 404 page (a POST used to be the invalid-token redirect home).
+                // is an address no page takes: the site's 404 page (a POST used to be the invalid-token redirect home).
                 ['POST', '/feed.xml', [], 404, 'text/html', null, $notFound, false, $std, true],
-                // A request with a malformed Host is served by the legacy router, which no longer has the feed: its 404 page.
-                ['GET', '/feed.xml', ['Host' => 'bad host!'], 404, 'text/html', null, $notFound, false, $std, true],
                 // search
                 ['GET', '/search?q=a%20b', [], 302, 'text/html', '/', '', false, $std, false],
                 ['GET', '/search/', [], 302, 'text/html', '/', '', false, $std, false],
@@ -101,7 +97,6 @@ namespace Tests\Characterisation {
                 ['GET', '/tag/books', [], 200, 'text/html', null, '<title class="p-name">#books | ', true, $std, true],
                 // A trailing slash is not part of the tag: the page lists the posts tagged `books` (it listed none for `books/`, so it had no Last-Modified).
                 ['GET', '/tag/books/', [], 200, 'text/html', null, '<title class="p-name">#books | ', true, $std, true],
-                ['GET', '/tag/books', ['Host' => 'bad host!'], 404, 'text/html', null, $notFound, false, $std, true],
                 ['GET', '//tag/books', [], 200, 'text/html', null, '<title class="p-name">#books | ', true, $std, true],
                 ['GET', '/tag/caf%C3%A9', [], 200, 'text/html', null, $html, false, $std, true],
                 ['GET', '/tag/caf%c3%a9', [], 200, 'text/html', null, $html, false, $std, true],
@@ -121,11 +116,10 @@ namespace Tests\Characterisation {
                 ['GET', '//robots.txt', [], 200, 'text/plain', null, 'User-agent: *', false, $std, false],
                 ['GET', '/chrome/manifest.json', [], 200, 'application/json', null, '"short_name"', false, $std, false],
                 ['GET', '/service-worker.min.js', [], 200, 'application/javascript', null, '"use strict"', false, $std, false],
-                ['GET', '/robots.txt', ['Host' => 'bad host!'], 404, 'text/html', null, $notFound, false, $std, true],
                 // The bookmarklet's address answered an HTML fragment (a paragraph holding the link) as text/html: nothing links it, and it is no page now.
                 ['GET', '/bookmarklet.js', [], 404, 'text/html', null, $notFound, false, $std, true],
                 ['GET', '/.well-known/webfinger', [], 404, 'text/html', null, $notFound, false, $std, true],
-                // (a POST was the invalid-token redirect home: the class is deleted, so it is the legacy router's 404 page)
+                // (a POST was the invalid-token redirect home: the class is deleted, so it is the site's 404 page)
                 ['POST', '/.well-known/webfinger', [], 404, 'text/html', null, $notFound, false, $std, true],
                 // The mention search answered JSON as `text/json`.
                 ['GET', '/search/mentions.json', [], 200, 'application/json', null, '[{"username"', false, $std, false],
@@ -186,7 +180,7 @@ namespace Tests\Characterisation {
             $this->assertSame((string) file_get_contents(dirname(__DIR__, 2) . '/js/service-worker.min.js'), $response->body);
         }
 
-        public function testAnyOtherMethodOfASmallEndpointIsTheLegacy404Page(): void
+        public function testAnyOtherMethodOfASmallEndpointIsTheSites404Page(): void
         {
             foreach (['/robots.txt', '/chrome/manifest.json', '/service-worker.js', '/service-worker.min.js', '/search/mentions.json', '/service/security/csrftoken/?url=x'] as $path) {
                 foreach (['POST', 'PUT', 'PATCH', 'DELETE'] as $method) {
@@ -239,22 +233,18 @@ namespace Tests\Characterisation {
             $this->assertSame($this->site()->baseUrl() . '?q=a', $this->site()->request('GET', '//search?q=a')->header('Location'));
         }
 
-        public function testAPostWithoutATokenIsRefusedWithAMessageOnTheNextPage(): void
+        /** Catches: the home page, a feed, a tag page or a small endpoint served (or drawn for anyone) to a request whose Host header is no host name. */
+        public function testARequestWithAMalformedHostIsRefusedBeforeAnyPageRuns(): void
         {
-            // For the home page the refusal is a redirect home and a session message. (The feeds, search and small endpoints are no page for a POST.)
-            foreach (['/'] as $path) {
-                $first = $this->site()->request('GET', '/');
-                $cookie = explode(';', (string) $first->header('Set-Cookie'))[0];
+            foreach (['/', '/feed.xml', '/tag/books', '/robots.txt'] as $path) {
+                $response = $this->site()->request('GET', $path, ['Host' => 'bad host!']);
 
-                $post = $this->site()->request('POST', $path, ['Cookie' => $cookie], ['q' => 'x']);
-                $this->assertSame(302, $post->status, $path);
-                $this->assertSame('/', parse_url((string) $post->header('Location'), PHP_URL_PATH), $path);
-
-                $this->assertStringContainsString('Invalid token.', $this->site()->request('GET', '/', ['Cookie' => $cookie])->body, $path);
+                $this->assertSame(400, $response->status, $path);
+                $this->assertStringNotContainsString('<main', $response->body, $path);
             }
         }
 
-        public function testAnyOtherMethodOfAFeedSearchOrTagAddressIsTheLegacy404Page(): void
+        public function testAnyOtherMethodOfAFeedSearchOrTagAddressIsTheSites404Page(): void
         {
             foreach (['/feed.xml', '/feed', '/rss.xml', '/search?q=a', '/tag/books'] as $path) {
                 foreach (['POST', 'PUT', 'PATCH', 'DELETE'] as $method) {

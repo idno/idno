@@ -214,7 +214,8 @@ abstract class MongoImporterContract extends TestCase
         $this->import((new ArrayMongoSource())->add('config', $config));
 
         $this->assertSame(
-            ['_id' => self::id(11), 'title' => 'My site', 'plugins' => ['Status', 'Text'], 'site_secret' => 'secret', 'odd.key' => true],
+            // (with the plugin that serves a 1.x plugin's own pages on: an imported site whose plugins' pages were not found after the import would be a bug)
+            ['_id' => self::id(11), 'title' => 'My site', 'plugins' => ['Status', 'Text', 'LegacyPages'], 'site_secret' => 'secret', 'odd.key' => true],
             PrivateDatabase::recordStore($this->connection)->findLatest(SettingsRecordStore::COLLECTION),
         );
         $this->assertSame([], $this->rejects());
@@ -230,7 +231,7 @@ abstract class MongoImporterContract extends TestCase
 
         $settings = PrivateDatabase::recordStore($this->connection)->findLatest(SettingsRecordStore::COLLECTION);
 
-        $this->assertSame(['Status', 'Text', 'HomepageTypes'], $settings['plugins'] ?? null);
+        $this->assertSame(['Status', 'Text', 'HomepageTypes', 'LegacyPages'], $settings['plugins'] ?? null);
         $this->assertSame(['photos', 'posts'], $settings['default_feed_content'] ?? null);
     }
 

@@ -66,7 +66,7 @@ final class PermalinkPagesTest extends TestCase
     private function context(string $key = 'a-note', string $method = 'GET', array $headers = []): PageContext
     {
         $request = Request::create('/2026/' . $key, $method, [], [], [], array_combine(array_map(static fn (string $name): string => 'HTTP_' . strtoupper(str_replace('-', '_', $name)), array_keys($headers)), $headers) ?: []);
-        $context = new PageContext($request, new SitePage('Idno\Pages\Entity\View', shell: true, markdownPermalink: true));
+        $context = new PageContext($request, new SitePage('Idno\Pages\Entity\View', markdownPermalink: true));
         $context->setArguments($key === '' ? [] : [$key]);
 
         return $context;

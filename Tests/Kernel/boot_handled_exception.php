@@ -13,11 +13,10 @@ if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg') {
  * a kernel that has NOT booted the legacy application, and reports what came back. Run it
  * with -d error_log=<file> to collect what was logged.
  *
- * Usage: php -d error_log=<file> boot_handled_exception.php before-routing|controller|legacy
+ * Usage: php -d error_log=<file> boot_handled_exception.php before-routing|controller
  *
  * "before-routing": a kernel.request listener throws a \RuntimeException.
  * "controller": GET /_test/throw (Tests\Fixtures\ThrowingController throws).
- * "legacy": GET /some/legacy/path, which the legacy catch-all matches (the response is not sent).
  */
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
@@ -31,7 +30,7 @@ $scenario = $argv[1] ?? 'before-routing';
 $kernel = new \Idno\Kernel('test', true, bootLegacy: false);
 $kernel->boot();
 
-$path = '/some/legacy/path';
+$path = '/';
 if ($scenario === 'before-routing') {
     $kernel->getContainer()->get('event_dispatcher')->addListener(
         KernelEvents::REQUEST,

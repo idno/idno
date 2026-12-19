@@ -199,7 +199,8 @@ final class AccountRemovalReferencesTest extends \Tests\IdnoTestCase
         $this->assertNotNull($cursor, 'a control: the first page of two is not all of them');
         $this->reload($followers[3])->delete(); // a member goes between two pages
         $guard = 0;
-        while ($cursor !== null && $guard++ < 10) {
+        // (a bound against a loop that never ends, not a count of members: the site may hold members other tests left)
+        while ($cursor !== null && $guard++ < 1000) {
             $cursor = User::forgetFromFollowLists($miaId, 2, 0.0, $cursor);
         }
 

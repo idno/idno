@@ -13,8 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * The webmention endpoint, `/webmention/`: its page for a GET and the receiver for a POST. Other servers post to it with no session and no form token
- * (`formTokenReplacedBy`), and the request acts as nobody. Core still registers the legacy pattern `/webmention/?`, held by `Idno\Legacy\ControllerRoute`, as
- * public (a visitor of a private site is a sender too), so that the legacy router's rules decide what a plugin's registration does to it.
+ * (`formTokenReplacedBy`), and the request acts as nobody.
  */
 #[AsController]
 final class WebmentionController

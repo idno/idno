@@ -16,9 +16,16 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $user->email = 'ada-private@example.com';
             $user->setTitle('Ada');
             $user->profile = ['description' => 'Hello'];
-            $this->assertStringNotContainsString('ada-private@example.com', json_encode(ActivityBuilder::buildActor($user)));
-            $this->assertStringNotContainsString('ada-private@example.com', json_encode($user->jsonSerialize()));
-            $this->assertStringNotContainsString('ada-private@example.com', json_encode($user->jsonLDSerialise()));
+            try {
+                $this->assertStringNotContainsString('ada-private@example.com', json_encode(ActivityBuilder::buildActor($user)));
+                $this->assertStringNotContainsString('ada-private@example.com', json_encode($user->jsonSerialize()));
+                $this->assertStringNotContainsString('ada-private@example.com', json_encode($user->jsonLDSerialise()));
+            } finally {
+                // (building the actor makes the member's key pair and saves the member: the site keeps no member this test made)
+                if ($user->getID()) {
+                    $user->delete();
+                }
+            }
         }
     }
 }

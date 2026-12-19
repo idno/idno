@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Idno\Common;
 
 /**
- * A page that is the permalink of an entity and can answer with the entity's Markdown form.
- *
- * The router serves `<address>.md` with such a page when nothing else answers that address (PageHandler::serve()). The page
- * decides, once it knows the viewer may read the entity, whether the request asked for Markdown (Page::wantsMarkdown()) and
- * answers with Page::drawMarkdown().
+ * Marks a class registered in the route table as the permalink of an entity, which answers with the entity's Markdown form too
+ * (`Idno\Pages\Entity\View`): a GET of `<address>.md` that nothing else answers is routed as a request for `<address>` in Markdown
+ * (`PageHandler::routedFor()`).
  */
 interface MarkdownPermalink
 {

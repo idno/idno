@@ -32,6 +32,8 @@ final class SessionCacheLimiterTest extends PrivateSiteTestCase
     public function testAHostConfiguredForAnotherLimiterStillSendsTheNoCacheLines(string $limiter): void
     {
         $this->addUser('ada', self::PASSWORD, null, true);
+        // (a legacy page is drawn by the Legacy pages plugin)
+        $this->assertTrue((bool) $this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable("LegacyPages");'));
         $member = $this->loginCookie('ada', self::PASSWORD);
         $client = new HttpSiteClient($this->startExtraServer([], ['session.cache_limiter' => $limiter]));
 

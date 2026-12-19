@@ -1153,13 +1153,14 @@ namespace Idno\Common {
         }
 
         /**
-         * Whether the address of this request ended in the `.md` of a permalink's Markdown form, which the router took off.
+         * Whether the address of this request ended in the `.md` of a permalink's Markdown form, which the router took off. Only the permalink a
+         * controller serves takes the suffix (`Idno\Legacy\ControllerPage` answers for it); a page of a plugin's is never asked with it.
          *
          * @return bool
          */
         function markdownSuffixRequested()
         {
-            return \Idno\Core\PageHandler::markdownSuffixRequested();
+            return false;
         }
 
         /**
@@ -1173,7 +1174,7 @@ namespace Idno\Common {
         function wantsMarkdown()
         {
             return \Idno\Markdown\MarkdownRequest::wanted(
-                \Idno\Core\PageHandler::markdownSuffixRequested(),
+                $this->markdownSuffixRequested(),
                 $this->getInput('format'),
                 $this->getInput('_t'),
                 $_SERVER['HTTP_ACCEPT'] ?? null

@@ -17,7 +17,6 @@ namespace IdnoPlugins\Like {
         {
             $routes = \Idno\Core\Idno::site()->routes();
             $routes->addContentEditRoute('/like/edit/?', ContentType::class);
-            $routes->reserveForController('/like/callback/?');
             $routes->addContentEditRoute('/like/edit/:id/?', ContentType::class);
             $routes->addContentDeleteRoute('/like/delete/:id/?', ContentType::class);
             $routes->addRoute('/bookmark/:id/.*', '\Idno\Pages\Entity\View');

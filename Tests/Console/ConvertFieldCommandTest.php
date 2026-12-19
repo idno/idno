@@ -8,9 +8,10 @@ use Idno\Config\BootConfig;
 use Idno\Console\ConvertFieldCommand;
 use Idno\Core\Idno;
 use Idno\Entities\User;
+use Idno\Http\ControllerAddresses;
 use Idno\Identity\RecordResolver;
 use Idno\Kernel\PluginGate;
-use Idno\Legacy\LegacyDispatcher;
+use Idno\Core\PageHandler;
 use Idno\Legacy\LegacyIdentityAddresses;
 use Idno\Legacy\LegacyRecordResolver;
 use Idno\Legacy\LegacyRouteLookup;
@@ -141,7 +142,7 @@ final class ConvertFieldCommandTest extends TestCase
 
         return new LegacyRecordResolver(
             new LegacyIdentityAddresses(new BootConfig(['previous_addresses' => 'https://old.example/'], false)),
-            new LegacyRouteLookup($container->get('router'), static fn (): LegacyDispatcher => $container->get(LegacyDispatcher::class), $plugins),
+            new LegacyRouteLookup($container->get('router'), static fn (): PageHandler => Idno::site()->routes(), $plugins, new ControllerAddresses($container->get('router'), $plugins)),
             $container->get(RecordStore::class),
             $container->get('kernel'),
         );

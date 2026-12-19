@@ -9,7 +9,7 @@ use Tests\Support\PrivateSiteTestCase;
 /**
  * What the Twig request helpers answer for a REAL legacy page request (the page runs after the kernel returned, with its request
  * on Symfony's request stack): `current_url()` is what `Page::currentUrl()` answers, byte for byte, whatever Host header, scheme
- * header or query string the request has. The private site has a probe plugin (made here, removed in tearDown()) whose page
+ * header or query string the request has. The private site has the Legacy pages plugin on and a probe plugin (made here, removed in tearDown()) whose page
  * prints the legacy value and the Twig one.
  */
 final class TwigRequestHelpersTest extends PrivateSiteTestCase
@@ -37,6 +37,8 @@ final class TwigRequestHelpersTest extends PrivateSiteTestCase
         file_put_contents($this->plugin . '/templates/default/zzprobe/probe.html.twig', "{{ current_url()|raw }}\n{{ current_path()|raw }}\n{{ referrer()|raw }}");
         $this->registerUser('writer');
         $this->assertTrue($this->runInSite('return \\Idno\\Core\\Idno::site()->plugins()->enable("ZzRequestProbe");'));
+        // a legacy page is served only while the Legacy pages plugin is on
+        $this->assertTrue($this->runInSite('return \\Idno\\Core\\Idno::site()->plugins()->enable("LegacyPages");'));
     }
 
     public function testTheTwigHelperEqualsPageCurrentUrlForARealPageRequest(): void

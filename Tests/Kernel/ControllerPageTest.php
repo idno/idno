@@ -457,7 +457,7 @@ final class ControllerPageTest extends TestCase
 
     public function testAPlainPagesClassNameIsItsClass(): void
     {
-        $this->assertSame(\Idno\Pages\Homepage::class, (new \Idno\Pages\Homepage())->pageClassName());
+        $this->assertSame(\Tests\Fixtures\LegacyPlainPage::class, (new \Tests\Fixtures\LegacyPlainPage())->pageClassName());
     }
 
     public function testForwardWithNoExitRecordsTheRedirectAndReturns(): void
@@ -658,8 +658,8 @@ final class ControllerPageTest extends TestCase
         $routes->addPublicRoute(ControllerPagePublicFixture::class);
 
         $account = $this->page('/', 'GET', [], [], new SitePage(ControllerPageRegisteredFixture::class));
-        $admin = $this->page('/', 'GET', [], [], new SitePage('\\' . ControllerPageRegisteredAdminFixture::class, shell: true));
-        $public = $this->page('/', 'GET', [], [], new SitePage(ControllerPagePublicFixture::class, shell: true));
+        $admin = $this->page('/', 'GET', [], [], new SitePage('\\' . ControllerPageRegisteredAdminFixture::class));
+        $public = $this->page('/', 'GET', [], [], new SitePage(ControllerPagePublicFixture::class));
         $publicByName = $this->page('/', 'GET', [], [], new SitePage(ControllerPagePublicFixture::class));
         $none = $this->page('/', 'GET', [], [], new SitePage('Some\\New\\Name'));
 

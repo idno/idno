@@ -12,12 +12,9 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * The home page: the site's root and the streams under `/content/`. Both routes are the page `Idno\Pages\Homepage`, so its body
- * class, its page events and a legacy page registered for the same path (a plugin's `hijackRoute()` of the root) work as they do for any legacy home page.
- *
- * The feeds, the search and the tags are the same page under other addresses, so they fire the home page's events once and draw its body class.
- * Core still registers their legacy patterns, with a placeholder (`Idno\Legacy\ControllerRoute`), so the legacy route table lists them and a plugin's
- * registration for the same address takes it over when the legacy router would choose it.
+ * The home page: the site's root and the streams under `/content/`. Both routes are the page `Idno\Pages\Homepage`, the name its body class and its
+ * page events have always carried. The feeds, the search and the tags are the same page under other addresses, so they fire the home page's events once
+ * and draw its body class.
  */
 #[AsController]
 final class HomepageController
@@ -30,7 +27,7 @@ final class HomepageController
      * The site's front page: the newest posts the viewer may read, a page at a time. A plugin may replace it by listening to `homepage/replace`.
      */
     #[Route('/{slash}', name: 'idno_home', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
-    #[SitePage(name: 'Idno\Pages\Homepage', shell: true)]
+    #[SitePage(name: 'Idno\Pages\Homepage')]
     public function home(PageContext $page): Response
     {
         // the one action that serves the site's root as the home page: the one a plugin may replace
@@ -38,10 +35,11 @@ final class HomepageController
     }
 
     /**
-     * @param string $types the content types the path names, as written (`note/article`, `all`)
+     * @param string $types the content types the path names, as written (`note/article`, `all`, or a name in another language: its bytes beyond ASCII
+     *                      are taken as they are, and a name that is not text is no page)
      */
-    #[Route('/{lead}content/{types}{slash}', name: 'idno_content', requirements: ['lead' => '/?', 'slash' => '/?', 'types' => '[A-Za-z\-/]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'], utf8: false)]
-    #[SitePage(name: 'Idno\Pages\Homepage', shell: true)]
+    #[Route('/{lead}content/{types}{slash}', name: 'idno_content', requirements: ['lead' => '/?', 'slash' => '/?', 'types' => '[A-Za-z\x80-\xFF\-/]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'], utf8: false)]
+    #[SitePage(name: 'Idno\Pages\Homepage')]
     public function content(PageContext $page, string $types): Response
     {
         return $this->pages->content($page, $types);

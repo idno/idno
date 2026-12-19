@@ -4,7 +4,8 @@ This page is for the author of a plugin or a theme written for Idno 1.x (or, if 
 
 ## The short version
 
-* **Most plugins keep working.** Pages that extend `\Idno\Common\Page`, listeners added with `addListener()`, console plugins and `.tpl.php` templates are all still found and used. They are deprecated, not removed.
+* **Most plugins keep working.** Listeners added with `addListener()`, console plugins and `.tpl.php` templates are all still found and used. They are deprecated, not removed.
+* **Pages that extend `\Idno\Common\Page` are no longer served.** Move them to controllers. Until you do, a site can enable the bundled Legacy pages plugin to serve them: see [Page classes are no longer served](#page-classes-are-no-longer-served).
 * **A plugin that extends one of the page classes Idno 2.0 deleted stops the site booting** until it is disabled. The classes are listed in [the deleted pages table](#core-pages-that-controllers-now-serve). Check for them first.
 * **A new page is a controller**, a class in your plugin's `Http/` folder: see [Moving a legacy page to a controller](#moving-a-legacy-page-to-a-controller).
 * **A record is known by its record id**, not its address: see [References are ids](#references-are-ids). If your plugin stored an owner, an access value or a follower, read that section before you ship.
@@ -16,6 +17,7 @@ This page is for the author of a plugin or a theme written for Idno 1.x (or, if 
 | You want to | Go to |
 |---|---|
 | Check what still works without a change | [What keeps working](#what-keeps-working) and [What to change](#what-to-change) |
+| Find out why your plugin's pages answer 404 | [Page classes are no longer served](#page-classes-are-no-longer-served) |
 | Move a page you wrote to a controller | [Pages and routes](#pages-and-routes) |
 | Find what replaced a helper such as `$this->getInput()` or `$this->forward()` | [Page helpers and what replaces them](#page-helpers-and-what-replaces-them) |
 | Keep a content type's own form and delete | [The site's own form and delete for a content type](#the-sites-own-form-and-delete-for-a-content-type) |
@@ -31,7 +33,7 @@ This page is for the author of a plugin or a theme written for Idno 1.x (or, if 
 
 ### What keeps working
 
-* A page that extends `\Idno\Common\Page` and is registered with `addRoute()` or `hijackRoute()` is served as it was. These are deprecated. Idno does not log a notice for them, and new pages are controllers. One use of `addRoute()` is not deprecated: a content type registers its permalink with `addRoute('/<name>/:id/.*', '\Idno\Pages\Entity\View')` (see [the plugin class](class.md#registerpages)).
+* A page that extends `\Idno\Common\Page` and is registered with `addRoute()` or `hijackRoute()` is served only while the Legacy pages plugin is enabled (see [Page classes are no longer served](#page-classes-are-no-longer-served)). New pages are controllers. One use of `addRoute()` is not deprecated: a content type registers its permalink with `addRoute('/<name>/:id/.*', '\Idno\Pages\Entity\View')` (see [the plugin class](class.md#registerpages)).
 * Listeners added with `addListener()` in `registerEventHooks()` hear the same events under the same names.
 * A class that extends `\Idno\Common\ConsolePlugin` is still found when the console starts. It is deprecated; see [Console commands](#console-commands).
 * A `.tpl.php` template of a plugin or a theme is drawn as before; see [Templates](#templates).
@@ -47,6 +49,20 @@ This page is for the author of a plugin or a theme written for Idno 1.x (or, if 
 | A header or output from `Main` while it registers | Nothing. See [Send nothing while registering](class.md#send-nothing-while-registering) |
 
 ## Pages and routes
+
+### Page classes are no longer served
+
+Idno 2.0 serves no class that extends `\Idno\Common\Page`. If your plugin registers one with `addRoute()` or `hijackRoute()`, its address answers with the site's 404 page. You have two ways forward:
+
+* **Move the page to a controller.** This is the fix, and the next section walks through it. A controller needs nothing in `registerPages()`: its `#[Route]` is found by itself, and it answers before any address the site decides when it starts. `reserveForController()` is gone, and you no longer need it.
+* **Ask site owners to keep Legacy pages on for now.** The bundled Legacy pages plugin is on for a site upgraded from 1.x (the upgrade switches it on once) and off for a new site. While it is enabled, your page classes are served as they were in 1.x: they read the request, write with `header()` and `echo`, check the form token and keep their own error pages. Say in your plugin's notes that it needs Legacy pages until you release a version with controllers.
+
+Some things do not come back even with Legacy pages enabled:
+
+* A class that extends `Idno\Pages\Entity\View` or `Idno\Pages\User\View` is not a page: its address is the 404 page. `Idno\Pages\Homepage` is gone; to replace the home page, listen to [`homepage/replace`](#replacing-the-home-page-the-homepagereplace-event).
+* A legacy page has no `.md` form, and it takes no webmentions: `webmentionContent()` is never called. A page that receives mentions is a controller with a [webmention receiver](pages.md#receiving-webmentions).
+* `PageHandler::hook()` and `serve()` are gone. A page that adds a router hook calls `\ToroHook::add()` itself.
+* A legacy page takes an address one of Idno's pages serves only when its pattern names that address: `hijackRoute('/session/login', ...)`, `addRoute('/feed.xml', ...)` or `hijackRoute('/', ...)` (an optional trailing slash, `/?`, and escaped characters such as `\.` are fine). It then takes it while Legacy pages is enabled, in every method and spelling, whatever order the patterns were registered in. A pattern with a wildcard (`/(.*)`, `/:id/?`, `/profile/([^/]+)`) never takes an address one of Idno's pages serves, in any method; it still serves every address nothing else does.
 
 ### Moving a legacy page to a controller
 
@@ -119,11 +135,9 @@ A page that takes a POST says so here too: `methods: ['GET', 'POST']`. A page th
 
 **6. Write the action.** The class has one method for each address. Its first argument is a `PageContext`, and it returns a `Response`. Replace each helper with its counterpart from the table: `getInput('url')` is `$page->text('url')` (an empty string when there is none), the logger and the language come from the constructor, and `drawPage()` is `$this->renderer->page(...)`. An action always returns a `Response`. Where the old page did nothing and fell off the end (here, when there is no `url`), return an empty one: `new Response('', $page->status())`. Anything from a request that you write to the log goes through `LogText::clean()`.
 
-**7. Reserve the address, if the old router has it too.** A page whose address a pattern of Idno's older router also matches needs `reserveForController()` in `Main::registerPages()`, with the same pattern the old `addRoute()` had, so that the router hands the request to your controller. That is the case when the pattern is one core registers (`/actor/...`, `/profile/...`) or a broader pattern registered earlier would match first. An address that is new and matches nothing else needs no reservation. Like reserves its address, `$routes->reserveForController('/like/callback/?');`, and every bundled plugin does the same for all of its controllers, so that the choice never depends on which pattern was registered first.
+**7. Delete the old class.** Remove `Pages/Callback.php` and its `addRoute()` line. Idno notices a change to `Http/` and `Service/` by itself.
 
-**8. Delete the old class.** Remove `Pages/Callback.php` and its `addRoute()` line. Idno notices a change to `Http/` and `Service/` by itself.
-
-**9. Check it.** Request the address as a member, as a visitor and with a method you did not list. The visitor gets the site's 403 page (JSON, for the page above, because of `defaultType`), and a method that is not listed gets the site's 404 page.
+**8. Check it.** Request the address as a member, as a visitor and with a method you did not list. The visitor gets the site's 403 page (JSON, for the page above, because of `defaultType`), and a method that is not listed gets the site's 404 page.
 
 The controller is now:
 
@@ -270,11 +284,9 @@ A form that takes files can state the server's limits and check them in the brow
 
 A delete page of your own ends with `$this->forwardAfterDelete($object)` instead of forwarding to the `Referer`: that sends the member back to where they came from unless that page was the deleted post (its edit page, say, which no longer exists), then to their drafts for a draft, else home. The shared edit footer (`entity/edit/footer`) draws a Delete control for a stored post the viewer may edit, so your edit template need not.
 
-### Addresses the site decides at run time, and the router's hooks
+### Addresses the site decides at run time
 
-A few pages are controller actions that the legacy route table routes (content types and plugins register patterns for a permalink): the page class that served an address (a kept shell, or a placeholder where the class was deleted) names the action that serves it, and the legacy router's own choice still decides, so your `addRoute()`, `hijackRoute()` or exact key for such an address is served as it was. A class that extends one of those shells is a page of yours and is served through the shell. A plugin that registers core's shell class for a pattern of its own (a content type's permalink, `Idno\Pages\Entity\View`) is served by the action, which receives the arguments the pattern captured, in order.
-
-One thing changed for code that reads it: the `routes` that the legacy router gives its hooks (`PageHandler::hook()`: `before_request`, `before_handler`, `404`, `after_handler` and `after_request`, in `$params['routes']`) is, for a request the router's choice was recorded for (nearly every request the catch-all serves; one with no recorded choice, such as a malformed `Host`, gives them the whole table), a table with the one entry the router chose, or none when it has no page for the request, where it was the whole route table. The route table itself is `Idno::site()->routes()`. Nothing in core reads the argument.
+A few pages are controller actions that the route table routes, because content types and plugins register patterns for them when the site starts: a post's permalink, its annotations, a member's profile and a content type's form and delete. The table holds a placeholder class for each pattern, which names the action that serves it. A plugin that registers core's placeholder for a pattern of its own (a content type's permalink, `Idno\Pages\Entity\View`) is served by the action, which receives the arguments the pattern captured, in order. A route of your own always answers first: these pages answer only addresses no route takes.
 
 ### Which content types the home page lists: the `homepage/types` event
 
@@ -290,7 +302,7 @@ The site's home page (`/`, with no search) lists every content type that is regi
 
 ### Replacing the home page: the `homepage/replace` event
 
-To make the site's root something other than the stream (a static page, a landing page), do not extend `Idno\Pages\Homepage` and `hijackRoute()` the root: listen to the event `homepage/replace`. `Idno\Http\Controller\Home\HomePages::home()` triggers it first, with two values in the event's data:
+To make the site's root something other than the stream (a static page, a landing page), do not take the root with a page of your own: listen to the event `homepage/replace`. `Idno\Http\Controller\Home\HomePages::home()` triggers it first, with two values in the event's data:
 
 * `page`: the `Idno\Http\Page\PageContext` of the request (its input, owner, headers, the viewer's request);
 * `renderer`: the `Idno\Http\Page\PageRenderer`, which draws a page and makes redirects and refusals.
@@ -332,13 +344,13 @@ The bundled StaticPages plugin works this way: `IdnoPlugins\StaticPages\Pages\Ho
 
 ### The static helpers of `Idno\Pages\Session\Login`
 
-`Idno\Pages\Session\Login` is no page any more (it is a `final` class that holds the helpers below and nothing else; its page moved to `SessionController`) and `Idno\Pages\Session\Logout` is deleted. A plugin that extends either class stops the site booting until it is disabled. What a plugin of a single sign-on kind does is unchanged: `hijackRoute('/session/login', YourPage::class)` and `addRoute()` of the identical pattern still replace the login page, in every spelling of the address, because core still registers `/session/login` and `/session/logout` where it always did, with the placeholder `Idno\Legacy\ControllerRoute` in place of the classes. The events `login/success`, `login/failure`, `login/failure/nouser` and `logout/success` fire as before. What differs: a GET or HEAD of `/session/logout`, a PUT or DELETE of either address and a request with a malformed `Host` are the site's 404 page (a GET of the logout was an empty page); an XHR GET of the login page gets the headers of the same request that is not XHR, and an XHR logout is sent the caching lines of every XHR POST (two `Cache-Control` lines; it was one); the JSON `{"location": ...}` a signed request is given is sent as `application/json`; an XHR POST of either page with a missing or wrong form token is the site's 403 page (it ended with an empty answer), and a login field that is not text (`email[]=bob`) is a failed login, no longer the 500 page of a PHP error.
+`Idno\Pages\Session\Login` is no page any more (it is a `final` class that holds the helpers below and nothing else; its page moved to `SessionController`) and `Idno\Pages\Session\Logout` is deleted. A plugin that extends either class stops the site booting until it is disabled. A single sign-on plugin that replaced the login page with `hijackRoute('/session/login', YourPage::class)` still does, in every spelling of the address, while the Legacy pages plugin is enabled; a controller of your own on another address, linked from the login page's template, needs nothing enabled. The events `login/success`, `login/failure`, `login/failure/nouser` and `logout/success` fire as before. What differs: a GET or HEAD of `/session/logout`, a PUT or DELETE of either address are the site's 404 page (a GET of the logout was an empty page), and a request with a malformed `Host` is refused with a 400; an XHR GET of the login page gets the headers of the same request that is not XHR, and an XHR logout is sent the caching lines of every XHR POST (two `Cache-Control` lines; it was one); the JSON `{"location": ...}` a signed request is given is sent as `application/json`; an XHR POST of either page with a missing or wrong form token is the site's 403 page (it ended with an empty answer), and a login field that is not text (`email[]=bob`) is a failed login, no longer the 500 page of a PHP error.
 
-`Idno\Pages\Session\CurrentUser` is deleted too (a plugin that extends it stops the site booting until it is disabled); `/currentUser` is served by `CurrentUserController`, GET and POST as before, and core still registers it with `Idno\Legacy\ControllerRoute`, so `hijackRoute()` and `addRoute()` of the pattern keep working. A PUT or DELETE of it and a request with a malformed `Host` are the site's 404 page, an XHR GET gets the headers of the same request that is not XHR, and an XHR POST with a missing or wrong form token is the site's 403 page.
+`Idno\Pages\Session\CurrentUser` is deleted too (a plugin that extends it stops the site booting until it is disabled); `/currentUser` is served by `CurrentUserController`, GET and POST as before; a legacy page of yours registered for the address takes it only while the Legacy pages plugin is enabled. A PUT or DELETE of it is the site's 404 page, a request with a malformed `Host` is refused with a 400, an XHR GET gets the headers of the same request that is not XHR, and an XHR POST with a missing or wrong form token is the site's 403 page.
 
-`Idno\Pages\Account\Register` is deleted as well (a plugin that extends it stops the site booting until it is disabled); `/account/register` is served by `RegistrationController`, and core still registers it, public, with `Idno\Legacy\ControllerRoute`, so `hijackRoute()` and `addRoute()` of the pattern keep working. The events `user/register/validate` and `site/newuser` fire as before, in the same order (`site/newuser` inside the database step that saves the account and uses up the invitation). What differs: a JSONP request (`?_t=jsonp`) is answered as the HTML settings page, as every page under `/account` is, where it was the JSONP shell, a script any other site could load; an XHR GET gets the headers of the same request that is not XHR; an XHR POST with a missing or wrong form token is the site's 403 page; a PUT or DELETE and a request with a malformed `Host` are the site's 404 page. The page is drawn through `PageRenderer::pageInExactShell()`, in the site's own shell, and answers no `Content-Length`, as before.
+`Idno\Pages\Account\Register` is deleted as well (a plugin that extends it stops the site booting until it is disabled); `/account/register` is served by `RegistrationController`; a legacy page of yours registered for the address takes it only while the Legacy pages plugin is enabled. The events `user/register/validate` and `site/newuser` fire as before, in the same order (`site/newuser` inside the database step that saves the account and uses up the invitation). What differs: a JSONP request (`?_t=jsonp`) is answered as the HTML settings page, as every page under `/account` is, where it was the JSONP shell, a script any other site could load; an XHR GET gets the headers of the same request that is not XHR; an XHR POST with a missing or wrong form token is the site's 403 page; a PUT or DELETE is the site's 404 page, and a request with a malformed `Host` is refused with a 400. The page is drawn through `PageRenderer::pageInExactShell()`, in the site's own shell, and answers no `Content-Length`, as before.
 
-`Idno\Pages\Account\Password` and `Idno\Pages\Account\Password\Reset` (the pages that ask for a password reset link and set the new password) are deleted too (a plugin that extends either stops the site booting until it is disabled); `/account/password` and `/account/password/reset` are served by `PasswordResetController`, and core still registers both, public, with `Idno\Legacy\ControllerRoute`, so `hijackRoute()` and `addRoute()` of the patterns keep working. The mail, its link and the events are as they were. What differs: an XHR GET gets the headers of the same request that is not XHR; an XHR POST with a missing or wrong form token is the site's 403 page; a request with a malformed `Host`, a PUT and a DELETE are the site's 404 page (the legacy pages drew the form for a malformed `Host`, and answered a PUT or DELETE with the 403 of a missing token, or with 501 when it had one); the request page's redirect after a POST uses the site's display address, as the reset page's do, where it used the configured one. A member who is signed in is sent to the home page with a message, from either page and for a GET or a POST, where the legacy pages answered the 403 page; nothing is changed. A request for a type other than the web page keeps it in the address it is sent to (`?_t=json`), and a script's POST, which cannot follow a redirect, is answered with an empty 200 (the registration page does the same), where it was the 403 page. Both forms are drawn through `PageRenderer::pageInExactShell()`, in the site's own shell.
+`Idno\Pages\Account\Password` and `Idno\Pages\Account\Password\Reset` (the pages that ask for a password reset link and set the new password) are deleted too (a plugin that extends either stops the site booting until it is disabled); `/account/password` and `/account/password/reset` are served by `PasswordResetController`; a legacy page of yours registered for the address takes it only while the Legacy pages plugin is enabled. The mail, its link and the events are as they were. What differs: an XHR GET gets the headers of the same request that is not XHR; an XHR POST with a missing or wrong form token is the site's 403 page; a PUT and a DELETE are the site's 404 page and a request with a malformed `Host` is refused with a 400 (the legacy pages drew the form for a malformed `Host`, and answered a PUT or DELETE with the 403 of a missing token, or with 501 when it had one); the request page's redirect after a POST uses the site's display address, as the reset page's do, where it used the configured one. A member who is signed in is sent to the home page with a message, from either page and for a GET or a POST, where the legacy pages answered the 403 page; nothing is changed. A request for a type other than the web page keeps it in the address it is sent to (`?_t=json`), and a script's POST, which cannot follow a redirect, is answered with an empty 200 (the registration page does the same), where it was the 403 page. Both forms are drawn through `PageRenderer::pageInExactShell()`, in the site's own shell.
 
 `Login::sanitizeRedirectUrl($url)` is deprecated: call `Idno\Http\RedirectTarget::sanitize($url, $siteUrl)`, which takes the site's address as its second argument (`Idno::site()->config()->getDisplayURL()`) and needs no legacy application. `Login::throttleAttempt($key)` and `Login::throttleReset($key)` are deprecated: call `attempt($key)` and `reset($key)` of the `Idno\Security\LoginAttempts` service. `Login::throttleKeyFor($user)` is unchanged. They still work and give the same answers, with one change to the redirect rule: `RedirectTarget::sanitize()` (and so `Login::sanitizeRedirectUrl()`) now answers the site's address for an address with user information before the host (`https://user@site.example/`), which used to be kept, and makes an `http://` address of the site's own host `https://` (the rest kept) when the site is https: when either the configured `url` or the current request is. An `https://` address is never made `http://`. `RedirectTarget::sanitize()` takes the configured address as an optional third argument; `Login::sanitizeRedirectUrl()` passes it.
 
@@ -812,7 +824,7 @@ These changes are in the plugins' own pages. Anyone who calls those addresses ca
 * **Styles.** The stylesheet at `/styles/site/` is kept by browsers for five minutes and answered with a 304 when it has not changed, and the link in every page's head carries a version of the CSS.
 * **Headers.** The Micropub and ActivityPub answers carry `X-Content-Type-Options: nosniff` and `Vary: Accept`.
 * **Events do not redirect.** `Event::forward()` is removed. A listener could use it to send a `Location` header and end the request from inside an event. Return a redirect from your controller instead, or from a `homepage/replace` listener with `$renderer->redirect()`.
-* **A page that extends `\Idno\Common\Page` still works.** The class is deprecated, as are `addRoute()` for a page class and `hijackRoute()`.
+* **A page that extends `\Idno\Common\Page` is served only while the Legacy pages plugin is enabled.** The class is deprecated, as are `addRoute()` for a page class and `hijackRoute()`. See [Page classes are no longer served](#page-classes-are-no-longer-served).
 
 ### Reordering static pages needs the form token
 
@@ -856,7 +868,7 @@ The plugin's `Main` no longer has `addCategory()`, `editCategory()`, `deleteCate
 
 ### Core pages that controllers now serve
 
-Some core pages are Symfony controllers, not `Idno\Common\Page` classes run by the legacy router: the home page, the feeds, the search, the tag pages, the member's drafts page and the small public endpoints. A controller draws a page through a service and `Idno\Http\Page\PageRenderer`; the page's events, body class, headers and access rules are the page's as they were. A legacy `Page` class of your own still works. This is every class that was deleted, and what serves its address now:
+Every core page is a Symfony controller now, not an `Idno\Common\Page` class. A controller draws a page through a service and `Idno\Http\Page\PageRenderer`; the page's events, body class, headers and access rules are the page's as they were. A legacy `Page` class of your own is served only while the Legacy pages plugin is enabled. This is every class that was deleted, and what serves its address now:
 
 | Class | Address | Now |
 |---|---|---|
@@ -871,14 +883,14 @@ Some core pages are Symfony controllers, not `Idno\Common\Page` classes run by t
 | `Idno\Pages\Service\Security\CSRFToken` | `/service/security/csrftoken/` | `FormTokenController` |
 | `Idno\Pages\Entity\Bookmarklet` | `/bookmarklet.js` | none: the address is gone |
 | `IdnoPlugins\StaticPages\Pages\Homepage` | `/` (a subclass of the shell that hijacked the root) | the `homepage/replace` event, answered by `IdnoPlugins\StaticPages\HomepageReplacement` |
-| `Idno\Pages\Homepage` | `/`, `/content/<types>` | kept as a deprecated shell: `HomepageController` and `HomePages` do the work (removed in 3.0) |
+| `Idno\Pages\Homepage` | `/`, `/content/<types>` | deleted: `HomepageController` and `HomePages` serve the page, which keeps the name for its body class and events |
 | `Idno\Pages\Entity\Shortlink` | `/s/<code>` | `ShortlinkController::go()`, `Idno\Http\Controller\Permalink\ShortlinkPages::go()` |
 | `Idno\Pages\Annotation\View` | `<post address>/annotations/<id>?`, `/view/<id>/annotations/<id>?` | `AnnotationController::show()`, `Idno\Http\Controller\Permalink\AnnotationPages::show()` |
 | `Idno\Pages\Annotation\Post` | `/annotation/post` (a member's like or reply) | `AnnotationController::post()` |
 | `Idno\Pages\Annotation\Delete` | `<post address>/annotations/<id>/delete`, `<post address>/annotation/delete` | `AnnotationController::delete()` |
 | `Idno\Pages\Entity\Share` | `/share/` (the bookmarklet's page) | `ContentController::share()`, `Idno\Http\Controller\Content\ContentPages::share()` |
-| `Idno\Pages\Entity\View` | a post's permalink (every content type's, and `/view/<id>`) | kept as a deprecated shell: `PermalinkController::view()` and `Idno\Http\Controller\Permalink\PermalinkPages` do the work (removed in 3.0) |
-| `Idno\Pages\User\View` | a member's profile (`/profile/<handle>`, its friendly content paths, and `/actor/<handle>` where the ActivityPub plugin is not enabled) | kept as a deprecated shell: `ProfileController::view()` and `Idno\Http\Controller\Profile\ProfilePages` do the work (removed in 3.0) |
+| `Idno\Pages\Entity\View` | a post's permalink (every content type's, and `/view/<id>`) | kept as the route table's placeholder for a permalink pattern, and no page: `PermalinkController::view()` and `Idno\Http\Controller\Permalink\PermalinkPages` serve it |
+| `Idno\Pages\User\View` | a member's profile (`/profile/<handle>`, its friendly content paths, and `/actor/<handle>` where the ActivityPub plugin is not enabled) | kept as the route table's placeholder for a profile pattern, and no page: `ProfileController::view()` and `Idno\Http\Controller\Profile\ProfilePages` serve it |
 | `Idno\Pages\File\View` | `/file/<id>` and `/file/<id>/<name>` | `FileController::serve()`, `Idno\Http\Controller\File\FilePages::serve()` |
 | `Idno\Pages\Webmentions\Endpoint` | `/webmention/` | `WebmentionController`, `Idno\Http\Webmention\WebmentionEndpoint` |
 | `Idno\Pages\Pubsubhubbub\Callback` | `/pubsub/callback/<subscriber>/<subscription>` | `WebSubController`, `Idno\Http\Controller\WebSub\WebSubCallbacks` |
@@ -922,8 +934,8 @@ Some core pages are Symfony controllers, not `Idno\Common\Page` classes run by t
 
 A plugin that extends one of the deleted classes stops the site booting (the autoloader throws while the plugin registers its pages): disable it before you upgrade. What differs for your plugin, in one list:
 
-* A plugin's `hijackRoute()`, an identical `addRoute()` or an exact key for one of these paths still takes it (WebFinger is the exception, below), because core still registers each pattern where it did, with a placeholder, `Idno\Legacy\ControllerRoute`, in place of the deleted class.
-* POST, PUT, PATCH and DELETE of a moved path nobody registered a page for, and a request with a malformed `Host`, answer the site's 404 page (a POST to `/feed.xml` was a redirect to the home page).
+* A legacy page of yours registered for one of these paths takes it only while the Legacy pages plugin is enabled.
+* POST, PUT, PATCH and DELETE of a moved path answer the site's 404 page, and a request with a malformed `Host` is refused with a 400 (a POST to `/feed.xml` was a redirect to the home page).
 * A webmention aimed at one of the moved non-content paths (the feeds, the search, the tags and the small endpoints) is refused with `target_not_found`.
 * `/bookmarklet.js` is gone. `/tag//` is the 404 page (it was the tag `/`). A static home page's body class and `page_class` are `idno_pages_homepage` and `Idno\Pages\Homepage`.
 * A feed or a tag page fires the page's events once, with `page_class` `Idno\Pages\Homepage`.

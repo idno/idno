@@ -13,10 +13,10 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The administration pages for the site's mail: the settings form and the test mail. The class asks for an administrator, so every action does (a browser
- * session: a signed API request is never one), and each is a settings page, so its Markdown form is a title and one line and a JSONP request is answered as
- * HTML. The form that reads and the form that saves are two actions on one address, the one that reads declared first; the test mail is a POST only. Core
- * still registers each legacy pattern, held by `Idno\Legacy\ControllerRoute`, so that the legacy router's rules decide what a plugin's registration does to it.
+ * The administration pages for the site's mail: the settings form and the test mail. The class asks for an administrator, so every action does (a
+ * browser session: a signed API request is never one), and each is a settings page, so its Markdown form is a title and one line and a JSONP request is
+ * answered as HTML. The form that reads and the form that saves are two actions on one address, the one that reads declared first; the test mail is a
+ * POST only.
  */
 #[AsController]
 #[IsGranted('ROLE_ADMIN')]

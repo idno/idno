@@ -15,7 +15,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * The administrator's page of what an upgrade from Idno 1.x left behind: the renamed 1.x tables, the rows that could not be carried over, and the
  * deletion of the tables. The class asks for an administrator, so both actions do; reading and deleting are two actions on one address, the one that
- * reads declared first. Core still registers the legacy pattern, held by `Idno\Legacy\ControllerRoute`.
+ * reads declared first.
  */
 #[AsController]
 #[IsGranted('ROLE_ADMIN')]

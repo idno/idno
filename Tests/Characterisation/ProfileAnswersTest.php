@@ -29,6 +29,10 @@ final class ProfileAnswersTest extends ProfileSiteCase
      * were, and the test of each asserts the answer of the page that serves it now.
      */
     private const CHANGED = [
+        'ada-malformed-host' => 'a request with a malformed Host is refused before any page runs: a 400 (the legacy router served the page)',
+        'ada-malformed-host-friendly' => 'a request with a malformed Host is refused before any page runs: a 400 (the legacy router served the page)',
+        'ada-malformed-host-json' => 'a request with a malformed Host is refused before any page runs: a 400 (the legacy router served the page)',
+        'ada-put-visitor' => 'a PUT of a profile is the site\'s 404 page, as a PATCH already was: no page takes a PUT (the legacy router gave it the profile page, which refused it as a request without a form token: the sign-in page at 403)',
     ];
 
     /**
@@ -293,16 +297,16 @@ final class ProfileAnswersTest extends ProfileSiteCase
         $this->record('ada-signed-api-json', 'GET', '/profile/ada?_t=json', self::signedHeadersFor('bob', $this->bobsKey(), '/profile/ada?_t=json'));
         $this->record('bob-signed-api-own', 'GET', '/profile/bob', self::signedHeadersFor('bob', $this->bobsKey(), '/profile/bob'));
         $this->record('bob-signed-api-own-json', 'GET', '/profile/bob?_t=json', self::signedHeadersFor('bob', $this->bobsKey(), '/profile/bob?_t=json'));
-        $this->record('ada-malformed-host', 'GET', '/profile/ada', ['Host' => 'bad host!']);
-        $this->record('ada-malformed-host-friendly', 'GET', '/profile/ada/all', ['Host' => 'bad host!']);
-        $this->record('ada-malformed-host-json', 'GET', '/profile/ada?_t=json', ['Host' => 'bad host!']);
+        foreach (['ada-malformed-host' => '/profile/ada', 'ada-malformed-host-friendly' => '/profile/ada/all', 'ada-malformed-host-json' => '/profile/ada?_t=json'] as $case => $path) {
+            $this->assertSame(400, $this->record($case, 'GET', $path, ['Host' => 'bad host!'])->status, $case . ': a malformed Host is refused');
+        }
         // a template type that does not exist, and one that is not a type
         $this->record('ada-unknown-type', 'GET', '/profile/ada?_t=nonesuch');
         $this->record('ada-array-type', 'GET', '/profile/ada?_t[]=json');
         $this->record('ada-classic-type', 'GET', '/profile/ada?_t=classic');
         $this->record('ada-mail-type', 'GET', '/profile/ada?_t=email');
-        // other methods the router gives the page (the page defines no handler for them: the form token comes first)
-        $this->record('ada-put-visitor', 'PUT', '/profile/ada', [], 'visitor', ['name' => 'x']);
+        // other methods: no page takes them
+        $this->assertSame(404, $this->record('ada-put-visitor', 'PUT', '/profile/ada', [], 'visitor', ['name' => 'x'])->status, 'a PUT of a profile is the site\'s 404 page');
         $this->record('ada-patch-visitor', 'PATCH', '/profile/ada', [], 'visitor', ['name' => 'x']);
         $this->addToAssertionCount(1);
     }

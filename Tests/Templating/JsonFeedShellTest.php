@@ -19,7 +19,7 @@ final class JsonFeedShellTest extends RenderedSiteTestCase
         $drawn = (string) $this->runInSite(<<<'PHP'
         $uri = '/';
         $_SERVER['REQUEST_URI'] = $uri;
-        \Idno\Core\Idno::site()->setCurrentPage(new \Idno\Pages\Homepage());
+        \Idno\Core\Idno::site()->setCurrentPage(new \Idno\Legacy\BarePage());
         \Idno\Core\Idno::container()->get('request_stack')->push(new \Symfony\Component\HttpFoundation\Request([], [], [], [], [], ['REQUEST_URI' => $uri]));
         $template = clone \Idno\Core\Idno::site()->template();
         $template->setTemplateType('jsonfeed');

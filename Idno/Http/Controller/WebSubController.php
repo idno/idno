@@ -13,8 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * The WebSub callback: a hub's verification of a subscription (GET) and its delivery of content (POST). A hub posts with no session and no form token
- * (`formTokenReplacedBy`), and the request acts as nobody. The callback is open to a hub on a private site. Core still registers the legacy pattern
- * `/pubsub/callback/:id/:id/?`, held by `Idno\Legacy\ControllerRoute`.
+ * (`formTokenReplacedBy`), and the request acts as nobody. The callback is open to a hub on a private site.
  */
 #[AsController]
 final class WebSubController

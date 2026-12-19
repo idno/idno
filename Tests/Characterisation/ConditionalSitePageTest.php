@@ -38,7 +38,13 @@ final class ConditionalSitePageTest extends PrivateSiteTestCase
 
     protected function siteEnvironment(): array
     {
-        return ['IDNO_TEST_FIXTURE_SHELL' => '1', 'IDNO_TEST_STREAM_MARKER' => self::$marker];
+        return ['IDNO_TEST_STREAM_MARKER' => self::$marker];
+    }
+
+    protected function seedSharedSite(): void
+    {
+        // (the legacy page the controller's answer is held to is drawn by the Legacy pages plugin)
+        $this->assertTrue((bool) $this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable("LegacyPages");'));
     }
 
     public static function tearDownAfterClass(): void
@@ -137,41 +143,6 @@ final class ConditionalSitePageTest extends PrivateSiteTestCase
         foreach (['tomorrow', '1700000000'] as $value) {
             $this->assertSame(200, $this->site()->request('GET', self::CONTROLLER, ['If-Modified-Since' => $value])->status, $value);
         }
-    }
-
-    public function testAShellServedPageAnswersTheSame(): void
-    {
-        $path = '/_test/fixture-shell/?case=conditional';
-
-        $current = $this->answer($path, self::LAST_CHANGE + 86400);
-        // (a page whose type is chosen from the `Accept` header says so, the shell's page as its controller's)
-        $this->assertStringContainsString('Accept', (string) $current->header('Vary'));
-        $this->assertSame(self::comparable(self::recorded('legacy-304')), self::comparable(self::normalise($current, $this->baseUrl())));
-        $this->assertSame('', $current->body);
-
-        $older = $this->answer($path, self::LAST_CHANGE - 86400);
-        $this->assertSame(200, $older->status);
-        $this->assertSame(self::date(self::LAST_CHANGE), $older->header('Last-Modified'));
-        $this->assertStringContainsString('A drawn page', $older->body);
-    }
-
-    public function testTheControllerAndTheShellOfOnePageAnswerAlike(): void
-    {
-        $shell = $this->answer('/_test/fixture-shell/?case=conditional', self::LAST_CHANGE + 86400);
-        $controller = $this->answer('/_test/fixture-shell/controller?case=conditional', self::LAST_CHANGE + 86400);
-
-        $this->assertSame(304, $shell->status);
-        $this->assertSame(
-            self::comparable(self::normalise($shell, $this->baseUrl())),
-            self::comparable(self::normalise($controller, $this->baseUrl()))
-        );
-
-        // and both send the page to a copy from before the change (the bodies name their own addresses)
-        $shell = $this->answer('/_test/fixture-shell/?case=conditional', self::LAST_CHANGE - 86400);
-        $controller = $this->answer('/_test/fixture-shell/controller?case=conditional', self::LAST_CHANGE - 86400);
-        $this->assertSame(200, $shell->status);
-        $this->assertSame(200, $controller->status);
-        $this->assertSame($shell->header('Last-Modified'), $controller->header('Last-Modified'));
     }
 
     public function testTheStreamIsNotSentFor304(): void

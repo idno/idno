@@ -33,6 +33,8 @@ final class WebSubCallbackTest extends PermalinkSiteCase
 
     private const METHOD_WHY = 'a method the callback does not take is the legacy router\'s 404 page, as for every page that moved to a controller';
 
+    private const HOST_WHY = 'a request with a malformed Host is refused before any page runs: a 400 (the legacy page answered the challenge)';
+
     private const WALLED_WHY = 'the callback is open to a hub on a private site (the legacy page ran the walled garden\'s check on the GET)';
 
     private const PAGE_WHY = 'a delivery is a request of a page of the site: the page that refuses it carries the headers every page of the site carries (the legacy page took the POST in its own method, outside the lifecycle of a page)';
@@ -61,7 +63,7 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         'walled-post-unknown' => self::PAGE_WHY,
         'put-visitor' => self::METHOD_WHY,
         'delete-visitor' => self::METHOD_WHY,
-        'malformed-host' => self::METHOD_WHY,
+        'malformed-host' => self::HOST_WHY,
         'walled-get-subscribe' => self::WALLED_WHY,
         'subscribe-wrong-topic' => self::TOPIC_WHY,
         'subscribe-no-challenge' => self::TOPIC_WHY,
@@ -91,7 +93,7 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         'walled-post-unknown' => [410, null],
         'put-visitor' => [404, null],
         'delete-visitor' => [404, null],
-        'malformed-host' => [404, null],
+        'malformed-host' => [400, null],
         'walled-get-subscribe' => [200, 'challenge-1234'],
         'walled-get-nothing-pending' => [403, null],
         'subscribe-wrong-topic' => [403, null],

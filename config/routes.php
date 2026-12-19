@@ -7,9 +7,9 @@ use Symfony\Component\Config\Resource\FileExistenceResource;
 use Symfony\Component\Routing\RouteCollection;
 
 /**
- * The site's route collection. Attribute routes from Idno/Upgrade (the upgrade step, Idno\Upgrade\UpgradeController),
- * Idno/Legacy (the legacy catch-all, Idno\Legacy\LegacyController) and Idno/Http/Controller (the
- * controllers of site pages: a directory that does not exist is skipped), then the routes of the
+ * The site's route collection. Attribute routes from Idno/Upgrade (the upgrade step, Idno\Upgrade\UpgradeController)
+ * and Idno/Http/Controller (the controllers of site pages, and the fallback route: a directory that does not exist is
+ * skipped), then the routes of the
  * installed plugins' controllers (Idno\Http\PluginRouteLoader: each plugin's Http/ folder, its route
  * names prefixed `plugin_<name>_`, never ahead of core's routes).
  *
@@ -20,7 +20,7 @@ use Symfony\Component\Routing\RouteCollection;
  * @var \Symfony\Component\Routing\Loader\PhpFileLoader $loader
  */
 $collection = new RouteCollection();
-foreach ([dirname(__DIR__) . '/Idno/Upgrade', dirname(__DIR__) . '/Idno/Legacy', dirname(__DIR__) . '/Idno/Http/Controller'] as $dir) {
+foreach ([dirname(__DIR__) . '/Idno/Upgrade', dirname(__DIR__) . '/Idno/Http/Controller'] as $dir) {
     $collection->addResource(new FileExistenceResource($dir));
     if (is_dir($dir)) {
         $collection->addCollection($loader->import($dir, 'attribute'));

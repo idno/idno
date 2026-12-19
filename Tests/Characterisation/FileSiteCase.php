@@ -38,7 +38,9 @@ abstract class FileSiteCase extends PermalinkSiteCase
     protected const WHY_REFUSED = 'a refused range says its answer has no body (Content-Length: 0)';
 
     /** Why a request the route does not take differs: the legacy 404 page, as every moved page answers it */
-    protected const WHY_NOT_SERVED = 'the route does not take this request (another method, a malformed Host, a spelling it does not match): the legacy router answers the 404 page, as for every page that moved to a controller';
+    protected const WHY_NOT_SERVED = 'the route does not take this request (another method, a spelling it does not match): the site\'s 404 page, as for every page that moved to a controller';
+
+    protected const WHY_HOST_REFUSED = 'a request with a malformed Host is refused before any page runs: a 400 (the legacy page served the file)';
 
     /** Why an XHR request differs: the headers of the same request that is not XHR */
     protected const WHY_XHR = 'an XHR GET gets the headers of the same request that is not XHR';
@@ -286,7 +288,7 @@ abstract class FileSiteCase extends PermalinkSiteCase
 
     /**
      * Holds the answer of a case that differs from its recording ON PURPOSE to what changed and nothing else, by the case's kind (a class's `KINDS`, case =>
-     * one of `name` (the download's name), `refused` (a 416 says it has no body), `page` (the 404 page of the legacy router), `status` (the status that
+     * one of `name` (the download's name), `refused` (a 416 says it has no body), `page` (the 404 page of the legacy router), `badRequest` (refused before any page runs: a 400), `status` (the status that
      * the corrected comparison gives, with the `bytes` it holds (`true` is the whole file), the `download` name it is given and, for a 304, the `caching`
      * profile its lines are), `like` (the recording of another case), `hidden` (the answer of a missing file), `xhr` (the headers of the same request that is not XHR)).
      *
@@ -314,6 +316,10 @@ abstract class FileSiteCase extends PermalinkSiteCase
             if (empty($kind['head'])) {
                 $this->assertStringContainsString('This page can&#039;t be found.', $answer->body, $case . ': the site\'s 404 page');
             }
+            $this->assertNull($answer->header('Content-Disposition'), $case);
+        }
+        if (isset($kind['badRequest'])) {
+            $this->assertSame(400, $answer->status, $case);
             $this->assertNull($answer->header('Content-Disposition'), $case);
         }
         if (isset($kind['like'])) {

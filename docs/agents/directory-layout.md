@@ -24,12 +24,12 @@ Idno/
                                earlier event names renamed; PluginCommandPass: a plugin's commands kept for the console while the plugin is on). None of these is a service (CodeFingerprint::NOT_SERVICES).
                                Two that are: PluginGate (the interface that says whether a plugin is on; LegacyPluginGate answers it) and
                                BrokenPlugins (the plugins left out, with the reasons, read from the compiled container)
-  Http/                        FrontController (what index.php runs); PluginRouteLoader (the routes of the plugins' controllers) and PluginRouteGate (a plugin that is not on answers as the legacy router does); RedirectTarget (the redirect rule, static); TrustedProxies (the `trusted_proxies` setting and the one rule for whether a request is https, static: see "Configuration" (docs/agents/configuration.md)); Client/ (HttpClientFactory and
+  Http/                        FrontController (what index.php runs); PluginRouteLoader (the routes of the plugins' controllers) and PluginRouteGate (a plugin that is not on answers as an address nobody registered: the fallback); ControllerAddresses (whether a controller's route takes an address in another method, so the route table is not asked for it); RedirectTarget (the redirect rule, static); TrustedProxies (the `trusted_proxies` setting and the one rule for whether a request is https, static: see "Configuration" (docs/agents/configuration.md)); Client/ (HttpClientFactory and
                                BoundedBody: the site's HTTP clients, see "Kernel and services" (docs/agents/kernel-and-services.md)); Page/ (SitePage, PageContext,
                                PageContextResolver, Upload and UploadState (an uploaded file as a controller reads it), SessionMessages, SiteAddresses, PageRedirect, PageEnded, PageNotModified, PageError, PageLifecycle, PageRequestListener,
                                PageExceptionListener, PageRenderer, PageDrawer, ExactShellDrawer, DrawnPage, AddedHeaders, ConditionalRequest, HttpDate, RoutedByLegacyTable: what a controller
                                that draws a site page carries, the lifecycle run around it, the answers to what it throws and
-                               how it draws, see "Legacy pages and routes" (docs/agents/routes-and-site-pages.md)); Controller/ (the controllers of site pages:
+                               how it draws, see "Site pages, routed pages and legacy pages" (docs/agents/routes-and-site-pages.md)); Controller/ (the controllers of site pages:
                                HomepageController, with Home/HomePages, the one implementation of the home page, the feeds, the search
                                and the tag pages, and HomeStream, the interface of what it lists, see "Querying entities in new code" (docs/agents/kernel-and-services.md);
                                PermalinkController, with Permalink/PermalinkPages, the one implementation of a post's permalink, and Permalinks, the interface of what it asks the site;
@@ -55,7 +55,7 @@ Idno/
                                Discovery/ holding the services of the small public endpoints and the interfaces of what they ask the site; WebmentionController; Webmention/:
                                WebmentionEndpoint (the one implementation of the webmention endpoint), WebmentionSources (what it asks about a mention's source) and
                                WebmentionTargets, the page an address is for a webmention, with its value objects (WebmentionTarget, ReceivedWebmention) and ReceivesWebmentions, and WebSubController with
-                               WebSub/: WebSubCallbacks, Subscriptions and PendingList, the WebSub callback, see "Legacy pages and routes" (docs/agents/routes-and-site-pages.md))
+                               WebSub/: WebSubCallbacks, Subscriptions and PendingList, the WebSub callback, see "Site pages, routed pages and legacy pages" (docs/agents/routes-and-site-pages.md))
   Console/                     Idno\Console\Application, the CLI application (see Entry points), and the
                                commands: UpgradeCommand, ImportMongoCommand, QueueWorkCommand, InstallCommand,
                                AdminCreateCommand, SetupLinkCommand, ConvertFieldCommand, FilesMoveCommand; PluginCommandLoader (the commands of the plugins that
@@ -65,12 +65,11 @@ Idno/
   Legacy/                      Shims between the kernel and the legacy application (see below), among them
                                MessengerEventQueue (the site's queue), LegacyEventTrigger / LegacyUserContext and
                                the shims of the site pages controllers serve: ControllerPage (the current page of such a request),
-                               BarePage, ControllerRoute (the placeholder in the legacy route table), LegacyRouteOverride, LegacyRoutedPages, LegacyPluginGate (whether a plugin
+                               BarePage, LegacyRoutedPages (routes the fallback to a routed action), LegacyPluginGate (whether a plugin
                                is on) (and Placeholder/, the placeholders of pages routed by the legacy table: AnnotationView, AnnotationDelete, AnnotationOtherLayout, PermalinkOtherLayout, ContentEdit and ContentDelete),
                                LegacyPageLifecycle, LegacyPageDrawer, LegacyHeaderReconciler (with HeaderQueue and PhpHeaders:
                                the headers of a site page), the adapters of what the controllers' services ask the site
-                               (LegacyHomeStream, LegacyPermalinks, LegacyContentEditing, LegacyAnnotations, LegacyProfiles, LegacyMemberLists, LegacySiteAdministration, LegacyExtensions, LegacyJobQueue, LegacyMailSettings, LegacyMembers, LegacyMemberSettings, LegacyFollows, LegacySignIn, LegacyRegistrations, LegacyPasswordResets, LegacySessionMessages, LegacySiteAddresses, LegacySiteWriters, LegacyStoredFiles, LegacySubscriptions, LegacySiteIcons, LegacyWebfingerDirectory, LegacyMentionCandidates, LegacyWebmentionTargets, LegacyWebmentionSources, LegacyRecordResolver, LegacyRouteLookup with its value FoundRoute, LegacyIdentityAddresses) and
-                               PageShell (the base of the deprecated shells)
+                               (LegacyHomeStream, LegacyPermalinks, LegacyContentEditing, LegacyAnnotations, LegacyProfiles, LegacyMemberLists, LegacySiteAdministration, LegacyExtensions, LegacyJobQueue, LegacyMailSettings, LegacyMembers, LegacyMemberSettings, LegacyFollows, LegacySignIn, LegacyRegistrations, LegacyPasswordResets, LegacySessionMessages, LegacySiteAddresses, LegacySiteWriters, LegacyStoredFiles, LegacySubscriptions, LegacySiteIcons, LegacyWebfingerDirectory, LegacyMentionCandidates, LegacyWebmentionTargets, LegacyWebmentionSources, LegacyRecordResolver, LegacyRouteLookup with its value FoundRoute, LegacyIdentityAddresses)
   start.php                    Boots the legacy application for code that includes it (tests, scripts)
   Common/                      Legacy base classes (Entity, Page, Plugin, ContentType, Theme)
   Core/                        Legacy singletons & services (Idno, Config, Session, PageHandler, Webmention, ...); Tags (a tag as text: `clean()`, `texts()`, `url()`, pure)
@@ -170,8 +169,8 @@ Idno/
                                ExtMongoSource on the mongodb extension, MongoDocument, ChunkStream,
                                ImportRecordDefaults): see "Importing a MongoDB site" (docs/agents/upgrade.md)
   Entities/                    Core entity types (User, BaseObject, File, AccessGroup, etc.)
-  Pages/                       The three deprecated shells (Homepage, Entity\View and User\View) and `Session\Login`, a class of static helpers kept for
-                               plugins; every page that moved to a controller (Http/Controller/) is gone from here
+  Pages/                       The placeholders Entity\View and User\View (the route table's classes for the permalink and the profile) and
+                               `Session\Login`, a class of static helpers kept for plugins; every page that moved to a controller (Http/Controller/) is gone from here
 config/                        Kernel configuration: bundles.php, services.php, routes.php,
                                packages/ (framework, monolog, doctrine, twig), routes/test/ (test-only routes),
                                services_test.php (test-only services)
@@ -200,7 +199,8 @@ frontend/                      The sources of Idno 2026's style sheet and script
                                files; built into css/idno-2026.min.css and js/idno-2026.min.js (committed, `npm --prefix frontend run
                                build`); denied over HTTP like config/ (see Code Style)
 IdnoPlugins/                   First-party content & feature plugins. In any plugin, the classes under Http/, Console/ and
-                               Service/ are services of the container (see "Plugin services" (docs/agents/kernel-and-services.md))
+                               Service/ are services of the container (see "Plugin services" (docs/agents/kernel-and-services.md));
+                               LegacyPages/ (off by default) serves 1.x plugins' Idno\Common\Page classes, its dispatcher in Router/
 ConsolePlugins/                The always-on commands BuildLanguage, Example, Export and GhostExport (each `<Name>/Console/<Name>Command.php`, a container
                                command); old-style third-party console plugins (`<Name>/Main.php`) still load from here
 Themes/                        Third-party themes only (a directory of template overrides with a theme.ini): Idno 2026 is

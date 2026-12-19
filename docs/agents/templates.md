@@ -460,8 +460,7 @@ standalone implementation, https://github.com/jevdemon/idno-markdown, was the re
 - A permalink served by a controller (`#[SitePage(markdownPermalink: true)]`): the router matches the `.md` form with the route (a free last parameter `[^/]+`
   takes `abc.md`), `PageRequestListener` takes the suffix off that parameter and sets `PageContext::markdownSuffixRequested()`, and `LegacyPageLifecycle::enter()`
   selects the `markdown` type first, as `selectMarkdownIfWanted()` did (an explicit other `_t` wins); the controller then checks the viewer and draws as a
-  permalink page does. A permalink the legacy router still serves (a shell, or a plugin's `MarkdownPermalink`) keeps its `.md` form: `LegacyRouteOverride` hands the request
-  to the legacy router when a claim serves it as Markdown and the controller is not marked, or the claim is a plugin's.
+  permalink page does. A legacy page has no `.md` form (the Legacy pages plugin serves a `MarkdownPermalink` page class as HTML only).
 - Asking ANY page: `?_t=markdown`, or `?_t=md` (`TypeChain::requested()` is the one place the short name is read: `Page::init()`
   and `DefaultTemplate::autodetectTemplateType()` pass a `_t` value through it). `markdown` is an ordinary requestable template
   type (`TypeChain`: `markdown`, `classic`, `default`; `.tpl.php` only), so the page runs as it does for any type, with its own
@@ -480,18 +479,18 @@ standalone implementation, https://github.com/jevdemon/idno-markdown, was the re
   and never with anything of the post: `drawMarkdown()` is the only thing that names the entity to the shell (the template
   variable `markdown_entity`), and it is called only after the checks. A third-party permalink page does the same three calls and
   implements `MarkdownPermalink` (next bullet).
-- The `.md` suffix is handled in ONE place, `PageHandler::serve()` (`routeMarkdownSuffix()`), before Toro routes: for a GET or
+- The `.md` suffix of a routed page is decided in ONE place, `PageHandler::routedFor()`, which `LegacyRoutedPages` asks: for a GET or
   HEAD whose path ends in `.md` (lower case, after a non-empty last segment), when the path AS GIVEN matches no route and the
-  path without the suffix is routed to a page class that implements the marker interface `Idno\Common\MarkdownPermalink`, it
-  sets `$_SERVER['PATH_INFO']` (which Toro reads first) to the path without the suffix and remembers the request
-  (`PageHandler::markdownSuffixRequested()`). Anything else is left exactly as it was, so no address that was served changes
+  path without the suffix is routed to a class that implements the marker interface `Idno\Common\MarkdownPermalink` (the
+  permalink's `Idno\Pages\Entity\View`), the action is given the path without the suffix and the request is marked
+  (`_idno_markdown_suffix`, read into `PageContext::markdownSuffixRequested()`). Anything else is left exactly as it was, so no address that was served changes
   its meaning: `index.md`, `session/login.md`, `<permalink>.md.md`, `<permalink>.MD`, `<permalink>.md/` and a POST are the 404
   they were. The older permalink routes take anything after the entity's id (`/entry/:id/.*`, `/bookmark/`, `/event/`, `/rsvp/`),
   so a path ending in `.md` matches them AS GIVEN: when the page of the route that matches as given is a `MarkdownPermalink`,
   the request is remembered as a Markdown one too and the path is routed unchanged (`/entry/<id>/title.md` is the post, as
   Markdown; before, it was the same post as HTML). The other address that changes: `<permalink route>/<no such slug>.md` was a
-  404 (no route) and is now what the permalink of a missing post is (410, as Markdown). `PageHandler::handlerFor()` is the
-  router's own lookup, written again (Toro's is inline in `serve()`): `Tests/Unit/Markdown/RouteLookupTest` serves a table of
+  404 (no route) and is now what the permalink of a missing post is (410, as Markdown). The lookup of `PageHandler` is the
+  old router's (Toro's) own lookup, written again: `Tests/Unit/Markdown/RouteLookupTest` serves a table of
   patterns and paths through `Toro::serve()` and fails if the two ever disagree. `REQUEST_URI` keeps the suffix (`Page::currentUrl()`); slug routes still match no dot.
 - The headers are `ShellHeaders`'s `markdown` list (`DefaultTemplate::sendMarkdownHeaders()` sends it alone, for a caller of its own; `sendShellHeaders()` sends it, so every `drawPage()` of the
   type; no template sends one): `Content-Type: text/markdown; charset=utf-8`, `X-Content-Type-Options: nosniff`,

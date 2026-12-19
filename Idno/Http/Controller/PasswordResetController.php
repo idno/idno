@@ -13,9 +13,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * The password-reset pages: `/account/password` (the form that asks for a reset link, and the POST that mails it) and `/account/password/reset` (the
- * link's form that sets the new password, and its POST). Core still registers both legacy patterns, held by `Idno\Legacy\ControllerRoute` and public as
- * before (a visitor who forgot their password reaches them on a private site too), so that the legacy router's rules decide what a plugin's registration
- * does to them. They are account pages: a signed API request is refused. Each POST needs the session's form token, which the page's lifecycle checks.
+ * link's form that sets the new password, and its POST). They are account pages: a signed API request is refused. Each POST needs the session's form
+ * token, which the page's lifecycle checks.
  */
 #[AsController]
 final class PasswordResetController

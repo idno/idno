@@ -462,15 +462,6 @@ namespace Idno\Core {
         }
 
         /**
-         * Claims the `/webmention/` address in the route table. The endpoint itself is answered by a controller.
-         */
-        function registerPages()
-        {
-            // The endpoint is served by a controller (Idno\Http\Controller\WebmentionController); the placeholder keeps its place in the route table
-            \Idno\Core\Idno::site()->routes()->addRoute('/webmention/?', \Idno\Legacy\ControllerRoute::class, true);
-        }
-
-        /**
          * Attaches Webmention to the site's events: `page/head` sends the endpoint `Link` headers (not to
          * a visitor a private site refuses), `webmention/sendall` runs pingMentions() for a queued post,
          * and `webmention/send` sends one mention with sendWebmentionPayload(). Each sets the event's

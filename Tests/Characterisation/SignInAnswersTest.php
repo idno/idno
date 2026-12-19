@@ -27,7 +27,7 @@ final class SignInAnswersTest extends SignInSiteCase
 
     private const METHOD_WHY = 'a method the page does not take is the legacy router\'s 404 page, as for every page that moved to a controller (the legacy page answered an empty page, or the redirect home of a page with no handler, or the 403 of a missing token)';
 
-    private const HOST_WHY = 'a request with a malformed Host is served by the legacy router, which has no page for the address now: its 404 page (the legacy page drew the answer for the request)';
+    private const HOST_WHY = 'a request with a malformed Host is refused before any page runs: a 400 (the legacy page drew the answer for the request)';
 
     private const XHR_WHY = 'an XHR GET gets the headers of the same request that is not XHR';
 
@@ -373,14 +373,14 @@ final class SignInAnswersTest extends SignInSiteCase
 
     /**
      * Catches: a method the two pages do not take (a GET or HEAD of the logout, a PUT or DELETE of either) or a request with a malformed Host being given
-     * a page of its own again: the answer is the site's 404 page, as for every address no page takes.
+     * a page of its own again: a method is the site's 404 page, as for every address no page takes, and a malformed Host is refused before any page runs.
      */
-    public function testOtherMethodsAndAMalformedHostAreTheRoutersNotFoundPage(): void
+    public function testOtherMethodsAreTheSites404AndAMalformedHostIsRefused(): void
     {
         $bob = ['Cookie' => $this->bobsSession()];
         $token = $this->tokenWith($bob);
         $x = ['body' => 'x'];
-        $this->assertNotFoundPage($this->site()->request('GET', '/session/login', ['Host' => 'bad host!']), 'login-visitor-malformed-host');
+        $this->assertSame(400, $this->site()->request('GET', '/session/login', ['Host' => 'bad host!'])->status, 'login-visitor-malformed-host');
         foreach (['/session/login', '/session/logout'] as $path) {
             foreach (['PUT', 'DELETE'] as $method) {
                 $this->assertNotFoundPage($this->site()->request($method, $path, [], $x), $method . ' ' . $path);

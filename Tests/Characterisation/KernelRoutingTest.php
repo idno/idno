@@ -3,9 +3,8 @@
 namespace Tests\Characterisation {
 
     /**
-     * Every request goes through the Symfony kernel; anything its router does not match
-     * is served by the legacy router exactly as before. The expected values were observed
-     * on the code before the kernel handled requests.
+     * Every request goes through the Symfony kernel; an address no page takes, in any method and any spelling, is the
+     * site's own 404 page. The expected values were observed on the code before the kernel handled requests.
      */
     class KernelRoutingTest extends CharacterisationTestCase
     {
@@ -116,14 +115,15 @@ namespace Tests\Characterisation {
             $this->assertSame('https://idno.co', $r->header('X-Powered-By'));
         }
 
-        public function testAllMethodsReachLegacy(): void
+        // an address no page takes must be the site's own 404 page in every method, never a Symfony error page or a 405
+        public function testEveryMethodOfAnUnknownAddressIsTheSites404(): void
         {
             $expected = ['HEAD' => 404, 'POST' => 404, 'PUT' => 404, 'DELETE' => 404, 'PATCH' => 404, 'OPTIONS' => 404];
             foreach ($expected as $method => $status) {
                 $r = $this->site()->request($method, 'this-resource-does-not-exist');
 
                 $this->assertSame($status, $r->status, $method);
-                // Set by Idno\Common\Page::init(): the legacy page ran.
+                // (a header of the site's own pages: the site drew it)
                 $this->assertNotNull($r->header('X-Idno-Build-Fingerprint'), $method);
             }
         }
@@ -150,17 +150,7 @@ namespace Tests\Characterisation {
             $this->assertSame('GET, POST, HEAD, OPTIONS, PUT, DELETE', $r->header('Access-Control-Allow-Methods'));
         }
 
-        public function testXhrRequestReachesLegacy(): void
-        {
-            // The legacy page throws, and its own exception handler renders the 500 page (not a Symfony error page).
-            $r = $this->site()->request('GET', '_test/legacy-plain?throw=1', ['X-Requested-With' => 'XMLHttpRequest']);
-
-            $this->assertSame(500, $r->status);
-            $this->assertSame('text/html;charset=UTF-8', $r->header('Content-Type'));
-            $this->assertStringContainsString('RuntimeException: the legacy page broke', $r->body);
-        }
-
-        public function testUnusualPathsReachLegacy(): void
+        public function testUnusualPathsAreTheSitesOwnPages(): void
         {
             $expected = [
                 'this.has.dots/and%20space' => 404,

@@ -299,7 +299,7 @@ The container's services and the legacy filesystem:
   `FlysystemFile::$internal_filename` is the upload root joined with `FileStore::path()` on a local
   directory and `''` on S3. `Idno\Files\LocalFileSystem`, `LocalFile` and `CDNStorable` are gone;
   `Idno\Files\FileSystem` and `File` remain the bases.
-- The file page (`Idno\Http\Controller\File\FilePages`, see "Legacy pages and routes" (docs/agents/routes-and-site-pages.md)) opens a range request's bytes with `ServedFile::openRange($from, $to)`
+- The file page (`Idno\Http\Controller\File\FilePages`, see "Site pages, routed pages and legacy pages" (docs/agents/routes-and-site-pages.md)) opens a range request's bytes with `ServedFile::openRange($from, $to)`
   (`FlysystemFile::getRangeResource()`, `FileStore::readRange()`: one ranged read on S3, a positioned stream on disk; `FileStream::seekTo()` stays for a file that cannot read a range), and
   streams the range's bytes (both positions inclusive) to the output 8 KiB at a time with `FileStream::streamRange()` (a range of any size is never held in memory: `Tests/Pages/File/LargeRangeStreamingTest`, 64 MiB under `memory_limit=32M`, and `Tests/Characterisation/FileStreamingTest` through the page), which stops at the end of the stream or on an empty or
   failed read (a stream shorter than the stored size never makes the page wait). Both it and `streamAll()` (the

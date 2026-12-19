@@ -115,7 +115,7 @@ name in `config/services.php`).
   the router will match to the step route: `UpgradePage::isStepRequest()`, a POST both as sent
   (`getRealMethod()`) and as Symfony reads it (`getMethod()`, which honours `X-HTTP-Method-Override`),
   to exactly `/_upgrade/step` (an override Symfony refuses, a trailing slash, any other method: the
-  503). So no request reaches the router's legacy catch-all while the legacy application is not
+  503). So no request reaches the router's fallback while the legacy application is not
   booted. `Idno/start.php` exits 1 with its line; the console runs without the legacy commands (see
   "Entry points"). The listener takes no logger (it is built for the first request event) and acts
   only when the gate was asked, so it does nothing in a `bootLegacy: false` kernel. The step URL
@@ -497,8 +497,13 @@ What it guarantees:
   refuse such documents first).
 - `config` (`ConfigCopier`): one transaction recomputes `idno_settings` and the config rejects: the
   newest row (the 1.x `created` column, then the greatest uuid) whose contents are a document
-  `SettingsRecordStore::rowsOf()` can hold becomes the settings (written directly, no defaults, but for `Idno\Upgrade\RetiredHub::without()`, which empties a `hub` that is the address 1.x filled in for every site, and for one addition: `Idno\Upgrade\HomepageTypesPlugin::added()` appends `HomepageTypes`
-  to the stored `plugins` when `default_feed_content` is a non-empty list, and the read-back and the verify pass's recompute hold the document with it; the choice's entries are copied as they are: a slug saved from a page in another language is read through the content types' names in every language when the home page is drawn (`ContentType::categoryTitleToClasses()`), because the content types are not known while the upgrade runs, and the form's next save stores the English slug); the
+  `SettingsRecordStore::rowsOf()` can hold becomes the settings (written directly, no defaults, but for `Idno\Upgrade\RetiredHub::without()`, which empties a `hub` that is the address 1.x filled in for every site, and for two additions: `Idno\Upgrade\HomepageTypesPlugin::added()` appends `HomepageTypes`
+  to the stored `plugins` when `default_feed_content` is a non-empty list, then `Idno\Upgrade\LegacyPagesPlugin::added()` appends `LegacyPages` for every site. Both go through
+  `Idno\Upgrade\StoredPlugins::with()`, given the boot configuration, so the site runs every plugin it ran before: a site with no stored list (or an empty one), which ran on the
+  defaults (`Idno\Core\Config::INITIAL_PLUGINS`, the boot `initial_plugins` and `default_plugins`), gets the defaults written with the plugin, and the plugin is put past the end
+  of a boot `plugins` list, which `Config::loadIniFiles()` lays over the stored list entry by entry (the places in between hold the boot list's own names; `Tests/Unit/Upgrade/StoredPluginsTest`). (`LegacyPages` is the plugin that serves a 1.x plugin's
+  `Idno\Common\Page` classes: a site from 1.x keeps its plugins' pages; the one place core names that plugin; settings enter the new schema only here and in the
+  MongoDB import, never on a later `idno:upgrade`, so an administrator who switches it off keeps it off: `UpgradeEndToEndTest::testAPluginTheAdministratorSwitchedOffAfterTheUpgradeStaysOff`), and the read-back and the verify pass's recompute hold the document with them; the choice's entries are copied as they are: a slug saved from a page in another language is read through the content types' names in every language when the home page is drawn (`ContentType::categoryTitleToClasses()`), because the content types are not known while the upgrade runs, and the form's next save stores the English slug); the
   other valid rows are rejects `superseded configuration`, an invalid one gets its reason
   (`cannot be the settings: ...`). With none usable the settings stay empty. The settings are each
   key's value re-encoded by `json_encode()`, as a save writes them; the 1.x row stays in `legacy_config`.
@@ -581,8 +586,7 @@ and nothing at all on a site whose database is not SQL, where every list is empt
   outside the fourteen refers to a legacy table and must be dealt with first; the console prints it. Never dropped: the rejects, the progress rows, the
   reappeared tables, any other `legacy_` table (`legacy_other`).
 - `/admin/legacytables` (`Idno\Http\Controller\LegacyTablesController`, `idno_admin_legacytables` for the GET and `idno_admin_legacytables_delete` for the POST,
-  both `settingsPage: true` under the class's `ROLE_ADMIN`; the form token is the lifecycle's, checked before the gate; the page class `Idno\Pages\Admin\LegacyTables` is deleted and core still registers
-  `/admin/legacytables/?` in `Idno\Core\Admin::registerPages()` with `Idno\Legacy\ControllerRoute`, after the plugins; one service, `Idno\Http\Controller\Admin\LegacyTablesPages`, which takes
+  both `settingsPage: true` under the class's `ROLE_ADMIN`; the form token is the lifecycle's, checked before the gate; the page class `Idno\Pages\Admin\LegacyTables` is deleted; one service, `Idno\Http\Controller\Admin\LegacyTablesPages`, which takes
   `Idno\Upgrade\LegacyTables` as a service closure, `SessionMessages`, `SiteAddresses`, `TemplateTranslation` and the logger as a closure; templates
   `templates/default/admin/legacytables.html.twig`, `templates/classic/admin/legacytables.tpl.php` and the shared `admin/legacytables/body`, which escapes every value from the database): GET (admins)
   changes nothing and lists the tables with their approximate counts (with the 1.x `entities` tables back beside the upgrade: no delete form, and the gate's message instead; the gate is closed then,
@@ -651,7 +655,7 @@ not the legacy application booted. Everything in `Idno/Upgrade/Mongo/` is built 
   1000 documents; the one the backend loaded, as MongoDB answers the backend's own query
   (`MongoSource::loadedConfigurationId()`: `ExtMongoSource` runs `getAnyRecord('config')`'s
   `find({}, sort created -1, limit 1)`), becomes `idno_settings` (written as
-  `SettingsRecordStore::rowsOf()` lays it out, no defaults but for `RetiredHub::without()` and `HomepageTypesPlugin::added()`, which appends `HomepageTypes` to the stored `plugins` for a non-empty `default_feed_content`; read back through a `SettingsRecordStore`, compared with the document including that addition);
+  `SettingsRecordStore::rowsOf()` lays it out, no defaults but for `RetiredHub::without()`, `HomepageTypesPlugin::added()`, which appends `HomepageTypes` to the stored `plugins` for a non-empty `default_feed_content`, and `LegacyPagesPlugin::added()`, which appends `LegacyPages` for every site (both by `StoredPlugins::with()`, as for the copy); read back through a `SettingsRecordStore`, compared with the document including those additions);
   every other one is the reject `superseded configuration`; when that one cannot be the settings (no
   plain form, `rowsOf()` refuses it) the import STOPS saying why, never falling back to another; (5) files in `_id` order: `FileStore::storeAs()`
   under the file's own id, streamed through `ChunkStream` (one piece in memory), then checked: the bytes

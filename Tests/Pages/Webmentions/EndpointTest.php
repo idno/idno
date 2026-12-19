@@ -50,8 +50,8 @@ class EndpointTest extends \Tests\IdnoTestCase
         $source = $source_entity->getURL();
 
         // Get the page handler for the target URL
-        $page = Idno::site()->routes()->getRoute($target);
-        $this->assertNotFalse($page, 'Should find a route for the target URL.');
+        $found = Idno::container()->get(\Idno\Http\Webmention\WebmentionTargets::class)->resolve($target);
+        $this->assertNotNull($found, 'Should find the page of the target URL.');
 
         // Simulate source content: an h-entry reply pointing at the target
         $user_url = $this->user()->getDisplayURL();
@@ -70,8 +70,8 @@ EOD;
         $sourceResp = ['response' => 200, 'content' => $sourceContent];
         $sourceMf2 = (new \Mf2\Parser($sourceContent, $source))->parse();
 
-        $page->setPermalink();
-        $result = $page->webmentionContent($source, $target, $sourceResp, $sourceMf2);
+        $result = Idno::container()->get(\Idno\Http\Controller\Permalink\PermalinkPages::class)
+            ->receiveWebmention($found->route, $found->arguments, new \Idno\Http\Webmention\ReceivedWebmention($source, $target, $sourceResp, $sourceMf2));
 
         $this->assertTrue($result, 'Same-site cross-post webmention should be accepted.');
 
@@ -192,7 +192,7 @@ EOD;
     }
 
     /**
-     * Test that Entity/View::webmentionContent rejects a self-webmention
+     * Test that the permalink's receiver ignores a self-webmention
      * where source equals target.
      */
     function testWebmentionContentRejectsSelfMention()
@@ -205,8 +205,8 @@ EOD;
         $this->toDelete[] = $entity;
         $url = $entity->getURL();
 
-        $page = Idno::site()->routes()->getRoute($url);
-        $this->assertNotFalse($page, 'Should find a route for the entity URL.');
+        $found = Idno::container()->get(\Idno\Http\Webmention\WebmentionTargets::class)->resolve($url);
+        $this->assertNotNull($found, 'Should find the page of the entity URL.');
 
         $sourceContent = <<<EOD
 <!DOCTYPE html>
@@ -222,9 +222,9 @@ EOD;
         $sourceResp = ['response' => 200, 'content' => $sourceContent];
         $sourceMf2 = (new \Mf2\Parser($sourceContent, $url))->parse();
 
-        $page->setPermalink();
-        // webmentionContent checks $source != $target, so this should be a no-op
-        $result = $page->webmentionContent($url, $url, $sourceResp, $sourceMf2);
+        // the permalink's receiver checks $source != $target, so this should be a no-op
+        $result = Idno::container()->get(\Idno\Http\Controller\Permalink\PermalinkPages::class)
+            ->receiveWebmention($found->route, $found->arguments, new \Idno\Http\Webmention\ReceivedWebmention($url, $url, $sourceResp, $sourceMf2));
 
         // It returns true (accepted) but does NOT create an annotation
         $this->assertTrue($result, 'webmentionContent should return true even for self-mention (no-op).');

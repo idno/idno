@@ -15,8 +15,8 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * A member's profile page, at `/profile/<handle>` (and its friendly content paths) and at `/actor/<handle>` where the ActivityPub plugin does not take that
  * address. It has no `#[Route]`: core registers the patterns in the legacy route table, where a plugin's registration decides what it does to them, and the
- * table says which requests are the profile's and hands them to this action (`#[RoutedByLegacyTable]`). The class `Idno\Pages\User\View`, kept as a
- * deprecated shell, names this action and serves what the controller does not take: the edit form's POST.
+ * table says which requests are the profile's and hands them to this action (`#[RoutedByLegacyTable]`). The class `Idno\Pages\User\View` is no page,
+ * only the name the patterns are registered under, and names this action.
  */
 #[AsController]
 final class ProfileController
@@ -27,12 +27,13 @@ final class ProfileController
 
     /**
      * Shows a member's profile: their published posts, newest first, a page at a time. The friendly paths (`/profile/<handle>/notes`) list one kind of post.
+     * A POST to the address is the edit form's, with the form token (which the page's lifecycle asks for): the account's own member saves it.
      */
-    #[SitePage(name: 'Idno\Pages\User\View', shell: true)]
+    #[SitePage(name: 'Idno\Pages\User\View', methods: ['GET', 'POST'])]
     #[RoutedByLegacyTable(route: 'idno_profile')]
     public function view(PageContext $page): Response
     {
-        return $this->pages->view($page);
+        return $page->request()->getMethod() === 'POST' ? $this->pages->save($page) : $this->pages->view($page);
     }
 
     /**

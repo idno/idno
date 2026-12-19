@@ -18,8 +18,7 @@ namespace IdnoPlugins\Video {
             $routes->addContentEditRoute('/video/edit/:id/?', ContentType::class);
             $routes->addContentDeleteRoute('/video/delete/:id/?', ContentType::class);
 
-            // Administration: videos from PeerTube and Loops sites
-            $routes->reserveForController('/admin/video/?');
+            // Administration (a controller's route): videos from PeerTube and Loops sites
             \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'video/admin/menu');
         }
 

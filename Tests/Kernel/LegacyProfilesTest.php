@@ -172,7 +172,7 @@ final class LegacyProfilesTest extends PrivateSiteTestCase
         $referrer = static function (string $header) use ($profiles): string {
             $request = \Symfony\Component\HttpFoundation\Request::create('/profile/ada', 'POST', [], [], [], $header === '' ? [] : ['HTTP_REFERER' => $header]);
 
-            return $profiles->referrer(new \Idno\Http\Page\PageContext($request, new \Idno\Http\Page\SitePage('Idno\Pages\User\View', shell: true)));
+            return $profiles->referrer(new \Idno\Http\Page\PageContext($request, new \Idno\Http\Page\SitePage('Idno\Pages\User\View')));
         };
         $base = $site->config()->getDisplayURL();
         $out['base'] = $base;

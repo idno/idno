@@ -2,7 +2,7 @@
 
 A page of your plugin is a controller: a class in your plugin's `Http/` folder with a route that says where it answers and `#[SitePage]` that says what kind of page it is. The controller takes its input from a `PageContext`, draws through `PageRenderer`, and returns a `Response`. It never calls `header()`, `echo` or `exit`.
 
-If you have a page that extends `\Idno\Common\Page`, it still works, and [Upgrading](upgrading.md) shows how to move it.
+Idno no longer serves pages that extend `\Idno\Common\Page`. [Upgrading](upgrading.md#page-classes-are-no-longer-served) shows how to move one, and how a site can keep an older plugin working in the meantime.
 
 ## A controller
 
@@ -101,7 +101,7 @@ The action takes it as an argument: `public function edit(PageContext $page, str
 
 More than one `#[Route]` can sit on one action when one page has several addresses. Do not give an action default values for its arguments when its routes have a different number of placeholders: the router would take them for optional parts of the first route.
 
-A route for a plugin that is not enabled answers with the site's 404 page. When a plugin route and one of Idno's controllers both claim the same address and method, Idno's controller serves it. An address that Idno's older route table serves (`/profile/...`, `/actor/...`) goes to your controller only when you reserve it with `reserveForController()` (see [Reserving an address](#reserving-an-address)). A route Idno cannot compile (a placeholder used twice, a requirement that is not a valid pattern) leaves the plugin out as one that could not be loaded, and the plugins page says why.
+A route for a plugin that is not enabled answers with the site's 404 page. When a plugin route and one of Idno's controllers both claim the same address and method, Idno's controller serves it. Your route also takes an address from the pages whose addresses are decided when the site starts (a post's permalink, `/profile/...`, `/actor/...`): those answer only where no route does. A route Idno cannot compile (a placeholder used twice, a requirement that is not a valid pattern) leaves the plugin out as one that could not be loaded, and the plugins page says why.
 
 ### Pages under /account/ and /admin/
 
@@ -118,23 +118,6 @@ A page under `/account/` is closed to signed API requests, because credentials l
 * `defaultType`: the template type the page answers when the request asks for none. `defaultType: 'json'` is a page that answers JSON.
 * `markdownPermalink`: the page is a post's address and answers its `.md` form. The StaticPages plugin's page does.
 * `formTokenReplacedBy`: see [the form token](#the-form-token).
-* `shell`: only for a deprecated shell. A new page does not set it.
-
-## Reserving an address
-
-Idno's older router keeps a table of patterns, and it still looks an address up there first. When the table has a page for the address too, because core registers one (`/profile/...`, `/actor/...`) or because a broader pattern would match first, the router has to be told that a controller serves it. Do that with `reserveForController()` in `Main::registerPages()`:
-
-    function registerPages()
-    {
-        $routes = \Idno\Core\Idno::site()->routes();
-        $routes->reserveForController('/like/callback/?');
-    }
-
-The pattern is the legacy one: a leading slash and a trailing `/?`. A pattern with placeholders uses regular expressions, as the StaticPages plugin's does: `reserveForController('/staticpages?/edit/([A-Za-z0-9\-]+)/?')`. If the table has the same pattern, the reservation replaces it in place, and if it does not, the reservation is added in front of the others.
-
-An address that is new, and that no other pattern matches, works without a reservation. The bundled plugins reserve every address of their controllers all the same, so that the choice never depends on which pattern was registered first. Reserving costs nothing, so reserve when you are not sure.
-
-A plugin that is not enabled reserves nothing, and its addresses answer with the site's 404 page.
 
 ## Input
 
@@ -244,4 +227,4 @@ To replace the home page from a plugin, listen to `homepage/replace` instead of 
 
 ## Pages written as Page classes
 
-A page that extends `\Idno\Common\Page` and is registered with `addRoute()` or `hijackRoute()` still works, and is deprecated. It writes with `header()` and `echo` and keeps its own exceptions. New pages are controllers. [Upgrading](upgrading.md#moving-a-legacy-page-to-a-controller) walks through moving one, and lists what replaces each helper.
+Idno does not serve a page that extends `\Idno\Common\Page`. While the bundled Legacy pages plugin is enabled, a page registered with `addRoute()` or `hijackRoute()` is served as it was in Idno 1.x, so a site can keep using an older plugin until it is updated. New pages are controllers. [Upgrading](upgrading.md#moving-a-legacy-page-to-a-controller) walks through moving one, and lists what replaces each helper.

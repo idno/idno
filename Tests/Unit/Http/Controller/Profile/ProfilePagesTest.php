@@ -66,7 +66,7 @@ final class ProfilePagesTest extends TestCase
     private function context(array $arguments = ['ada'], string $method = 'GET', string $query = ''): PageContext
     {
         $request = Request::create('/profile/' . ($arguments[0] ?? '') . $query, $method);
-        $context = new PageContext($request, new SitePage('Idno\Pages\User\View', shell: true));
+        $context = new PageContext($request, new SitePage('Idno\Pages\User\View'));
         $context->setArguments($arguments);
 
         return $context;
@@ -177,7 +177,7 @@ final class ProfilePagesTest extends TestCase
     public function testAProfileNeverAnswersAConditionalRequest(): void
     {
         $request = Request::create('/profile/ada', 'GET', [], [], [], ['HTTP_IF_MODIFIED_SINCE' => 'Tue, 14 Nov 2033 22:13:20 GMT']);
-        $page = new PageContext($request, new SitePage('Idno\Pages\User\View', shell: true));
+        $page = new PageContext($request, new SitePage('Idno\Pages\User\View'));
         $page->setArguments(['ada']);
 
         $this->assertSame(200, $this->pages->view($page)->getStatusCode());

@@ -8,9 +8,10 @@ use Idno\Core\PageHandler;
 use PHPUnit\Framework\TestCase;
 
 /**
- * `PageHandler::handlerFor()` decides, before the router runs, what the router will choose for a path (that is how `.md` is
- * recognised without changing any address). It must be the router's own lookup: for every pattern and path here both are
- * asked, the router by serving the path (Toro::serve(), with handlers that record themselves), and the answers compared.
+ * `PageHandler::routedFor()` says what the route table holds for a path: the site routes a permalink, a profile or a content type's form by it, and the
+ * Legacy pages plugin hands the old router (Toro) the entry it chose. It must be the old router's own lookup, or a page registered for an address would be
+ * found for one request and missed for the next: for every pattern and path here both are asked, the router by serving the path (Toro::serve(), with
+ * handlers that record themselves), and the answers compared.
  */
 final class RouteLookupTest extends TestCase
 {
@@ -69,7 +70,7 @@ final class RouteLookupTest extends TestCase
                 \Toro::serve($routes);
 
                 // (the router takes an empty PATH_INFO for no PATH_INFO, and reads the request's address)
-                $handler = PageHandler::handlerFor($routes, $path === '' ? '/' : $path);
+                $handler = PageHandler::routedFor($routes, 'GET', $path === '' ? '/' : $path)['class'] ?? null;
                 $expected = self::$served === [] ? null : __NAMESPACE__ . '\\RouteLookupHandler_' . self::$served[0];
                 $this->assertSame($expected, $handler, 'the path ' . json_encode($path));
                 $matched += $expected === null ? 0 : 1;
@@ -85,7 +86,7 @@ final class RouteLookupTest extends TestCase
     {
         $chosen = [];
         foreach (self::PATHS as $path) {
-            $handler = PageHandler::handlerFor(self::ROUTES, $path);
+            $handler = PageHandler::routedFor(self::ROUTES, 'GET', $path)['class'] ?? null;
             if ($handler !== null) {
                 $chosen[$handler] = true;
             }
@@ -147,7 +148,7 @@ final class RouteLookupTest extends TestCase
     public static array $calls = [];
 
     /**
-     * @return array{0: ?array{string, list<mixed>}, 1: bool, 2: string} what Toro called, whether the suffix was remembered, the path it routed
+     * @return array{0: ?array{string, list<mixed>}} what Toro called for the path
      */
     private function served(array $routes, string $method, string $path, ?string $override = null, bool $xhr = false): array
     {
@@ -164,12 +165,9 @@ final class RouteLookupTest extends TestCase
             if ($xhr) {
                 $_SERVER['HTTP_X_REQUESTED_WITH'] = 'XMLHttpRequest';
             }
-            RouteLookupRecorder::remember($routes);
-            $markdown = PageHandler::markdownSuffixRequested();
-            $routed = (string) $_SERVER['PATH_INFO'];
             \Toro::serve($routes);
 
-            return [self::$calls[0] ?? null, $markdown, $routed];
+            return [self::$calls[0] ?? null];
         } finally {
             $_SERVER = $saved;
         }
@@ -181,16 +179,13 @@ final class RouteLookupTest extends TestCase
         $found = 0;
         foreach ([['GET', null, false], ['HEAD', null, false], ['POST', 'GET', false], ['POST', null, false], ['PUT', null, false], ['DELETE', null, false], ['GET', null, true], ['POST', null, true]] as [$method, $override, $xhr]) {
             foreach (self::ROUTED_PATHS as $path) {
-                [$call, $markdown, $routedPath] = $this->served($routes, $method, $path, $override, $xhr);
                 $routed = PageHandler::routedFor($routes, $method, $path);
                 $label = $method . ($override !== null ? ' (override ' . $override . ')' : '') . ($xhr ? ' (XHR)' : '') . ' ' . $path;
                 // What Toro really reaches, with no help from the code under test: the flag and the routed path it implies
-                [$expectedMarkdown, $expectedPath] = $this->expectedMarkdown($routes, $method, $path);
-                $this->assertSame($expectedMarkdown, $markdown, 'the router\'s own recording: ' . $label);
-                $this->assertSame($expectedPath, $routedPath, 'PATH_INFO as the router recorded it: ' . $label);
+                [$expectedMarkdown, $routedPath] = $this->expectedMarkdown($routes, $method, $path);
+                [$call] = $this->served($routes, $method, $routedPath, $override, $xhr);
                 if ($call === null) {
-                    // (a request whose class has no such method is not dispatched: the choice is still the lookup's)
-                    $this->assertSame(PageHandler::chosenFor($routes, $routedPath), $routed['class'] ?? null, $label);
+                    // (a request whose class has no such method is not dispatched)
                     continue;
                 }
                 $found++;
@@ -269,62 +264,6 @@ final class RouteLookupTest extends TestCase
         }
     }
 
-    public function testAPathWithoutTheSuffixAsksTheTableNothingBeforeTheRouterDoes(): void
-    {
-        $table = new class (self::permalinkTable()) implements \ArrayAccess, \IteratorAggregate {
-            public int $looked = 0;
-
-            public function __construct(private array $routes)
-            {
-            }
-
-            public function offsetExists(mixed $offset): bool
-            {
-                $this->looked++;
-
-                return isset($this->routes[$offset]);
-            }
-
-            public function offsetGet(mixed $offset): mixed
-            {
-                return $this->routes[$offset];
-            }
-
-            public function offsetSet(mixed $offset, mixed $value): void
-            {
-            }
-
-            public function offsetUnset(mixed $offset): void
-            {
-            }
-
-            public function getIterator(): \Iterator
-            {
-                $this->looked++;
-
-                return new \ArrayIterator($this->routes);
-            }
-        };
-
-        $saved = $_SERVER;
-        try {
-            unset($_SERVER['ORIG_PATH_INFO']);
-            $_SERVER['REQUEST_METHOD'] = 'GET';
-            foreach (['/2026/hello', '/', '/nothing', '/feed.xml', '/2026/a.mdx'] as $path) {
-                $_SERVER['PATH_INFO'] = $path;
-                RouteLookupRecorder::remember($table);
-                $this->assertSame(0, $table->looked, 'no lookup for ' . $path);
-                $this->assertFalse(PageHandler::markdownSuffixRequested());
-            }
-            $_SERVER['PATH_INFO'] = '/2026/hello.md';
-            RouteLookupRecorder::remember($table);
-            $this->assertGreaterThan(0, $table->looked, 'a path with the suffix is looked up');
-            $this->assertTrue(PageHandler::markdownSuffixRequested());
-        } finally {
-            $_SERVER = $saved;
-        }
-    }
-
     public function testAOneEntryTableIsDispatchedAlike(): void
     {
         $routes = self::permalinkTable();
@@ -339,18 +278,5 @@ final class RouteLookupTest extends TestCase
                 $this->assertSame($whole, $alone, $method . ' ' . $path);
             }
         }
-    }
-}
-
-/** exposes the router's own recording of the `.md` suffix */
-final class RouteLookupRecorder extends PageHandler
-{
-    public function __construct()
-    {
-    }
-
-    public static function remember($routes): void
-    {
-        static::routeMarkdownSuffix($routes);
     }
 }

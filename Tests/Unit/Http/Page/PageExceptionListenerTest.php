@@ -134,6 +134,10 @@ final class ExceptionTestLifecycle implements PageLifecycle
     {
     }
 
+    public function detectTemplateType(PageContext $context): void
+    {
+    }
+
     public function standardHeaders(): array
     {
         return [];

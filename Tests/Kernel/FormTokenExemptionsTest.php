@@ -54,7 +54,7 @@ final class FormTokenExemptionsTest extends TestCase
     /**
      * Every exemption, however a page is reached: the actions of the classes of the code (a class that names `formTokenReplacedBy`, under `Idno/`,
      * `IdnoPlugins/` and `Tests/Fixtures/`), those of the routes of the container (every route's controller, a method's attribute or the class's,
-     * an invokable controller), and the action a kept shell names (`PageShell::ACTION`).
+     * an invokable controller).
      *
      * @return array<string, string> `Class::method` => the sentence
      */
@@ -71,31 +71,18 @@ final class FormTokenExemptionsTest extends TestCase
                     continue;
                 }
                 $source = (string) file_get_contents($file->getPathname());
-                // only a file that names the argument (an exemption), or a shell (which names its action), is loaded
-                if (!str_contains($source, 'formTokenReplacedBy') && !str_contains($source, 'extends PageShell') && !str_contains($source, 'ACTION')) {
+                // only a file that names the argument (an exemption) is loaded
+                if (!str_contains($source, 'formTokenReplacedBy')) {
                     continue;
                 }
                 $class = str_replace('/', '\\', substr($file->getPathname(), strlen($root) + 1, -4));
                 if (class_exists($class)) {
-                    $found += self::exemptionsOf($class) + self::shellExemptionOf($class);
+                    $found += self::exemptionsOf($class);
                 }
             }
         }
 
         return $found + self::routedExemptions();
-    }
-
-    /**
-     * @return array<string, string> the exemption of the action a kept shell names, by the action's `Class::method`
-     */
-    public static function shellExemptionOf(string $class): array
-    {
-        if (!is_subclass_of($class, \Idno\Legacy\PageShell::class) || !is_array($class::ACTION)) {
-            return [];
-        }
-        $page = SitePage::of($class::ACTION);
-
-        return $page?->formTokenReplacedBy !== null ? [$class::ACTION[0] . '::' . $class::ACTION[1] => $page->formTokenReplacedBy] : [];
     }
 
     /**
@@ -265,15 +252,5 @@ final class FormTokenExemptionsTest extends TestCase
         $routed = self::routedExemptions();
 
         $this->assertSame('a test of the exemption', $routed['Tests\Fixtures\SitePageFixtureController::tokenless'] ?? null);
-        $this->assertSame('a test of a shell whose page takes no form token', $routed['Tests\Fixtures\FixtureShellController::receive'] ?? null);
-    }
-
-    public function testAShellsExemptActionIsFound(): void
-    {
-        $this->assertSame(
-            ['Tests\Fixtures\FixtureShellController::receive' => 'a test of a shell whose page takes no form token'],
-            self::shellExemptionOf(\Tests\Fixtures\FixtureTokenlessShell::class)
-        );
-        $this->assertSame([], self::shellExemptionOf(\Tests\Fixtures\FixtureShell::class), 'a shell whose action asks for the token');
     }
 }

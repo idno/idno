@@ -14,9 +14,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * The administration pages that switch code on and off, the plugins and the themes. The class asks for an administrator, so every action does (a browser
- * session: a signed API request is never one), and each is a settings page, so its Markdown form is a title and one line and a JSONP request is answered as
- * HTML. A page that reads and a page that saves are two actions on one address, the one that reads declared first. Core still registers each legacy
- * pattern, held by `Idno\Legacy\ControllerRoute`, so that the legacy router's rules decide what a plugin's registration does to it.
+ * session: a signed API request is never one), and each is a settings page, so its Markdown form is a title and one line and a JSONP request is answered
+ * as HTML. A page that reads and a page that saves are two actions on one address, the one that reads declared first.
  */
 #[AsController]
 #[IsGranted('ROLE_ADMIN')]

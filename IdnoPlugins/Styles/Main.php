@@ -12,13 +12,10 @@ namespace IdnoPlugins\Styles {
     class Main extends \Idno\Common\Plugin
     {
         /**
-         * Reserves the admin and stylesheet addresses for this plugin's controllers, adds the plugin to the admin menu, and links the stylesheet from the page head when there is CSS.
+         * Adds the plugin to the admin menu, and links the stylesheet from the page head when there is CSS. The admin page and the stylesheet are its controllers' routes.
          */
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->reserveForController('/admin/styles/?');
-            \Idno\Core\Idno::site()->routes()->reserveForController('/styles/site/?');
-
             \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'styles/admin/menu');
             //\Idno\Core\Idno::site()->template()->extendTemplate('settings/menu/items', 'styles/settings/menu');
 

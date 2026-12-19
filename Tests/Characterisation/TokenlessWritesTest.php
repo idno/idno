@@ -8,13 +8,25 @@ use Tests\Support\MailsAlerts;
 use Tests\Support\PrivateSiteTestCase;
 
 /**
- * A PUT or a DELETE with no valid form token is refused with the site's 403 page, whichever legacy page it is sent to (a page with nothing of its own, the
- * home page's shell, a permalink's shell, a legacy page that forwards): no critical line is logged for it and nobody is mailed. A stranger can send it, so it must not
- * make the site alert its administrator.
+ * A PUT or a DELETE with no valid form token is refused, whichever page it is sent to (a legacy page with nothing of its own and one that forwards, while
+ * the Legacy pages plugin is on; a permalink, which takes a DELETE): the site's 403 page, or its 404 where the page takes no such method (the home page, a
+ * permalink's PUT). No critical line is logged for it and nobody is mailed. A stranger can send it, so it must not make the site alert its administrator.
  */
 final class TokenlessWritesTest extends PrivateSiteTestCase
 {
     use MailsAlerts;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->assertTrue((bool) $this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable("LegacyPages");'));
+    }
+
+    /** The status a write with no token is answered with: the 404 where the page takes no such method. */
+    private static function refusal(string $kind, string $method): int
+    {
+        return $kind === 'the home page' || ($kind === 'a permalink' && $method === 'PUT') ? 404 : 403;
+    }
 
     public function testAPutOrADeleteWithNoTokenIsTheSites403AndReportsNothing(): void
     {
@@ -30,8 +42,10 @@ final class TokenlessWritesTest extends PrivateSiteTestCase
                     $before = $this->logOffset();
                     $answer = $this->site()->request($method, $path, $headers);
                     $label = $method . ' to ' . $kind . ' by ' . $who;
-                    $this->assertSame(403, $answer->status, $label);
-                    $this->assertStringContainsString('The page you were on timed out.', $answer->body, $label);
+                    $this->assertSame(self::refusal($kind, $method), $answer->status, $label);
+                    if ($answer->status === 403) {
+                        $this->assertStringContainsString('The page you were on timed out.', $answer->body, $label);
+                    }
                     $this->assertStringNotContainsString('{main}', $answer->body, $label . ': no exception page');
                     $this->assertDoesNotMatchRegularExpression('/critical|timed out/i', $this->logSince($before), $label . ': nothing is reported');
                     $this->assertSame([], $this->site()->request('GET', '_test/mail/log')->json(), $label . ': nobody is mailed');
@@ -55,7 +69,7 @@ final class TokenlessWritesTest extends PrivateSiteTestCase
                     $before = $this->logOffset();
                     $answer = $this->site()->request($method, $path . ($kind === 'a request for JSON' ? '?_t=json' : ''), ['Cookie' => $cookie] + $extra);
                     $label = $method . ' to ' . $where . ' as ' . $kind;
-                    $this->assertSame(403, $answer->status, $label . ' ' . substr($answer->body, 0, 300));
+                    $this->assertSame(self::refusal($where, $method), $answer->status, $label . ' ' . substr($answer->body, 0, 300));
                     $this->assertDoesNotMatchRegularExpression('/critical/i', $this->logSince($before), $label . ': nothing is reported');
                     $this->assertSame([], $this->site()->request('GET', '_test/mail/log')->json(), $label . ': nobody is mailed');
                 }

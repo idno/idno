@@ -12,9 +12,9 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * The current-user page (`/currentUser`), GET and POST: the page of whoever the request is made by (an API client's "who am I"). Core still registers the
- * legacy pattern, held by `Idno\Legacy\ControllerRoute`. A POST has the session's form token checked by the page's lifecycle, a signed request needs none.
- * No `#[IsGranted]`: nobody is the site's 404 page, as the page always answered.
+ * The current-user page (`/currentUser`), GET and POST: the page of whoever the request is made by (an API client's "who am I"). A POST has the
+ * session's form token checked by the page's lifecycle, a signed request needs none. No `#[IsGranted]`: nobody is the site's 404 page, as the page
+ * always answered.
  */
 #[AsController]
 final class CurrentUserController

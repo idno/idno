@@ -9,8 +9,8 @@ use Idno\Http\Page\PageRenderer;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Test-environment only: the one implementation of the pages routed by the legacy table that a controller (`RoutedFixtureController`) and a shell
- * (`RoutedFixtureShell`) both serve: a page that lists the arguments the action received and whether the Markdown form was asked.
+ * Test-environment only: the page routed by the table (`RoutedFixtureController`): a page that lists the arguments the action received and whether the
+ * Markdown form was asked.
  */
 final class RoutedFixturePages
 {

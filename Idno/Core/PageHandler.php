@@ -10,17 +10,19 @@
 namespace Idno\Core {
 
     /**
-     * The site's route table: which page class answers which address pattern, which pages stay open on a private site, and
-     * which are account or settings pages. Reach it with `site()->routes()`. It extends Toro, the small router the
-     * legacy pages were first built on, and it can be read and changed like an array of pattern => class name.
+     * The site's route table, for the addresses the site decides at run time: which class answers which address pattern, which pages stay open on a
+     * private site, and which are account or settings pages. Reach it with `site()->routes()`; it can be read and changed like an array of
+     * pattern => class name. A content type registers its permalink (`addRoute($pattern, \Idno\Pages\Entity\View::class)`) and its form
+     * (`addContentEditRoute()`, `addContentDeleteRoute()`) here; the class it names says which controller action serves the address
+     * (`Idno\Legacy\LegacyRoutedPages`). Every other page is a controller with routes of its own.
      *
-     * Registering a Page class of your own here still works but is deprecated: new pages are controllers with routes of their own.
-     * `reserveForController()`, `addContentEditRoute()` and `addContentDeleteRoute()` are not deprecated.
+     * A Page class registered here (a plugin written for Idno 1.x) is served only while the Legacy pages plugin is on; otherwise its address is the
+     * site's 404 page.
      *
      * Patterns use the tokens `:string` (letters), `:number` (digits), `:alpha` (letters, digits, `-` and `_`) and `:id`
      * (letters, digits and `-`), for example `/photo/:id/edit`.
      */
-    class PageHandler extends \Toro implements \ArrayAccess, \Iterator
+    class PageHandler implements \ArrayAccess, \Iterator
     {
 
         private $routes = [];
@@ -35,11 +37,8 @@ namespace Idno\Core {
         /** @var array<string, string> The content type each pattern registered with addContentEditRoute() or addContentDeleteRoute() is for: the pattern as the table keys it => the content type's class */
         private $content_types = [];
 
-        /** @var bool Whether the request being served asked for a post's Markdown form with the `.md` suffix */
-        private static $markdown_suffix = false;
-
         /**
-         * Whether the class a controller's page stands for (its name, which is its shell's when it has one) was registered in a table of the router (the
+         * Whether the class a controller's page stands for (its name) was registered in a table of the router (the
          * account pages, the settings pages): what was registered with the legacy router for the class keeps applying to the page
          * that replaced it, so a flag left off the attribute never opens a door the registration closed.
          *
@@ -124,29 +123,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Whether the path of the request being served had the `.md` suffix of a post's Markdown form (and was routed
-         * without it).
-         */
-        public static function markdownSuffixRequested(): bool
-        {
-            return self::$markdown_suffix;
-        }
-
-        /**
-         * The handler Toro will choose for a path: the same lookup as Toro::serve()'s.
-         *
-         * @param  iterable $routes pattern => handler, also readable as an array
-         * @return mixed the handler, or null when no route matches
-         */
-        public static function handlerFor($routes, string $path)
-        {
-            return static::matchFor($routes, $path)['handler'] ?? null;
-        }
-
-        /**
          * Toro's lookup for a path with what it keeps of the match: the exact key first (`pattern` the key, `matches` empty), then the first
          * pattern, in order, that matches (`matches` as `preg_match()` gives them: the whole match first, an unmatched trailing group absent, an
-         * unmatched middle one empty; named groups, which Toro would pass by name, are not used by any registered pattern and arrive positionally). The ONE implementation of the lookup: `handlerFor()` and `routedFor()` read it.
+         * unmatched middle one empty; named groups are not used by any registered pattern and arrive positionally). The ONE implementation of the lookup: `routedFor()` reads it.
          *
          * @param  iterable $routes pattern => handler, also readable as an array
          * @return array{handler: mixed, pattern: string|int, matches: array}|null
@@ -239,11 +218,10 @@ namespace Idno\Core {
         }
 
         /**
-         * The path the legacy router routes for a request, read from the request's server bag as Toro::serve() reads the
-         * superglobals: the path as the server gave it (percent-encoded, with the site's subdirectory and any doubled slash),
-         * which is what the registered patterns are matched against. (Once Symfony's `Request::getPathInfo()` has been called, the server bag's
-         * `REQUEST_URI` is the path-only form: an absolute-form target and a fragment are taken off, which Toro, reading the superglobal, may
-         * still see; `spellingsOf()` calls it first, so every spelling is of the normalised address.)
+         * The path the table is asked about for a request, read from the request's server bag as the old router (Toro) reads the superglobals: the
+         * path as the server gave it (percent-encoded, with the site's subdirectory and any doubled slash), which is what the registered patterns are
+         * matched against. (Once Symfony's `Request::getPathInfo()` has been called, the server bag's `REQUEST_URI` is the path-only form: an
+         * absolute-form target and a fragment are taken off.)
          */
         public static function toroPath(\Symfony\Component\HttpFoundation\Request $request): string
         {
@@ -252,80 +230,6 @@ namespace Idno\Core {
                 $request->server->get('ORIG_PATH_INFO'),
                 $request->server->get('REQUEST_URI')
             );
-        }
-
-        /**
-         * The page class the legacy router serves a path with: the handler `handlerFor()` finds, as a class name without a leading
-         * backslash, or null when no route matches. A handler that is no class name (Toro also calls a callable) is named
-         * `(not a class name)`, which is no page a controller replaces.
-         *
-         * @param  iterable $routes pattern => handler, also readable as an array
-         * @return string|null
-         */
-        public static function chosenFor($routes, string $path): ?string
-        {
-            $handler = static::handlerFor($routes, $path);
-            if ($handler === null || $handler === '') {
-                return null;
-            }
-
-            return is_string($handler) ? ltrim($handler, '\\') : '(not a class name)';
-        }
-
-        /**
-         * The paths of the request that decide who serves it, for the legacy router to be asked about. Two routers read one request: Symfony's matches
-         * `rawurldecode($request->getPathInfo())` (the `REQUEST_URI` path, an absolute-form target and a fragment taken off by
-         * `Request::prepareRequestUri()`, without the BASE URL, the script's name `/index.php` or `/blog/index.php`, decoded once, never with slash
-         * runs collapsed), and the legacy router (Toro) routes what `toroPath()` says (`PATH_INFO` where the server sets it, decoded by the built-in
-         * server, split off by Apache's rewrite, unset under nginx's shipped configuration; else the raw `REQUEST_URI`). The table is keyed with the site's
-         * subdirectory in front of every pattern `addRoute()` registers, so the paths asked are: the path Symfony matched (the path info with the
-         * subdirectory in front: never the base URL) raw and decoded once, and what the legacy router is given (`toroPath()`, as it is: a server's
-         * `PATH_INFO` is decoded already), each with runs of slashes made one (a pattern's `^/?` allows one leading slash). The request's own
-         * `REQUEST_URI` is not asked: the path info is that, less the base URL, which no pattern holds.
-         *
-         * @return list<string>
-         */
-        public static function spellingsOf(\Symfony\Component\HttpFoundation\Request $request): array
-        {
-            $matched = (defined('IDNO_SUBDIRECTORY') ? '/' . IDNO_SUBDIRECTORY : '') . $request->getPathInfo();
-            $spellings = [$matched, rawurldecode($matched), static::toroPath($request)];
-            foreach ($spellings as $path) {
-                $spellings[] = preg_replace('~/{2,}~', '/', $path) ?? $path;
-            }
-
-            return array_values(array_unique($spellings));
-        }
-
-        /**
-         * The pages the legacy router would choose for this request, under every spelling of its path (`spellingsOf()`), by its own lookup
-         * (`handlerFor()`: the exact key first, then the patterns in registration order, Toro's algorithm over the whole table, pinned by
-         * `RouteLookupTest`): each as a class name (see `chosenFor()`) with whether it serves the request as the Markdown form of a permalink
-         * (`routeMarkdownSuffix()`: for a GET or HEAD whose path ends in `.md`, the path as given matches a route whose page is a `MarkdownPermalink`, or
-         * matches none and without the suffix it does).
-         *
-         * The table is what it was before any page moved to a controller (core registered the page's pattern where it always did, with a placeholder
-         * for the class: `\Idno\Legacy\ControllerRoute`), so the answer is what the legacy router has always answered, whoever registered the pattern
-         * and whenever: a plugin's `addRoute()` of the identical pattern, `hijackRoute()`, an exact key, a pattern registered before core's.
-         *
-         * @param  iterable $routes pattern => handler, also readable as an array
-         * @return list<array{class: string, markdown: bool}>
-         */
-        public static function claimsOf($routes, \Symfony\Component\HttpFoundation\Request $request): array
-        {
-            $method = strtoupper((string) $request->server->get('REQUEST_METHOD', $request->getMethod()));
-            $toro = static::toroPath($request);
-            $claims = [];
-            foreach (static::spellingsOf($request) as $path) {
-                // (the path the router itself is given is the one its choice is recorded for: asked once for the request, whoever asks first)
-                $routed = $path === $toro && $method === $request->getRealMethod()
-                    ? static::choiceFor($routes, $request)
-                    : static::routedFor($routes, $method, $path);
-                if ($routed !== null && $routed !== []) {
-                    $claims[$routed['class'] . '|' . (int) $routed['markdown']] = ['class' => $routed['class'], 'markdown' => $routed['markdown']];
-                }
-            }
-
-            return array_values($claims);
         }
 
         /**
@@ -366,85 +270,6 @@ namespace Idno\Core {
         }
 
         /**
-         * A GET or HEAD request for `<permalink>.md` is routed as a request for `<permalink>`, and remembered as one that
-         * asked for Markdown, when the path as given matches no route and the path without the suffix is served by a page
-         * that has a Markdown form (a \Idno\Common\MarkdownPermalink). A path ending in `.md` that a permalink page's route
-         * matches as given (one that takes anything after the id) is remembered the same way and routed as it is. Any
-         * other path is left exactly as it is, and is not a request for Markdown.
-         */
-        protected static function routeMarkdownSuffix($routes): void
-        {
-            self::$markdown_suffix = false;
-            if (!in_array(strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? '')), ['GET', 'HEAD'], true)) {
-                return;
-            }
-
-            // The path Toro::serve() will route
-            $path = static::pathFrom($_SERVER['PATH_INFO'] ?? null, $_SERVER['ORIG_PATH_INFO'] ?? null, $_SERVER['REQUEST_URI'] ?? null);
-            if (!is_string($path)) {
-                return;
-            }
-
-            // (a path without the suffix is no Markdown request: the table is not asked, Toro asks it once)
-            if (\Idno\Markdown\MarkdownRequest::pathWithoutSuffix($path) === null) {
-                return;
-            }
-
-            $routed = static::routedFor($routes, (string) ($_SERVER['REQUEST_METHOD'] ?? ''), $path);
-            if ($routed !== null && $routed['markdown']) {
-                self::$markdown_suffix = true;
-                if ($routed['path'] !== $path) {
-                    // Toro reads PATH_INFO first
-                    $_SERVER['PATH_INFO'] = $routed['path'];
-                }
-            }
-        }
-
-        /**
-         * Serve the current request. An API request (one authenticated by an API signature
-         * or an access token rather than by a browser session) is refused on account pages,
-         * so that an API key or token is not enough to take the account over.
-         *
-         * @param array $routes
-         */
-        public static function serve($routes)
-        {
-            static::routeMarkdownSuffix($routes);
-            static::beginStatelessRequestIfTheShellTakesNoFormToken($routes);
-
-            static::hook(
-                'before_handler', function ($params = array()) {
-                    $site = \Idno\Core\Idno::site();
-                    $handler = $params['discovered_handler'] ?? null;
-                    if ($site->session()->isAPIRequest() && $site->routes()->isAccountPage($handler)) {
-                        $site->logging()->warning('API request to an account page refused: ' . ltrim((string) $handler, '\\'));
-                        $site->template()->autodetectTemplateType();
-                        $site->session()->addErrorMessage($site->language()->_('Account pages are not available to API requests.'));
-                        (new \Idno\Legacy\BarePage())->deniedContent();
-                    }
-                }
-            );
-
-            parent::serve($routes);
-        }
-
-        /**
-         * A request the router is about to serve with a kept shell whose controller action takes state-changing requests without the form token
-         * (`#[SitePage(formTokenReplacedBy: ...)]`) is made nobody's, ONCE, before the router builds the page (so `page/ready` never sees the session's user), as
-         * the controller's path does; GET, HEAD and OPTIONS keep the browser's user. The page is the one Toro will choose (`handlerFor()` is Toro's lookup).
-         * A shell built for any other purpose (`getRoute()`, a `new`) changes nothing.
-         *
-         * @param array $routes
-         */
-        private static function beginStatelessRequestIfTheShellTakesNoFormToken($routes): void
-        {
-            $handler = static::handlerFor($routes, (string) static::pathFrom($_SERVER['PATH_INFO'] ?? null, $_SERVER['ORIG_PATH_INFO'] ?? null, $_SERVER['REQUEST_URI'] ?? null));
-            if (is_string($handler) && is_subclass_of($handler, \Idno\Legacy\PageShell::class) && $handler::takesNoFormToken(strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')))) {
-                \Idno\Core\Idno::site()->session()->beginStatelessRequest();
-            }
-        }
-
-        /**
          * The tokens a pattern may contain and the expressions they stand for.
          *
          * @return array<string, string> token => regular expression with one capturing group
@@ -471,8 +296,8 @@ namespace Idno\Core {
          * for the same key as an earlier one replaces it. A pattern under /account/ or /admin/ also marks the page as an account
          * or settings page, whatever address the request later arrives at.
          *
-         * @deprecated For a Page class of your own: write a controller instead. Registering
-         *             \Idno\Pages\Entity\View as a content type's permalink is the one use that stays.
+         * @deprecated For a Page class of your own: write a controller instead (a Page class is served only while the Legacy pages plugin is on).
+         *             Registering \Idno\Pages\Entity\View as a content type's permalink is the one use that stays.
          */
         function addRoute(string $pattern, string $handler, bool $public = false)
         {
@@ -567,7 +392,7 @@ namespace Idno\Core {
          * skipped without a message. The public flag, when set, is recorded under the pattern rather than appended to the list
          * addPublicRoute() keeps, which is an inconsistency that leaves the earlier entry for that pattern in place.
          *
-         * @deprecated Write a controller and call reserveForController() instead.
+         * @deprecated Write a controller instead: a Page class registered here is served only while the Legacy pages plugin is on.
          */
         function hijackRoute(string $pattern, string $handler, bool $public = false)
         {
@@ -589,35 +414,20 @@ namespace Idno\Core {
         }
 
         /**
-         * Reserves an address for a plugin's controller (a `#[Route]` of the plugin's `Http/` folder) where the table has a page of its own for it, so
-         * that the legacy router's choice for the address is the controller's: the pattern's page class becomes the placeholder
-         * `\Idno\Legacy\ControllerRoute` IN PLACE when the table has the key (core's profile page at `/actor/...`), or the pattern is added IN FRONT of
-         * every other with it when it does not (so a broader pattern registered earlier does not take it). Call it from `Main::registerPages()`: it runs
-         * only for a loaded plugin, so a disabled plugin reserves nothing and the table's page answers. A component core builds after the plugins
-         * (`Account`, `Admin`, `Webfinger`, `Webmention`, `WebSub`) registers its own patterns afterwards and replaces a reservation of the same key.
+         * Marks a page handler class, or the name of a site page (`Idno\Pages\Homepage` is the home page's), as offering public content even on
+         * walled garden sites. An empty name is ignored.
          *
-         * @param string $pattern The pattern, as addRoute() takes it
-         */
-        function reserveForController(string $pattern): void
-        {
-            $key = $this->keyOf($pattern);
-            if (array_key_exists($key, $this->routes)) {
-                $this->routes[$key] = \Idno\Legacy\ControllerRoute::class;
-
-                return;
-            }
-            $this->routes = [$key => \Idno\Legacy\ControllerRoute::class] + $this->routes;
-        }
-
-        /**
-         * Marks a page handler class as offering public content even on walled garden sites. A class that does not exist is
-         * ignored.
+         * A name that is no class is kept: the site's pages are controllers now, and each still carries the name its 1.x page class had (its
+         * `#[SitePage]` name, which isRoutePublic() compares), while most of those classes no longer exist. A 1.x plugin's
+         * `addPublicRoute('Idno\Pages\Homepage')` must keep opening the home page. A name opens only the page that carries it, exactly
+         * (isRoutePublic() compares the whole name): a site page's name is fixed by its declaration and a legacy page's is its class, so the call
+         * opens the page the same call opened in 1.x, and a name no page carries opens nothing.
          *
          * @param string $class
          */
         function addPublicRoute(string $class)
         {
-            if (class_exists($class)) {
+            if ($class !== '') {
                 $this->public_routes[] = $class;
             }
         }
@@ -672,8 +482,13 @@ namespace Idno\Core {
          * a particular page (if any). May also be a whole URL. The first pattern in the table that matches wins, and the
          * page's `arguments` are set to what its pattern captured. Returns false when nothing matches or the handler is no page.
          *
+         * Core does not call it: the site serves and resolves addresses with choiceFor() and routedFor(), which build no page. It is kept for the 1.x
+         * plugins that call it (and for `Idno::getRoute()`, its older alias), whose pages the Legacy pages plugin serves.
+         *
          * @param  string $path_info The path, including the initial /, or the URL
          * @return bool|\Idno\Common\Page
+         *
+         * @deprecated Ask what serves an address with routedFor() (it builds no page class).
          */
         function getRoute(string $path_info)
         {
@@ -702,19 +517,6 @@ namespace Idno\Core {
             }
 
             return false;
-        }
-
-        /**
-         * Adds a hook. Maps to ToroHook::add
-         *
-         * @see ToroHook
-         *
-         * @param string   $hookName Name of hook
-         * @param callable $callable
-         */
-        static function hook(string $hookName, callable $callable)
-        {
-            \ToroHook::add($hookName, $callable);
         }
 
         // ArrayAccess & Iterator interfaces ////////

@@ -40,6 +40,8 @@ final class PermalinkAnswersTest extends PermalinkSiteCase
         'ims-site-member' => 'a member who may read a post and holds a copy dated after its change is told it is current (the legacy comparison sent the page)',
         'note-xhr' => 'an XHR GET gets the headers of the same request that is not XHR',
         'note-xhr-head' => 'an XHR HEAD gets the headers of the same request that is not XHR',
+        'note-malformed-host' => 'a request with a malformed Host is refused before any page runs: a 400 (the legacy router served the page)',
+        'note-malformed-host-markdown' => 'a request with a malformed Host is refused before any page runs: a 400 (the legacy router served the page)',
     ];
 
     /**
@@ -479,8 +481,8 @@ final class PermalinkAnswersTest extends PermalinkSiteCase
         }
         $this->record('note-signed-api', 'GET', $note, self::signedHeadersFor('bob', $this->bobsKey(), $note));
         $this->record('note-signed-api-json', 'GET', $note . '?_t=json', self::signedHeadersFor('bob', $this->bobsKey(), $note . '?_t=json'));
-        $this->record('note-malformed-host', 'GET', $note, ['Host' => 'bad host!']);
-        $this->record('note-malformed-host-markdown', 'GET', $note . '.md', ['Host' => 'bad host!']);
+        $this->assertSame(400, $this->record('note-malformed-host', 'GET', $note, ['Host' => 'bad host!'])->status, 'a malformed Host is refused');
+        $this->assertSame(400, $this->record('note-malformed-host-markdown', 'GET', $note . '.md', ['Host' => 'bad host!'])->status, 'a malformed Host is refused');
 
         $cafe = $this->target('cafe');
         $this->record('cafe-encoded', 'GET', $cafe);
@@ -554,8 +556,7 @@ final class PermalinkAnswersTest extends PermalinkSiteCase
     }
 
     /**
-     * The pages a plugin registered for the permalink's class, on servers of the same site: a plugin's `addRoute()` of its own pattern for the
-     * class, a subclass of it, and a plugin's `hijackRoute()` of the permalink's own route for another page, which keeps winning.
+     * A plugin's `addRoute()` of its own pattern for the permalink's class, on a server of the same site: the permalink is served there too.
      */
     public function testWhatAPluginsRegistrationOfThePermalinkClassAnswers(): void
     {
@@ -567,14 +568,6 @@ final class PermalinkAnswersTest extends PermalinkSiteCase
         $this->recordOn($third, 'route-third-party-markdown', '/widget/' . $article . '/x?_t=markdown');
         $this->recordOn($third, 'route-third-party-core-route', '/' . $paths['article']);
 
-        $subclass = $this->startExtraServer(['IDNO_TEST_PERMALINK_ROUTES' => 'subclass']);
-        $this->recordOn($subclass, 'route-subclass-html', '/widgetsub/' . $article);
-        $this->recordOn($subclass, 'route-subclass-json', '/widgetsub/' . $article . '?_t=json');
-
-        $hijack = $this->startExtraServer(['IDNO_TEST_PERMALINK_ROUTES' => 'hijack']);
-        $this->recordOn($hijack, 'route-hijack-html', '/' . $paths['article']);
-        $this->recordOn($hijack, 'route-hijack-markdown', '/' . $paths['article'] . '.md');
-        $this->recordOn($hijack, 'route-hijack-view', '/view/' . $article);
         $this->addToAssertionCount(1);
     }
 

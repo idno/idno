@@ -16,8 +16,8 @@ use Tests\Support\RecordedAnswers;
  * the administrator sees by the golden pages).
  *
  * Callers: `visitor`, `member` and `admin` (by session), `member-signed` and `admin-signed` (an API signature and no cookie). Forms: `get`, `json`
- * (`?_t=json`), `jsonp`, `xhr` (a GET with `X-Requested-With`), `post` and `put` (no form token, empty body), and `host` (a GET with a malformed `Host`,
- * visitor only). Two sites share one database: an open one, and the same site served as a private one (`walled_garden`, a visitor of which is refused at
+ * (`?_t=json`), `jsonp`, `xhr` (a GET with `X-Requested-With`), and `post` and `put` (no form token, empty body); a request with a malformed `Host`
+ * is refused before any page runs, which a test of its own holds. Two sites share one database: an open one, and the same site served as a private one (`walled_garden`, a visitor of which is refused at
  * the door), whose cells are written `<caller>@private` and are fewer (a visitor in every form, and `get` for the others, and a `post` for a member
  * and a signed member: a refusal at the door is the same for every form).
  *
@@ -68,9 +68,9 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
 
     private const PASSWORD = 'matrix-passphrase-7';
 
-    private const METHOD_WHY = 'a method the page does not declare is the legacy router\'s 404 page, as for every page that moved to a controller (the legacy page answered the form token\'s refusal, or its own 501 or 403)';
+    private const METHOD_WHY = 'a method the page does not declare is the site\'s 404 page, which says its type is chosen from the Accept header, as for every page that moved to a controller (the legacy page answered the form token\'s refusal, or its own 501 or 403)';
 
-    private const HOST_WHY = 'a request with a malformed Host is served by the legacy router, which has no page for the address now: its 404 page (the legacy page drew the answer for the request)';
+    private const NOT_FOUND_VARY_WHY = 'a method the page does not declare is the site\'s 404 page, which says its type is chosen from the Accept header (the legacy router\'s 404 page did not)';
 
     private const KEY_WHY = 'a script\'s request for the API key carries the page\'s form token, and without a valid one it is the site\'s 403 page, the rule of every site page (the legacy page forwarded, which a script\'s request cannot follow, so it answered an empty 200); the answer with the key is held by the tools recordings, not the matrix';
 
@@ -94,11 +94,11 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
 
     private const SEARCH_DOOR_WHY = 'a visitor refused at the door of a private site is answered in the page\'s own type, JSON (the legacy page was not asked yet, so the refusal was the HTML page)';
 
-    private const PLUGIN_LIST_WHY = 'the plugins page lists the bundled Moderation, Portfolios and Video plugins, which are switched off here, and lists the Atmosphere plugin (once called StandardSiteSync) by its new name';
+    private const PLUGIN_LIST_WHY = 'the plugins page lists the bundled Moderation, Portfolios, Video and Legacy pages plugins, which are switched off here, and lists the Atmosphere plugin (once called StandardSiteSync) by its new name';
 
     private const LANGUAGE_WHY = 'the site settings form has the site language field, with the sentences under it';
 
-    private const TEST_MAIL_WHY = 'the test mail is a POST only: any other method is the legacy router\'s 404 page (the legacy page had no handler for it, and answered its 501 page, or a private site\'s 403 to a visitor)';
+    private const TEST_MAIL_WHY = 'the test mail is a POST only: any other method is the site\'s 404 page (the legacy page had no handler for it, and answered its 501 page, or a private site\'s 403 to a visitor)';
 
     private const DIAGNOSTICS_WHY = 'a refusal of a site page carries the session\'s caching lines (the legacy page set its no-cache lines before its gatekeeper); the administrator\'s answers keep the page\'s own no-cache lines, less the obsolete `post-check=0, pre-check=0` line';
 
@@ -109,21 +109,23 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
      * @var array<string, array{0: string, 1: array<string, string>}>
      */
     public const CHANGED = [
-        'post /search/users/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['status' => '404', 'type' => 'text/html;charset=UTF-8', 'location' => '-', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => 'f623130b746c3ddb', 'token' => 'none', 'vary' => '-', 'access-control-allow-origin' => '*']],
-        'post /search/users/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => '-']],
-        '{post,put,host} /search/users/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => 'f623130b746c3ddb']],
-        'put /search/users/ as {admin,member,visitor}' => [self::METHOD_WHY, ['status' => '404', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => 'f623130b746c3ddb', 'vary' => '-']],
-        'put /search/users/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => '-']],
-        'host /search/users/ as visitor' => [self::HOST_WHY, ['status' => '404', 'type' => 'text/html;charset=UTF-8', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => 'f623130b746c3ddb', 'keys' => '(none)', 'vary' => '-', 'other' => 'link,x-clacks-overhead']],
+        '{post,put} /admin/version/ as {admin,admin-signed,member,member-signed,visitor}' => [self::NOT_FOUND_VARY_WHY, ['vary' => 'Accept']],
+        '{post,put} /admin/version/ as visitor@private' => [self::NOT_FOUND_VARY_WHY, ['vary' => 'Accept']],
+        'post /admin/version/ as {member,member-signed}@private' => [self::NOT_FOUND_VARY_WHY, ['vary' => 'Accept']],
+        'post /search/users/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['status' => '404', 'type' => 'text/html;charset=UTF-8', 'location' => '-', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => 'f623130b746c3ddb', 'token' => 'none', 'vary' => 'Accept', 'access-control-allow-origin' => '*']],
+        'post /search/users/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => 'Accept']],
+        '{post,put} /search/users/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => 'f623130b746c3ddb', 'vary' => 'Accept']],
+        'put /search/users/ as {admin,member,visitor}' => [self::METHOD_WHY, ['status' => '404', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => 'f623130b746c3ddb', 'vary' => 'Accept']],
+        'put /search/users/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => 'Accept']],
         'xhr /search/users/ as {member,member-signed,admin-signed,visitor}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
         'xhr /search/users/ as admin' => [self::XHR_WHY . '; ' . self::LINK_WHY . '; ' . self::MEMBER_ID_WHY, ['main' => 'body:33abd6a6c3bf269b', 'cache-control' => 'no-store, no-cache, must-revalidate', 'x-content-type-options' => 'nosniff', 'other' => 'link,x-clacks-overhead']],
         'jsonp /account/settings/tools/ as {admin,member}' => [self::LINK_WHY . '; ' . self::API_KEY_LABEL_WHY, ['main' => 'c9547a96ff6b1f31']],
         'jsonp /admin/themes/ as admin' => [self::LINK_WHY, ['main' => '9aebca4d59a43916']],
         'json /admin/legacytables/ as admin' => ['the legacy tables page also lists the references an upgrade could not match (`unresolved`, and their count, `unresolved_count`)', ['main' => 'body:f9ddf7ed4f4381d0', 'keys' => 'available,deletable,messages,offset,page_size,reappeared,reject_count,rejects,restored,restored_message,tables,title,unresolved,unresolved_count']],
-        'xhr /admin/plugins/ as admin' => [self::XHR_WHY . '; ' . self::PLUGIN_LIST_WHY, ['main' => '15c53108649e944f', 'cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
-        'jsonp /admin/plugins/ as admin' => [self::PLUGIN_LIST_WHY, ['main' => '288b31aadaeeba63']],
-        'get /admin/plugins/ as admin@private' => [self::PLUGIN_LIST_WHY, ['main' => '15c53108649e944f']],
-        'json /admin/plugins/ as admin' => ['the plugins page also lists the plugins the site left out because they could not be loaded, with the reason (`plugins_broken`, empty here), and the plugins on the stored list (`plugins_on_list`), so that one that broke can still be switched off; the page also prints each loaded plugin\'s `Main` public properties, and StaticPages\' `Main` lost an unused public property; the bundled Moderation, Portfolios and Video plugins are listed', ['main' => 'body:746f14bb17049f05', 'keys' => 'messages,plugin,plugins_always_on,plugins_barred,plugins_broken,plugins_loaded,plugins_on_list,plugins_stored,plugins_visible,title']],
+        'xhr /admin/plugins/ as admin' => [self::XHR_WHY . '; ' . self::PLUGIN_LIST_WHY, ['main' => '582e93d7bec64b29', 'cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
+        'jsonp /admin/plugins/ as admin' => [self::PLUGIN_LIST_WHY, ['main' => '8cdc0d0cdfff48f3']],
+        'get /admin/plugins/ as admin@private' => [self::PLUGIN_LIST_WHY, ['main' => '582e93d7bec64b29']],
+        'json /admin/plugins/ as admin' => ['the plugins page also lists the plugins the site left out because they could not be loaded, with the reason (`plugins_broken`, empty here), and the plugins on the stored list (`plugins_on_list`), so that one that broke can still be switched off; the page also prints each loaded plugin\'s `Main` public properties, and StaticPages\' `Main` lost an unused public property; the bundled Moderation, Portfolios, Video and Legacy pages plugins are listed', ['main' => 'body:a87bd35986d968fc', 'keys' => 'messages,plugin,plugins_always_on,plugins_barred,plugins_broken,plugins_loaded,plugins_on_list,plugins_stored,plugins_visible,title']],
         'xhr /search/users/ as visitor@private' => [self::SEARCH_DOOR_WHY, ['type' => 'application/json', 'shell' => 'json', 'title' => '-', 'main' => 'body:5023c0104074710c', 'keys' => 'messages,title', 'cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
         'jsonp /search/users/ as visitor' => [self::SEARCH_JSONP_WHY, ['type' => 'text/html; charset=utf-8', 'shell' => 'account-template', 'title' => 'The Matrix Site — Account', 'main' => 'c51b95d4a1f6f455', 'keys' => '(none)', 'x-content-type-options' => 'nosniff', 'access-control-allow-origin' => '-', 'other' => 'link,x-clacks-overhead']],
         'jsonp /search/users/ as member' => [self::SEARCH_JSONP_WHY, ['type' => 'text/html; charset=utf-8', 'shell' => 'account-template', 'title' => 'The Matrix Site — Account', 'main' => '9104338a0b74a2db', 'keys' => '(none)', 'x-content-type-options' => 'nosniff', 'access-control-allow-origin' => '-', 'other' => 'link,x-clacks-overhead']],
@@ -132,42 +134,36 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         '{get,json,jsonp} /search/users/ as admin' => [self::SEARCH_JSON_WHY, ['type' => 'application/json', 'shell' => 'json', 'main' => 'body:f56ff2718dd0b2cd', 'keys' => 'count,rendered', 'x-content-type-options' => 'nosniff']],
         'get /search/users/ as admin@private' => [self::SEARCH_JSON_WHY, ['type' => 'application/json', 'shell' => 'json', 'main' => 'body:f56ff2718dd0b2cd', 'keys' => 'count,rendered', 'x-content-type-options' => 'nosniff']],
         'get /search/users/ as visitor@private' => [self::SEARCH_DOOR_WHY, ['type' => 'application/json', 'shell' => 'json', 'title' => '-', 'main' => 'body:5023c0104074710c', 'keys' => 'messages,title', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
-        'post /admin/{about,diagnostics,statistics,welcome}/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['status' => '404', 'type' => 'text/html;charset=UTF-8', 'location' => '-', 'shell' => 'admin-template', 'title' => 'The Matrix Site — Admin', 'main' => '855e8484ba9b350c', 'token' => 'none', 'vary' => '-', 'access-control-allow-origin' => '*']],
-        'post /admin/{about,diagnostics,statistics,welcome}/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => '-']],
-        'post /admin/{about,diagnostics,statistics,welcome}/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
-        'put /admin/{about,diagnostics,email,emailtest,legacytables,plugins,statistics,themes,users,welcome}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => '-']],
-        'put /admin/{about,diagnostics,email,emailtest,legacytables,plugins,statistics,themes,users,welcome}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => '-']],
-        'put /admin/{about,diagnostics,email,emailtest,legacytables,plugins,statistics,themes,users,welcome}/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
-        'host /admin/{about,email,legacytables,plugins,statistics,themes,users,welcome}/ as visitor' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => '-']],
-        'host /admin/{about,diagnostics,email,emailtest,legacytables,plugins,statistics,themes,users,welcome}/ as visitor@private' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
-        'host /admin/diagnostics/ as visitor' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'cache-control' => 'no-store, no-cache, must-revalidate', 'vary' => '-']],
+        'post /admin/{about,diagnostics,statistics,welcome}/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['status' => '404', 'type' => 'text/html;charset=UTF-8', 'location' => '-', 'shell' => 'admin-template', 'title' => 'The Matrix Site — Admin', 'main' => '855e8484ba9b350c', 'token' => 'none', 'vary' => 'Accept', 'access-control-allow-origin' => '*']],
+        'post /admin/{about,diagnostics,statistics,welcome}/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => 'Accept']],
+        'post /admin/{about,diagnostics,statistics,welcome}/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => 'Accept']],
+        'put /admin/{about,diagnostics,email,emailtest,legacytables,plugins,statistics,themes,users,welcome}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => 'Accept']],
+        'put /admin/{about,diagnostics,email,emailtest,legacytables,plugins,statistics,themes,users,welcome}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => 'Accept']],
+        'put /admin/{about,diagnostics,email,emailtest,legacytables,plugins,statistics,themes,users,welcome}/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => 'Accept']],
         'xhr /admin/{about,diagnostics,email,legacytables,plugins,statistics,themes,users,welcome}/ as {member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
         'xhr /admin/{about,email,legacytables,themes,users,welcome}/ as admin' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
         'xhr /admin/statistics/ as admin' => [self::XHR_WHY . ', and the JSON the page builds is sent with nosniff', ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead', 'x-content-type-options' => 'nosniff']],
         'xhr /admin/{about,diagnostics,email,legacytables,plugins,statistics,themes,users,welcome}/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
         'xhr /admin/diagnostics/ as admin' => [self::XHR_WHY . ', the report is plain text, and what the page builds itself is sent with nosniff', ['type' => 'text/plain; charset=utf-8', 'shell' => 'none', 'cache-control' => 'no-store, no-cache, must-revalidate, max-age=0', 'x-content-type-options' => 'nosniff', 'other' => 'link,x-clacks-overhead']],
-        'put /admin/ as {admin,member,visitor}' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => '-']],
-        'put /admin/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => '-']],
-        'put /admin/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
-        'host /admin/ as visitor' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => '-']],
-        'host /admin/ as visitor@private' => [self::HOST_WHY, ['status' => '404', 'main' => '855e8484ba9b350c']],
+        'put /admin/ as {admin,member,visitor}' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => 'Accept']],
+        'put /admin/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => 'Accept']],
+        'put /admin/ as visitor@private' => [self::METHOD_WHY, ['status' => '404', 'main' => '855e8484ba9b350c', 'vary' => 'Accept']],
         'xhr /admin/ as {member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
         'xhr /admin/ as admin' => [self::XHR_WHY . '; ' . self::LANGUAGE_WHY, ['main' => '15346ef6fde776c8', 'cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
         'get /admin/ as admin@private' => [self::LANGUAGE_WHY, ['main' => '5534ba968b2ceec1']],
         'xhr /admin/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
-        'get /admin/emailtest/ as {admin-signed,admin-signed@private,member-signed,member-signed@private}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => '-']],
-        'get /admin/emailtest/ as {admin,admin@private,member,member@private,visitor}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
-        'get /admin/emailtest/ as visitor@private' => [self::TEST_MAIL_WHY, ['main' => '855e8484ba9b350c', 'status' => '404']],
-        'host /admin/emailtest/ as visitor' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
-        'json /admin/emailtest/ as {admin-signed,member-signed}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => '-']],
-        'json /admin/emailtest/ as {admin,member,visitor}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:7fc6b7346d76d1c6', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => '-']],
-        'json /admin/emailtest/ as visitor@private' => [self::TEST_MAIL_WHY, ['main' => 'body:7fc6b7346d76d1c6', 'status' => '404']],
-        'jsonp /admin/emailtest/ as {admin,member,visitor}' => [self::TEST_MAIL_WHY, ['main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html; charset=utf-8', 'vary' => '-', 'x-content-type-options' => 'nosniff']],
-        'jsonp /admin/emailtest/ as visitor@private' => [self::TEST_MAIL_WHY, ['main' => '855e8484ba9b350c', 'status' => '404']],
-        'jsonp /admin/emailtest/ as {admin-signed,member-signed}' => [self::TEST_MAIL_WHY, ['main' => '9ef6a3f0f3d580e4', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html; charset=utf-8', 'vary' => '-', 'x-content-type-options' => 'nosniff']],
-        'xhr /admin/emailtest/ as {admin-signed,member-signed}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'status' => '404', 'vary' => '-']],
-        'xhr /admin/emailtest/ as {admin,member,visitor}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '855e8484ba9b350c', 'other' => 'link,x-clacks-overhead', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
-        'xhr /admin/emailtest/ as visitor@private' => [self::TEST_MAIL_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '855e8484ba9b350c', 'other' => 'link,x-clacks-overhead', 'status' => '404']],
+        'get /admin/emailtest/ as {admin-signed,admin-signed@private,member-signed,member-signed@private}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => 'Accept']],
+        'get /admin/emailtest/ as {admin,admin@private,member,member@private,visitor}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html;charset=UTF-8', 'vary' => 'Accept']],
+        'get /admin/emailtest/ as visitor@private' => [self::TEST_MAIL_WHY, ['main' => '855e8484ba9b350c', 'status' => '404', 'vary' => 'Accept']],
+        'json /admin/emailtest/ as {admin-signed,member-signed}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => 'Accept']],
+        'json /admin/emailtest/ as {admin,member,visitor}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:7fc6b7346d76d1c6', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => 'Accept']],
+        'json /admin/emailtest/ as visitor@private' => [self::TEST_MAIL_WHY, ['main' => 'body:7fc6b7346d76d1c6', 'status' => '404', 'vary' => 'Accept']],
+        'jsonp /admin/emailtest/ as {admin,member,visitor}' => [self::TEST_MAIL_WHY, ['main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html; charset=utf-8', 'vary' => 'Accept', 'x-content-type-options' => 'nosniff']],
+        'jsonp /admin/emailtest/ as visitor@private' => [self::TEST_MAIL_WHY, ['main' => '855e8484ba9b350c', 'status' => '404', 'vary' => 'Accept']],
+        'jsonp /admin/emailtest/ as {admin-signed,member-signed}' => [self::TEST_MAIL_WHY, ['main' => '9ef6a3f0f3d580e4', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html; charset=utf-8', 'vary' => 'Accept', 'x-content-type-options' => 'nosniff']],
+        'xhr /admin/emailtest/ as {admin-signed,member-signed}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'status' => '404', 'vary' => 'Accept']],
+        'xhr /admin/emailtest/ as {admin,member,visitor}' => [self::TEST_MAIL_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '855e8484ba9b350c', 'other' => 'link,x-clacks-overhead', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html;charset=UTF-8', 'vary' => 'Accept']],
+        'xhr /admin/emailtest/ as visitor@private' => [self::TEST_MAIL_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '855e8484ba9b350c', 'other' => 'link,x-clacks-overhead', 'status' => '404', 'vary' => 'Accept']],
         'get /admin/diagnostics/ as {admin-signed,admin-signed@private,member,member-signed,member-signed@private,member@private,visitor}' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate']],
         'get /admin/diagnostics/ as {admin,admin@private}' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate, max-age=0']],
         'json /admin/diagnostics/ as {admin-signed,member,member-signed,visitor}' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate']],
@@ -176,12 +172,11 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         'jsonp /admin/diagnostics/ as admin' => [self::DIAGNOSTICS_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate, max-age=0']],
         'xhr /admin/export/ as {admin,member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
         'xhr /admin/export/generate/ as visitor@private' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
-        'post /admin/export/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'location' => '-', 'main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'token' => 'none', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
-        'put /admin/{export,export/generate,export/rss,export/wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404', 'vary' => '-']],
+        'post /admin/export/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'location' => '-', 'main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'token' => 'none', 'type' => 'text/html;charset=UTF-8', 'vary' => 'Accept']],
+        'put /admin/{export,export/generate,export/rss,export/wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404', 'vary' => 'Accept']],
         'xhr /admin/export/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
-        'post /admin/export/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
-        'put /admin/{export,export/generate,export/rss,export/wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
-        'host /admin/export/ as visitor' => [self::HOST_WHY, ['main' => '855e8484ba9b350c', 'status' => '404', 'vary' => '-']],
+        'post /admin/export/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => 'Accept']],
+        'put /admin/{export,export/generate,export/rss,export/wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => 'Accept']],
         'get /admin/export/generate/ as visitor' => [self::GENERATE_WHY, ['access-control-allow-origin' => '*', 'location' => '-', 'main' => '7bd60d83c9a1b467', 'shell' => 'admin-template', 'status' => '403', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html;charset=UTF-8']],
         'json /admin/export/generate/ as {member,visitor}' => [self::GENERATE_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'location' => '-', 'main' => 'body:5023c0104074710c', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '403', 'type' => 'application/json']],
         'jsonp /admin/export/generate/ as visitor' => [self::GENERATE_WHY, ['location' => '-', 'main' => '110aaf12536611ab', 'shell' => 'admin-template', 'status' => '403', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html; charset=utf-8', 'x-content-type-options' => 'nosniff']],
@@ -194,50 +189,41 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         'json /admin/export/generate/ as {admin-signed,member-signed}' => [self::GENERATE_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:113889ea007d8ed5', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '403', 'type' => 'application/json']],
         'jsonp /admin/export/generate/ as {admin-signed,member-signed}' => [self::GENERATE_WHY, ['main' => 'da61423517494982', 'shell' => 'admin-template', 'status' => '403', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html; charset=utf-8', 'x-content-type-options' => 'nosniff']],
         'xhr /admin/export/generate/ as {admin-signed,member-signed}' => [self::GENERATE_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'keys' => 'messages,title', 'main' => 'body:113889ea007d8ed5', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'status' => '403']],
-        'host /admin/export/generate/ as visitor' => [self::HOST_WHY, ['access-control-allow-origin' => '*', 'location' => '-', 'main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
-        'get /admin/export/{rss,wxr}/ as {admin,admin@private,member,member@private,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
-        'json /admin/export/{rss,wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:7fc6b7346d76d1c6', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => '-']],
-        'jsonp /admin/export/{rss,wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html; charset=utf-8', 'vary' => '-', 'x-content-type-options' => 'nosniff']],
-        'xhr /admin/export/{rss,wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '855e8484ba9b350c', 'other' => 'link,x-clacks-overhead', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
-        'get /admin/export/{rss,wxr}/ as {admin-signed,admin-signed@private,member-signed,member-signed@private}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => '-']],
-        'json /admin/export/{rss,wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => '-']],
-        'jsonp /admin/export/{rss,wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => '9ef6a3f0f3d580e4', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html; charset=utf-8', 'vary' => '-', 'x-content-type-options' => 'nosniff']],
-        'xhr /admin/export/{rss,wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'status' => '404', 'vary' => '-']],
-        'host /admin/export/{rss,wxr}/ as visitor' => [self::HOST_WHY, ['access-control-allow-origin' => '*', 'main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
+        'get /admin/export/{rss,wxr}/ as {admin,admin@private,member,member@private,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html;charset=UTF-8', 'vary' => 'Accept']],
+        'json /admin/export/{rss,wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:7fc6b7346d76d1c6', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => 'Accept']],
+        'jsonp /admin/export/{rss,wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html; charset=utf-8', 'vary' => 'Accept', 'x-content-type-options' => 'nosniff']],
+        'xhr /admin/export/{rss,wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '855e8484ba9b350c', 'other' => 'link,x-clacks-overhead', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html;charset=UTF-8', 'vary' => 'Accept']],
+        'get /admin/export/{rss,wxr}/ as {admin-signed,admin-signed@private,member-signed,member-signed@private}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => 'Accept']],
+        'json /admin/export/{rss,wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => 'Accept']],
+        'jsonp /admin/export/{rss,wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => '9ef6a3f0f3d580e4', 'shell' => 'admin-template', 'status' => '404', 'title' => 'The Matrix Site — Admin', 'type' => 'text/html; charset=utf-8', 'vary' => 'Accept', 'x-content-type-options' => 'nosniff']],
+        'xhr /admin/export/{rss,wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'status' => '404', 'vary' => 'Accept']],
         'json /admin/users/ as admin' => [self::RESERVED_WHY, ['main' => 'body:5e2f705dc65b0a2e']],
-        'post /admin/export/ as visitor@private' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404']],
-        'put /admin/{export,export/generate,export/rss,export/wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404']],
-        'host /admin/{export,export/generate,export/rss,export/wxr}/ as visitor@private' => [self::HOST_WHY, ['main' => '855e8484ba9b350c', 'status' => '404']],
-        'get /admin/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404']],
-        'json /admin/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => 'body:7fc6b7346d76d1c6', 'status' => '404']],
-        'jsonp /admin/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404']],
-        'xhr /admin/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '855e8484ba9b350c', 'other' => 'link,x-clacks-overhead', 'status' => '404']],
+        'post /admin/export/ as visitor@private' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404', 'vary' => 'Accept']],
+        'put /admin/{export,export/generate,export/rss,export/wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404', 'vary' => 'Accept']],
+        'get /admin/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404', 'vary' => 'Accept']],
+        'json /admin/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => 'body:7fc6b7346d76d1c6', 'status' => '404', 'vary' => 'Accept']],
+        'jsonp /admin/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404', 'vary' => 'Accept']],
+        'xhr /admin/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '855e8484ba9b350c', 'other' => 'link,x-clacks-overhead', 'status' => '404', 'vary' => 'Accept']],
         'xhr /admin/import/ as {admin,member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
         'xhr /admin/import/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
-        'put /admin/import/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404', 'vary' => '-']],
-        'put /admin/import/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
-        'host /admin/import/ as visitor' => [self::HOST_WHY, ['main' => '855e8484ba9b350c', 'status' => '404', 'vary' => '-']],
-        'put /admin/import/ as visitor@private' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404']],
-        'host /admin/import/ as visitor@private' => [self::HOST_WHY, ['main' => '855e8484ba9b350c', 'status' => '404']],
+        'put /admin/import/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404', 'vary' => 'Accept']],
+        'put /admin/import/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => 'Accept']],
+        'put /admin/import/ as visitor@private' => [self::METHOD_WHY, ['main' => '855e8484ba9b350c', 'status' => '404', 'vary' => 'Accept']],
         'xhr /account/settings/ as {admin,member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
         'xhr /account/settings/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
-        'put /account/settings/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],
-        'put /account/settings/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
-        'put /account/settings/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
-        'host /account/settings/ as visitor' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],
-        'host /account/settings/ as visitor@private' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
+        'put /account/settings/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => 'Accept']],
+        'put /account/settings/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['keys' => 'messages,title', 'main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => 'Accept']],
+        'put /account/settings/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => 'Accept']],
         'xhr /account/settings/{tools,following}/ as {visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
         'xhr /account/settings/following/ as {admin,member}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
         'xhr /account/settings/{tools,following}/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
         'xhr /account/settings/tools/ as {admin,member}' => [self::KEY_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '9104338a0b74a2db', 'other' => 'link,x-clacks-overhead', 'shell' => 'account-template', 'status' => '403', 'title' => 'The Matrix Site — Account', 'type' => 'text/html;charset=UTF-8']],
-        'post /account/settings/following/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'location' => '-', 'main' => '46d4a9360e9c7b70', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'token' => 'none', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
-        'post /account/settings/following/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
-        'put /account/settings/{tools,following}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],
-        'put /account/settings/{tools,following}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
-        'host /account/settings/{tools,following}/ as visitor' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],
-        'post /account/settings/following/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
-        'put /account/settings/{tools,following}/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
-        'host /account/settings/{tools,following}/ as visitor@private' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
+        'post /account/settings/following/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'location' => '-', 'main' => '46d4a9360e9c7b70', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'token' => 'none', 'type' => 'text/html;charset=UTF-8', 'vary' => 'Accept']],
+        'post /account/settings/following/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => 'Accept']],
+        'put /account/settings/{tools,following}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => 'Accept']],
+        'put /account/settings/{tools,following}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => 'Accept']],
+        'post /account/settings/following/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => 'Accept']],
+        'put /account/settings/{tools,following}/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => 'Accept']],
         'xhr /account/settings/following/bookmarklet/ as {visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
         'xhr /account/settings/following/bookmarklet/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
         'get /account/settings/following/bookmarklet/ as {admin,member}' => [self::FOLLOW_WHY, ['status' => '400', 'main' => 'c900ecfcf79517e0']],
@@ -245,34 +231,29 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         'get /account/settings/following/bookmarklet/ as {admin@private,member@private}' => [self::FOLLOW_WHY, ['status' => '400', 'main' => 'c900ecfcf79517e0']],
         'jsonp /account/settings/following/bookmarklet/ as {admin,member}' => [self::FOLLOW_WHY, ['status' => '400', 'main' => '4a40aed01607a5da']],
         'json /account/settings/following/bookmarklet/ as {admin,member}' => [self::FOLLOW_WHY, ['status' => '400', 'keys' => 'messages,title', 'main' => 'body:ac2211efa7eee9c0', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
-        'put /account/settings/following/bookmarklet/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],
-        'put /account/settings/following/bookmarklet/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
-        'put /account/settings/following/bookmarklet/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
-        'host /account/settings/following/bookmarklet/ as visitor' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],
-        'host /account/settings/following/bookmarklet/ as visitor@private' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
+        'put /account/settings/following/bookmarklet/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => 'Accept']],
+        'put /account/settings/following/bookmarklet/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => 'Accept']],
+        'put /account/settings/following/bookmarklet/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => 'Accept']],
         'xhr /account/export/ as {admin,member,visitor,visitor@private}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'link,x-clacks-overhead']],
-        'post /account/export/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'location' => '-', 'main' => '46d4a9360e9c7b70', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'token' => 'none', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
-        'put /account/{export,export/rss,export/wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],
+        'post /account/export/ as {admin,member,member@private,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'location' => '-', 'main' => '46d4a9360e9c7b70', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'token' => 'none', 'type' => 'text/html;charset=UTF-8', 'vary' => 'Accept']],
+        'put /account/{export,export/rss,export/wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => 'Accept']],
         'xhr /account/export/ as {admin-signed,member-signed}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
-        'post /account/export/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
-        'put /account/{export,export/rss,export/wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
-        'host /account/export/ as visitor' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => '-']],
-        'get /account/export/{rss,wxr}/ as {admin,admin@private,member,member@private,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'main' => '46d4a9360e9c7b70', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
-        'json /account/export/{rss,wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:7fc6b7346d76d1c6', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => '-']],
-        'jsonp /account/export/{rss,wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'type' => 'text/html; charset=utf-8', 'vary' => '-', 'x-content-type-options' => 'nosniff']],
-        'xhr /account/export/{rss,wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '46d4a9360e9c7b70', 'other' => 'link,x-clacks-overhead', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
-        'get /account/export/{rss,wxr}/ as {admin-signed,admin-signed@private,member-signed,member-signed@private}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
-        'json /account/export/{rss,wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => '-']],
-        'jsonp /account/export/{rss,wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => '88f93457cd8e3aa7', 'status' => '404', 'vary' => '-']],
-        'xhr /account/export/{rss,wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'status' => '404', 'vary' => '-']],
-        'host /account/export/{rss,wxr}/ as visitor' => [self::HOST_WHY, ['access-control-allow-origin' => '*', 'main' => '46d4a9360e9c7b70', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'type' => 'text/html;charset=UTF-8', 'vary' => '-']],
-        'post /account/export/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
-        'put /account/{export,export/rss,export/wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
-        'host /account/{export,export/rss,export/wxr}/ as visitor@private' => [self::HOST_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
-        'get /account/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
-        'json /account/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => 'body:7fc6b7346d76d1c6', 'status' => '404']],
-        'jsonp /account/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404']],
-        'xhr /account/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '46d4a9360e9c7b70', 'other' => 'link,x-clacks-overhead', 'status' => '404']],
+        'post /account/export/ as {admin-signed,member-signed,member-signed@private}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => 'Accept']],
+        'put /account/{export,export/rss,export/wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => 'Accept']],
+        'get /account/export/{rss,wxr}/ as {admin,admin@private,member,member@private,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'main' => '46d4a9360e9c7b70', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'type' => 'text/html;charset=UTF-8', 'vary' => 'Accept']],
+        'json /account/export/{rss,wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'keys' => 'messages,title', 'main' => 'body:7fc6b7346d76d1c6', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'shell' => 'json', 'status' => '404', 'type' => 'application/json', 'vary' => 'Accept']],
+        'jsonp /account/export/{rss,wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'type' => 'text/html; charset=utf-8', 'vary' => 'Accept', 'x-content-type-options' => 'nosniff']],
+        'xhr /account/export/{rss,wxr}/ as {admin,member,visitor}' => [self::METHOD_WHY, ['access-control-allow-origin' => '*', 'cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '46d4a9360e9c7b70', 'other' => 'link,x-clacks-overhead', 'shell' => 'account-template', 'status' => '404', 'title' => 'The Matrix Site — Account', 'type' => 'text/html;charset=UTF-8', 'vary' => 'Accept']],
+        'get /account/export/{rss,wxr}/ as {admin-signed,admin-signed@private,member-signed,member-signed@private}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => 'Accept']],
+        'json /account/export/{rss,wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => 'body:4555ee6c0175c396', 'status' => '404', 'vary' => 'Accept']],
+        'jsonp /account/export/{rss,wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['main' => '88f93457cd8e3aa7', 'status' => '404', 'vary' => 'Accept']],
+        'xhr /account/export/{rss,wxr}/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'main' => 'body:4555ee6c0175c396', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead', 'status' => '404', 'vary' => 'Accept']],
+        'post /account/export/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => 'Accept']],
+        'put /account/{export,export/rss,export/wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => 'Accept']],
+        'get /account/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => 'Accept']],
+        'json /account/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => 'body:7fc6b7346d76d1c6', 'status' => '404', 'vary' => 'Accept']],
+        'jsonp /account/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['main' => '46d4a9360e9c7b70', 'status' => '404', 'vary' => 'Accept']],
+        'xhr /account/export/{rss,wxr}/ as visitor@private' => [self::METHOD_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'main' => '46d4a9360e9c7b70', 'other' => 'link,x-clacks-overhead', 'status' => '404', 'vary' => 'Accept']],
     ];
 
     /**
@@ -465,13 +446,11 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
                     $cells[] = $cell('open', $form, $path, $caller);
                 }
             }
-            $cells[] = $cell('open', 'host', $path, 'visitor');
         }
         foreach ($this->routes() as $path) {
             foreach (['get', 'json', 'jsonp', 'xhr', 'post', 'put'] as $form) {
                 $cells[] = $cell('private', $form, $path, 'visitor');
             }
-            $cells[] = $cell('private', 'host', $path, 'visitor');
             foreach (['member', 'admin', 'member-signed', 'admin-signed'] as $caller) {
                 $cells[] = $cell('private', 'get', $path, $caller);
             }
@@ -496,6 +475,16 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
     {
         $this->privateUrl = $this->startExtraServer(['IDNO_WALLED_GARDEN' => '1']);
         $this->runAnswerMatrix();
+    }
+
+    /** Catches: a settings page served (and its form drawn for anyone) to a request whose Host header is no host name, which is refused before any page runs. */
+    public function testARequestWithAMalformedHostIsRefusedByEveryPage(): void
+    {
+        foreach ($this->routes() as $path) {
+            $answer = $this->site()->request('GET', $path, ['Host' => 'bad host!']);
+            $this->assertSame(400, $answer->status, $path);
+            $this->assertStringNotContainsString('The Matrix Site', $answer->body, $path . ': no page of the site was drawn');
+        }
     }
 
     /** @return list<string> the GOLDEN paths that are no route */
@@ -554,8 +543,6 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
             $query = '?_t=jsonp&callback=cb';
         } elseif ($form === 'xhr') {
             $headers['X-Requested-With'] = 'XMLHttpRequest';
-        } elseif ($form === 'host') {
-            $headers['Host'] = 'bad host!';
         }
         if (str_ends_with($caller, '-signed')) {
             $headers += self::signedHeadersFor($handle, $handle === 'ada' ? self::ADA_KEY : self::BOB_KEY, $path . $query);

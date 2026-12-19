@@ -30,33 +30,11 @@ class Main extends Plugin
     }
 
     /**
-     * Reserves the addresses other servers use (inboxes, actors and their collections, the quote stamp, NodeInfo) and the administration page for this plugin's controllers, and adds the plugin to the admin menu.
+     * Adds the plugin to the admin menu. Its addresses (inboxes, actors and their collections, the quote stamp, NodeInfo, the administration page) are its
+     * controllers' routes, in `Http/`: a private site does not federate, and every one of them answers 404 there.
      */
     function registerPages()
     {
-        // A private site does not federate: every one of these addresses answers 404 there. Which it is is decided on each request. They are
-        // open to the visitor of a private site only to be answered so: other servers do not log in, and the walled garden would answer them 403.
-        $routes = \Idno\Core\Idno::site()->routes();
-
-        // The inboxes, where other servers deliver; what other servers read: the actor and its collections (core's profile page has the actor
-        // address too, which this plugin takes while it is enabled), the quote authorization stamp (FEP-044f: the address stamps had before is the
-        // second), NodeInfo and the administration page
-        foreach ([
-            '/actor/([^\/]+)/inbox/?',
-            '/inbox/?',
-            '/actor/([^\/]+)/outbox/?',
-            '/actor/([^\/]+)/followers/?',
-            '/actor/([^\/]+)/following/?',
-            '/actor/([^\/]+)/?',
-            '/activitypub/quote-stamp/([A-Za-z0-9_-]+)/([A-Za-z0-9_-]+)/([0-9a-f]+)',
-            '/activitypub/quote-stamp/?',
-            '/.well-known/nodeinfo/?',
-            '/nodeinfo/2\\.0/?',
-            '/admin/activitypub/?',
-        ] as $pattern) {
-            $routes->reserveForController($pattern);
-        }
-
         // Admin menu item
         \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'activitypub/admin/menu');
     }

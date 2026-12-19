@@ -18,27 +18,22 @@ final class HomepageTypesPlugin
     public const PLUGIN = 'HomepageTypes';
 
     /**
-     * The settings, with the plugin appended to the list of plugins (once) when a home page choice is stored: the setting
-     * `default_feed_content` holds a non-empty list. A settings document with no such choice comes back as it was. When the plugin is added,
-     * entries of the stored list of plugins that are not strings (a number, a nested list) are dropped and the list is numbered from 0; the strings keep their order.
+     * The settings, with the plugin on the stored list of plugins (where the site will run it, next to every plugin it ran before: StoredPlugins::with())
+     * when a home page choice is stored: the setting `default_feed_content` holds a non-empty list. A settings document with no such choice comes back as
+     * it was.
      *
      * @param array<int|string, mixed> $settings
+     * @param array<int|string, mixed> $boot     the boot configuration (BootConfig::all())
      *
      * @return array<int|string, mixed>
      */
-    public static function added(array $settings): array
+    public static function added(array $settings, array $boot = []): array
     {
         $choice = $settings['default_feed_content'] ?? null;
         if (!is_array($choice) || $choice === []) {
             return $settings;
         }
-        // every entry that is a name is kept, in order, whatever the list's keys; anything else in its place (a scalar, a nested value) is no entry
-        $plugins = isset($settings['plugins']) && is_array($settings['plugins']) ? array_values(array_filter($settings['plugins'], 'is_string')) : [];
-        if (!in_array(self::PLUGIN, $plugins, true)) {
-            $plugins[] = self::PLUGIN;
-        }
-        $settings['plugins'] = $plugins;
 
-        return $settings;
+        return StoredPlugins::with($settings, $boot, self::PLUGIN);
     }
 }

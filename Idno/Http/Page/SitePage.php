@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Idno\Http\Page;
 
 /**
- * Says which legacy page a controller serves: what a template, a plugin or the router's rules know a page by. A controller
- * that draws a site page carries it on its class or on the method that answers.
+ * Marks a controller that draws a page of the site, and says what the page is: the name a template, a plugin and the page events know it by, and
+ * the rules its lifecycle applies. A controller carries it on its class or on the method that answers.
  */
 #[\Attribute(\Attribute::TARGET_CLASS | \Attribute::TARGET_METHOD)]
 final class SitePage
@@ -15,26 +15,24 @@ final class SitePage
     private static array $cache = [];
 
     /**
-     * @param string       $name                The legacy page class whose page this draws (the body class and `page/get`'s `page_class`: the controller wiring gives the event this name)
-     * @param bool         $shell               The class `name` is kept as a deprecated shell (an `Idno\Legacy\PageShell`) and core still registers it for the
-     *                                          addresses this route serves: the legacy router's choice of it is this controller's place held, as the placeholder
-     *                                          (`Idno\Legacy\ControllerRoute`) is for a page whose class was deleted
+     * @param string       $name                The name of the page (the body class and `page/get`'s `page_class`: the controller wiring gives the event this name)
      * @param bool         $publicOnPrivateSite The page is served to a visitor on a walled garden site
      * @param bool         $accountPage         A page under /account/ (closed to API requests)
      * @param bool         $settingsPage        A page under /account/ or /admin/ (holds stored secrets)
      * @param string|null  $defaultType         The template type the page is drawn in when the request names none
      * @param list<string> $methods             The HTTP methods the page serves besides OPTIONS (always) and HEAD (with GET): a method it does not name is refused
-     * @param bool         $markdownPermalink   The page is the permalink of a post and answers its Markdown form (a legacy page was a `MarkdownPermalink`): a GET or HEAD request whose
+     * @param bool         $markdownPermalink   The page is the permalink of a post and answers its Markdown form : a GET or HEAD request whose
      *                                          route's last parameter ends in `.md` is the request for it, the suffix is taken off the parameter and the `markdown` type selected
-     *                                          (the route may take the suffix with its parameter, as the legacy pattern took it); a page whose shell is a `MarkdownPermalink` says so
+     *                                          (the route may take the suffix with its parameter, as the legacy pattern took it)
      * @param string|null  $formTokenReplacedBy What authenticates the page's state-changing requests (POST, PUT, PATCH, DELETE) in place of the session's form token, as a sentence: null (the default)
      *                                          means the form token is required. Such a request is made stateless before the page is begun, so it never acts as the browser session's user (the legacy
      *                                          session's and Symfony Security's), and the page authenticates it itself. Refused with `accountPage` or `settingsPage`, and for a page that declares no state-changing method
+     * @param bool         $notFound            The page for an address nothing else serves: every method is answered with the site's 404 page, once the page is begun
+     *                                          (`page/ready`, the template type from the request), with no walled garden, form token or page event of its own
      * @throws \InvalidArgumentException for an exemption that is empty, on an account or settings page, or on a page with no state-changing method
      */
     public function __construct(
         public readonly string $name,
-        public readonly bool $shell = false,
         public readonly bool $publicOnPrivateSite = false,
         public readonly bool $accountPage = false,
         public readonly bool $settingsPage = false,
@@ -42,6 +40,7 @@ final class SitePage
         public readonly array $methods = ['GET'],
         public readonly bool $markdownPermalink = false,
         public readonly ?string $formTokenReplacedBy = null,
+        public readonly bool $notFound = false,
     )
     {
         if ($formTokenReplacedBy === null) {
@@ -56,25 +55,6 @@ final class SitePage
         if (array_filter($methods, static fn (string $method): bool => in_array(strtoupper($method), self::STATE_CHANGING, true)) === []) {
             throw new \InvalidArgumentException('A form token exemption needs a state-changing method (POST, PUT, PATCH or DELETE) in the page\'s methods.');
         }
-    }
-
-    /**
-     * A copy that names another page class and is the same in every other argument: what a shell serves under its own name (or a subclass's) with the
-     * flags of the action that serves it.
-     */
-    public function withName(string $name): self
-    {
-        return new self(
-            name: $name,
-            shell: $this->shell,
-            publicOnPrivateSite: $this->publicOnPrivateSite,
-            accountPage: $this->accountPage,
-            settingsPage: $this->settingsPage,
-            defaultType: $this->defaultType,
-            methods: $this->methods,
-            markdownPermalink: $this->markdownPermalink,
-            formTokenReplacedBy: $this->formTokenReplacedBy,
-        );
     }
 
     /** The methods that change state: the form token is asked for them. */

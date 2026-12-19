@@ -267,37 +267,26 @@ namespace Tests\Pages {
         public function testOtherRoutesAreStillFound()
         {
             $year = date('Y');
+            // what the route table holds for each address: the name of the page a controller's action serves (a placeholder that names the action)
             $expected = [
-                '/'                              => 'Idno\Pages\Homepage',
-                '/profile/testuser'              => 'Idno\Pages\User\View',
-                '/view/abc123'                   => 'Idno\Pages\Entity\View',
-                "/$year/café-notes"              => 'Idno\Pages\Entity\View',
-                "/$year/caf%C3%A9-notes/"        => 'Idno\Pages\Entity\View',
-            ];
-            // The annotation pages are the controllers' now: the table holds the placeholder that names each one's action, where the page classes were
-            $placeholders = [
+                '/profile/testuser'                           => 'Idno\Pages\User\View',
+                '/view/abc123'                                => 'Idno\Pages\Entity\View',
+                "/$year/café-notes"                           => 'Idno\Pages\Entity\View',
+                "/$year/caf%C3%A9-notes/"                     => 'Idno\Pages\Entity\View',
                 "/$year/café-notes/annotations/abc123"        => 'Idno\Legacy\Placeholder\AnnotationView',
                 "/$year/café-notes/annotations/"              => 'Idno\Legacy\Placeholder\AnnotationView',
                 "/view/abc123/annotations/abc"                => 'Idno\Legacy\Placeholder\AnnotationView',
                 "/$year/café-notes/annotations/abc123/delete" => 'Idno\Legacy\Placeholder\AnnotationDelete',
                 "/$year/café-notes/annotation/delete"         => 'Idno\Legacy\Placeholder\AnnotationDelete',
                 '/entry/edit/abc123'                          => 'Idno\Legacy\Placeholder\ContentEdit',
-                '/s/abc123'                                   => 'Idno\Legacy\ControllerRoute',
-                '/session/login'                              => 'Idno\Legacy\ControllerRoute',
-                '/admin/'                                     => 'Idno\Legacy\ControllerRoute',
             ];
-            foreach ($placeholders as $path => $class) {
-                $this->assertSame($class, \Idno\Core\PageHandler::chosenFor(Idno::site()->routes(), $path), "$path should be held by $class.");
-                $this->assertFalse(Idno::site()->routes()->getRoute($path), "$path has no legacy page: a controller serves it.");
-            }
             foreach ($expected as $path => $class) {
-                $page = Idno::site()->routes()->getRoute($path);
-                $this->assertNotFalse($page, "$path should have a page.");
-                $this->assertEquals($class, ltrim(get_class($page), '\\'), "$path should be served by $class.");
+                $this->assertSame($class, \Idno\Core\PageHandler::routedFor(Idno::site()->routes(), 'GET', $path)['class'] ?? null, "$path should be held by $class.");
+                $this->assertFalse(Idno::site()->routes()->getRoute($path), "$path has no legacy page: a controller serves it.");
             }
 
             foreach (["/$year/..", "/$year/a/b", "/$year/café.php", "/$year/café-notes/nosuchthing"] as $path) {
-                $this->assertFalse(Idno::site()->routes()->getRoute($path), "$path should have no page.");
+                $this->assertNull(\Idno\Core\PageHandler::routedFor(Idno::site()->routes(), 'GET', $path), "$path should have no page.");
             }
 
             // The feeds and the tag pages are the home page controller's now: the legacy router has no page for them, and the

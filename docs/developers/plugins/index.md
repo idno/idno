@@ -34,7 +34,7 @@ A plugin may also have:
 * `Console/`: commands for `bin/console`. See [Console commands](console.md).
 * `templates/`: templates. They override Idno's templates of the same name. See [Templating](../templating/index.md).
 * `languages/`: translations. See [Translating Idno](../languages/index.md).
-* `Pages/`: pages written as `\Idno\Common\Page` classes. They still work and are deprecated; see [Upgrading](upgrading.md).
+* `Pages/`: pages written as `\Idno\Common\Page` classes, in a plugin written for Idno 1.x. Idno serves them only while the Legacy pages plugin is enabled; see [Upgrading](upgrading.md#page-classes-are-no-longer-served).
 * Any other static files or libraries you need.
 
 Idno builds a service from each class in `Http/`, `Service/` and `Console/`, and from no other class. Entities, `ContentType`, `Main` and the classes in other folders are made by your own code.

@@ -18,9 +18,8 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
 - `framework.handle_all_throwables` is FALSE (`config/packages/framework.php`): Symfony dispatches `kernel.exception` for an `\Exception` only, and an `\Error` thrown
   outside a site page's controller (a `kernel.request` listener, any other controller) ends at `FatalErrorPage`, as before. A site page's controller is the one place an `\Error`
   is made an exception (see "Errors on a site page" (docs/agents/routes-and-site-pages.md)).
-- The listeners around site pages (`LegacyRouteOverride`, `PageRequestListener`, `PageExceptionListener`, `LegacyHeaderReconciler`, `LegacyFallbackListener`) take what needs the legacy application as SERVICE
-  CLOSURES (the dispatcher, the lifecycle, the renderer, the logger) and do nothing, building nothing, unless the request is the main one, `Kernel::legacyBooted()` is true and the controller is a site page
-  (`PageListenersWithoutLegacyTest`). `framework.disallow_search_engine_index` is left on (Symfony's `DisallowRobotsIndexingListener` adds `X-Robots-Tag: noindex` to a response with none in debug mode); the
+- The listeners around site pages (`LegacyRoutedPages`, `PageRequestListener`, `PageExceptionListener`, `LegacyHeaderReconciler`) take what needs the legacy application as SERVICE
+  CLOSURES (the route table, the lifecycle, the renderer, the logger) and do nothing, building nothing, unless the request is the main one, `Kernel::legacyBooted()` is true and the request is a site page's. `framework.disallow_search_engine_index` is left on (Symfony's `DisallowRobotsIndexingListener` adds `X-Robots-Tag: noindex` to a response with none in debug mode); the
   reconciler takes the tag off a SITE PAGE's response unless the response had it before, and every other controller keeps it. `Idno\Core\Session::init()` sets `session_cache_limiter('nocache')` itself,
   so the session's caching lines, which a site page sends in place of the response's, do not depend on the host's `php.ini`.
 - The legacy application is a process-wide singleton (`Idno::site()`, `Idno::container()`,
@@ -30,7 +29,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   through `LegacyServiceFactory` (a new, empty `PageHandler`, a new `Config`, ...). Only
   the first kernel booted in a process has legacy services wired to `Idno::site()`. In a
   second kernel, anything injected with `PageHandler` or `Config` gets objects that are not
-  `Idno::site()`'s, and `LegacyDispatcher::dispatch()` throws a `\LogicException` rather
+  `Idno::site()`'s, and the Legacy pages plugin's dispatcher throws a `\LogicException` rather
   than serve 404s from an empty route table.
 - `config/services.php` scans `Idno/<dir>` for each directory in
   `Idno\Kernel\CodeFingerprint::SERVICE_DIRECTORIES` (`Kernel`, `Config`, `Http`,
@@ -238,7 +237,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   backend's `session` table is not read: users log in again after the upgrade (on SQLite, once more,
   when a development site's sessions moved from rows to files). `/_test/session`
   (`Tests/Fixtures/SessionProbeController`, test environment only) answers `{"module": ...}`:
-  `files` on SQLite, `user` on MySQL and MariaDB, pinned by `KernelRoutingTest` and
+  `files` on SQLite, `user` on MySQL and MariaDB, pinned by
   `RepositoryDataConciergeTest::testAnSqliteSiteInstallsNoSessionHandler`.
   `handleSession()` installs the handler through `Idno\Security\NativeSession::useHandler()` (see "Security architecture" (docs/agents/security.md)), the instance `Idno\Core\Session` uses.
   `handleSession()` returns null, as the old backend's did, so `Idno\Core\Session` goes on to its
@@ -448,7 +447,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   - `save()` / `delete()` only write to the store (`saveObject()` / `deleteRecord()`): events,
     permission checks and side effects stay in `Entity::save()` / `Entity::delete()`.
 - What the home page lists is one interface, `Idno\Http\Controller\Home\HomeStream` (a public alias of `Idno\Legacy\LegacyHomeStream`). `Idno\Http\Controller\Home\HomePages`
-  (a public service on `HomeStream`, `PageRenderer`, and the logger and the event trigger, which it takes as service closures and fetches only when it logs, so the service is built in a kernel with no legacy application: `PageListenersWithoutLegacyTest`) is the home page: `home($page, root: true)` (which first offers the root to the event `homepage/replace`: see "Replacing the home page" (docs/agents/pages/home-feeds-discovery.md), under "Legacy pages and routes" (docs/agents/routes-and-site-pages.md)) and `content($page, $types)` return its `Response`, and
+  (a public service on `HomeStream`, `PageRenderer`, and the logger and the event trigger, which it takes as service closures and fetches only when it logs, so the service is built in a kernel with no legacy application) is the home page: `home($page, root: true)` (which first offers the root to the event `homepage/replace`: see "Replacing the home page" (docs/agents/pages/home-feeds-discovery.md), under "Site pages, routed pages and legacy pages" (docs/agents/routes-and-site-pages.md)) and `content($page, $types)` return its `Response`, and
   `receivesFor($route)` and `receiveWebmention($route, $arguments, $mention)` take a webmention of the site's root (`idno_home`) or a stream under `/content/` (`idno_content`; any other route is refused: HomePages is a `ReceivesWebmentions`, see "Webmention targets" (docs/agents/pages/webmention-and-websub.md)). `HomepageController` calls them, and so does the deprecated `Idno\Pages\Homepage` (and so a page that
   extends it): one implementation, which is also the feeds', the search's and the tags'. The stream holds what the legacy
   `Homepage::getContent()` asked the site, moved unchanged, so the database statements (and their order), the events and the template variables are what they

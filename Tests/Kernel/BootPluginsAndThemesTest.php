@@ -122,7 +122,7 @@ final class BootPluginsAndThemesTest extends \Tests\Characterisation\Characteris
         mkdir($theme, 0777, true);
         try {
             file_put_contents($theme . '/theme.ini', "[Theme description]\nname = 'Zz probe'\nversion = '1.0'\n");
-            file_put_contents($theme . '/Controller.php', "<?php\nnamespace Themes\\ZzProbeTheme {\n    class Controller extends \\Idno\\Common\\Theme\n    {\n        function init()\n        {\n            \\Idno\\Core\\Idno::site()->routes()->addRoute('/zz-probe/?', '\\Idno\\Pages\\Homepage');\n        }\n    }\n}\n");
+            file_put_contents($theme . '/Controller.php', "<?php\nnamespace Themes\\ZzProbeTheme {\n    class Controller extends \\Idno\\Common\\Theme\n    {\n        function init()\n        {\n            \\Idno\\Core\\Idno::site()->routes()->addRoute('/zz-probe/?', '\\Idno\\Common\\Page');\n        }\n    }\n}\n");
 
             $web = $this->probe('web');
             $this->assertSame('ZzProbeTheme', $web['theme']);

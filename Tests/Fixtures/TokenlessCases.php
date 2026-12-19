@@ -14,9 +14,8 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * Test-environment only: what the pages that take a request with no form token (`SitePageFixtureController::tokenless()` and the shell
- * `FixtureTokenlessShell`, through `FixtureShellPages::receive()`) answer for each `case` of the request, so that the controller's path and
- * the shell's are held to the same answers: who made the request as the legacy session says (the default, JSON); a drawn page in the shell that
+ * Test-environment only: what the page that takes a request with no form token (`SitePageFixtureController::tokenless()`) answers for each
+ * `case` of the request: who made the request as the legacy session says (the default, JSON); a drawn page in the shell that
  * prints the form token (`draw`) and adds a session message of its own (`message`, and `quietmessage`, which does not draw the page); the 500 (`throw`), 403 (`denied`) and 404 (`notfound`) pages;
  * and a redirect.
  */

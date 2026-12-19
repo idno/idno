@@ -6,9 +6,10 @@ namespace Tests\Kernel;
 
 use Idno\Common\ContentType;
 use Idno\Common\MarkdownPermalink;
-use Idno\Common\Page;
 use Idno\Config\BootConfig;
 use Idno\Core\Idno;
+use Idno\Core\PageHandler;
+use Idno\Http\Controller\FallbackController;
 use Idno\Http\Controller\Home\HomePages;
 use Idno\Http\Controller\Permalink\PermalinkPages;
 use Idno\Http\Webmention\ReceivedWebmention;
@@ -17,7 +18,6 @@ use Idno\Http\Webmention\WebmentionTarget;
 use Idno\Http\Webmention\WebmentionTargets;
 use Idno\Kernel;
 use Idno\Kernel\PluginGate;
-use Idno\Legacy\LegacyDispatcher;
 use Idno\Legacy\LegacyWebmentionTargets;
 use Idno\Portability\SiteFacts;
 use PHPUnit\Framework\TestCase;
@@ -65,11 +65,11 @@ final class WebmentionTargetsTest extends TestCase
     }
 
     /**
-     * @return array{page: string, route: string, arguments: list<string>, legacy: bool}|null
+     * @return array{page: string, route: string, arguments: list<string>}|null
      */
     private function answer(?WebmentionTarget $target): ?array
     {
-        return $target === null ? null : ['page' => $target->page, 'route' => $target->route, 'arguments' => $target->arguments, 'legacy' => $target->isLegacy()];
+        return $target === null ? null : ['page' => $target->page, 'route' => $target->route, 'arguments' => $target->arguments];
     }
 
     // ------------------------------------------------------------------ the pages a controller serves
@@ -77,13 +77,13 @@ final class WebmentionTargetsTest extends TestCase
     public function testTheHomePageIsATarget(): void
     {
         foreach ([$this->base(), rtrim($this->base(), '/')] as $address) {
-            $this->assertSame(['page' => 'Idno\Pages\Homepage', 'route' => 'idno_home', 'arguments' => [], 'legacy' => false], $this->answer($this->targets()->resolve($address)), $address);
+            $this->assertSame(['page' => 'Idno\Pages\Homepage', 'route' => 'idno_home', 'arguments' => []], $this->answer($this->targets()->resolve($address)), $address);
         }
     }
 
     public function testAContentStreamIsATarget(): void
     {
-        $this->assertSame(['page' => 'Idno\Pages\Homepage', 'route' => 'idno_content', 'arguments' => ['note/article'], 'legacy' => false], $this->answer($this->targets()->resolve($this->base() . 'content/note/article')));
+        $this->assertSame(['page' => 'Idno\Pages\Homepage', 'route' => 'idno_content', 'arguments' => ['note/article']], $this->answer($this->targets()->resolve($this->base() . 'content/note/article')));
     }
 
     public function testTheAddressesOfPagesThatTakeNoMentionAreNotTargets(): void
@@ -135,7 +135,6 @@ final class WebmentionTargetsTest extends TestCase
         $target = $this->targets()->resolve($this->permalink());
 
         $this->assertNotNull($target);
-        $this->assertFalse($target->isLegacy());
         $this->assertSame('Idno\Pages\Entity\View', $target->page);
         $this->assertSame('idno_permalink', $target->route);
         $this->assertSame(['a-note'], array_slice($target->arguments, -1));
@@ -153,7 +152,7 @@ final class WebmentionTargetsTest extends TestCase
     public function testAShortlinkIsATarget(): void
     {
         foreach (['s/abc123', 's/abc123/', 's/ab-12'] as $path) {
-            $this->assertSame(['page' => 'Idno\Pages\Entity\Shortlink', 'route' => 'idno_shortlink', 'arguments' => [basename($path)], 'legacy' => false], $this->answer($this->targets()->resolve($this->base() . $path)), $path);
+            $this->assertSame(['page' => 'Idno\Pages\Entity\Shortlink', 'route' => 'idno_shortlink', 'arguments' => [basename($path)]], $this->answer($this->targets()->resolve($this->base() . $path)), $path);
         }
         // a code the route does not take is no address of a page
         $this->assertNull($this->targets()->resolve($this->base() . 's/ab_12'));
@@ -164,7 +163,7 @@ final class WebmentionTargetsTest extends TestCase
     public function testAProfileIsATarget(): void
     {
         foreach (['profile/ada' => ['ada'], 'profile/ada/' => ['ada'], 'profile/ada/notes' => ['ada', 'notes'], 'profile/ada/articles/notes' => ['ada', 'articles/notes'], 'profile/ada/all' => ['ada', 'all']] as $path => $arguments) {
-            $this->assertSame(['page' => 'Idno\Pages\User\View', 'route' => 'idno_profile', 'arguments' => $arguments, 'legacy' => false], $this->answer($this->targets()->resolve($this->base() . $path)), $path);
+            $this->assertSame(['page' => 'Idno\Pages\User\View', 'route' => 'idno_profile', 'arguments' => $arguments], $this->answer($this->targets()->resolve($this->base() . $path)), $path);
         }
         // an address that names no page of the profile's patterns
         $this->assertNull($this->targets()->resolve($this->base() . 'profile/'));
@@ -182,7 +181,7 @@ final class WebmentionTargetsTest extends TestCase
 
     public function testAStaticPageIsATargetOfItsPluginsReceiver(): void
     {
-        $this->assertSame(['page' => 'IdnoPlugins\StaticPages\Pages\View', 'route' => 'plugin_staticpages_view', 'arguments' => ['about'], 'legacy' => false], $this->answer($this->targets()->resolve($this->base() . 'pages/about')));
+        $this->assertSame(['page' => 'IdnoPlugins\StaticPages\Pages\View', 'route' => 'plugin_staticpages_view', 'arguments' => ['about']], $this->answer($this->targets()->resolve($this->base() . 'pages/about')));
         $this->assertInstanceOf(\IdnoPlugins\StaticPages\Http\StaticPageWebmentions::class, Idno::container()->get(WebmentionReceiverProbe::class)->receiverOf('IdnoPlugins\StaticPages\Pages\View'));
     }
 
@@ -250,18 +249,26 @@ final class WebmentionTargetsTest extends TestCase
     }
 
     /**
-     * The lookup `PageHandler::getRoute()` made, without building the page (a page's constructor may send a header): the first registered pattern that matches the
-     * path of the address, and the class it names when that is a page.
+     * What the route table holds for the path of the address: the first registered pattern that matches it, and the class it names. The table is asked only
+     * for an address no route of the site's takes (the fallback's): a controller's route comes first.
      *
-     * @return array{class: class-string<Page>, arguments: list<string>}|null
+     * @return array{class: class-string, arguments: list<string>}|null
      */
     private function legacyLookup(string $address): ?array
     {
         $path = parse_url($address, PHP_URL_PATH) ?: '/';
+        try {
+            $route = Idno::container()->get('router')->match(rawurldecode($path))['_route'] ?? null;
+        } catch (\Symfony\Component\Routing\Exception\ExceptionInterface) {
+            $route = null;
+        }
+        if ($route !== null && $route !== FallbackController::ROUTE) {
+            return null;
+        }
         $routes = Idno::site()->routes();
         foreach ($routes as $pattern => $handler) {
             if (preg_match('#^/?' . strtr((string) $pattern, $routes->routeTokens()) . '/?$#', $path, $matches)) {
-                if (!is_string($handler) || !class_exists($handler) || !is_a($handler, Page::class, true)) {
+                if (!is_string($handler) || !class_exists($handler)) {
                     return null;
                 }
                 unset($matches[0]);
@@ -274,36 +281,39 @@ final class WebmentionTargetsTest extends TestCase
     }
 
     /**
-     * What the legacy lookup the endpoint made (`PageHandler::getRoute()`) built for each address a site has, against what the resolver says, for every spelling of it:
-     * a page that declares a `webmentionContent()` of its own is a target (a legacy one with the same class and arguments, or a page a controller serves whose receiver takes
-     * the route); a page that does not (the base page answers false) and an address no page serves are no target.
+     * What the route table holds for each address a site has, against what the resolver says, for every spelling of it: an address the table holds for a
+     * page that has a receiver of mentions is a target (that page, with the table's arguments, on a route its receiver takes); a page a controller serves
+     * (the home page, the shortlink, a static page) is a target when its receiver takes the route; anything else is no target.
      */
-    public function testEveryAddressOfTheSiteIsTheLegacyLookupsPageOrNoTarget(): void
+    public function testEveryAddressOfTheSiteIsTheTablesPageOrAControllersOrNoTarget(): void
     {
         $probe = Idno::container()->get(WebmentionReceiverProbe::class);
+        // the pages a controller serves at a route of its own, by the routes that take mentions
+        $controllers = ['Idno\Pages\Homepage' => ['idno_home', 'idno_content'], 'Idno\Pages\Entity\Shortlink' => ['idno_shortlink'], 'IdnoPlugins\StaticPages\Pages\View' => ['plugin_staticpages_view']];
         $mismatches = [];
         $targets = 0;
         $checked = 0;
         foreach ($this->addresses() as $path) {
             foreach (self::spellingsOf($path) as $spelling) {
                 $address = rtrim($this->base(), '/') . $spelling;
-                $legacy = $this->legacyLookup($address);
-                if ($legacy === null && str_ends_with($spelling, '.md')) {
-                    // the Markdown form of a permalink is the permalink (the legacy lookup did not strip the suffix)
+                $held = $this->legacyLookup($address);
+                if ($held === null && str_ends_with($spelling, '.md')) {
+                    // the Markdown form of a permalink is the permalink
                     $stripped = $this->legacyLookup(substr($address, 0, -3));
-                    $legacy = $stripped !== null && is_a($stripped['class'], MarkdownPermalink::class, true) ? $stripped : null;
+                    $held = $stripped !== null && is_a($stripped['class'], MarkdownPermalink::class, true) ? $stripped : null;
                 }
                 $target = $this->targets()->resolve($address);
                 ++$checked;
 
-                $takesMentions = $legacy !== null && (new \ReflectionMethod($legacy['class'], 'webmentionContent'))->getDeclaringClass()->getName() !== Page::class;
-                if (!$takesMentions) {
-                    $movedPages = ['Idno\Pages\Entity\Shortlink' => '/s/', 'IdnoPlugins\StaticPages\Pages\View' => '/pages/'];
-                    if ($target !== null && !$target->isLegacy() && isset($movedPages[$target->page]) && str_starts_with($spelling, $movedPages[$target->page]) && $probe->receiverOf($target->page)?->receivesFor($target->route) === true) {
-                        // the shortlink and a static page, pages that took mentions and are controllers' now: the legacy table holds a placeholder at their addresses
-                        ++$targets;
-                        continue;
+                if ($target !== null && in_array($target->route, $controllers[$target->page] ?? [], true)) {
+                    if ($probe->receiverOf($target->page)?->receivesFor($target->route) !== true) {
+                        $mismatches[] = $address . ' resolved to a page its receiver does not take: ' . json_encode($this->answer($target));
                     }
+                    ++$targets;
+                    continue;
+                }
+                $receiver = $held !== null ? $probe->receiverOf($held['class']) : null;
+                if ($receiver === null) {
                     if ($target !== null) {
                         $mismatches[] = $address . ' is no page that takes mentions, and resolved to ' . json_encode($this->answer($target));
                     }
@@ -311,23 +321,16 @@ final class WebmentionTargetsTest extends TestCase
                 }
                 ++$targets;
                 if ($target === null) {
-                    $mismatches[] = $address . ' is the page ' . $legacy['class'] . ', which takes mentions, and resolved to nothing';
-                } elseif ($target->isLegacy()) {
-                    if ($target->page !== $legacy['class'] || $target->arguments !== $legacy['arguments']) {
-                        $mismatches[] = $address . ' is ' . $legacy['class'] . json_encode($legacy['arguments']) . ' and resolved to ' . json_encode($this->answer($target));
-                    }
-                } else {
-                    $receiver = $probe->receiverOf($target->page);
-                    if ($target->page !== $legacy['class'] || $receiver === null || !$receiver->receivesFor($target->route)) {
-                        $mismatches[] = $address . ' is ' . $legacy['class'] . ' and resolved to a page its receiver does not take: ' . json_encode($this->answer($target));
-                    }
+                    $mismatches[] = $address . ' is the page ' . $held['class'] . ', which takes mentions, and resolved to nothing';
+                } elseif ($target->page !== $held['class'] || $target->arguments !== $held['arguments'] || !$receiver->receivesFor($target->route)) {
+                    $mismatches[] = $address . ' is ' . $held['class'] . json_encode($held['arguments']) . ' and resolved to ' . json_encode($this->answer($target));
                 }
             }
         }
 
         $this->assertSame([], $mismatches);
         // (the test is not vacuous: it looked at a good many addresses, and many of them are pages that take mentions)
-        $this->assertGreaterThan(600, $checked);
+        $this->assertGreaterThan(300, $checked);
         $this->assertGreaterThan(60, $targets);
     }
 
@@ -394,7 +397,7 @@ final class WebmentionTargetsTest extends TestCase
         // (the boot configuration is not asked for hosts: a setting that listed them is gone)
         $resolver = new LegacyWebmentionTargets(
             Idno::container()->get('router'),
-            static fn (): LegacyDispatcher => Idno::container()->get(LegacyDispatcher::class),
+            static fn (): PageHandler => Idno::site()->routes(),
             Idno::container()->get('kernel'),
             new BootConfig(['url' => 'https://example.com/', 'webmention_target_hosts' => ['old.example']], false),
             $this->createStub(SiteFacts::class),
@@ -609,7 +612,6 @@ final class WebmentionTargetsTest extends TestCase
 
     private function resolverFor(?string $siteUrl, ?RouterInterface $router = null, string $detected = '/', ?LoggerInterface $logger = null, ?ContainerInterface $receivers = null): LegacyWebmentionTargets
     {
-        $dispatcher = Idno::container()->get(LegacyDispatcher::class);
         $facts = $this->createStub(SiteFacts::class);
         $facts->method('url')->willReturn($detected);
         $values = $siteUrl !== null ? ['url' => $siteUrl] : [];
@@ -617,7 +619,7 @@ final class WebmentionTargetsTest extends TestCase
 
         return new LegacyWebmentionTargets(
             $router ?? Idno::container()->get('router'),
-            static fn (): LegacyDispatcher => $dispatcher,
+            static fn (): PageHandler => Idno::site()->routes(),
             Idno::container()->get('kernel'),
             new BootConfig($values, false),
             $facts,
@@ -637,10 +639,10 @@ final class WebmentionTargetsTest extends TestCase
      *
      * @return array<string, array<string, mixed>|null>
      */
-    private function resolveInAProcess(string $mode, string $url, array $targets, string $record = ''): array
+    private function resolveInAProcess(string $mode, string $url, array $targets): array
     {
         $command = escapeshellarg(PHP_BINARY) . ' -d error_reporting=22527 -d display_errors=stderr -d log_errors=0 ' . escapeshellarg(__DIR__ . '/webmention_targets.php')
-            . ' ' . escapeshellarg($mode) . ' ' . escapeshellarg($url) . ' ' . escapeshellarg(json_encode($targets, JSON_THROW_ON_ERROR)) . ($record !== '' ? ' ' . escapeshellarg($record) : '');
+            . ' ' . escapeshellarg($mode) . ' ' . escapeshellarg($url) . ' ' . escapeshellarg(json_encode($targets, JSON_THROW_ON_ERROR));
         $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, dirname(__DIR__, 2), ['IDNO_DOMAIN' => (string) getenv('IDNO_DOMAIN'), 'IDNO_PORT' => (string) getenv('IDNO_PORT'), 'IDNO_PROXY_STRING' => '127.0.0.1:9', 'PATH' => (string) getenv('PATH')]);
         $this->assertIsResource($process);
         $stdout = (string) stream_get_contents($pipes[1]);
@@ -653,24 +655,6 @@ final class WebmentionTargetsTest extends TestCase
         $this->assertNotFalse($position, "the script printed no result.\nstdout: $stdout\nstderr: $stderr");
 
         return json_decode(substr($stdout, $position + 9), true, 512, JSON_THROW_ON_ERROR);
-    }
-
-    public function testAPluginsPageIsALegacyTarget(): void
-    {
-        $record = sys_get_temp_dir() . '/idno-mention-record-' . bin2hex(random_bytes(6));
-        try {
-            $address = $this->base() . '_test/mentionable/xyz';
-            $answers = $this->resolveInAProcess('mentionable', $this->base(), [$address, $this->base() . '_test/mentionable/xyz/', $this->base() . 'feed.xml'], $record);
-
-            $this->assertSame(['page' => 'Tests\Fixtures\MentionablePage', 'route' => '', 'arguments' => ['xyz'], 'legacy' => true, 'received' => true], $answers[$address]);
-            $this->assertNull($answers[$this->base() . 'feed.xml']);
-            // the page was built as the router builds it: its arguments, marked a permalink, and given what the endpoint fetched
-            $lines = array_map(static fn (string $line): array => json_decode($line, true), array_filter(explode("\n", (string) file_get_contents($record))));
-            $this->assertCount(2, $lines);
-            $this->assertSame(['arguments' => ['xyz'], 'permalink' => true, 'source' => 'https://a.example/post', 'target' => $address, 'response' => ['response' => 200], 'mf2' => ['items' => []]], $lines[0]);
-        } finally {
-            @unlink($record);
-        }
     }
 
     public function testATargetUnderASubdirectoryIsResolved(): void
@@ -697,7 +681,7 @@ final class WebmentionTargetsTest extends TestCase
         $kernel = new Kernel('test', true, bootLegacy: false);
         $kernel->boot();
         $resolver = new LegacyWebmentionTargets($kernel->getContainer()->get('router'), static function (): never {
-            throw new \LogicException('the legacy dispatcher is not built without the legacy application');
+            throw new \LogicException('the route table is not built without the legacy application');
         }, $kernel, new BootConfig(['url' => 'https://example.com/'], false), $this->createStub(SiteFacts::class), new ServiceLocator([]), static fn (): LoggerInterface => new NullLogger(), $this->createStub(PluginGate::class));
 
         $this->assertNull($resolver->resolve('https://example.com/'));

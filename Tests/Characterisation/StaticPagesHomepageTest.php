@@ -88,16 +88,14 @@ final class StaticPagesHomepageTest extends PrivateSiteTestCase
         $this->setAsHomepage();
 
         // A webmention whose source is a public address cannot be accepted over HTTP in a test (the source is fetched, and a loopback source is refused),
-        // so what is pinned is the route: the page the router finds for the site's root is the home page's own, whose webmention handler
-        // (which hands a root mention on a single-user site to the administrator's profile page) is the one a site with no static home page has.
-        // (The plugin once served the root with a page class of its own that inherited the handler; the root is the home page's now.)
+        // so what is pinned is the target: the site's root is the home page's, whose receiver (which hands a root mention on a single-user site to the
+        // administrator's profile page) is the one a site with no static home page has.
         $result = $this->runInSite(
-            // (a script's routes are under its own directory, which is the site's subdirectory there)
-            '$page = \Idno\Core\Idno::site()->routes()->getRoute(rtrim(dirname($_SERVER["SCRIPT_NAME"]), "/") . "/");'
-            . 'return [get_class($page), (new \ReflectionMethod($page, \'webmentionContent\'))->getDeclaringClass()->getName()];'
+            '$target = \Idno\Core\Idno::container()->get(\Idno\Http\Webmention\WebmentionTargets::class)->resolve(\Idno\Core\Idno::site()->config()->getURL());'
+            . 'return $target === null ? null : [$target->page, $target->route];'
         );
 
-        $this->assertSame(['Idno\Pages\Homepage', 'Idno\Pages\Homepage'], $result);
+        $this->assertSame(['Idno\Pages\Homepage', 'idno_home'], $result);
     }
 
     public function testARootWebmentionWithASourceTheSiteMayNotFetchIsSourceNotAllowed(): void

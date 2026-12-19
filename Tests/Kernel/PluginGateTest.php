@@ -282,36 +282,6 @@ final class PluginGateTest extends PrivateSiteTestCase
     }
 
     /**
-     * Catches: an enabled plugin left out because its code did not load still reserving a core address for its controller (which is not
-     * served), so that core's page there (here a member's profile) answers "not found".
-     */
-    public function testABrokenPluginLeavesTheAddressesItReservesToCore(): void
-    {
-        $this->writeRoutesPlugin([
-            'Main.php' => <<<'PHP'
-                <?php
-                namespace IdnoPlugins\FixtureRoutes {
-                    class Main extends \Idno\Common\Plugin
-                    {
-                        function registerPages()
-                        {
-                            \Idno\Core\Idno::site()->routes()->reserveForController('/profile/([^\/]+)/?');
-                        }
-                    }
-                }
-                PHP,
-            'Service/Broken.php' => "<?php\nnamespace IdnoPlugins\\FixtureRoutes\\Service;\nfinal class Broken { public function x( }\n",
-        ]);
-        $this->enable();
-        $this->assertArrayHasKey(self::PLUGIN, $this->siteParameter('idno.broken_plugins'));
-
-        $profile = $this->site()->request('GET', '/profile/owner/');
-
-        $this->assertSame(200, $profile->status, 'core\'s profile page');
-        $this->assertStringContainsString('h-card', $profile->body);
-    }
-
-    /**
      * Catches: a site that switched federation off (ActivityPub is not enabled) still serving actor documents at a member's address, or losing the
      * member's profile page there.
      */

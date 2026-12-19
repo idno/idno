@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Kernel;
 
 use Idno\Kernel;
-use Idno\Legacy\LegacyDispatcher;
 use Idno\Legacy\LegacyPageLifecycle;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -87,45 +86,29 @@ final class PageListenersWithoutLegacyTest extends TestCase
         $kernel->shutdown();
     }
 
-    public function testTheRouteOverrideLeavesEveryRouteAloneWithoutTheLegacyApplication(): void
-    {
-        $kernel = $this->kernel();
-        $handler = self::errorHandler();
-
-        // a path a legacy page could have been registered for, a path that is not a site page's, the upgrade step, and a path the catch-all serves
-        $claimable = $kernel->handle(Request::create('/_test/claimable'));
-        $unclaimed = $kernel->handle(Request::create('/_test/unclaimed/'));
-        $doubled = $kernel->handle(new Request([], [], [], [], [], ['REQUEST_URI' => '//_test/unclaimed', 'REQUEST_METHOD' => 'GET', 'HTTP_HOST' => 'localhost']));
-        $ping = $kernel->handle(Request::create('/_test/ping'));
-        $step = $kernel->handle(Request::create('/_upgrade/step', 'POST'));
-
-        $this->assertFalse($kernel->legacyBooted());
-        $this->assertSame('controller', $claimable->getContent(), 'the controller\'s route stands: there is no legacy router to prefer');
-        $this->assertSame('controller', $unclaimed->getContent());
-        $this->assertSame('controller', $doubled->getContent());
-        $this->assertSame(200, $ping->getStatusCode());
-        $this->assertSame(200, $step->getStatusCode());
-        $this->assertFalse($kernel->getContainer()->initialized(LegacyDispatcher::class), 'the legacy router\'s dispatcher (its routes, its configuration) was never built');
-        $this->assertSame($handler, self::errorHandler(), 'no PHP error handler was installed');
-        $kernel->shutdown();
-    }
-
     public function testTheRoutedPagesListenerBuildsNothingWithoutTheLegacyApplication(): void
     {
         $kernel = $this->kernel();
         $handler = self::errorHandler();
 
-        // a request the catch-all serves (the address of a routed page: no controller has a route for it) and one a controller's route serves
+        // a request the fallback serves (the address of a routed page: no controller has a route for it) and one a controller's route serves
         $routed = Request::create('/_test/routed/word/abc');
-        $unknown = $kernel->handle($routed);
+        $log = (string) tempnam(sys_get_temp_dir(), 'idno-listener-log-');
+        $previousLog = ini_set('error_log', $log);
+        try {
+            $unknown = $kernel->handle($routed);
+        } finally {
+            ini_set('error_log', (string) $previousLog);
+            unlink($log);
+        }
         $ping = $kernel->handle(Request::create('/_test/ping'));
 
         $this->assertFalse($kernel->legacyBooted());
         $this->assertSame(200, $ping->getStatusCode());
-        $this->assertInstanceOf(\Idno\Legacy\LegacyResponse::class, $unknown, 'the catch-all\'s response: there is no legacy router to give it to a controller');
-        $this->assertSame('idno_legacy', $routed->attributes->get('_route'));
+        $this->assertSame(404, $unknown->getStatusCode(), 'the fallback\'s answer: there is no route table to give it to a controller');
+        $this->assertSame('idno_fallback', $routed->attributes->get('_route'));
         $this->assertFalse($routed->attributes->has('_idno_legacy_routed'));
-        $this->assertFalse($routed->attributes->has('_idno_legacy_choice'), 'the router\'s table was not asked');
+        $this->assertFalse($routed->attributes->has('_idno_legacy_choice'), 'the table was not asked');
         $this->assertFalse($kernel->getContainer()->initialized(\Tests\Fixtures\RoutedFixtureController::class), 'and no routed action was built');
         $this->assertSame($handler, self::errorHandler());
         $kernel->shutdown();

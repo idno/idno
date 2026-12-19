@@ -14,8 +14,8 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 /**
  * A post's permalink: the page every content type's address shows its posts at (and the `/view/<id>` address). It has no `#[Route]`: the content types,
  * and the plugins, register their own patterns for the page `Idno\Pages\Entity\View` when the site boots (a post's own address, `/YYYY/<slug>`, is one
- * fixed layout). The legacy route table says which requests are the permalink's, and hands them to this action
- * (`#[RoutedByLegacyTable]`); the class `Idno\Pages\Entity\View`, kept as a deprecated shell, names this action and serves what the controller does not take.
+ * fixed layout). The route table says which requests are the permalink's, and hands them to this action (`#[RoutedByLegacyTable]`): the class
+ * `Idno\Pages\Entity\View` is no page, only the name the patterns are registered under, and names this action.
  */
 #[AsController]
 final class PermalinkController
@@ -25,13 +25,19 @@ final class PermalinkController
     }
 
     /**
-     * Shows a post at its own address, in the form the request asks for (HTML, JSON, Markdown and so on). A post that is not there, or that the viewer may not read, is the site's 404 page.
+     * Shows a post at its own address, in the form the request asks for (HTML, JSON, Markdown and so on). A post that is not there, or that the viewer may
+     * not read, is the site's 404 page. A POST to the address saves the post's form into it, and a DELETE deletes the post, for a member who may edit it
+     * (both with the form token, which the page's lifecycle asks for).
      */
-    #[SitePage(name: 'Idno\Pages\Entity\View', shell: true, markdownPermalink: true)]
+    #[SitePage(name: 'Idno\Pages\Entity\View', methods: ['GET', 'POST', 'DELETE'], markdownPermalink: true)]
     #[RoutedByLegacyTable(route: 'idno_permalink')]
     public function view(PageContext $page): Response
     {
-        return $this->pages->view($page);
+        return match ($page->request()->getMethod()) {
+            'POST' => $this->pages->save($page),
+            'DELETE' => $this->pages->delete($page),
+            default => $this->pages->view($page),
+        };
     }
 
     /**

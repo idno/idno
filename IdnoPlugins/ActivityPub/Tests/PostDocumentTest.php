@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace IdnoPlugins\ActivityPub\Tests;
 
-use Tests\Characterisation\HttpSiteClient;
 use Tests\Characterisation\PermalinkSiteCase;
 use Tests\Characterisation\SiteResponse;
 
@@ -253,13 +252,5 @@ final class PostDocumentTest extends PermalinkSiteCase
         $this->assertStringContainsStringIgnoringCase('accept', (string) $answer->header('Vary'));
         $this->assertNotEmpty($answer->json()['error']);
         $this->assertStringNotContainsString('Person', $answer->body);
-    }
-
-    public function testAPageServedThroughTheDeprecatedShellAnswersWithThePostToo(): void
-    {
-        $ids = $this->seedPermalinkContent()['ids'];
-        $server = $this->startExtraServer(['IDNO_TEST_PERMALINK_ROUTES' => 'subclass']);
-        $answer = self::rebaseResponse((new HttpSiteClient($server))->request('GET', '/widgetsub/' . $ids['bob-public'], ['Accept' => self::MASTODON]), $server, $this->baseUrl());
-        $this->assertObject($answer, $this->expected('/view/' . $ids['bob-public']), 'a third-party subclass of the permalink page');
     }
 }

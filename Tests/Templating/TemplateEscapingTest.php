@@ -1701,7 +1701,7 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
         return <<<PHP
         \$uri = $uri;
         \$_SERVER['REQUEST_URI'] = \$uri;
-        \\Idno\\Core\\Idno::site()->setCurrentPage(new \\Idno\\Pages\\Homepage());
+        \\Idno\\Core\\Idno::site()->setCurrentPage(new \\Idno\\Legacy\\BarePage());
         \\Idno\\Core\\Idno::container()->get('request_stack')->push(new \\Symfony\\Component\\HttpFoundation\\Request([], [], [], [], [], ['REQUEST_URI' => \$uri]));
 
         PHP;

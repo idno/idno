@@ -9,9 +9,10 @@ use Idno\Core\Idno;
 use Idno\Entities\File;
 use Idno\Entities\User;
 use Idno\Identity\PublicIds;
+use Idno\Http\ControllerAddresses;
 use Idno\Identity\RecordResolver;
 use Idno\Kernel\PluginGate;
-use Idno\Legacy\LegacyDispatcher;
+use Idno\Core\PageHandler;
 use Idno\Legacy\LegacyIdentityAddresses;
 use Idno\Legacy\LegacyRecordResolver;
 use Idno\Legacy\LegacyRouteLookup;
@@ -97,7 +98,7 @@ final class RecordResolverTest extends TestCase
 
         return new LegacyRecordResolver(
             new LegacyIdentityAddresses(new BootConfig($previous === '' ? [] : ['previous_addresses' => $previous], false)),
-            new LegacyRouteLookup($container->get('router'), static fn (): LegacyDispatcher => $container->get(LegacyDispatcher::class), $plugins),
+            new LegacyRouteLookup($container->get('router'), static fn (): PageHandler => Idno::site()->routes(), $plugins, new ControllerAddresses($container->get('router'), $plugins)),
             $container->get(RecordStore::class),
             $container->get('kernel'),
         );
@@ -154,8 +155,8 @@ final class RecordResolverTest extends TestCase
                 $this->assertFalse($resolver->isLocalAddress($containing), 'containing ours: ' . $containing);
             }
         }
-        // the actor address is a member's only while ActivityPub is on
-        $this->assertNull($this->resolved($this->resolver('', false), $this->base() . 'actor/' . $this->handle));
+        // while ActivityPub is off the actor address is the member's profile page (core registers it there), and names the member as the page does
+        $this->assertSame([$member, 'entity'], $this->resolved($this->resolver('', false), $this->base() . 'actor/' . $this->handle));
     }
 
     /** Catches: links to a moved site's old address no longer finding their posts. */

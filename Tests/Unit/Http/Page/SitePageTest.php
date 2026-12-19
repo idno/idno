@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 #[SitePage('Fixture\ClassName', accountPage: true)]
 final class SitePageFixtureController
 {
-    #[SitePage('Fixture\MethodName', shell: true, publicOnPrivateSite: true)]
+    #[SitePage('Fixture\MethodName', publicOnPrivateSite: true)]
     public function method(): void
     {
     }
@@ -32,7 +32,6 @@ final class SitePageTest extends TestCase
 
         $this->assertNotNull($page);
         $this->assertSame('Fixture\MethodName', $page->name);
-        $this->assertTrue($page->shell);
         $this->assertTrue($page->publicOnPrivateSite);
         $this->assertFalse($page->accountPage);
     }
@@ -141,24 +140,5 @@ final class SitePageTest extends TestCase
         }
         $this->assertFalse($exempt->changesStateWithoutFormToken('DELETE'), 'a method the page does not declare is refused, not exempted');
         $this->assertFalse((new SitePage('X', methods: ['GET', 'POST']))->changesStateWithoutFormToken('POST'), 'a page with no exemption needs the token');
-    }
-
-    public function testACopyWithAnotherNameIsTheSameInEveryOtherArgument(): void
-    {
-        $page = new SitePage('Original', shell: true, publicOnPrivateSite: true, defaultType: 'rss', methods: ['GET', 'POST'], markdownPermalink: true, formTokenReplacedBy: 'why');
-
-        $copy = $page->withName('Subclass');
-
-        $this->assertNotSame($page, $copy);
-        $this->assertSame('Subclass', $copy->name);
-        $this->assertSame('Original', $page->name, 'the original is unchanged');
-        foreach ((new \ReflectionClass(SitePage::class))->getProperties() as $property) {
-            if ($property->getName() !== 'name') {
-                $this->assertSame($property->getValue($page), $property->getValue($copy), $property->getName() . ' is carried over');
-            }
-        }
-        $account = (new SitePage('A', accountPage: true, settingsPage: true))->withName('B');
-        $this->assertTrue($account->accountPage);
-        $this->assertTrue($account->settingsPage);
     }
 }

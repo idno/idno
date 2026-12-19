@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Upgrade;
 
+use Idno\Core\Config;
 use Idno\Upgrade\HomepageTypesPlugin;
 use PHPUnit\Framework\TestCase;
 
@@ -55,16 +56,17 @@ final class HomepageTypesPluginTest extends TestCase
         $this->assertSame(['Status', 'Text', 'HomepageTypes'], HomepageTypesPlugin::added(['plugins' => [3 => 'Status', 7 => 'Text']] + $choice)['plugins']);
         $this->assertSame(['Status', 'Text', 'HomepageTypes'], HomepageTypesPlugin::added(['plugins' => ['a' => 'Status', 'b' => 'Text']] + $choice)['plugins']);
         $this->assertSame(['Status', 'HomepageTypes'], HomepageTypesPlugin::added(['plugins' => ['Status', ['nested'], 5]] + $choice)['plugins']);
-        $this->assertSame(['HomepageTypes'], HomepageTypesPlugin::added(['plugins' => 'Status'] + $choice)['plugins']);
-        $this->assertSame(['HomepageTypes'], HomepageTypesPlugin::added(['plugins' => true] + $choice)['plugins']);
+        $this->assertSame([...Config::INITIAL_PLUGINS, 'HomepageTypes'], HomepageTypesPlugin::added(['plugins' => 'Status'] + $choice)['plugins'], 'no list: the defaults');
+        $this->assertSame([...Config::INITIAL_PLUGINS, 'HomepageTypes'], HomepageTypesPlugin::added(['plugins' => true] + $choice)['plugins'], 'no list: the defaults');
     }
 
     /**
-     * Catches: a settings document with no list of plugins having the list made from the one plugin, or a list a plugin already holds changed.
+     * Catches: a settings document with no list of plugins having the list made from the one plugin (which drops the default plugins the site ran
+     * on), or a list a plugin already holds changed.
      */
-    public function testAListThatIsMissingIsMadeAndOneThatHasThePluginIsKept(): void
+    public function testAListThatIsMissingIsMadeFromTheDefaultsAndOneThatHasThePluginIsKept(): void
     {
-        $this->assertSame(['HomepageTypes'], HomepageTypesPlugin::added(['default_feed_content' => ['photos']])['plugins']);
+        $this->assertSame([...Config::INITIAL_PLUGINS, 'HomepageTypes'], HomepageTypesPlugin::added(['default_feed_content' => ['photos']])['plugins']);
         $kept = ['plugins' => ['HomepageTypes', 'Status'], 'default_feed_content' => ['photos']];
         $this->assertSame($kept, HomepageTypesPlugin::added($kept));
     }

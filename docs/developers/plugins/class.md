@@ -33,13 +33,12 @@ The constructor calls these methods in order. Override the ones you need.
 
 ## registerPages()
 
-This is where a plugin tells the site about its pages and extends templates. Pages are controllers in your `Http/` folder, and Idno finds their routes by itself. What `registerPages()` adds is the rest: a content type's post page and its forms, a reservation for a controller where the older router would also match the address, and template extensions. This is the whole `registerPages()` of the Like plugin, a content type with a form, a delete and a controller of its own:
+This is where a plugin tells the site about its pages and extends templates. Pages are controllers in your `Http/` folder, and Idno finds their routes by itself. What `registerPages()` adds is the rest: a content type's post page and its forms, and template extensions. This is the whole `registerPages()` of the Like plugin, a content type with a form, a delete and a controller of its own:
 
     function registerPages()
     {
         $routes = \Idno\Core\Idno::site()->routes();
         $routes->addContentEditRoute('/like/edit/?', ContentType::class);
-        $routes->reserveForController('/like/callback/?');
         $routes->addContentEditRoute('/like/edit/:id/?', ContentType::class);
         $routes->addContentDeleteRoute('/like/delete/:id/?', ContentType::class);
         $routes->addRoute('/bookmark/:id/.*', '\Idno\Pages\Entity\View');
@@ -48,8 +47,7 @@ This is where a plugin tells the site about its pages and extends templates. Pag
 Each line does one job:
 
 * `addContentEditRoute()` and `addContentDeleteRoute()` serve the content type's form and delete with the site's own pages. The pattern is the address, and `ContentType::class` is your content type. The form draws your entity's `entity/<YourEntityClass>/edit` template. See [A content type's form and delete](pages.md#a-content-types-form-and-delete).
-* `addRoute('/bookmark/:id/.*', '\Idno\Pages\Entity\View')` is the post's own page. A content type gets the page that shows one of its posts from this line: the pattern is the address your entity's `getURL()` makes (the Like entity makes `bookmark/<id>/<title>`), and `Idno\Pages\Entity\View` is the site's permalink page, which draws the post, answers its `.md` form, takes webmentions and deletes it. Without the line your posts have no page. `:id` is the post's id. `Entity\View` is a deprecated shell that Idno keeps for this registration and removes in 3.0; until then this is the way to register a permalink, and it is the one use of `addRoute()` that is not deprecated.
-* `reserveForController('/like/callback/?')` is for a controller of yours, and is needed only where the older router has a page for the address too. See [Reserving an address](pages.md#reserving-an-address).
+* `addRoute('/bookmark/:id/.*', '\Idno\Pages\Entity\View')` is the post's own page. A content type gets the page that shows one of its posts from this line: the pattern is the address your entity's `getURL()` makes (the Like entity makes `bookmark/<id>/<title>`), and `Idno\Pages\Entity\View` is the site's permalink page, which draws the post, answers its `.md` form, takes webmentions and deletes it. Without the line your posts have no page. `:id` is the post's id. `Entity\View` is no page class of its own: it names the site's permalink page, and this is the one use of `addRoute()` that is not deprecated.
 
 A settings or account page of yours needs a link in the menu, which a template extension adds. The Webhooks plugin puts its page in the administration menu:
 

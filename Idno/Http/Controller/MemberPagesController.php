@@ -14,7 +14,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * The member's drafts page (`/drafts/`). It is for a signed-in member (a visitor is answered with the site's 403 page, after the page's events, as a
- * legacy gatekeeper did) and read only. Core still registers the legacy pattern `/drafts/?`, held by `Idno\Legacy\ControllerRoute`.
+ * legacy gatekeeper did) and read only.
  */
 #[AsController]
 final class MemberPagesController
