@@ -1812,6 +1812,18 @@ namespace Idno\Common {
         }
 
         /**
+         * The posts this one answers, for whoever is reading, each with its author and what it said (`Idno\Core\ReplyContext`): a post of this
+         * site is read now, a page of another site is what the queue worker fetched and stored. Empty when the post answers nothing, and until
+         * the worker has run.
+         *
+         * @return list<array>
+         */
+        function replyContext(): array
+        {
+            return \Idno\Core\ReplyContext::of($this);
+        }
+
+        /**
          * What this post is to the pages it links to, as Microformats properties of its entry: `in-reply-to`, `like-of`, `repost-of`, `bookmark-of`
          * (each a list of addresses) and `rsvp` (a list with the answer). A post of this site that responds to another post of this site is recorded
          * on it from these (`Webmention::recordLocalResponses()`), so they say the same as the post's own page does. A content type overrides this

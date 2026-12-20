@@ -93,20 +93,18 @@ namespace Idno\Entities {
                 // Extract OpenGraph/Facebook/Twitter stuff
                 $graphheaders = self::parseHeaders($contents);
                 if (!empty($graphheaders)) {
-
-                    // Unfurled url
                     $unfurled = array_merge($unfurled, $graphheaders);
+                }
 
-                    // See if there's any mf2 in content
-                    $parser = new \Mf2\Parser($contents, $url);
-                    try {
-                        $mf2 = $parser->parse();
-                        if (!empty($mf2)) {
-                            $unfurled['mf2'] = $mf2;
-                        }
-                    } catch (\Exception $e) {
-                        \Idno\Core\Idno::site()->logging()->debug($e->getMessage());
+                // The page's microformats, whether or not it has social card tags (an IndieWeb post often has none)
+                $parser = new \Mf2\Parser($contents, $url);
+                try {
+                    $mf2 = $parser->parse();
+                    if (!empty($mf2['items'])) {
+                        $unfurled['mf2'] = $mf2;
                     }
+                } catch (\Exception $e) {
+                    \Idno\Core\Idno::site()->logging()->debug($e->getMessage());
                 }
 
                 $this->data = $unfurled;

@@ -71,6 +71,8 @@ final class LegacyBootstrap
         new \Idno\Core\WebSub();
         // The link preview listens for an event the queue runs in the worker (the console) too.
         new \Idno\Core\LinkPreview();
+        // ... and so does the context of a reply
+        new \Idno\Core\ReplyContext();
 
         $this->booted = true;
     }

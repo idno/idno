@@ -81,6 +81,15 @@ required. The classes `Idno\Core\AsynchronousQueue` and `Idno\Core\SynchronousQu
   re-reads settings and plugins, and on `messenger:stop-workers` (FrameworkBundle's
   `StopWorkerOnRestartSignalListener`, a subscriber on the event dispatcher the command's worker runs on, so
   `--once` runs stop too; pinned by a subprocess test); it needs a supervisor (systemd `Restart=always`, or cron with `--once`).
+- REPLY CONTEXT (`Idno\Core\ReplyContext`, a legacy component made in `LegacyBootstrap` beside `LinkPreview`): a reply shows the post it answers
+  above it (`entity/reply-context`, included by `entity/shell` under the "Replied to" line; `Entity::replyContext()` gives the list). A post of
+  this site is read when the reply is drawn, through `Entity::getByURL()`, so a reader who may not read it gets no card and nothing is stored. A
+  page of another site is NEVER fetched while a post is saved or a page is drawn: `published` queues `replycontext/fetch` (`entity_id`, `url`;
+  at most three targets, none this site's, none already stored) and the handler, in the worker, fetches the page through `UnfurledUrl` (the
+  remote client; a stored `UnfurledUrl` of the address is reused, so one page is fetched once), reads its main `h-entry` or `h-event` (author
+  card, text, date) or, with none, its title and description, and stores the result on the reply as `reply_context[<address>]`.
+  `UnfurledUrl::unfurl()` keeps a page's Microformats whether or not it has social card tags. Everything stored is another site's word: plain
+  text cut to 280 characters, addresses only if http or https, the picture drawn through the image proxy (`ReplyContextTest`).
 - THE SITE NEVER SENDS ITSELF A WEBMENTION. What a post says to another post of this site (a reply, a like, a share, an RSVP, a plain mention) is
   recorded on that post at once, in the request that saves it, by `Webmention::recordLocalResponses(string $pageURL, string $text)`, which
   `queueMentions()` calls first: for each link of the text that is this site's (`Webmention::isOwnAddress()`, `TargetHosts`) the target is found with

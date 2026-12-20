@@ -1,0 +1,17 @@
+{# The posts a reply answers, each as a quoted card above the reply: who wrote it, what it said, where it is. A post of this site is read now; a page of another site is what the queue worker stored (Idno\Core\ReplyContext). Every value of another site is escaped, an address is printed only if it is http or https, and its picture comes through the image proxy. #}{% for context in object.replyContext() %}{% set href = context.url|http_url %}{% set author_href = context.author_url|http_url %}{% set picture = context.author_image|http_url %}
+<blockquote class="idno-reply-context h-cite"{% if href %} cite="{{ href }}"{% endif %}>
+    {% if context.author_name or picture %}
+    <div class="idno-reply-context-author p-author h-card">
+        {% if picture %}<img class="idno-reply-context-avatar u-photo" src="{{ context.local ?? false ? picture : picture|proxied_image }}" alt="" loading="lazy">{% endif %}
+        {% if context.author_name %}{% if author_href %}<a class="p-name u-url" href="{{ author_href }}">{{ context.author_name }}</a>{% else %}<span class="p-name">{{ context.author_name }}</span>{% endif %}{% endif %}
+    </div>
+    {% endif %}
+    {% if context.title %}<p class="idno-reply-context-title p-name">{{ context.title }}</p>{% endif %}
+    {% if context.text %}<p class="idno-reply-context-text p-content">{{ context.text }}</p>{% endif %}
+    {% if href %}
+    <p class="idno-reply-context-source">
+        <a class="u-url" href="{{ href }}">{% if context.published %}<time class="dt-published" datetime="{{ context.published|date('c') }}">{{ context.published|local_date('j M Y') }}</time>{% if context.domain %} · {% endif %}{% endif %}{{ context.domain }}{% if not context.published and not context.domain %}{{ href|url_host }}{% endif %}</a>
+    </p>
+    {% endif %}
+</blockquote>
+{% endfor %}

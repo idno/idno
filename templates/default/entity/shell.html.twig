@@ -45,6 +45,7 @@
                         {# translators: %s is a link to the post that was replied to, or a list of links such as "a.example, b.example and c.example": "Replied to a.example" #}
                         {{ t_html('Replied to %s', [listed]) }}
                     </div>
+                    {{ idno_include('entity/reply-context', {object: object}) }}
                     {% endif %}{% endif %}
 
             <div class="idno-entry-body">

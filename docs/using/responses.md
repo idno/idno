@@ -37,7 +37,9 @@ page.
 2. Press **Reply to a site** and paste the page's address into "Add the URL that you're replying to".
 3. Write your reply and publish it.
 
-Your post is shown with a line above it, "Replied to" followed by the name of the page. If the page is a post on this
+Your post is shown with a line above it, "Replied to" followed by the name of the page. Under that line is the post you
+answered, quoted: who wrote it and what it said. For a page on another site the quote appears a moment after you
+publish, once your site has read that page; if the page cannot be read, the line stays on its own. If the page is a post on this
 site, you see that post's title, and your reply appears under it right away. Otherwise you see the page's host name,
 and if your post is public, your site tries to tell that page about your reply with a webmention. See [Your posts beyond the site](beyond-the-site.md#webmentions).
 

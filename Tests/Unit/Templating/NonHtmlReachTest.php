@@ -212,6 +212,7 @@ final class NonHtmlReachTest extends TestCase
         'templates/default/entity/edit/header.html.twig',
         'templates/default/entity/edit/spinner.html.twig',
         'templates/default/entity/editwrapper.html.twig',
+        'templates/default/entity/reply-context.html.twig',
         'templates/default/entity/share.html.twig',
         'templates/default/forms/input/captcha.html.twig',
         'templates/default/pages/403.html.twig',
