@@ -17,7 +17,8 @@ use IdnoPlugins\Atmosphere\Record\Tid;
  * The content type gives the collection and the fields, all of them (a lexicon may refuse a field it does not name). This class adds `$type`; turns each of `refs` into
  * a strong reference (the record of the post of this site an address names, or the reference given); uploads each of `blobs` (a picture the post
  * itself holds); and writes the record under a key made from the post, against the version this site wrote last (`RecordWriter`). A reference that
- * cannot be made yet (the post it names has no record) means nothing is written this time.
+ * cannot be made yet (the post it names has no record) means nothing is written this time; `EntitySync` writes that post first where it may
+ * (`unwrittenTargets()`).
  *
  * What is remembered on the entity: atmosphere_record_uri, _cid, _hash and _gone, as `FeedSync` does. The entity is not saved here.
  */
@@ -134,6 +135,32 @@ final class RecordSync
         $entity->atmosphere_record_hash = $fingerprint;
 
         return $created ? PostSync::CREATED : PostSync::UPDATED;
+    }
+
+    /**
+     * The posts of this site that an entity's record would point at and that have no record yet: until they have one the entity's record cannot be
+     * written. (A reference given whole, or an address that names no post here, is not one of them.)
+     *
+     * @return list<Entity>
+     */
+    public function unwrittenTargets(Entity $entity): array
+    {
+        $source = $this->source->source($entity);
+        if ($source === null || $source['kind'] !== 'record') {
+            return [];
+        }
+        $targets = [];
+        foreach ($source['refs'] as $ref) {
+            if (PostRecord::isStrongRef($ref) || $this->strongRef($ref, $entity) !== null) {
+                continue;
+            }
+            $target = is_string($ref) ? Entity::getByURL($ref, false) : null;
+            if ($target instanceof Entity && (string) $target->getID() !== (string) $entity->getID()) {
+                $targets[] = $target;
+            }
+        }
+
+        return $targets;
     }
 
     /**

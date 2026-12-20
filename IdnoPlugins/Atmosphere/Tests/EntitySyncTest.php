@@ -1158,6 +1158,56 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * Catches: an RSVP that never reaches the member's account because it was synced before its event was (the queue and the backfill give no
+     * order), and an RSVP to an event visitors cannot see giving that event away.
+     */
+    public function testAnRsvpSyncedBeforeItsEventWritesTheEventFirst(): void
+    {
+        $this->connect();
+        $event = new \IdnoPlugins\Event\Event();
+        $event->setAccess('PUBLIC');
+        $event->setPublishStatus('published');
+        $event->title = 'Seed swap';
+        $event->body = '<p>Bring seeds.</p>';
+        $event->starttime = '2027-03-01 10:00';
+        $event->timezone = 'UTC';
+        $this->store($event);
+        $rsvp = new \IdnoPlugins\Event\RSVP();
+        $rsvp->setAccess('PUBLIC');
+        $rsvp->setPublishStatus('published');
+        $rsvp->rsvp = 'yes';
+        $rsvp->inreplyto = $event->getURL();
+        $this->store($rsvp);
+
+        $this->assertTrue($this->sync()->sync($rsvp));
+
+        $written = $this->sent('com.atproto.repo.putRecord');
+        $this->assertSame(['community.lexicon.calendar.event', 'community.lexicon.calendar.rsvp'], array_column($written, 'collection'));
+        $this->assertSame('at://' . self::DID . '/community.lexicon.calendar.event/' . $written[0]['rkey'], $written[1]['record']['subject']['uri']);
+        $this->assertTrue(\IdnoPlugins\Atmosphere\Service\RecordSync::hasRecord($this->storedPost($event->getID())), 'the event remembers its record');
+
+        // An event only its owner may see is not written for the sake of an answer to it
+        $this->requests = [];
+        $hidden = new \IdnoPlugins\Event\Event();
+        $hidden->setAccess($this->user()->getID());
+        $hidden->setPublishStatus('published');
+        $hidden->title = 'Private supper';
+        $hidden->body = '<p>Just us.</p>';
+        $hidden->starttime = '2027-03-02 19:00';
+        $hidden->timezone = 'UTC';
+        $this->store($hidden);
+        $answer = new \IdnoPlugins\Event\RSVP();
+        $answer->setAccess('PUBLIC');
+        $answer->setPublishStatus('published');
+        $answer->rsvp = 'yes';
+        $answer->inreplyto = $hidden->getURL();
+        $this->store($answer);
+
+        $this->assertFalse($this->sync()->sync($answer));
+        $this->assertSame([], $this->sent('com.atproto.repo.putRecord'));
+    }
+
+    /**
      * Catches: an event, an RSVP, a bookmark or a check-in written as something calendar and bookmark apps cannot read (a record that does not fit
      * the published lexicon), an RSVP that points at nothing, and a protected check-in giving its place away.
      */
@@ -1186,10 +1236,6 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $rsvp->inreplyto = $event->getURL();
         $rsvp->body = 'If it is dry';
         $this->store($rsvp);
-
-        // The answer cannot point at a record that is not there yet: nothing is written for it
-        $this->assertFalse($this->sync()->sync($rsvp));
-        $this->assertSame([], $this->sent('com.atproto.repo.putRecord'));
 
         $this->assertTrue($this->sync()->sync($event));
         $written = $this->sent('com.atproto.repo.putRecord')[0];

@@ -38,6 +38,9 @@ final class EntitySync
     /** @var array<string, true> the ids of the posts being saved by this class: that save is no change to write */
     private array $saving = [];
 
+    /** Whether the post being written is one another post's record points at (written first, on that post's account) */
+    private bool $writingATarget = false;
+
     public function __construct(
         private readonly Config $config,
         private readonly SyncSettings $settings,
@@ -329,6 +332,20 @@ final class EntitySync
     {
         if ($skipExisting && RecordSync::hasRecord($entity)) {
             return false;
+        }
+        // What the record points at (the event an RSVP answers) is written first when it has no record yet: the queue and the backfill give no order.
+        // Only a post that is itself to be written, and one step deep: the post written here is not asked what it points at in turn.
+        if (!$this->writingATarget) {
+            $this->writingATarget = true;
+            try {
+                foreach ($this->records->unwrittenTargets($entity) as $target) {
+                    if ($this->shouldSync($target) && !$this->isUndecided($target)) {
+                        $this->sync($target, true);
+                    }
+                }
+            } finally {
+                $this->writingATarget = false;
+            }
         }
         $wanted = $this->stillWanted((string) $entity->getID(), $client->getDid());
 

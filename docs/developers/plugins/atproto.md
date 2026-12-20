@@ -54,7 +54,8 @@ of the post on your site:
     ] + $source;
 
 Atmosphere looks up the record of that post and writes the reference into the field. If the post has no record yet,
-your record waits: it is written the next time your post is saved after the other one has its record. If you already
+Atmosphere writes that post first, as long as it is public and its owner has connected an account. If it cannot be
+written, your record waits until your post is next saved. If you already
 hold a strong reference, give it as `['uri' => 'at://...', 'cid' => '...']` instead of an address.
 
 ## Attach a picture

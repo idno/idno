@@ -10,6 +10,7 @@ Unreleased
 ----------
 These changes are on the `dev` branch and will be part of the next release.
 
+* An RSVP reaches your AT Protocol account even when it is sent there before its event: the event is written first.
 * "Are you sure?" questions (deleting a post, revoking a key, disconnecting an account) are asked in the site's own box instead of the browser's.
 * A comment that names a member with an @ links to their profile.
 * The site's RSS feeds no longer carry a stray `##KNOWNFEEDITEMS##` comment; only the export file has it.
