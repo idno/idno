@@ -40,15 +40,15 @@ msgstr "Simpan pautan"
 msgid "URL to page title callback"
 msgstr "URL kepada panggil balik tajuk halaman"
 
-#: ./Like.php:228
+#: ./Like.php:239
 msgid "Add a title before saving your bookmark."
 msgstr "Tambah tajuk sebelum menyimpan penanda buku anda."
 
-#: ./Like.php:257
+#: ./Like.php:268
 msgid "Add a link to bookmark."
 msgstr "Tambah pautan untuk ditanda buku."
 
-#: ./Like.php:261
+#: ./Like.php:272
 msgid "That doesn't look like a valid link address."
 msgstr "Itu tidak kelihatan seperti alamat pautan yang sah."
 

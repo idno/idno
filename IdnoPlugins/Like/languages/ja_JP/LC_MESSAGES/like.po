@@ -40,15 +40,15 @@ msgstr "リンクを保存"
 msgid "URL to page title callback"
 msgstr "URLからページタイトルを取得するコールバック"
 
-#: ./Like.php:228
+#: ./Like.php:239
 msgid "Add a title before saving your bookmark."
 msgstr "ブックマークを保存する前にタイトルを追加してください。"
 
-#: ./Like.php:257
+#: ./Like.php:268
 msgid "Add a link to bookmark."
 msgstr "ブックマークするリンクを追加してください。"
 
-#: ./Like.php:261
+#: ./Like.php:272
 msgid "That doesn't look like a valid link address."
 msgstr "有効なリンクのアドレスではないようです。"
 

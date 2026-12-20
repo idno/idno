@@ -40,15 +40,15 @@ msgstr "Guardar un enlace"
 msgid "URL to page title callback"
 msgstr "Obtención del título de una página a partir de su URL"
 
-#: ./Like.php:228
+#: ./Like.php:239
 msgid "Add a title before saving your bookmark."
 msgstr "Añade un título antes de guardar tu marcador."
 
-#: ./Like.php:257
+#: ./Like.php:268
 msgid "Add a link to bookmark."
 msgstr "Añade un enlace para marcar."
 
-#: ./Like.php:261
+#: ./Like.php:272
 msgid "That doesn't look like a valid link address."
 msgstr "Eso no parece una dirección de enlace válida."
 

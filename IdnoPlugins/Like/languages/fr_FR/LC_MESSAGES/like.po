@@ -40,15 +40,15 @@ msgstr "Enregistrer un lien"
 msgid "URL to page title callback"
 msgstr "Titre de la page à partir de l’URL"
 
-#: ./Like.php:228
+#: ./Like.php:239
 msgid "Add a title before saving your bookmark."
 msgstr "Ajoutez un titre avant d’enregistrer votre favori."
 
-#: ./Like.php:257
+#: ./Like.php:268
 msgid "Add a link to bookmark."
 msgstr "Ajoutez un lien à mettre en favori."
 
-#: ./Like.php:261
+#: ./Like.php:272
 msgid "That doesn't look like a valid link address."
 msgstr "Cela ne ressemble pas à une adresse de lien valide."
 

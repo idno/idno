@@ -40,15 +40,15 @@ msgstr "保存链接"
 msgid "URL to page title callback"
 msgstr "网址转页面标题回调"
 
-#: ./Like.php:228
+#: ./Like.php:239
 msgid "Add a title before saving your bookmark."
 msgstr "保存书签之前，请先添加标题。"
 
-#: ./Like.php:257
+#: ./Like.php:268
 msgid "Add a link to bookmark."
 msgstr "请添加要收藏的链接。"
 
-#: ./Like.php:261
+#: ./Like.php:272
 msgid "That doesn't look like a valid link address."
 msgstr "这看起来不是有效的链接地址。"
 

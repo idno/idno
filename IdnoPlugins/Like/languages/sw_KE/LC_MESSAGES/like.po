@@ -40,15 +40,15 @@ msgstr "Hifadhi link"
 msgid "URL to page title callback"
 msgstr "Huduma ya kupata kichwa cha ukurasa kutoka URL"
 
-#: ./Like.php:228
+#: ./Like.php:239
 msgid "Add a title before saving your bookmark."
 msgstr "Ongeza kichwa kabla ya kuhifadhi alamisho yako."
 
-#: ./Like.php:257
+#: ./Like.php:268
 msgid "Add a link to bookmark."
 msgstr "Ongeza kiungo cha kuweka alamisho."
 
-#: ./Like.php:261
+#: ./Like.php:272
 msgid "That doesn't look like a valid link address."
 msgstr "Hiyo haionekani kuwa anwani halali ya kiungo."
 

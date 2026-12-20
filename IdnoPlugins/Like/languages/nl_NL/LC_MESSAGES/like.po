@@ -40,15 +40,15 @@ msgstr "Een link opslaan"
 msgid "URL to page title callback"
 msgstr "Callback van URL naar paginatitel"
 
-#: ./Like.php:228
+#: ./Like.php:239
 msgid "Add a title before saving your bookmark."
 msgstr "Voeg een titel toe voordat je je bladwijzer opslaat."
 
-#: ./Like.php:257
+#: ./Like.php:268
 msgid "Add a link to bookmark."
 msgstr "Voeg een link toe om als bladwijzer op te slaan."
 
-#: ./Like.php:261
+#: ./Like.php:272
 msgid "That doesn't look like a valid link address."
 msgstr "Dat lijkt geen geldig linkadres."
 
