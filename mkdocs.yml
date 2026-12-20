@@ -65,6 +65,7 @@ nav:
     - Services: 'developers/plugins/services.md'
     - Events: 'developers/plugins/events.md'
     - Console commands: 'developers/plugins/console.md'
+    - Your own records on AT Protocol: 'developers/plugins/atproto.md'
     - Outbound HTTP requests: 'developers/plugins/http.md'
     - Indexed fields: 'developers/plugins/indexed-fields.md'
     - Storing and finding data: 'developers/plugins/data.md'

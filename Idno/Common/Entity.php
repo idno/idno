@@ -1841,8 +1841,11 @@ namespace Idno\Common {
         /**
          * This post as what is written to the member's AT Protocol account. $source is what the site
          * writes for any post: 'kind' => 'document' with 'title', 'fallback_title', 'html', 'url',
-         * 'created', 'tags' and 'langs'. A content type overrides this to return it changed (another
-         * kind and that kind's values), or null when the type is not written there at all.
+         * 'created', 'created_at', 'tags' and 'langs'. A content type overrides this to return it changed
+         * (another kind and that kind's values), or null when the type is not written there at all. The
+         * kind 'record' writes a record of any lexicon the type names: 'collection' (its NSID) and
+         * 'record' (its fields), with 'refs' and 'blobs' for fields that point at another post's record
+         * or hold a picture (docs/developers/plugins/atproto.md).
          *
          * @param  array $source
          * @return array|null

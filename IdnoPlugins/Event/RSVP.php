@@ -96,11 +96,24 @@ namespace IdnoPlugins\Event {
         }
 
         /**
-         * An RSVP is not written to the member's AT Protocol account.
+         * An RSVP is written to the member's AT Protocol account as an RSVP of the shared community lexicon (`community.lexicon.calendar.rsvp`): the
+         * answer, pointing at the record of the event. That record is found for an event of this site; an RSVP to an event elsewhere, or with an
+         * answer the lexicon has no word for, is not written.
          */
         function asAtProtoSource(array $source): ?array
         {
-            return null;
+            $status = ['yes' => 'going', 'maybe' => 'interested', 'no' => 'notgoing'][strtolower(trim((string) $this->rsvp))] ?? null;
+            $event = $this->getEventURLs()[0] ?? null;
+            if ($status === null || $event === null || !\Idno\Core\Webmention::isOwnAddress($event)) {
+                return null;
+            }
+
+            return [
+                'kind'       => 'record',
+                'collection' => 'community.lexicon.calendar.rsvp',
+                'record'     => ['status' => 'community.lexicon.calendar.rsvp#' . $status],
+                'refs'       => ['subject' => $event],
+            ] + $source;
         }
 
         /**

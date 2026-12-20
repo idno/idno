@@ -91,11 +91,33 @@ namespace IdnoPlugins\Checkin {
         }
 
         /**
-         * A check-in is not written to the member's AT Protocol account.
+         * A check-in is written to the member's AT Protocol account as a record of Idno's own lexicon (`co.idno.feed.checkin`): what the member
+         * wrote, the page, and the place as a visitor may be told it (publicLocation()), so a protected location is written without its name and
+         * address and with the inexact position. The position is a location of the shared community lexicon.
          */
         function asAtProtoSource(array $source): ?array
         {
-            return null;
+            $location = $this->publicLocation();
+            $record = ['url' => (string) $source['url'], 'createdAt' => (string) $source['created_at']];
+            $text = is_string($this->body) ? trim(html_entity_decode(strip_tags($this->body), ENT_QUOTES | ENT_HTML5, 'UTF-8')) : '';
+            if ($text !== '') {
+                $record['text'] = mb_substr($text, 0, 3000);
+            }
+            if ($location['latitude'] !== null && $location['longitude'] !== null) {
+                $record['location'] = [
+                    '$type'     => 'community.lexicon.location.geo',
+                    'latitude'  => (string) $location['latitude'],
+                    'longitude' => (string) $location['longitude'],
+                ] + ($location['placename'] !== '' ? ['name' => mb_substr($location['placename'], 0, 300)] : []);
+            }
+            if ($location['address'] !== '') {
+                $record['address'] = mb_substr($location['address'], 0, 300);
+            }
+            if (!empty($source['tags'])) {
+                $record['tags'] = array_slice(array_values((array) $source['tags']), 0, 50);
+            }
+
+            return ['kind' => 'record', 'collection' => 'co.idno.feed.checkin', 'record' => $record] + $source;
         }
 
         /**

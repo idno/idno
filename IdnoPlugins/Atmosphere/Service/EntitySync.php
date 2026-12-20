@@ -20,8 +20,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
  *
  * - What a post becomes is the post's own to say (`Entity::asAtProtoSource()`, read by `PostSource`). A status update, a video or an audio post is
  *   written as a record of Idno's own lexicons (`FeedSync`; so is a photo); an audio post is also an episode of the member's series (`EpisodeSync`); and, for a
- *   member who asked for it, each is also a Bluesky post (`PostSync`). An article is a standard.site document. A type that says it is not written
- *   (a static page, a bookmark) writes nothing, and has what an earlier version wrote taken away when it is next saved. A type that fails to say
+ *   member who asked for it, each is also a Bluesky post (`PostSync`). An article is a standard.site document. A type that names a collection of
+ *   its own (an event, an RSVP, a bookmark, a check-in, any plugin's kind) is written as that record (`RecordSync`). A type that says it is not written
+ *   (a static page, a like) writes nothing, and has what an earlier version wrote taken away when it is next saved. A type that fails to say
  *   (it throws, or answers with something that is not a source) has not said "not written": its posts are left exactly as they are, whatever they
  *   have on the account, and a removal that is waiting for one is neither tried nor dropped until the type answers again.
  * - Only a post that is public and published, on a public site, is written (`shouldSync()`). A private site writes nothing.
@@ -44,6 +45,7 @@ final class EntitySync
         private readonly PostSync $posts,
         private readonly FeedSync $feed,
         private readonly EpisodeSync $episodes,
+        private readonly RecordSync $records,
         private readonly PendingRemovals $removals,
         private readonly Failures $failures,
         private readonly LoggerInterface $logger,
@@ -132,7 +134,8 @@ final class EntitySync
     public function hasRemoteRecord(mixed $object): bool
     {
         return $object instanceof Entity
-            && (FeedSync::hasRecord($object) || PostSync::hasRecord($object) || EpisodeSync::hasRecord($object) || !empty($object->standardsitesync_uri));
+            && (FeedSync::hasRecord($object) || PostSync::hasRecord($object) || EpisodeSync::hasRecord($object) || RecordSync::hasRecord($object)
+                || !empty($object->standardsitesync_uri));
     }
 
     /**
@@ -170,7 +173,7 @@ final class EntitySync
 
         // The request that saved the post may save its own copy again: keep that copy in step
         if ($changed && $entity !== $object) {
-            foreach (array_merge(FeedSync::FIELDS, PostSync::FIELDS, EpisodeSync::FIELDS, ['standardsitesync_uri', 'posse']) as $field) {
+            foreach (array_merge(FeedSync::FIELDS, PostSync::FIELDS, EpisodeSync::FIELDS, RecordSync::FIELDS, ['standardsitesync_uri', 'posse']) as $field) {
                 $object->$field = $entity->$field;
             }
         }
@@ -230,6 +233,9 @@ final class EntitySync
 
             if ($this->posts->handles($entity)) {
                 return $this->syncPost($client, $entity, $user, $skipExisting);
+            }
+            if ($kind === 'record') {
+                return $this->syncRecord($client, $entity, $user, $skipExisting);
             }
 
             if ($skipExisting && $client->documentExists($entity)) {
@@ -316,6 +322,34 @@ final class EntitySync
     }
 
     /**
+     * A post whose content type names its own collection: the one record, and nothing else. What an earlier version wrote for it as a standard.site
+     * document is taken away, as syncPost() does.
+     */
+    private function syncRecord(ATProtoClient $client, Entity $entity, User $user, bool $skipExisting): bool
+    {
+        if ($skipExisting && RecordSync::hasRecord($entity)) {
+            return false;
+        }
+        $wanted = $this->stillWanted((string) $entity->getID(), $client->getDid());
+
+        $this->removals->begin();
+        $outcome = $this->records->sync($client, $entity, $this->removals, $wanted);
+        $changed = in_array($outcome, [PostSync::CREATED, PostSync::UPDATED, PostSync::GONE], true);
+        if ($outcome !== PostSync::SKIPPED && !empty($entity->standardsitesync_uri) && $wanted()) {
+            $this->removals->delete($client, 'site.standard.document', $client->entityToRkey($entity));
+            $entity->standardsitesync_uri = null;
+            $changed = true;
+        }
+        $this->removals->settle($user, $client);
+        if ($changed) {
+            $this->keep($entity, true);
+        }
+        $this->logger->debug('Atmosphere: Record for entity ' . $entity->getID() . ': ' . $outcome);
+
+        return $changed;
+    }
+
+    /**
      * Delete the record of an entity from its owner's PDS.
      *
      * @param bool $save Whether the entity still exists and is to be saved without its record
@@ -344,6 +378,9 @@ final class EntitySync
                 $changed = true;
             }
             if ($this->episodes->remove($client, $entity, $this->removals)) {
+                $changed = true;
+            }
+            if ($this->records->remove($client, $entity, $this->removals)) {
                 $changed = true;
             }
             if ($document || !empty($entity->standardsitesync_uri)) {
@@ -448,7 +485,7 @@ final class EntitySync
 
             return;
         }
-        foreach (array_merge(FeedSync::FIELDS, PostSync::FIELDS, EpisodeSync::FIELDS, ['standardsitesync_uri']) as $field) {
+        foreach (array_merge(FeedSync::FIELDS, PostSync::FIELDS, EpisodeSync::FIELDS, RecordSync::FIELDS, ['standardsitesync_uri']) as $field) {
             $fresh->$field = $worked->$field;
         }
         PostSync::copyLinks($worked, $fresh);

@@ -1,8 +1,9 @@
 # Idno's lexicons
 
 The schemas of the AT Protocol records that Idno defines itself, in the `co.idno.feed`
-namespace. A member's status updates, videos, audio and photos are written to their PDS as
-these records (see `Record/FeedRecord.php`). They are not Bluesky records, so nothing written
+namespace. A member's status updates, videos, audio, photos and check-ins are written to their PDS as
+these records (see `Record/FeedRecord.php`; a check-in is built by its own plugin, `IdnoPlugins/Checkin/Checkin.php`).
+Events, RSVPs and bookmarks use the shared community lexicons instead, which other apps already read. They are not Bluesky records, so nothing written
 with them shows up in Bluesky.
 
 | File | Record |
@@ -11,6 +12,7 @@ with them shows up in Bluesky.
 | `co.idno.feed.video.json` | A video, by its address |
 | `co.idno.feed.audio.json` | An audio file, by its address |
 | `co.idno.feed.photo.json` | A photo post: up to four pictures, by their addresses, with their alt text |
+| `co.idno.feed.checkin.json` | A check-in: the place (a `community.lexicon.location.geo`), what its author wrote, and the post's address |
 
 ## Publishing them
 

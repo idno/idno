@@ -388,7 +388,7 @@ final class PostSync
      *
      * @return array{bytes: string, type: string}|null
      */
-    private function storedImage(string $id): ?array
+    public function storedImage(string $id): ?array
     {
         try {
             $stored = $this->files->find($id);

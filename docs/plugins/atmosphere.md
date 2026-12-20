@@ -36,6 +36,13 @@ so it is safe to run it again.
 | A video (while the Video plugin is on) | A record of its own (`co.idno.feed.video`) with the title, the description, a link to the video and a picture when there is one | Only if the member asks |
 | Audio | A record of its own (`co.idno.feed.audio`), and, as a podcast episode, an entry in the member's podcast series (`live.voxport.podcast.episode` and `.series`) | Only if the member asks |
 | A photo | A record of its own (`co.idno.feed.photo`) with the title, the description and up to four pictures, each with the alt text its author gave it | Only if the member asks, with the pictures |
+| An event | A calendar event (`community.lexicon.calendar.event`) that calendar apps on the network can read | No |
+| An RSVP to an event on the same site | An RSVP (`community.lexicon.calendar.rsvp`) that points at the event | No |
+| A bookmark | A bookmark (`community.lexicon.bookmarks.bookmark`) with the address and the tags | No |
+| A check-in | A record of its own (`co.idno.feed.checkin`) with the place as a visitor may see it | No |
+
+A like, a repost and a static page are not saved. Other plugins can save their own kinds of record: see
+[Your own records on AT Protocol](../developers/plugins/atproto.md).
 
 The records of Idno's own kinds are described in the plugin's `lexicons` folder. They are not Bluesky posts, so
 nothing in them shows up in a Bluesky timeline.

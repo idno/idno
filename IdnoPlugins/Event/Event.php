@@ -64,11 +64,46 @@ namespace IdnoPlugins\Event {
         }
 
         /**
-         * An event is not written to the member's AT Protocol account.
+         * An event is written to the member's AT Protocol account as a calendar event of the shared community lexicon
+         * (`community.lexicon.calendar.event`), which calendar apps there read: its name, what it is about, its start and end, and its page. A
+         * place that is a web address makes it a virtual event at that address; a place in words (the lexicon's address needs a country) is
+         * written as a link to the event's page that is named by the place. An event with no name is not written.
          */
         function asAtProtoSource(array $source): ?array
         {
-            return null;
+            $plain = static fn (mixed $text): string => is_string($text)
+                ? trim((string) preg_replace('/[ \t]+/u', ' ', html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'))) : '';
+            // (the name is stored as plain text: a "<" in it is a character, not markup)
+            $name = is_string($this->title) ? trim((string) preg_replace('/\s+/u', ' ', $this->title)) : '';
+            if ($name === '') {
+                return null;
+            }
+            $record = [
+                'name'      => $name,
+                'createdAt' => (string) $source['created_at'],
+                'status'    => 'community.lexicon.calendar.event#scheduled',
+                'uris'      => [['uri' => (string) $source['url'], 'name' => $name]],
+            ];
+            $description = trim($plain($this->summary) . "\n\n" . $plain($this->body));
+            if ($description !== '') {
+                $record['description'] = $description;
+            }
+            foreach (['startsAt' => $this->startsAt(), 'endsAt' => $this->endsAt()] as $field => $time) {
+                if ($time !== null) {
+                    $record[$field] = $time->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s.000\Z');
+                }
+            }
+            $place = is_string($this->location) ? \Idno\Core\UrlValidator::httpUrl(trim($this->location)) : '';
+            if ($place !== '') {
+                $record['mode'] = 'community.lexicon.calendar.event#virtual';
+                $record['locations'] = [['$type' => 'community.lexicon.calendar.event#uri', 'uri' => $place]];
+            } elseif ($plain($this->location) !== '') {
+                // A place in words: the lexicon's address needs a country, so the place is the name of a link, and the link is the event's page
+                $record['mode'] = 'community.lexicon.calendar.event#inperson';
+                $record['locations'] = [['$type' => 'community.lexicon.calendar.event#uri', 'uri' => (string) $source['url'], 'name' => $plain($this->location)]];
+            }
+
+            return ['kind' => 'record', 'collection' => 'community.lexicon.calendar.event', 'record' => $record] + $source;
         }
 
         /**

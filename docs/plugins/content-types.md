@@ -19,10 +19,10 @@ Protocol account, once that member has connected one. See [Federation](../admin/
 | [Photo](#photos) | Photos | A note with the pictures attached, each with its alt text | A photo record with up to four pictures, and a Bluesky post if the member asks |
 | [Audio](#audio) | Audio | A note with the file attached | An audio record and a podcast episode, and a Bluesky post if the member asks |
 | [Video](#video) | Video | A note with a link to the video | A video record, and a Bluesky post if the member asks |
-| [Event](#events-and-rsvps) | Events | An event | Not saved |
-| [RSVP](#events-and-rsvps) | Events | A note in reply to the event | Not saved |
-| [Check-in](#check-ins) | Checkin | A note, with the place when it is precise | Not saved |
-| [Bookmark, like or repost](#bookmarks) | Bookmark | A note with a link to the page | Not saved |
+| [Event](#events-and-rsvps) | Events | An event | A calendar event that calendar apps on the network can read |
+| [RSVP](#events-and-rsvps) | Events | A note in reply to the event | An RSVP to the event's record, for an event on the same site |
+| [Check-in](#check-ins) | Checkin | A note, with the place when it is precise | A check-in record, with the place as a visitor may see it |
+| [Bookmark](#bookmarks) | Bookmark | A note with a link to the page | A bookmark record; a like or repost is not saved |
 | [Page](#static-pages) | Static pages | Not sent | Not saved |
 
 On the fediverse, a post that replies to another one is sent as a reply, hashtags are sent as tags, and anyone may quote
@@ -95,7 +95,12 @@ one.
 
 - **Fediverse:** an event, with its name, summary, start and end times and place. An RSVP is a note in reply to the
   event that begins with the answer ("Yes:", "No:" or "Maybe:") and then what the member wrote.
-- **AT Protocol:** neither is saved.
+- **AT Protocol:** an event is a calendar event in the shared community lexicon (`community.lexicon.calendar.event`), with its
+  name, description, start and end and a link to its page, so calendar apps on the network can list it. A place that is a
+  web address makes it a virtual event at that address; a place in words is given as a link to the event's page, named by
+  the place. An RSVP to an event on
+  the same site is an RSVP record (`community.lexicon.calendar.rsvp`) that points at the event's record, with the answer
+  as going, interested or not going. An RSVP to an event on another site is not saved.
 
 ## Check-ins
 
@@ -104,7 +109,9 @@ The **Checkin** plugin posts a place, with an optional note.
 - **Fediverse:** a note that begins "Checked into" and the place, followed by what the member wrote. When the post has an
   exact position, it is sent as a place with its coordinates. A member can protect a check-in's location for 24 hours
   after posting it. While it is protected, the place is not named and no location is sent.
-- **AT Protocol:** not saved.
+- **AT Protocol:** a record of its own (`co.idno.feed.checkin`) with what the member wrote, a link to the post and the
+  place. A protected check-in is saved without the name and address of the place and with an inexact position; it is not
+  rewritten when the protection ends unless the post is saved again.
 
 ## Bookmarks
 
@@ -112,7 +119,9 @@ The **Bookmark** plugin (its folder is `Like`) saves a link to a page, with the 
 makes likes and reposts.
 
 - **Fediverse:** a note with the member's comment and a link to the page, named by the page's title.
-- **AT Protocol:** not saved.
+- **AT Protocol:** a bookmark is a record in the shared community lexicon (`community.lexicon.bookmarks.bookmark`) with the
+  address and the tags, so bookmark apps on the network can list it. A like or a repost is not saved: on the AT Protocol
+  those point at a record, and a web page is not one.
 
 ## Static pages
 
@@ -130,3 +139,4 @@ anywhere.
 - What each bundled plugin does: [Official plugins](project.md).
 - Setting up federation: [Federation](../admin/federation.md).
 - Writing your own content type: [Writing plugins](../developers/plugins/index.md).
+- Saving your own kind of record to the AT Protocol: [Your own records on AT Protocol](../developers/plugins/atproto.md).

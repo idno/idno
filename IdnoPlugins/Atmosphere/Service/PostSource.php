@@ -28,6 +28,10 @@ use Psr\Log\LoggerInterface;
  * - media: title, fallback_title, html, file (url, type, length), and audio when the file is audio
  * - photo: title, fallback_title, html, and images: up to four of url, type, alt, and optionally file (the stored file's id) and renditions (the ids
  *   of smaller stored files of the same picture, largest first)
+ * - record: a record of any lexicon, the content type's own included: collection (the NSID) and record (its fields, as the lexicon names them), and
+ *   optionally refs (field => the address of a post of this site, or a strong reference: the field is written as a strong reference to that post's
+ *   record) and blobs (field => the id of a picture the post holds: it is uploaded and the field is written as the blob). `RecordSync` writes it.
+ *   Any collection may be named but the ones this plugin writes itself and the protocol's own (`com.atproto.*`).
  *
  * An override cannot change where the record points (url) or when the post was made (created), and what a value names is checked again here: a
  * file's address, the Bluesky post a video quotes, and the picture, which is only ever one from the fixed host of a YouTube thumbnail. A photo with no
@@ -45,7 +49,21 @@ final class PostSource
     private const RECORD_KINDS = ['status', 'video', 'media', 'photo'];
 
     /** The kinds an entity may ask for: those, and the standard.site document every other post is */
-    private const KINDS = ['document', 'status', 'video', 'media', 'photo'];
+    private const KINDS = ['document', 'status', 'video', 'media', 'photo', 'record'];
+
+    /** The shape of a collection's name (an NSID) */
+    public const COLLECTION_PATTERN = '/\A(?=.{1,317}\z)[a-zA-Z][a-zA-Z0-9-]{0,62}(?:\.[a-zA-Z0-9][a-zA-Z0-9-]{0,62}){2,}\z/';
+
+    /** The collections this plugin writes itself: a content type cannot name one as its own */
+    public const OWN_COLLECTIONS = [
+        PostRecord::COLLECTION, 'site.standard.document', 'site.standard.publication',
+        FeedRecord::STATUS, FeedRecord::VIDEO, FeedRecord::AUDIO, FeedRecord::PHOTO,
+        'live.voxport.podcast.series', 'live.voxport.podcast.episode',
+    ];
+
+    /** The most a record a content type gives may hold, as JSON, and how many references and pictures it may name */
+    private const MAX_RECORD_BYTES = 100000;
+    private const MAX_NAMED = 8;
 
     /** The types of picture a photo may name */
     private const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -148,6 +166,8 @@ final class PostSource
             'kind'           => 'document',
             'url'            => (string) $entity->getURL(),
             'created'        => (int) $entity->created,
+            // (the same moment as a record's `createdAt` is written)
+            'created_at'     => gmdate('Y-m-d\TH:i:s.000\Z', (int) $entity->created),
             'tags'           => self::tags($entity->tags),
             'langs'          => $this->langs(),
             'title'          => is_string($entity->title) ? $entity->title : '',
@@ -207,6 +227,12 @@ final class PostSource
             'langs'   => array_key_exists('langs', $given) ? self::filterLangs($given['langs']) : $generic['langs'],
         ];
 
+        if ($kind === 'record') {
+            $record = self::record($given);
+
+            return $record === null ? null : $source + $record;
+        }
+
         if ($kind === 'status') {
             $source['text'] = is_string($given['text'] ?? null) ? $given['text'] : '';
             $source['reply_to'] = self::addresses($given['reply_to'] ?? []);
@@ -252,6 +278,53 @@ final class PostSource
         }
 
         return $source;
+    }
+
+    /**
+     * Whether a content type may name a collection as its own: any NSID but the protocol's own and the ones this plugin writes.
+     */
+    public static function isOpenCollection(mixed $collection): bool
+    {
+        return is_string($collection) && preg_match(self::COLLECTION_PATTERN, $collection) === 1
+            && !str_starts_with(strtolower($collection), 'com.atproto.') && !in_array($collection, self::OWN_COLLECTIONS, true);
+    }
+
+    /**
+     * The record a content type gives in full: its collection, its fields, and the fields to fill in when it is written.
+     *
+     * @param array<string, mixed> $given
+     *
+     * @return array{collection: string, record: array<string, mixed>, refs: array<string, mixed>, blobs: array<string, string>}|null null when it is
+     *         not a record: no collection a content type may name, or fields that are not an object of JSON of a reasonable size
+     */
+    private static function record(array $given): ?array
+    {
+        $record = $given['record'] ?? null;
+        if (!self::isOpenCollection($given['collection'] ?? null) || !is_array($record) || $record === [] || array_is_list($record)) {
+            return null;
+        }
+        $json = json_encode($record);
+        if ($json === false || strlen($json) > self::MAX_RECORD_BYTES) {
+            return null;
+        }
+        $named = static function (mixed $fields, callable $keep): array {
+            $kept = [];
+            foreach (is_array($fields) ? $fields : [] as $name => $value) {
+                if (is_string($name) && preg_match('/\A[a-zA-Z][a-zA-Z0-9]{0,63}\z/', $name) === 1 && $keep($value)) {
+                    $kept[$name] = $value;
+                }
+            }
+
+            return array_slice($kept, 0, self::MAX_NAMED, true);
+        };
+
+        return [
+            'collection' => $given['collection'],
+            // (as the JSON it will be sent as: what cannot be sent is not there)
+            'record'     => (array) json_decode($json, true),
+            'refs'       => $named($given['refs'] ?? null, static fn (mixed $ref): bool => (is_string($ref) && $ref !== '') || PostRecord::isStrongRef($ref)),
+            'blobs'      => $named($given['blobs'] ?? null, self::isFileId(...)),
+        ];
     }
 
     /**

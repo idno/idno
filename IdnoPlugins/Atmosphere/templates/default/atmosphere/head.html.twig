@@ -1,3 +1,6 @@
 {% if is_entity(object) and entity_value(object, 'standardsitesync_uri') %}
     <link rel="site.standard.document" href="{{ entity_value(object, 'standardsitesync_uri') }}" />
 {% endif %}
+{# The record of a post that is written in a lexicon of its own (an event, a bookmark): how other software finds it from the page #}{% if is_entity(object) and entity_value(object, 'atmosphere_record_uri') %}
+    <link rel="alternate" href="{{ entity_value(object, 'atmosphere_record_uri') }}" />
+{% endif %}

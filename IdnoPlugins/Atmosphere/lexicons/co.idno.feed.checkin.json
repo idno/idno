@@ -1,0 +1,57 @@
+{
+  "lexicon": 1,
+  "id": "co.idno.feed.checkin",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A check-in: its author was at a place, published on a website running Idno.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": [
+          "url",
+          "createdAt"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 30000,
+            "maxGraphemes": 3000,
+            "description": "What the author wrote with the check-in, as plain text."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The address of the check-in on the site it was published on. This is the original; the record is a copy of it."
+          },
+          "location": {
+            "type": "ref",
+            "ref": "community.lexicon.location.geo",
+            "description": "Where the check-in was made. The position may be inexact, and the name left out, when the author asked for the place to be kept private for a time."
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 3000,
+            "maxGraphemes": 300,
+            "description": "The address of the place, as the author's site gives it."
+          },
+          "tags": {
+            "type": "array",
+            "maxLength": 50,
+            "description": "Tags of the check-in, without a leading '#'.",
+            "items": {
+              "type": "string",
+              "maxLength": 640,
+              "maxGraphemes": 64
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "When the check-in was published."
+          }
+        }
+      }
+    }
+  }
+}

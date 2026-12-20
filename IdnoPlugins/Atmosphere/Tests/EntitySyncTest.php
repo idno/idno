@@ -839,6 +839,7 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $page->body = '<p>About this site</p>';
         $bookmark = new \IdnoPlugins\Like\Like();
         $bookmark->body = 'https://example.org/read';
+        $bookmark->likeof = 'https://example.org/read';
         $article = new \IdnoPlugins\Text\Entry();
         $article->title = 'An article';
         $article->body = '<p>Text</p>';
@@ -853,19 +854,20 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
             $this->assertNull($this->sync()->actionFor($post));
             $this->assertFalse($this->sync()->sync($post));
         }
-        $this->assertSame([], $this->requests, 'Nothing is written for a static page or a bookmark');
+        $this->assertSame([], $this->requests, 'Nothing is written for a static page or a like');
 
         $this->assertSame('sync', $this->sync()->actionFor($article));
         $this->sync()->sync($article);
         $this->assertSame(['site.standard.document'], array_column($this->sent('com.atproto.repo.putRecord'), 'collection'));
     }
 
-    /** A bookmark that got a document from an earlier version has it taken away the next time it is saved. */
-    public function testABookmarkThatHasADocumentFromBeforeLosesItWhenSavedAgain(): void
+    /** A like (a type that is not written) that got a document from an earlier version has it taken away the next time it is saved. */
+    public function testATypeThatIsNotWrittenLosesTheDocumentItHadWhenSavedAgain(): void
     {
         $this->connect();
         $bookmark = new \IdnoPlugins\Like\Like();
         $bookmark->body = 'https://example.org/read';
+        $bookmark->likeof = 'https://example.org/read';
         $bookmark->setAccess('PUBLIC');
         $bookmark->setPublishStatus('published');
         $this->store($bookmark);
@@ -1074,6 +1076,145 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $this->assertSame([], self::$validator->validateRecord($puts[0]['record']));
         $this->assertSame('Said by a plugin', $puts[0]['record']['text']);
         $this->assertSame($post->getURL(), $puts[0]['record']['url']);
+    }
+
+    /**
+     * Catches: a plugin that names its own collection getting nothing written, a second record on each edit, a record left behind when the post is
+     * deleted, or a plugin writing into a collection the site manages itself.
+     */
+    public function testAContentTypeWritesARecordOfItsOwnLexiconAndItIsReplacedAndRemovedWithThePost(): void
+    {
+        $this->connect(true);
+        $post = new SaysItIsAPost();
+        SaysItIsAPost::$gives = static fn (array $source): array => ['kind' => 'record', 'collection' => 'example.poetry.poem', 'record' => ['title' => 'Roses', 'lines' => ['Red', 'Blue'], 'createdAt' => $source['created_at']]];
+        $post->setAccess('PUBLIC');
+        $post->setPublishStatus('published');
+        $this->store($post);
+
+        $this->assertSame('sync', $this->sync()->actionFor($post));
+        $this->assertTrue($this->sync()->sync($post));
+        $puts = $this->sent('com.atproto.repo.putRecord');
+        $this->assertSame(['example.poetry.poem'], array_column($puts, 'collection'), 'one record, in the plugin\'s collection, and no Bluesky post');
+        $this->assertSame('example.poetry.poem', $puts[0]['record']['$type']);
+        $this->assertSame(['Red', 'Blue'], $puts[0]['record']['lines']);
+        $this->assertMatchesRegularExpression('/\A\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.000Z\z/', $puts[0]['record']['createdAt']);
+        $stored = $this->storedPost($post->getID());
+        $this->assertSame('at://' . self::DID . '/example.poetry.poem/' . $puts[0]['rkey'], $stored->atmosphere_record_uri);
+
+        // Written again unchanged: nothing is sent. Changed: the same key, against the version written.
+        $this->requests = [];
+        $this->assertFalse($this->sync()->sync($stored));
+        $this->assertSame([], $this->sent('com.atproto.repo.putRecord'));
+        SaysItIsAPost::$gives = static fn (array $source): array => ['kind' => 'record', 'collection' => 'example.poetry.poem', 'record' => ['title' => 'Violets']];
+        $this->assertTrue($this->sync()->sync($stored));
+        $edit = $this->sent('com.atproto.repo.putRecord');
+        $this->assertSame($puts[0]['rkey'], $edit[0]['rkey']);
+        $this->assertSame($this->cidOf($puts[0]['record']), $edit[0]['swapRecord']);
+
+        $this->requests = [];
+        $this->assertTrue($this->sync()->remove($this->storedPost($post->getID()), true));
+        $deletes = $this->sent('com.atproto.repo.deleteRecord');
+        $this->assertSame([['example.poetry.poem', $puts[0]['rkey']]], array_map(static fn (array $delete): array => [$delete['collection'], $delete['rkey']], $deletes));
+        $this->assertFalse($this->sync()->hasRemoteRecord($this->storedPost($post->getID())));
+
+        // A collection the site writes itself, or the protocol's own, is not a plugin's to name
+        foreach (['app.bsky.feed.post', 'site.standard.document', 'com.atproto.lexicon.schema', 'not a name'] as $collection) {
+            $this->requests = [];
+            SaysItIsAPost::$gives = static fn (array $source): array => ['kind' => 'record', 'collection' => $collection, 'record' => ['text' => 'Hello']];
+            $this->assertNull($this->sync()->actionFor($this->storedPost($post->getID())), $collection);
+            $this->assertFalse($this->sync()->sync($this->storedPost($post->getID())), $collection);
+            $this->assertSame([], $this->requests, $collection);
+        }
+    }
+
+    /**
+     * Catches: an event, an RSVP, a bookmark or a check-in written as something calendar and bookmark apps cannot read (a record that does not fit
+     * the published lexicon), an RSVP that points at nothing, and a protected check-in giving its place away.
+     */
+    public function testEventsRsvpsBookmarksAndCheckInsAreWrittenInTheSharedLexicons(): void
+    {
+        $this->connect(true);
+        $public = static function (Entity $entity): Entity {
+            $entity->setAccess('PUBLIC');
+            $entity->setPublishStatus('published');
+
+            return $entity;
+        };
+
+        $event = $public(new \IdnoPlugins\Event\Event());
+        $event->title = 'Garden <party>';
+        $event->summary = 'Bring a plant';
+        $event->body = '<p>At the <em>allotment</em>.</p>';
+        $event->location = 'The allotment, Gate 3';
+        $event->starttime = '2027-06-01 18:00';
+        $event->endtime = '2027-06-01 20:00';
+        $event->timezone = 'Europe/London';
+        $this->store($event);
+
+        $rsvp = $public(new \IdnoPlugins\Event\RSVP());
+        $rsvp->rsvp = 'maybe';
+        $rsvp->inreplyto = $event->getURL();
+        $rsvp->body = 'If it is dry';
+        $this->store($rsvp);
+
+        // The answer cannot point at a record that is not there yet: nothing is written for it
+        $this->assertFalse($this->sync()->sync($rsvp));
+        $this->assertSame([], $this->sent('com.atproto.repo.putRecord'));
+
+        $this->assertTrue($this->sync()->sync($event));
+        $written = $this->sent('com.atproto.repo.putRecord')[0];
+        $this->assertSame('community.lexicon.calendar.event', $written['collection']);
+        $this->assertSame([], self::$validator->validateRecord($written['record']));
+        $this->assertSame('Garden <party>', $written['record']['name']);
+        $this->assertSame('2027-06-01T17:00:00.000Z', $written['record']['startsAt'], 'the start, from the event\'s own time zone');
+        $this->assertSame('2027-06-01T19:00:00.000Z', $written['record']['endsAt']);
+        $this->assertSame("Bring a plant\n\nAt the allotment.", $written['record']['description']);
+        $this->assertSame($event->getURL(), $written['record']['uris'][0]['uri']);
+        $this->assertSame('The allotment, Gate 3', $written['record']['locations'][0]['name'], 'the place in words is carried');
+
+        $this->requests = [];
+        $this->assertTrue($this->sync()->sync($this->storedPost($rsvp->getID())));
+        $answer = $this->sent('com.atproto.repo.putRecord')[0];
+        $this->assertSame('community.lexicon.calendar.rsvp', $answer['collection']);
+        $this->assertSame([], self::$validator->validateRecord($answer['record']));
+        $this->assertSame('community.lexicon.calendar.rsvp#interested', $answer['record']['status']);
+        $this->assertSame(
+            ['uri' => 'at://' . self::DID . '/community.lexicon.calendar.event/' . $written['rkey'], 'cid' => $this->cidOf($written['record'])],
+            $answer['record']['subject'],
+            'the answer points at the record of the event'
+        );
+
+        $this->requests = [];
+        $bookmark = $public(new \IdnoPlugins\Like\Like());
+        $bookmark->body = 'https://example.org/read';
+        $bookmark->tags = ['reading', '#gardens'];
+        $this->store($bookmark);
+        $this->assertTrue($this->sync()->sync($bookmark));
+        $kept = $this->sent('com.atproto.repo.putRecord')[0];
+        $this->assertSame('community.lexicon.bookmarks.bookmark', $kept['collection']);
+        $this->assertSame([], self::$validator->validateRecord($kept['record']));
+        $this->assertSame('https://example.org/read', $kept['record']['subject']);
+        $this->assertSame(['reading', 'gardens'], $kept['record']['tags']);
+
+        $this->requests = [];
+        $checkin = $public(new \IdnoPlugins\Checkin\Checkin());
+        $checkin->body = 'Coffee';
+        $checkin->placename = 'Secret Cafe';
+        $checkin->address = '1 Hidden Lane';
+        $checkin->lat = '51.5007';
+        $checkin->long = '-0.1246';
+        $checkin->anonymity = 'Yes';
+        $this->store($checkin);
+        $this->assertTrue($this->sync()->sync($checkin));
+        $place = $this->sent('com.atproto.repo.putRecord')[0];
+        $this->assertSame('co.idno.feed.checkin', $place['collection']);
+        $this->assertSame([], self::$validator->validateRecord($place['record']));
+        $this->assertStringNotContainsString('Secret Cafe', json_encode($place['record']), 'a protected place is not named');
+        $this->assertStringNotContainsString('Hidden Lane', json_encode($place['record']));
+        $this->assertNotSame('51.5007', $place['record']['location']['latitude'], 'and its position is the inexact one');
+
+        $this->assertSame([], $this->sent('com.atproto.repo.uploadBlob'));
+        $this->assertNotContains('app.bsky.feed.post', array_column($this->requests, 'collection'));
     }
 
     /** A content type that answers with a kind nobody knows, or something that is not an array of values, or throws, writes nothing and breaks nothing. */

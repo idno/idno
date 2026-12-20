@@ -73,11 +73,22 @@ namespace IdnoPlugins\Like {
         }
 
         /**
-         * A bookmark, like or repost is not written to the member's AT Protocol account.
+         * A bookmark is written to the member's AT Protocol account as a bookmark of the shared community lexicon
+         * (`community.lexicon.bookmarks.bookmark`): the address and the tags. A like or a repost is not written there: those records point at a
+         * record, and a web page is not one.
          */
         function asAtProtoSource(array $source): ?array
         {
-            return null;
+            $address = \Idno\Core\UrlValidator::httpUrl(is_string($this->body) ? trim($this->body) : '');
+            if ($address === '' || !empty($this->likeof) || !empty($this->repostof)) {
+                return null;
+            }
+            $record = ['subject' => $address, 'createdAt' => (string) $source['created_at']];
+            if (!empty($source['tags'])) {
+                $record['tags'] = array_values((array) $source['tags']);
+            }
+
+            return ['kind' => 'record', 'collection' => 'community.lexicon.bookmarks.bookmark', 'record' => $record] + $source;
         }
 
         /**

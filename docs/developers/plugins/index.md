@@ -174,8 +174,9 @@ When the Atmosphere plugin is on and a member has connected an account, each pub
         return $source;
     }
 
-* `$source` holds `kind` (`document`), `title`, `fallback_title`, `html`, `url`, `created`, `tags` and `langs`.
+* `$source` holds `kind` (`document`), `title`, `fallback_title`, `html`, `url`, `created`, `created_at`, `tags` and `langs`.
+* None of these kinds has to fit. Your type can be written as a record in any lexicon, your own or a shared one, with the kind `record`: see [Your own records on AT Protocol](atproto.md).
 * The kinds are `document` (the default), `status` (give `text`, and `reply_to` for the addresses it answers), `video` (give `video_url`, and optionally `provider`, and `quote_of` for a Bluesky post the video is) `media` (give `file` with `url`, `type` and `length`; an audio file also becomes a podcast episode) and `photo` (give `images`: up to four pictures in order, each with `url` (its address on this site), `type` (`image/jpeg`, `image/png`, `image/webp` or `image/gif`), `alt` (its description as plain text), and `file` (the id of the stored file) with `renditions` (the ids of smaller stored files of the same picture, largest first) so Bluesky can be given a picture within its 2 MB limit; a photo with no valid picture is written as a document instead; `image/jpg` and `image/pjpeg` count as `image/jpeg`). Only files that your post holds (`getAttachedFileIDs()`) are ever read.
-* Return `null` for something that is not a post to share (a settings page, a bookmark): nothing is written, and a record written for it earlier is removed the next time it is saved.
+* Return `null` for something that is not a post to share (a settings page, a like): nothing is written, and a record written for it earlier is removed the next time it is saved.
 * You cannot change the address the record points to or when the post was made. A value that is not the type its kind needs is left out. Only `null` means "do not write this". If your method throws, or gives a kind Atmosphere does not know, Atmosphere cannot tell what you meant: it writes nothing for that post and leaves everything the post already has on the member's account as it is.
 * Do not refer to Atmosphere's classes: the plugin may be off or not installed, and your type must work without it.
