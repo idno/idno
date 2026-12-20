@@ -15,11 +15,11 @@ msgstr "Check-in : %s"
 msgid "somewhere nearby"
 msgstr "quelque part à proximité"
 
-#: ./Checkin.php:332
+#: ./Checkin.php:354
 msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
 msgstr "La position doit comporter une latitude comprise entre -90 et 90 et une longitude comprise entre -180 et 180, en nombres décimaux. Vous pouvez aussi laisser les deux champs vides et indiquer le lieu."
 
-#: ./Checkin.php:355
+#: ./Checkin.php:377
 msgid "Choose a location before saving your check-in."
 msgstr "Choisissez un lieu avant d’enregistrer votre check-in."
 

@@ -11,8 +11,7 @@ type="text" name="title" id="title"     class="idno-input idno-input"
 placeholder="Give it a name"     value=""
     />
 </div>
-<div style="display:flex;gap:var(--spacing-gap);flex-wrap:wrap">
-<div style="flex:1;min-width:200px">
+<div class="idno-event-form-row">
 <div class="idno-form-field">
 <label class="idno-label" for="location">
 Location</label>
@@ -21,6 +20,16 @@ type="text" name="location" id="location"     class="idno-input idno-input"
 placeholder="Where will it take place?"     value=""
     />
 </div>
+<div class="idno-form-field">
+<label class="idno-label" for="summary">
+Brief summary</label>
+<input
+type="text" name="summary" id="summary"     class="idno-input idno-input"
+placeholder="What&#039;s this about?"     value=""
+    />
+</div>
+</div>
+<div class="idno-event-form-row">
 <div class="idno-form-field">
 <label class="idno-label" for="starttime">
 Start day and time</label>
@@ -31,13 +40,13 @@ placeholder="Enter the start day and time"     value=""
 </div>
 <div class="idno-form-field">
 <label class="idno-label" for="endtime">
-End day and time</label>
+End day and time (optional)</label>
 <input
 type="datetime-local" name="endtime" id="endtime"     class="idno-input idno-input"
 placeholder="Enter the end day and time"     value=""
     />
 </div>
-<div class="idno-form-field">
+<div class="idno-form-field" data-event-zone-default>
 <label class="idno-label" for="timezone">
 Time zone</label>
 <select
@@ -461,26 +470,9 @@ name="timezone" id="timezone" required     class="idno-select idno-input">
 <option value="Pacific/Tongatapu" >(GMT{offset}) Pacific, Tongatapu</option>
 <option value="Pacific/Wake" >(GMT{offset}) Pacific, Wake</option>
 <option value="Pacific/Wallis" >(GMT{offset}) Pacific, Wallis</option>
-<option value="UTC" >(GMT) UTC</option>
+<option value="UTC" selected>(GMT) UTC</option>
 </select>
 </div>
-<p class="syndication">
-<span class="syndication-toggle idno-syndication-toggle">
-<input type="checkbox" class="checkbox"  name="syndication[]" id="syndication_zzedit_adal_toggle" value="zzedit::ada_l" data-toggle="toggle" data-onstyle="info" data-on="&lt;i class=&quot;fa fa-share-square-o&quot;&gt;&lt;/i&gt;
-&nbsp;Ada&nbsp;L" data-off="&lt;i class=&quot;fa fa-share-square-o&quot;&gt;&lt;/i&gt;
-&nbsp;Ada&nbsp;L" >
-<label for="syndication_zzedit_adal_toggle">Ada L</label>
-</span>
-</p>
-</div>
-<div style="flex:1;min-width:200px">
-<div class="idno-form-field">
-<label class="idno-label" for="summary">
-Brief summary</label>
-<input
-type="text" name="summary" id="summary"     class="idno-input idno-input"
-placeholder="What&#039;s this about?"     value=""
-    />
 </div>
 <div class="idno-form-field">
 <label class="idno-label" for="body">
@@ -538,8 +530,14 @@ Description</label>
 <textarea name="body" id="editor-{1}" hidden data-required="true" data-required-message="This field is required."></textarea>
 <p class="idno-form-error" id="editor-{1}-error" data-required-error aria-live="polite"></p></div>
 </div>
-</div>
-</div>
+<p class="syndication">
+<span class="syndication-toggle idno-syndication-toggle">
+<input type="checkbox" class="checkbox"  name="syndication[]" id="syndication_zzedit_adal_toggle" value="zzedit::ada_l" data-toggle="toggle" data-onstyle="info" data-on="&lt;i class=&quot;fa fa-share-square-o&quot;&gt;&lt;/i&gt;
+&nbsp;Ada&nbsp;L" data-off="&lt;i class=&quot;fa fa-share-square-o&quot;&gt;&lt;/i&gt;
+&nbsp;Ada&nbsp;L" >
+<label for="syndication_zzedit_adal_toggle">Ada L</label>
+</span>
+</p>
 <input
 type="hidden" name="forward-to" id="forward-to_19"     class="idno-input input-hidden"
     value="{site}/content/all/"
@@ -595,7 +593,7 @@ Private
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/event/edit" />
-<div style="display:flex;gap:0.5rem;margin-top:var(--spacing-section)">
+<div class="idno-event-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary" name="publish_status" value="published">
 Publish
 </button>
@@ -608,6 +606,7 @@ Cancel
 </div>
 </div>
 </form>
+<script src="{site}/IdnoPlugins/Event/event.js" defer></script>
 <script>
     /* The edit form this footer follows: a second click on a submit button does not send the post twice (the guard is lifted
        after 10 seconds and when the page is shown again), and an empty required rich-text field takes the cursor and says it is required. The field is

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19 20:26+0000\n"
+"POT-Creation-Date: 2026-12-20 00:25+0000\n"
 "Language: de_DE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -40,39 +40,39 @@ msgstr "Datum & Ort"
 msgid "Untitled"
 msgstr "Ohne Titel"
 
-#: ./Event.php:308
+#: ./Event.php:341
 msgid "Add a description before saving your event."
 msgstr "Füge eine Beschreibung hinzu, bevor du deine Veranstaltung speicherst."
 
-#: ./RSVP.php:112
+#: ./RSVP.php:125
 #: ./templates/classic/entity/RSVP.tpl.php:10
 #: ./templates/default/entity/RSVP.html.twig:1
 msgid "Yes:"
 msgstr "Ja:"
 
-#: ./RSVP.php:112
+#: ./RSVP.php:125
 #: ./templates/classic/entity/RSVP.tpl.php:10
 #: ./templates/default/entity/RSVP.html.twig:1
 msgid "No:"
 msgstr "Nein:"
 
-#: ./RSVP.php:112
+#: ./RSVP.php:125
 #: ./templates/classic/entity/RSVP.tpl.php:10
 #: ./templates/default/entity/RSVP.html.twig:1
 msgid "Maybe:"
 msgstr "Vielleicht:"
 
-#: ./RSVP.php:113
+#: ./RSVP.php:126
 #: ./templates/classic/entity/RSVP.tpl.php:11
 #: ./templates/default/entity/RSVP.html.twig:1
 msgid "RSVP:"
 msgstr "RSVP:"
 
-#: ./RSVP.php:173
+#: ./RSVP.php:189
 msgid "Your RSVP was saved."
 msgstr "Deine Zu- oder Absage wurde gespeichert."
 
-#: ./RSVP.php:177
+#: ./RSVP.php:193
 msgid "Choose whether you're going before saving your RSVP."
 msgstr "Wähle aus, ob du teilnimmst, bevor du deine Antwort speicherst."
 
@@ -126,37 +126,36 @@ msgid "Where will it take place?"
 msgstr "Wo findet die Veranstaltung statt?"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:45
-#: ./templates/default/entity/Event/edit.html.twig:38
+#: ./templates/default/entity/Event/edit.html.twig:52
 msgid "Start day and time"
 msgstr "Beginn: Tag und Uhrzeit"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:49
-#: ./templates/default/entity/Event/edit.html.twig:42
+#: ./templates/default/entity/Event/edit.html.twig:56
 msgid "Enter the start day and time"
 msgstr "Gib den Starttag und die Startzeit ein"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:55
-#: ./templates/default/entity/Event/edit.html.twig:50
 msgid "End day and time"
 msgstr "Ende: Tag und Uhrzeit"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:59
-#: ./templates/default/entity/Event/edit.html.twig:54
+#: ./templates/default/entity/Event/edit.html.twig:68
 msgid "Enter the end day and time"
 msgstr "Gib den Endtag und die Endzeit ein"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:66
-#: ./templates/default/entity/Event/edit.html.twig:62
+#: ./templates/default/entity/Event/edit.html.twig:77
 msgid "Time zone"
 msgstr "Zeitzone"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:82
-#: ./templates/default/entity/Event/edit.html.twig:78
+#: ./templates/default/entity/Event/edit.html.twig:38
 msgid "Brief summary"
 msgstr "Kurze Zusammenfassung"
 
 #: ./templates/classic/entity/Event/edit.tpl.php:86
-#: ./templates/default/entity/Event/edit.html.twig:82
+#: ./templates/default/entity/Event/edit.html.twig:42
 msgid "What's this about?"
 msgstr "Worum geht es?"
 
@@ -250,6 +249,10 @@ msgstr "Kalenderdatei herunterladen"
 #: ./templates/default/entity/Event/edit.html.twig:7
 msgid "Draft"
 msgstr "Entwurf"
+
+#: ./templates/default/entity/Event/edit.html.twig:64
+msgid "End day and time (optional)"
+msgstr "Ende: Tag und Uhrzeit (optional)"
 
 #: ./templates/default/entity/Event/edit.html.twig:109
 msgid "Publish"

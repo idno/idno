@@ -21,11 +21,11 @@ msgstr "在%s签到"
 msgid "somewhere nearby"
 msgstr "附近的某个地方"
 
-#: ./Checkin.php:332
+#: ./Checkin.php:354
 msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
 msgstr "位置需要纬度（-90 到 90）和经度（-180 到 180），均为十进制数。你也可以两项都留空，只填写地点。"
 
-#: ./Checkin.php:355
+#: ./Checkin.php:377
 msgid "Choose a location before saving your check-in."
 msgstr "保存签到之前，请先选择地点。"
 

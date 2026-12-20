@@ -3,6 +3,20 @@
    * An event post (IdnoPlugins/Event/templates/default/entity/Event.html.twig): a calendar tile beside the title,
    * when and where as rows with an icon, then the answer buttons, the "Add to calendar" menu and who is coming.
    */
+  /* The event form: its details side by side where there is room, one under another on a narrow screen */
+  .idno-event-form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    column-gap: var(--spacing-gap);
+  }
+
+  .idno-event-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--spacing-section);
+  }
+
   .idno-event-head {
     display: flex;
     align-items: flex-start;

@@ -156,8 +156,7 @@ type="text" name="title" id="title"     class="idno-input idno-input"
 placeholder="Give it a name"     value="Fixture meetup"
     />
 </div>
-<div style="display:flex;gap:var(--spacing-gap);flex-wrap:wrap">
-<div style="flex:1;min-width:200px">
+<div class="idno-event-form-row">
 <div class="idno-form-field">
 <label class="idno-label" for="location">
 Location</label>
@@ -166,6 +165,16 @@ type="text" name="location" id="location"     class="idno-input idno-input"
 placeholder="Where will it take place?"     value="The Library, Springfield"
     />
 </div>
+<div class="idno-form-field">
+<label class="idno-label" for="summary">
+Brief summary</label>
+<input
+type="text" name="summary" id="summary"     class="idno-input idno-input"
+placeholder="What&#039;s this about?"     value="A meetup"
+    />
+</div>
+</div>
+<div class="idno-event-form-row">
 <div class="idno-form-field">
 <label class="idno-label" for="starttime">
 Start day and time</label>
@@ -176,7 +185,7 @@ placeholder="Enter the start day and time"     value="2026-04-10 18:00"
 </div>
 <div class="idno-form-field">
 <label class="idno-label" for="endtime">
-End day and time</label>
+End day and time (optional)</label>
 <input
 type="datetime-local" name="endtime" id="endtime"     class="idno-input idno-input"
 placeholder="Enter the end day and time"     value="2026-04-10 20:00"
@@ -610,15 +619,6 @@ name="timezone" id="timezone" required     class="idno-select idno-input">
 </select>
 </div>
 </div>
-<div style="flex:1;min-width:200px">
-<div class="idno-form-field">
-<label class="idno-label" for="summary">
-Brief summary</label>
-<input
-type="text" name="summary" id="summary"     class="idno-input idno-input"
-placeholder="What&#039;s this about?"     value="A meetup"
-    />
-</div>
 <div class="idno-form-field">
 <label class="idno-label" for="body">
 Description</label>
@@ -675,8 +675,6 @@ Description</label>
 <textarea name="body" id="editor-{1}" hidden data-required="true" data-required-message="This field is required.">We meet and say hello.</textarea>
 <p class="idno-form-error" id="editor-{1}-error" data-required-error aria-live="polite"></p></div>
 </div>
-</div>
-</div>
 <div class="access-control-block">
 <input type="hidden" name="access" id="access-control-id-acl-{id-1}" value="PUBLIC"/>
 <div class="idno-access-dropdown" x-data="{&quot;open&quot;:false,&quot;selected&quot;:&quot;PUBLIC&quot;,&quot;label&quot;:&quot;Public&quot;,&quot;icon&quot;:&quot;globe&quot;}">
@@ -728,7 +726,7 @@ Private
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/event/edit" />
-<div style="display:flex;gap:0.5rem;margin-top:var(--spacing-section)">
+<div class="idno-event-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary" name="publish_status" value="published">
 Publish
 </button>
@@ -741,6 +739,7 @@ Cancel
 </div>
 </div>
 </form>
+<script src="{site}/IdnoPlugins/Event/event.js" defer></script>
 <div class="idno-form-field idno-editor-delete">
 <a data-form-id="{form-2}"  class="idno-edit-delete idno-btn idno-btn-danger idno-btn-sm"   title="Delete"  href="{site}/event/delete/00000000-0000-4000-8000-000000000015" onclick="if (confirm('Delete &quot;Fixture meetup&quot;? This can\'t be undone.')) { var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
 Delete</a>

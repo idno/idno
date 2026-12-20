@@ -36,7 +36,26 @@
         element.hidden = false;
     }
 
+    /* A new event's time zone starts as the one of the browser it is written in, when the list has it */
+    function defaultZone(field) {
+        if (field.dataset.eventZoneDone) {
+            return;
+        }
+        field.dataset.eventZoneDone = '1';
+        var select = field.querySelector('select');
+        var zone;
+        try {
+            zone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+        } catch (e) {
+            return;
+        }
+        if (select && zone && Array.prototype.some.call(select.options, function (option) { return option.value === zone; })) {
+            select.value = zone;
+        }
+    }
+
     function run() {
+        document.querySelectorAll('[data-event-zone-default]').forEach(defaultZone);
         document.querySelectorAll('[data-event-local]').forEach(fill);
     }
 

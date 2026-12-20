@@ -21,11 +21,11 @@ msgstr "%s에 체크인했어요"
 msgid "somewhere nearby"
 msgstr "근처 어딘가"
 
-#: ./Checkin.php:332
+#: ./Checkin.php:354
 msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
 msgstr "좌표에는 -90에서 90 사이의 위도와 -180에서 180 사이의 경도를 소수로 입력해야 해요. 둘 다 비워 두고 장소만 입력해도 돼요."
 
-#: ./Checkin.php:355
+#: ./Checkin.php:377
 msgid "Choose a location before saving your check-in."
 msgstr "체크인을 저장하기 전에 위치를 선택하세요."
 

@@ -19,83 +19,83 @@
             }) }}
         </div>
 
-        <div style="display:flex;gap:var(--spacing-gap);flex-wrap:wrap">
-            <div style="flex:1;min-width:200px">
-                <div class="idno-form-field">
-                    <label class="idno-label" for="location">
-                        {{ t('Location') }}</label>
-                    {{ idno_include('forms/input/input', {
-                        name: 'location',
-                        id: 'location',
-                        placeholder: t('Where will it take place?'),
-                        value: entity_value(object, 'location'),
-                        class: 'idno-input'
-                    }) }}
-                </div>
-
-                <div class="idno-form-field">
-                    <label class="idno-label" for="starttime">
-                        {{ t('Start day and time') }}</label>
-                    {{ idno_include('forms/input/datetime-local', {
-                        name: 'starttime',
-                        id: 'starttime',
-                        placeholder: t('Enter the start day and time'),
-                        value: entity_value(object, 'starttime'),
-                        class: 'idno-input'
-                    }) }}
-                </div>
-
-                <div class="idno-form-field">
-                    <label class="idno-label" for="endtime">
-                        {{ t('End day and time') }}</label>
-                    {{ idno_include('forms/input/datetime-local', {
-                        name: 'endtime',
-                        id: 'endtime',
-                        placeholder: t('Enter the end day and time'),
-                        value: entity_value(object, 'endtime'),
-                        class: 'idno-input'
-                    }) }}
-                </div>
-
-                <div class="idno-form-field">
-                    <label class="idno-label" for="timezone">
-                        {{ t('Time zone') }}</label>
-                    {% set me = current_user() %}{{ idno_include('forms/input/timezones', {
-                        name: 'timezone',
-                        id: 'timezone',
-                        required: true,
-                        value: entity_value(object, 'timezone') ? entity_value(object, 'timezone') : me.getTimezone(),
-                        class: 'idno-input'
-                    }) }}
-                </div>
-
-                {{ idno_include('content/syndication', {services: syndication_services('event'), content_type: 'event', posseLinks: object.getPosseLinks()}) }}
+        {# The details first, side by side where there is room; the description below them, across the whole form #}
+        <div class="idno-event-form-row">
+            <div class="idno-form-field">
+                <label class="idno-label" for="location">
+                    {{ t('Location') }}</label>
+                {{ idno_include('forms/input/input', {
+                    name: 'location',
+                    id: 'location',
+                    placeholder: t('Where will it take place?'),
+                    value: entity_value(object, 'location'),
+                    class: 'idno-input'
+                }) }}
             </div>
 
-            <div style="flex:1;min-width:200px">
-                <div class="idno-form-field">
-                    <label class="idno-label" for="summary">
-                        {{ t('Brief summary') }}</label>
-                    {{ idno_include('forms/input/input', {
-                        name: 'summary',
-                        id: 'summary',
-                        placeholder: t("What's this about?"),
-                        value: entity_value(object, 'summary'),
-                        class: 'idno-input'
-                    }) }}
-                </div>
-
-                <div class="idno-form-field">
-                    <label class="idno-label" for="body">
-                        {{ t('Description') }}</label>
-                    {{ idno_include('forms/input/richtext', {
-                        height: '100', name: 'body', value: entity_value(object, 'body'), required: true
-                    }) }}
-                </div>
-
-                {{ idno_include('entity/tags/input') }}
+            <div class="idno-form-field">
+                <label class="idno-label" for="summary">
+                    {{ t('Brief summary') }}</label>
+                {{ idno_include('forms/input/input', {
+                    name: 'summary',
+                    id: 'summary',
+                    placeholder: t("What's this about?"),
+                    value: entity_value(object, 'summary'),
+                    class: 'idno-input'
+                }) }}
             </div>
         </div>
+
+        <div class="idno-event-form-row">
+            <div class="idno-form-field">
+                <label class="idno-label" for="starttime">
+                    {{ t('Start day and time') }}</label>
+                {{ idno_include('forms/input/datetime-local', {
+                    name: 'starttime',
+                    id: 'starttime',
+                    placeholder: t('Enter the start day and time'),
+                    value: entity_value(object, 'starttime'),
+                    class: 'idno-input'
+                }) }}
+            </div>
+
+            <div class="idno-form-field">
+                <label class="idno-label" for="endtime">
+                    {{ t('End day and time (optional)') }}</label>
+                {{ idno_include('forms/input/datetime-local', {
+                    name: 'endtime',
+                    id: 'endtime',
+                    placeholder: t('Enter the end day and time'),
+                    value: entity_value(object, 'endtime'),
+                    class: 'idno-input'
+                }) }}
+            </div>
+
+            {# A new event starts in the time zone of the browser it is written in (event.js), or, with no script, in the member's own or the site's #}
+            <div class="idno-form-field"{% if not entity_value(object, 'timezone') %} data-event-zone-default{% endif %}>
+                <label class="idno-label" for="timezone">
+                    {{ t('Time zone') }}</label>
+                {% set me = current_user() %}{{ idno_include('forms/input/timezones', {
+                    name: 'timezone',
+                    id: 'timezone',
+                    required: true,
+                    value: entity_value(object, 'timezone') ?: (me.getTimezone() ?: 'now'|date('e')),
+                    class: 'idno-input'
+                }) }}
+            </div>
+        </div>
+
+        <div class="idno-form-field">
+            <label class="idno-label" for="body">
+                {{ t('Description') }}</label>
+            {{ idno_include('forms/input/richtext', {
+                height: '100', name: 'body', value: entity_value(object, 'body'), required: true
+            }) }}
+        </div>
+
+        {{ idno_include('entity/tags/input') }}
+
+        {{ idno_include('content/syndication', {services: syndication_services('event'), content_type: 'event', posseLinks: object.getPosseLinks()}) }}
 
         {% if not entity_value(object, '_id') %}{{ idno_include('forms/input/hidden', {name: 'forward-to', value: site_url('content/all/')}) }}{% endif %}
 
@@ -104,7 +104,7 @@
 
         {{ form_token('/event/edit') }}
 
-        <div style="display:flex;gap:0.5rem;margin-top:var(--spacing-section)">
+        <div class="idno-event-form-actions">
             <button type="submit" class="idno-btn idno-btn-primary" name="publish_status" value="published">
                 {{ t('Publish') }}
             </button>
@@ -118,4 +118,5 @@
 
     </div>
 </form>
+<script src="{{ static_url('IdnoPlugins/Event/event.js') }}" defer></script>
 {{ idno_include('entity/edit/footer') }}
