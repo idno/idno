@@ -29,7 +29,6 @@ x-powered-by: https://idno.co
     <atom:link href="https://hub.example/" rel="hub"/>
     <atom:link href="{site}/2026/fixture-meetup?_t=rss" rel="self" type="application/rss+xml"/>
     <generator>Idno https://idno.co</generator>
-    <!--##KNOWNFEEDITEMS##-->
     <item>
       <title>Fixture meetup</title>
       <link>{site}/2026/fixture-meetup</link>

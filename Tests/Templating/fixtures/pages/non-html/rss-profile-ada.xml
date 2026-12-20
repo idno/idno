@@ -10,7 +10,6 @@
     <itunes:explicit>No</itunes:explicit>
     <atom:link href="{site}/profile/ada?_t=rss" rel="self" type="application/rss+xml"/>
     <generator>Idno https://idno.co</generator>
-    <!--##KNOWNFEEDITEMS##-->
     <item>
       <title>A fixture recording</title>
       <link>{site}/2026/a-fixture-recording</link>

@@ -29,7 +29,6 @@ x-powered-by: https://idno.co
     <atom:link href="https://hub.example/" rel="hub"/>
     <atom:link href="{site}/profile/ada?_t=rss" rel="self" type="application/rss+xml"/>
     <generator>Idno https://idno.co</generator>
-    <!--##KNOWNFEEDITEMS##-->
     <item>
       <title>A note to open by its id ...</title>
       <link>{site}/2026/a-note-to-open-by-its-id-in-a-view</link>

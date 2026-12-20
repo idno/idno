@@ -10,7 +10,6 @@
     <itunes:explicit>No</itunes:explicit>
     <atom:link href="{site}/?q=hello&amp;_t=rss" rel="self" type="application/rss+xml"/>
     <generator>Idno https://idno.co</generator>
-    <!--##KNOWNFEEDITEMS##-->
     <item>
       <title>Bob says hello from the other account.</title>
       <link>{site}/2026/bob-says-hello-from-the-other-account</link>

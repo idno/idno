@@ -28,7 +28,6 @@ x-powered-by: https://idno.co
     <atom:link href="https://hub.example/" rel="hub"/>
     <atom:link href="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/e84afaab83ecb301b3d97ce4174d2773?_t=rss" rel="self" type="application/rss+xml"/>
     <generator>Idno https://idno.co</generator>
-    <!--##KNOWNFEEDITEMS##-->
     <item>
       <title>Hello world: a note about gardens, with ...</title>
       <link>{site}/2026/hello-world-a-note-about-gardens-with-a-link-to</link>

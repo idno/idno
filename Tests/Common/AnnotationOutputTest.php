@@ -251,6 +251,21 @@ class AnnotationOutputTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * A comment that names a member with an @ links the name to the member's profile, as a post does.
+     */
+    public function testACommentThatNamesAMemberLinksToTheirProfile()
+    {
+        $member = $this->user();
+        $post = $this->post();
+        $post->addAnnotation('reply', 'Alice', 'https://alice.example/', '', 'Nice one, @' . $member->getHandle() . '!', 'https://alice.example/notes/2');
+
+        $html = $this->drawAnnotations($post, 'default');
+
+        $this->assertMarkupIsSafe($html);
+        $this->assertStringContainsString('href="' . $member->getDisplayURL() . '"', $html, 'the name is a link to the member');
+    }
+
+    /**
      * A webmention whose own address is refused is filed under the address of the page
      * that sent it, so that the same page sending again replaces it.
      */

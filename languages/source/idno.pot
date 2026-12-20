@@ -1479,6 +1479,9 @@ msgid "Step %d of %d"
 msgstr ""
 
 #: ./Idno/Install/InstallPage.php:265
+#: ./templates/default/account-shell.html.twig:40
+#: ./templates/default/admin-shell.html.twig:42
+#: ./templates/default/shell/footerjavascript.html.twig:1
 msgid "OK"
 msgstr ""
 
@@ -2790,7 +2793,10 @@ msgid "Add more"
 msgstr ""
 
 #: ./templates/classic/entity/User/edit.tpl.php:112
+#: ./templates/default/account-shell.html.twig:40
+#: ./templates/default/admin-shell.html.twig:42
 #: ./templates/default/entity/User/edit.html.twig:74
+#: ./templates/default/shell/footerjavascript.html.twig:1
 msgid "Cancel"
 msgstr ""
 
@@ -3209,15 +3215,15 @@ msgstr ""
 msgid "Your new password"
 msgstr ""
 
-#: ./templates/default/account/settings/following.html.twig:5
+#: ./templates/default/account/settings/following.html.twig:1
 msgid "Following..."
 msgstr ""
 
-#: ./templates/default/account/settings/following.html.twig:11
+#: ./templates/default/account/settings/following.html.twig:4
 msgid "Manage your subscriptions here. These users can also be given access to private content you produce on your site."
 msgstr ""
 
-#: ./templates/default/account/settings/following.html.twig:16
+#: ./templates/default/account/settings/following.html.twig:5
 msgid "Use this bookmarklet to make it easy to add new friends."
 msgstr ""
 

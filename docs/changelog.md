@@ -10,6 +10,10 @@ Unreleased
 ----------
 These changes are on the `dev` branch and will be part of the next release.
 
+* "Are you sure?" questions (deleting a post, revoking a key, disconnecting an account) are asked in the site's own box instead of the browser's.
+* A comment that names a member with an @ links to their profile.
+* The site's RSS feeds no longer carry a stray `##KNOWNFEEDITEMS##` comment; only the export file has it.
+* The choices above a form opened from the share bookmarklet (Share, Reply, Bookmark, RSVP) are a row of buttons, and each opens the right form. The Following page matches the other account pages.
 * An RSVP post shows its answer as a label ("Going", "Maybe", "Can't go") before the note. A bookmark, a like and a repost show their icon again, a check-in shows its address under the title, and the "not found" and "gone" pages match the rest of the site, with a button back to the home page. The menu says "Sign in", as the sign-in page does.
 * What other servers receive for each kind of post is now complete: an audio or video post goes out with its title and its file attached, a photo with its description and its pictures, a check-in with its "Checked into" line, an event with its start and end time and place, an RSVP with its answer, and a bookmark with its description and a link named by the page's title. Static pages and records that are not posts are no longer sent to other servers or listed in a member's outbox, and scripts and event-handler attributes stored in a post's text never go out.
 * A photo is now written to a member's AT Protocol account as a photo record (`co.idno.feed.photo`) with its pictures and their alt text, and, for a member who chose Bluesky posts, as a Bluesky post with up to four of its pictures. The pictures are read from your site's own files and sent to the member's account, so nothing is fetched from your site's address; a picture over Bluesky's 2 MB limit goes as its largest thumbnail that fits. The standard.site document an earlier version wrote for a photo is removed the next time the photo is saved or synced. Run **Sync all my posts** to bring earlier photos across.

@@ -1474,6 +1474,9 @@ msgid "Step %d of %d"
 msgstr "전체 %2$d단계 중 %1$d단계"
 
 #: ./Idno/Install/InstallPage.php:265
+#: ./templates/default/account-shell.html.twig:40
+#: ./templates/default/admin-shell.html.twig:42
+#: ./templates/default/shell/footerjavascript.html.twig:1
 msgid "OK"
 msgstr "정상"
 
@@ -2782,7 +2785,10 @@ msgid "Add more"
 msgstr "더 추가"
 
 #: ./templates/classic/entity/User/edit.tpl.php:112
+#: ./templates/default/account-shell.html.twig:40
+#: ./templates/default/admin-shell.html.twig:42
 #: ./templates/default/entity/User/edit.html.twig:74
+#: ./templates/default/shell/footerjavascript.html.twig:1
 msgid "Cancel"
 msgstr "취소"
 
@@ -3201,15 +3207,15 @@ msgstr "이미 계정이 있나요? 그 계정으로 로그인하세요."
 msgid "Your new password"
 msgstr "새 비밀번호"
 
-#: ./templates/default/account/settings/following.html.twig:5
+#: ./templates/default/account/settings/following.html.twig:1
 msgid "Following..."
 msgstr "팔로우 중…"
 
-#: ./templates/default/account/settings/following.html.twig:11
+#: ./templates/default/account/settings/following.html.twig:4
 msgid "Manage your subscriptions here. These users can also be given access to private content you produce on your site."
 msgstr "여기에서 구독을 관리하세요. 이 회원들에게 내 사이트의 비공개 콘텐츠를 볼 수 있는 권한을 줄 수도 있어요."
 
-#: ./templates/default/account/settings/following.html.twig:16
+#: ./templates/default/account/settings/following.html.twig:5
 msgid "Use this bookmarklet to make it easy to add new friends."
 msgstr "이 북마클릿으로 새 친구를 쉽게 추가해 보세요."
 

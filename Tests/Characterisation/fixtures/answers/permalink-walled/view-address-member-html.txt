@@ -327,7 +327,7 @@ Search
 </template>
 </div>
 </div>
-<script type="module" src="{site}/js/idno-2026.min.js"></script>
+<script type="module" src="{site}/js/idno-2026.min.js" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>
 <div class="blank-footer">
 </div><form action="{site}/annotation/post" style="display: none; margin: 0; padding: 0" id="{form-2}" method="POST">
 <textarea name="json">{&quot;type&quot;:&quot;like&quot;,&quot;object&quot;:&quot;00000000000040008000000000000047&quot;}</textarea>

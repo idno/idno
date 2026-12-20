@@ -91,7 +91,10 @@ if (empty($vars['items']) && !empty($vars['object'])) {
 
     // If we have a feed, add the items
 
-    $channel->appendChild($page->createComment('##KNOWNFEEDITEMS##')); // Helper for export, mark where feed items will be inserted so we can render these in chunks
+    // The export draws this document with no items and mixes them in, a part at a time, at this marker (FeedExporter::MARKER); a feed has none
+if (!empty($vars['export_marker'])) {
+    $channel->appendChild($page->createComment('##KNOWNFEEDITEMS##'));
+}
 
 if (!empty($vars['items'])) {
     foreach($vars['items'] as $item) {

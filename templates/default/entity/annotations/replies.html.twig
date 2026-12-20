@@ -22,7 +22,7 @@
             </div>
             {% if annotation.content is not empty %}
             <div class="e-content idno-annotation-text">
-                {{ annotation.content|striptags|parse_urls('rel="nofollow"')|autop }}
+                {{ annotation.content|striptags|parse_users|parse_urls('rel="nofollow"')|autop }}
             </div>
             {% endif %}
             {% if permalink is not empty and not is_local %}{% set source %}<a href="{{ permalink }}" class="u-url" rel="nofollow">

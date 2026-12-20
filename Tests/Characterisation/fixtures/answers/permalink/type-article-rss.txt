@@ -29,7 +29,6 @@ x-powered-by: https://idno.co
     <atom:link href="https://hub.example/" rel="hub"/>
     <atom:link href="{site}/2026/a-longer-article-about-templates?_t=rss" rel="self" type="application/rss+xml"/>
     <generator>Idno https://idno.co</generator>
-    <!--##KNOWNFEEDITEMS##-->
     <item>
       <title>A longer article about templates</title>
       <link>{site}/2026/a-longer-article-about-templates</link>

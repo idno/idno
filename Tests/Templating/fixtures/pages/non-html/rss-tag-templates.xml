@@ -10,7 +10,6 @@
     <itunes:explicit>No</itunes:explicit>
     <atom:link href="{site}/tag/templates?_t=rss" rel="self" type="application/rss+xml"/>
     <generator>Idno https://idno.co</generator>
-    <!--##KNOWNFEEDITEMS##-->
     <item>
       <title>A longer article about templates</title>
       <link>{site}/2026/a-longer-article-about-templates</link>

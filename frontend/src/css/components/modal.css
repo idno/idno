@@ -68,4 +68,34 @@
     padding: 1rem var(--spacing-card);
     border-top: 1px solid var(--color-border-subtle);
   }
+
+  /* The "Are you sure?" box (js/modules/confirm.js) */
+  .idno-confirm {
+    margin: auto;
+    width: calc(100% - 2rem);
+    max-width: 26rem;
+    padding: var(--spacing-card);
+    border: none;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-modal);
+  }
+
+  .idno-confirm::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .idno-confirm-text {
+    margin: 0;
+    color: var(--color-text-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .idno-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: var(--spacing-section);
+  }
 }

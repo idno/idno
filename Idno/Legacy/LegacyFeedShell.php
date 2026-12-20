@@ -33,6 +33,7 @@ final class LegacyFeedShell implements FeedShell
                     ]
                 )->draw('pages/home'),
                 'wxr_mode' => $wxr,
+                'export_marker' => true,
             ]
         )->drawPage(false);
     }

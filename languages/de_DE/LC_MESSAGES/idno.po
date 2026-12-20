@@ -1481,6 +1481,9 @@ msgid "Step %d of %d"
 msgstr "Schritt %d von %d"
 
 #: ./Idno/Install/InstallPage.php:265
+#: ./templates/default/account-shell.html.twig:40
+#: ./templates/default/admin-shell.html.twig:42
+#: ./templates/default/shell/footerjavascript.html.twig:1
 msgid "OK"
 msgstr "OK"
 
@@ -2792,7 +2795,10 @@ msgid "Add more"
 msgstr "Weitere hinzufügen"
 
 #: ./templates/classic/entity/User/edit.tpl.php:112
+#: ./templates/default/account-shell.html.twig:40
+#: ./templates/default/admin-shell.html.twig:42
 #: ./templates/default/entity/User/edit.html.twig:74
+#: ./templates/default/shell/footerjavascript.html.twig:1
 msgid "Cancel"
 msgstr "Abbrechen"
 
@@ -3211,15 +3217,15 @@ msgstr "Du hast schon ein Konto? Melde dich stattdessen damit an."
 msgid "Your new password"
 msgstr "Dein neues Passwort"
 
-#: ./templates/default/account/settings/following.html.twig:5
+#: ./templates/default/account/settings/following.html.twig:1
 msgid "Following..."
 msgstr "Du folgst..."
 
-#: ./templates/default/account/settings/following.html.twig:11
+#: ./templates/default/account/settings/following.html.twig:4
 msgid "Manage your subscriptions here. These users can also be given access to private content you produce on your site."
 msgstr "Verwalte hier deine Abonnements. Diesen Personen kannst du auch Zugriff auf private Inhalte geben, die du auf deiner Website veröffentlichst."
 
-#: ./templates/default/account/settings/following.html.twig:16
+#: ./templates/default/account/settings/following.html.twig:5
 msgid "Use this bookmarklet to make it easy to add new friends."
 msgstr "Mit diesem Bookmarklet fügst du ganz leicht neue Kontakte hinzu."
 

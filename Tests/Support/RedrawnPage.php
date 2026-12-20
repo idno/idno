@@ -32,7 +32,7 @@ final class RedrawnPage
 
         // the site's address on the root element, and the look's script loaded as a module
         return str_replace(
-            [' data-site-url="{site}/"', '<script type="module" src="{site}/js/idno-2026.min.js"></script>'],
+            [' data-site-url="{site}/"', '<script type="module" src="{site}/js/idno-2026.min.js" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>'],
             ['', '<script src="{site}/js/idno-2026.min.js" defer></script>'],
             $body
         );

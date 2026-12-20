@@ -13,6 +13,7 @@ import './modules/interactions.js';
 import './modules/mentions.js';
 import './modules/moremenu.js';
 import './modules/carousel.js';
+import './modules/confirm.js';
 
 // Alpine is put on window so a plugin's own script can reach it.
 window.Alpine = Alpine;

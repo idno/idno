@@ -1,15 +1,8 @@
-{% if input('sharing') %}{% set share_type = input('share_type') ?: 'note' %}
-
-            <div class="row">
-                <div class="col-md-8 col-md-offset-2">
-                    <ul class="nav nav-tabs">
-                    {% for variable, label in share_types({'note': 'Share', 'reply': 'Reply', 'bookmark': 'Bookmark', 'rsvp': 'RSVP'}) %}{% if content_type_for_post_type(variable) %}
-                                    <li {% if variable == share_type %}class="active"{% endif %}>
-                                        <a href="{{ url_with_var('share_type', variable) }}">{{ t(label) }}</a>
-                                    </li>
-                                {% endif %}{% endfor %}
-                    </ul>
-                </div>
-            </div>
-
-        {% endif %}
+{#- Above a form reached from the share bookmarklet: what to do with the shared page (share it, reply to it, bookmark it, answer it). Each choice goes back through the share page, which opens the form of that kind of post. -#}
+{% if input('sharing') %}{% set share_type = input('share_type') ?: 'note' %}{% set shared = input('share_url') %}{% if shared is iterable %}{% set shared = '' %}{% endif %}{% set bare = input('hidenav') %}{% if bare is iterable %}{% set bare = '' %}{% endif %}
+<nav class="idno-share-kinds">
+    {% for variable, label in share_types({'note': 'Share', 'reply': 'Reply', 'bookmark': 'Bookmark', 'rsvp': 'RSVP'}) %}{% if content_type_for_post_type(variable) %}
+    <a class="idno-share-kind{% if variable == share_type %} active{% endif %}"{% if variable == share_type %} aria-current="true"{% endif %} href="{{ shared ? site_url('share') ~ '?' ~ ({'share_url': shared, 'share_type': variable, 'hidenav': bare}|url_encode) : url_with_var('share_type', variable) }}">{{ t(label) }}</a>
+    {% endif %}{% endfor %}
+</nav>
+{% endif %}

@@ -79,6 +79,38 @@
     cursor: pointer;
   }
 
+  /* Above a form reached from the share bookmarklet: the kinds of post the shared page can become */
+  .idno-share-kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: var(--spacing-gap);
+    padding: 0.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .idno-share-kind {
+    flex: 1;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .idno-share-kind:hover {
+    background: var(--color-bg);
+  }
+
+  .idno-share-kind.active {
+    background: var(--color-primary);
+    color: var(--color-primary-text);
+  }
+
   /* The share bookmarklet: a button to drag to the bookmarks bar */
   .idno-bookmarklet {
     padding: 1rem 0;

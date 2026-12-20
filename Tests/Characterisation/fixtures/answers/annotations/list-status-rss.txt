@@ -28,7 +28,6 @@ x-powered-by: https://idno.co
     <atom:link href="https://hub.example/" rel="hub"/>
     <atom:link href="{site}/2026/hello-world-a-note-about-gardens-with-a-link-to/annotations/?_t=rss" rel="self" type="application/rss+xml"/>
     <generator>Idno https://idno.co</generator>
-    <!--##KNOWNFEEDITEMS##-->
     <item>
       <title>By: Carol</title>
       <link>https://example.org/carol/reply</link>

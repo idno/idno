@@ -10,7 +10,6 @@
     <itunes:explicit>No</itunes:explicit>
     <atom:link href="{site}/?_t=rss&amp;offset=10" rel="self" type="application/rss+xml"/>
     <generator>Idno https://idno.co</generator>
-    <!--##KNOWNFEEDITEMS##-->
     <item>
       <title>An older note, number 4, for the ...</title>
       <link>{site}/2026/an-older-note-number-4-for-the-second-page</link>
