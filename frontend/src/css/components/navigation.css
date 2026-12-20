@@ -62,6 +62,16 @@
     white-space: nowrap;
   }
 
+  /* The entry that sits at the foot of the menu (signing in, for a visitor) */
+  .idno-nav-item-last {
+    margin-top: auto;
+  }
+
+  .idno-nav-btn-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
   .idno-nav-btn {
     display: flex;
     align-items: center;

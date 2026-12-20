@@ -156,7 +156,7 @@ Fixture Site
 </li>
 </ul>
 <button class="idno-nav-btn" x-data x-on:click="$dispatch('open-compose')">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.25rem;height:1.25rem"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-nav-btn-icon"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
 <span class="idno-nav-label">New Post</span>
 </button>
 </nav>
@@ -447,7 +447,7 @@ Ada Admin
 <a href="{site}/2026/a-fixture-recording">A fixture recording</a>
 </h2>
 <p>
-<audio class="u-audio" controls preload="none" style="width: 100%" src="{site}/file/00000000000040008000000000000022/sound.mp3">
+<audio class="u-audio idno-media-player" controls preload="none" src="{site}/file/00000000000040008000000000000022/sound.mp3">
 Sorry, your browser does not support the audio tag.
 </audio>
 </p>
@@ -511,6 +511,8 @@ Ada Admin
 <data class="p-latitude" value="51.5072"></data>
 <data class="p-longitude" value="-0.1276"></data>
 </span>
+<p class="idno-checkin-address"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-checkin-address-icon"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+<span>1 Library Road, Springfield</span></p>
 <div class="idno-checkin-map" id="map_00000000-0000-4000-8000-000000000021" data-latitude="51.5072" data-longitude="-0.1276" data-checkin-map data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png" data-credit="© %s contributors" data-leaflet-css="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.min.css" data-leaflet-js="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.js"></div>
 <script src="{site}/IdnoPlugins/Checkin/checkin-map.js"></script>
 <div class="idno-entry-body e-content entry-content">
@@ -667,14 +669,15 @@ Ada Admin
 </a>
 </div>
 </div>
-<div class="idno-entry-meta" style="margin-bottom:var(--spacing-gap)">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:0.875rem;height:0.875rem;display:inline;vertical-align:middle"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+<div class="idno-entry-meta idno-entry-replied">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-entry-replied-icon"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
 Replied to
 <a href="https://example.org/event/1" rel="in-reply-to" class="u-in-reply-to">example.org</a>
 </div>
 <div class="idno-entry-body">
-<p class="p-name e-content entry-content"><data class="p-rsvp" value="yes"><strong>Yes:</strong>
-I will be there.</data></p>
+<div class="idno-rsvp-post p-name e-content entry-content">
+<data class="p-rsvp idno-rsvp-answer idno-rsvp-answer-yes" value="yes">Going</data>
+<span class="idno-rsvp-text">I will be there.</span></div>
 </div>
 <footer class="idno-entry-footer">
 <div class="idno-entry-footer-bar">

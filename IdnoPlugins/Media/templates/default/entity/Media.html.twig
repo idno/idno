@@ -6,8 +6,8 @@
 {% endif %}
 {# The browser's own player: the file is the attachment's address, through the site's file route. #}
 {% if not feed_view %}{% set attachments = object.getAttachments() %}{% if attachments %}{% if ((entity_value(object, 'media_type') ?? '')|slice(0, 5)) == 'video' %}
-                <p style="text-align: center">
-                    <video class="u-video" controls preload="none" style="width: 100%">
+                <p>
+                    <video class="u-video idno-media-player" controls preload="none">
                     {% for attachment in attachments %}{% if attachment.url|http_url %}
                             <source src="{{ attachment.url|http_url }}" type="{{ attachment['mime-type'] ?? '' }}">
                     {% endif %}{% endfor %}
@@ -17,7 +17,7 @@
                 </p>
 {% else %}{% for attachment in attachments %}{% if attachment.url|http_url %}
                 <p>
-                    <audio class="u-audio" controls preload="none" style="width: 100%" src="{{ attachment.url|http_url }}">
+                    <audio class="u-audio idno-media-player" controls preload="none" src="{{ attachment.url|http_url }}">
                         {{ t('Sorry, your browser does not support the audio tag.') }}
                     </audio>
                 </p>

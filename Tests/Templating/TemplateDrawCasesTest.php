@@ -764,7 +764,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         $out = $this->runInSite($code);
         $this->assertDrawn($out);
         $this->assertStringContainsString('Hello world: a note', (string) $out['a note']);
-        $this->assertStringContainsString('class="p-rsvp"', (string) $out['an RSVP that is yes']);
+        $this->assertStringContainsString('class="p-rsvp ', (string) $out['an RSVP that is yes']);
         $this->assertStringContainsString('dt-end', (string) $out['an event']);
     }
 

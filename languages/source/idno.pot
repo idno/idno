@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: idno\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 20:26+0000\n"
+"POT-Creation-Date: 2026-12-20 07:01+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -988,6 +988,7 @@ msgstr ""
 #: ./templates/default/account/login.html.twig:28
 #: ./templates/default/account/register/refused.html.twig:16
 #: ./templates/default/pages/403.html.twig:13
+#: ./templates/default/shell/nav.html.twig:72
 msgid "Sign in"
 msgstr ""
 
@@ -4281,41 +4282,25 @@ msgid "Your account doesn't have the permissions this page needs."
 msgstr ""
 
 #: ./templates/default/pages/403.html.twig:22
+#: ./templates/default/pages/404.html.twig:7
+#: ./templates/default/pages/410.html.twig:7
 msgid "Go to the home page"
 msgstr ""
 
-#: ./templates/default/pages/404.html.twig:5
+#: ./templates/default/pages/404.html.twig:4
 msgid "Oops! We couldn't find it."
 msgstr ""
 
-#: ./templates/default/pages/404.html.twig:7
+#: ./templates/default/pages/404.html.twig:5
 msgid "Whatever you were looking for, it's not here. It might have been moved, deleted, or it doesn't exist. Or the robots ate it. That's always a possibility too."
 msgstr ""
 
-#: ./templates/default/pages/404.html.twig:8
-#, php-format
-msgid "Maybe you'll find something interesting if you head back to the <a href=\"%s\">%s homepage</a>."
-msgstr ""
-
-#: ./templates/default/pages/404.html.twig:12
-msgid "Robot with a missing sign"
-msgstr ""
-
-#: ./templates/default/pages/410.html.twig:6
+#: ./templates/default/pages/410.html.twig:4
 msgid "Sorry, this content isn't here anymore."
 msgstr ""
 
-#: ./templates/default/pages/410.html.twig:8
+#: ./templates/default/pages/410.html.twig:5
 msgid "You may be wondering where it went, but we can't tell you. It's a secret."
-msgstr ""
-
-#: ./templates/default/pages/410.html.twig:10
-#, php-format
-msgid "Maybe you'd like to head back to the <a href=\"%s\">%s homepage</a> instead."
-msgstr ""
-
-#: ./templates/default/pages/410.html.twig:14
-msgid "Robot with a gone sign"
 msgstr ""
 
 #: ./templates/default/pages/500.html.twig:15
@@ -4370,10 +4355,6 @@ msgstr ""
 
 #: ./templates/default/shell/nav.html.twig:63
 msgid "Log out"
-msgstr ""
-
-#: ./templates/default/shell/nav.html.twig:72
-msgid "Log in"
 msgstr ""
 
 #: ./templates/default/shell/search.html.twig:20

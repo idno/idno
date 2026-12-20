@@ -379,7 +379,7 @@ Bob Member
 </div>
 <div class="idno-entry-body">
 <div class="idno-bookmark">
-<h2 class="idno-entry-title"><i class="fa fa-bookmark"></i>
+<h2 class="idno-entry-title"><span class="idno-bookmark-icon idno-bookmark-icon-bookmark" aria-hidden="true"></span>
 <a href="https://example.org/bob-scripted-find" class="u-bookmark-of p-name"
                 target="_blank">Bob finds a scripted page</a>
 </h2>
@@ -435,7 +435,7 @@ Bob Member
 </div>
 <div class="idno-entry-body">
 <div class="idno-bookmark">
-<h2 class="idno-entry-title"><i class="fa fa-bookmark"></i>
+<h2 class="idno-entry-title"><span class="idno-bookmark-icon idno-bookmark-icon-bookmark" aria-hidden="true"></span>
 <a href="https://example.org/bob-first-find" class="u-bookmark-of p-name"
                 target="_blank">Bob finds a first page</a>
 </h2>
@@ -494,7 +494,7 @@ Bob Member
 <a href="{post-address:media-create-signed}">Bob records a scripted sound</a>
 </h2>
 <p>
-<audio class="u-audio" controls preload="none" style="width: 100%" src="{site}/file/{file-1:media-create-signed}/sound.mp3">
+<audio class="u-audio idno-media-player" controls preload="none" src="{site}/file/{file-1:media-create-signed}/sound.mp3">
 Sorry, your browser does not support the audio tag.
 </audio>
 </p>
@@ -553,7 +553,7 @@ Bob Member
 <a href="{post-address:media-create}">Bob records a first sound</a>
 </h2>
 <p>
-<audio class="u-audio" controls preload="none" style="width: 100%" src="{site}/file/{file-1:media-create}/sound.mp3">
+<audio class="u-audio idno-media-player" controls preload="none" src="{site}/file/{file-1:media-create}/sound.mp3">
 Sorry, your browser does not support the audio tag.
 </audio>
 </p>

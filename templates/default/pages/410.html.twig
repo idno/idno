@@ -1,18 +1,10 @@
-<div class="container result-410">
-    <div class="row" style="margin-bottom: 2em; margin-top: 6em">
-
-        <div class="col-md-offset-1 col-md-5">
-            <h1 class="p-name" style="margin-bottom: 2em;">
-               {{ t("Sorry, this content isn't here anymore.") }}
-            </h1>
-            <p>{{ t("You may be wondering where it went, but we can't tell you. It's a secret.") }}</p>
-            <p>
-                {{ t_html('Maybe you\'d like to head back to the <a href="%s">%s homepage</a> instead.', [site_url(), setting('title')]) }}
-            </p>            
+{#- "Gone": a post that was here and has been deleted. -#}
+<div class="idno-gate idno-gate-wide result-410">
+    <div class="idno-editor">
+        <h1 class="idno-editor-heading p-name">{{ t("Sorry, this content isn't here anymore.") }}</h1>
+        <p class="idno-gate-lead">{{ t("You may be wondering where it went, but we can't tell you. It's a secret.") }}</p>
+        <div class="idno-gate-actions">
+            <a class="idno-btn idno-btn-primary" href="{{ site_url() }}">{{ t('Go to the home page') }}</a>
         </div>
-        <div class="col-md-5">
-            <img src="{{ static_url() }}gfx/robots/aleph_410.png" alt="{{ t('Robot with a gone sign') }}">
-        </div>
-        
     </div>
 </div>

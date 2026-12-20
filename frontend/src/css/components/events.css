@@ -176,4 +176,27 @@
   .idno-rsvp-note {
     display: block;
   }
+
+  /* An RSVP post: the answer as a label, then the note */
+  .idno-rsvp-post {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .idno-rsvp-answer {
+    padding: 0.125rem 0.625rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .idno-rsvp-answer-yes {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-primary-text);
+  }
 }

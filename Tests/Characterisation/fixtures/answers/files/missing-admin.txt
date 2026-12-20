@@ -150,7 +150,7 @@ Fixture Site
 </li>
 </ul>
 <button class="idno-nav-btn" x-data x-on:click="$dispatch('open-compose')">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.25rem;height:1.25rem"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-nav-btn-icon"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
 <span class="idno-nav-label">New Post</span>
 </button>
 </nav>
@@ -159,19 +159,12 @@ Fixture Site
 <div id="page-messages">
 </div>
 <a name="pagecontent"></a>
-<div class="container result-404">
-<div class="row" style="margin-bottom: 2em; margin-top: 6em">
-<div class="col-md-offset-1 col-md-5">
-<h1 class="p-name" style="margin-bottom: 2em;">
-Oops! We couldn&#039;t find it.
-</h1>
-<p>Whatever you were looking for, it&#039;s not here. It might have been moved, deleted, or it doesn&#039;t exist. Or the robots ate it. That&#039;s always a possibility too.</p>
-<p>Maybe you'll find something interesting if you head back to the
-<a href="{site}/">Fixture Site homepage</a>.
-</p>
-</div>
-<div class="col-md-5">
-<img src="{site}/gfx/robots/aleph_404.png" alt="Robot with a missing sign">
+<div class="idno-gate idno-gate-wide result-404">
+<div class="idno-editor">
+<h1 class="idno-editor-heading p-name">Oops! We couldn&#039;t find it.</h1>
+<p class="idno-gate-lead">Whatever you were looking for, it&#039;s not here. It might have been moved, deleted, or it doesn&#039;t exist. Or the robots ate it. That&#039;s always a possibility too.</p>
+<div class="idno-gate-actions">
+<a class="idno-btn idno-btn-primary" href="{site}/">Go to the home page</a>
 </div>
 </div>
 </div>

@@ -128,7 +128,7 @@ namespace IdnoPlugins\Event\Tests {
 
             $html = $this->draw($rsvp, $look);
 
-            $this->assertStringContainsString('<data class="p-rsvp"', $html, 'The RSVP should be drawn.');
+            $this->assertStringContainsString('<data class="p-rsvp', $html, 'The RSVP should be drawn.');
             $this->assertMarkupIsSafe($html);
             $this->assertStringNotContainsString('<script', $html);
             $this->assertStringNotContainsString('onerror', $html);
@@ -147,7 +147,7 @@ namespace IdnoPlugins\Event\Tests {
             $html = $this->draw($rsvp, $look);
 
             $this->assertMarkupIsSafe($html);
-            $this->assertStringContainsString('<data class="p-rsvp" value="yes"><strong>Yes:</strong>', $html);
+            $this->assertMatchesRegularExpression('~<data class="p-rsvp[^"]*" value="yes">~', $html, 'the answer is there for a reader of microformats');
             $this->assertStringContainsString('Fish &amp; chips after?', $html);
             $this->assertStringContainsString('href="https://example.com/menu"', $html);
             $this->assertStringContainsString('#dinner</a>', $html);

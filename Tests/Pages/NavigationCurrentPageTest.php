@@ -22,7 +22,7 @@ namespace Tests\Pages {
 
         public function testTheLoginPageMarksLogIn()
         {
-            $this->assertSame(['Log in'], $this->currentItems('/session/login'), 'If this is failing, you may need to set IDNO_DOMAIN.');
+            $this->assertSame(['Sign in'], $this->currentItems('/session/login'), 'If this is failing, you may need to set IDNO_DOMAIN.');
         }
 
         public function testAPageThatIsNoItemAndAMissingPageMarkNothing()

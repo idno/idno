@@ -76,6 +76,63 @@
     text-decoration: underline;
   }
 
+  /* "Replied to ...", above a post that answers another */
+  .idno-entry-replied {
+    margin-bottom: var(--spacing-gap);
+  }
+
+  .idno-entry-replied-icon {
+    display: inline;
+    width: 0.875rem;
+    height: 0.875rem;
+    vertical-align: middle;
+  }
+
+  /* The icon before the title of a like, a repost or a bookmark: a shape cut out of the text colour, so the post's markup holds no drawing */
+  .idno-bookmark-icon {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    vertical-align: -0.05em;
+    background: var(--color-text-secondary);
+    mask: var(--idno-bookmark-shape) center / contain no-repeat;
+  }
+
+  .idno-bookmark-icon-like {
+    --idno-bookmark-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z'/%3E%3C/svg%3E");
+  }
+
+  .idno-bookmark-icon-repost {
+    --idno-bookmark-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 9 3-3 3 3'/%3E%3Cpath d='M13 18H7a2 2 0 0 1-2-2V6'/%3E%3Cpath d='m22 15-3 3-3-3'/%3E%3Cpath d='M11 6h6a2 2 0 0 1 2 2v10'/%3E%3C/svg%3E");
+  }
+
+  .idno-bookmark-icon-bookmark {
+    --idno-bookmark-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'/%3E%3C/svg%3E");
+  }
+
+  /* The browser's own player of an audio or video post */
+  .idno-media-player {
+    display: block;
+    width: 100%;
+  }
+
+  /* The address of a check-in, under its title */
+  .idno-checkin-address {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    margin: 0 0 var(--spacing-gap);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  .idno-checkin-address-icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.15em;
+  }
+
   .idno-entry-body {
     font-size: var(--font-size-base);
     color: var(--color-text);

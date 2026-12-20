@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19 20:26+0000\n"
+"POT-Creation-Date: 2026-12-20 07:01+0000\n"
 "Language: nl_NL\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -990,6 +990,7 @@ msgstr "Profiel bewerken: %s"
 #: ./templates/default/account/login.html.twig:28
 #: ./templates/default/account/register/refused.html.twig:16
 #: ./templates/default/pages/403.html.twig:13
+#: ./templates/default/shell/nav.html.twig:72
 msgid "Sign in"
 msgstr "Inloggen"
 
@@ -4283,42 +4284,26 @@ msgid "Your account doesn't have the permissions this page needs."
 msgstr "Je account heeft niet de rechten die voor deze pagina nodig zijn."
 
 #: ./templates/default/pages/403.html.twig:22
+#: ./templates/default/pages/404.html.twig:7
+#: ./templates/default/pages/410.html.twig:7
 msgid "Go to the home page"
 msgstr "Naar de startpagina"
 
-#: ./templates/default/pages/404.html.twig:5
+#: ./templates/default/pages/404.html.twig:4
 msgid "Oops! We couldn't find it."
 msgstr "Oeps! We kunnen het niet vinden."
 
-#: ./templates/default/pages/404.html.twig:7
+#: ./templates/default/pages/404.html.twig:5
 msgid "Whatever you were looking for, it's not here. It might have been moved, deleted, or it doesn't exist. Or the robots ate it. That's always a possibility too."
 msgstr "Wat je ook zocht, het is er niet. Misschien is het verplaatst of verwijderd, of het bestaat niet. Of de robots hebben het opgegeten. Dat kan natuurlijk ook."
 
-#: ./templates/default/pages/404.html.twig:8
-#, php-format
-msgid "Maybe you'll find something interesting if you head back to the <a href=\"%s\">%s homepage</a>."
-msgstr "Misschien vind je iets interessants op de <a href=\"%s\">startpagina van %s</a>."
-
-#: ./templates/default/pages/404.html.twig:12
-msgid "Robot with a missing sign"
-msgstr "Robot met een bord “vermist”"
-
-#: ./templates/default/pages/410.html.twig:6
+#: ./templates/default/pages/410.html.twig:4
 msgid "Sorry, this content isn't here anymore."
 msgstr "Sorry, deze inhoud is er niet meer."
 
-#: ./templates/default/pages/410.html.twig:8
+#: ./templates/default/pages/410.html.twig:5
 msgid "You may be wondering where it went, but we can't tell you. It's a secret."
 msgstr "Je vraagt je misschien af waar het naartoe is, maar dat kunnen we je niet vertellen. Het is een geheim."
-
-#: ./templates/default/pages/410.html.twig:10
-#, php-format
-msgid "Maybe you'd like to head back to the <a href=\"%s\">%s homepage</a> instead."
-msgstr "Misschien wil je liever terug naar de <a href=\"%s\">startpagina van %s</a>."
-
-#: ./templates/default/pages/410.html.twig:14
-msgid "Robot with a gone sign"
-msgstr "Robot met een bord “verdwenen”"
 
 #: ./templates/default/pages/500.html.twig:15
 #, php-format
@@ -4373,10 +4358,6 @@ msgstr "Zoeken"
 #: ./templates/default/shell/nav.html.twig:63
 msgid "Log out"
 msgstr "Uitloggen"
-
-#: ./templates/default/shell/nav.html.twig:72
-msgid "Log in"
-msgstr "Inloggen"
 
 #: ./templates/default/shell/search.html.twig:20
 msgid "Search posts..."

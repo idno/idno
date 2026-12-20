@@ -153,7 +153,7 @@ Fixture Site
 </li>
 </ul>
 <button class="idno-nav-btn" x-data x-on:click="$dispatch('open-compose')">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1.25rem;height:1.25rem"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-nav-btn-icon"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
 <span class="idno-nav-label">New Post</span>
 </button>
 </nav>
@@ -180,7 +180,7 @@ Bob Member
 <a href="{site}/2025/bobs-recording">Bob&#039;s recording</a>
 </h2>
 <p>
-<audio class="u-audio" controls preload="none" style="width: 100%" src="{site}/file/00000000000040008000000000000022/sound.mp3">
+<audio class="u-audio idno-media-player" controls preload="none" src="{site}/file/00000000000040008000000000000022/sound.mp3">
 Sorry, your browser does not support the audio tag.
 </audio>
 </p>

@@ -41,31 +41,28 @@ msgstr "Date et lieu"
 msgid "Untitled"
 msgstr "Sans titre"
 
-#: ./Event.php:341
+#: ./Event.php:343
 msgid "Add a description before saving your event."
 msgstr "Ajoutez une description avant d’enregistrer votre événement."
 
 #: ./RSVP.php:125
 #: ./templates/classic/entity/RSVP.tpl.php:10
-#: ./templates/default/entity/RSVP.html.twig:1
 msgid "Yes:"
 msgstr "Oui :"
 
 #: ./RSVP.php:125
 #: ./templates/classic/entity/RSVP.tpl.php:10
-#: ./templates/default/entity/RSVP.html.twig:1
 msgid "No:"
 msgstr "Non :"
 
 #: ./RSVP.php:125
 #: ./templates/classic/entity/RSVP.tpl.php:10
-#: ./templates/default/entity/RSVP.html.twig:1
 msgid "Maybe:"
 msgstr "Peut-être :"
 
 #: ./RSVP.php:126
 #: ./templates/classic/entity/RSVP.tpl.php:11
-#: ./templates/default/entity/RSVP.html.twig:1
+#: ./templates/default/entity/RSVP.html.twig:4
 msgid "RSVP:"
 msgstr "RSVP :"
 
@@ -228,14 +225,17 @@ msgid "%s in your time zone"
 msgstr "%s dans votre fuseau horaire"
 
 #: ./templates/default/entity/Event.html.twig:75
+#: ./templates/default/entity/RSVP.html.twig:2
 msgid "Going"
 msgstr "Je participe"
 
 #: ./templates/default/entity/Event.html.twig:76
+#: ./templates/default/entity/RSVP.html.twig:2
 msgid "Maybe"
 msgstr "Peut-être"
 
 #: ./templates/default/entity/Event.html.twig:77
+#: ./templates/default/entity/RSVP.html.twig:2
 msgid "Can't go"
 msgstr "Je ne peux pas venir"
 

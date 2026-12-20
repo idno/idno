@@ -38,7 +38,7 @@ Bob Member
 </div>
 <div class="idno-entry-body">
 <div class="idno-bookmark">
-<h2 class="idno-entry-title"><i class="fa fa-bookmark"></i>
+<h2 class="idno-entry-title"><span class="idno-bookmark-icon idno-bookmark-icon-bookmark" aria-hidden="true"></span>
 <a href="https://example.org/bob-changed-find" class="u-bookmark-of p-name"
                 target="_blank">Bob finds a changed page</a>
 </h2>

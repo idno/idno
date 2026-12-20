@@ -115,9 +115,9 @@ Fixture Site
 </button>
 </li>
 </ul>
-<a href="{site}/session/login" class="idno-nav-item" style="margin-top:auto">
+<a href="{site}/session/login" class="idno-nav-item idno-nav-item-last">
 <svg class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-<span class="idno-nav-label">Log in</span>
+<span class="idno-nav-label">Sign in</span>
 </a>
 </nav>
 <main class="idno-main">
@@ -138,14 +138,15 @@ Ada Admin
 </a>
 </div>
 </div>
-<div class="idno-entry-meta" style="margin-bottom:var(--spacing-gap)">
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:0.875rem;height:0.875rem;display:inline;vertical-align:middle"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+<div class="idno-entry-meta idno-entry-replied">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-entry-replied-icon"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
 Replied to
 <a href="https://example.org/event/1" rel="in-reply-to" class="u-in-reply-to">example.org</a>
 </div>
 <div class="idno-entry-body">
-<p class="p-name e-content entry-content"><data class="p-rsvp" value="yes"><strong>Yes:</strong>
-I will be there.</data></p>
+<div class="idno-rsvp-post p-name e-content entry-content">
+<data class="p-rsvp idno-rsvp-answer idno-rsvp-answer-yes" value="yes">Going</data>
+<span class="idno-rsvp-text">I will be there.</span></div>
 </div>
 <footer class="idno-entry-footer">
 <div class="idno-entry-footer-bar">

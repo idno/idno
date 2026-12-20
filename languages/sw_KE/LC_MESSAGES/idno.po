@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-19 20:26+0000\n"
+"POT-Creation-Date: 2026-12-20 07:01+0000\n"
 "Language: sw_KE\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -990,6 +990,7 @@ msgstr "Hariri wasifu: %s"
 #: ./templates/default/account/login.html.twig:28
 #: ./templates/default/account/register/refused.html.twig:16
 #: ./templates/default/pages/403.html.twig:13
+#: ./templates/default/shell/nav.html.twig:72
 msgid "Sign in"
 msgstr "Ingia"
 
@@ -4283,42 +4284,26 @@ msgid "Your account doesn't have the permissions this page needs."
 msgstr "Akaunti yako haina ruhusa zinazohitajika na ukurasa huu."
 
 #: ./templates/default/pages/403.html.twig:22
+#: ./templates/default/pages/404.html.twig:7
+#: ./templates/default/pages/410.html.twig:7
 msgid "Go to the home page"
 msgstr "Nenda kwenye ukurasa wa mwanzo"
 
-#: ./templates/default/pages/404.html.twig:5
+#: ./templates/default/pages/404.html.twig:4
 msgid "Oops! We couldn't find it."
 msgstr "Lo! Hatukuweza kukipata."
 
-#: ./templates/default/pages/404.html.twig:7
+#: ./templates/default/pages/404.html.twig:5
 msgid "Whatever you were looking for, it's not here. It might have been moved, deleted, or it doesn't exist. Or the robots ate it. That's always a possibility too."
 msgstr "Chochote ulichokuwa unatafuta, hakipo hapa. Huenda kimehamishwa, kimefutwa, au hakipo kabisa. Au roboti wamekila. Hilo nalo linawezekana."
 
-#: ./templates/default/pages/404.html.twig:8
-#, php-format
-msgid "Maybe you'll find something interesting if you head back to the <a href=\"%s\">%s homepage</a>."
-msgstr "Huenda utapata kitu cha kuvutia ukirudi kwenye <a href=\"%s\">ukurasa wa mwanzo wa %s</a>."
-
-#: ./templates/default/pages/404.html.twig:12
-msgid "Robot with a missing sign"
-msgstr "Roboti mwenye bango la \"hakipo\""
-
-#: ./templates/default/pages/410.html.twig:6
+#: ./templates/default/pages/410.html.twig:4
 msgid "Sorry, this content isn't here anymore."
 msgstr "Samahani, maudhui haya hayapo hapa tena."
 
-#: ./templates/default/pages/410.html.twig:8
+#: ./templates/default/pages/410.html.twig:5
 msgid "You may be wondering where it went, but we can't tell you. It's a secret."
 msgstr "Huenda unajiuliza yamekwenda wapi, lakini hatuwezi kukuambia. Ni siri."
-
-#: ./templates/default/pages/410.html.twig:10
-#, php-format
-msgid "Maybe you'd like to head back to the <a href=\"%s\">%s homepage</a> instead."
-msgstr "Huenda ungependa kurudi kwenye <a href=\"%s\">ukurasa wa mwanzo wa %s</a> badala yake."
-
-#: ./templates/default/pages/410.html.twig:14
-msgid "Robot with a gone sign"
-msgstr "Roboti mwenye bango la \"imeondoka\""
 
 #: ./templates/default/pages/500.html.twig:15
 #, php-format
@@ -4373,10 +4358,6 @@ msgstr "Tafuta"
 #: ./templates/default/shell/nav.html.twig:63
 msgid "Log out"
 msgstr "Ondoka"
-
-#: ./templates/default/shell/nav.html.twig:72
-msgid "Log in"
-msgstr "Ingia"
 
 #: ./templates/default/shell/search.html.twig:20
 msgid "Search posts..."
