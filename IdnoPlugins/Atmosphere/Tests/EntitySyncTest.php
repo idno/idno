@@ -502,17 +502,47 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $client = new ATProtoClient(Main::getATProtoSessionForUser($this->user()));
 
         $this->assertNull($source->kind($video));
-        $this->assertSame(PostSync::SKIPPED, $feed->sync($client, $video));
+        $this->assertSame(PostSync::SKIPPED, $feed->sync($client, $video, Idno::container()->get(PendingRemovals::class)));
         $this->assertSame([], $this->requests, 'Nothing is written for a video while the plugin is off');
 
         $plugins->videoOn = true;
         $this->assertSame('video', $source->kind($video));
-        $this->assertSame(PostSync::CREATED, $feed->sync($client, $video));
+        $this->assertSame(PostSync::CREATED, $feed->sync($client, $video, Idno::container()->get(PendingRemovals::class)));
 
         $record = $this->sent('com.atproto.repo.putRecord')[0]['record'];
         $this->assertSame('co.idno.feed.video', $record['$type']);
         $this->assertSame([], self::$validator->validateRecord($record));
         $this->assertSame('at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.post/3n2opitysuc2j', $record['videoRecord']);
+    }
+
+    /** An audio post whose file is replaced by a video goes on being written: the audio record is taken away and a video record is written. */
+    public function testAnAudioPostWhoseFileBecomesAVideoIsWrittenAsAVideo(): void
+    {
+        $this->connect();
+        $media = new \IdnoPlugins\Media\Media();
+        $media->title = 'A recording';
+        $media->body = '<p>Listen.</p>';
+        $media->media_type = 'audio/mpeg';
+        $media->attachments = [['url' => Idno::site()->config()->getDisplayURL() . 'file/0123456789abcdef0123456789abcdef/a.mp3', 'mime-type' => 'audio/mpeg', 'length' => 10]];
+        $media->setAccess('PUBLIC');
+        $media->setPublishStatus('published');
+        $this->store($media);
+        $this->sync()->sync($media);
+        $audio = (string) $this->storedPost($media->getID())->standardsitesync_record_uri;
+        $this->assertStringContainsString('/co.idno.feed.audio/', $audio);
+        $this->assertTrue(\IdnoPlugins\Atmosphere\Service\EpisodeSync::hasRecord($this->storedPost($media->getID())), 'the audio post is an episode');
+
+        $this->change($media->getID(), static function (Entity $post): void {
+            $post->media_type = 'video/mp4';
+            $post->attachments = [['url' => Idno::site()->config()->getDisplayURL() . 'file/0123456789abcdef0123456789abcdef/a.mp4', 'mime-type' => 'video/mp4', 'length' => 10]];
+        });
+        $this->requests = [];
+        $this->sync()->sync($this->storedPost($media->getID()));
+
+        $this->assertStringContainsString('/co.idno.feed.video/', (string) $this->storedPost($media->getID())->standardsitesync_record_uri);
+        $deleted = array_column($this->sent('com.atproto.repo.deleteRecord'), 'collection');
+        $this->assertContains('co.idno.feed.audio', $deleted, 'the audio record is taken away');
+        $this->assertContains('live.voxport.podcast.episode', $deleted, 'a video is no episode of the series');
     }
 
     /** A member who disconnects while a sync is waiting for the PDS stays disconnected: the sync does not write their old session back, and writes nothing more. */

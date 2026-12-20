@@ -48,11 +48,12 @@ final class FeedSync
      * Write the record of an entity: create it, or replace it when the post has changed.
      *
      * @param Entity $entity A public, published status update, video, audio or photo post
+     * @param PendingRemovals $removals Takes away the record the post had in another collection; the caller has begun it and settles it
      * @param \Closure|null $stillWanted Asked before anything is written after a slow step: false when the post is no longer to be on the PDS
      *
      * @return string PostSync::CREATED, UPDATED or GONE (the entity was changed), UNCHANGED or SKIPPED
      */
-    public function sync(ATProtoClient $client, Entity $entity, ?\Closure $stillWanted = null): string
+    public function sync(ATProtoClient $client, Entity $entity, PendingRemovals $removals, ?\Closure $stillWanted = null): string
     {
         $source = $this->source->fromEntity($entity);
         $did = $client->getDid();
@@ -64,7 +65,7 @@ final class FeedSync
         // A record in another collection (the post was audio and is now a video, say) is not this one
         $rkey = $this->storedKey($client, $entity, $collection);
         if ($rkey === null && self::hasRecord($entity)) {
-            $this->remove($client, $entity);
+            $this->remove($client, $entity, $removals);
         }
         if ($rkey === null && !empty($entity->standardsitesync_record_gone)) {
             return PostSync::SKIPPED;

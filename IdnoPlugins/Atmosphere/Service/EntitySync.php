@@ -290,29 +290,29 @@ final class EntitySync
         }
 
         // The record of the post itself, in Idno's own lexicons, which Bluesky does not show
-        $outcome = $this->feed->sync($client, $entity, $wanted);
+        $this->removals->begin();
+        $outcome = $this->feed->sync($client, $entity, $this->removals, $wanted);
         $changed = $changed || in_array($outcome, $changes, true);
 
         // An audio post is also an episode of the member's podcast series
         if ($audio && in_array($this->episodes->sync($client, $entity, $user, $wanted), $changes, true)) {
             $changed = true;
         }
+        // A post that was audio and is not now (its file was replaced by a video) is no episode any more
+        if (!$audio && $outcome !== PostSync::SKIPPED && EpisodeSync::hasRecord($entity) && $wanted() && $this->episodes->remove($client, $entity, $this->removals)) {
+            $changed = true;
+        }
 
         // A post that was a standard.site document before it was this kind (an earlier version wrote a photo as one) has that document taken away: a
         // removal the PDS does not take now is kept on the member's list to try again, so the post forgets the document either way (the list does not
         // name the post: the document is never written again, so a post that is public and published is no reason to drop the removal)
-        $removedDocument = false;
         if ($outcome !== PostSync::SKIPPED && !empty($entity->standardsitesync_uri) && $wanted()) {
-            $this->removals->begin();
             $this->removals->delete($client, 'site.standard.document', $client->entityToRkey($entity));
             $entity->standardsitesync_uri = null;
-            $changed = $removedDocument = true;
+            $changed = true;
         }
-        if ($removedDocument) {
-            $this->removals->settle($user, $client);
-        } else {
-            Main::saveAfterSuccess($user, $client);
-        }
+        // Nothing to take away, or nothing that failed: the session is kept as after any write
+        $this->removals->settle($user, $client);
         if ($changed) {
             $this->keep($entity, true);
         }
