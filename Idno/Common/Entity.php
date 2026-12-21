@@ -1128,9 +1128,15 @@ namespace Idno\Common {
             // If you're not allowed to edit this entity, you shouldn't be able to save it
             if (!$overrideAccess && !$this->canEdit()) return false;
 
+            // What is stored now, before this save: whether everybody could read it then is told to the listeners of `updated`
+            $stored = (!empty($this->_id) && !($this instanceof User)) ? \Idno\Core\Idno::site()->db()->getRecord($this->_id) : null;
+            $wasPublic = is_array($stored)
+                ? (($stored['access'] ?? '') === 'PUBLIC' && in_array($stored['publish_status'] ?? 'published', ['', 'published'], true))
+                : null;
+
             // A copy read before the moderators took this down (or put it back) must not undo them: what is stored wins, unless this very object was
             // taken down or put back by moderate() or unmoderate()
-            if (!$this->keepStoredModeration($overrideAccess)) return false;
+            if (!$this->keepStoredModeration($overrideAccess, is_array($stored) ? $stored : null)) return false;
 
             // An entity the moderators have taken down stays hidden whatever a form, a request or a plugin set
             if ($this->isModerated()) {
@@ -1210,7 +1216,9 @@ namespace Idno\Common {
                 } else {
                     // `annotations_only`: the save changed nothing but the annotations (see saveAnnotations()): the listeners that tell other servers
                     // about the post's content have nothing to tell
-                    \Idno\Core\Idno::site()->events()->triggerEvent('updated', ['object' => $this, 'annotations_only' => $this->annotationsOnlySave]);
+                    // `was_public`: whether the stored post was published and readable by everybody before this save (null when that is not known):
+                    // a listener can tell a post that has just become public, or has just stopped being so, from one that was edited
+                    \Idno\Core\Idno::site()->events()->triggerEvent('updated', ['object' => $this, 'annotations_only' => $this->annotationsOnlySave, 'was_public' => $wasPublic]);
                 }
 
                 $this->moderationChangedNotSaved = false;
@@ -1230,13 +1238,9 @@ namespace Idno\Common {
          * @param  bool $overrideAccess
          * @return bool False if the save must not go on
          */
-        private function keepStoredModeration($overrideAccess)
+        private function keepStoredModeration($overrideAccess, ?array $stored)
         {
-            if ($this->moderationChangedNotSaved || $this instanceof User || empty($this->_id)) {
-                return true;
-            }
-            $stored = \Idno\Core\Idno::site()->db()->getRecord($this->_id);
-            if (!is_array($stored)) {
+            if ($this->moderationChangedNotSaved || $this instanceof User || empty($this->_id) || $stored === null) {
                 return true;
             }
             $status = $stored['moderation_status'] ?? '';

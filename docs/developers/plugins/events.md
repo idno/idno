@@ -67,7 +67,7 @@ These are events a plugin listens to most. The data is what the event carries.
 | `published` | A post has been published and syndicated | `object` |
 | `save` | A post is about to be stored. A falsy answer cancels the save (see below) | `object` |
 | `saved` | A new post is stored | `object` |
-| `updated` | A stored post is saved again | `object`, `annotations_only` |
+| `updated` | A stored post is saved again | `object`, `annotations_only`, `was_public` (whether the post was published and readable by everybody before this save: `true`, `false`, or `null` when that is not known) |
 | `delete` | A post is about to be deleted. A falsy answer cancels the delete | `object` |
 | `deleted` | A post is deleted | `object` |
 | `canEdit`, `canRead` | Asked when an entity decides if a member may edit or read it, for a member who is not the owner or an administrator. Answer `true` to allow; the answer so far is `false` | `object`, `user_id`, sometimes `access_group` |

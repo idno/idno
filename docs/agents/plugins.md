@@ -186,6 +186,11 @@ The Bridgy plugin was removed: it only knew Twitter and Facebook, which Bridgy n
 | `Http/InboxController.php` | The two inboxes, a member's and the shared one: the empty collection (GET) and deliveries (POST, exempt from the form token) |
 | `Entities/ActivityPubFollower.php` | Follower record entity: stored with the member's record id as `user_id` (`#[IndexedField('user_id')]`); the upgrade converts the public id a 1.x follower held in `user_uuid`, and every finder (`getByActorAndUser()`, `getFollowersForUser()`, `getFollowerCount()`, `getUniqueInboxesForUser()`, `removeForUser()`, which take the `User` or an id) matches `user_id` only |
 
+What a save sends to followers (`Main.php`, the `saved` and `updated` listeners): a new public, published post is a `Create`. A later save of a
+stored post reads `was_public` from the `updated` event (set by `Entity::save()` from the stored record): a post that was a draft or private until
+this save is a `Create` (a server ignores an `Update` of a post it never received), one that was public and still is an `Update`, and one that was
+public and is now private or a draft is a `Delete`. A takedown by the moderators sends its own `Delete` (`moderation/takedown`).
+
 ### Routes
 
 ```

@@ -116,21 +116,30 @@ class Main extends Plugin
             // A like, a reply or a webmention is no change of the post (the activity does not carry them): followers are not told of an Update
             if (!empty($eventdata['annotations_only'])) return;
 
-            if (!ActivityBuilder::isFederated($object)) return;
-            if ($object->getPublishStatus() !== 'published') return;
+            $wasPublic = $eventdata['was_public'] ?? null;
+            $federated = ActivityBuilder::isFederated($object) && $object->getPublishStatus() === 'published';
+
+            // A post followers were sent that is public no longer (made private, or taken back to a draft) is taken back from their servers. A
+            // takedown by the moderators sends its own Delete (moderation/takedown below).
+            $withdrawn = !$federated && $wasPublic === true && self::federates() && ActivityBuilder::isPost($object) && !$object->isModerated();
+            if (!$federated && !$withdrawn) return;
 
             // The save that puts a post back from a takedown is announced by the restoration's Create (moderation/restore below), not by an Update of a post the servers deleted
-            if ($object->takeRestoredNotSaved()) return;
+            if ($federated && $object->takeRestoredNotSaved()) return;
 
             $user = $object->getOwner();
             if (!$user || !($user instanceof User)) return;
+            if ($withdrawn && ($user->isBanned() || $user->isClosed())) return;
 
             try {
-                $activity = ActivityBuilder::buildUpdate($object);
+                // A post that was a draft, or private, until this save is new to the followers: an Update of a post they never received is ignored
+                $activity = $withdrawn
+                    ? ActivityBuilder::buildDelete($object)
+                    : ($wasPublic === false ? ActivityBuilder::buildCreate($object) : ActivityBuilder::buildUpdate($object));
                 if ($activity === null) return;
                 Delivery::deliverToFollowers($user, $activity);
             } catch (\Throwable $e) {
-                \Idno\Core\Idno::site()->logging()->error('ActivityPub: Error building Update activity: ' . $e->getMessage());
+                \Idno\Core\Idno::site()->logging()->error('ActivityPub: Error building the activity for a changed post: ' . $e->getMessage());
             }
         });
 

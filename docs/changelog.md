@@ -10,6 +10,8 @@ Unreleased
 ----------
 These changes are on the `dev` branch and will be part of the next release.
 
+* ActivityPub: a post written as a draft and published later reaches followers as a new post (it was sent as an edit of a post their servers had never received, which they ignore). A post that is made private, or taken back to a draft, is deleted from the servers it was sent to.
+* For plugin authors: the `updated` event carries `was_public`, whether the post was published and readable by everybody before the save.
 * Security: a PHP file inside `vendor/` is refused when it is asked for by its address. **Copy the new rule into your web server configuration if you keep your own** (`RewriteRule ^vendor/.*\.php$ - [F,NC]` on Apache; the samples in `warmup/webserver-configs/` have the nginx and Caddy forms).
 * The Micropub endpoint no longer writes what a request carried to the debug log.
 * A video embedded in the text of a post is as wide as the post and keeps its shape on a small screen.
