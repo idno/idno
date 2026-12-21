@@ -1,6 +1,6 @@
 # Idno: a social publishing platform
 
-![Idno - A social publishing platform](https://withknown.com/img/home/screens.png)
+Idno is an open source social publishing platform. Find out more at <https://idno.co/>.
 
 ## Installation 
 
