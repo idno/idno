@@ -29,7 +29,7 @@
         </div>
     {% elseif user.getID() == my_id %}
         <div class="idno-profile-bio">
-            <p style="color:var(--color-text-muted)">
+            <p class="idno-text-muted">
                 {{ t("You haven't described yourself yet.") }}
                 <a href="{{ user.getDisplayURL() }}/edit/">{{ t('Fill in your profile.') }}</a>
             </p>

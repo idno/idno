@@ -3,10 +3,10 @@
 <h4 class="idno-editor-heading">
 New status update
 </h4>
-<div class="idno-form-field" style="position:relative">
-<textarea name="body"  placeholder="Share a quick note or comment. You can use links and #hashtags." style="height:140px"
+<div class="idno-form-field idno-field-with-counter">
+<textarea name="body"  placeholder="Share a quick note or comment. You can use links and #hashtags." rows="5"
           class="bodyInput mentionable idno-textarea idno-textarea ctrl-enter-submit" id="body" required>Typed &lt;b&gt;text&lt;/b&gt; &quot;here&quot;</textarea>
-<span id="counter" style="display:none;position:absolute;bottom:0.5rem;right:0.75rem;font-size:var(--font-size-sm);color:var(--color-text-muted);pointer-events:none">
+<span id="counter" class="idno-char-counter" hidden>
 <span class="count"></span>
 </span>
 </div>
@@ -81,11 +81,11 @@ Private
 </div>
 </div>
 </div>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/status/edit" />
-<div style="display:flex;gap:0.5rem;margin-top:var(--spacing-section)">
+<div class="idno-button-row">
 <button type="submit" class="idno-btn idno-btn-primary" name="publish_status" value="published">
 Publish
 </button>
@@ -106,7 +106,7 @@ Cancel
         if (!bodyEl || !counterEl || typeof brevity === 'undefined') return;
         var len = brevity.tweetLength(bodyEl.value);
         if (len > 0) {
-            counterEl.style.display = '';
+            counterEl.hidden = false;
         }
         counterEl.querySelector('.count').textContent = len;
     }
@@ -154,7 +154,7 @@ Cancel
             }
             var spinner = document.getElementById('submit-spinner'); // drawn after this script
             if (spinner) {
-                spinner.style.display = on ? '' : 'none';
+                spinner.hidden = !on;
             }
             form.querySelectorAll('.btn-cancel').forEach(function (cancel) {
                 cancel.style.display = on ? 'none' : '';
@@ -222,7 +222,7 @@ Cancel
         });
     })();
 </script>
-<div id="submit-spinner" class="spinner " style="display:none">
+<div id="submit-spinner" class="spinner " hidden>
 <div class="bounce1"></div>
 <div class="bounce2"></div>
 <div class="bounce3"></div>

@@ -944,6 +944,48 @@
     max-width: 20rem;
   }
 
+  /* A row of webhook fields, and the small notes of the admin pages */
+  .idno-webhook-row {
+    margin-bottom: 0.75rem;
+  }
+
+  .idno-admin-note {
+    font-size: 0.875rem;
+  }
+
+  .idno-compact-list {
+    margin-top: 0.5rem;
+    padding-left: 1.25rem;
+    font-size: 0.875rem;
+  }
+
+  .idno-label-link {
+    color: #fff;
+  }
+
+  .idno-admin-sidebar-foot {
+    margin-top: auto;
+    padding: 0 0.75rem;
+  }
+
+  .idno-plugin-active {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    font-weight: 500;
+  }
+
+  .idno-theme-preview {
+    margin-top: 0.75rem;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .idno-theme-preview img {
+    width: 100%;
+    display: block;
+  }
+
   /* The About page: the logo beside what Idno is and the version. */
   .idno-admin-about {
     display: flex;

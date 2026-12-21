@@ -333,7 +333,7 @@ final class ProfileAnswersTest extends ProfileSiteCase
     /** A body without the hidden forms of its action links (an XHR answer prints each beside its link, a page in its footer). */
     private static function withoutHiddenLinkForms(string $body): string
     {
-        return (string) preg_replace('~<form [^>]*style="display: none; margin: 0; padding: 0"[^>]*>.*?</form>\n?~s', '', $body);
+        return (string) preg_replace('~<form [^>]*hidden[^>]*>.*?</form>\n?~s', '', $body);
     }
 
     /**

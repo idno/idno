@@ -5,7 +5,7 @@ Edit audio
 <span class="idno-badge-draft">Draft</span>
 </h4>
 <div class="idno-form-field image-file-input">
-<label class="idno-btn idno-btn-ghost" for="media" style="width:100%;justify-content:center;cursor:pointer">
+<label class="idno-btn idno-btn-ghost idno-file-choose" for="media">
 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
 <span id="media-filename">Choose different audio</span>
 <input
@@ -223,11 +223,11 @@ Private
 </div>
 </div>
 </div>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/media/edit" />
-<div style="display:flex;gap:0.5rem;margin-top:var(--spacing-section)">
+<div class="idno-button-row">
 <button type="submit" class="idno-btn idno-btn-primary" name="publish_status" value="published">
 Publish
 </button>
@@ -280,7 +280,7 @@ Delete draft</a>
             }
             var spinner = document.getElementById('submit-spinner'); // drawn after this script
             if (spinner) {
-                spinner.style.display = on ? '' : 'none';
+                spinner.hidden = !on;
             }
             form.querySelectorAll('.btn-cancel').forEach(function (cancel) {
                 cancel.style.display = on ? 'none' : '';
@@ -348,7 +348,7 @@ Delete draft</a>
         });
     })();
 </script>
-<div id="submit-spinner" class="spinner " style="display:none">
+<div id="submit-spinner" class="spinner " hidden>
 <div class="bounce1"></div>
 <div class="bounce2"></div>
 <div class="bounce3"></div>

@@ -443,13 +443,13 @@ final class BuiltInLookTest extends RenderedSiteTestCase
             $this->assertSame('post', strtolower($forms[$id]->getAttribute('method')));
             $names = array_map(static fn (\DOMElement $field): string => $field->getAttribute('name'), iterator_to_array($forms[$id]->getElementsByTagName('input')));
             $this->assertContains('__bTk', $names, 'and the form is signed');
-            $this->assertSame(1, preg_match('#<a data-form-id="' . $id . '"[^>]*>(?:(?!</a>).)*</a>\s*<form action="[^"]*" style="display: none; margin: 0; padding: 0" id="' . $id . '"#s', $xhr->body), 'the form follows its link');
+            $this->assertSame(1, preg_match('#<a data-form-id="' . $id . '"[^>]*>(?:(?!</a>).)*</a>\s*<form action="[^"]*" hidden id="' . $id . '"#s', $xhr->body), 'the form follows its link');
         }
 
         // A page draws the same form once, in its shell: where the link is not followed by it
         $page = $this->site()->request('GET', $paths['status'], ['Cookie' => $cookie]);
         $this->assertSame(200, $page->status);
-        $this->assertSame(substr_count($page->body, 'data-form-id="'), substr_count($page->body, 'style="display: none; margin: 0; padding: 0" id="f'), 'a page has one form for each link');
+        $this->assertSame(substr_count($page->body, 'data-form-id="'), substr_count($page->body, 'hidden id="f'), 'a page has one form for each link');
         $this->assertSame(0, preg_match('#<a data-form-id="[^"]*"[^>]*>(?:(?!</a>).)*</a>\s*<form action="#s', $page->body), 'in the page the forms are the shell\'s, not printed beside their links');
     }
 

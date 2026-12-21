@@ -26,6 +26,25 @@
     max-width: 52rem;
   }
 
+  .idno-modal-sm {
+    max-width: 32rem;
+  }
+
+  /* The pick-a-post-type grid of the New Post box, and one card in it */
+  .idno-compose-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-gap);
+  }
+
+  .idno-compose-card {
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-gap);
+    cursor: pointer;
+  }
+
   .idno-modal-header {
     display: flex;
     align-items: center;

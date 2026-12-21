@@ -145,7 +145,7 @@ final class SiteLanguageTest extends PrivateSiteTestCase
             $this->assertSame(302, $post->status, $this->serverLog());
             $this->assertSame('de_DE', $this->storedLanguage(), 'the language is as it was: ' . json_encode($bad));
             $next = $this->site()->request('GET', 'admin/', ['Cookie' => $cookie]);
-            $this->assertStringContainsString('class="idno-message"', $next->body, 'the administrator is told');
+            $this->assertStringContainsString('class="idno-message ', $next->body, 'the administrator is told');
             $this->assertStringContainsString('value="Saved Anyway"', $next->body, 'the other fields are saved');
             $this->storeSettings(['title' => 'Before']);
         }

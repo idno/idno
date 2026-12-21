@@ -94,7 +94,7 @@ Fixture Site
 <span>About</span>
 </a>
 </nav>
-<div style="margin-top:auto;padding:0 0.75rem">
+<div class="idno-admin-sidebar-foot">
 <a href="{site}/" class="idno-admin-nav-item">
 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
 <span>Back to site</span>
@@ -221,10 +221,10 @@ Site configuration</h1>
 </div>
 </div>
 </div>
-<div style="margin-top:var(--spacing-section)">
+<div class="idno-section-top">
 <button type="submit" class="idno-btn idno-btn-primary">Save updates</button>
 </div>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/admin/" />

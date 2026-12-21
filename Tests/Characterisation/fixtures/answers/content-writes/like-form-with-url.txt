@@ -148,11 +148,11 @@ Private
 </div>
 </div>
 </div>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/like/edit" />
-<div style="display:flex;gap:0.5rem;margin-top:var(--spacing-section)">
+<div class="idno-button-row">
 <button type="submit" class="idno-btn idno-btn-primary" name="publish_status" value="published">
 Publish
 </button>
@@ -201,7 +201,7 @@ Cancel
             }
             var spinner = document.getElementById('submit-spinner'); // drawn after this script
             if (spinner) {
-                spinner.style.display = on ? '' : 'none';
+                spinner.hidden = !on;
             }
             form.querySelectorAll('.btn-cancel').forEach(function (cancel) {
                 cancel.style.display = on ? 'none' : '';
@@ -269,7 +269,7 @@ Cancel
         });
     })();
 </script>
-<div id="submit-spinner" class="spinner " style="display:none">
+<div id="submit-spinner" class="spinner " hidden>
 <div class="bounce1"></div>
 <div class="bounce2"></div>
 <div class="bounce3"></div>
@@ -281,7 +281,7 @@ Cancel
             urlInput.addEventListener('change', function () {
                 if (urlInput.value) {
                     var spinner = document.querySelector('.bookmark-title-spinner');
-                    if (spinner) spinner.style.display = '';
+                    if (spinner) spinner.hidden = false;
                     fetch('{site}\/like\/callback\/\u003Furl\u003D' + encodeURIComponent(urlInput.value))
                         .then(function(r) { return r.json(); })
                         .then(function(data) {
@@ -290,7 +290,7 @@ Cancel
                             var spinnerContainer = document.querySelector('.bookmark-spinner-container');
                             if (spinnerContainer) spinnerContainer.innerHTML = ' ';
                             var titleContainer = document.querySelector('.bookmark-title-container');
-                            if (titleContainer) titleContainer.style.display = '';
+                            if (titleContainer) titleContainer.hidden = false;
                             var unfurl = urlInput.closest('form').querySelector('.unfurl');
                             if (unfurl && typeof Unfurl !== 'undefined') {
                                 unfurl.setAttribute('data-url', urlInput.value);
@@ -301,7 +301,7 @@ Cancel
                             var spinnerContainer = document.querySelector('.bookmark-spinner-container');
                             if (spinnerContainer) spinnerContainer.innerHTML = ' ';
                             var titleContainer = document.querySelector('.bookmark-title-container');
-                            if (titleContainer) titleContainer.style.display = '';
+                            if (titleContainer) titleContainer.hidden = false;
                         });
                 }
             });

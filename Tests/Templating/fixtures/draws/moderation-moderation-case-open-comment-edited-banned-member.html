@@ -90,7 +90,7 @@ since 8 Mar 2026</p>
 <form method="post" action="https://example.com/admin/moderation/case/1/action" class="mod-note-form">
 <label class="mod-sr" for="mod-note">Add a note for other moderators</label>
 <textarea id="mod-note" class="mod-textarea" name="note" rows="2" maxlength="2000" placeholder="Add a note for other moderators" required></textarea>
-<input type="hidden" name="action" value="note"><input type="hidden" name="revision" value="2"><span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="action" value="note"><input type="hidden" name="revision" value="2"><span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="https://example.com/admin/moderation/case/1/action" />
@@ -100,7 +100,7 @@ since 8 Mar 2026</p>
 </div>
 </div>
 <div class="mod-actions" role="group" aria-label="Actions">
-<form method="post" action="https://example.com/admin/moderation/case/1/action"><input type="hidden" name="action" value="dismiss"><input type="hidden" name="revision" value="2"><span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<form method="post" action="https://example.com/admin/moderation/case/1/action"><input type="hidden" name="action" value="dismiss"><input type="hidden" name="revision" value="2"><span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="https://example.com/admin/moderation/case/1/action" />
@@ -109,7 +109,7 @@ since 8 Mar 2026</p>
                   data-mod-confirm-title="Remove this comment?"
                   data-mod-confirm-text="It will disappear from the post. &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039; gets an email with the reason if they are a member here. You can restore it later."
                   data-mod-confirm-button="Remove comment">
-<input type="hidden" name="action" value="remove"><input type="hidden" name="revision" value="2"><span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="action" value="remove"><input type="hidden" name="revision" value="2"><span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="https://example.com/admin/moderation/case/1/action" />

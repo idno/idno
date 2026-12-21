@@ -26,7 +26,7 @@
         {% endif %}
 
         <div class="bookmark-title-container idno-form-field"
-                {% if not entity_value(object, 'pageTitle') and not entity_value(object, '_id') and (not url and not entity_value(object, 'body')) %}style="display:none"{% endif %}>
+                {% if not entity_value(object, 'pageTitle') and not entity_value(object, '_id') and (not url and not entity_value(object, 'body')) %}hidden{% endif %}>
             <label class="idno-label" for="title">
                 {{ t('Title') }}
             </label>
@@ -60,7 +60,7 @@
 
         {{ form_token('/like/edit') }}
 
-        <div style="display:flex;gap:0.5rem;margin-top:var(--spacing-section)">
+        <div class="idno-button-row">
             <button type="submit" class="idno-btn idno-btn-primary" name="publish_status" value="published">
                 {{ t('Publish') }}
             </button>
@@ -83,7 +83,7 @@
             urlInput.addEventListener('change', function () {
                 if (urlInput.value) {
                     var spinner = document.querySelector('.bookmark-title-spinner');
-                    if (spinner) spinner.style.display = '';
+                    if (spinner) spinner.hidden = false;
                     fetch('{{ site_url('like/callback/?url=')|e('js') }}' + encodeURIComponent(urlInput.value))
                         .then(function(r) { return r.json(); })
                         .then(function(data) {
@@ -92,7 +92,7 @@
                             var spinnerContainer = document.querySelector('.bookmark-spinner-container');
                             if (spinnerContainer) spinnerContainer.innerHTML = ' ';
                             var titleContainer = document.querySelector('.bookmark-title-container');
-                            if (titleContainer) titleContainer.style.display = '';
+                            if (titleContainer) titleContainer.hidden = false;
                             var unfurl = urlInput.closest('form').querySelector('.unfurl');
                             if (unfurl && typeof Unfurl !== 'undefined') {
                                 unfurl.setAttribute('data-url', urlInput.value);
@@ -103,7 +103,7 @@
                             var spinnerContainer = document.querySelector('.bookmark-spinner-container');
                             if (spinnerContainer) spinnerContainer.innerHTML = ' ';
                             var titleContainer = document.querySelector('.bookmark-title-container');
-                            if (titleContainer) titleContainer.style.display = '';
+                            if (titleContainer) titleContainer.hidden = false;
                         });
                 }
             });

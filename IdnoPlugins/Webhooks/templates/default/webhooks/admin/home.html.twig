@@ -6,7 +6,7 @@
 <div class="idno-admin-card">
     <h2 class="idno-admin-card-title">{{ t('About webhooks') }}</h2>
     <p>{{ t('When content is syndicated via Webhooks, the external URL is sent the following data:') }}</p>
-    <ul style="margin-top:0.5rem;padding-left:1.25rem;font-size:0.875rem;">
+    <ul class="idno-compact-list">
         {% for field, meaning in {'text': t('the text of the update'), 'username': t('the username of the account holder'), 'icon_url': t("the URL of the user's icon"), 'content_type': t('the type of content being sent')} %}
         {% set name %}<strong>{{ field }}</strong>{% endset %}
         <li>{{ t_html('%1$s: %2$s', [name, meaning]) }}</li>
@@ -28,32 +28,31 @@
 
     <form action="" method="post">
         <template x-for="(wh, index) in webhooks" :key="index">
-            <div style="display:flex;gap:0.5rem;align-items:start;margin-bottom:0.75rem;">
-                <div style="flex:1;">
+            <div class="idno-inline-form-row idno-webhook-row">
+                <div class="idno-grow">
                     <input type="text" :name="'titles[]'" x-model="wh.title"
                            placeholder="{{ t('Name of this webhook') }}"
-                           class="idno-input" style="width:100%;">
+                           class="idno-input">
                 </div>
-                <div style="flex:2;">
+                <div class="idno-grow-2">
                     <input type="text" :name="'webhooks[]'" x-model="wh.url"
                            placeholder="{{ t('Webhook URL') }}"
-                           class="idno-input" style="width:100%;">
+                           class="idno-input">
                 </div>
-                <button type="button" @click="webhooks.splice(index, 1)" class="idno-btn"
-                        style="color:var(--color-danger,#dc2626);border-color:var(--color-danger,#dc2626);flex-shrink:0;"
+                <button type="button" @click="webhooks.splice(index, 1)" class="idno-btn idno-btn-remove"
                         x-show="webhooks.length > 1">
                     ✕
                 </button>
             </div>
         </template>
 
-        <p style="margin-top:0.5rem;">
-            <a href="#" @click.prevent="webhooks.push({title:'', url:''})" style="font-size:0.875rem;">
+        <p class="idno-space-top-sm">
+            <a href="#" @click.prevent="webhooks.push({title:'', url:''})" class="idno-admin-note">
                 + {{ t('Add another webhook') }}
             </a>
         </p>
 
-        <div class="idno-form-actions" style="margin-top:1rem;">
+        <div class="idno-form-actions idno-section-top">
             {{ form_token('/admin/webhooks/') }}
             <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save webhooks') }}</button>
         </div>

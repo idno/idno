@@ -586,7 +586,7 @@ Private
 </div>
 </div>
 </div>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/event/edit" />
@@ -644,7 +644,7 @@ Delete draft</a>
             }
             var spinner = document.getElementById('submit-spinner'); // drawn after this script
             if (spinner) {
-                spinner.style.display = on ? '' : 'none';
+                spinner.hidden = !on;
             }
             form.querySelectorAll('.btn-cancel').forEach(function (cancel) {
                 cancel.style.display = on ? 'none' : '';
@@ -712,7 +712,7 @@ Delete draft</a>
         });
     })();
 </script>
-<div id="submit-spinner" class="spinner " style="display:none">
+<div id="submit-spinner" class="spinner " hidden>
 <div class="bounce1"></div>
 <div class="bounce2"></div>
 <div class="bounce3"></div>

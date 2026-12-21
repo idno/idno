@@ -9,7 +9,7 @@
 
             {# image-file-input is the look's rule that hides the native file field behind its label button #}
             <div class="idno-form-field image-file-input">
-                <label class="idno-btn idno-btn-ghost" for="media" style="width:100%;justify-content:center;cursor:pointer">
+                <label class="idno-btn idno-btn-ghost idno-file-choose" for="media">
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
                     <span id="media-filename">{% if not entity_value(object, '_id') %}{{ t('Upload audio') }}{% else %}{{ t('Choose different audio') }}{% endif %}</span>
                     {{ idno_include('forms/input/file', {
@@ -51,7 +51,7 @@
 
             {{ form_token('/media/edit') }}
 
-            <div style="display:flex;gap:0.5rem;margin-top:var(--spacing-section)">
+            <div class="idno-button-row">
                 <button type="submit" class="idno-btn idno-btn-primary" name="publish_status" value="published">
                     {{ t('Publish') }}
                 </button>

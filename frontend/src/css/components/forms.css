@@ -59,6 +59,58 @@
     cursor: pointer;
   }
 
+  /* A small button that opens the file chooser, its field hidden inside */
+  .idno-file-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--color-border, #d1d5db);
+    border-radius: 6px;
+    font-size: 0.875rem;
+  }
+
+  /* A text field and its button on one line */
+  .idno-form-row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .idno-grow {
+    flex: 1;
+  }
+
+  .idno-grow-2 {
+    flex: 2;
+  }
+
+  .idno-input-start {
+    text-align: left;
+  }
+
+  /* A tall field for code */
+  .idno-code-editor {
+    height: 20em;
+    font-family: 'SF Mono', 'Fira Code', Courier, monospace;
+    font-size: 0.8125rem;
+    resize: vertical;
+  }
+
+  /* The field the character counter sits in, and the counter in its corner */
+  .idno-field-with-counter {
+    position: relative;
+  }
+
+  .idno-char-counter {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.75rem;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    pointer-events: none;
+  }
+
   .idno-checkbox-group {
     display: flex;
     align-items: center;

@@ -20,19 +20,19 @@ x-powered-by: https://idno.co
 <main class="idno-main">
 <div class="idno-feed h-feed">
 <div id="page-messages">
-<div class="idno-message" style="background:var(--color-info-bg, #eff6ff);color:var(--color-info-text, #1e40af);border-color:var(--color-info-border, #bfdbfe);border:1px solid;border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:0.75rem;display:flex;align-items:flex-start;gap:0.5rem;font-size:var(--font-size-sm)"
+<div class="idno-message idno-message-info"
      x-data="{ show: true }" x-show="show" x-cloak>
-<span style="flex:1">Your draft has been saved.</span>
-<button type="button" x-on:click="show = false" style="background:none;border:none;cursor:pointer;padding:0;line-height:1;font-size:1.25rem;opacity:0.5;color:inherit" aria-label="Dismiss">&times;</button>
+<span class="idno-message-text">Your draft has been saved.</span>
+<button type="button" x-on:click="show = false" class="idno-message-close" aria-label="Dismiss">&times;</button>
 </div>
 </div>
 <a name="pagecontent"></a>
 <h1 class="idno-admin-page-title">Your Drafts</h1>
 <div class="idno-grid">
 <div class="idno-entry">
-<div style="display:flex;justify-content:space-between;align-items:center">
+<div class="idno-draft-row">
 <div>
-<a href="{site}/entry/edit/{post-id:entry-create-draft}" style="font-weight:600;color:var(--color-text-strong);text-decoration:none">
+<a href="{site}/entry/edit/{post-id:entry-create-draft}" class="idno-text-strong idno-link-plain">
 Bob writes a unfinished article
 </a>
 <div class="idno-entry-meta">
@@ -46,9 +46,9 @@ Edit
 </div>
 </div>
 <div class="idno-entry">
-<div style="display:flex;justify-content:space-between;align-items:center">
+<div class="idno-draft-row">
 <div>
-<a href="{site}/status/edit/{post-id:reply-create-draft}" style="font-weight:600;color:var(--color-text-strong);text-decoration:none">
+<a href="{site}/status/edit/{post-id:reply-create-draft}" class="idno-text-strong idno-link-plain">
 Bob replies with a unfinished answer.
 </a>
 <div class="idno-entry-meta">
@@ -62,9 +62,9 @@ Edit
 </div>
 </div>
 <div class="idno-entry">
-<div style="display:flex;justify-content:space-between;align-items:center">
+<div class="idno-draft-row">
 <div>
-<a href="{site}/status/edit/{post-id:status-create-draft}" style="font-weight:600;color:var(--color-text-strong);text-decoration:none">
+<a href="{site}/status/edit/{post-id:status-create-draft}" class="idno-text-strong idno-link-plain">
 Bob writes a unfinished note.
 </a>
 <div class="idno-entry-meta">
@@ -78,9 +78,9 @@ Edit
 </div>
 </div>
 <div class="idno-entry">
-<div style="display:flex;justify-content:space-between;align-items:center">
+<div class="idno-draft-row">
 <div>
-<a href="{site}/status/edit/00000000000040008000000000000044" style="font-weight:600;color:var(--color-text-strong);text-decoration:none">
+<a href="{site}/status/edit/00000000000040008000000000000044" class="idno-text-strong idno-link-plain">
 Bob has a draft he has not ...
 </a>
 <div class="idno-entry-meta">
@@ -94,9 +94,9 @@ Edit
 </div>
 </div>
 <div class="idno-entry">
-<div style="display:flex;justify-content:space-between;align-items:center">
+<div class="idno-draft-row">
 <div>
-<a href="{site}/entry/edit/00000000000040008000000000000069" style="font-weight:600;color:var(--color-text-strong);text-decoration:none">
+<a href="{site}/entry/edit/00000000000040008000000000000069" class="idno-text-strong idno-link-plain">
 Bob&#039;s unfinished article
 </a>
 <div class="idno-entry-meta">

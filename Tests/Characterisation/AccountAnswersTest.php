@@ -146,8 +146,8 @@ final class AccountAnswersTest extends PermalinkSiteCase
         $this->save('save-email-invalid', 'save-email-invalid-next', 'member', ['name' => 'Carol Invalid', 'email' => 'not an address', 'current_password' => $own]);
         // one error (the refused address) and one success (the name that was saved) wait for the next page
         $body = (string) $this->lastNext?->body;
-        $this->assertSame(1, substr_count($body, '--color-error-bg'), 'the refused address is said to be refused');
-        $this->assertSame(1, substr_count($body, '--color-info-bg'), 'what was saved is said to be saved');
+        $this->assertSame(1, substr_count($body, 'idno-message-danger'), 'the refused address is said to be refused');
+        $this->assertSame(1, substr_count($body, 'idno-message-info'), 'what was saved is said to be saved');
         $this->assertSame('carol-new@example.com', $this->stored('caroltwo', 'email'));
 
         // a password: too short, too long to store, then a good one (the session that changes it stays signed in)

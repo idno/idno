@@ -86,7 +86,7 @@ If you plan on adding many pages, you may want to group them under categories. H
 <form action="{site}/admin/staticpages/add/" method="post" class="staticpages-inline-form">
 <input type="text" name="category" x-ref="newCategory" placeholder="Name of category to add" class="idno-input staticpages-new-category" required>
 <button type="submit" class="idno-btn idno-btn-primary">Add</button>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/admin/staticpages/add" />
@@ -125,7 +125,7 @@ If you plan on adding many pages, you may want to group them under categories. H
 <input type="hidden" name="category" value="Docs">
 <button type="submit" class="idno-btn idno-btn-primary staticpages-smaller-button">Save</button>
 <button type="button" @click="editing = false" class="idno-btn staticpages-smaller-button">Cancel</button>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/admin/staticpages/edit" />
@@ -156,7 +156,7 @@ If you plan on adding many pages, you may want to group them under categories. H
 <input type="hidden" name="category" value="News">
 <button type="submit" class="idno-btn idno-btn-primary staticpages-smaller-button">Save</button>
 <button type="button" @click="editing = false" class="idno-btn staticpages-smaller-button">Cancel</button>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/admin/staticpages/edit" />
@@ -176,7 +176,7 @@ If you plan on adding many pages, you may want to group them under categories. H
 </tbody>
 </table>
 </div>
-<form id="staticpages-reorder-token" hidden><span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<form id="staticpages-reorder-token" hidden><span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/admin/staticpages/reorder" />

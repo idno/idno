@@ -18,10 +18,10 @@ x-powered-by: https://idno.co
 <main class="idno-main">
 <div class="idno-feed h-feed">
 <div id="page-messages">
-<div class="idno-message" style="background:var(--color-info-bg, #eff6ff);color:var(--color-info-text, #1e40af);border-color:var(--color-info-border, #bfdbfe);border:1px solid;border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:0.75rem;display:flex;align-items:flex-start;gap:0.5rem;font-size:var(--font-size-sm)"
+<div class="idno-message idno-message-info"
      x-data="{ show: true }" x-show="show" x-cloak>
-<span style="flex:1">Your selected category wasn't found in the list.</span>
-<button type="button" x-on:click="show = false" style="background:none;border:none;cursor:pointer;padding:0;line-height:1;font-size:1.25rem;opacity:0.5;color:inherit" aria-label="Dismiss">&times;</button>
+<span class="idno-message-text">Your selected category wasn't found in the list.</span>
+<button type="button" x-on:click="show = false" class="idno-message-close" aria-label="Dismiss">&times;</button>
 </div>
 </div>
 <a name="pagecontent"></a>
@@ -127,7 +127,7 @@ Private
 </div>
 </div>
 </div>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/staticpages/edit" />
@@ -173,7 +173,7 @@ Private
             }
             var spinner = document.getElementById('submit-spinner'); // drawn after this script
             if (spinner) {
-                spinner.style.display = on ? '' : 'none';
+                spinner.hidden = !on;
             }
             form.querySelectorAll('.btn-cancel').forEach(function (cancel) {
                 cancel.style.display = on ? 'none' : '';
@@ -241,7 +241,7 @@ Private
         });
     })();
 </script>
-<div id="submit-spinner" class="spinner " style="display:none">
+<div id="submit-spinner" class="spinner " hidden>
 <div class="bounce1"></div>
 <div class="bounce2"></div>
 <div class="bounce3"></div>

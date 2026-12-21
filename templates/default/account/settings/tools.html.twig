@@ -17,7 +17,7 @@
 
 {{ idno_include('account/settings/tools/list') }}
 
-<div class="idno-admin-card" style="margin-top: 1.5rem;">
+<div class="idno-admin-card idno-space-top-lg">
     <h2>API</h2>
 
     <div class="idno-form-group">
@@ -27,7 +27,7 @@
         </form>
         {% if entity_value(user, 'apikey') %}
             {% set confirmText = t('Revoking this key will mean you must update any applications that use this key!') %}
-            <div style="margin-top: 0.5rem;">{{ action_link(current_url(), t('Revoke'), {_method: 'revoke'}, {method: 'POST', class: 'idno-btn-disable', confirm: true, 'confirm-text': confirmText}) }}</div>
+            <div class="idno-space-top-sm">{{ action_link(current_url(), t('Revoke'), {_method: 'revoke'}, {method: 'POST', class: 'idno-btn-disable', confirm: true, 'confirm-text': confirmText}) }}</div>
         {% endif %}
     </div>
 </div>

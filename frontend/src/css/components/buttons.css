@@ -64,6 +64,24 @@
     font-size: var(--font-size-sm);
   }
 
+  .idno-btn-block {
+    width: 100%;
+  }
+
+  /* The row of buttons under an edit form: Publish, Save as draft, Cancel */
+  .idno-button-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: var(--spacing-section);
+  }
+
+  /* The small button that removes a row from a list */
+  .idno-btn-remove {
+    color: var(--color-danger, #dc2626);
+    border-color: var(--color-danger, #dc2626);
+    flex-shrink: 0;
+  }
+
   .idno-btn-lg {
     padding: 0.75rem 1.5rem;
     font-size: var(--font-size-base);

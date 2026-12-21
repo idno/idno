@@ -20,10 +20,10 @@ x-powered-by: https://idno.co
 <main class="idno-admin-main">
 <div class="idno-admin-content">
 <div id="page-messages">
-<div class="idno-message" style="background:var(--color-error-bg, #fef2f2);color:var(--color-error-text, #991b1b);border-color:var(--color-error-border, #fecaca);border:1px solid;border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:0.75rem;display:flex;align-items:flex-start;gap:0.5rem;font-size:var(--font-size-sm)"
+<div class="idno-message idno-message-danger"
      x-data="{ show: true }" x-show="show" x-cloak>
-<span style="flex:1">Choose where your file comes from: WordPress or Blogger.</span>
-<button type="button" x-on:click="show = false" style="background:none;border:none;cursor:pointer;padding:0;line-height:1;font-size:1.25rem;opacity:0.5;color:inherit" aria-label="Dismiss">&times;</button>
+<span class="idno-message-text">Choose where your file comes from: WordPress or Blogger.</span>
+<button type="button" x-on:click="show = false" class="idno-message-close" aria-label="Dismiss">&times;</button>
 </div>
 </div>
 <h1 class="idno-admin-page-title">Import</h1>
@@ -44,7 +44,7 @@ Upload a WordPress XML file and turn it into Idno posts. An RSS file exported fr
 <input type="file" name="import" accept=".xml,.atom,.rss" class="idno-input">
 </div>
 <div class="idno-form-group">
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/admin/import" />
@@ -64,7 +64,7 @@ Upload a Blogger XML file and turn it into Idno posts.
 <input type="file" name="import" accept=".xml,.atom" class="idno-input">
 </div>
 <div class="idno-form-group">
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/admin/import" />

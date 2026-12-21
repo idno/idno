@@ -1,5 +1,5 @@
-{% set unique_id = unique_id ? unique_id : 'body' ~ random(9999) %}{% set height = height ? height : 500 %}{% set placeholder = placeholder ? placeholder : t('Share something brilliant...') %}
+{% set unique_id = unique_id ? unique_id : 'body' ~ random(9999) %}{% set height = height ? height : 500 %}{# a row is 22.5px of line, the field 18px of padding and border #}{% set rows = max(3, ((height|to_int - 18) / 22.5)|round) %}{% set placeholder = placeholder ? placeholder : t('Share something brilliant...') %}
 
-<textarea name="{{ name }}"  placeholder="{{ placeholder }}" style="height:{{ height|to_int }}px"
+<textarea name="{{ name }}"  placeholder="{{ placeholder }}" rows="{{ rows }}"
           class="bodyInput mentionable idno-textarea {{ class ? class : '' }}" id="{{ unique_id }}" {{ required ? 'required' : '' }}>{{ value is not empty ? value : '' }}</textarea>
 {% do forget_variables(['unique_id', 'class', 'height', 'placeholder', 'value', 'required', 'name']) %}

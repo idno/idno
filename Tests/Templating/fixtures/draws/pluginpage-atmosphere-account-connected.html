@@ -25,7 +25,7 @@ Status updates, videos, audio and photos are saved to your account too, as recor
 </dl>
 </details>
 <form action="{site}/account/settings/atmosphere/disconnect/" method="post" class="idno-form-spaced-more">
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/account/settings/atmosphere/disconnect/" />
@@ -38,7 +38,7 @@ Disconnect
 <div class="idno-admin-card">
 <h2 class="idno-admin-card-title">Bluesky</h2>
 <form action="{site}/account/settings/atmosphere/" method="post">
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/account/settings/atmosphere/" />
@@ -57,7 +57,7 @@ Also post my status updates, videos, audio and photos to Bluesky
 <h2 class="idno-admin-card-title">Sync older posts</h2>
 <p>Already have posts on this site? You can sync them all at once. Posts that have already been synced will be skipped, so it&#039;s safe to run this more than once.</p>
 <form action="{site}/account/settings/atmosphere/backfill/" method="post" class="idno-form-spaced">
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/account/settings/atmosphere/backfill/" />

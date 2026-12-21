@@ -837,9 +837,9 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
         $this->assertSame('0', $value['maxlength']);
         $this->assertSame('0', $value['min']);
 
-        $style = $attributes($drawn['height'], 'textarea')['style'];
-        $this->assertSame('height:1px', $style, 'a height is a number: what follows it is not a declaration');
-        $this->assertSame('height:300px', $attributes($drawn['height, a number'], 'textarea')['style']);
+        $rows = $attributes($drawn['height'], 'textarea')['rows'];
+        $this->assertSame('3', $rows, 'a height is a number: what follows it is not printed');
+        $this->assertSame('13', $attributes($drawn['height, a number'], 'textarea')['rows'], 'a height in pixels becomes the rows that fill it');
     }
 
     /**

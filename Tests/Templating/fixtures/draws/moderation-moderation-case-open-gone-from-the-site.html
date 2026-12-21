@@ -86,7 +86,7 @@ Saved copy from when it was first reported.
 <form method="post" action="https://example.com/admin/moderation/case/1/action" class="mod-note-form">
 <label class="mod-sr" for="mod-note">Add a note for other moderators</label>
 <textarea id="mod-note" class="mod-textarea" name="note" rows="2" maxlength="2000" placeholder="Add a note for other moderators" required></textarea>
-<input type="hidden" name="action" value="note"><input type="hidden" name="revision" value="2"><span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="action" value="note"><input type="hidden" name="revision" value="2"><span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="https://example.com/admin/moderation/case/1/action" />
@@ -96,7 +96,7 @@ Saved copy from when it was first reported.
 </div>
 </div>
 <div class="mod-actions" role="group" aria-label="Actions">
-<form method="post" action="https://example.com/admin/moderation/case/1/action"><input type="hidden" name="action" value="dismiss"><input type="hidden" name="revision" value="2"><span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<form method="post" action="https://example.com/admin/moderation/case/1/action"><input type="hidden" name="action" value="dismiss"><input type="hidden" name="revision" value="2"><span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="https://example.com/admin/moderation/case/1/action" />
@@ -113,7 +113,7 @@ Saved copy from when it was first reported.
 <textarea id="mod-ban-reason" class="mod-textarea" name="ban_reason" rows="2" maxlength="2000"></textarea>
 <label class="mod-check"><input type="checkbox" name="notify" value="1" checked>
 <span>Email them to say their account was banned, with the reason category</span></label>
-<input type="hidden" name="action" value="ban"><input type="hidden" name="revision" value="2"><span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="action" value="ban"><input type="hidden" name="revision" value="2"><span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="https://example.com/admin/moderation/case/1/action" />

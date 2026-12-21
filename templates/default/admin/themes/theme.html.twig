@@ -32,15 +32,15 @@
         </div>
         <div class="idno-plugin-action">
             {% if isActive %}
-                <span style="font-size: var(--font-size-sm); color: var(--color-text-secondary); font-weight: 500;">{{ t('Active') }}</span>
+                <span class="idno-plugin-active">{{ t('Active') }}</span>
             {% else %}
                 {{ action_link(site_url() ~ 'admin/themes/', t('Enable'), {theme: shortname, action: 'install'}, {class: 'idno-btn-enable'}) }}
             {% endif %}
         </div>
     </div>
     {% if src %}
-        <div style="margin-top: 0.75rem; border-radius: var(--radius-sm); overflow: hidden; border: 1px solid var(--color-border-subtle);">
-            <img src="{{ src }}" alt="{{ t('%s preview', [desc['name']]) }}" style="width: 100%; display: block;">
+        <div class="idno-theme-preview">
+            <img src="{{ src }}" alt="{{ t('%s preview', [desc['name']]) }}">
         </div>
     {% endif %}
 </div>

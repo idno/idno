@@ -13,7 +13,7 @@ Status updates, videos, audio and photos are saved to your account too, as recor
 <p>To start syncing, enter the handle for your AT Protocol account (this is usually your Bluesky handle, like
 <strong>yourname.bsky.social</strong>). You'll be taken to your server to approve the connection, then brought back here.</p>
 <form action="{site}/account/settings/atmosphere/" method="post" class="idno-form-spaced">
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="/account/settings/atmosphere/" />

@@ -135,7 +135,7 @@ final class AtmosphereSiteTest extends PrivateSiteTestCase
         $page = $this->site()->request('GET', 'account/settings/atmosphere/', ['Cookie' => $cookie]);
 
         $this->assertStringNotContainsString('EVIL-WORDS-FROM-THE-ADDRESS', $page->body);
-        $this->assertMatchesRegularExpression('~id="page-messages">\s*<div class="idno-message"~', $page->body, 'the refused return is answered with a message');
+        $this->assertMatchesRegularExpression('~id="page-messages">\s*<div class="idno-message ~', $page->body, 'the refused return is answered with a message');
     }
 
     /** Catches: a member who types something that is no handle being told "Failed to start authentication" instead of what to fix. */

@@ -282,6 +282,30 @@
     text-align: center;
   }
 
+  /* The sign-in panel, and the links under it */
+  .idno-login {
+    max-width: 24rem;
+    margin: 2rem auto;
+  }
+
+  .idno-login-card {
+    text-align: center;
+  }
+
+  .idno-login-links {
+    margin-top: 1rem;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  .idno-login-links a {
+    color: inherit;
+  }
+
+  .idno-login-links-sep {
+    margin: 0 0.25rem;
+  }
+
   /* What to do next, on the page an administrator sees first */
   .idno-welcome-next {
     list-style: none;

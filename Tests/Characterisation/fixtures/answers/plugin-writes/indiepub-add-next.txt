@@ -44,7 +44,7 @@ Redirect URI: https://client.example/callback
                     onclick="return confirm('Are you sure you want to revoke this token?');">
 Revoke access
 </button>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="account/indiepub/revoke" />
@@ -72,7 +72,7 @@ Redirect URI: https://client.example/app/callback
                     onclick="return confirm('Are you sure you want to revoke this token?');">
 Revoke access
 </button>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="account/indiepub/revoke" />
@@ -99,7 +99,7 @@ Revoke access
 <div class="idno-form-actions">
 <button type="submit" class="idno-btn idno-btn-primary">Save</button>
 </div>
-<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<span class="known-security-token" hidden id="tid{id}"></span>
 <input type="hidden" name="__bTs" value="{token-time}" />
 <input type="hidden" name="__bTk" value="{token}" />
 <input type="hidden" name="__bTa" value="account/indiepub/add" />

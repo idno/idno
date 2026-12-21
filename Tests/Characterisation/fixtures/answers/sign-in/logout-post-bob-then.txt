@@ -128,10 +128,10 @@ Fixture Site
 <main class="idno-main">
 <div class="idno-feed h-feed">
 <div id="page-messages">
-<div class="idno-message" style="background:var(--color-info-bg, #eff6ff);color:var(--color-info-text, #1e40af);border-color:var(--color-info-border, #bfdbfe);border:1px solid;border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:0.75rem;display:flex;align-items:flex-start;gap:0.5rem;font-size:var(--font-size-sm)"
+<div class="idno-message idno-message-info"
      x-data="{ show: true }" x-show="show" x-cloak>
-<span style="flex:1">You've signed out. See you soon!</span>
-<button type="button" x-on:click="show = false" style="background:none;border:none;cursor:pointer;padding:0;line-height:1;font-size:1.25rem;opacity:0.5;color:inherit" aria-label="Dismiss">&times;</button>
+<span class="idno-message-text">You've signed out. See you soon!</span>
+<button type="button" x-on:click="show = false" class="idno-message-close" aria-label="Dismiss">&times;</button>
 </div>
 </div>
 <a name="pagecontent"></a>
@@ -797,7 +797,7 @@ Ada Admin
      x-on:open-search.window="open = true; $nextTick(() => $refs.searchInput.focus())"
      x-on:keydown.escape.window="open = false"
      class="idno-modal-overlay">
-<div class="idno-modal" style="max-width:32rem" x-on:click.outside="open = false">
+<div class="idno-modal idno-modal-sm" x-on:click.outside="open = false">
 <div class="idno-modal-header">
 <h3 class="idno-modal-title">Search</h3>
 <button type="button" class="idno-modal-close" x-on:click="open = false">
@@ -806,9 +806,9 @@ Ada Admin
 </div>
 <div class="idno-modal-body">
 <form x-on:submit.prevent="if (query.trim()) window.location.href = '/?q=' + encodeURIComponent(query.trim())"
-                  style="display:flex;gap:0.5rem">
+                  class="idno-form-row">
 <input type="search" x-model="query" x-ref="searchInput"
-                       class="idno-input" style="flex:1"
+                       class="idno-input idno-grow"
                        aria-label="Search"
                        placeholder="Search posts...">
 <button type="submit" class="idno-btn idno-btn-primary">

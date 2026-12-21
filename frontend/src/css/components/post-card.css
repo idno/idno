@@ -8,6 +8,19 @@
     box-shadow: var(--shadow-sm);
   }
 
+  /* A card that says there is nothing here yet */
+  .idno-empty-state {
+    text-align: center;
+    padding: 2rem;
+  }
+
+  /* One line of the drafts list: title and dates on the left, Edit on the right */
+  .idno-draft-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
   .idno-entry-header {
     display: flex;
     align-items: center;

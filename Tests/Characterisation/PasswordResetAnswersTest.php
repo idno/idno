@@ -444,7 +444,7 @@ final class PasswordResetAnswersTest extends SignInSiteCase
                 $landing = $this->site()->request('GET', '/', ['Cookie' => $cookie]);
                 $cookie = self::sessionCookieOrNull($landing) ?? $cookie;
                 $after = $this->site()->request('GET', '/', ['Cookie' => $cookie]);
-                $this->assertGreaterThan(substr_count($after->body, 'class="idno-message"'), substr_count($landing->body, 'class="idno-message"'), $name . ': the home page says why, once');
+                $this->assertGreaterThan(substr_count($after->body, 'class="idno-message '), substr_count($landing->body, 'class="idno-message '), $name . ': the home page says why, once');
             }
         }
 
