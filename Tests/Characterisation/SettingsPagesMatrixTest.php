@@ -86,7 +86,7 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
 
     private const MEMBER_ID_WHY = 'the action links name the member by record id, which the form posts as `user` (it was the public id)';
 
-    private const LINK_WHY = 'each action link submits its form with `document.getElementById(...)` and submits it when it is there (the legacy template called jQuery, which the look does not load, so the link did nothing)';
+    private const LINK_WHY = 'each action link submits its form with `document.getElementById(...)` and submits it when it is there, and the form follows its link (the legacy template called jQuery, which the look does not load, so the link did nothing)';
 
     private const SEARCH_JSON_WHY = 'the search is JSON sent as `application/json` with `nosniff` (it was the same text sent as `text/html`, or, for a request that names a type, the type of the shell); ' . self::LINK_WHY;
 
@@ -118,7 +118,7 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         'put /search/users/ as {admin,member,visitor}' => [self::METHOD_WHY, ['status' => '404', 'shell' => 'idno_pages_homepage', 'title' => "This page can't be found.", 'main' => '429c5487f1a31f47', 'vary' => 'Accept']],
         'put /search/users/ as {admin-signed,member-signed}' => [self::METHOD_WHY, ['status' => '404', 'main' => 'body:4555ee6c0175c396', 'keys' => 'messages,title', 'vary' => 'Accept']],
         'xhr /search/users/ as {member,member-signed,admin-signed,visitor}' => [self::XHR_WHY, ['cache-control' => 'no-store, no-cache, must-revalidate', 'other' => 'access-control-allow-credentials,access-control-allow-headers,link,x-clacks-overhead']],
-        'xhr /search/users/ as admin' => [self::XHR_WHY . '; ' . self::LINK_WHY . '; ' . self::MEMBER_ID_WHY, ['main' => 'body:33abd6a6c3bf269b', 'cache-control' => 'no-store, no-cache, must-revalidate', 'x-content-type-options' => 'nosniff', 'other' => 'link,x-clacks-overhead']],
+        'xhr /search/users/ as admin' => [self::XHR_WHY . '; ' . self::LINK_WHY . '; ' . self::MEMBER_ID_WHY, ['main' => 'body:a1b8b680eb3d865b', 'cache-control' => 'no-store, no-cache, must-revalidate', 'x-content-type-options' => 'nosniff', 'other' => 'link,x-clacks-overhead']],
         'jsonp /account/settings/tools/ as {admin,member}' => [self::LINK_WHY . '; ' . self::API_KEY_LABEL_WHY, ['main' => 'c9547a96ff6b1f31']],
         'jsonp /admin/themes/ as admin' => [self::LINK_WHY, ['main' => '9aebca4d59a43916']],
         'json /admin/legacytables/ as admin' => ['the legacy tables page also lists the references an upgrade could not match (`unresolved`, and their count, `unresolved_count`)', ['main' => 'body:f9ddf7ed4f4381d0', 'keys' => 'available,deletable,messages,offset,page_size,reappeared,reject_count,rejects,restored,restored_message,tables,title,unresolved,unresolved_count']],

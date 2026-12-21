@@ -55,16 +55,7 @@ if (!$isPlainLink) {
 <?php
 
     $form = ob_get_clean();
-if (\Idno\Core\Idno::site()->currentPage()->xhr) {
-    global $template_postponed_link_actions; // HORRIBLE HACK, to allow links to be active in xhr inserted controls. There *must* be a better way.
-
-    if (empty($template_postponed_link_actions))
-        $template_postponed_link_actions = "";
-
-    $template_postponed_link_actions .= $form;
-} else {
-    \Idno\Core\Idno::site()->template()->extendTemplateWithContent('shell/form-data', $form);
-}
+\Idno\Core\Idno::site()->template()->extendTemplateWithContent('shell/form-data', $form);
 
 }
 

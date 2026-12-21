@@ -419,11 +419,12 @@ final class LegacyMembers implements Members
      */
     public function search(string $query, int $limit, int $offset, string $sort, string $order, string $template): array
     {
-        // The rows are drawn on a template of the default type, but the `action_link()` in a row draws its link through `Actions::createLink()`, which uses
-        // a copy of the SITE's template, and that one is on the JSON type: its `forms/link` is the copy in `templates/classic/`, which keeps each link's
-        // form in a global when the request is an XHR one (the search's script sends X-Requested-With). So the forms of the links come here, and nothing
-        // else can fill the global on this page (`UserSearchActionLinksTest` fails without this read).
-        Idno::site()->template()->setTemplateType('json');
+        // A row's `action_link()` draws its link through `Actions::createLink()`, on a copy of the SITE's template: that one is put on the default type
+        // while the rows are drawn, so each link is the built-in look's, which prints its form after it when the request is an XHR one (the search's
+        // script sends X-Requested-With; `UserSearchActionLinksTest`).
+        $site = Idno::site()->template();
+        $type = $site->getTemplateType();
+        $site->setTemplateType('default');
 
         if ($query !== '') {
             // The store's indexes hold a whole name, username or address, so a part of one is found here
@@ -441,15 +442,12 @@ final class LegacyMembers implements Members
         $t = new DefaultTemplate();
         // A row draws the extension point plugins add actions to (forms/components/usersearch/user/actions): it reads the site's registrations
         $t->useSlots(Idno::container()->get(\Idno\Templating\SlotRegistry::class));
-        if (!empty($users)) {
-            foreach ($users as $user) {
+        try {
+            foreach ($users ?: [] as $user) {
                 $results['rendered'] .= $t->__(['user' => $user])->draw($template);
             }
-        }
-
-        global $template_postponed_link_actions;
-        if (!empty($template_postponed_link_actions)) {
-            $results['rendered'] .= $template_postponed_link_actions;
+        } finally {
+            $site->setTemplateType($type);
         }
 
         return $results;

@@ -25,7 +25,7 @@ final class UserSearchActionLinksTest extends RenderedSiteTestCase
         $this->assertSame(1, preg_match_all('/data-form-id="(f[0-9a-f]{13})"/', $rendered, $links) > 0 ? 1 : 0, 'the rows have action links');
         foreach ($links[1] as $id) {
             $this->assertStringContainsString('<form action=', $rendered);
-            $this->assertMatchesRegularExpression('/<form [^>]*id="' . $id . '"/', $rendered, 'the form of the link ' . $id . ' is in the results');
+            $this->assertSame(1, preg_match_all('/<form [^>]*id="' . $id . '"/', $rendered), 'the form of the link ' . $id . ' is in the results, once');
         }
         $this->assertStringContainsString('name="__bTk"', $rendered, 'and is signed');
 
