@@ -1097,6 +1097,25 @@ lower case) in `registerTranslations()`.
   are not remembered, so one can be replayed while its `Date` is in the window; handlers
   must be safe to run twice. Only draft-cavage signatures are understood, not RFC 9421.
   `IdnoPlugins/ActivityPub/Tests/HTTPSignatureCoverageTest.php` checks this.
+- Whose signature it is: a valid signature says only that the holder of a key sent the request,
+  so `ActivityHandler::verifySignature()` also asks whose key it is, and accepts the activity only
+  when that actor is the activity's `actor`, the same address exactly (an embedded actor is read
+  by its `id`; an activity whose actor is no address is refused, 401, before anything is fetched).
+  Being on the same server is not enough: on a server with many accounts each key speaks for one.
+  `RemoteActor::fetchKey()` answers both the key and its actor. A document is an actor's only at the
+  actor's own address: `RemoteActor::fetch()` refuses one whose `id` is neither the address asked
+  for nor the address the request ended at after redirects (compared as written, without the
+  fragment; a trailing slash is part of an address). A key with an address of its own (GoToSocial:
+  `/users/a/main-key`) is believed only when the actor its document names, fetched at its own
+  address, publishes a key with exactly that id. Don't read a key, an inbox or a name from a
+  document without that check, and compare actors as whole addresses, never by host. A handler
+  that needs the sender's document after verification (the Follow and QuoteRequest handlers, for
+  the inbox and the name) is making another request: it uses `ActivityHandler::fetchVerifiedActor()`,
+  which refuses a document whose `id` is not the verified actor exactly, so an address that
+  later redirects elsewhere is never stored or delivered to as the actor it leads to. Nothing
+  before the signature check lists members: a member's actor is `<site>actor/<handle>` and
+  `ActivityHandler::findLocalUser()` looks up that one handle.
+  `IdnoPlugins/ActivityPub/Tests/SignedInboxActivityTest.php` and `RemoteFetchTest.php` check this.
 - CSRF tokens on all form POSTs (inbox endpoints bypass via `post()` override)
 - A PUT or DELETE without a valid form token (and not a signed API request) is refused by `Page::refuseWithoutToken()`:
   the 403 page in the request's template type, never the 500 page or the administrator's error mail, and the
@@ -1126,7 +1145,8 @@ lower case) in `registerTranslations()`.
   token. Don't call `authenticate()` from an event listener or anywhere else that runs for
   every request; a plugin that wants to accept tokens calls it in its own page. The token
   endpoint (`GET /indieauth/token`) looks a token up to describe it and logs nobody in.
-  The scope stored with a token is not enforced. The core signed API (`X-IDNO-USERNAME` /
+  The Micropub endpoint holds a token to the scope stored with it (see "Micropub scopes"
+  below). The core signed API (`X-IDNO-USERNAME` /
   `X-IDNO-SIGNATURE`, made with the user's API key) is a separate, general credential: it
   authenticates a request to any page, and `User::isAdmin()` is false for every API
   request, so neither credential passes `adminGatekeeper()`.
@@ -1576,6 +1596,19 @@ lower case) in `registerTranslations()`.
   `removeAnnotation()` with an address from another site: use
   `removeWebmentionAnnotations($source)`. `Tests/Pages/Webmentions/AnnotationIdentityTest.php`
   checks this.
+- Who an annotation's author is: a like or reply made through the Micropub endpoint
+  (`h=annotation`) names its author itself (`username`, `userurl`, `userphoto`). An address on
+  this site (`Entity::isAddressOnThisSite()`, judged as it will be stored) is accepted only when
+  it is the profile or id of the member the request is authenticated as, and is stored as that
+  member's `getURL()`; any other is refused, 400 `invalid_request`, because the stored address
+  is what `canEditAnnotation()`, `hasAnnotated()`, the like button and the Moderation plugin
+  read as the member. An address on another host is stored as given. Anything new that stores
+  an annotation for a request takes a local author from who is signed in, never from the
+  request. `Entity::rationalizeAnnotationSubArray()` gives a member's name and picture of today
+  only to an annotation made on this site (`isLocalAnnotation()`); one that arrived from
+  elsewhere is drawn with what is stored with it.
+  `IdnoPlugins/IndiePub/Tests/MicropubAnnotationAuthorTest.php` (over HTTP) and
+  `Tests/Common/AnnotationAuthorTest.php` check this.
 - "Is this a permalink": `Page::isPermalink()` says only that the page is the permalink of
   something. The profile is the permalink of a member (`User\View` sets the member as the page's
   entity) and draws that member's posts as a list, so a template that draws one entity asks
@@ -1751,9 +1784,26 @@ lower case) in `registerTranslations()`.
   requires the matching `code_verifier`. A client that sends no challenge is still
   accepted, but a `code_verifier` for a code issued without a challenge is refused. The
   token endpoint issues no token for a code granted with an empty scope; such a code can
-  only be confirmed at the authorization endpoint. Scope is otherwise not enforced: the
-  Micropub endpoint does not read it.
+  only be confirmed at the authorization endpoint.
   `IdnoPlugins/IndiePub/Tests/IndieAuthCodeAndTokenTest.php` checks this.
+- Micropub scopes: the Micropub endpoint holds a request to the scope the member approved for
+  the access token that authenticated it. `\IdnoPlugins\IndiePub\Main::authenticate()` remembers
+  what is stored with the token, `Main::tokenScopes()` gives its scopes (names separated by
+  spaces or commas), and the endpoint asks `scopeGatekeeper()` before anything of the request
+  is read, stored or announced with the `indiepub/post/start` event: creating a post (an
+  annotation included) needs `create` or `post`, its earlier name (`Endpoint::ACTION_SCOPES`);
+  `update` needs `update`; `delete` and `undelete` need `delete` (the endpoint has neither
+  `update` nor `undelete`, and a token with the scope is still answered 501); a file sent to
+  the media endpoint needs `media`, `create` or `post`; a `q=` query needs any Micropub scope
+  (`Main::MICROPUB_SCOPES`, which has `draft` too: a token with only `draft` can ask, but not
+  publish, because the endpoint cannot make a draft). A refusal is 403 with Micropub's
+  `insufficient_scope` error in JSON. A request is NOT held to a scope (`tokenScopes()` is
+  null) when no IndieAuth token authenticated it (a signed API request, the first
+  administrator's API key) or when its token was stored with no scope or an empty one, as
+  earlier versions could issue: such a token does what every token did, so that clients
+  approved before the check keep working, and the member can revoke it at `/account/indiepub`.
+  No token is issued without a scope now. A new action gets an entry in `ACTION_SCOPES`.
+  `IdnoPlugins/IndiePub/Tests/MicropubTokenScopeTest.php` checks this over HTTP.
 - Fatal-error page: the shutdown function at the top of `Idno/start.php` answers a request
   that died of an uncaught error with a 500 page drawn by `statics/error-page.php`. The
   page tells visitors only that there was a problem. The message, file, line, stack trace

@@ -6,6 +6,14 @@ namespace IdnoPlugins\IndiePub {
 
     class Main extends \Idno\Common\Plugin
     {
+        /// The scopes that mean something to the Micropub endpoint. "post" is what "create" was
+        /// called before, and "draft" is asked for by clients that only save drafts.
+        const MICROPUB_SCOPES = ['create', 'post', 'update', 'delete', 'media', 'draft'];
+
+        /// What is stored with the IndieAuth access token that authenticated this request
+        /// (an array), or null when no such token did
+        private static $tokenData = null;
+
         function registerTranslations()
         {
             \Idno\Core\Idno::site()->language()->register(
@@ -51,6 +59,8 @@ namespace IdnoPlugins\IndiePub {
          */
         public static function authenticate()
         {
+            self::$tokenData = null;
+
             $headers = \Idno\Common\Page::getallheaders();
             if (!empty($headers['Authorization'])) {
                 $token = $headers['Authorization'];
@@ -66,6 +76,8 @@ namespace IdnoPlugins\IndiePub {
                     \Idno\Core\Idno::site()->session()->setIsAPIRequest(true);
                     $user = $found['user'];
                     \Idno\Core\Idno::site()->session()->refreshSessionUser($user);
+                    // The request is held to the scope of this token
+                    self::$tokenData = (array) $found['data'];
 
                     return $user;
                 }
@@ -79,6 +91,64 @@ namespace IdnoPlugins\IndiePub {
             }
 
             return false;
+        }
+
+        /**
+         * The scopes the member approved for the IndieAuth access token that authenticated
+         * this request.
+         *
+         * Null means that the request is not held to a scope: it was not authenticated by an
+         * IndieAuth access token (a signed API request, the administrator's API key), or its
+         * token was stored with no scope, as versions did that issued a token for a sign-in
+         * without one. Such a token does what every token did before the scope was checked.
+         * A token that has a scope is held to it.
+         *
+         * @return string[]|null
+         */
+        public static function tokenScopes()
+        {
+            if (self::$tokenData === null) {
+                return null;
+            }
+
+            return self::parseScope(self::$tokenData['scope'] ?? null);
+        }
+
+        /**
+         * The scopes in a stored scope value: a text of names separated by spaces (or commas,
+         * as some early clients sent them).
+         *
+         * @param  mixed $scope
+         * @return string[]|null null for a value that records no scope (missing or empty);
+         *                       an empty list for anything that is no text
+         */
+        public static function parseScope($scope)
+        {
+            if ($scope === null || $scope === false) {
+                return null;
+            }
+            if (is_array($scope)) {
+                $scope = implode(' ', array_filter($scope, 'is_string'));
+            } else if (!is_string($scope)) {
+                return array();
+            } else if (trim($scope) === '') {
+                return null;
+            }
+
+            return array_values(array_unique(preg_split('/[\s,]+/', $scope, -1, PREG_SPLIT_NO_EMPTY)));
+        }
+
+        /**
+         * May this request do something that needs one of the given scopes?
+         *
+         * @param  string[] $anyOf scopes of which one is enough
+         * @return bool true for a request that is not held to a scope (see tokenScopes())
+         */
+        public static function tokenAllows(array $anyOf)
+        {
+            $scopes = self::tokenScopes();
+
+            return $scopes === null || !empty(array_intersect($anyOf, $scopes));
         }
 
         function getAdminIcon()

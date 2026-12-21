@@ -73,6 +73,8 @@ use IdnoPlugins\Like\Like;
 
                 if ($body == '') continue;
 
+                $audience = self::ghostAudience($post->access, $post->getPublishStatus());
+
                 $post_object = [
                     'id' => $safe_post_id,
                     'title' => $post->getTitle(),
@@ -83,8 +85,8 @@ use IdnoPlugins\Like\Like;
 					'feature_image_caption'	=> null,
 					'featured' => 0,
 					'type' => substr_count($post->getClassName(), 'StaticPage') ? 'page' : 'post',
-					'status' => 'published',
-                    'visibility' => 'public',
+					'status' => $audience['status'],
+                    'visibility' => $audience['visibility'],
                     'locale' => null,
 					'meta_title' => $post->getTitle(),
 					'meta_description' => $short_description,
@@ -117,22 +119,38 @@ use IdnoPlugins\Like\Like;
                 $post_count++;
                 
                 if ($post_count == 500) {
-                    $this->export['data']['tags'] = $this->tags;
-                    $this->export['data']['users'] = $this->users;
-
-                    $json_output = json_encode($this->export, JSON_UNESCAPED_UNICODE);
-
-                    $json_output = str_replace('\n', '', $json_output);
-                    $json_output = str_replace('\r', '', $json_output);
-                    $json_output = str_replace('\t', '', $json_output);
-
-                    file_put_contents('export-' . $page . '.json', $json_output);
+                    $this->writePage($page);
 
                     $page++;
                     $post_count = 0;
                 }
-                
+
             }
+
+            // The posts left over, which did not fill a page
+            if ($post_count > 0) {
+                $this->writePage($page);
+            }
+        }
+
+        /**
+         * How a post goes into Ghost: only a public, published post is published and public
+         * there. The query above, made with nobody signed in, finds no other kind; this holds
+         * if one ever reaches the export.
+         *
+         * @param  mixed $access         The post's access setting
+         * @param  mixed $publish_status The post's publish status (empty counts as published)
+         * @return array Ghost's 'status' and 'visibility'
+         */
+        public static function ghostAudience($access, $publish_status): array
+        {
+            $public = $access === 'PUBLIC';
+            $published = empty($publish_status) || $publish_status === 'published';
+
+            return [
+                'status' => $public && $published ? 'published' : 'draft',
+                'visibility' => $public ? 'public' : 'members',
+            ];
         }
 
         private function generateId($counter) {
@@ -193,6 +211,23 @@ use IdnoPlugins\Like\Like;
                 $id = $this->tag_map[$tag];
             }
             return $id;
+        }
+
+        /**
+         * Write the posts collected so far, with their tags and authors, to export-<page>.json
+         */
+        private function writePage(int $page)
+        {
+            $this->export['data']['tags'] = $this->tags;
+            $this->export['data']['users'] = $this->users;
+
+            $json_output = json_encode($this->export, JSON_UNESCAPED_UNICODE);
+
+            $json_output = str_replace('\n', '', $json_output);
+            $json_output = str_replace('\r', '', $json_output);
+            $json_output = str_replace('\t', '', $json_output);
+
+            file_put_contents('export-' . $page . '.json', $json_output);
         }
 
         public function getCommand()
