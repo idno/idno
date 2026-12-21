@@ -37,22 +37,18 @@ namespace IdnoPlugins\IndiePub\Pages\IndieAuth {
                 exit;
             }
 
-            if (parse_url($me, PHP_URL_HOST) != parse_url($user->getIndieAuthURL(), PHP_URL_HOST)) {
-                   $this->setResponse(403);
-                   echo "\"$me\" does not match the logged in user \"{$user->getIndieAuthURL()}\".";
-                   exit;
+            // The same rule as the approval itself: the member's own address, or the site's
+            if (!self::isAddressOfMember($me, $user)) {
+                $this->setResponse(403);
+                echo '"' . htmlspecialchars((string) $me, ENT_QUOTES, 'UTF-8') . '" does not match the logged in user "'
+                    . htmlspecialchars((string) $user->getIndieAuthURL(), ENT_QUOTES, 'UTF-8') . '".';
+                exit;
             }
 
-            // Validate that redirect_uri belongs to the same domain as client_id
-            // per IndieAuth spec: https://indieauth.spec.indieweb.org/#redirect-url
-            if (!empty($redirect_uri) && !empty($client_id)) {
-                $redirectHost = parse_url($redirect_uri, PHP_URL_HOST);
-                $clientHost = parse_url($client_id, PHP_URL_HOST);
-                if ($redirectHost !== $clientHost) {
-                    $this->setResponse(400);
-                    echo 'redirect_uri must be on the same domain as client_id.';
-                    exit;
-                }
+            if ($problem = self::clientError($client_id, $redirect_uri)) {
+                $this->setResponse(400);
+                echo $problem;
+                exit;
             }
 
             if ($problem = self::challengeError($code_challenge, $code_challenge_method)) {
@@ -143,6 +139,123 @@ namespace IdnoPlugins\IndiePub\Pages\IndieAuth {
             }
 
             return $match;
+        }
+
+        /**
+         * Whether an address is a plain http or https address: a scheme, a host, and
+         * nothing that programs are known to read differently. An address with a backslash,
+         * whitespace or a control character, with a user or password part, or with a
+         * fragment is refused, because a browser and PHP can disagree about which host
+         * such an address names.
+         */
+        private static function isWebAddress($address)
+        {
+            if (!is_string($address) || preg_match('/[\x00-\x20\x7f\\\\#]/', $address)) {
+                return false;
+            }
+            $parts = parse_url($address);
+            if (!is_array($parts) || empty($parts['host'])) {
+                return false;
+            }
+            $scheme = strtolower($parts['scheme'] ?? '');
+            if ($scheme !== 'http' && $scheme !== 'https') {
+                return false;
+            }
+            // No user or password part: neither as PHP reads the address, nor an @ anywhere
+            // before the path begins
+            if (isset($parts['user']) || isset($parts['pass'])) {
+                return false;
+            }
+            $authority = substr($address, strpos($address, '://') + 3);
+            $authority = substr($authority, 0, strcspn($authority, '/?'));
+
+            return strpos($authority, '@') === false;
+        }
+
+        /**
+         * The scheme, host and port an address is served from, as "scheme://host:port". An
+         * address with no port has its scheme's own: 80 for http, 443 for https.
+         */
+        private static function origin($address)
+        {
+            $parts = parse_url($address);
+            $scheme = strtolower($parts['scheme']);
+
+            return $scheme . '://' . strtolower($parts['host']) . ':' . ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+        }
+
+        /**
+         * Check the client of an authorization request. A code is sent to the redirect_uri,
+         * so both it and the client_id must be given, be plain http or https addresses, and
+         * have the same scheme, host and port (https://indieauth.spec.indieweb.org/#redirect-url).
+         *
+         * @param  mixed $client_id    the client_id parameter
+         * @param  mixed $redirect_uri the redirect_uri parameter
+         * @return string|null what is wrong, or null
+         */
+        static function clientError($client_id, $redirect_uri)
+        {
+            if (!self::isWebAddress($client_id)) {
+                return 'client_id must be an http or https address.';
+            }
+            if (!self::isWebAddress($redirect_uri)) {
+                return 'redirect_uri must be an http or https address.';
+            }
+            if (self::origin($redirect_uri) !== self::origin($client_id)) {
+                return 'redirect_uri must be on the same domain as client_id.';
+            }
+
+            return null;
+        }
+
+        /**
+         * An address in the form two addresses are compared in: host in lower case, the
+         * port when one is given, and the path without a slash at its end. The scheme is
+         * left out, because a site can be reached over both http and https.
+         *
+         * @return string|null null for anything that is not an http or https address
+         */
+        private static function comparableAddress($address)
+        {
+            if (!self::isWebAddress($address)) {
+                return null;
+            }
+            $parts = parse_url($address);
+            $comparable = strtolower($parts['host']);
+            if (!empty($parts['port'])) {
+                $comparable .= ':' . $parts['port'];
+            }
+            $comparable .= rtrim($parts['path'] ?? '', '/');
+            if (isset($parts['query'])) {
+                $comparable .= '?' . $parts['query'];
+            }
+
+            return $comparable;
+        }
+
+        /**
+         * Whether the "me" of an approval is one the signed-in member may approve: their
+         * own address, or the address of the site, which is what a client sends when the
+         * member typed the site's name. No "me" at all is fine too. In every case the code
+         * is issued for the member's own address, so this only refuses a "me" that names
+         * somebody else.
+         *
+         * @param  mixed               $me   the me parameter
+         * @param  \Idno\Entities\User $user the signed-in member
+         * @return bool
+         */
+        static function isAddressOfMember($me, $user)
+        {
+            if ($me === null || $me === '') {
+                return true;
+            }
+            $given = self::comparableAddress($me);
+            if ($given === null) {
+                return false;
+            }
+
+            return $given === self::comparableAddress($user->getIndieAuthURL())
+                || $given === self::comparableAddress(\Idno\Core\Idno::site()->config()->getDisplayURL());
         }
 
         /**
@@ -357,7 +470,8 @@ namespace IdnoPlugins\IndiePub\Pages\IndieAuth {
             return array(
                 'valid'  => true,
                 'user'   => $user,
-                'me'     => $data['me'] ?? '',
+                // the identity a code stands for is its owner's, not a value stored with it
+                'me'     => $user->getIndieAuthURL(),
                 'scope'  => $data['scope'] ?? '',
             );
         }

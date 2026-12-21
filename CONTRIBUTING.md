@@ -11,7 +11,7 @@ Please also read our [code of conduct](CODE_OF_CONDUCT.md).
 Contributors to Idno
 =====================
 
-Homepage: https://known.co/
+Homepage: https://idno.co/
 
 Project lead: Ben Werdmuller https://werd.io
 

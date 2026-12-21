@@ -16,12 +16,83 @@ class RemoteActor
      * Uses a signed GET when a local user is available, which is required by
      * instances that enable "authorized fetch" (secure mode).
      *
+     * A document is an actor's only at the actor's own address: its `id` must be the address
+     * that was asked for, or the address the request ended at after redirects. A document
+     * that names any other address is refused, whoever serves it. Addresses are compared as
+     * they are written, without their fragment, and nothing else is set aside: a trailing
+     * slash is part of an address, so `https://example.com/users/a` and
+     * `https://example.com/users/a/` are two actors.
+     *
      * @param string    $actorUri The remote actor's ID URI
      * @param User|null $asUser   Optional local user whose key signs the request
      * @return array|false Structured actor data, or false on failure
      */
     public static function fetch(string $actorUri, ?User $asUser = null)
     {
+        $document = self::fetchDocument($actorUri, $asUser);
+        if (!$document) {
+            return false;
+        }
+
+        if (!self::isDocumentOf($document, $actorUri)) {
+            \Idno\Core\Idno::site()->logging()->warning(
+                'ActivityPub: The document at ' . $actorUri . ' names another actor, ' . $document['data']['id']
+            );
+            return false;
+        }
+
+        return self::describe($document['data']);
+    }
+
+    /**
+     * Whether two addresses are the same, leaving out the fragment of each.
+     *
+     * @param mixed $one
+     * @param mixed $other
+     * @return bool
+     */
+    public static function isSameAddress($one, $other): bool
+    {
+        if (!is_string($one) || !is_string($other) || $one === '' || $other === '') {
+            return false;
+        }
+
+        return self::withoutFragment($one) === self::withoutFragment($other);
+    }
+
+    /**
+     * @param string $address
+     * @return string
+     */
+    private static function withoutFragment(string $address): string
+    {
+        return (string) preg_replace('/#.*$/s', '', $address);
+    }
+
+    /**
+     * Whether a fetched document is the one that belongs at the address it was asked for at
+     *
+     * @param array  $document What fetchDocument() returned
+     * @param string $address  The address that was asked for
+     * @return bool
+     */
+    private static function isDocumentOf(array $document, string $address): bool
+    {
+        return self::isSameAddress($document['data']['id'], $address)
+            || self::isSameAddress($document['data']['id'], $document['address']);
+    }
+
+    /**
+     * Fetch the ActivityPub document at an address, whatever it says it is.
+     *
+     * @param string    $uri    The address
+     * @param User|null $asUser Optional local user whose key signs the request
+     * @return array|false 'data' (the document, which has an `id` that is a text) and 'address'
+     *                     (where the request ended after redirects), or false on failure
+     */
+    private static function fetchDocument(string $uri, ?User $asUser = null)
+    {
+        $actorUri = $uri;
         if (empty($actorUri) || !filter_var($actorUri, FILTER_VALIDATE_URL)) {
             \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Invalid actor URI: ' . $actorUri);
             return false;
@@ -62,54 +133,67 @@ class RemoteActor
             }
 
             $data = json_decode($response['content'], true);
-            if (empty($data) || empty($data['id'])) {
+            if (empty($data) || !is_array($data) || empty($data['id']) || !is_string($data['id'])) {
                 \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Invalid actor document from ' . $actorUri);
                 return false;
             }
 
-            // Extract shared inbox from endpoints
-            $sharedInbox = null;
-            if (!empty($data['endpoints']['sharedInbox'])) {
-                $sharedInbox = $data['endpoints']['sharedInbox'];
-            }
+            $address = $response['effective_url'] ?? '';
 
-            // Extract icon URL
-            $icon = null;
-            if (!empty($data['icon'])) {
-                if (is_string($data['icon'])) {
-                    $icon = $data['icon'];
-                } elseif (is_array($data['icon']) && !empty($data['icon']['url'])) {
-                    $icon = $data['icon']['url'];
-                }
-            }
-
-            // Build preferred handle
-            $handle = $data['preferredUsername'] ?? '';
-            $parsedUri = parse_url($data['id']);
-            if ($handle && !empty($parsedUri['host'])) {
-                $handle = $handle . '@' . $parsedUri['host'];
-            }
-
-            return [
-                'id'            => $data['id'],
-                'inbox'         => $data['inbox'] ?? null,
-                'sharedInbox'   => $sharedInbox,
-                'outbox'        => $data['outbox'] ?? null,
-                'preferredUsername' => $data['preferredUsername'] ?? null,
-                'name'          => $data['name'] ?? $data['preferredUsername'] ?? null,
-                'handle'        => $handle,
-                'icon'          => $icon,
-                'summary'       => $data['summary'] ?? null,
-                'url'           => $data['url'] ?? $data['id'],
-                'publicKey'     => $data['publicKey'] ?? null,
-                'followers'     => $data['followers'] ?? null,
-                'following'     => $data['following'] ?? null,
-            ];
+            return ['data' => $data, 'address' => is_string($address) && $address !== '' ? $address : $actorUri];
 
         } catch (\Exception $e) {
             \Idno\Core\Idno::site()->logging()->error('ActivityPub: Exception fetching actor ' . $actorUri . ': ' . $e->getMessage());
             return false;
         }
+    }
+
+    /**
+     * The parts of an actor document that the plugin uses
+     *
+     * @param array $data The document
+     * @return array
+     */
+    private static function describe(array $data): array
+    {
+        // Extract shared inbox from endpoints
+        $sharedInbox = null;
+        if (!empty($data['endpoints']['sharedInbox'])) {
+            $sharedInbox = $data['endpoints']['sharedInbox'];
+        }
+
+        // Extract icon URL
+        $icon = null;
+        if (!empty($data['icon'])) {
+            if (is_string($data['icon'])) {
+                $icon = $data['icon'];
+            } elseif (is_array($data['icon']) && !empty($data['icon']['url'])) {
+                $icon = $data['icon']['url'];
+            }
+        }
+
+        // Build preferred handle
+        $handle = $data['preferredUsername'] ?? '';
+        $parsedUri = parse_url($data['id']);
+        if ($handle && !empty($parsedUri['host'])) {
+            $handle = $handle . '@' . $parsedUri['host'];
+        }
+
+        return [
+            'id'            => $data['id'],
+            'inbox'         => $data['inbox'] ?? null,
+            'sharedInbox'   => $sharedInbox,
+            'outbox'        => $data['outbox'] ?? null,
+            'preferredUsername' => $data['preferredUsername'] ?? null,
+            'name'          => $data['name'] ?? $data['preferredUsername'] ?? null,
+            'handle'        => $handle,
+            'icon'          => $icon,
+            'summary'       => $data['summary'] ?? null,
+            'url'           => $data['url'] ?? $data['id'],
+            'publicKey'     => $data['publicKey'] ?? null,
+            'followers'     => $data['followers'] ?? null,
+            'following'     => $data['following'] ?? null,
+        ];
     }
 
     /**
@@ -122,27 +206,72 @@ class RemoteActor
      */
     public static function fetchPublicKey(string $keyId, ?User $asUser = null)
     {
-        // Strip the fragment to get the actor URI
-        $actorUri = preg_replace('/#.*$/', '', $keyId);
+        $key = self::fetchKey($keyId, $asUser);
 
-        $actorData = self::fetch($actorUri, $asUser);
-        if (!$actorData || empty($actorData['publicKey'])) {
+        return $key ? $key['publicKeyPem'] : false;
+    }
+
+    /**
+     * Fetch a key by its ID, and say which actor it belongs to.
+     *
+     * The key ID is fetched without its fragment. Most servers name a key
+     * "actorUri#main-key", so that is the actor's own document, and the key in it is the
+     * actor's. Some (GoToSocial) give a key an address of its own, whose document names
+     * the actor. What such a document says is not taken on trust: the actor it names is
+     * fetched at its own address, and must publish a key with exactly this ID. Either way
+     * the key that is returned was read from the document at the actor's own address.
+     *
+     * @param string    $keyId  The public key ID from the Signature header
+     * @param User|null $asUser Optional local user whose key signs the request
+     * @return array|false 'actor' (the `id` of the actor that publishes the key) and
+     *                     'publicKeyPem', or false on failure
+     */
+    public static function fetchKey(string $keyId, ?User $asUser = null)
+    {
+        $address = self::withoutFragment($keyId);
+
+        $document = self::fetchDocument($address, $asUser);
+        if (!$document) {
             return false;
         }
+        $data = $document['data'];
 
-        $publicKey = $actorData['publicKey'];
+        if (self::isDocumentOf($document, $address) && !empty($data['publicKey'])) {
+            // The actor's own document
+            $actor = $data['id'];
+            $publicKey = $data['publicKey'];
 
-        // Verify the key ID matches
-        if (!empty($publicKey['id']) && $publicKey['id'] !== $keyId) {
-            // Key ID mismatch - the actor may have rotated keys.
-            // Still return the key if the owner matches.
-            if (empty($publicKey['owner']) || $publicKey['owner'] !== $actorUri) {
+            // The actor may have rotated keys: a key with another ID is still the actor's
+            // if the document says the actor owns it.
+            if (is_array($publicKey) && !empty($publicKey['id']) && $publicKey['id'] !== $keyId
+                && (empty($publicKey['owner']) || $publicKey['owner'] !== $actor)
+            ) {
                 \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Key owner mismatch for ' . $keyId);
+                return false;
+            }
+        } else {
+            // The key has an address of its own. Ask the actor it names.
+            $owner = empty($data['publicKey']) && !empty($data['owner']) ? $data['owner'] : $data['id'];
+            if (!is_string($owner) || self::isSameAddress($owner, $address)) {
+                return false;
+            }
+            $ownerData = self::fetch($owner, $asUser);
+            if (!$ownerData) {
+                return false;
+            }
+            $actor = $ownerData['id'];
+            $publicKey = $ownerData['publicKey'];
+            if (!is_array($publicKey) || ($publicKey['id'] ?? null) !== $keyId) {
+                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: ' . $actor . ' does not publish the key ' . $keyId);
                 return false;
             }
         }
 
-        return $publicKey['publicKeyPem'] ?? false;
+        if (!is_array($publicKey) || empty($publicKey['publicKeyPem']) || !is_string($publicKey['publicKeyPem'])) {
+            return false;
+        }
+
+        return ['actor' => $actor, 'publicKeyPem' => $publicKey['publicKeyPem']];
     }
 
     /**
