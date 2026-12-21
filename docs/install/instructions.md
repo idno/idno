@@ -11,7 +11,7 @@ Before you start, check the [system requirements](requirements.md). The installe
 
 ## Getting the files
 
-Get Idno from its repository, and let Composer fetch the libraries it uses:
+Get Idno from its repository, and let [Composer](https://getcomposer.org/) fetch the libraries it uses:
 
     git clone https://github.com/idno/idno.git
     cd idno
@@ -24,7 +24,7 @@ compiled style sheets and scripts are part of the repository, so nothing else ne
 
 1. Upload the Idno folder's contents (see "Getting the files") to the folder your domain or subdomain points at. Idno has to be at the top of a domain or subdomain (`notes.example.com`), not in a folder of one (`example.com/notes`). Make sure the hidden file `.htaccess` is uploaded too.
 2. In your hosting control panel, switch on HTTPS for the domain (often called "SSL" or "Let's Encrypt") and choose PHP 8.4 or later.
-3. Open `https://your-domain/` in your browser and follow the steps. If the first page says a folder cannot be written to, open that folder's permissions in the file manager and allow the owner and the group to write.
+3. Open `https://your-domain/` in your browser and follow the steps. If the first page says a folder cannot be written to, open that folder's permissions in the file manager and allow the owner and the group to write. If every address answers "Internal Server Error" instead, your host probably runs Apache 2.4 without `mod_access_compat`: see [Apache 2.4](requirements.md#apache-24).
 
 You do not need to create a database unless you want to use MySQL or MariaDB: the installer's first choice keeps the site in a file on your server.
 
@@ -57,7 +57,7 @@ Things to know:
 
 ## By hand
 
-Create `configuration/config.ini` yourself. For SQLite:
+Create the file `configuration/config.ini` yourself, as text the web server's user can read. For SQLite:
 
     database = "sqlite"
     dbname = "data/idno.sqlite"
@@ -76,12 +76,21 @@ For MySQL or MariaDB (create the database first):
     uploadpath = "/full/path/to/Uploads/"
     url = "https://example.com/"
 
-A non-standard database port is `dbport = "3307"`. Then, from the Idno folder:
+A non-standard database port is `dbport = "3307"`. The [configuration reference](config.md) lists every setting.
 
-    php bin/console idno:upgrade
-    php bin/console idno:admin:create
+Then, from the Idno folder:
 
-The first creates the tables (opening the site in a browser does the same). The second asks for the administrator's username, email address and password; it works only while the site has no administrator. If you would rather create the account in a browser, `php bin/console idno:setup:link` prints a one-time link to the "Create your account" step. Until the site has an account, it shows "This site is being set up" to everyone, and nobody can register.
+1. Create the tables (opening the site in a browser does the same):
+
+        php bin/console idno:upgrade
+
+2. Create the administrator. The command asks for a username, an email address and a password, and works only while the site has no administrator:
+
+        php bin/console idno:admin:create
+
+    If you would rather create the account in a browser, run `php bin/console idno:setup:link` instead: it prints a one-time link to the "Create your account" step.
+
+Until the site has an account, it shows "This site is being set up" to everyone, and nobody can register.
 
 ### Environment variables (containers)
 

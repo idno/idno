@@ -8,15 +8,21 @@ Idno _requires_ the following server components:
 + A web server that supports URL rewriting (Apache with mod_rewrite, nginx, or Caddy).
 + If you use Apache, `.htaccess` files must be switched on (with [the AllowOverride All directive](https://help.ubuntu.com/community/EnablingUseOfApacheHtaccessFiles)).
 + PHP 8.4 or later.
-+ A database. MySQL 8.0 or later or MariaDB 10.6 or later is the recommended choice, and Idno refuses to start on an
-  older server, with a page that says so.
-+ MongoDB is no longer supported. A site that was configured for it does not start: it shows a page that
-  says so. Move its data to MySQL, MariaDB or SQLite with `php bin/console idno:import:mongo` (see
-  [Upgrading](upgrade.md)).
-+ Or SQLite (3.38 or later, through PHP's `pdo_sqlite`), which works for a small site on a single server with a
-  local disk: the database is one file in the `data/` directory, the PHP sessions are files, and search
-  has no full-text index. It does not work on a network filesystem or with several web servers.
-  The web installer and `php bin/console idno:install` can both set up an SQLite site (the web installer always puts the database in `data/idno.sqlite`); see [the installation instructions](instructions.md).
++ A database, one of:
+    + MySQL 8.0 or later, or MariaDB 10.6 or later. This is the recommended choice. Idno refuses to start on an
+      older server, with a page that says so.
+    + SQLite 3.38 or later, through PHP's `pdo_sqlite`. It works for a small site on a single server with a
+      local disk: the database is one file in the `data/` directory, the PHP sessions are files, and search
+      has no full-text index. It does not work on a network filesystem or with several web servers.
++ [Composer](https://getcomposer.org/), on the server or on your own computer, to fetch the libraries Idno uses
+  (see [the installation instructions](instructions.md#getting-the-files)).
+
+The web installer and `php bin/console idno:install` can both set up either database (the web installer always puts
+an SQLite database in `data/idno.sqlite`); see [the installation instructions](instructions.md).
+
+MongoDB is no longer supported. A site that was configured for it does not start: it shows a page that says so. Move
+its data to MySQL, MariaDB or SQLite with `php bin/console idno:import:mongo` (see
+[Upgrading](upgrade.md#moving-a-mongodb-site)).
 
 Idno is installed at the top of a domain or subdomain, such as `notes.example.com`. The web installer checks for this and will not go on from a folder of a domain.
 
