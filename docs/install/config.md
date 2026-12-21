@@ -304,11 +304,11 @@ it will be impossible to send password recovery emails: `from_email` is the addr
   empty); the password is used only when there is a username, and a username with no password logs in with an
   empty password.
 * `smtp_secure` is one of:
-  * `ssl` - the connection is encrypted from the start (SMTPS, usually port 465);
-  * `tls` - the connection is upgraded with STARTTLS (usually port 587), and mail is not sent if the server will not.
-    This is recommended whenever your server supports it;
-  * empty (or anything else) - the mail is sent without encryption, as it always has been, and the server's
-    certificate is never involved. Your SMTP password is then sent without protection: use `tls` or `ssl`
+    * `ssl` - the connection is encrypted from the start (SMTPS, usually port 465);
+    * `tls` - the connection is upgraded with STARTTLS (usually port 587), and mail is not sent if the server will not.
+      This is recommended whenever your server supports it;
+    * empty (or anything else) - the mail is sent without encryption, as it always has been, and the server's
+      certificate is never involved. Your SMTP password is then sent without protection: use `tls` or `ssl`
     unless the server is on the same machine or a trusted network.
 
 The next mail a web request sends uses the settings as you last saved them; the queue worker (which sends the export and import result mails) reads them when it starts, so restart it after changing them. The admin page that sends a test mail says when it
