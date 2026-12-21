@@ -24,7 +24,7 @@ The page has three groups of settings.
 **Site language**
 : The language the whole site is shown in, or "Each visitor's own language" to let each visitor's browser choose.
   See [Choosing your site's language](../install/site-language.md). If the server's configuration sets the language,
-  the field is greyed out and says so.
+  the field is grayed out and says so.
 
 **Homepage title**
 : What the browser shows as the title of your homepage. Leave it empty to use the site name.
@@ -68,8 +68,8 @@ account are not affected.
 
 **WebSub hub**
 : When a public post is published, your site tells this hub, which passes the news on to feed readers that have
-  subscribed through it. A new site starts with a hub address already filled in. Empty the field if you don't want
-  your site to tell any hub. The address must start with `http://` or `https://`; one that doesn't is not used, and
+  subscribed through it. A new site has none set: enter the address of a WebSub hub to use one, and leave the field
+  empty to tell no hub. The address must start with `http://` or `https://`; one that doesn't is not used, and
   the page says so. See [WebSub](federation.md#websub).
 
 **Avatar as favicon**

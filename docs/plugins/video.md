@@ -43,6 +43,7 @@ script load only on a page that shows a video.
 Each post is marked up for the IndieWeb: the post is an `h-entry` and the link to the video is a `u-video`. A feed gets
 the link, not the player. The post is sent to the Fediverse as a note with a link to the video.
 
-## Upgrading from 1.9
+## Upgrading from 1.x
 
-Videos posted on Idno 1.9 keep their addresses and are shown as before. Nothing needs doing.
+Videos posted on Idno 1.x keep their addresses. They are shown as before while the Video plugin is on: the upgrade
+leaves it on if it was on, and otherwise you switch it on from the Plugins page.

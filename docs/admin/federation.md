@@ -161,8 +161,8 @@ they can revoke an app's access.
 
 **WebSub** lets feed readers hear about new posts the moment they are published, instead of checking again and again.
 When a public post is published, your site tells a WebSub **hub**, which passes the news on. The hub's address is the
-**WebSub hub** setting on the [site settings page](site-settings.md#technical-settings). A new site starts with one
-filled in; empty the field if you'd rather your site told no hub.
+**WebSub hub** setting on the [site settings page](site-settings.md#technical-settings). A new site has none set, so it tells
+no hub until you enter one.
 
 ## Where next
 

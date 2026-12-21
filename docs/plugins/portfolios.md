@@ -43,5 +43,5 @@ Each portfolio's page marks up its posts with Microformats2 (`h-feed` and `h-ent
 
 ## Upgrading from 1.x
 
-A site upgraded from 1.9 keeps its portfolios. The upgrade turns the list of posts in each portfolio into
+A site upgraded from 1.x keeps its portfolios. The upgrade turns the list of posts in each portfolio into
 the posts' record ids and keeps their order.
