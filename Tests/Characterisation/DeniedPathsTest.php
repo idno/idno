@@ -221,6 +221,30 @@ namespace Tests\Characterisation {
         }
 
         /**
+         * A PHP file of a dependency is never run by a request for its address: a visitor could otherwise start any script a package ships
+         * (a test helper, a command-line tool). The scripts and styles the classic look loads from the same folder are still served.
+         */
+        public function testADependencysPhpFileIsRefusedAndItsScriptsAreServed(): void
+        {
+            foreach (['vendor/autoload.php', 'vendor/composer/installed.php', 'Vendor/Autoload.PHP', 'vendor/nothing/there.php'] as $path) {
+                $this->assertSame(403, $this->site()->request('GET', $path)->status, $path);
+            }
+            $this->assertSame(200, $this->site()->request('GET', 'vendor/npm-asset/underscore/underscore-min.js')->status, 'a script of a dependency');
+
+            $root = dirname(__DIR__, 2);
+            $rules = [
+                '.htaccess' => '/RewriteRule \^vendor\/\.\*\\\.php\$ - \[F,NC\]/',
+                'warmup/webserver-configs/htaccess.dist' => '/RewriteRule \^vendor\/\.\*\\\.php\$ - \[F,NC\]/',
+                'warmup/webserver-configs/htaccess-2.4.dist' => '/RewriteRule \^vendor\/\.\*\\\.php\$ - \[F,NC\]/',
+                'warmup/webserver-configs/nginx.conf' => '/location ~\* \^\/vendor\/\.\*\\\.php\$ \{\s+deny all;/',
+                'docker/caddy/Caddyfile' => '/@denied path_regexp [^\n]*\|vendor\/\.\*\\\.php\$/',
+            ];
+            foreach ($rules as $file => $pattern) {
+                $this->assertMatchesRegularExpression($pattern, (string) file_get_contents($root . '/' . $file), $file . ' must match ' . $pattern);
+            }
+        }
+
+        /**
          * The web server configurations the project ships (read, not run) refuse the same paths:
          * `data/` among the denied directories and the four file suffixes.
          */

@@ -256,6 +256,8 @@ authenticator, no `Session` on the request and no remember-me, and only reports 
 - The site's configuration (`configuration/`) and the upload directory under the project (`Uploads/`, where the web
   installer always puts uploads and `idno:install` does by default) are denied over HTTP by every shipped configuration
   (the root `.htaccess`, both `.dist` files, `nginx.conf`, the Caddyfile, both routers), in any letter case, and
+  A PHP file under `vendor/` is refused by every shipped configuration and both routers (`vendor/.*\.php$`): a request must not start a script a
+  package ships. The scripts and styles the classic look loads from `vendor/` are served (`DeniedPathsTest`).
   `Uploads/.htaccess` refuses everything itself. A stored file reached by its path would skip the file page (`FileController`) and so
   the post's `canRead()`, the `restricted` mark and the export archive. `Tests/Unit/Install/UploadsDeniedTest` reads
   every shipped configuration and runs its deny rules against upload paths in mixed case, and resolves each path through
