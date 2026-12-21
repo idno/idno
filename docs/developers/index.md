@@ -29,6 +29,7 @@ This section is for people who want to extend, theme, translate or contribute to
 * [Files and uploads](plugins/files.md)
 * [Sending email](plugins/email.md)
 * [Permissions and escaping](plugins/security.md)
+* [AT Protocol for plugin authors](plugins/atmosphere.md)
 * [Your own records on AT Protocol](plugins/atproto.md)
 * [ActivityPub for plugin authors](plugins/activitypub.md)
 * [Syndication and webmentions](plugins/syndication.md)

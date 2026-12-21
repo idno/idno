@@ -118,5 +118,6 @@ Keep the same promises the plugin keeps:
 * [How your content type appears on the fediverse](index.md#how-your-content-type-appears-on-the-fediverse)
 * [Syndication and webmentions](syndication.md)
 * [Events](events.md)
+* [AT Protocol for plugin authors](atmosphere.md)
 * [Your own records on AT Protocol](atproto.md)
 * [Federation](../../admin/federation.md)

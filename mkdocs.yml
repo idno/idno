@@ -67,6 +67,7 @@ nav:
     - Services: 'developers/plugins/services.md'
     - Events: 'developers/plugins/events.md'
     - Console commands: 'developers/plugins/console.md'
+    - AT Protocol for plugin authors: 'developers/plugins/atmosphere.md'
     - Your own records on AT Protocol: 'developers/plugins/atproto.md'
     - ActivityPub for plugin authors: 'developers/plugins/activitypub.md'
     - Syndication and webmentions: 'developers/plugins/syndication.md'
