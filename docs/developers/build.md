@@ -2,31 +2,29 @@
 
 Once you have run `composer install`, Idno will run out of the box, and doesn't necessarily need to be "built" first. However, as a developer, you will sometimes need to perform certain steps in order for your changes (e.g. javascript / css) to be reflected.
 
-## Building javascript
+## Building the service worker, and the other Grunt tasks
 
-To simplify deployment of JS and CSS, Idno makes use of Grunt. 
+Idno's own front end is built with Vite (below). Grunt is still used for three small jobs: building the service worker, regenerating the translation catalogs and linting the JavaScript in `js/src`.
 
-A Gruntfile is provided which will perform minification of js and css for you, as well as execute other useful tasks.
-
-To get going, install grunt, and the other developer dependencies:
+To get going, install the developer dependencies:
 
 ```npm install```
 
 Grunt is run through the `grunt` script in `package.json`, so you don't need to install it globally: ```npm run grunt -- <task>```. The tasks are:
 
-* `build-js`: concatenates, transpiles (Babel) and minifies the javascript in `js/src`
-* `build-lang`: regenerates the translation templates (see [Languages](languages/index.md))
+* `build-js`: transpiles (Babel) and minifies the service worker, `js/src/ServiceWorker.js`, into `js/service-worker.min.js`
+* `build-lang`: regenerates the translation templates (see [Translating Idno](languages/index.md))
 * `test`: runs `jshint`
 * `watch`: rebuilds when your javascript changes
 * the default task runs `build-js`, `build-lang` and `test`
 
 ### Testing your changes
 
-If you've made JS changes, you can check your code using ```npm run grunt -- test``` to run the `jshint` linter.
+If you've changed `js/src`, you can check your code using ```npm run grunt -- test``` to run the `jshint` linter.
 
 ### Minify your changes
 
-To get your javascript changes to be used by Idno, you'll need to build minified versions of them. Do this by running ```npm run grunt -- build-js``` (or the default grunt task, ```npm run grunt```, which builds everything).
+To get a change to the service worker used by Idno, build the minified version by running ```npm run grunt -- build-js``` (or the default grunt task, ```npm run grunt```, which builds everything).
 
 ## Building the Idno 2026 front end
 
@@ -44,11 +42,8 @@ npm --prefix frontend run build
 Idno 2026's style sheet is built by Vite (above); Grunt builds no style sheet. The pages of the installation (`Idno\Install\InstallPage`) and the upgrade page carry their own small inline style, so that they need no file and no request.
 
 !!! note "Watching for changes"
-    If you're doing a lot of editing, you're probably going to forget to refresh your changes. Start your development session by running ```npm run grunt -- watch``` to look for changes in your javascript files, and to automatically build your changes!
+    If you're doing a lot of editing, you're probably going to forget to refresh your changes. Start your development session by running ```npm run grunt -- watch``` to look for changes in `js/src` and to rebuild automatically!
 
 ## Building languages
 
-See [Languages](languages/index.md) for more detail, but in short ```npm run grunt -- build-lang```
-
-!!! note "Vagrant"
-    As a developer, you may find it helpful to set up a virtual machine to see your code running. A Vagrant configuration for Idno can be found on [Github](https://github.com/mapkyca/known-vagrant).
+See [Translating Idno](languages/index.md) for more detail, but in short ```composer console -- build-lang all``` (```npm run grunt -- build-lang``` runs the same command).

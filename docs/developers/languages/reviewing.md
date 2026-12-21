@@ -87,7 +87,7 @@ php bin/console idno:translations:sheet-export sw_KE sw_KE.csv --context
 php bin/console idno:translations:sheet-import sw_KE sw_KE-returned.csv
 ```
 
-A sheet for a language that has no catalogue yet is written with an empty "now" column, so a new language can start from one (see [Starting a new language](index.md#starting-a-new-language)). The sheet is UTF-8 with a byte order mark and every cell quoted, which is what Excel, LibreOffice and Google Sheets need to open it as it is.
+A sheet for a language that has no catalog yet is written with an empty "now" column, so a new language can start from one (see [Starting a new language](index.md#starting-a-new-language)). The sheet is UTF-8 with a byte order mark and every cell quoted, which is what Excel, LibreOffice and Google Sheets need to open it as it is.
 
 * The export refuses to replace a file that is already there (it may hold someone's work); add `--force` to replace it.
 * The import takes a correction only for a sentence Idno has, whose English is unchanged, and only if it passes the same checks as every translation (`idno:translations:check`). It never adds or changes an English sentence. It refuses a sheet that was made for another language, and a correction with a control character in it. It reads a file saved by any of the three programs (with or without the byte order mark, with CRLF or LF line ends, with a comma or a semicolon between the columns) and ignores columns it does not know.

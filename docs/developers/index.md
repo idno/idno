@@ -24,6 +24,7 @@ This section is for people who want to extend, theme, translate or contribute to
 * [Console commands](plugins/console.md)
 * [Storing and finding data](plugins/data.md) and [Indexed fields](plugins/indexed-fields.md)
 * [Permissions and escaping](plugins/security.md)
+* [Your own records on AT Protocol](plugins/atproto.md)
 * [Outbound HTTP requests](plugins/http.md)
 * [The API and Micropub](plugins/api.md)
 * [Upgrading a plugin or theme to Idno 2.0](plugins/upgrading.md)
