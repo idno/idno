@@ -12,7 +12,7 @@ This is how the `Styles` plugin adds a link to its custom style sheet to the HTM
 
     \Idno\Core\Idno::site()->template()->extendTemplate('shell/head/final', 'styles/shell/head');
 
-`extendTemplate($templateName, $extensionTemplateName, $to_front = false, $templateType = '*')` draws the extension template after the template it extends, with the same variables. Pass `true` as the third argument to put it ahead of other extensions. The template object has two related methods: `prependTemplate($templateName, $prependTemplateName)` draws the other template before the original, and `replaceTemplate($templateName, $replacementTemplateName)` draws the replacement instead of the original.
+`extendTemplate($templateName, $extensionTemplateName, $to_front = false, $templateType = '*')` draws the extension template just before the template it extends, with the same variables (the next section gives the full order). Pass `true` as the third argument to put it ahead of other extensions. To add output after a template, use `extendTemplateWithContent($templateName, $content)`, or extend a name that the template draws at its end (see "Menus and other places to add to"). The template object has two related methods: `prependTemplate($templateName, $prependTemplateName)` draws the other template before the original, and `replaceTemplate($templateName, $replacementTemplateName)` draws the replacement instead of the original.
 
 ### In a Twig template
 
