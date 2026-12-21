@@ -20,7 +20,7 @@
         "modernizr": "^3.11.8",
         "stylelint": "^13.13.1",
         "stylelint-config-sass-guidelines": "^8.0.0",
-        "terser": "5.7.2"
+        "terser": "5.51.3"
     },
     "dependencies": {
         "clean-css-cli": "^5.3.3",
