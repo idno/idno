@@ -69,8 +69,8 @@ WordPress exports work without it).
 `warmup/webserver-configs/nginx.conf` is a complete sample configuration for nginx with PHP-FPM. Change the `root` to
 your installation's folder and the `upstream` to your PHP-FPM address or socket. It listens on port 80 only, so add
 your certificate and a `listen 443 ssl` line. It sends addresses to `index.php` and closes `configuration/`, `data/`,
-`Uploads/`, `Tests/` and `docs/`, the command-line scripts and the other folders and file types that must stay
-private, in any letter case.
+`Uploads/`, `Tests/` and `docs/`, the command-line scripts, PHP files under `vendor/` and the other folders and
+file types that must stay private, in any letter case.
 
 `docker/caddy/Caddyfile` is the Caddy configuration of Idno's Docker setup. It closes the same paths, and you can use it
 as a starting point for your own (it expects PHP-FPM at `known:9000` and the files in `/app`). If you copied one of
