@@ -52,9 +52,9 @@ final class UpgradeEndToEndTest extends TestCase
      * testTheHomepageStatementsArePinned): the catalog, the gate's probe, and the legacy application's. (One lookup fewer than the
      * Bootstrap-era shell drew: the structured data partial's icon of the page's object, which it never used. And one fewer since the
      * entity templates are drawn from Twig: two lookups of an entity by its uuid, where the `.tpl.php` templates made three for the
-     * same page.)
+     * same page. And one more since a site with a page a visitor may read has "Pages" in its menu.)
      */
-    private const HOMEPAGE_STATEMENTS = 10;
+    private const HOMEPAGE_STATEMENTS = 11;
 
     /** The most steps a whole upgrade of the fixture may take. */
     private const MAX_STEPS = 100;
