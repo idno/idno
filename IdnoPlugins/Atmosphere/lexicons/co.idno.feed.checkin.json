@@ -15,8 +15,8 @@
         "properties": {
           "text": {
             "type": "string",
-            "maxLength": 30000,
-            "maxGraphemes": 3000,
+            "maxLength": 100000,
+            "maxGraphemes": 10000,
             "description": "What the author wrote with the check-in, as plain text."
           },
           "url": {

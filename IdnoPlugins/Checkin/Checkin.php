@@ -101,7 +101,8 @@ namespace IdnoPlugins\Checkin {
             $record = ['url' => (string) $source['url'], 'createdAt' => (string) $source['created_at']];
             $text = is_string($this->body) ? trim(html_entity_decode(strip_tags($this->body), ENT_QUOTES | ENT_HTML5, 'UTF-8')) : '';
             if ($text !== '') {
-                $record['text'] = mb_substr($text, 0, 3000);
+                // the lexicon's limit, the same as a status update's
+                $record['text'] = mb_substr($text, 0, 10000);
             }
             if ($location['latitude'] !== null && $location['longitude'] !== null) {
                 $record['location'] = [

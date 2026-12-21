@@ -1297,6 +1297,23 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
      * Catches: a check-in whose place was protected staying inexact on the member's account for good, because nothing writes the record again when
      * the protection ends; and a post that will not change being written twice for nothing.
      */
+    /** A long check-in note used to be cut at 3,000 characters on the AT Protocol, where a status update of the same length was kept whole. */
+    public function testACheckInKeepsAsMuchTextAsAStatusUpdate(): void
+    {
+        $this->connect();
+        $checkin = new \IdnoPlugins\Checkin\Checkin();
+        $checkin->setAccess('PUBLIC');
+        $checkin->setPublishStatus('published');
+        $checkin->placename = 'Town Hall';
+        $checkin->lat = '51.5';
+        $checkin->long = '-0.12';
+        $checkin->body = str_repeat('a long walk ', 1000);
+        $this->store($checkin);
+
+        $this->assertTrue($this->sync()->sync($checkin));
+        $this->assertSame(substr(trim($checkin->body), 0, 10000), $this->sent('com.atproto.repo.putRecord')[0]['record']['text'], 'the 12,000 characters are cut at the 10,000 a status update is');
+    }
+
     public function testAProtectedCheckInSaysWhenItsRecordIsToBeWrittenAgain(): void
     {
         $this->connect();
