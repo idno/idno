@@ -78,6 +78,11 @@ class Main extends Plugin
             $object = $event->data()['object'] ?? null;
             if ($action = self::sync()->actionFor($object)) {
                 \Idno\Core\Idno::site()->queue()->enqueue('default', 'atmosphere/' . $action, ['object' => $object]);
+                // What the post gives will change with no save (a protected place is told after a day): it is written again then. The queued
+                // job reads the post afresh, so one deleted or hidden meanwhile is not written.
+                if ($action === 'sync' && ($at = self::sync()->changesAt($object)) !== null) {
+                    \Idno\Core\Idno::site()->queue()->enqueueLater('atmosphere/sync', ['object' => $object], $at - time() + 60);
+                }
             }
         };
         $events->addListener('saved', $saved);

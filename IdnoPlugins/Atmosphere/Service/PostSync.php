@@ -93,6 +93,14 @@ final class PostSync
     }
 
     /**
+     * When what the entity is written as will change with no save (see PostSource::changesAt()); null when it will not.
+     */
+    public function changesAt(mixed $entity): ?int
+    {
+        return $this->source->changesAt($entity);
+    }
+
+    /**
      * @return bool Whether a post record has been written for this entity
      */
     public static function hasRecord(mixed $entity): bool

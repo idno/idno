@@ -58,6 +58,16 @@ Atmosphere writes that post first, as long as it is public and its owner has con
 written, your record waits until your post is next saved. If you already
 hold a strong reference, give it as `['uri' => 'at://...', 'cid' => '...']` instead of an address.
 
+## Say when the record will change
+
+Sometimes a post reads differently later without anybody saving it: a check-in keeps its exact place back for a day,
+then shows it. Give the time of that change as `changes_at` (a Unix time still to come), and Atmosphere saves the record
+again once it has passed:
+
+    'changes_at' => $this->created + 86400,
+
+This needs the site's queue to be running a worker. Without one, the record is updated when the post is next saved.
+
 ## Attach a picture
 
 To put a picture in a blob field, name the field under `blobs` with the id of a stored file:

@@ -144,6 +144,16 @@ final class PostSource
     }
 
     /**
+     * When the entity's source will read differently although nobody saves the post (its `changes_at`, a time still to come); null when it will not.
+     */
+    public function changesAt(mixed $entity): ?int
+    {
+        $source = $entity instanceof Entity ? $this->source($entity) : null;
+
+        return $source['changes_at'] ?? null;
+    }
+
+    /**
      * The source the entity gives, checked and in one shape; null when it is not written to the member's account: it says so, or it has not said
      * (`isUnknown()`), and either way nothing is written for it. Free of side effects: it may be asked as often as needed.
      *
@@ -226,6 +236,11 @@ final class PostSource
             'tags'    => array_key_exists('tags', $given) ? self::tags($given['tags']) : $generic['tags'],
             'langs'   => array_key_exists('langs', $given) ? self::filterLangs($given['langs']) : $generic['langs'],
         ];
+
+        // When what the post gives will read differently with no save (a place kept from visitors for a day): the time it is to be written again
+        if (is_int($given['changes_at'] ?? null) && $given['changes_at'] > time()) {
+            $source['changes_at'] = $given['changes_at'];
+        }
 
         if ($kind === 'record') {
             $record = self::record($given);

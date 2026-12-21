@@ -117,7 +117,13 @@ namespace IdnoPlugins\Checkin {
                 $record['tags'] = array_slice(array_values((array) $source['tags']), 0, 50);
             }
 
-            return ['kind' => 'record', 'collection' => 'co.idno.feed.checkin', 'record' => $record] + $source;
+            $answer = ['kind' => 'record', 'collection' => 'co.idno.feed.checkin', 'record' => $record];
+            // A protected place is told when the protection ends: the record is written again then
+            if ($this->isLocationProtected() && !empty($this->created)) {
+                $answer['changes_at'] = (is_numeric($this->created) ? (int) $this->created : (int) strtotime((string) $this->created)) + self::PROTECTED_FOR;
+            }
+
+            return $answer + $source;
         }
 
         /**

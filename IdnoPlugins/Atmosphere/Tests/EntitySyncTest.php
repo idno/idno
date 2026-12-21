@@ -1293,6 +1293,40 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $this->assertNotContains('app.bsky.feed.post', array_column($this->requests, 'collection'));
     }
 
+    /**
+     * Catches: a check-in whose place was protected staying inexact on the member's account for good, because nothing writes the record again when
+     * the protection ends; and a post that will not change being written twice for nothing.
+     */
+    public function testAProtectedCheckInSaysWhenItsRecordIsToBeWrittenAgain(): void
+    {
+        $this->connect();
+        $checkin = new \IdnoPlugins\Checkin\Checkin();
+        $checkin->setAccess('PUBLIC');
+        $checkin->setPublishStatus('published');
+        $checkin->placename = 'Secret Cafe';
+        $checkin->lat = '51.5007';
+        $checkin->long = '-0.1246';
+        $checkin->anonymity = 'Yes';
+        $this->store($checkin);
+
+        $this->assertSame((int) $checkin->created + \IdnoPlugins\Checkin\Checkin::PROTECTED_FOR, $this->sync()->changesAt($checkin));
+
+        // Once the protection is over the record written is the last one: with the place, and nothing more to come
+        $checkin->created = time() - \IdnoPlugins\Checkin\Checkin::PROTECTED_FOR - 60;
+        $this->assertNull($this->sync()->changesAt($checkin));
+        $this->assertTrue($this->sync()->sync($checkin));
+        $this->assertSame('Secret Cafe', $this->sent('com.atproto.repo.putRecord')[0]['record']['location']['name']);
+
+        $open = new \IdnoPlugins\Checkin\Checkin();
+        $open->setAccess('PUBLIC');
+        $open->setPublishStatus('published');
+        $open->placename = 'Town Hall';
+        $open->lat = '51.5';
+        $open->long = '-0.12';
+        $this->store($open);
+        $this->assertNull($this->sync()->changesAt($open));
+    }
+
     /** A content type that answers with a kind nobody knows, or something that is not an array of values, or throws, writes nothing and breaks nothing. */
     public function testAContentTypeThatAnswersBadlyWritesNothingAndDoesNotThrow(): void
     {

@@ -151,6 +151,15 @@ final class EntitySync
     }
 
     /**
+     * When a post that is written is to be written again although nobody saves it, because what it gives changes then (a check-in whose place is
+     * kept from visitors for a day); null for a post that is not written, or that stays as it is.
+     */
+    public function changesAt(mixed $object): ?int
+    {
+        return $this->actionFor($object) === 'sync' ? $this->posts->changesAt($object) : null;
+    }
+
+    /**
      * Handle a queued write or take-away. The queue may run long after the post was saved, and with a copy of it made then, so the post is read again
      * (whoever it is hidden from): one that has been deleted since is not written, and one that is no longer public and published is taken away.
      */
