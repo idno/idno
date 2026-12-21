@@ -158,6 +158,32 @@
     margin: var(--spacing-gap) 0;
   }
 
+  /* Embedded players in the text of a post: never wider than the post, and the video sites' players as wide as it at 16:9 */
+  .idno-entry iframe {
+    max-width: 100%;
+  }
+
+  .idno-entry-body iframe[src*="youtube"],
+  .idno-entry-body iframe[src*="youtu.be"],
+  .idno-entry-body iframe[src*="vimeo.com"],
+  .idno-entry-body iframe[src*="bitchute.com"],
+  .idno-entry-body iframe[src*="archive.org"] {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin-top: var(--spacing-gap);
+    border: 0;
+    border-radius: var(--radius-sm);
+  }
+
+  /* The Video plugin's player fills its own frame */
+  .idno-entry-body .idno-video-player iframe {
+    height: 100%;
+    margin-top: 0;
+    aspect-ratio: auto;
+  }
+
   /* A row of pictures to move through one at a time (a photo post with several): every picture has the same square frame and is shown whole in it */
   .idno-carousel {
     position: relative;

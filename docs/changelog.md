@@ -10,6 +10,9 @@ Unreleased
 ----------
 These changes are on the `dev` branch and will be part of the next release.
 
+* Security: a PHP file inside `vendor/` is refused when it is asked for by its address. **Copy the new rule into your web server configuration if you keep your own** (`RewriteRule ^vendor/.*\.php$ - [F,NC]` on Apache; the samples in `warmup/webserver-configs/` have the nginx and Caddy forms).
+* The Micropub endpoint no longer writes what a request carried to the debug log.
+* A video embedded in the text of a post is as wide as the post and keeps its shape on a small screen.
 * Switching a plugin on or off tells a running queue worker to start again, so the first post after enabling a plugin such as Atmosphere is syndicated instead of being skipped until the worker's next restart.
 * An RSVP reaches your AT Protocol account even when it is sent there before its event: the event is written first.
 * A check-in whose location you protected is updated on your AT Protocol account with the exact place when the 24 hours end (on a site that runs the queue worker).

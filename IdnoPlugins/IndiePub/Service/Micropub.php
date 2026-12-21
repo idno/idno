@@ -37,9 +37,6 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 #[Autoconfigure(public: true)]
 final class Micropub
 {
-    /** How much of a JSON document is written to the log. */
-    private const LOGGED_PAYLOAD = 1000;
-
     /** How many addresses of files one request may ask the site to fetch, over `photo`, `video` and `audio`. */
     public const MAX_ADDRESSES = 10;
 
@@ -147,17 +144,11 @@ final class Micropub
     }
 
     /**
-     * The debug lines of a POST: that it came, and the JSON document it carried (without its `access_token`, and cut short).
+     * The debug line of a POST: that it came. What it carried is not logged: a post's text may be a draft or private.
      */
     public function logArrival(PageContext $page): void
     {
         $this->logger->debug('MicroPub endpoint pinged');
-        $request = $page->request();
-        if (MicropubRequest::isJson($request)) {
-            $payload = json_decode($request->getContent(), true);
-            $text = json_encode(array_diff_key(is_array($payload) ? $payload : [], ['access_token' => true]), JSON_PARTIAL_OUTPUT_ON_ERROR | JSON_UNESCAPED_SLASHES);
-            $this->logger->debug('JSON Payload ' . LogText::clean((string) $text, self::LOGGED_PAYLOAD));
-        }
     }
 
     /**
