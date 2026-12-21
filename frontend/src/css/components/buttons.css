@@ -75,6 +75,26 @@
     margin-top: var(--spacing-section);
   }
 
+  /* Delete, under the edit form's card: set apart from the buttons that save, at the far end, and quiet until it is pointed at */
+  .idno-editor-delete {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--spacing-section);
+    margin-bottom: 0;
+  }
+
+  .idno-editor-delete .idno-edit-delete {
+    background: transparent;
+    color: var(--color-danger, #dc2626);
+    border: 1px solid color-mix(in srgb, var(--color-danger, #dc2626) 35%, transparent);
+  }
+
+  .idno-editor-delete .idno-edit-delete:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+  }
+
   /* The small button that removes a row from a list */
   .idno-btn-remove {
     color: var(--color-danger, #dc2626);
