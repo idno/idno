@@ -10,6 +10,8 @@ Unreleased
 ----------
 These changes are on the `dev` branch and will be part of the next release.
 
+* A Micropub delete that is refused is a Micropub error. `action=delete` of a post that is not there, or one that the token's member did not write (an account's address included), answered with a server error (a 500 page); it is now `400 not_found` or `403 forbidden` as a Micropub client expects.
+* The delete page of a post that is not there is sent away. Opening `/status/delete/<id>` (and the like, photo, media, event, RSVP and static page delete pages) for an id that names nothing, or a post the member may not read, was a server error and a mail to the administrators; it is sent back as the other delete pages send a missing post away.
 * Switching a plugin on or off tells a running queue worker to start again, so the first post after enabling a plugin such as Atmosphere is syndicated instead of being skipped until the worker's next restart.
 * An RSVP reaches your AT Protocol account even when it is sent there before its event: the event is written first.
 * A check-in whose location you protected is updated on your AT Protocol account with the exact place when the 24 hours end (on a site that runs the queue worker).
@@ -254,11 +256,25 @@ These changes are on the `dev` branch and will be part of the next release.
 * Fixed the queue's worker using another upload directory than the site's pages (its host was empty)
 * Every content type sends its webmentions through the queue: with the background queue on, saving a post with many links no longer waits for the sites it links to; one link that fails no longer stops the others
 
+1.99
+----
+December 21, 2026
+
+The final release of the 1.x line: security fixes for IndieAuth, Micropub and ActivityPub, and two fixes to the Ghost export. Idno 2.0 follows it.
+
+* Security: a like or a reply made through the Micropub endpoint is its member's. The request said who the author was and was believed, so it could name another member of the site; such a request is now refused (400 `invalid_request`), and one that names its own member is stored under that member's profile address. An author elsewhere on the web is accepted as before. A mention that arrived from another page is shown with the name and picture stored with it, never with a member's
+* The Ghost export (`ghost-export`) takes each post's status and visibility from the post, instead of marking everything published and public. It still exports only public, published posts
+* Security: the Micropub endpoint holds an IndieAuth access token to the scope its member approved. The scope was stored and shown to the member, and never checked, so a client approved only to sign in could publish and delete. Creating a post now needs `create` (or `post`, as it was called), deleting needs `delete`, uploading a file needs `media` or `create`, and a `q=` query needs any Micropub scope; a token without the scope is answered 403 `insufficient_scope` and nothing is changed. A token that was stored with no scope, as earlier versions could issue, works as before: revoke it under "IndiePub" in your account settings if you do not want that. A client that was approved for `create` and also deletes posts must be approved again, for `create delete`; an account added by hand on that settings page has `create media`
+* Security: ActivityPub deliveries are accepted only from the actor whose key signed them. The actor named in an activity must be the very actor the signing key belongs to (being an account on the same server is no longer enough), and an actor document is only believed at its own address: one whose `id` is neither the address it was fetched from nor the address that request was redirected to is refused. A key that has an address of its own, as GoToSocial's do, is accepted when the actor it names publishes that key. A delivery whose actor is not an address is refused instead of ending in an error, and a delivery no longer makes the site load every member to find out whom it is for. A follower is stored, and an answer sent, only for the actor whose signature was checked: if that actor's address answers as another actor when it is asked again, the follow is refused
+* The Ghost export (`ghost-export`) writes the posts left over after the last full file of 500. They were never written, so a site with fewer than 500 posts got no file at all
+* Security: approving an IndieAuth sign-in always signs in the member who approved, at their own address. The approval took the address to vouch for from the form, checking only that it was on this site, and sent the code to any address when no client was named. A request that names another member is now refused, and so is one without a client and a return address that are web addresses on the same host. On a site with several members, a client given the site's address is now told the member's profile address instead of the site's
+* Security: an IndieAuth sign-in code is only sent to a return address with the same scheme, host and port as the client (a missing port is the scheme's own), and neither address may have a user or password part, a fragment, a backslash, a space or a control character: programs can disagree about which host such an address names. The sign-in page also checks the requested address the way the approval does (the member's own address or the site's), and no longer puts that address on its refusal page unescaped
+
 1.9
 ---
 November 28, 2026
 
-The last release of the 1.x line, and the first in nine months. It brings a new theme and new plugins, a long list
+The first release in nine months. It brings a new theme and new plugins, a long list
 of security fixes, and much more reliable federation. **Read the [upgrade notes](install/upgrade.md) before you
 upgrade**: PHP 8.3 is now required, sample web server configurations have new rules to copy in, and a setting
 turned off in an environment variable with a word such as `false` is now really off, which changes what a site
