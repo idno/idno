@@ -21,11 +21,11 @@ What followers' servers are then told:
 | What happens to the post | What is sent |
 |---|---|
 | A new public, published post is saved | `Create` |
-| A public, published post is saved again | `Update` |
+| A post that was public and published, and still is, is saved again | `Update` |
 | A like, reply or webmention is added to it | Nothing: the activity does not carry them |
 | A draft is saved | Nothing |
-| A draft is published | `Update`, because the draft was already stored |
-| A post that was sent is saved as private, or as a draft | Nothing. No `Delete` goes out, and servers keep their copy |
+| A draft or a private post becomes public and published at a later save | `Create`: it is new to followers' servers |
+| A post that was public and published is saved as private, or as a draft | `Delete`, so followers' servers take their copy away |
 | A published post is deleted | `Delete` |
 | A draft is deleted | Nothing: no server ever had it |
 | A post is imported, or removed with its account | Nothing. When an account is deleted, followers get one `Delete` of the account |
@@ -100,7 +100,7 @@ Keep the same promises the plugin keeps:
 * **It does not store or show anything inbound but follows.** The inbox takes a `Follow` (accepted at once), the `Undo` of a follow, the deletion of a remote account, and a request to quote a public post. A like, a boost, a reply or any other activity is answered with 202 and thrown away, so a reply from Mastodon never appears under the post.
 * **It does not follow anyone.** The actor's following count is 0.
 * **It has no event for changing an activity.** `asActivityPubObject()` is the extension point.
-* **It does not send your files, or a deletion for a post made private.** See the table above.
+* **It does not send your files.** Add them in `asActivityPubObject()`, as above.
 
 ## Checking your type's output
 

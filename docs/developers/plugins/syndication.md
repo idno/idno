@@ -90,7 +90,7 @@ The post's page then lists its copies under "Also on:". Each is a link marked `u
 * **The listener usually runs in the queue**, later, as the member who published, and outside their request. Take what you need from the event and the post. With the default queue it runs at once.
 * **Idno does not check who may see the post.** It queues the event for any access. Check `isPublic()` before you make a public copy, and send what a visitor may read: `getPublicTitle()`, not the stored title.
 * **A private site does not stop it.** The member chose the service for this post, so the Webhooks plugin sends there too ([Private sites](../../admin/private-sites.md)). If your copy would give away more than the member chose, check `\Idno\Core\Idno::site()->config()->isPublicSite()`.
-* **Saving fires `updated`**, so with the ActivityPub plugin on, followers are sent an `Update` of the post.
+* **Saving fires `updated`**, so with the ActivityPub plugin on, followers are sent an `Update` of the post. The event carries `was_public`, which says whether the post was published and readable by everybody before the save (`true`, `false`, or `null` when that is not known). Use it to tell a post that has just become public from one that already was.
 * **Taking a copy down.** Deleting a post triggers `delete/<kind>` and `unsyndicate`. Check `\Idno\Core\Idno::announcementsSuppressed()` first and do nothing when it is true, as it is while an account is removed.
 
 ## Webmentions
