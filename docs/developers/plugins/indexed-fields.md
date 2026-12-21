@@ -57,7 +57,7 @@ Idno distinguishes two kinds of declaration.
   and makes every existing site create the index. The upgrade records the newest pending migration only
   once nothing is left to create.
 * **Plugin declarations**, including those of the plugins bundled with Idno (`StaticPages`:
-  `category`; `ActivityPub`: `actor_uri`, `user_id`; `IndiePub`: `key_hash`), are created:
+  `category`; `ActivityPub`: `actor_uri`, `user_id`; `IndiePub`: `key_hash`; `Moderation`: `case_id`, `target_key`), are created:
   * when an administrator enables the plugin in the admin panel. If that fails, the administrator
     sees a message and the error is logged; the plugin is enabled anyway;
   * by `php bin/console idno:upgrade`, for every enabled plugin, as the last thing it does, once the
