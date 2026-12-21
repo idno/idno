@@ -6,9 +6,11 @@ The project was called Known from 2014 until version 1.6.4, so older entries des
 Every release since 1.2.2 also has notes, with links to each pull request, on the
 [GitHub releases page](https://github.com/idno/idno/releases).
 
-Unreleased
-----------
-These changes are on the `dev` branch and will be part of the next release.
+1.99
+----
+December 21, 2026
+
+The final release of the 1.x line: security fixes for IndieAuth, Micropub and ActivityPub, and two fixes to the Ghost export. Idno 2.0 follows it.
 
 * Security: a like or a reply made through the Micropub endpoint is its member's. The request said who the author was and was believed, so it could name another member of the site; such a request is now refused (400 `invalid_request`), and one that names its own member is stored under that member's profile address. An author elsewhere on the web is accepted as before. A mention that arrived from another page is shown with the name and picture stored with it, never with a member's
 * The Ghost export (`ghost-export`) takes each post's status and visibility from the post, instead of marking everything published and public. It still exports only public, published posts
