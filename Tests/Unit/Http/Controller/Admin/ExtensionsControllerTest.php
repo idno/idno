@@ -32,10 +32,13 @@ final class ExtensionsControllerTest extends TestCase
 
     private RecordingMessages $messages;
 
+    private \Symfony\Component\Cache\Adapter\ArrayAdapter $restartSignal;
+
     private function pages(): ExtensionsController
     {
         $this->site = new FakeExtensions();
         $this->messages = new RecordingMessages();
+        $this->restartSignal = new \Symfony\Component\Cache\Adapter\ArrayAdapter();
 
         $this->drawer = DiscoveryDoubles::drawer();
 
@@ -55,7 +58,7 @@ final class ExtensionsControllerTest extends TestCase
             {
                 return $text;
             }
-        }, $this->messages, new FixedAddresses(), new BrokenPlugins(new ContainerBag(new Container(new ParameterBag(['idno.broken_plugins' => []])))));
+        }, $this->messages, new FixedAddresses(), new BrokenPlugins(new ContainerBag(new Container(new ParameterBag(['idno.broken_plugins' => []])))), new \Idno\Queue\WorkerRestart($this->restartSignal));
     }
 
     /** @param array<string, mixed> $fields */
@@ -117,6 +120,29 @@ final class ExtensionsControllerTest extends TestCase
             ],
             $this->messages->messages,
         );
+    }
+
+    /**
+     * Catches: a post made right after a plugin is switched on never reaching that plugin's queued work (its syndication, say), because the queue
+     * worker that was already running had started without the plugin.
+     */
+    public function testSwitchingAPluginOnOrOffTellsRunningQueueWorkersToStartAgain(): void
+    {
+        $pages = $this->pages();
+        $this->site->plugins = ['Status'];
+        $asked = fn (): bool => $this->restartSignal->getItem(\Symfony\Component\Messenger\EventListener\StopWorkerOnRestartSignalListener::RESTART_REQUESTED_TIMESTAMP_KEY)->isHit();
+
+        // A save that changes nothing asks nothing of the workers
+        $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => 'Status', 'plugin_action' => 'uninstall']));
+        $this->assertFalse($asked());
+
+        $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => 'Status', 'plugin_action' => 'install']));
+        $this->assertTrue($asked(), 'enabling a plugin');
+
+        $this->restartSignal->clear();
+        $this->site->disables = true;
+        $pages->savePlugin(self::posted('/admin/plugins/', ['plugin' => 'Status', 'plugin_action' => 'uninstall']));
+        $this->assertTrue($asked(), 'disabling it');
     }
 
     /** Catches: a plugin that was not enabled being disabled in silence, or the indexes of a plugin being created when it was disabled. */
@@ -320,6 +346,9 @@ final class FakeExtensions implements Extensions
     /** @var list<string> */
     public array $plugins = [];
 
+    /** Whether a plugin asked to be disabled was enabled (and so is disabled). */
+    public bool $disables = false;
+
     /** @var list<string> */
     public array $themes = [];
 
@@ -404,7 +433,7 @@ final class FakeExtensions implements Extensions
     {
         $this->changes[] = ['disable', $name];
 
-        return false;
+        return $this->disables;
     }
 
     public function reconcilePluginIndexes(string $name, ?string $directory = null): bool

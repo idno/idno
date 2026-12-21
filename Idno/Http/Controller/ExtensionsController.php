@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Idno\Http\Controller;
 
+use Idno\Queue\WorkerRestart;
 use Idno\Http\Controller\Admin\Extensions;
 use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
@@ -28,7 +29,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * the site has (`Extensions::pluginExists()`, `themeExists()`: found in the directory's own listing, never by building a path from the name); to disable a plugin
  * it must be exactly an entry of the stored list (`Extensions::pluginIsStored()`), so a name stored in other letters or of a plugin whose directory is gone can be taken
  * off. Anything else is a request that changes nothing: a name that is not text is no name. A plugin whose code could not be loaded (`BrokenPlugins`) is listed with the
- * reason and cannot be enabled. Enabling a plugin stores it, and its code runs from the next request; the indexes
+ * reason and cannot be enabled. Enabling a plugin stores it, and its code runs from the next request (a running queue worker is told to start again, `WorkerRestart`); the indexes
  * it declares are created now, and a failure to create them is shown and never stops the plugin from being enabled. The stored settings are one
  * document, written whole by a save: a save made while another changed them can write the older version back.
  *
@@ -48,6 +49,7 @@ final class ExtensionsController
         private readonly SessionMessages $messages,
         private readonly SiteAddresses $addresses,
         private readonly BrokenPlugins $brokenPlugins,
+        private readonly WorkerRestart $workers,
     )
     {
     }
@@ -152,6 +154,8 @@ final class ExtensionsController
                     return $this->refused($action, $this->translation->translate("This plugin is always on in the server's configuration, so it cannot be disabled here."));
                 }
                 if ($this->extensions->disablePlugin($name)) {
+                    $this->workers->request();
+
                     return $this->answer($action, $this->translation->translate('The plugin was disabled.'));
                 }
             }
@@ -163,6 +167,8 @@ final class ExtensionsController
                     return $this->refused($action, $this->translation->translate('This plugin could not be loaded, so it cannot be enabled. The plugins page says why.'));
                 }
                 if ($this->extensions->enablePlugin($name)) {
+                    // A queue worker that is running has the plugins of when it started: it is told to start again
+                    $this->workers->request();
                     if (!$this->extensions->reconcilePluginIndexes($name)) {
                         $this->messages->addError($this->translation->translate('The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged.'));
                     }

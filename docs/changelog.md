@@ -10,6 +10,7 @@ Unreleased
 ----------
 These changes are on the `dev` branch and will be part of the next release.
 
+* Switching a plugin on or off tells a running queue worker to start again, so the first post after enabling a plugin such as Atmosphere is syndicated instead of being skipped until the worker's next restart.
 * An RSVP reaches your AT Protocol account even when it is sent there before its event: the event is written first.
 * A check-in whose location you protected is updated on your AT Protocol account with the exact place when the 24 hours end (on a site that runs the queue worker).
 * "Are you sure?" questions (deleting a post, revoking a key, disconnecting an account) are asked in the site's own box instead of the browser's.

@@ -78,7 +78,7 @@ required. The classes `Idno\Core\AsynchronousQueue` and `Idno\Core\SynchronousQu
   would be built from `IDNO_DOMAIN` with an http scheme. A site without the asynchronous queue never
   needs `url` (the command refuses it for the queue first). The daemon stops itself, between messages,
   after `--time-limit` seconds (default 3600; 0 none; `--once` ignores it) so that a supervisor's restart
-  re-reads settings and plugins, and on `messenger:stop-workers` (FrameworkBundle's
+  re-reads settings and plugins, when a plugin is switched on or off on the plugins page (`Idno\Queue\WorkerRestart`, the same signal: a worker has the plugins of when it started, and an event queued for a plugin enabled since would find no listener and be acknowledged; the web server and the worker must share the kernel's cache directory for it to arrive), and on `messenger:stop-workers` (FrameworkBundle's
   `StopWorkerOnRestartSignalListener`, a subscriber on the event dispatcher the command's worker runs on, so
   `--once` runs stop too; pinned by a subprocess test); it needs a supervisor (systemd `Restart=always`, or cron with `--once`).
 - REPLY CONTEXT (`Idno\Core\ReplyContext`, a legacy component made in `LegacyBootstrap` beside `LinkPreview`): a reply shows the post it answers

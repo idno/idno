@@ -701,6 +701,8 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     // The middleware config/packages/messenger.php names, and the handler (set explicitly, like the
     // services above, so the definitions exist whatever the scan finds).
     $services->set(\Idno\Queue\WorkerHygiene::class);
+    // The signal `messenger:stop-workers` gives, sent when a plugin is switched on or off (a running worker has the plugins of when it started)
+    $services->set(\Idno\Queue\WorkerRestart::class)->arg('$restartSignal', service('cache.messenger.restart_workers_signal'));
     $services->set(\Idno\Queue\QueuedEventHandler::class);
     // What an operator may do with messages a killed worker left (Idno\Queue\AbandonedMessages).
     $services->set(\Idno\Queue\AbandonedMessages::class)->public();
