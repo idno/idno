@@ -6,6 +6,8 @@ This section is for people who want to extend, theme, translate or contribute to
 
 | You want to | Start here |
 |---|---|
+| Get a site running on your computer | [Set up a development site](setup.md) |
+| Find your way around the code | [A tour of the codebase](tour.md) |
 | Write your first plugin | [Your first plugin](plugins/first-plugin.md) |
 | Change how a site looks | [Themes](themes/index.md), then [Templates](templating/index.md) |
 | Translate Idno or a plugin | [Translating Idno](languages/index.md) |
@@ -23,8 +25,13 @@ This section is for people who want to extend, theme, translate or contribute to
 * [Events](plugins/events.md): what happens on the site, and how to listen
 * [Console commands](plugins/console.md)
 * [Storing and finding data](plugins/data.md) and [Indexed fields](plugins/indexed-fields.md)
+* [Settings and admin pages](plugins/settings.md)
+* [Files and uploads](plugins/files.md)
+* [Sending email](plugins/email.md)
 * [Permissions and escaping](plugins/security.md)
 * [Your own records on AT Protocol](plugins/atproto.md)
+* [ActivityPub for plugin authors](plugins/activitypub.md)
+* [Syndication and webmentions](plugins/syndication.md)
 * [Outbound HTTP requests](plugins/http.md)
 * [The API and Micropub](plugins/api.md)
 * [Upgrading a plugin or theme to Idno 2.0](plugins/upgrading.md)

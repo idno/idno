@@ -56,6 +56,8 @@ nav:
   - Community plugins: 'plugins/community.md'
 - Idno for Developers:
   - Overview: 'developers/index.md'
+  - Set up a development site: 'developers/setup.md'
+  - A tour of the codebase: 'developers/tour.md'
   - Writing plugins:
     - How a plugin is laid out: 'developers/plugins/index.md'
     - Your first plugin: 'developers/plugins/first-plugin.md'
@@ -66,9 +68,14 @@ nav:
     - Events: 'developers/plugins/events.md'
     - Console commands: 'developers/plugins/console.md'
     - Your own records on AT Protocol: 'developers/plugins/atproto.md'
+    - ActivityPub for plugin authors: 'developers/plugins/activitypub.md'
+    - Syndication and webmentions: 'developers/plugins/syndication.md'
     - Outbound HTTP requests: 'developers/plugins/http.md'
     - Indexed fields: 'developers/plugins/indexed-fields.md'
     - Storing and finding data: 'developers/plugins/data.md'
+    - Settings and admin pages: 'developers/plugins/settings.md'
+    - Files and uploads: 'developers/plugins/files.md'
+    - Sending email: 'developers/plugins/email.md'
     - Permissions and escaping: 'developers/plugins/security.md'
     - The API and Micropub: 'developers/plugins/api.md'
     - Upgrading a plugin or theme: 'developers/plugins/upgrading.md'
