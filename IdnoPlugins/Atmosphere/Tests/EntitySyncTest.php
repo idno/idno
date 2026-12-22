@@ -751,7 +751,8 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
             $pauses[] = \Idno\Entities\User::getByID($this->user()->getID())->standardsitesync_pending_removals[0]['after'] - time();
         }
         $this->assertSame($pauses, array_values(array_unique($pauses)), 'each pause is longer than the one before');
-        $this->assertSame($pauses, [1200, 4800, 19200, 76800, 307200], 'twenty minutes after the first failed try, then four times as long each time');
+        // The clock may tick between the try and this reading of it, so a pause may read a second short.
+        $this->assertEqualsWithDelta([1200, 4800, 19200, 76800, 307200], $pauses, 2, 'twenty minutes after the first failed try, then four times as long each time');
 
         $member = \Idno\Entities\User::getByID($this->user()->getID());
         $this->assertSame(0, $removals->drain($member, new ATProtoClient(Main::getATProtoSessionForUser($member)), true));
