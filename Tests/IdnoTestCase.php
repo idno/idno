@@ -90,6 +90,9 @@ namespace Tests {
 
             $current = \Idno\Core\site()->session()->currentUser();
             \Idno\Core\site()->session()->logUserOff();
+            // A test that handled a signed request in this process left the session marked as an API request, which is never an
+            // administrator's: the member signed in here is signed in as a browser's
+            \Idno\Core\site()->session()->resetStatelessAuthentication();
 
             if (!empty($user)) {
                 \Idno\Core\site()->session()->logUserOn($user);
