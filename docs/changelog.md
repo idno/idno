@@ -10,6 +10,8 @@ Unreleased
 ----------
 These changes are on the `dev` branch and will be part of the next release.
 
+* The `.htaccess` that comes with Idno is written for Apache 2.4 (`Require all denied`), so a new site on Apache 2.4 works without `mod_access_compat` or copying a file. Apache 2.2 is no longer supported; `warmup/webserver-configs/htaccess-2.4.dist` is gone, and `htaccess.dist` is the one sample.
+* `IDNO_DATABASE_URL`, `IDNO_UPLOAD_PATH` and the `IDNO_AWS_S3_*` variables work where PHP leaves `$_ENV` empty (its production settings, the Docker image): they are read from the server's environment too.
 * ActivityPub: a post written as a draft and published later reaches followers as a new post (it was sent as an edit of a post their servers had never received, which they ignore). A post that is made private, or taken back to a draft, is deleted from the servers it was sent to.
 * For plugin authors: the `updated` event carries `was_public`, whether the post was published and readable by everybody before the save.
 * Security: a PHP file inside `vendor/` is refused when it is asked for by its address. **Copy the new rule into your web server configuration if you keep your own** (`RewriteRule ^vendor/.*\.php$ - [F,NC]` on Apache; the samples in `warmup/webserver-configs/` have the nginx and Caddy forms).

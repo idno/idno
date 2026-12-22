@@ -30,80 +30,61 @@
     RewriteRule ^(.*)$ %{ENV:BASE}/index.php?/$1 [L,QSA]
 </IfModule>
 <Files  ~ "\.dist$">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files ~ "composer\.lock">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files ~ "composer\.json">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files ~ "package\.json">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files ~ "Gruntfile\.js">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files ~ "known\.php">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files ~ "^idno\.php$">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files  ~ "\.known">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files ~ "\.(sqlite|sqlite-wal|sqlite-shm)$">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files ~ "\.upgrade\.lock$">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files  ~ "\.ini$">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files ~ "\.yml$">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files ~ "\.xml$">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files ~ "\.bak$">
-  Order allow,deny
-  Deny from all
+  Require all denied
 </Files>
 <Files ~ "sitemap\.xml">
-  Order allow,deny
-  Allow from all
+  Require all granted
 </Files>
 <Files ~ "feed\.xml">
-  Order allow,deny
-  Allow from all
+  Require all granted
 </Files>
 <Files ~ "rss\.xml">
-  Order allow,deny
-  Allow from all
+  Require all granted
 </Files>
 #<Files ~ "\.php$">
-#  Order allow,deny
-#  Deny from all
+#  Require all denied
 #</Files>
 <Files ~ "index\.php">
-  Order allow,deny
-  Allow from all
+  Require all granted
 </Files>
 
 AddType video/ogg .ogv

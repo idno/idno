@@ -36,7 +36,7 @@ There are three ways in, with one result (a configuration file, the tables, ONE 
      `X-Forwarded-Proto: https` (`WebInstaller::secure()`: a rule of the installer's own, not `Page::isSSL()`'s and not `TrustedProxies`: any `HTTPS` value but `off`, the first entry of a comma list in `X-Forwarded-Proto`, no port test). Every failure
      is a `CheckResult` with what it means, the fix and, where there is one, the command. URL rewriting
      is checked by the page's script, which fetches `js/canary.js` (the rewrite rules of `.htaccess`,
-     `warmup/webserver-configs/htaccess.dist`, `htaccess-2.4.dist`, `nginx.conf`,
+     `warmup/webserver-configs/htaccess.dist`, `nginx.conf`,
      `docker/caddy/Caddyfile` and both routers answer it with `js/idno-2026.min.js`; no rule leaves a
      404; `Tests/Unit/Install/RewriteCheckTargetTest` pins one existing target in every configuration
      and `DeniedPathsTest::testTheInstallersRewriteCheckIsAnsweredWithTheLooksScript` the answer) and

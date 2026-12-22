@@ -57,7 +57,7 @@ final class RewriteCheckTargetTest extends TestCase
     public function testEveryWebServerConfigurationAnswersTheCanaryWithTheSameFileThatExists(): void
     {
         $configurations = $this->configurations();
-        $this->assertGreaterThanOrEqual(7, count($configurations), 'the root rules, the Caddyfile, both routers and the shipped samples');
+        $this->assertGreaterThanOrEqual(6, count($configurations), 'the root rules, the Caddyfile, both routers and the shipped samples');
 
         $targets = [];
         foreach ($configurations as $file => $kind) {

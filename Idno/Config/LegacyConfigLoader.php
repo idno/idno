@@ -58,7 +58,8 @@ final class LegacyConfigLoader
                 }
             }
 
-            $this->applyEnvironmentSpecials($config, $env);
+            // PHP fills $_ENV only when `variables_order` holds E (its production settings leave it out); the same variables are in $_SERVER
+            $this->applyEnvironmentSpecials($config, $env + $server);
         }
 
         // IDNO_ prefixed variables take precedence over KNOWN_ prefixed ones.
@@ -141,7 +142,7 @@ final class LegacyConfigLoader
     }
 
     /**
-     * Database URL, S3 / Cloudcube and upload path variables, read from $_ENV.
+     * Database URL, S3 / Cloudcube and upload path variables, read from $_ENV and, where that is empty, from $_SERVER.
      *
      * @param array<string, mixed> $config
      * @param array<string, mixed> $env

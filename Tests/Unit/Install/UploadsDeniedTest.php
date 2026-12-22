@@ -124,7 +124,7 @@ final class UploadsDeniedTest extends TestCase
     public function testEveryShippedConfigurationRefusesTheUploadsDirectoryInAnyCase(): void
     {
         $configurations = $this->configurations();
-        $this->assertGreaterThanOrEqual(7, count($configurations), 'the root rules, the Caddyfile, both routers and the shipped samples');
+        $this->assertGreaterThanOrEqual(6, count($configurations), 'the root rules, the Caddyfile, both routers and the shipped samples');
 
         foreach ($configurations as $file => $kind) {
             $this->assertNotSame('unknown', $kind, $file . ' holds rewrite rules of a kind this test does not read: add it');

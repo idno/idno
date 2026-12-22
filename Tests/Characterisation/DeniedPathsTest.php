@@ -208,7 +208,6 @@ namespace Tests\Characterisation {
             $rules = [
                 '.htaccess' => '/\|frontend\|/',
                 'warmup/webserver-configs/htaccess.dist' => '/\|frontend\|/',
-                'warmup/webserver-configs/htaccess-2.4.dist' => '/\|frontend\|/',
                 'warmup/webserver-configs/nginx.conf' => '/location ~\* \^\/\(\(var\|config\|bin\|tests\|docs\|data\|frontend\|/',
                 'docker/caddy/Caddyfile' => '/@denied path_regexp [^\n]*\|frontend\|/',
                 'Tests/rig/router.php' => '/\|frontend\|/',
@@ -235,7 +234,6 @@ namespace Tests\Characterisation {
             $rules = [
                 '.htaccess' => '/RewriteRule \^vendor\/\.\*\\\.php\$ - \[F,NC\]/',
                 'warmup/webserver-configs/htaccess.dist' => '/RewriteRule \^vendor\/\.\*\\\.php\$ - \[F,NC\]/',
-                'warmup/webserver-configs/htaccess-2.4.dist' => '/RewriteRule \^vendor\/\.\*\\\.php\$ - \[F,NC\]/',
                 'warmup/webserver-configs/nginx.conf' => '/location ~\* \^\/vendor\/\.\*\\\.php\$ \{\s+deny all;/',
                 'docker/caddy/Caddyfile' => '/@denied path_regexp [^\n]*\|vendor\/\.\*\\\.php\$/',
             ];
@@ -254,7 +252,6 @@ namespace Tests\Characterisation {
             $rules = [
                 '.htaccess' => ['/\|data\|/', '/<Files[^>]*"[^"]*sqlite[^"]*"/', '/<Files[^>]*"[^"]*upgrade[^"]*lock[^"]*"/'],
                 'warmup/webserver-configs/htaccess.dist' => ['/\|data\|/', '/<Files[^>]*"[^"]*sqlite[^"]*"/', '/<Files[^>]*"[^"]*upgrade[^"]*lock[^"]*"/'],
-                'warmup/webserver-configs/htaccess-2.4.dist' => ['/\|data\|/', '/<Files[^>]*"[^"]*sqlite[^"]*"/', '/<Files[^>]*"[^"]*upgrade[^"]*lock[^"]*"/'],
                 'warmup/webserver-configs/nginx.conf' => ['/location ~\* \^\/\(\(var\|config\|bin\|tests\|docs\|data\|/', '/location \^~ \/data\//', '/location ~\* [^\n]*sqlite[^\n]*sqlite-wal[^\n]*sqlite-shm/', '/location ~\* [^\n]*lock/'],
                 'docker/caddy/Caddyfile' => ['/@denied path_regexp [^\n]*\|data\|/', '/@denied_files path_regexp [^\n]*sqlite[^\n]*sqlite-wal[^\n]*sqlite-shm[^\n]*upgrade[^\n]*lock/'],
             ];

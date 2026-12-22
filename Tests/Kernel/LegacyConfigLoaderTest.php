@@ -144,6 +144,25 @@ final class LegacyConfigLoaderTest extends TestCase
         }
     }
 
+    // A database address or upload folder set in the environment did nothing where PHP leaves $_ENV empty (its production settings, the Docker image)
+    public function testADatabaseAddressAndUploadFolderAreReadFromTheServerEnvironmentToo(): void
+    {
+        $config = $this->load($this->project(), [
+            'IDNO_DATABASE_URL' => 'mysql://idno:secret@db.example.com:3307/site',
+            'IDNO_UPLOAD_PATH'  => '/srv/uploads/',
+        ]);
+        $this->assertSame('site', $config->get('dbname'));
+        $this->assertSame('db.example.com', $config->get('dbhost'));
+        $this->assertSame('/srv/uploads/', $config->get('uploadpath'));
+        $this->assertFalse($config->isDefault(), 'a site whose database is named this way is configured');
+
+        $bucket = $this->load($this->project(), ['IDNO_AWS_S3_BUCKET' => 'media', 'IDNO_AWS_S3_REGION' => 'eu-west-1']);
+        $this->assertSame('s3://media/', $bucket->get('uploadpath'));
+
+        $both = $this->load($this->project(), ['IDNO_UPLOAD_PATH' => '/from/server/'], ['IDNO_UPLOAD_PATH' => '/from/env/']);
+        $this->assertSame('/from/env/', $both->get('uploadpath'), 'where both are filled, $_ENV is the one read, as before');
+    }
+
     public function testKnownEnvDoesNotOverrideIdnoEnv(): void
     {
         $config = $this->load($this->project(), ['IDNO_DBNAME' => 'i', 'KNOWN_DBNAME' => 'k']);

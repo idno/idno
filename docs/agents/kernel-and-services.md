@@ -155,7 +155,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   scheme and `dbname` the path's last segment, with `dbuser`, `dbpass`, `dbhost` and `dbport`. The
   upgrade's lock file is `<database file>.upgrade.lock`. Neither `data/` nor a file ending `.sqlite`,
   `.sqlite-wal`, `.sqlite-shm` or `.upgrade.lock` may be served: `.htaccess`,
-  `warmup/webserver-configs/htaccess.dist`, `htaccess-2.4.dist` and `nginx.conf`,
+  `warmup/webserver-configs/htaccess.dist` and `nginx.conf`,
   `docker/caddy/Caddyfile` and both routers refuse them, `data/.htaccess` denies all, and
   `Tests/Characterisation/DeniedPathsTest` pins every one. Every SQLite connection the storage uses MUST
   have `SqliteConnectionSetup` among its DBAL middlewares (the `database_connection` service of an
