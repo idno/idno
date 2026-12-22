@@ -1,0 +1,46 @@
+<h1 class="idno-admin-page-title">{{ t('Custom CSS') }}</h1>
+<p class="idno-admin-description">
+    {{ t('The site styles CSS editor lets you easily modify the visual style of your Idno site by overriding the default CSS. With Custom CSS, you have more control over the fonts, colors, and visual impact of your site.') -}}
+</p>
+
+<form action="{{ site_url() }}admin/styles/" method="post" enctype="multipart/form-data">
+    <div class="idno-admin-card">
+        <h2 class="idno-admin-card-title">{{ t('Stylesheet editor') }}</h2>
+
+        <p>{{ t("Add your changes to Idno's core CSS below.") }}</p>
+
+        <div class="idno-form-group">
+            <label class="idno-file-button">
+                <span id="css-filename">{{ t('Upload a stylesheet') }}</span>
+                <input type="file" name="import" accept="text/css" id="cssfileinput" hidden>
+            </label>
+            <p class="idno-form-help">{{ t("Do you have an existing stylesheet that you'd like to use? Import a CSS file from your computer.") }}</p>
+        </div>
+
+        <div class="idno-form-group">
+            <textarea name="css" class="idno-input idno-code-editor">{{ css }}</textarea>
+        </div>
+
+        <p class="idno-admin-note">
+            {% set base_url = setting('url') ?: '/' %}{{ t_html('You can also <a href="%s">download your stylesheet</a> to work on it locally.', [base_url ~ 'styles/site/']) }}
+        </p>
+    </div>
+
+    <div class="idno-form-actions idno-section-top">
+        <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save stylesheet') }}</button>
+    </div>
+
+    {{ form_token(site_url() ~ 'admin/styles/') }}
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var fileInput = document.getElementById('cssfileinput');
+    var filenameLabel = document.getElementById('css-filename');
+    if (fileInput && filenameLabel) {
+        fileInput.addEventListener('change', function() {
+            filenameLabel.textContent = this.files.length ? this.files[0].name : '{{ t('Upload a stylesheet')|e('js') }}';
+        });
+    }
+});
+</script>

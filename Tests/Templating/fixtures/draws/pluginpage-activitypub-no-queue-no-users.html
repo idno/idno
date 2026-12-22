@@ -1,0 +1,47 @@
+<h1 class="idno-admin-page-title">ActivityPub federation</h1>
+<p class="idno-admin-description">
+ActivityPub federation allows users on this site to be followed from Mastodon and other compatible platforms. When users publish content, it is automatically delivered to their followers on the fediverse.</p>
+<div class="idno-admin-card" id="activitypub-in-request-delivery">
+<h2 class="idno-admin-card-title">Posts are delivered while members wait</h2>
+<p>
+This site federates without the asynchronous event queue: follows are accepted, and when a member publishes, changes or deletes a post it is sent to every follower’s server before the member’s page comes back. With many followers, or a slow server among them, publishing is slow and can time out.
+        To deliver in the background, set
+<code>event_queue = 'AsynchronousQueue'</code>
+in
+<code>config.ini</code>
+and run the queue worker: see the
+<a href="https://github.com/idno/idno#setting-up-the-async-pipeline">setup instructions</a>
+in the README.
+</p>
+</div>
+<div class="idno-admin-card">
+<h2 class="idno-admin-card-title">Status</h2>
+<div class="idno-admin-stats">
+<div class="idno-admin-stat">
+<div class="idno-admin-stat-value">0</div>
+<div class="idno-admin-stat-label">Total users</div>
+</div>
+<div class="idno-admin-stat">
+<div class="idno-admin-stat-value">0</div>
+<div class="idno-admin-stat-label">ActivityPub followers</div>
+</div>
+</div>
+</div>
+<div class="idno-admin-card">
+<h2 class="idno-admin-card-title">Configuration</h2>
+<p>ActivityPub is enabled. To disable it, go to the Plugins page and deactivate the ActivityPub plugin.</p>
+<dl class="idno-admin-facts">
+<div>
+<dt>WebFinger:</dt>
+<dd><code>{site}/.well-known/webfinger</code></dd>
+</div>
+<div>
+<dt>Shared inbox:</dt>
+<dd><code>{site}/inbox</code></dd>
+</div>
+<div>
+<dt>NodeInfo:</dt>
+<dd><code>{site}/.well-known/nodeinfo</code></dd>
+</div>
+</dl>
+</div>

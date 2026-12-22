@@ -1,66 +1,61 @@
 # Official Plugins
 
-These plugins come with Idno. The web plugins live in `IdnoPlugins/` and are turned on and off from the
-[Plugins page](../admin/plugins-and-themes.md) of your site. The console plugins live in `ConsolePlugins/` and add
-commands to Idno's command line tool, `idno.php`.
+The plugins on this page were made by the Idno project and ship with Idno, in the `IdnoPlugins/` folder of the
+installation. Each one is turned on or off from the Plugins page of the administration (see
+[Plugins and themes](../admin/plugins-and-themes.md)). A new site starts with Status updates, Text posts, Photos,
+IndiePub, ActivityPub and Portfolios turned on, and the rest turned off.
 
-The name in bold is the one the Plugins page shows; the folder name follows in brackets where it is different.
+The first column is the name shown on the Plugins page. Where the plugin's folder has another name, it is in
+parentheses: that is the name to use in `config.ini` settings such as `alwaysplugins[]`.
 
-A new site starts with Status updates, Text posts, Photos, IndiePub, ActivityPub and Portfolios turned on.
+## Content types
 
-## Kinds of post
+How each of these appears on the fediverse and on the AT Protocol is on [Content types](content-types.md).
 
-* **Status updates** (`Status`): short notes and replies.
-* **Text posts** (`Text`): articles of any length, with a title.
-* **Photos** (`Photo`): one or more photos with a caption.
-* **Audio** (`Media`): audio files, such as music or podcast episodes. It also takes video files.
-* **Video** (`Video`): a video posted by its address, from YouTube, Vimeo, Dailymotion, TikTok, a Bluesky post, or a
-  PeerTube or Loops site. The video stays where it is and your site shows its player. See
-  [Plugin settings](../admin/plugin-settings.md#video).
-* **Events** (`Event`): events, and RSVPs to events on other sites.
-* **Checkin** (`Checkin`): check in to a place, shown on a map. A member can protect their location for 24 hours.
-* **Bookmark** (`Like`): save and share a link to a page.
+| Plugin | On for a new site | What it does |
+|---|---|---|
+| Status updates (`Status`) | Yes | Short status updates and replies. |
+| Text posts (`Text`) | Yes | Articles with a title and a longer body. |
+| Photos (`Photo`) | Yes | Photo posts with one or several pictures, each with its own alt text. Several pictures are shown as a carousel. |
+| Audio (`Media`) | No | Upload audio or music, and turn your site into a podcast. |
+| [Video](video.md) | No | Post a video from YouTube, Vimeo, Dailymotion, TikTok, Bluesky, PeerTube or Loops. The video stays where it is. |
+| Events (`Event`) | No | Post an event, and reply to events with an RSVP. |
+| Checkin | No | Check in to a place, with its position. |
+| Bookmark (`Like`) | No | Bookmark a page, with your own comment. The same plugin makes likes and reposts. |
+| Static pages (`StaticPages`) | No | Pages that stand apart from the stream, such as an "about" page. Administrators make them. See [Plugin settings](../admin/plugin-settings.md#pages). |
+| [Portfolios](portfolios.md) | Yes | Members collect their own posts into named lists shown from their profile. |
 
-## Features
+## Federation, sign-in and syndication
 
-* **Static pages** (`StaticPages`): pages that stand apart from the stream of posts, such as an "about" page, with
-  categories and the option to use a page as the homepage. See [Plugin settings](../admin/plugin-settings.md#pages).
-* **Portfolios** (`Portfolios`): members collect their own posts into named lists, shown from their profile.
-* **Moderation** (`Moderation`): members report posts, comments and people; administrators review reports, take
-  content down and ban accounts. See [Moderation](../admin/moderation.md).
-* **Custom CSS** (`Styles`): add your own CSS to change how your site looks. See
-  [Plugin settings](../admin/plugin-settings.md#custom-css).
+| Plugin | On for a new site | What it does |
+|---|---|---|
+| ActivityPub | Yes | Lets people follow members from Mastodon and other fediverse servers, and delivers public posts to their followers. Works best with the asynchronous event queue: without it, each post is delivered while the member waits. See [Federation](../admin/federation.md#activitypub). |
+| [Atmosphere](atmosphere.md) | No | Saves members' posts to their own accounts on the AT Protocol network (Bluesky is one of its apps), with sync of new posts and a backfill of older ones. See [Federation](../admin/federation.md#the-at-protocol-atmosphere). |
+| IndiePub | Yes | IndieAuth and Micropub for every member: apps and sites that support them can sign a member in and post for them. See [Federation](../admin/federation.md#indieauth-and-micropub). |
+| Webhooks | No | Sends a message to a web address, such as a Slack webhook, when a member publishes a status update, text post, bookmark or event and chooses it. See [Plugin settings](../admin/plugin-settings.md#webhooks). |
 
-## Federation and other services
+## Running the site
 
-* **ActivityPub** (`ActivityPub`): members can be followed from Mastodon and other fediverse services, and their
-  public posts are delivered to their followers. Needs the asynchronous event queue. See
-  [Federation](../admin/federation.md#activitypub).
-* **Atmosphere** (`Atmosphere`): members save what they publish to their own AT Protocol account (the network
-  Bluesky is built on), and can choose to post their status updates, videos and audio to Bluesky as well. It was
-  called StandardSiteSync before. See [Federation](../admin/federation.md#the-at-protocol-atmosphere).
-* **IndiePub** (`IndiePub`): IndieAuth, so members can sign in to IndieWeb apps with their own address, and
-  Micropub, so they can post from apps that support it. See [Federation](../admin/federation.md#indieauth-and-micropub).
-* **Webhooks** (`Webhooks`): send new posts to webhook addresses on other services, such as Slack. See
-  [Plugin settings](../admin/plugin-settings.md#webhooks).
+| Plugin | On for a new site | What it does |
+|---|---|---|
+| Moderation | No | Members report posts, comments and people. Administrators review the reports, take content down and ban accounts. See [Moderation](../admin/moderation.md). |
+| Homepage content (`HomepageTypes`) | No | Choose which kinds of post your homepage lists. Without it, the homepage lists every kind. See [Site settings](../admin/site-settings.md#homepage-content). |
+| Custom CSS (`Styles`) | No | A stylesheet editor to change how your site looks without writing a theme. See [Plugin settings](../admin/plugin-settings.md#custom-css). |
+| Legacy pages (`LegacyPages`) | No | Keeps the pages of plugins written for Idno 1.x working until those plugins are updated. Enable it only if a plugin you rely on shows "page not found" for its pages. See [Upgrading Idno](../install/upgrade.md). |
 
 ## Console plugins
 
-Run these from the folder Idno is installed in, for example `./idno.php service-event-queue`.
+Console plugins add commands to Idno's command line tool, `bin/console`. They live under `ConsolePlugins/`, are always
+on, and do not appear on the Plugins page. The event queue worker, `service-event-queue`, is part of Idno itself: see
+[Running background services](../install/advanced.md).
 
-* **EventQueueService** (`service-event-queue`): runs the worker for the asynchronous event queue. See
-  [Advanced options](../install/advanced.md).
-* **CronService** (`service-cron`): triggers events every minute, hour and day, for plugins that need to do work
-  regularly. See [Advanced options](../install/advanced.md).
-* **Export** (`export`): writes the site's public posts, and the members who wrote them, as JSON. See
-  [Importing and exporting](../admin/import-export.md#exporting-from-the-command-line).
-* **GhostExport** (`ghost-export`): writes the site's public posts in the JSON format the Ghost blogging platform
-  imports. Drafts and private posts are not included.
-* **BuildLanguage** (`build-lang`): collects the text that can be translated into `.pot` files, for translators.
-* **Example** (`example`): an example for developers of how a console plugin is written.
+| Plugin | What it does |
+|---|---|
+| Export | `export` writes your posts, and the members who wrote them, as JSON. |
+| GhostExport | `ghost-export` writes your posts in the format of the Ghost publishing platform (Lexical JSON). Public posts become published posts and unpublished ones become drafts. Posts that are not public are left out, and so are the posts of accounts that are being deleted. The command tells you how many it left out. Add `--include-private` to write the non-public posts too, as drafts, so that importing the file never publishes them. |
+| BuildLanguage | `build-lang` collects the translatable text of the code into the files translators work from. For people who translate or write plugins. |
+| Example | `example` is a small plugin that shows how a console plugin is written. |
 
-## Where next
+## More plugins
 
-* Plugins written by others: [Community plugins](community.md).
-* Turning plugins on and off: [Plugins and themes](../admin/plugins-and-themes.md).
-* Writing your own: [Writing plugins](../developers/plugins/index.md).
+Plugins made by other people are listed on [Community plugins](community.md).

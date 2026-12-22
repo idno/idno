@@ -1,153 +1,154 @@
 # Installing Idno
 
-This page takes you from an empty server to a working Idno site with you as its administrator.
+This page shows you how to install Idno. There are three ways, and they end in the same place: a configuration file, a
+database with Idno's tables in it, and one administrator account.
 
-If you want to work on Idno's code rather than run a site, see [Setting up for development](../developers/setup.md) instead.
+* **In your browser** (the usual way): upload the files, open your site, and follow four steps.
+* **From the command line**: one command, which can also run unattended. See [Command line installation](cliinstaller.md).
+* **By hand**: write the configuration yourself (or set environment variables, as a container does), then create the administrator with a command. See "By hand" below.
 
-## Before you begin
+Before you start, check the [system requirements](requirements.md). The installer checks them too, and tells you how to fix what is missing.
 
-You need:
+## Getting the files
 
-- A server that meets the [system requirements](requirements.md): a web server, PHP 8.3 or later with a few extensions, and MySQL.
-- [Composer](https://getcomposer.org/), PHP's package manager, to fetch the libraries Idno uses.
-- An empty MySQL database, and a database user that can create and change tables in it. The installer does not create the database for you.
-- A domain or subdomain for the site. Idno can also live in a subfolder of a site, such as `example.com/blog/`.
+Get Idno from its repository, and let [Composer](https://getcomposer.org/) fetch the libraries it uses:
 
-## 1. Get the code
+    git clone https://github.com/idno/idno.git
+    cd idno
+    composer install
 
-Idno's code lives in its [GitHub repository](https://github.com/idno/idno). Clone it into the folder your web server will serve, then fetch its libraries:
+You can do this on the server, or on your own computer and then upload the whole folder, `vendor/` included. The
+compiled style sheets and scripts are part of the repository, so nothing else needs building.
 
-```bash
-git clone https://github.com/idno/idno.git /var/www/idno
-cd /var/www/idno
-composer install
-```
+## On shared hosting, in short
 
-`composer install` creates the `vendor/` folder. Without it, every page says the installation is incomplete.
+1. Upload the Idno folder's contents (see "Getting the files") to the folder your domain or subdomain points at. Idno has to be at the top of a domain or subdomain (`notes.example.com`), not in a folder of one (`example.com/notes`). Make sure the hidden file `.htaccess` is uploaded too.
+2. In your hosting control panel, switch on HTTPS for the domain (often called "SSL" or "Let's Encrypt") and choose PHP 8.4 or later.
+3. Open `https://your-domain/` in your browser and follow the steps. If the first page says a folder cannot be written to, open that folder's permissions in the file manager and allow the owner and the group to write.
 
-The web server's user (often `www-data`) needs to be able to read every file. It also needs to write to the `configuration/` folder while you install, so that the installer can save the configuration file there. If it can't, the installer shows you what to save by hand.
+You do not need to create a database unless you want to use MySQL or MariaDB: the installer's first choice keeps the site in a file on your server.
 
-## 2. Set up the web server
+## In your browser
 
-Point your web server's document root at the folder you cloned into. Idno sends every address to `index.php`, so the web server must pass on addresses it has no file for:
+Open your site's address. A site that has not been set up shows the installer at every address.
 
-- **Apache**: turn on `mod_rewrite` and allow `.htaccess` files (`AllowOverride All`). The installer copies the sample `.htaccess` into place if there is none. On Apache 2.4, see the note in [System requirements](requirements.md#apache).
-- **nginx**: start from the sample configuration in `warmup/webserver-configs/nginx.conf`. It sends addresses to `index.php` and closes `configuration/`, `Uploads/` and other files visitors should never see.
+**Step 1: Checking your server.** Idno checks the PHP version and extensions, that the web server can write to the folders `configuration`, `data` and `Uploads`, that page addresses reach Idno (URL rewriting), that the web server does not hand out the files in `Uploads` (see "Where uploaded files go"), that the site is at the top of its domain, and that the page was loaded over HTTPS. Anything that needs fixing is explained, with the control-panel step or the command that fixes it; "Check again" repeats the checks. HTTPS is required, except when you are trying Idno on your own computer (`localhost`, `127.0.0.1`, or a name ending in `.localhost` or `.test`).
 
-Serve the site over HTTPS. Idno works over plain HTTP, but its diagnostics page warns about it, and other sites on the IndieWeb and the Fediverse expect HTTPS.
+![The installer's first page, a list of server checks each marked OK, with a Continue button](../img/screens/installer-checks.png)
 
-## 3. Create the database
+**Step 2: Your site.** The site's name (you can change it later) and its domain. The domain is read from the address you opened; check it, because it is written to the configuration as the site's address (`url`), which background tasks and the links in the site's mail are built from.
 
-Create a database and a user for Idno. In the MySQL shell, for example:
+**Step 3: Where should Idno keep your site?** Either a file on this server (SQLite: nothing else to set up, right for a personal site or a small group), or a MySQL or MariaDB database you have already created (MySQL 8.0 or later, MariaDB 10.6 or later; its name, user, password and server, which may be written `host:port`). "Save and set up the site" writes `configuration/config.ini`, then creates Idno's tables; a page says so while that runs.
 
-```sql
-CREATE DATABASE idno CHARACTER SET utf8mb4;
-CREATE USER 'idno'@'localhost' IDENTIFIED BY 'a long password';
-GRANT ALL PRIVILEGES ON idno.* TO 'idno'@'localhost';
-```
+**Step 4: Create your account.** Your name, a username, your email address and a password of at least 10 characters, typed twice. This is the site's administrator. You are then signed in, on a page that says what to do next: write a first post, review the site's settings, set up email, and, if you want to connect with the Fediverse, turn on background tasks.
 
-Leave the database empty. The installer creates the tables.
+Things to know:
 
-## 4. Run the web installer
+* **Nothing is written until step 3 is complete**, and a configuration file that exists is never replaced. Reloading a page, going back, or submitting twice does no harm.
+* **Until it has been used, the web installer answers whoever reaches the site first.** Anyone who opens a site with no configuration file can set it up and become its administrator, so install your site as soon as you have uploaded it. Where the server shows that an earlier site was there (see the next point), it asks for a code from the server instead. When Idno cannot connect to a MySQL or MariaDB database, the page says only that (anyone can reach it); the reason, such as a refused password or a server that did not answer, is in the web server's error log.
+* **Only the browser that completed step 3 can do step 4.** It is remembered for thirty days, also after you close it. Everyone else sees "This site is being set up". If you cannot use that browser any more, run `php bin/console idno:setup:link` on the server and open the link it prints (it works once), or create the account there: `php bin/console idno:admin:create`.
+* **Once the site has an administrator, none of this exists any more.** The installer's addresses are ordinary missing pages, and nobody becomes an administrator by registering.
+* **The SQLite database is always `data/idno.sqlite`, and uploads always go to `Uploads/`**, when you install in the browser: the installer of a site that is not set up can be reached by anyone, so it takes no path. To put them elsewhere, install from the command line or by hand.
+* **A code from the server, when an earlier site left something behind.** The installer asks for a code, and sets up nothing until you give it, in two cases. The first is a server that holds what an earlier Idno site left: a database file that is not empty under `data/`, uploaded files under `Uploads/`, or any file in `configuration/` besides the `.htaccess` that comes with Idno. The second is a MySQL or MariaDB database that already holds an Idno site. The code is written to the file `configuration/install-code` in Idno's folder, readable only by the web server's user (the web server never serves it). Read it on the server, for example with `sudo cat configuration/install-code` from Idno's folder, and type it in. It lasts an hour and works once, and a new one is written when it has expired. A server as shipped asks for no code.
 
-Open your site's address in a browser. While there is no configuration file, every address sends you to the installer at `/warmup/`.
+    The code shows that you can reach the server's files. Without it, a site whose configuration file was lost (after a deploy that left out `configuration/`, say) would be anyone's to take over, on your server and your address, beside your data. For a database that already holds a site, you then check the site's address and tick the box to use that site. Nothing in it is replaced, and a site from Idno 1.x is upgraded (see [Upgrading](upgrade.md)), with its own accounts signing in as before. The installer sees only this server's disk: a site whose data is all elsewhere (a MySQL or MariaDB server, an `s3://` upload path) leaves nothing here, so it cannot tell that site from a new one. Keep a copy of `configuration/config.ini`. If it is lost, putting it back is the simplest fix. With a shell, `php bin/console idno:install --use-existing` takes over an existing database without a code.
+* **Email is not set up by the installer.** Until you enter a mail server on the Email page of the administration, the site cannot send mail, including password reset messages. See [Email](../admin/email.md).
+* MongoDB is no longer supported (see [Upgrading](upgrade.md) to move a MongoDB site).
 
-1. **Requirements.** The installer checks your PHP version, address rewriting and the PHP extensions Idno needs, and tells you if anything is missing.
-2. **Settings.** Fill in:
-    - **The site's name.** You can change it later.
-    - **The database**: its name, the user, the password and the server. Type the server as a name or address (`localhost`, `db.example.com`). If MySQL listens on another port, add it after a colon (`db.example.com:3307`) or type it in the port field. Leave the port empty for 3306. A socket path is not accepted: `localhost` uses the server's default socket.
-    - **The upload folder**: where photos and other files are kept. The installer suggests the `Uploads` folder inside the installation, which the sample web server configurations close to visitors. Any other folder must be outside the installation, so that visitors can't download files directly. The installer creates the folder if it can, and checks that it can save a file in it.
-3. **Install.** The installer connects to the database, creates the tables, and saves the configuration file as `configuration/config.ini`. If anything is wrong, it says what beside the field and doesn't save a configuration file. It never replaces a configuration file that is already there.
+## By hand
 
-If the web server can't write to `configuration/`, the installer shows you the contents of the file and where to save it. Save it, make sure the web server's user can read it, and continue.
+Create the file `configuration/config.ini` yourself, as text the web server's user can read. For SQLite:
 
-If the database already holds a whole Idno site (one you are moving, for example), the installer keeps its tables as they are. Empty tables left by an earlier attempt are replaced. A table with one of Idno's names that has data in it, but isn't part of a whole site, stops the installation: the installer never deletes data.
+    database = "sqlite"
+    dbname = "data/idno.sqlite"
+    filesystem = "local"
+    uploadpath = "/full/path/to/Uploads/"
+    url = "https://example.com/"
 
-## 5. Make your account
+For MySQL or MariaDB (create the database first):
 
-Once the configuration file is saved, the installer sends you to make the first account. **The first account on a site is its administrator.** When you make it, Idno also:
+    database = "MySQL"
+    dbname = "Your database name"
+    dbhost = "Your database host (eg 'localhost')"
+    dbuser = "Your database username"
+    dbpass = "Your database password"
+    filesystem = "local"
+    uploadpath = "/full/path/to/Uploads/"
+    url = "https://example.com/"
 
-- gives the site the name you typed in the installer,
-- turns off open registration, so that nobody else can make an account until you allow it,
-- uses your email address as the address the site sends mail from.
+A non-standard database port is `dbport = "3307"`. The [configuration reference](config.md) lists every setting.
 
-Until that first account exists, anybody who reaches the site can make it. Finish the installation and make your account straight away.
+Then, from the Idno folder:
 
-## 6. After installing
+1. Create the tables (opening the site in a browser does the same):
 
-Your site works now. A few things are worth doing next:
+        php bin/console idno:upgrade
 
-- **Set up email**, so that password resets and invitations reach people. See [Email](../admin/email.md).
-- **Start the background worker**, especially if you'll use ActivityPub to connect with the Fediverse. See [Running background services](advanced.md).
-- **Look through the administration pages** at `/admin/`: the site's name and description, who may register, plugins and themes. See [Administering a site](../admin/index.md).
-- **Back up** the database and the upload folder regularly.
+2. Create the administrator. The command asks for a username, an email address and a password, and works only while the site has no administrator:
 
-## Installing without the web installer
+        php bin/console idno:admin:create
 
-You can also write the configuration yourself. This is how you set up MongoDB, or a server where you'd rather not run the installer in a browser. The [command line installer](cliinstaller.md) does the same checks as the web installer and is often easier.
+    If you would rather create the account in a browser, run `php bin/console idno:setup:link` instead: it prints a one-time link to the "Create your account" step.
 
-### MySQL
+Until the site has an account, it shows "This site is being set up" to everyone, and nobody can register.
 
-1. Create the database and user (step 3 above).
-2. Load the schema:
+### Environment variables (containers)
 
-        mysql -u idno -p idno < warmup/schemas/mysql/mysql.sql
+Every `config.ini` setting can be an environment variable named `IDNO_` plus the setting in upper case (the older `KNOWN_` prefix still works; `IDNO_` wins):
 
-3. Create `configuration/config.ini`:
+    IDNO_DATABASE = "MySQL"
+    IDNO_DBNAME = "IdnoDBName"
+    IDNO_DBUSER = "IdnoDBUser"
+    IDNO_DBPASS = "IdnoDBPassword"
+    IDNO_DBHOST = "your.database.server"
+    IDNO_URL = "https://example.com/"
+    IDNO_UPLOADPATH = "/data/uploads/"
 
-        database = "MySQL"
-        dbname = "idno"
-        dbuser = "idno"
-        dbpass = "a long password"
-        dbhost = "localhost"
-        filesystem = "local"
-        uploadpath = "/var/www/idno/Uploads/"
+For the on-or-off settings (`debug`, `walled_garden`, `open_registration`, `single_user` and the like), a variable whose whole value is `true`, `on` or `yes` turns the setting on, and `false`, `off`, `no` or `none` turns it off, in any letter case, as the same words do in `config.ini`. So `IDNO_DEBUG=false` turns debugging off. Any other value is text, exactly as you set it, and so is the value of every setting that is not on or off (the title, the database name, the site's address, lists, passwords), so a password of `off` stays `off`.
 
-    Add `dbport = "3307"` if MySQL isn't on port 3306. The upload folder must exist, and the web server's user must be able to write to it.
 
-4. Open the site and make your account (step 5 above).
+`IDNO_DATABASE_URL` (for example `mysql://user:password@host:3306/dbname`, or `sqlite:///data/idno.sqlite`) gives the database in one variable. A site whose environment names a database is installed: it needs no configuration file, and the web installer is not offered. Create the tables and the administrator as above (`idno:upgrade`, then `idno:admin:create`; the password can come from a file or standard input, see [Command line installation](cliinstaller.md)).
 
-Later changes to the database tables are applied automatically the first time Idno connects after an upgrade.
+### If you're using SQLite
 
-### MongoDB
+SQLite keeps the whole database in one file, so a small site needs no database server. It suits a site on a single server with a local disk (SQLite 3.38 or later, with PHP's `pdo_sqlite`).
 
-MongoDB support is deprecated: use MySQL for a new site if you can. MongoDB needs the PHP `mongodb` extension and the `mongodb/mongodb` library, which isn't installed by default:
+A relative `dbname` is relative to the Idno directory; an absolute one (`/var/lib/idno/idno.sqlite`) is used as it is. As a database URL: `sqlite:///data/idno.sqlite` (three slashes: relative to the Idno directory) or `sqlite:////var/lib/idno/idno.sqlite` (four: absolute). The name of the file must end in `.sqlite`, in lower case, and hold only letters, digits, dots, underscores and dashes, and its path cannot contain `..`: every web server configuration Idno ships refuses to serve a file with that suffix (and the `data/` directory, and files ending in `.sqlite-wal`, `.sqlite-shm` or `.upgrade.lock`), and PHP never runs one. The site refuses to start on an SQLite `dbname` with any other name. If you put the file outside `data/`, keep it outside your document root.
 
-```bash
-composer require mongodb/mongodb
-```
+What to know before you choose SQLite:
 
-If MongoDB accepts connections from this machine without a password, this is all `configuration/config.ini` needs:
+* **One server, a local disk.** SQLite's write-ahead log needs shared memory between the processes that use the file, so never put the database on a network filesystem (NFS, SMB), and do not run several web servers against one file.
+* **Sessions are files.** SQLite cannot lock a session, so an SQLite site keeps its PHP sessions in PHP's session files (as with `sessions_database` off), not in the database. Anyone logged in to a site that moves from MySQL to SQLite logs in again.
+* **Search has no full-text index.** A search term of more than five bytes matches any of its words inside longer words, and boolean operators (`+word -other`) are plain characters.
+* **Case and accents.** Only the case of the letters A to Z is ignored when text is compared: `ÉTÉ` does not find `été`, `café` does not find `cafe`.
+* **Who owns the files.** If you set the site up from a terminal (`php bin/console idno:install`, `php bin/console idno:upgrade`, `php bin/console idno:import:mongo --target=sqlite:///...`), the database file, its directory and the files SQLite and the upgrade create beside it (`-wal`, `-shm` and `.upgrade.lock`) belong to you, and the web server cannot write to them ("attempt to write a readonly database"). Idno changes no file's permissions: give them to the web server's user (or make them writable for it), for example `chown -R www-data data/`, and run console commands on the site, and cron or queue workers, as that user (`sudo -u www-data php bin/console ...`).
+* **Backups.** Use `sqlite3 data/idno.sqlite ".backup backup.sqlite"`, or copy the file together with its `-wal` and `-shm` files while no request is writing.
 
-```ini
-database = "MongoDB"
-```
+### Where uploaded files go
 
-The database is called `idno` unless you set `dbname`, and Idno connects to `mongodb://localhost:27017` unless you set a [connection string](https://www.mongodb.com/docs/manual/reference/connection-string/) in `dbstring`. If MongoDB requires you to sign in, add the user, the password and the database the user is defined in:
+Uploaded files are stored in the folder `uploadpath` names, which the web server must be able to write to, or in Amazon S3: set `uploadpath` to `s3://<bucket>/<prefix>/` (with `aws_region`, and `aws_key` and `aws_secret` unless the server has credentials of its own); no plugin is needed. A third-party plugin's own `filesystem` class named in the configuration still works, but the setting is deprecated.
 
-```ini
-dbuser = "idnouser"
-dbpass = "a long password"
-dbauthsrc = "admin"
-```
+**The web server must never serve the upload folder itself.** Idno hands out each file through its own file page, which applies the access rules of the post the file belongs to; a file fetched straight from the folder skips them (a picture of a private post, the administrators-only site archive). The folder `Uploads/` that the installer uses is inside Idno's folder, so it is inside the document root:
 
-The user needs the `readWrite` role on Idno's database. In the MongoDB shell:
+* **Apache**: the bundled `.htaccess` refuses `Uploads/` (`RewriteRule ^(...|configuration|Uploads|...)(/|$) - [F,NC]`), and `Uploads/.htaccess` (`Require all denied`) refuses everything in it as well. Both need `.htaccess` files to be allowed (`AllowOverride All`).
+* **nginx**: use `warmup/webserver-configs/nginx.conf`, or add `location ^~ /Uploads/ { deny all; }` and `uploads` to the case-insensitive (`~*`) location that refuses the private folders, before the static-file and `.php` locations.
+* **Caddy**: use `docker/caddy/Caddyfile`, whose `@denied` matcher names `uploads` (case-insensitively).
+* **An upload folder of your own inside the document root** needs the same rule with its name, or move it outside the document root.
 
-```
-use admin
-db.createUser({user: "idnouser", pwd: "a long password", roles: [{role: "readWrite", db: "idno"}]})
-```
+The web installer checks this on its first page by asking for `Uploads/readme.txt`, and will not go on while the server hands it out. To check a running site, open `https://your.domain/Uploads/readme.txt`: you must get `403 Forbidden` (or `404`), never the file's text.
 
-With no `filesystem` setting, uploaded files are kept in MongoDB itself. To keep them on disk instead, add `filesystem = "local"` and an `uploadpath`.
+## After installing
 
-### Settings from the environment
-
-Every setting can also come from an environment variable, such as `IDNO_DBPASS` for `dbpass`. This is handy in containers, and keeps passwords out of files. See [Configuration reference](config.md#environment-variables).
+* **Look through the administration pages** at `/admin/` (the "Dashboard" in the side bar once you are signed in): the site's name and description, who can sign up, plugins, and email. See [Administering a site](../admin/index.md).
+* **Set up email**, so that password resets and invitations reach people. See [Email](../admin/email.md).
+* **Start the background worker**, especially if you will federate with Mastodon and the rest of the Fediverse. See [Running background services](advanced.md).
+* **Back up** the database and the upload folder regularly. The full archive on the Export page of the administration is a good extra copy.
+* **If you installed from a terminal**, the files it created belong to the user who ran the commands. The web server must be able to read `configuration/config.ini` and to write to the upload folder and, for SQLite, to the database's folder (for example `chown -R www-data configuration data Uploads`). Run later console commands as the web server's user.
 
 ## Where next
 
-- [Configuration reference](config.md)
-- [Running background services](advanced.md)
-- [Logs and diagnostics](debugging.md)
-- [Upgrading Idno](upgrade.md)
-- [Administering a site](../admin/index.md)
+* [Configuration reference](config.md)
+* [Running background services](advanced.md)
+* [Logs and diagnostics](debugging.md)
+* [Upgrading Idno](upgrade.md)
+* [Administering a site](../admin/index.md)

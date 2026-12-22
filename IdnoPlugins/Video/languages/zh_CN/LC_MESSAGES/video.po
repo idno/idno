@@ -1,0 +1,163 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: video\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:14
+#: ./Http/SettingsController.php:57
+#: ./Video.php:78
+#: ./templates/default/video/admin.html.twig:1
+#: ./templates/default/video/admin/menu.html.twig:4
+#: ./templates/markdown/entity/Video.tpl.php:14
+msgid "Video"
+msgstr "视频"
+
+#: ./ContentType.php:15
+msgid "Videos"
+msgstr "视频"
+
+#: ./ContentType.php:27
+#: ./templates/classic/entity/Video/edit.tpl.php:22
+#: ./templates/default/entity/Video/edit.html.twig:6
+msgid "New video"
+msgstr "新视频"
+
+#: ./ContentType.php:30
+#: ./templates/classic/entity/Video/edit.tpl.php:24
+#: ./templates/default/entity/Video/edit.html.twig:6
+msgid "Edit video"
+msgstr "编辑视频"
+
+#: ./ContentType.php:47
+msgid "Share a video link"
+msgstr "分享视频链接"
+
+#: ./Http/SettingsController.php:47
+#: ./templates/default/video/admin.html.twig:9
+msgid "These settings are fixed by the site's configuration."
+msgstr "这些设置由网站的配置固定。"
+
+#: ./Http/SettingsController.php:50
+msgid "Your video settings were saved."
+msgstr "你的视频设置已保存。"
+
+#: ./Video.php:75
+#, php-format
+msgid "Video on %s"
+msgstr "%s 上的视频"
+
+#: ./Video.php:193
+msgid "We couldn't find a video in that Bluesky post. Check the address, or try again in a moment."
+msgstr "在那条 Bluesky 帖子中没有找到视频。请检查地址，或稍后再试。"
+
+#: ./Video.php:202
+#, php-format
+msgid "We couldn't find that video on %s. Check the address, or try again in a moment."
+msgstr "在 %s 上没有找到那个视频。请检查地址，或稍后再试。"
+
+#: ./Video.php:299
+#, php-format
+msgid "That doesn't look like the address of a video we can show. Paste the address of a video on one of: %s."
+msgstr "这看起来不是我们能显示的视频地址。请粘贴以下服务之一的视频地址：%s。"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:30
+#: ./templates/default/entity/Video/edit.html.twig:10
+msgid "Video address"
+msgstr "视频地址"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:40
+#: ./templates/default/entity/Video/edit.html.twig:20
+#, php-format
+msgid "Paste the address of a video on one of: %s."
+msgstr "请粘贴以下服务之一的视频地址：%s。"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:43
+#: ./templates/default/entity/Video/edit.html.twig:24
+msgid "Title"
+msgstr "标题"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:47
+#: ./templates/default/entity/Video/edit.html.twig:28
+msgid "Give it a title (optional)"
+msgstr "给它起个标题（可选）"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:58
+#: ./templates/default/entity/Video/edit.html.twig:40
+msgid "Describe your video..."
+msgstr "描述你的视频……"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:59
+#: ./templates/default/entity/Video/edit.html.twig:41
+msgid "Description"
+msgstr "描述"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:72
+#: ./templates/default/video/admin.html.twig:23
+msgid "Save"
+msgstr "保存"
+
+#: ./templates/classic/video/player.tpl.php:17
+#: ./templates/classic/video/player.tpl.php:19
+#: ./templates/default/video/player.html.twig:35
+#: ./templates/default/video/player.html.twig:37
+#, php-format
+msgid "Watch on %s"
+msgstr "在 %s 上观看"
+
+#: ./templates/classic/video/player.tpl.php:19
+#: ./templates/default/video/player.html.twig:39
+msgid "Watch the video"
+msgstr "观看视频"
+
+#: ./templates/default/entity/Video/edit.html.twig:6
+msgid "Draft"
+msgstr "草稿"
+
+#: ./templates/default/entity/Video/edit.html.twig:54
+msgid "Publish"
+msgstr "发布"
+
+#: ./templates/default/entity/Video/edit.html.twig:57
+msgid "Save as draft"
+msgstr "存为草稿"
+
+#: ./templates/default/entity/Video/edit.html.twig:60
+msgid "Cancel"
+msgstr "取消"
+
+#: ./templates/default/video/admin.html.twig:3
+#, php-format
+msgid "Members can post videos from %s."
+msgstr "成员可以发布来自 %s 的视频。"
+
+#: ./templates/default/video/admin.html.twig:4
+msgid "PeerTube and Loops are different: anybody can run one, on any address. When a member posts a video from one, this site asks that address whether it has the video, and shows its player in a restricted frame that cannot take visitors away from your site."
+msgstr "PeerTube 和 Loops 不同：任何人都可以在任何地址上运行。当成员发布来自它们的视频时，本站会向该地址询问是否有这个视频，并在受限的框架中显示其播放器，该框架无法把访客带离你的站点。"
+
+#: ./templates/default/video/admin.html.twig:13
+msgid "Allow videos from PeerTube and Loops sites"
+msgstr "允许来自 PeerTube 和 Loops 站点的视频"
+
+#: ./templates/default/video/admin.html.twig:17
+msgid "Sites to block"
+msgstr "要屏蔽的站点"
+
+#: ./templates/default/video/admin.html.twig:19
+msgid "One address to a line. Videos from these sites, and from sites under them, can't be posted, and ones already posted are shown as a link only."
+msgstr "每行一个地址。来自这些站点及其下级站点的视频无法发布，已发布的视频只显示为链接。"
+
+#: ./templates/default/video/player.html.twig:15
+#: ./templates/default/video/player.html.twig:25
+#, php-format
+msgid "Video player: %s"
+msgstr "视频播放器：%s"
+

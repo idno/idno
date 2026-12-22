@@ -1,0 +1,262 @@
+status 200
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <not the length of the body>
+content-type: text/html;charset=UTF-8
+expires: <past>
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<title>The Plugin Writes Site — Admin</title>
+<main class="idno-admin-main">
+<div class="idno-admin-content">
+<div id="page-messages">
+</div>
+<link rel="stylesheet" href="{site}/IdnoPlugins/StaticPages/css/staticpages.css">
+<div class="staticpages-header">
+<h1 class="idno-admin-page-title">Pages</h1>
+<a href="{site}/staticpages/edit/" class="idno-btn idno-btn-primary">
++ Add new page
+</a>
+</div>
+<p class="idno-admin-description">
+Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume.</p>
+<div class="idno-admin-card">
+<h2 class="idno-admin-card-title">All pages</h2>
+<table class="staticpages-table">
+<thead>
+<tr>
+<th class="staticpages-grip-heading"></th>
+<th>Title</th>
+<th>Category</th>
+<th class="staticpages-actions">Actions</th>
+</tr>
+</thead>
+<tbody class="sortable-pages" data-category="Docs">
+<tr class="staticpages-row" draggable="true" data-page-id="00000000000040008000000000000051"
+                ondragstart="this.classList.add('staticpages-dragging'); event.dataTransfer.setData('text/plain', this.dataset.pageId); event.dataTransfer.effectAllowed='move';"
+                ondragend="this.classList.remove('staticpages-dragging');"
+                ondragover="event.preventDefault(); this.classList.add('staticpages-drop-target');"
+                ondragleave="this.classList.remove('staticpages-drop-target');"
+                ondrop="event.preventDefault(); this.classList.remove('staticpages-drop-target'); handlePageDrop(event, this);">
+<td class="staticpages-grip">⋮⋮</td>
+<td>
+<a href="{site}/pages/about-this-site">About this site</a>
+</td>
+<td class="staticpages-muted">Docs</td>
+<td class="staticpages-actions staticpages-actions-pages">
+<div class="staticpages-action-row">
+<a data-form-id="{form-1}"  class="staticpages-action staticpages-not-homepage"   title="Make homepage"  href="{site}/staticpage/homepage/set/00000000000040008000000000000051" onclick="if (confirm('Are you sure you want to make this page your homepage?')) { var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+<span class="staticpages-visually-hidden">Make homepage</span></a>
+<a href="{site}/staticpage/edit/00000000000040008000000000000051" class="staticpages-action" title="Edit page" aria-label="Edit page">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+</a>
+<a data-form-id="{form-2}"  class="staticpages-action staticpages-danger"   title="Delete page"  href="{site}/staticpage/delete/00000000000040008000000000000051" onclick="if (confirm('Are you sure you want to permanently delete this page?')) { var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+<span class="staticpages-visually-hidden">Delete page</span></a>
+</div>
+</td>
+</tr>
+<tr class="staticpages-row" draggable="true" data-page-id="00000000000040008000000000000052"
+                ondragstart="this.classList.add('staticpages-dragging'); event.dataTransfer.setData('text/plain', this.dataset.pageId); event.dataTransfer.effectAllowed='move';"
+                ondragend="this.classList.remove('staticpages-dragging');"
+                ondragover="event.preventDefault(); this.classList.add('staticpages-drop-target');"
+                ondragleave="this.classList.remove('staticpages-drop-target');"
+                ondrop="event.preventDefault(); this.classList.remove('staticpages-drop-target'); handlePageDrop(event, this);">
+<td class="staticpages-grip">⋮⋮</td>
+<td>
+<a href="{site}/pages/another-page">Another page</a>
+</td>
+<td class="staticpages-muted">Docs</td>
+<td class="staticpages-actions staticpages-actions-pages">
+<div class="staticpages-action-row">
+<a data-form-id="{form-3}"  class="staticpages-action staticpages-not-homepage"   title="Make homepage"  href="{site}/staticpage/homepage/set/00000000000040008000000000000052" onclick="if (confirm('Are you sure you want to make this page your homepage?')) { var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+<span class="staticpages-visually-hidden">Make homepage</span></a>
+<a href="{site}/staticpage/edit/00000000000040008000000000000052" class="staticpages-action" title="Edit page" aria-label="Edit page">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+</a>
+<a data-form-id="{form-4}"  class="staticpages-action staticpages-danger"   title="Delete page"  href="{site}/staticpage/delete/00000000000040008000000000000052" onclick="if (confirm('Are you sure you want to permanently delete this page?')) { var f = document.getElementById('{form-4}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+<span class="staticpages-visually-hidden">Delete page</span></a>
+</div>
+</td>
+</tr>
+<tr class="staticpages-row" draggable="true" data-page-id="{random-id}"
+                ondragstart="this.classList.add('staticpages-dragging'); event.dataTransfer.setData('text/plain', this.dataset.pageId); event.dataTransfer.effectAllowed='move';"
+                ondragend="this.classList.remove('staticpages-dragging');"
+                ondragover="event.preventDefault(); this.classList.add('staticpages-drop-target');"
+                ondragleave="this.classList.remove('staticpages-drop-target');"
+                ondrop="event.preventDefault(); this.classList.remove('staticpages-drop-target'); handlePageDrop(event, this);">
+<td class="staticpages-grip">⋮⋮</td>
+<td>
+<a href="{site}/pages/a-page-saved-by-a-form">A page saved by a form</a>
+</td>
+<td class="staticpages-muted">Docs</td>
+<td class="staticpages-actions staticpages-actions-pages">
+<div class="staticpages-action-row">
+<a data-form-id="{form-5}"  class="staticpages-action staticpages-not-homepage"   title="Make homepage"  href="{site}/staticpage/homepage/set/{random-id}" onclick="if (confirm('Are you sure you want to make this page your homepage?')) { var f = document.getElementById('{form-5}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+<span class="staticpages-visually-hidden">Make homepage</span></a>
+<a href="{site}/staticpage/edit/{random-id}" class="staticpages-action" title="Edit page" aria-label="Edit page">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+</a>
+<a data-form-id="{form-6}"  class="staticpages-action staticpages-danger"   title="Delete page"  href="{site}/staticpage/delete/{random-id}" onclick="if (confirm('Are you sure you want to permanently delete this page?')) { var f = document.getElementById('{form-6}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+<span class="staticpages-visually-hidden">Delete page</span></a>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Categories Section -->
+<div class="idno-admin-card" x-data="{ showAddCategory: false }">
+<div class="staticpages-header">
+<h2 class="idno-admin-card-title">Categories</h2>
+<button type="button" @click="showAddCategory = !showAddCategory; if (showAddCategory) { $nextTick(() => $refs.newCategory.focus()) }" class="idno-btn staticpages-small-button">
++ Add category
+</button>
+</div>
+<p class="staticpages-muted">
+If you plan on adding many pages, you may want to group them under categories. However, you don&#039;t have to assign a page to a category.
+</p>
+<div x-show="showAddCategory" x-cloak class="staticpages-add-category">
+<form action="{site}/admin/staticpages/add/" method="post" class="staticpages-inline-form">
+<input type="text" name="category" x-ref="newCategory" placeholder="Name of category to add" class="idno-input staticpages-new-category" required>
+<button type="submit" class="idno-btn idno-btn-primary">Add</button>
+<span class="known-security-token" hidden id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/admin/staticpages/add" />
+</form>
+</div>
+<table class="staticpages-table staticpages-table-categories">
+<thead>
+<tr>
+<th class="staticpages-grip-heading"></th>
+<th>Category name</th>
+<th>Pages</th>
+<th class="staticpages-actions">Actions</th>
+</tr>
+</thead>
+<tbody id="sortable-categories">
+<tr class="staticpages-row"  x-data="{ editing: false }">
+<td class="staticpages-grip"></td>
+<td>
+<span x-show="!editing">No Category</span>
+</td>
+<td>0</td>
+<td class="staticpages-actions">
+</td>
+</tr>
+<tr class="staticpages-row" draggable="true" data-category="Docs"
+                ondragstart="this.classList.add('staticpages-dragging'); event.dataTransfer.setData('text/plain', this.dataset.category); event.dataTransfer.effectAllowed='move';"
+                ondragend="this.classList.remove('staticpages-dragging');"
+                ondragover="event.preventDefault(); this.classList.add('staticpages-drop-target');"
+                ondragleave="this.classList.remove('staticpages-drop-target');"
+                ondrop="event.preventDefault(); this.classList.remove('staticpages-drop-target'); handleCategoryDrop(event, this);" x-data="{ editing: false }">
+<td class="staticpages-grip">⋮⋮</td>
+<td>
+<span x-show="!editing">Docs</span>
+<form x-show="editing" x-cloak action="{site}/admin/staticpages/edit/" method="post" class="staticpages-inline-form">
+<input type="text" name="new_category" value="Docs" class="idno-input staticpages-rename-input">
+<input type="hidden" name="category" value="Docs">
+<button type="submit" class="idno-btn idno-btn-primary staticpages-smaller-button">Save</button>
+<button type="button" @click="editing = false" class="idno-btn staticpages-smaller-button">Cancel</button>
+<span class="known-security-token" hidden id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/admin/staticpages/edit" />
+</form>
+</td>
+<td>3</td>
+<td class="staticpages-actions">
+<div class="staticpages-action-row">
+<a href="#" class="staticpages-action" @click.prevent="editing = true" title="Edit" aria-label="Edit">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+</a>
+<a data-form-id="{form-7}"  class="staticpages-action staticpages-danger"   title="Delete"  href="{site}/admin/staticpages/delete/" onclick="if (confirm('Are you sure you want to permanently delete this category?')) { var f = document.getElementById('{form-7}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+<span class="staticpages-visually-hidden">Delete</span></a>
+</div>
+</td>
+</tr>
+<tr class="staticpages-row" draggable="true" data-category="About"
+                ondragstart="this.classList.add('staticpages-dragging'); event.dataTransfer.setData('text/plain', this.dataset.category); event.dataTransfer.effectAllowed='move';"
+                ondragend="this.classList.remove('staticpages-dragging');"
+                ondragover="event.preventDefault(); this.classList.add('staticpages-drop-target');"
+                ondragleave="this.classList.remove('staticpages-drop-target');"
+                ondrop="event.preventDefault(); this.classList.remove('staticpages-drop-target'); handleCategoryDrop(event, this);" x-data="{ editing: false }">
+<td class="staticpages-grip">⋮⋮</td>
+<td>
+<span x-show="!editing">About</span>
+<form x-show="editing" x-cloak action="{site}/admin/staticpages/edit/" method="post" class="staticpages-inline-form">
+<input type="text" name="new_category" value="About" class="idno-input staticpages-rename-input">
+<input type="hidden" name="category" value="About">
+<button type="submit" class="idno-btn idno-btn-primary staticpages-smaller-button">Save</button>
+<button type="button" @click="editing = false" class="idno-btn staticpages-smaller-button">Cancel</button>
+<span class="known-security-token" hidden id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/admin/staticpages/edit" />
+</form>
+</td>
+<td>0</td>
+<td class="staticpages-actions">
+<div class="staticpages-action-row">
+<a href="#" class="staticpages-action" @click.prevent="editing = true" title="Edit" aria-label="Edit">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+</a>
+<a data-form-id="{form-8}"  class="staticpages-action staticpages-danger"   title="Delete"  href="{site}/admin/staticpages/delete/" onclick="if (confirm('Are you sure you want to permanently delete this category?')) { var f = document.getElementById('{form-8}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+<span class="staticpages-visually-hidden">Delete</span></a>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<form id="staticpages-reorder-token" hidden><span class="known-security-token" hidden id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/admin/staticpages/reorder" />
+</form>
+<script>
+function reorderToken() {
+    var field = document.querySelector('#staticpages-reorder-token [name="__bTk"]');
+    return field ? field.value : '';
+}
+
+function handlePageDrop(event, targetRow) {
+    var draggedId = event.dataTransfer.getData('text/plain');
+    var tbody = targetRow.closest('tbody');
+    var draggedRow = tbody.querySelector('[data-page-id="' + draggedId + '"]');
+    if (!draggedRow || draggedRow === targetRow) return;
+    tbody.insertBefore(draggedRow, targetRow);
+    var rows = tbody.querySelectorAll('[data-page-id]');
+    var newIndex = Array.prototype.indexOf.call(rows, draggedRow);
+    fetch('{site}\/admin\/staticpages\/reorder\/page', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+        body: new URLSearchParams({ page: draggedId, position: newIndex, __bTk: reorderToken() })
+    });
+}
+
+function handleCategoryDrop(event, targetRow) {
+    var draggedCategory = event.dataTransfer.getData('text/plain');
+    var tbody = targetRow.closest('tbody');
+    var draggedRow = tbody.querySelector('[data-category="' + draggedCategory + '"]');
+    if (!draggedRow || draggedRow === targetRow) return;
+    tbody.insertBefore(draggedRow, targetRow);
+    var rows = tbody.querySelectorAll('[data-category]');
+    var newIndex = Array.prototype.indexOf.call(rows, draggedRow);
+    fetch('{site}\/admin\/staticpages\/reorder\/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+        body: new URLSearchParams({ category: draggedCategory, position: newIndex, __bTk: reorderToken() })
+    });
+}
+</script>
+</div>
+</main>

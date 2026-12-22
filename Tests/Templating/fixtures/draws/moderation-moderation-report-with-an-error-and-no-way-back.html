@@ -1,0 +1,66 @@
+<div class="mod-report-page">
+<form class="mod-report" method="post" action="{site}/moderation/report" data-mod-report-form
+      data-done-title="Thanks. We&#039;ve got it."
+      data-done-text="A moderator will review your report. We&#039;ll email you when it has been looked at. We won&#039;t share your name with the person you reported."
+      data-done-emergency="If someone is in immediate danger, contact your local emergency services."
+      data-done-button="Done"
+      data-back-label="Back"
+      data-close-label="Close"
+      data-cancel-label="Cancel"
+      data-error-text="Something went wrong and your report wasn&#039;t sent. Please try again.">
+<h1 class="mod-report-title" data-mod-report-title>Report this post</h1>
+<p class="mod-alert" role="alert">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</p>
+<p class="mod-alert" role="alert" data-mod-report-error hidden></p>
+<div class="mod-report-step" data-mod-step="1">
+<fieldset class="mod-reasons">
+<legend><span class="mod-step-label">Step 1 of 2</span>
+What&#039;s going on?</legend>
+<label class="mod-reason">
+<input type="radio" name="reason" value="spam" required>
+<span class="mod-reason-text">
+<strong>Spam</strong>
+<small>Unwanted promotion</small>
+</span>
+</label>
+<label class="mod-reason">
+<input type="radio" name="reason" value="violence" required>
+<span class="mod-reason-text">
+<strong>Violence</strong>
+<small>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</small>
+</span>
+</label>
+</fieldset>
+</div>
+<div class="mod-report-step" data-mod-step="2">
+<p class="mod-step-heading"><span class="mod-step-label">Step 2 of 2</span>
+<span data-mod-chosen-reason>Add context</span></p>
+<blockquote class="mod-quote">
+<strong>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</strong>
+<span>A &lt;b&gt;post&lt;/b&gt;<br />
+in two lines</span>
+</blockquote>
+<label class="mod-label" for="mod-report-description">Anything the moderators should know?
+<span class="mod-muted">(optional)</span></label>
+<textarea id="mod-report-description" class="mod-textarea" name="description" rows="4" maxlength="1000"
+                  aria-describedby="mod-report-counter mod-report-privacy"
+                  placeholder="What happened, and where to look.">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</textarea>
+<p class="mod-counter" id="mod-report-counter"><span data-mod-count>0</span>
+/ 1000</p>
+<p class="mod-privacy" id="mod-report-privacy">
+Your report goes to this site&#039;s moderators.
+<strong>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039; won&#039;t be told who reported them.</strong>
+</p>
+</div>
+<input type="hidden" name="type" value="post">
+<input type="hidden" name="id" value="abc">
+<input type="hidden" name="comment" value="">
+<span class="known-security-token" hidden id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="moderation/report" />
+<div class="mod-report-actions">
+<a class="mod-btn mod-btn-ghost" data-mod-cancel href="">Cancel</a>
+<button type="submit" class="mod-btn mod-btn-primary">Send report</button>
+</div>
+</form>
+</div>

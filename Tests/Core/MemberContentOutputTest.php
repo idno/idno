@@ -25,8 +25,6 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
-        // Twenty26 only has templates of the "modern" type
-        \Idno\Core\Bonita\Main::additionalPath(Idno::site()->config()->path . '/Themes/Twenty26');
     }
 
     public function setUp(): void
@@ -39,7 +37,7 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
     public function tearDown(): void
     {
         Idno::site()->template()->setTemplateType($this->previousTemplateType);
-        Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Pages\Homepage());
+        Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Legacy\BarePage());
         foreach ($this->toDelete as $entity) {
             $entity->delete();
         }
@@ -49,8 +47,9 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
     public static function lookProvider(): array
     {
         return [
-            'no theme' => ['default'],
-            'Twenty26' => ['modern'],
+            'Idno 2026' => ['default'],
+            // What a feed or a mail draws: the `classic` templates, reached by the rss type's fallback (never selected)
+            'classic, through the rss chain' => ['rss'],
         ];
     }
 
@@ -217,7 +216,7 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
      */
     public function testBookmarkOfAnAddressThatIsNotHttpIsNotSaved($input)
     {
-        $page = new \Idno\Pages\Homepage();
+        $page = new \Idno\Legacy\BarePage();
         foreach ($input + ['title' => 'A title', 'access' => 'PUBLIC', 'publish_status' => 'draft'] as $name => $value) {
             $page->setInput($name, $value);
         }
@@ -241,9 +240,60 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
         Idno::site()->session()->getAndFlushMessages();
     }
 
+    public static function replyingPostProvider(): array
+    {
+        return [
+            'status update' => [\IdnoPlugins\Status\Status::class],
+            'article' => [\IdnoPlugins\Text\Entry::class],
+        ];
+    }
+
+    /**
+     * A reply address that is not http or https (a `javascript:` one) is kept nowhere, so no feed, page or other site is handed it in a link.
+     *
+     * @dataProvider replyingPostProvider
+     */
+    public function testAReplyAddressThatIsNotHttpIsNotKept(string $class)
+    {
+        $page = new \Idno\Legacy\BarePage();
+        foreach (['body' => 'Words', 'title' => 'T', 'access' => 'PUBLIC', 'publish_status' => 'draft', 'inreplyto' => ['javascript:alert(1)', 'data:text/html,x']] as $name => $value) {
+            $page->setInput($name, $value);
+        }
+        Idno::site()->setCurrentPage($page);
+
+        $post = new $class();
+        $saved = $post->saveDataFromInput();
+        if ($post->_id) {
+            $this->toDelete[] = $post;
+        }
+
+        $this->assertNotEmpty($saved);
+        $this->assertEmpty($post->inreplyto);
+        $this->assertStringNotContainsString('javascript:', (string) $post->getDescription());
+    }
+
+    /**
+     * A post stored before addresses were checked may hold a hostile one: the HTML a feed or the JSON is given prints only an http or https address,
+     * escaped, so it cannot end an attribute or start a script.
+     *
+     * @dataProvider replyingPostProvider
+     */
+    public function testAStoredReplyAddressIsPrintedOnlyIfHttpAndEscaped(string $class)
+    {
+        $post = new $class();
+        $post->body = 'Words';
+        $post->inreplyto = ['javascript:alert(1)', 'https://example.org/a?b=1&c=2'];
+        $post->syndicatedto = ['javascript:alert(2)', 'https://example.net/x'];
+
+        $html = (string) $post->getDescription();
+
+        $this->assertStringNotContainsString('javascript:', $html);
+        $this->assertStringContainsString('href="https://example.org/a?b=1&amp;c=2"', $html);
+    }
+
     public function testBookmarkOfAnHttpAddressIsSaved()
     {
-        $page = new \Idno\Pages\Homepage();
+        $page = new \Idno\Legacy\BarePage();
         foreach (['body' => ' https://example.com/a?b=1&c=2 ', 'title' => 'A title', 'access' => 'PUBLIC', 'publish_status' => 'draft'] as $name => $value) {
             $page->setInput($name, $value);
         }
@@ -276,7 +326,7 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
     public function testBookmarkOfAHostThatBeginsWithSIsSavedAndDrawn($input, $field)
     {
         $address = 'https://stackoverflow.com/questions/1?a=1&b=2';
-        $page = new \Idno\Pages\Homepage();
+        $page = new \Idno\Legacy\BarePage();
         foreach ([$input => $address, 'title' => 'A title', 'access' => 'PUBLIC', 'publish_status' => 'draft'] as $name => $value) {
             $page->setInput($name, $value);
         }
@@ -333,8 +383,8 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
 
         $html = $this->draw('entity/Checkin', ['object' => $checkin], $look);
 
-        // The template's own map script is expected; nothing of the place name may be markup
-        $withoutMap = preg_replace('~<script>\s*\(function \(\) \{\s*var map = L\.map\(.*?</script>~s', '', $html);
+        // The map script (loaded by its address) is expected; nothing of the place name may be markup
+        $withoutMap = preg_replace('~<script src="[^"]*checkin-map\.js"></script>~', '', $html);
         $this->assertStringNotContainsString('<script', $withoutMap);
         $this->assertStringNotContainsString('<img', $withoutMap);
         $this->assertMarkupIsSafe($withoutMap);

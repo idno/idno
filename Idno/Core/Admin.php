@@ -9,43 +9,54 @@
 
 namespace Idno\Core {
 
+    /**
+     * The site administration component: registers the `/admin/` routes and the queue listeners that run the
+     * archive export and the imports in the background.
+     *
+     * Administration pages give an administrator the site's settings, plugins, themes, email, users, export
+     * and import, and diagnostics. The pages check for an administrator themselves.
+     */
     class Admin extends \Idno\Common\Component
     {
 
+        /**
+         * Listens for the archive export and import events and runs each job as the administrator who asked.
+         *
+         * The queue's worker (or the page, after it has sent its response) triggers these events. The event's
+         * data names the user (`user`) and, for an import, the uploaded `file` and its `type`. The listener
+         * sets the job's result as the event's response. See Idno\Portability\PortabilityJobs.
+         */
+        function registerEventHooks()
+        {
+            \Idno\Core\Idno::site()->events()->addListener(
+                \Idno\Portability\PortabilityJobs::EXPORT_EVENT, function (\Idno\Core\Event $event) {
+                    $data = $event->data();
+                    $event->setResponse(Idno::container()->get(\Idno\Portability\PortabilityJobs::class)->runExport((string)($data['user'] ?? '')));
+                }
+            );
+            \Idno\Core\Idno::site()->events()->addListener(
+                \Idno\Portability\PortabilityJobs::IMPORT_EVENT, function (\Idno\Core\Event $event) {
+                    $data = $event->data();
+                    $event->setResponse(Idno::container()->get(\Idno\Portability\PortabilityJobs::class)->runImport((string)($data['user'] ?? ''), (string)($data['file'] ?? ''), (string)($data['type'] ?? '')));
+                }
+            );
+        }
+
+        /**
+         * Gives the `/admin/` pages the settings page shell.
+         */
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/?', '\Idno\Pages\Admin\Home');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/plugins/?', '\Idno\Pages\Admin\Plugins');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/themes/?', '\Idno\Pages\Admin\Themes');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/dependencies/?', '\Idno\Pages\Admin\Dependencies');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/homepage/?', '\Idno\Pages\Admin\Homepage');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/email/?', '\Idno\Pages\Admin\Email');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/emailtest/?', '\Idno\Pages\Admin\EmailTest');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/about/?', '\Idno\Pages\Admin\About');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/users/?', '\Idno\Pages\Admin\Users');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/?', '\Idno\Pages\Admin\Export');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/generate/?', '\Idno\Pages\Admin\Export\Generate');
-            //\Idno\Core\Idno::site()->routes()->addRoute('/admin/export/download/?', '\Idno\Pages\Admin\Export\Download');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/rss/?', '\Idno\Pages\Admin\Export\RSS');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/export/wxr/?', '\Idno\Pages\Admin\Export\WXR');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/import/?', '\Idno\Pages\Admin\Import');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/diagnostics/?', '\Idno\Pages\Admin\Diagnostics');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/statistics/?', '\Idno\Pages\Admin\Statistics');
-
-            if (!empty(\Idno\Core\Idno::site()->config()->capture_logs) && \Idno\Core\Idno::site()->config()->capture_logs) {
-                \Idno\Core\Idno::site()->routes()->addRoute('/admin/logs/?', '\Idno\Pages\Admin\Logs');
-            }
-
             // Override the page shell
             \Idno\Core\Idno::site()->template()->addUrlShellOverride('admin', 'settings-shell');
         }
 
         /**
-         * Retrieve users by admins.
+         * Retrieves the site's administrators.
          *
-         * @param  type $limit
-         * @param  type $offset
-         * @return type
+         * @param  int $limit  How many users to return at most.
+         * @param  int $offset How many to skip, for paging.
+         * @return \Idno\Entities\User[] The users whose `admin` flag is set, or an empty array when there are none.
          */
         static function getAdmins($limit = 10, $offset = 0)
         {

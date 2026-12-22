@@ -248,31 +248,16 @@ namespace Tests\Pages {
          */
         public function testPermalinkRoutePattern()
         {
-            $config = Idno::site()->config();
-            $saved = $config->permalink_structure;
+            $pattern = '#^/?' . Entity::getPermalinkRoute() . '/?$#';
 
-            try {
-                $config->permalink_structure = '/:year/:slug';
-                $pattern = '#^/?' . Entity::getPermalinkRoute() . '/?$#';
+            foreach (['/2024/plain-words', '/2024/caf%C3%A9-notes', '/2024/caf%c3%a9-notes', '/2024/café-notes', '/2024/日本語-タイトル', '/2024/100%-sure', '/2024/under_score/'] as $path) {
+                $this->assertSame(1, preg_match($pattern, $path, $matches), "$path should be a permalink.");
+                $this->assertEquals(trim(substr($path, 6), '/'), $matches[1], 'The slug should be the last segment.');
+            }
 
-                foreach (['/2024/plain-words', '/2024/caf%C3%A9-notes', '/2024/caf%c3%a9-notes', '/2024/café-notes', '/2024/日本語-タイトル', '/2024/100%-sure', '/2024/under_score/'] as $path) {
-                    $this->assertSame(1, preg_match($pattern, $path, $matches), "$path should be a permalink.");
-                    $this->assertEquals(trim(substr($path, 6), '/'), $matches[1], 'The slug should be the last segment.');
-                }
-
-                foreach (['/2024/', '/2024/..', '/2024/.', '/2024/a/b', '/2024/a/../b', '/2024/file.txt', '/2024/.htaccess', '/24/slug', '/20245/slug', '/year/slug', "/2024/a\nb/c"] as $path) {
-                    $this->assertSame(0, preg_match($pattern, $path), "$path should not be a permalink.");
-                }
-
-                // With a one-segment structure, files and dotted addresses are still not slugs
-                $config->permalink_structure = '/:slug';
-                $pattern = '#^/?' . Entity::getPermalinkRoute() . '/?$#';
-                $this->assertSame(1, preg_match($pattern, '/café-notes'));
-                foreach (['/robots.txt', '/feed.xml', '/rss.xml', '/bookmarklet.js', '/service-worker.min.js', '/.well-known/webfinger', '/..', '/a/b'] as $path) {
-                    $this->assertSame(0, preg_match($pattern, $path), "$path should not be a permalink.");
-                }
-            } finally {
-                $config->permalink_structure = $saved;
+            // files and dotted addresses are not slugs, and neither is a path of another layout
+            foreach (['/2024/', '/2024/..', '/2024/.', '/2024/a/b', '/2024/a/../b', '/2024/file.txt', '/2024/.htaccess', '/24/slug', '/20245/slug', '/year/slug', "/2024/a\nb/c", '/2024/03/slug', '/2024/03/02/slug', '/café-notes', '/robots.txt', '/feed.xml', '/rss.xml', '/bookmarklet.js', '/service-worker.min.js', '/.well-known/webfinger', '/..', '/a/b'] as $path) {
+                $this->assertSame(0, preg_match($pattern, $path), "$path should not be a permalink.");
             }
         }
 
@@ -282,30 +267,41 @@ namespace Tests\Pages {
         public function testOtherRoutesAreStillFound()
         {
             $year = date('Y');
+            // what the route table holds for each address: the name of the page a controller's action serves (a placeholder that names the action)
             $expected = [
-                '/'                              => 'Idno\Pages\Homepage',
-                '/feed.xml'                      => 'Idno\Pages\Feed',
-                '/robots.txt'                    => 'Idno\Pages\Txt\Robots',
-                '/tag/café'                      => 'Idno\Pages\Search\Tags',
-                '/profile/testuser'              => 'Idno\Pages\User\View',
-                '/admin/'                        => 'Idno\Pages\Admin\Home',
-                '/session/login'                 => 'Idno\Pages\Session\Login',
-                '/view/abc123'                   => 'Idno\Pages\Entity\View',
-                '/entry/edit/abc123'             => 'IdnoPlugins\Text\Pages\Edit',
-                "/$year/café-notes"              => 'Idno\Pages\Entity\View',
-                "/$year/caf%C3%A9-notes/"        => 'Idno\Pages\Entity\View',
-                "/$year/café-notes/annotations/abc123"        => 'Idno\Pages\Annotation\View',
-                "/$year/café-notes/annotations/abc123/delete" => 'Idno\Pages\Annotation\Delete',
-                "/$year/café-notes/annotation/delete"         => 'Idno\Pages\Annotation\Delete',
+                '/profile/testuser'                           => 'Idno\Pages\User\View',
+                '/view/abc123'                                => 'Idno\Pages\Entity\View',
+                "/$year/café-notes"                           => 'Idno\Pages\Entity\View',
+                "/$year/caf%C3%A9-notes/"                     => 'Idno\Pages\Entity\View',
+                "/$year/café-notes/annotations/abc123"        => 'Idno\Legacy\Placeholder\AnnotationView',
+                "/$year/café-notes/annotations/"              => 'Idno\Legacy\Placeholder\AnnotationView',
+                "/view/abc123/annotations/abc"                => 'Idno\Legacy\Placeholder\AnnotationView',
+                "/$year/café-notes/annotations/abc123/delete" => 'Idno\Legacy\Placeholder\AnnotationDelete',
+                "/$year/café-notes/annotation/delete"         => 'Idno\Legacy\Placeholder\AnnotationDelete',
+                '/entry/edit/abc123'                          => 'Idno\Legacy\Placeholder\ContentEdit',
             ];
             foreach ($expected as $path => $class) {
-                $page = Idno::site()->routes()->getRoute($path);
-                $this->assertNotFalse($page, "$path should have a page.");
-                $this->assertEquals($class, ltrim(get_class($page), '\\'), "$path should be served by $class.");
+                $this->assertSame($class, \Idno\Core\PageHandler::routedFor(Idno::site()->routes(), 'GET', $path)['class'] ?? null, "$path should be held by $class.");
+                $this->assertFalse(Idno::site()->routes()->getRoute($path), "$path has no legacy page: a controller serves it.");
             }
 
             foreach (["/$year/..", "/$year/a/b", "/$year/café.php", "/$year/café-notes/nosuchthing"] as $path) {
-                $this->assertFalse(Idno::site()->routes()->getRoute($path), "$path should have no page.");
+                $this->assertNull(\Idno\Core\PageHandler::routedFor(Idno::site()->routes(), 'GET', $path), "$path should have no page.");
+            }
+
+            // The feeds and the tag pages are the home page controller's now: the legacy router has no page for them, and the
+            // symfony router sends them to it, the tag with its non-ASCII letters as written.
+            // (so are robots.txt, the manifest, the service worker, WebFinger, the mention search and the token endpoint, which were pages of their
+            // own, and the bookmarklet's address, which is no page)
+            foreach (['/feed.xml', '/feed', '/rss.xml', '/search', '/tag/café', '/tag/caf%C3%A9', '/robots.txt', '/chrome/manifest.json', '/service-worker.js', '/service-worker.min.js', '/.well-known/webfinger', '/search/mentions.json', '/service/security/csrftoken/', '/bookmarklet.js'] as $path) {
+                $this->assertFalse(Idno::site()->routes()->getRoute($path), "$path should have no legacy page.");
+            }
+            $router = Idno::container()->get('router');
+            foreach (['/feed.xml' => 'idno_feed_xml', '/tag/café' => 'idno_tag', '/tag/caf%C3%A9' => 'idno_tag', '/search' => 'idno_search', '/robots.txt' => 'idno_robots', '/chrome/manifest.json' => 'idno_manifest', '/service-worker.js' => 'idno_service_worker', '/service-worker.min.js' => 'idno_service_worker_min', '/.well-known/webfinger' => 'idno_webfinger', '/search/mentions.json' => 'idno_mention_search', '/service/security/csrftoken/' => 'idno_csrf_token'] as $path => $route) {
+                $request = new \Symfony\Component\HttpFoundation\Request([], [], [], [], [], ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => $path, 'SCRIPT_NAME' => '/index.php', 'SCRIPT_FILENAME' => dirname(__DIR__, 2) . '/index.php', 'HTTP_HOST' => 'localhost']);
+                $match = $router->matchRequest($request);
+                $this->assertSame($route, $match['_route'], $path);
+                $this->assertStringStartsWith('Idno\\Http\\Controller\\', explode('::', (string) $match['_controller'])[0], $path);
             }
         }
 

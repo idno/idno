@@ -1,0 +1,264 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: event\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-20 00:25+0000\n"
+"Language: sw_KE\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:11
+msgid "Event"
+msgstr "Tukio"
+
+#: ./ContentType.php:12
+msgid "Events"
+msgstr "Matukio"
+
+#: ./ContentType.php:23
+#: ./templates/classic/entity/Event/edit.tpl.php:10
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "New event"
+msgstr "Tukio jipya"
+
+#: ./ContentType.php:26
+#: ./templates/classic/entity/Event/edit.tpl.php:12
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "Edit event"
+msgstr "Hariri tukio"
+
+#: ./ContentType.php:34
+msgid "Date & location"
+msgstr "Tarehe na mahali"
+
+#: ./Event.php:24
+msgid "Untitled"
+msgstr "Bila kichwa"
+
+#: ./Event.php:343
+msgid "Add a description before saving your event."
+msgstr "Ongeza maelezo kabla ya kuhifadhi tukio lako."
+
+#: ./RSVP.php:125
+#: ./templates/classic/entity/RSVP.tpl.php:10
+msgid "Yes:"
+msgstr "Ndiyo:"
+
+#: ./RSVP.php:125
+#: ./templates/classic/entity/RSVP.tpl.php:10
+msgid "No:"
+msgstr "Hapana:"
+
+#: ./RSVP.php:125
+#: ./templates/classic/entity/RSVP.tpl.php:10
+msgid "Maybe:"
+msgstr "Labda:"
+
+#: ./RSVP.php:126
+#: ./templates/classic/entity/RSVP.tpl.php:11
+#: ./templates/default/entity/RSVP.html.twig:4
+msgid "RSVP:"
+msgstr "RSVP:"
+
+#: ./RSVP.php:189
+msgid "Your RSVP was saved."
+msgstr "RSVP yako imehifadhiwa."
+
+#: ./RSVP.php:193
+msgid "Choose whether you're going before saving your RSVP."
+msgstr "Chagua kama unaenda kabla ya kuhifadhi RSVP yako."
+
+#: ./RSVPContentType.php:11
+msgid "RSVP"
+msgstr "RSVP"
+
+#: ./RSVPContentType.php:33
+#: ./templates/classic/entity/RSVP/edit.tpl.php:12
+#: ./templates/default/entity/RSVP/edit.html.twig:7
+msgid "New RSVP"
+msgstr "RSVP mpya"
+
+#: ./RSVPContentType.php:36
+#: ./templates/classic/entity/RSVP/edit.tpl.php:14
+#: ./templates/default/entity/RSVP/edit.html.twig:7
+msgid "Edit RSVP"
+msgstr "Hariri RSVP"
+
+#: ./templates/classic/entity/Event.tpl.php:21
+msgid "Location:"
+msgstr "Mahali:"
+
+#: ./templates/classic/entity/Event.tpl.php:44
+#: ./templates/default/entity/Event.html.twig:39
+msgid "Ends:"
+msgstr "Mwisho:"
+
+#: ./templates/classic/entity/Event.tpl.php:54
+msgid "Time zone:"
+msgstr "Saa za eneo:"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:21
+#: ./templates/default/entity/Event/edit.html.twig:12
+msgid "Event name"
+msgstr "Jina la tukio"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:25
+#: ./templates/default/entity/Event/edit.html.twig:16
+msgid "Give it a name"
+msgstr "Lipe jina"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:35
+#: ./templates/default/entity/Event/edit.html.twig:26
+msgid "Location"
+msgstr "Mahali"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:38
+#: ./templates/default/entity/Event/edit.html.twig:30
+msgid "Where will it take place?"
+msgstr "Litafanyika wapi?"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:45
+#: ./templates/default/entity/Event/edit.html.twig:52
+msgid "Start day and time"
+msgstr "Siku na saa ya kuanza"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:49
+#: ./templates/default/entity/Event/edit.html.twig:56
+msgid "Enter the start day and time"
+msgstr "Weka siku na saa ya kuanza"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:55
+msgid "End day and time"
+msgstr "Siku na saa ya kumalizika"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:59
+#: ./templates/default/entity/Event/edit.html.twig:68
+msgid "Enter the end day and time"
+msgstr "Weka siku na saa ya kumalizika"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:66
+#: ./templates/default/entity/Event/edit.html.twig:77
+msgid "Time zone"
+msgstr "Saa za eneo"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:82
+#: ./templates/default/entity/Event/edit.html.twig:38
+msgid "Brief summary"
+msgstr "Muhtasari mfupi"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:86
+#: ./templates/default/entity/Event/edit.html.twig:42
+msgid "What's this about?"
+msgstr "Hili linahusu nini?"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:94
+#: ./templates/default/entity/Event/edit.html.twig:90
+msgid "Description"
+msgstr "Maelezo"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:110
+#: ./templates/classic/entity/RSVP/edit.tpl.php:77
+#: ./templates/default/entity/Event/edit.html.twig:115
+#: ./templates/default/entity/RSVP/edit.html.twig:61
+msgid "Cancel"
+msgstr "Ghairi"
+
+#: ./templates/classic/entity/Event/edit.tpl.php:111
+#: ./templates/classic/entity/RSVP/edit.tpl.php:78
+#: ./templates/default/entity/RSVP/edit.html.twig:60
+msgid "Save"
+msgstr "Hifadhi"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:22
+#: ./templates/default/entity/RSVP/edit.html.twig:13
+msgid "What's the URL of the event you're responding to?"
+msgstr "URL ya tukio unalojibu ni ipi?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:34
+#: ./templates/default/entity/RSVP/edit.html.twig:18
+msgid "The website address of the event"
+msgstr "Anwani ya tovuti ya tukio"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:40
+#: ./templates/classic/entity/RSVP/edit.tpl.php:45
+#: ./templates/default/entity/Event.html.twig:73
+#: ./templates/default/entity/RSVP/edit.html.twig:24
+#: ./templates/default/entity/RSVP/edit.html.twig:29
+msgid "Are you going?"
+msgstr "Utaenda?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:49
+#: ./templates/default/entity/RSVP/edit.html.twig:33
+msgid "Yes: I am attending this event"
+msgstr "Ndiyo: nitahudhuria tukio hili"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:50
+#: ./templates/default/entity/RSVP/edit.html.twig:34
+msgid "No: I am not attending this event"
+msgstr "Hapana: sitahudhuria tukio hili"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:51
+#: ./templates/default/entity/RSVP/edit.html.twig:35
+msgid "Maybe: I might attend this event"
+msgstr "Labda: huenda nikahudhuria tukio hili"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:59
+#: ./templates/default/entity/RSVP/edit.html.twig:43
+msgid "Any comments?"
+msgstr "Una maoni yoyote?"
+
+#: ./templates/classic/entity/RSVP/edit.tpl.php:63
+#: ./templates/default/entity/RSVP/edit.html.twig:47
+msgid "Add a comment (optional)"
+msgstr "Ongeza maoni (si lazima)"
+
+#. %s is a day and a time, such as "Sat, 2:00 – 3:00 AM GMT": the event's time in the reader's own time zone
+#: ./templates/default/entity/Event.html.twig:46
+#, php-format
+msgid "%s in your time zone"
+msgstr "%s katika saa za eneo lako"
+
+#: ./templates/default/entity/Event.html.twig:75
+#: ./templates/default/entity/RSVP.html.twig:2
+msgid "Going"
+msgstr "Nitahudhuria"
+
+#: ./templates/default/entity/Event.html.twig:76
+#: ./templates/default/entity/RSVP.html.twig:2
+msgid "Maybe"
+msgstr "Labda"
+
+#: ./templates/default/entity/Event.html.twig:77
+#: ./templates/default/entity/RSVP.html.twig:2
+msgid "Can't go"
+msgstr "Siwezi kuhudhuria"
+
+#: ./templates/default/entity/Event.html.twig:90
+msgid "Add to calendar"
+msgstr "Ongeza kwenye kalenda"
+
+#: ./templates/default/entity/Event.html.twig:100
+msgid "Download calendar file"
+msgstr "Pakua faili ya kalenda"
+
+#: ./templates/default/entity/Event/edit.html.twig:7
+msgid "Draft"
+msgstr "Rasimu"
+
+#: ./templates/default/entity/Event/edit.html.twig:64
+msgid "End day and time (optional)"
+msgstr "Siku na saa ya kumalizika (si lazima)"
+
+#: ./templates/default/entity/Event/edit.html.twig:109
+msgid "Publish"
+msgstr "Chapisha"
+
+#: ./templates/default/entity/Event/edit.html.twig:112
+msgid "Save as draft"
+msgstr "Hifadhi kama rasimu"
+

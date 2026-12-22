@@ -9,14 +9,31 @@
 
 namespace Idno\Core {
 
+    /**
+     * The object a listener receives when an event is triggered: a bag of data going in and a single response coming out.
+     *
+     * You rarely build one yourself. `site()->events()->triggerEvent('name', $data)` makes it, hands it to every
+     * listener registered for that name, and returns the response. A listener reads what the caller passed with `data()`
+     * and answers with `setResponse()`, or changes the data in place because `data()` returns it by reference:
+     *
+     *     site()->events()->addListener('save', function (\Idno\Core\Event $event) {
+     *         $object = $event->data()['object'];
+     *         $event->setResponse(true);
+     *     });
+     *
+     * It is also a Symfony event, so listeners that the container registers hear it too.
+     */
     class Event extends \Symfony\Contracts\EventDispatcher\Event
     {
 
         protected $data = array();
         protected $dispatcher = null;
         protected $response = true;
-        protected $forward = '';
+        protected ?\Closure $keepResponse = null;
 
+        /**
+         * @param array $data What the caller passes to the listeners. Also takes the site's event dispatcher at construction.
+         */
         function __construct($data = array())
         {
             $this->data       = $data;
@@ -24,7 +41,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve data associated with an event
+         * Returns the data the event was triggered with, by reference, so a listener can change it for the listeners after it
+         * and for the caller.
          *
          * @return mixed
          */
@@ -34,9 +52,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve the response variable associated with this event
+         * Returns the response held so far, by reference: the default the event was triggered with until a listener sets another.
          *
-         * @return type
+         * @return mixed
          */
         function &response()
         {
@@ -44,31 +62,41 @@ namespace Idno\Core {
         }
 
         /**
-         * Set the response variable associated with this event
+         * Set the response variable associated with this event.
          *
-         * @param  $value
-         * @return true|false
+         * When the event was triggered with a rule for the response it keeps (`keepResponseWhen()`) and the response set so far is one the rule
+         * accepts, nothing is set and the KEPT response is returned; otherwise the value set is returned.
+         *
+         * @param  mixed $value
+         * @return mixed the response now held (the value given, or the kept one)
          */
         function setResponse($value)
         {
+            // an event triggered with a rule for the response it keeps (`keepResponseWhen()`): the first answer the rule accepts stays
+            if ($this->keepResponse !== null && ($this->keepResponse)($this->response)) {
+                return $this->response;
+            }
+
             return $this->response = $value;
         }
 
         /**
-         * Retrieve the variable associated with the URL to forward to
-         * (if any) after this event
+         * Sets the rule for the response this event keeps: while the response set so far is one the rule accepts, `setResponse()`
+         * leaves it alone, so the first listener to give an acceptable answer wins and a later one cannot replace or erase it.
          *
-         * @return type
+         * @param \Closure(mixed): bool $keep Given the response so far
          */
-        function &forward()
+        function keepResponseWhen(\Closure $keep): void
         {
-            return $this->forward;
+            $this->keepResponse = $keep;
         }
 
         /**
-         * Overloading the entity property isset check, so that
-         * isset($entity->property) and empty($entity->property)
-         * work as expected.
+         * Copied from the entity classes: answers isset() and empty() on an undeclared property from an `$attributes` array.
+         * An event has no such array, so this always returns false.
+         *
+         * @param  string $name
+         * @return bool
          */
 
         function __isset($name)

@@ -1,26 +1,29 @@
 <?php
 
+declare(strict_types=1);
+
 namespace IdnoPlugins\Moderation\Entities {
 
     /**
-     * What the three kinds of moderation record (case, report, log entry) have in common:
-     * only administrators can read them, whatever the route.
+     * What the three kinds of moderation record (case, report, log entry) have in common: only administrators can read them, whatever the route.
      *
-     * Their access is a value that no access group matches, so the database gives them to
-     * nobody but an administrator, and canRead() says the same for the pages that load an
-     * entity by its id. The plugin's own lookups go through
-     * \IdnoPlugins\Moderation\Moderation::unrestricted(). They belong to no member: deleting
-     * a member's account must not delete the record of a report.
+     * Their access is a word no access group matches, so the database gives them to nobody but an administrator, and canRead() says the same for the
+     * pages that load an entity by its id. They belong to no member (the owner is the word too): deleting a member's account must not delete the
+     * record of a report. The plugin's own lookups go through `Service\Records`, which reads them whoever is signed in; what it returns is shown to
+     * administrators only. Their references (the reported post, the member a case is about, who reported, who acted) are record ids.
      */
-    abstract class Record extends \Idno\Common\Entity
+    abstract class Record extends \Idno\Common\Entity implements \Idno\Portability\ExportRestricted
     {
-
         const ACCESS = 'MODERATION';
 
+        /**
+         * Saves the record for administrators only: it belongs to no member, it gets an address that holds no words from a report, and it is saved whoever is signed in.
+         */
         function save($overrideAccess = true)
         {
             $this->access = self::ACCESS;
-            $this->owner = \Idno\Core\Idno::site()->config()->getURL() . 'moderation';
+            // (the word, as the upgrade leaves a 1.9 site's records: they belong to the site, not to a member)
+            $this->owner = self::ACCESS;
             $this->setPublishStatus('published');
             if (empty($this->slug)) {
                 // No words from a report may end up in an address
@@ -30,11 +33,17 @@ namespace IdnoPlugins\Moderation\Entities {
             return parent::save(true);
         }
 
+        /**
+         * Only administrators can read a moderation record.
+         */
         function canRead($user_id = '')
         {
             return static::isAdministrator($user_id);
         }
 
+        /**
+         * Only administrators can change a moderation record.
+         */
         function canEdit($user_id = '')
         {
             return static::isAdministrator($user_id);
@@ -46,70 +55,58 @@ namespace IdnoPlugins\Moderation\Entities {
             if (empty($user_id)) {
                 return $session->isLoggedOn() && $session->currentUser()->isAdmin();
             }
-            $user = \Idno\Entities\User::getByUUID($user_id);
+            $user = \Idno\Entities\User::getByIdCached($user_id);
 
             return $user && $user->isAdmin();
         }
 
+        /**
+         * An administrator never sees a record about themselves (the member reported, or the author of what was reported), and so does not find it in the
+         * archive of the site they export on its pages either.
+         */
+        public function isHiddenFromExportBy(string $administratorId): bool
+        {
+            return $administratorId !== '' && (string) $this->subject_uuid === $administratorId;
+        }
+
+        /**
+         * A moderation record is not a post, so it has no title.
+         */
         function getTitle()
         {
             return '';
         }
 
+        /**
+         * A moderation record is not a post, so it has no description.
+         */
         function getDescription()
         {
             return '';
         }
 
+        /**
+         * A moderation record is never federated or put in a feed, so it has no activity stream type.
+         */
         function getActivityStreamsObjectType()
         {
             return false; // Not content: never federated, never in a feed
         }
 
+        /**
+         * The address of the moderation queue. A record has no page of its own.
+         */
         function getURL()
         {
-            return \Idno\Core\Idno::site()->config()->getURL() . 'admin/moderation/';
+            return \Idno\Core\Idno::site()->config()->getDisplayURL() . 'admin/moderation/';
         }
 
+        /**
+         * Nothing of a moderation record is shown as JSON.
+         */
         public function jsonSerialize(): mixed
         {
             return [];
-        }
-
-        /**
-         * Find records of this class
-         *
-         * @return static[]
-         */
-        public static function find(array $search = [], $limit = 1000, $offset = 0)
-        {
-            return \IdnoPlugins\Moderation\Moderation::unrestricted(
-                function () use ($search, $limit, $offset) {
-                    $found = static::get($search, [], $limit, $offset);
-
-                    return is_array($found) ? $found : [];
-                }
-            );
-        }
-
-        /**
-         * @return static|null
-         */
-        public static function load($id)
-        {
-            // The id of an entity is a string in SQL and an object in MongoDB
-            $id = (is_scalar($id) || (is_object($id) && method_exists($id, '__toString'))) ? (string) $id : '';
-            if (!preg_match('/^[A-Za-z0-9-]+$/', $id)) {
-                return null;
-            }
-
-            return \IdnoPlugins\Moderation\Moderation::unrestricted(
-                function () use ($id) {
-                    $found = static::getByID($id);
-
-                    return $found instanceof static ? $found : null;
-                }
-            );
         }
     }
 

@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Http\Page;
+
+use Idno\Http\Page\PageContext;
+use Idno\Http\Page\SiteAddresses;
+use Idno\Http\RedirectTarget;
+
+/**
+ * A site at `https://example.com/`, for a test.
+ */
+final class FixedAddresses implements SiteAddresses
+{
+    public function configuredUrl(): string
+    {
+        return 'https://example.com/';
+    }
+
+    public function displayUrl(): string
+    {
+        return 'https://example.com/';
+    }
+
+    public function back(PageContext $page): string
+    {
+        return RedirectTarget::sanitize((string) $page->request()->headers->get('Referer', ''), $this->displayUrl(), $this->configuredUrl());
+    }
+}

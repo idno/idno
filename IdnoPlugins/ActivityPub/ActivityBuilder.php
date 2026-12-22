@@ -39,20 +39,10 @@ class ActivityBuilder
     const PUBLIC_AUDIENCE = 'https://www.w3.org/ns/activitystreams#Public';
 
     /**
-     * Map of Idno activity streams types to ActivityPub object types.
+     * The keys of an object that no content type may change: who a post is by, who it is addressed to, when it was
+     * published and who may quote it. They are set again from the generic object after asActivityPubObject().
      */
-    const TYPE_MAP = [
-        'note'     => 'Note',
-        'article'  => 'Article',
-        'image'    => 'Note',  // Images federate as Notes with attachments
-        'event'    => 'Event',
-        'place'    => 'Note',  // Checkins federate as Notes with location
-        'bookmark' => 'Note',
-        'rsvp'     => 'Note',
-        'media'    => 'Note',
-        'video'    => 'Note',  // Linked videos federate as Notes with a link
-        'entity'   => 'Note',
-    ];
+    const FIXED_KEYS = ['id', 'attributedTo', 'to', 'cc', 'published', 'interactionPolicy'];
 
     /**
      * Entity subtypes that are not publishable content and should be excluded
@@ -66,30 +56,24 @@ class ActivityBuilder
     ];
 
     /**
-     * Is this entity a post that other servers may have: public, published, of a real
-     * content type, and by a member who is not banned? Only such a post is served as an
-     * ActivityPub object, has quote requests accepted and has stamps answered for it.
+     * Is this entity a post that other servers may have: public, published, of a real content
+     * type, and by a member? Only such a post is served as an ActivityPub object when another
+     * server fetches it.
      *
-     * No post is, on a private site (Main::federates()).
+     * A post whose content type throws when asked for its object is not federated (it is logged, with the class of the failure only).
      *
-     * A post with no publish status counts as published (posts from before there were
-     * drafts have none).
+     * A post with no publish status counts as published (posts from before there were drafts
+     * have none). On a private site (`walled_garden`) no post is federated.
      *
      * @param mixed $entity
      * @return bool
      */
     public static function isFederated($entity): bool
     {
-        if (!($entity instanceof Entity) || $entity instanceof User) {
-            return false;
-        }
-        // A private site tells no other server what its members post
         if (!Main::federates()) {
             return false;
         }
-        if ($entity instanceof \IdnoPlugins\ActivityPub\Entities\ActivityPubFollower
-            || $entity instanceof \Idno\Entities\AsynchronousQueuedEvent
-        ) {
+        if (!self::isPost($entity)) {
             return false;
         }
         if (!$entity->isPublic()) {
@@ -99,46 +83,110 @@ class ActivityBuilder
         if (!empty($status) && $status !== 'published') {
             return false;
         }
-        $type = $entity->getActivityStreamsObjectType();
-        if (empty($type) || $type === 'entity') {
+
+        // A banned member's posts, and those of an account that is being deleted, are not served: their actor is gone
+        $owner = $entity->getOwner();
+        if (!($owner instanceof User) || $owner->isBanned() || $owner->isClosed()) {
             return false;
         }
-        $owner = $entity->getOwner();
 
-        return $owner instanceof User && !$owner->isBanned() && !$owner->isClosed();
+        // A content type that is not something to announce (a static page) says so by giving no object. One that fails to give an object is
+        // not announced either, and the failure stays with that post: it must not break the save, the outbox or the post's own page.
+        try {
+            return self::buildObject($entity) !== null;
+        } catch (\Throwable $e) {
+            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: the content type ' . $entity::class . ' failed to give its object (' . $e::class . '); the post is not federated');
+
+            return false;
+        }
     }
 
     /**
-     * A post as a document of its own: what a server gets when it fetches the post by its
-     * id or its address. It is buildObject() and the context that deliveries carry, and
-     * nothing else, so that a server that fetches a post reads exactly what a server that
-     * was sent it read.
+     * Is this a record of a content type, as opposed to a member, a follower, a queued event or a record of
+     * another kind (a link preview, a token)? Whether the post is public or published is another question
+     * (isFederated()), and whether its type is announced at all is the type's (Entity::asActivityPubObject()).
+     *
+     * @param mixed $entity
+     * @return bool
+     */
+    public static function isPost($entity): bool
+    {
+        if (!($entity instanceof Entity) || $entity instanceof User) {
+            return false;
+        }
+        if ($entity instanceof \IdnoPlugins\ActivityPub\Entities\ActivityPubFollower
+            || $entity instanceof \Idno\Entities\AsynchronousQueuedEvent
+        ) {
+            return false;
+        }
+        $type = $entity->getActivityStreamsObjectType();
+
+        return !empty($type) && $type !== 'entity';
+    }
+
+    /**
+     * A post as a document of its own: what a server gets when it fetches the post by its id
+     * or its address. It is buildObject() and the context that deliveries carry, and nothing
+     * else, so that a server that fetches a post reads exactly what a server that was sent it
+     * read.
      *
      * @param Entity $entity
-     * @return array
+     * @return array|null null when the post's type is not announced to other servers
      */
-    public static function buildDocument(Entity $entity): array
+    public static function buildDocument(Entity $entity): ?array
     {
-        return ['@context' => self::CONTEXT_WITH_QUOTES] + self::buildObject($entity);
+        $object = self::buildObject($entity);
+
+        return $object === null ? null : ['@context' => self::CONTEXT_WITH_QUOTES] + $object;
     }
 
     /**
      * Convert an Idno entity to an ActivityPub object (Note, Article, etc.).
      *
      * This is the only place a post is turned into an ActivityPub object. Deliveries, the
-     * outbox and the post's own address all use it.
+     * outbox and the post's own address all use it. The object every post gets is
+     * genericObject(); the post's content type may change it (Entity::asActivityPubObject()),
+     * or give none. What it returns is then finished: who the post is by and to whom it is
+     * addressed are the generic object's whatever the type says, and the content is
+     * sanitised, so that markup a member stored never goes out as it is.
      *
      * @param Entity $entity The Idno entity
-     * @return array ActivityPub object
+     * @return array|null ActivityPub object, or null when the post's type is not announced to other servers
      */
-    public static function buildObject(Entity $entity): array
+    public static function buildObject(Entity $entity): ?array
     {
-        $idnoType = $entity->getActivityStreamsObjectType();
-        $apType = self::TYPE_MAP[$idnoType] ?? 'Note';
+        $generic = self::genericObject($entity);
+        $object = $entity->asActivityPubObject($generic);
+        if ($object === null) {
+            return null;
+        }
+
+        foreach (self::FIXED_KEYS as $key) {
+            if (array_key_exists($key, $generic)) {
+                $object[$key] = $generic[$key];
+            }
+        }
+        if (isset($object['content']) && is_string($object['content'])) {
+            $object['content'] = \Idno\Core\Idno::site()->template()->sanitize_html($object['content']);
+        }
+
+        return $object;
+    }
+
+    /**
+     * The object every post is, before its content type has a say: a Note, or an Article when the type is an article, with the post's content, tags, the images in
+     * its body, what it replies to and where it is.
+     *
+     * @param Entity $entity
+     * @return array
+     */
+    private static function genericObject(Entity $entity): array
+    {
+        $apType = $entity->getActivityStreamsObjectType() === 'article' ? 'Article' : 'Note';
         $owner = $entity->getOwner();
 
         $object = [
-            'id'           => $entity->getUUID(),
+            'id'           => $entity->publicId(),
             'type'         => $apType,
             'url'          => $entity->getURL(),
             'attributedTo' => $entity->getActivityPubActorID(),
@@ -152,19 +200,13 @@ class ActivityBuilder
             $object['cc'][] = $owner->getActivityPubFollowersURL();
         }
 
-        // Content handling varies by type
         if ($apType === 'Article') {
             $object['name'] = $entity->getPublicTitle();
-            $object['content'] = $entity->getFormattedContent();
-        } elseif ($idnoType === 'image') {
-            // For images, use the title as content and attach the image
-            $object['content'] = $entity->getPublicTitle();
-        } else {
-            $object['content'] = $entity->getFormattedContent();
         }
+        $object['content'] = $entity->getFormattedContent();
 
-        // Updated time
-        if ($entity->updated && $entity->updated !== $entity->created) {
+        // Updated time: only for a post changed after it was published
+        if ($entity->updated && $entity->updated > $entity->created) {
             $object['updated'] = date(\DateTime::RFC3339, $entity->updated);
         }
 
@@ -174,7 +216,7 @@ class ActivityBuilder
             $object['tag'] = $tags;
         }
 
-        // Attachments (images, files)
+        // Attachments (the images in the body)
         $attachments = $entity->getFormattedAttachments();
         if (!empty($attachments)) {
             $object['attachment'] = $attachments;
@@ -199,7 +241,7 @@ class ActivityBuilder
         // visitor may be told (Entity::publicLocation()), whoever is signed in while this is
         // built; and an inexact position is of no use to them, so then they get none at all.
         $location = $entity->publicLocation();
-        if ($location['precise'] && !empty($location['latitude']) && !empty($location['longitude'])) {
+        if ($location['precise'] && is_numeric($location['latitude'] ?? null) && is_numeric($location['longitude'] ?? null)) {
             $place = [
                 'type' => 'Place',
             ];
@@ -254,11 +296,11 @@ class ActivityBuilder
             'following'                 => $actorId . '/following',
             'publicKey'                 => $user->getPublicKey(),
             'endpoints'                 => $user->getActivityPubEndpoints(),
-            'followersCount'            => \IdnoPlugins\ActivityPub\Entities\ActivityPubFollower::getFollowerCount($user->getUUID()),
+            'followersCount'            => \IdnoPlugins\ActivityPub\Entities\ActivityPubFollower::getFollowerCount($user),
             'followingCount'            => 0,
             'statusesCount'             => (int) Entity::countFromX(
                 self::NON_CONTENT_SUBTYPES, [
-                'owner'          => $user->getUUID(),
+                'owner'          => $user->getID(),
                 'publish_status' => 'published',
                 'access'         => 'PUBLIC',
                 ]
@@ -281,50 +323,72 @@ class ActivityBuilder
     /**
      * Build a Create activity wrapping an entity.
      *
+     * The activity is published when its post was: its `published` is the object's `published`, the
+     * post's creation time, so a Create built again (for the outbox, or sent again) is the same.
+     *
      * @param Entity $entity The entity being created
-     * @return array ActivityPub Create activity
+     * @return array|null ActivityPub Create activity, or null when the post's type is not announced to other servers
      */
-    public static function buildCreate(Entity $entity): array
+    public static function buildCreate(Entity $entity): ?array
     {
         $object = self::buildObject($entity);
+        if ($object === null) {
+            return null;
+        }
         $owner = $entity->getOwner();
 
-        return self::wrapActivity('Create', $owner, $object, $entity->getUUID() . '#create');
+        return self::wrapActivity('Create', $owner, $object, $entity->publicId() . '#create', $object['published']);
     }
 
     /**
      * Build an Update activity wrapping an entity.
      *
+     * The activity is published when the post was last changed, the object's `updated`; a post that
+     * was never changed since it was published has no `updated`, and the activity carries the time
+     * the post was published.
+     *
      * @param Entity $entity The entity being updated
-     * @return array ActivityPub Update activity
+     * @return array|null ActivityPub Update activity, or null when the post's type is not announced to other servers
      */
-    public static function buildUpdate(Entity $entity): array
+    public static function buildUpdate(Entity $entity): ?array
     {
         $object = self::buildObject($entity);
+        if ($object === null) {
+            return null;
+        }
         $owner = $entity->getOwner();
 
-        return self::wrapActivity('Update', $owner, $object, $entity->getUUID() . '#update-' . time());
+        return self::wrapActivity('Update', $owner, $object, $entity->publicId() . '#update-' . time(), $object['updated'] ?? $object['published']);
     }
 
     /**
      * Build a Delete activity for an entity.
      *
      * @param Entity $entity The entity being deleted
-     * @return array ActivityPub Delete activity with Tombstone object
+     * @return array|null ActivityPub Delete activity with Tombstone object, or null when the post's type is not announced to other servers (it was never sent)
      */
-    public static function buildDelete(Entity $entity): array
+    public static function buildDelete(Entity $entity): ?array
     {
-        $idnoType = $entity->getActivityStreamsObjectType();
-        $apType = self::TYPE_MAP[$idnoType] ?? 'Note';
+        // The type the post was sent as: its object's, whatever state the post is in now
+        try {
+            $object = self::buildObject($entity);
+        } catch (\Throwable) {
+            // A post whose type cannot be rendered is still taken back from the servers that have it
+            $object = ['type' => $entity->getActivityStreamsObjectType() === 'article' ? 'Article' : 'Note'];
+        }
+        if ($object === null) {
+            return null;
+        }
+        $apType = $object['type'] ?? 'Note';
         $owner = $entity->getOwner();
 
         $tombstone = [
-            'id'         => $entity->getUUID(),
+            'id'         => $entity->publicId(),
             'type'       => 'Tombstone',
             'formerType' => $apType,
         ];
 
-        $activity = self::wrapActivity('Delete', $owner, $tombstone, $entity->getUUID() . '#delete');
+        $activity = self::wrapActivity('Delete', $owner, $tombstone, $entity->publicId() . '#delete');
 
         // Deletions should be addressed to public + followers
         if ($owner) {
@@ -336,10 +400,8 @@ class ActivityBuilder
     }
 
     /**
-     * The activity that tells other servers a local account is gone: a Delete whose object
-     * is the actor itself. Mastodon and the servers like it answer by removing what they
-     * hold of the actor, its posts included, so no Delete is sent for each post. Its id is
-     * unique to each deletion.
+     * The activity that tells other servers a local account is gone: a Delete whose object is the actor itself, which Mastodon and the other servers
+     * answer by removing what they hold of the actor (its posts included), so no Delete is sent for each post.
      *
      * @param User $actor The account that is being deleted
      * @return array ActivityPub Delete activity
@@ -349,12 +411,12 @@ class ActivityBuilder
         $actorId = $actor->getActivityPubActorID();
 
         return [
-            '@context' => 'https://www.w3.org/ns/activitystreams',
-            'id'       => $actorId . '#delete-' . time() . '-' . bin2hex(random_bytes(4)),
-            'type'     => 'Delete',
-            'actor'    => $actorId,
-            'to'       => [self::PUBLIC_AUDIENCE],
-            'object'   => $actorId,
+            '@context'  => 'https://www.w3.org/ns/activitystreams',
+            'id'        => $actorId . '#delete-' . time() . '-' . bin2hex(random_bytes(4)),
+            'type'      => 'Delete',
+            'actor'     => $actorId,
+            'to'        => [self::PUBLIC_AUDIENCE],
+            'object'    => $actorId,
         ];
     }
 
@@ -541,7 +603,7 @@ class ActivityBuilder
             'type'              => 'QuoteAuthorization',
             'attributedTo'      => $quoted->getActivityPubActorID(),
             'interactingObject' => $interactingObject,
-            'interactionTarget' => $quoted->getUUID(),
+            'interactionTarget' => $quoted->publicId(),
         ];
     }
 
@@ -580,9 +642,10 @@ class ActivityBuilder
      * @param User|null $actor  The actor performing the activity
      * @param array     $object The object of the activity
      * @param string    $id     Activity ID
+     * @param string    $published When the activity was published, as RFC 3339; the time of the call when empty
      * @return array ActivityPub activity
      */
-    public static function wrapActivity(string $type, ?User $actor, array $object, string $id = ''): array
+    public static function wrapActivity(string $type, ?User $actor, array $object, string $id = '', string $published = ''): array
     {
         $actorId = $actor ? $actor->getActivityPubActorID() : '';
 
@@ -591,7 +654,7 @@ class ActivityBuilder
             'id'        => $id ?: ($actorId . '#activity-' . md5(time() . mt_rand())),
             'type'      => $type,
             'actor'     => $actorId,
-            'published' => date(\DateTime::RFC3339),
+            'published' => $published !== '' ? $published : date(\DateTime::RFC3339),
             'object'    => $object,
         ];
 

@@ -1,7 +1,10 @@
 <?php
 
 /**
- * Simple timer interface
+ * Named stopwatches kept in memory for the length of one request.
+ *
+ * Start one with `Timer::start('render')`, read it later with `Timer::value('render')` (seconds since the start,
+ * with fractions), or write the reading to the debug log with `Timer::logTimer('render')`.
  *
  * @package    idno
  * @subpackage core
@@ -12,12 +15,13 @@ namespace Idno\Stats {
     class Timer
     {
 
+        /** @var array<string, float> when each timer was started, from microtime(true) */
         private static $timers = [];
 
         /**
-         * Start a timer.
+         * Starts a timer. Starting a name that is already running restarts it from now.
          *
-         * @param type $timer
+         * @param string $timer
          */
         public static function start($timer)
         {
@@ -25,9 +29,11 @@ namespace Idno\Stats {
         }
 
         /**
-         * Retrieve the current number of seconds (with milliseconds) since $timer was started.
+         * Reads a timer without stopping it.
          *
-         * @param type $timer
+         * @param  string $timer
+         * @return float The seconds, with fractions, since the timer was started
+         * @throws \Idno\Exceptions\TechnicalException When no timer of that name was started
          */
         public static function value($timer)
         {
@@ -42,9 +48,10 @@ namespace Idno\Stats {
         }
 
         /**
-         * Shorthand to log a given timer to the debug log.
+         * Writes how long a timer has been running to the debug log. A timer that was never started is logged as
+         * an error message instead of throwing.
          *
-         * @param type $timer
+         * @param string $timer
          */
         public static function logTimer($timer)
         {

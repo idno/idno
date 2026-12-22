@@ -1,0 +1,68 @@
+<h1 class="idno-admin-page-title">{{ t('Plugins') }}</h1>
+    <p class="idno-admin-description">
+        {{ t('Plugins allow you to add features to your site. These include new kinds of content, options to syndicate content to different sites, and features to change the way Idno behaves. To enable or disable a plugin, just click its enable or disable button.') }}
+    </p>
+
+    {# A plugin of the list below says it there. #}
+    {% set listed_names = (plugins_visible ?? [])|map(listed => listed['shortname']) %}
+    {% for name, reason in plugins_broken ?? {} %}{% if name not in listed_names %}
+    <div class="idno-admin-card" id="plugin-broken-{{ name|lower }}">
+        <div class="idno-plugin-row">
+            <div class="idno-plugin-info">
+                <div class="idno-plugin-name">{{ name }}</div>
+                <div class="idno-plugin-description">{{ t('This plugin could not be loaded: %s', [reason]) }}</div>
+            </div>
+            <div class="idno-plugin-action">
+                {% if name in (plugins_on_list ?? []) %}
+                <form action="{{ site_url() }}admin/plugins/" method="post">
+                    <input type="hidden" name="plugin" value="{{ name }}">
+                    <input type="hidden" name="container" value="plugin-broken-{{ name|lower }}">
+                    <input type="hidden" name="plugin_action" value="uninstall">
+                    <button type="submit" class="idno-btn idno-btn-sm idno-btn-disable">{{ t('Disable') }}</button>
+                    {{ form_token(site_url() ~ 'admin/plugins/') }}
+                </form>
+                {% else %}
+                <span class="idno-plugin-always-on">{{ t('Could not be loaded') }}</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}{% endfor %}
+
+    {% for listed in plugins_visible ?? [] %}{{ idno_include('admin/plugins/plugin', {plugin: listed}) }}{% endfor %}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('submit', function(e) {
+            var form = e.target.closest('form');
+            if (!form || !form.querySelector('[name="plugin_action"]')) return;
+            e.preventDefault();
+
+            var container = form.querySelector('[name="container"]');
+            if (!container) return;
+            var containerId = container.value;
+
+            var formData = new URLSearchParams(new FormData(form)).toString();
+            fetch(form.action, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: formData
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                // Re-fetch the page to get updated plugin card HTML
+                fetch(form.action)
+                .then(function(r) { return r.text(); })
+                .then(function(html) {
+                    var parser = new DOMParser();
+                    var doc = parser.parseFromString(html, 'text/html');
+                    var updated = doc.getElementById(containerId);
+                    var current = document.getElementById(containerId);
+                    if (updated && current) {
+                        current.innerHTML = updated.innerHTML;
+                    }
+                });
+            });
+        });
+    });
+</script>

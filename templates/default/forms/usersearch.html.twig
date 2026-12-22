@@ -1,0 +1,79 @@
+{% set name = name ? name : 'user-search' %}{% if id is null %}{% set id = name ~ '_' ~ next_input_id() %}{% endif %}{% set source_url = _context['source-url'] ? _context['source-url'] : site_url('search/users/') %}{% set render_template = _context['render-template'] ? _context['render-template'] : 'forms/components/usersearch/user' %}<div id="{{ id }}" class="users-search {{ class ? class : '' }}"
+     x-data="userSearch({{ js_string(source_url) }}, {{ js_string(render_template) }})"
+     x-init="search()">
+    <form @submit.prevent="search()" x-ref="form">
+        <div class="idno-user-search-row">
+            <input name="query" type="text" class="idno-input"
+                   placeholder="{{ t('Search by name, email address, or username') }}"
+                   @change="search()"
+                   x-model="query">
+            <button type="submit" class="idno-btn-primary">
+                {{ idno_include('shell/icon', {icon: 'search'}) }}
+            </button>
+            <input type="hidden" name="template" value="{{ render_template }}">
+            <input type="hidden" name="sort" value="created">
+            <input type="hidden" name="order" value="desc">
+            <input type="hidden" name="offset" x-bind:value="offset">
+            <input type="hidden" name="limit" value="100">
+        </div>
+    </form>
+
+    <div class="results pane" x-html="resultsHtml"></div>
+    <p class="idno-user-search-empty" role="status" x-cloak x-show="searched && totalCount === 0">{{ t("We couldn't find anything that matches your search.") }}</p>
+
+    <div class="pager idno-pager" x-cloak>
+        <template x-if="offset > 0"><a href="#" @click.prevent="prevPage()">&laquo; {{ t('Prev') }}</a></template>
+        <template x-if="offset <= 0"><span class="idno-pager-disabled" aria-disabled="true">&laquo; {{ t('Prev') }}</span></template>
+        <template x-if="offset + limit < totalCount"><a href="#" @click.prevent="nextPage()">{{ t('Next') }} &raquo;</a></template>
+        <template x-if="offset + limit >= totalCount"><span class="idno-pager-disabled" aria-disabled="true">{{ t('Next') }} &raquo;</span></template>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('alpine:init', function() {
+        Alpine.data('userSearch', function(sourceUrl, renderTemplate) {
+            return {
+                query: '',
+                offset: 0,
+                limit: 100,
+                totalCount: 0,
+                searched: false,
+                resultsHtml: '',
+
+                search() {
+                    var self = this;
+                    var params = new URLSearchParams({
+                        query: this.query,
+                        template: renderTemplate,
+                        sort: 'created',
+                        order: 'desc',
+                        offset: this.offset,
+                        limit: this.limit
+                    });
+                    fetch(sourceUrl + '?' + params.toString(), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        self.totalCount = data.count || 0;
+                        self.resultsHtml = data.rendered || '';
+                        self.searched = true;
+                    });
+                },
+
+                prevPage() {
+                    if (this.offset > 0) {
+                        this.offset = Math.max(0, this.offset - this.limit);
+                        this.search();
+                    }
+                },
+
+                nextPage() {
+                    if (this.offset + this.limit < this.totalCount) {
+                        this.offset += this.limit;
+                        this.search();
+                    }
+                }
+            };
+        });
+    });
+</script>
+{% do forget_variables(['source-url', 'control-id', 'render-template', 'name', 'id']) %}

@@ -3,7 +3,9 @@
 namespace IdnoPlugins\ActivityPub;
 
 use Idno\Entities\User;
+use Idno\Http\Page\LogText;
 use IdnoPlugins\ActivityPub\Entities\ActivityPubFollower;
+use Symfony\Component\HttpFoundation\Request;
 
 /**
  * Processes incoming ActivityPub activities received at inbox endpoints.
@@ -15,14 +17,11 @@ class ActivityHandler
     /**
      * Handle an incoming activity.
      *
-     * @param string      $rawBody   Raw JSON request body
-     * @param array       $headers   Normalized request headers (lowercase keys)
-     * @param string      $method    HTTP method
-     * @param string      $path      Request path
+     * @param Request     $request      The POST to an inbox, as received: its body is read here, once
      * @param string|null $targetHandle Optional: the handle of the target user (for per-user inbox)
      * @return array ['status' => HTTP status code, 'body' => response body]
      */
-    public static function handle(string $rawBody, array $headers, string $method, string $path, ?string $targetHandle = null): array
+    public static function handle(Request $request, ?string $targetHandle = null): array
     {
         // A private site has no inboxes. Refused before anything is asked of the sender
         if (!Main::federates()) {
@@ -30,42 +29,44 @@ class ActivityHandler
         }
 
         // Parse the activity
+        $rawBody = $request->getContent();
         $activity = json_decode($rawBody, true);
-        if (empty($activity) || !is_array($activity) || empty($activity['type']) || !is_string($activity['type'])) {
-            \Idno\Core\Idno::site()->logging()->warning(
-                'ActivityPub: Invalid activity body (length=' . strlen($rawBody) . '): ' .
-                substr($rawBody, 0, 200)
-            );
+        if (!is_array($activity) || empty($activity['type'])) {
+            // Never the body itself: it is anyone's
+            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Invalid activity body (length=' . strlen($rawBody) . ')');
             return ['status' => 400, 'body' => json_encode(['error' => 'Invalid activity'])];
         }
 
-        // The actor is an address, or an object with one as its id. From here on it is that
-        // address, or an empty text when the activity names no actor that way.
-        $activity['actor'] = self::actorAddress($activity['actor'] ?? null);
-        $from = $activity['actor'] !== '' ? $activity['actor'] : 'unknown';
-
         \Idno\Core\Idno::site()->logging()->info(
-            'ActivityPub: Received ' . $activity['type'] . ' activity from ' .
-            $from . ' id=' . (is_string($activity['id'] ?? null) ? $activity['id'] : 'none')
+            'ActivityPub: Received ' . self::forLog($activity['type']) . ' activity from ' .
+            self::forLog($activity['actor'] ?? 'unknown') . ' id=' . self::forLog($activity['id'] ?? 'none')
         );
 
-        // Verify HTTP signature
-        if (!self::verifySignature($headers, $rawBody, $method, $path, $activity)) {
+        // Verify HTTP signature. What comes back is the signer's actor document, read at its own
+        // address while verifying: the handlers use it, and never fetch the actor again.
+        $actorData = self::verifySignature($request, $activity);
+        if (!$actorData) {
             \Idno\Core\Idno::site()->logging()->warning(
-                'ActivityPub: Signature verification FAILED for ' . $activity['type'] . ' from ' . $from
+                'ActivityPub: Signature verification FAILED for ' . self::forLog($activity['type']) .
+                ' from ' . self::forLog($activity['actor'] ?? 'unknown')
             );
             return ['status' => 401, 'body' => json_encode(['error' => 'Invalid signature'])];
         }
 
         \Idno\Core\Idno::site()->logging()->info(
-            'ActivityPub: Signature verified for ' . $activity['type'] . ' from ' . $from
+            'ActivityPub: Signature verified for ' . self::forLog($activity['type']) .
+            ' from ' . self::forLog($activity['actor'] ?? 'unknown')
         );
+
+        // The signature named this actor (an actor given as an object is named by its id), so the
+        // handlers below see its address as text
+        $activity['actor'] = ActivityBuilder::idOf($activity['actor'] ?? '');
 
         // Route by activity type
         $type = $activity['type'];
         switch ($type) {
             case 'Follow':
-                return self::handleFollow($activity, $targetHandle);
+                return self::handleFollow($activity, $actorData, $targetHandle);
 
             case 'Undo':
                 return self::handleUndo($activity);
@@ -74,7 +75,7 @@ class ActivityHandler
                 return self::handleDelete($activity);
 
             case 'QuoteRequest':
-                return self::handleQuoteRequest($activity);
+                return self::handleQuoteRequest($activity, $actorData);
 
             case 'Accept':
                 // We don't currently initiate follows, so just acknowledge
@@ -85,45 +86,26 @@ class ActivityHandler
                 return ['status' => 200, 'body' => ''];
 
             default:
-                \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Unhandled activity type: ' . $type);
+                \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Unhandled activity type: ' . self::forLog($type));
                 return ['status' => 202, 'body' => ''];
         }
     }
 
     /**
-     * The address of the actor an activity names: the value itself, or the `id` of an
-     * embedded actor.
+     * Verify the HTTP signature on an incoming request.
      *
-     * @param mixed $actor The activity's `actor`
-     * @return string The address, or an empty text for anything else
+     * The key is read from the document of the actor that publishes it (RemoteActor::fetchKey()),
+     * and that actor must be the activity's actor: the same address exactly, so one account of a
+     * server cannot act as another, and an activity relayed or forwarded by a server other than its
+     * actor's is refused.
+     *
+     * @param Request $request  The request as received
+     * @param array   $activity Parsed activity
+     * @return array|false The verified actor's document, as RemoteActor::fetch() describes it, or false
      */
-    private static function actorAddress($actor): string
+    private static function verifySignature(Request $request, array $activity)
     {
-        if (is_array($actor)) {
-            $actor = $actor['id'] ?? null;
-        }
-
-        return is_string($actor) ? $actor : '';
-    }
-
-    /**
-     * Verify the HTTP signature on an incoming request, and that it is the signature of the
-     * actor the activity names.
-     *
-     * The signature is checked with the key it names, read from the document at the address
-     * of the actor that key belongs to (RemoteActor::fetchKey()). That actor must be the
-     * activity's actor, the same address exactly: a key says nothing about any other
-     * account, on its own server or elsewhere.
-     *
-     * @param array  $headers  Normalized request headers
-     * @param string $body     Raw request body
-     * @param string $method   HTTP method
-     * @param string $path     Request path
-     * @param array  $activity Parsed activity, whose `actor` is an address or an empty text
-     * @return bool
-     */
-    private static function verifySignature(array $headers, string $body, string $method, string $path, array $activity): bool
-    {
+        $headers = HTTPSignature::headersOf($request);
         if (empty($headers['signature'])) {
             \Idno\Core\Idno::site()->logging()->warning('ActivityPub: No signature on incoming request');
             return false;
@@ -136,7 +118,8 @@ class ActivityHandler
         }
 
         // Nothing is fetched for an activity that names no actor: no key could be its actor's
-        if ($activity['actor'] === '') {
+        $actor = ActivityBuilder::idOf($activity['actor'] ?? '');
+        if ($actor === '') {
             \Idno\Core\Idno::site()->logging()->warning('ActivityPub: The activity names no actor');
             return false;
         }
@@ -144,9 +127,8 @@ class ActivityHandler
         // Try to resolve the local target user for signed key fetching.
         // This is needed for remote instances that require authorized fetch.
         $localUser = null;
-        $object = $activity['object'] ?? '';
-        $targetActorId = is_array($object) ? ($object['id'] ?? '') : $object;
-        if (!empty($targetActorId) && is_string($targetActorId)) {
+        $targetActorId = ActivityBuilder::idOf($activity['object'] ?? '');
+        if ($targetActorId !== '') {
             $localUser = self::resolveLocalUser($targetActorId);
             if ($localUser === false) {
                 $localUser = null;
@@ -154,43 +136,44 @@ class ActivityHandler
         }
 
         // Fetch the key, from the document of the actor it belongs to (using signed GET when possible)
-        \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Fetching public key for ' . $sigParams['keyId']);
+        \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Fetching public key for ' . self::forLog($sigParams['keyId']));
         $key = RemoteActor::fetchKey($sigParams['keyId'], $localUser);
         if (!$key) {
-            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Could not fetch public key for ' . $sigParams['keyId']);
+            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Could not fetch public key for ' . self::forLog($sigParams['keyId']));
             return false;
         }
 
-        $result = HTTPSignature::verify($key['publicKeyPem'], $headers, $body, $method, $path);
+        $result = HTTPSignature::verify($key['publicKeyPem'], $request);
         if (!$result) {
             \Idno\Core\Idno::site()->logging()->warning(
-                'ActivityPub: Signature crypto verification failed for keyId=' . $sigParams['keyId'] .
-                ' method=' . $method . ' path=' . $path
+                'ActivityPub: Signature crypto verification failed for keyId=' . self::forLog($sigParams['keyId']) .
+                ' method=' . self::forLog($request->getRealMethod()) . ' path=' . self::forLog($request->getRequestUri())
             );
             return false;
         }
 
         // The key speaks for the actor that publishes it and for nobody else, so that actor
         // must be the one the activity names: the same address, not merely the same server.
-        if ($key['actor'] !== $activity['actor']) {
+        if ($key['actor'] !== $actor) {
             \Idno\Core\Idno::site()->logging()->warning(
-                'ActivityPub: The key ' . $sigParams['keyId'] . ' belongs to ' . $key['actor'] .
-                ', not to the actor of the activity, ' . $activity['actor']
+                'ActivityPub: The key ' . self::forLog($sigParams['keyId']) . ' belongs to ' . self::forLog($key['actor']) .
+                ', not to the actor of the activity, ' . self::forLog($actor)
             );
             return false;
         }
 
-        return true;
+        return $key['document'];
     }
 
     /**
      * Handle an incoming Follow activity.
      *
      * @param array       $activity     The Follow activity
+     * @param array       $actorData    The verified actor's document, read while verifying the signature
      * @param string|null $targetHandle Expected target user handle (from URL)
      * @return array
      */
-    private static function handleFollow(array $activity, ?string $targetHandle = null): array
+    private static function handleFollow(array $activity, array $actorData, ?string $targetHandle = null): array
     {
         $actorUri = $activity['actor'] ?? '';
         $object = $activity['object'] ?? '';
@@ -201,11 +184,14 @@ class ActivityHandler
         }
 
         // Resolve the local user being followed
-        $targetActorId = is_string($object) ? $object : ($object['id'] ?? '');
+        $targetActorId = ActivityBuilder::idOf($object);
+        if ($targetActorId === '') {
+            return ['status' => 400, 'body' => json_encode(['error' => 'Missing actor or object'])];
+        }
         $user = self::resolveLocalUser($targetActorId);
 
         if (!$user) {
-            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Follow target not found: ' . $targetActorId);
+            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Follow target not found: ' . self::forLog($targetActorId));
             return ['status' => 404, 'body' => json_encode(['error' => 'User not found'])];
         }
 
@@ -214,29 +200,29 @@ class ActivityHandler
             return ['status' => 400, 'body' => json_encode(['error' => 'Target mismatch'])];
         }
 
-        // Fetch remote actor data (needed for both new and duplicate follows)
-        $actorData = self::fetchVerifiedActor($actorUri);
-        if (!$actorData) {
-            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Could not resolve remote actor: ' . $actorUri);
+        // The actor's document was read at its own address while the signature was verified, and is
+        // used as it was: the actor is not fetched again, so what is stored is the actor that signed
+        if (empty($actorData['inbox']) || !is_string($actorData['inbox'])) {
+            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: The actor ' . self::forLog($actorUri) . ' has no inbox');
             return ['status' => 400, 'body' => json_encode(['error' => 'Could not resolve actor'])];
         }
 
         // Check for existing follower record (idempotent).
         // Re-send the Accept in case the remote server never received it
         // (e.g. the original delivery failed or was lost).
-        $existing = ActivityPubFollower::getByActorAndUser($actorUri, $user->getUUID());
+        $existing = ActivityPubFollower::getByActorAndUser($actorUri, $user);
         if ($existing) {
-            \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Duplicate Follow from ' . $actorUri . ' — re-sending Accept');
+            \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Duplicate Follow from ' . self::forLog($actorUri) . ' — re-sending Accept');
             self::sendAccept($activity, $user, $actorData['inbox']);
             return ['status' => 200, 'body' => ''];
         }
 
         // Create follower record
         $follower = new ActivityPubFollower();
-        $follower->actor_uri = $actorData['id'];
+        $follower->actor_uri = $actorUri;
         $follower->actor_inbox = $actorData['inbox'];
         $follower->actor_shared_inbox = $actorData['sharedInbox'];
-        $follower->user_uuid = $user->getUUID();
+        $follower->user_id = $user->getID();
         $follower->actor_handle = $actorData['handle'];
         $follower->actor_name = $actorData['name'];
         $follower->actor_icon = $actorData['icon'];
@@ -245,46 +231,16 @@ class ActivityHandler
         $follower->setAccess('PUBLIC');
 
         if (!$follower->save(true)) {
-            \Idno\Core\Idno::site()->logging()->error('ActivityPub: Failed to save follower record for ' . $actorUri);
+            \Idno\Core\Idno::site()->logging()->error('ActivityPub: Failed to save follower record for ' . self::forLog($actorUri));
             return ['status' => 500, 'body' => json_encode(['error' => 'Internal error'])];
         }
 
-        \Idno\Core\Idno::site()->logging()->info('ActivityPub: New follower ' . $actorData['handle'] . ' for user ' . $user->getHandle());
+        \Idno\Core\Idno::site()->logging()->info('ActivityPub: New follower ' . self::forLog($actorData['handle']) . ' for user ' . $user->getHandle());
 
         // Auto-accept: deliver Accept to the remote actor's inbox
         self::sendAccept($activity, $user, $actorData['inbox']);
 
         return ['status' => 202, 'body' => ''];
-    }
-
-    /**
-     * Fetch the document of the actor whose signature was verified, for what a handler needs
-     * of it (its inbox, its name).
-     *
-     * The signature settled who sent the activity. This is another request, and what
-     * answers it is that actor only if it says so: RemoteActor::fetch() also accepts a
-     * document that names the address a redirect led to, which may be anybody's. So the
-     * document's `id` must be the verified actor, the same address exactly, or nothing of
-     * it is used.
-     *
-     * @param string    $actorUri The activity's actor, as verifySignature() accepted it
-     * @param User|null $asUser   Optional local user whose key signs the request
-     * @return array|false
-     */
-    private static function fetchVerifiedActor(string $actorUri, ?User $asUser = null)
-    {
-        $actorData = RemoteActor::fetch($actorUri, $asUser);
-        if (!$actorData) {
-            return false;
-        }
-        if ($actorData['id'] !== $actorUri) {
-            \Idno\Core\Idno::site()->logging()->warning(
-                'ActivityPub: The address of ' . $actorUri . ' now answers as another actor, ' . $actorData['id']
-            );
-            return false;
-        }
-
-        return $actorData;
     }
 
     /**
@@ -305,15 +261,15 @@ class ActivityHandler
         $delivered = Delivery::deliverNow($user, $acceptActivity, $targetInbox);
 
         if ($delivered) {
-            \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Accept delivered synchronously to ' . $targetInbox);
+            \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Accept delivered synchronously to ' . self::forLog($targetInbox));
         } else {
             // Synchronous delivery failed — fall back to async queue.
-            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Synchronous Accept delivery failed, falling back to queue for ' . $targetInbox);
+            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Synchronous Accept delivery failed, falling back to queue for ' . self::forLog($targetInbox));
             \Idno\Core\Idno::site()->queue()->enqueue('default', 'activitypub/deliver', [
-                'user_uuid' => $user->getUUID(),
-                'activity'  => $acceptActivity,
-                'inbox'     => $targetInbox,
-            ], $user->getUUID());
+                'user_id'  => $user->getID(),
+                'activity' => $acceptActivity,
+                'inbox'    => $targetInbox,
+            ], $user->getID());
         }
     }
 
@@ -346,7 +302,7 @@ class ActivityHandler
             return self::handleUndoFollow($actorUri, $object);
         }
 
-        \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Unhandled Undo type: ' . $objectType);
+        \Idno\Core\Idno::site()->logging()->debug('ActivityPub: Unhandled Undo type: ' . self::forLog($objectType));
         return ['status' => 200, 'body' => ''];
     }
 
@@ -362,22 +318,22 @@ class ActivityHandler
         // Determine the target user
         $targetActorId = '';
         if (is_array($object) && !empty($object['object'])) {
-            $targetActorId = is_string($object['object']) ? $object['object'] : ($object['object']['id'] ?? '');
+            $targetActorId = ActivityBuilder::idOf($object['object']);
         }
 
         if (!empty($targetActorId)) {
-            $user = self::resolveLocalUser($targetActorId);
+            $user = self::resolveLocalUser($targetActorId, true);
             if ($user) {
-                $follower = ActivityPubFollower::getByActorAndUser($actorUri, $user->getUUID());
+                $follower = ActivityPubFollower::getByActorAndUser($actorUri, $user);
                 if ($follower) {
                     $follower->delete();
-                    \Idno\Core\Idno::site()->logging()->info('ActivityPub: Unfollowed by ' . $actorUri . ' on user ' . $user->getHandle());
+                    \Idno\Core\Idno::site()->logging()->info('ActivityPub: Unfollowed by ' . self::forLog($actorUri) . ' on user ' . $user->getHandle());
                 }
             }
         } else {
             // No target specified - remove all follower records for this actor
             $count = ActivityPubFollower::removeByActor($actorUri);
-            \Idno\Core\Idno::site()->logging()->info('ActivityPub: Removed ' . $count . ' follower record(s) for actor ' . $actorUri);
+            \Idno\Core\Idno::site()->logging()->info('ActivityPub: Removed ' . $count . ' follower record(s) for actor ' . self::forLog($actorUri));
         }
 
         return ['status' => 200, 'body' => ''];
@@ -397,13 +353,12 @@ class ActivityHandler
             return ['status' => 400, 'body' => json_encode(['error' => 'Missing actor'])];
         }
 
-        $object = $activity['object'] ?? '';
-        $objectId = is_string($object) ? $object : ($object['id'] ?? '');
+        $objectId = ActivityBuilder::idOf($activity['object'] ?? '');
 
         // If the actor is deleting themselves
         if ($objectId === $actorUri) {
             $count = ActivityPubFollower::removeByActor($actorUri);
-            \Idno\Core\Idno::site()->logging()->info('ActivityPub: Actor ' . $actorUri . ' deleted themselves, removed ' . $count . ' follower record(s)');
+            \Idno\Core\Idno::site()->logging()->info('ActivityPub: Actor ' . self::forLog($actorUri) . ' deleted themselves, removed ' . $count . ' follower record(s)');
         }
 
         return ['status' => 200, 'body' => ''];
@@ -413,10 +368,11 @@ class ActivityHandler
      * Handle an incoming QuoteRequest activity (FEP-044f).
      * Auto-accepts a request to quote a public post and sends back an Accept with a stamp URL.
      *
-     * @param array $activity The QuoteRequest activity
+     * @param array $activity  The QuoteRequest activity
+     * @param array $actorData The verified actor's document, read while verifying the signature
      * @return array
      */
-    private static function handleQuoteRequest(array $activity): array
+    private static function handleQuoteRequest(array $activity, array $actorData): array
     {
         $actorUri = ActivityBuilder::idOf($activity['actor'] ?? '');
 
@@ -430,31 +386,25 @@ class ActivityHandler
 
         $accepted = self::acceptQuoteRequest($activity);
         if (!$accepted) {
-            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: QuoteRequest for a post that cannot be quoted: ' . ActivityBuilder::idOf($activity['object']));
+            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: QuoteRequest for a post that cannot be quoted: ' . self::forLog(ActivityBuilder::idOf($activity['object'])));
             return ['status' => 404, 'body' => json_encode(['error' => 'Quoted post not found'])];
         }
         $user = $accepted['user'];
 
         \Idno\Core\Idno::site()->logging()->info(
-            'ActivityPub: QuoteRequest from ' . $actorUri .
-            ' to quote ' . $accepted['accept']['object']['object'] .
-            ' with post ' . $accepted['accept']['object']['instrument'] . ' — auto-approving'
+            'ActivityPub: QuoteRequest from ' . self::forLog($actorUri) .
+            ' to quote ' . self::forLog($accepted['accept']['object']['object']) .
+            ' with post ' . self::forLog($accepted['accept']['object']['instrument']) . ' — auto-approving'
         );
 
-        // Fetch the remote actor's inbox for delivery
-        $remoteActor = self::fetchVerifiedActor($actorUri, $user);
-        if (!$remoteActor) {
-            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Could not resolve QuoteRequest actor: ' . $actorUri);
-            return ['status' => 202, 'body' => ''];
-        }
-
-        $inbox = $remoteActor['inbox'] ?? '';
-        if (!empty($inbox)) {
+        // The inbox of the actor that signed, from its document as read while verifying
+        $inbox = $actorData['inbox'] ?? '';
+        if (!empty($inbox) && is_string($inbox)) {
             \Idno\Core\Idno::site()->queue()->enqueue('default', 'activitypub/deliver', [
-                'user_uuid' => $user->getUUID(),
-                'activity'  => $accepted['accept'],
-                'inbox'     => $inbox,
-            ], $user->getUUID());
+                'user_id'  => $user->getID(),
+                'activity' => $accepted['accept'],
+                'inbox'    => $inbox,
+            ], $user->getID());
         }
 
         return ['status' => 202, 'body' => ''];
@@ -481,54 +431,59 @@ class ActivityHandler
             return null;
         }
 
-        $entity = \Idno\Common\Entity::getByUUID($quotedPostId);
+        // the post's id as the site published it, or any address the site gives it
+        $named = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class)->resolve($quotedPostId);
+        $entity = $named !== null && $named->kind === \Idno\Identity\ResolvedRecord::ENTITY ? \Idno\Common\Entity::getByID($named->id) : false;
         if (!ActivityBuilder::isFederated($entity)) {
             return null;
         }
 
         $user = $entity->getOwner();
-        $stampUrl = ActivityBuilder::buildQuoteStampUrl($entity->getUUID(), $quotingPostUri);
+        $stampUrl = ActivityBuilder::buildQuoteStampUrl($entity->publicId(), $quotingPostUri);
 
         $request = $activity;
-        $request['object'] = $entity->getUUID();
+        $request['object'] = $entity->publicId();
         $request['instrument'] = $quotingPostUri;
 
         return ['user' => $user, 'accept' => ActivityBuilder::buildQuoteAccept($request, $user, $stampUrl)];
     }
 
     /**
-     * Resolve a local user from an ActivityPub actor ID.
+     * A value another server sent, as it may appear in a log line: control characters replaced and the length bounded. A value that is
+     * not text is named by its type.
+     *
+     * @param mixed $value
+     * @return string
+     */
+    private static function forLog($value): string
+    {
+        return is_string($value) ? LogText::clean($value) : '(' . gettype($value) . ')';
+    }
+
+    /**
+     * Resolve a local user from an ActivityPub actor ID. A member's actor is always
+     * {site}actor/{handle} (User::getActivityPubActorID()), at the site's address or one it had before, so any other address names no member.
      *
      * @param string $actorId ActivityPub actor ID (e.g., https://example.com/actor/username)
      * @return User|false
      */
-    private static function resolveLocalUser(string $actorId)
+    private static function resolveLocalUser(string $actorId, bool $forUndo = false)
     {
-        $user = self::findLocalUser($actorId);
-
-        // A banned member takes part in nothing: no follows are accepted for them
-        return ($user instanceof User && ($user->isBanned() || $user->isClosed())) ? false : $user;
-    }
-
-    /**
-     * @param string $actorId
-     * @return User|false
-     */
-    private static function findLocalUser(string $actorId)
-    {
-        $siteUrl = \Idno\Core\Idno::site()->config()->getDisplayURL();
-
-        // Try to extract handle from actor URL pattern: {siteUrl}actor/{handle}
-        $actorPrefix = $siteUrl . 'actor/';
-        if (strpos($actorId, $actorPrefix) === 0) {
-            $handle = substr($actorId, strlen($actorPrefix));
-            $handle = rtrim($handle, '/');
-            return User::getByHandle($handle);
+        $container = \Idno\Core\Idno::container();
+        // An actor address of this site, on any address it has had: no other address names a member here (a profile address, a post's, another site's)
+        $path = $container->get(\Idno\Legacy\LegacyIdentityAddresses::class)->current()->pathOn($actorId);
+        if ($path === null || preg_match('#^/actor/[^/]+/?$#', $path) !== 1) {
+            return false;
         }
 
-        // A member's actor has no other address (User::getActivityPubActorID()), so anything
-        // else names nobody here. Never look by listing members: this runs for a request
-        // whose signature has not been checked yet.
-        return false;
+        $named = $container->get(\Idno\Identity\RecordResolver::class)->resolve($actorId);
+        $user = $named !== null && $named->kind === \Idno\Identity\ResolvedRecord::ENTITY ? \Idno\Common\Entity::getByID($named->id) : false;
+
+        if (!$user instanceof User) {
+            return false;
+        }
+
+        // an account that is being deleted, or a banned member, takes no follow; an Undo of one only removes a record, so it is taken for them too
+        return $forUndo || (!$user->isClosed() && !$user->isBanned()) ? $user : false;
     }
 }

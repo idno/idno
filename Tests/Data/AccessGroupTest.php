@@ -53,7 +53,7 @@ namespace Tests\Data {
             self::$acl->addMember($user->getUUID());
             self::$acl->save();
 
-            $obj = $this->newObject($user, self::$acl->getUUID());
+            $obj = $this->newObject($user, self::$acl->getID());
             $obj->save();
 
             // Swap user
@@ -76,7 +76,7 @@ namespace Tests\Data {
             $this->assertNotEmpty($tmp, 'Admins should always be able to read data.');
 
             // Test objects in this UUID
-            $objs = \Idno\Entities\AccessGroup::getByAccessGroup(self::$acl->getUUID());
+            $objs = \Idno\Entities\AccessGroup::getByAccessGroup(self::$acl->getID());
             $this->assertEquals(count($objs), 1, 'Exactly 1 entity with the specified UUID should have been retrieved.');
 
             $obj->delete();
@@ -92,7 +92,7 @@ namespace Tests\Data {
             $old = $this->swapUser($user);
 
             // Create user only object
-            $obj = $this->newObject($user, $user->getUUID());
+            $obj = $this->newObject($user, $user->getID());
             $obj->save();
 
             // Swap user
@@ -132,7 +132,7 @@ namespace Tests\Data {
             // First object
             $obj = new \IdnoPlugins\Status\Status();
             $obj->body = "slugstatusexample";
-            $obj->setAccess($user->getUUID());
+            $obj->setAccess($user->getID());
             $id1 = $obj->save();
 
             // Second object

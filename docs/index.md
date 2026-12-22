@@ -1,32 +1,39 @@
-# Idno Documentation
+# Idno documentation
 
-[Idno](https://idno.co) is an open source publishing platform for one person or a group. You publish notes,
-articles, photos, events, bookmarks and more on a site you own, and your posts reach people wherever they are:
-through feeds, the IndieWeb, the Fediverse and the AT Protocol.
+[Idno](https://idno.co) is a social publishing platform that you run yourself. People publish notes, articles, photos,
+audio, events and more on a site they own, and Idno shares those posts with the rest of the web, including Mastodon and
+other Fediverse servers. A site can belong to one person or to a whole community.
 
-This is the documentation for people who install, run and extend Idno.
+This is the documentation for the project. Start with the part that matches what you are doing.
 
-## I want to...
+## If you are installing Idno
 
-**Run a site**
+[Installing and upgrading Idno](install/index.md) takes you from an empty server to a running site, and then keeps it
+running. These are the pages most people need first:
 
-* [Install Idno](install/index.md): requirements, installation, configuration and upgrading.
-* [Administer a site](admin/index.md): settings, members and invitations, email, privacy, plugins and themes,
-  federation, moderation.
-* [See what the bundled plugins do](plugins/index.md), and find plugins made by the community.
+* [System requirements](install/requirements.md): what the server needs
+* [Installation instructions](install/instructions.md): the installer in your browser, on shared hosting or by hand
+* [Command line installation](install/cliinstaller.md): the same installation in one command, which can run unattended
+* [Upgrading Idno](install/upgrade.md): what to do, and what you will see, when a new version arrives
 
-**Build something**
+## If you are running a site
 
-* [Idno for developers](developers/index.md): set up a development site, find your way around the code, and
-  write plugins, templates and themes.
-* New to the code? Start with [your first plugin](developers/plugins/first-plugin.md).
+Once the site is up, [Administering an Idno site](admin/index.md) shows you the administration pages: the site's
+settings, members and invitations, email, private sites, plugins and themes, and moderation.
 
-**Follow the project**
+Behind those pages are the settings only the server's owner can change. The
+[configuration reference](install/config.md) lists all of them, the
+[event queue page](install/advanced.md) shows how to run background work, and
+[logs and diagnostics](install/debugging.md) is where to look when something goes wrong. [Plugins](plugins/index.md)
+describes what the bundled and community plugins add to a site.
 
-* [What's new in Idno?](changelog.md)
-* [The open source community](community/index.md): how to get involved, and how we treat each other.
+## If you are writing a plugin or a theme
 
-## About the name
+[Idno for developers](developers/index.md) explains how a plugin is laid out, how it adds pages, forms, services and
+console commands, how templates and themes work, and how to translate Idno. It also covers building the front end,
+running the tests and sending a pull request.
 
-The project began as Idno, was called Known for some years, and is Idno again. You will still meet the name
-Known in a few file names, settings and headers, which keep working. In these pages, and in new code, it is Idno.
+## About the project
+
+* [About the Idno open source community](community/index.md): how to take part, and our anti-harassment policy
+* [What's new in Idno?](changelog.md): the changes in each release

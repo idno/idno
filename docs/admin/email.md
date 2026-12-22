@@ -15,12 +15,14 @@ Amazon SES, Brevo or Resend. You create an account with one, and enter the detai
 settings page.
 
 Until you do, the Users page and the password reset pages warn that emails will probably not arrive. If no mail
-server is set, Idno still tries to send through a mail server on the web server itself.
+server is set, Idno still tries to send through a mail server on the web server itself (`localhost`).
 
 ## The email settings page
 
 Open `/admin/email/` ("Email" in the menu). The top of the page says where mail is sent through now, or that no mail
 service is set up yet.
+
+![The Email page with the From address, mail server, security, port, user name and password fields and the test email form](../img/screens/admin-email.png)
 
 ### Who the mail is from
 
@@ -81,8 +83,13 @@ those values win over the ones saved on this page, and the page lists which sett
 `config.ini`. The names are `from_email`, `from_name`, `reply_to_email`, `smtp_host`, `smtp_port`, `smtp_secure`
 (`tls` for STARTTLS, `ssl` for TLS, or empty), `smtp_username` and `smtp_password`.
 
-One more setting lives only in `config.ini`: `smtp_timeout`, how many seconds to wait for the mail server before
-giving up. It is 10 unless you set it.
+In `config.ini` the port is not worked out for you: with no `smtp_port` Idno uses port 25, so set it (587 for
+STARTTLS, 465 for TLS) whenever you set `smtp_secure`. See [the configuration reference](../install/config.md#email).
+
+Idno waits up to 30 seconds for the mail server before it gives up on a message.
+
+Mail that is sent by the queue worker (the results of an export or an import) reads the settings when the worker
+starts. After you change them, restart the worker (see [Running background services](../install/advanced.md)).
 
 ## Sending a test email
 
@@ -105,13 +112,37 @@ doesn't, the page says why in plain words. The usual reasons are:
 
 The page never shows your user name or password in these messages.
 
+## When email is not arriving
+
+Work down this list. Stop at the first step that finds the problem.
+
+1. **Look at the top of the Email page.** If it says no mail service is set up, enter a mail server and a From address
+   and save. Until then invitations and password resets will probably not arrive.
+2. **Send a test email** to an address you can read, and read what the page says. A refusal from the mail server is
+   explained in the table above, in plain words, with what to try.
+3. **Check the spam folder** if the test arrives nowhere. Then check the DNS records your mail service asked for
+   (DKIM and SPF, and a DMARC record). Without them many mailboxes drop the message or file it as spam, even though the
+   mail server accepted it.
+4. **Check the From address.** It must be an address your mail service lets you send from. A free address such as a
+   Gmail address is likely to be refused.
+5. **Look for settings from `config.ini`.** If the page lists settings as coming from the configuration file, those
+   win over what you save here, so changing the form does nothing. Change them in the file.
+6. **Restart the queue worker** if only the results of imports and archives are missing. The worker reads the mail
+   settings when it starts (see [Running background services](../install/advanced.md)).
+7. **Ask your host** whether it blocks outgoing mail ports (25, 465 and 587). Some do, and then no setting can work.
+8. **Look at the site's log** for errors. See [Logs and diagnostics](../install/debugging.md).
+
+While you fix it, you can still invite someone: the invitation is made even when its email fails, and you can copy the
+link from the Users page and send it yourself (see [Members and invitations](users.md#when-the-email-cant-be-sent)).
+
 ## What your site sends
 
 - **Invitations**, when an administrator invites people from the Users page.
 - **Password resets**, when a member asks for one.
 - **The test email** from this page.
-- **Import results**, to the administrator who started an import from the Import page.
-- **Moderation emails**, when the Moderation plugin is enabled: to members who report something, to members whose
+- **Import and export results**, to the administrator who started an import or a full archive from the Import or
+  Export page.
+- **Moderation emails**, when the Moderation plugin is turned on: to members who report something, to members whose
   posts are taken down or who are banned, and to administrators about new reports. See [Moderation](moderation.md).
 - **Error reports**, to the addresses in the `oops_notify` setting of `config.ini`, if you set one.
 

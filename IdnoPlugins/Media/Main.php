@@ -2,9 +2,18 @@
 
 namespace IdnoPlugins\Media {
 
+    /**
+     * Adds audio and video uploads to a site: a post that is a sound or video file, with a title and a description.
+     *
+     * The file is stored through the site's file store and played back by the browser's own player.
+     * The accepted extensions are mp4, mov, webm, ogg, mpeg, mp3, m4a, wav and vorbis.
+     */
     class Main extends \Idno\Common\Plugin
     {
 
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
 
@@ -15,14 +24,15 @@ namespace IdnoPlugins\Media {
             );
         }
 
+        /**
+         * Adds the routes to upload, edit and delete audio and video posts.
+         */
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->addRoute('/media/edit/?', '\IdnoPlugins\Media\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/media/edit/:id/?', '\IdnoPlugins\Media\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/media/delete/:id/?', '\IdnoPlugins\Media\Pages\Delete');
-
-            \Idno\Core\Idno::site()->template()->extendTemplate('shell/head', 'media/shell/head');
-            \Idno\Core\Idno::site()->template()->extendTemplate('shell/footer', 'media/shell/footer');
+            $routes = \Idno\Core\Idno::site()->routes();
+            $routes->addContentEditRoute('/media/edit/?', ContentType::class);
+            $routes->addContentEditRoute('/media/edit/:id/?', ContentType::class);
+            $routes->addContentDeleteRoute('/media/delete/:id/?', ContentType::class);
         }
 
         /**
@@ -55,6 +65,9 @@ namespace IdnoPlugins\Media {
             return $total;
         }
 
+        /**
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         */
         function getAdminIcon()
         {
             return 'film';

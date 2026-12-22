@@ -12,13 +12,15 @@ namespace Idno\Core;
  */
 final class QueryRedactor
 {
+    /** What a credential's value is replaced with. */
     public const REPLACEMENT = '[redacted]';
 
     /** The parameter names whose values are credentials, in lower case (a name is compared in any letter case). */
     public const NAMES = ['access_token', 'code', 'token', 'key', 'sig', 'signature', '__btk'];
 
     /**
-     * A query string (`a=1&access_token=x`).
+     * A query string (`a=1&access_token=x`) with the values of credential parameters replaced, giving
+     * `a=1&access_token=[redacted]`. The other parameters and the order are kept. A pair with no `=` is left alone.
      */
     public static function query(string $query): string
     {
@@ -66,7 +68,8 @@ final class QueryRedactor
     }
 
     /**
-     * A request address (`/path?a=1&access_token=x#fragment`): the query string of it is redacted.
+     * A request address (`/path?a=1&access_token=x#fragment`) with the query string redacted as query()
+     * does. The path and the fragment are kept as they were, and an address with no query comes back unchanged.
      */
     public static function uri(string $uri): string
     {

@@ -1,0 +1,5 @@
+{% if not refused -%}
+{% set base_url = setting('url') ?: '/' %}<link rel="authorization_endpoint" href="{{ base_url }}indieauth/auth">
+<link rel="token_endpoint" href="{{ base_url }}indieauth/token">
+<link rel="micropub" href="{{ base_url }}micropub/endpoint">
+{%- endif %}

@@ -1,122 +1,109 @@
 <?php
 
-namespace IdnoPlugins\Moderation\Tests {
+declare(strict_types=1);
 
-    use IdnoPlugins\Moderation\Entities\ModerationCase;
+namespace IdnoPlugins\Moderation\Tests;
 
-    /**
-     * The moderation pages answer administrators in a browser and nobody else: not visitors,
-     * not members, and not a request signed with an administrator's API key. That holds for
-     * every address and every template type.
-     */
-    class AdminAccessTest extends ModerationTestCase
+/**
+ * Only administrators reach the queue, a case, a member's record and the settings, and only with the form token do they change anything.
+ */
+final class AdminAccessTest extends ModerationSiteTestCase
+{
+    /** @return list<string> every page of the administration, as paths */
+    private function pages(string $case, string $member): array
     {
-
-        private static $author;
-        private static $reporter;
-        private static $admin;
-        private static $case;
-        private static $entry;
-        private static $marker;
-
-        public function setUp(): void
-        {
-            parent::setUp();
-            if (!static::$author) {
-                static::$author = static::member('accauthor');
-                static::$reporter = static::member('accreporter');
-                static::$admin = static::member('accadmin', true);
-                static::$marker = static::marker();
-                static::$entry = $this->post(static::$author);
-                static::$case = $this->report(static::$reporter, 'post', static::$entry, 'spam', 'reporterwords ' . static::$marker)['case'];
-            }
-        }
-
-        public static function tearDownAfterClass(): void
-        {
-            parent::tearDownAfterClass();
-            static::$author = static::$reporter = static::$admin = static::$case = static::$entry = static::$marker = null;
-        }
-
-        private function addresses()
-        {
-            return [
-                '/admin/moderation/',
-                '/admin/moderation/?tab=resolved',
-                '/admin/moderation/?tab=banned',
-                '/admin/moderation/?tab=log',
-                '/admin/moderation/case/' . ((string) static::$case->getID()),
-                '/admin/moderation/case/' . ((string) static::$case->getID()) . '/action',
-                '/admin/moderation/member/' . ((string) static::$author->getID()),
-                '/admin/moderation/member/' . ((string) static::$reporter->getID()),
-                '/admin/moderation/settings',
-            ];
-        }
-
-        public function testControlAnAdministratorInABrowserGetsThePages()
-        {
-            foreach ($this->addresses() as $address) {
-                $this->assertContains($this->get($address, static::$admin)['status'], [200, 302], "$address should answer an administrator.");
-            }
-        }
-
-        public function testEveryoneElseIsRefusedForEveryTemplateType()
-        {
-            $viewers = [
-                'a visitor' => [null, []],
-                'the reported member' => [static::$author, []],
-                'the reporter' => [static::$reporter, []],
-            ];
-            foreach ($this->addresses() as $address) {
-                foreach (['', '_t=json', '_t=jsonp', '_t=rss', '_t=modern', '_t=default'] as $type) {
-                    $url = $type === '' ? $address : $address . (strpos($address, '?') === false ? '?' : '&') . $type;
-                    foreach ($viewers as $who => [$as, $headers]) {
-                        $this->assertRefused($this->get($url, $as, $headers), "$url as $who");
-                    }
-                    // An administrator's API key is not an administrator
-                    $this->assertRefused($this->get($url, null, $this->signature(static::$admin, $url)), "$url signed with an administrator's API key");
-                }
-            }
-        }
-
-        private function assertRefused($result, $what)
-        {
-            $this->assertEquals(403, $result['status'], "$what should be refused.");
-            // (The 403 page repeats the address that was asked for, so the id of the case is not a secret here)
-            foreach ([static::$marker, 'reporterwords', 'mod-case', 'mod-item"'] as $secret) {
-                $this->assertStringNotContainsString($secret, $result['body'], "$what must give nothing out.");
-            }
-        }
-
-        public function testMembersCannotAct()
-        {
-            $path = '/admin/moderation/case/' . ((string) static::$case->getID()) . '/action';
-            // A form token of their own, from a page they can open
-            foreach ([static::$author, static::$reporter] as $member) {
-                $tokens = $this->formFields($this->get('/account/settings/', $member)['body']);
-                $this->assertCount(3, $tokens);
-                foreach (['dismiss', 'remove', 'ban', 'note'] as $action) {
-                    $result = $this->request('POST', $path, $tokens + ['action' => $action, 'revision' => static::freshCase(static::$case)->revision, 'note' => 'hello'], $member);
-                    $this->assertEquals(403, $result['status']);
-                }
-                $ban = $this->request('POST', '/admin/moderation/member/' . ((string) static::$reporter->getID()), $tokens + ['action' => 'ban'], $member);
-                $this->assertEquals(403, $ban['status']);
-                $settings = $this->request('POST', '/admin/moderation/settings', $tokens + ['moderation_contact_email' => 'evil@example.com'], $member);
-                $this->assertEquals(403, $settings['status']);
-            }
-            // And with an administrator's API key, which needs no form token
-            foreach (['dismiss', 'remove', 'ban'] as $action) {
-                $this->request('POST', $path, ['action' => $action, 'revision' => static::freshCase(static::$case)->revision], null, $this->signature(static::$admin, $path));
-            }
-
-            $case = static::freshCase(static::$case);
-            $this->assertEquals(ModerationCase::OPEN, $case->status);
-            $this->assertEmpty($case->notes);
-            $this->assertFalse(static::fresh(static::$reporter)->isBanned());
-            $this->assertFalse(static::fresh(static::$author)->isBanned());
-            $this->assertNotEquals('evil@example.com', \Idno\Core\Idno::site()->config()->moderation_contact_email);
-            $this->assertEquals(200, $this->get(static::$entry->getDisplayURL())['status']);
-        }
+        return ['admin/moderation/', 'admin/moderation/?tab=resolved', 'admin/moderation/?tab=banned', 'admin/moderation/?tab=log', 'admin/moderation/settings',
+            'admin/moderation/case/' . $case, 'admin/moderation/member/' . $member];
     }
 
+    // Catches: a member or a visitor reading the queue, a case (with who reported it) or a member's record, or changing a setting.
+    public function testNoMemberAndNoVisitorReachesAnAdministrationPageOrAction(): void
+    {
+        $this->member('admin1', true);
+        $this->member('alice');
+        $this->member('bob');
+        $post = $this->post('alice', 'A reported post');
+        $this->report('bob', 'post', $post, 'spam', 'Secret reporter context');
+        $case = (string) $this->openCase('post', $post);
+
+        foreach ($this->pages($case, $this->idOf('alice')) as $path) {
+            foreach (['bob' => $this->cookie('bob'), 'a visitor' => ''] as $who => $cookie) {
+                $response = $this->site()->request('GET', $path, $cookie === '' ? [] : ['Cookie' => $cookie]);
+                $this->assertNotSame(200, $response->status, $who . ' was served ' . $path);
+                $this->assertStringNotContainsString('Secret reporter context', $response->body);
+            }
+        }
+
+        // With a valid form token of the member's own session the action is still refused
+        foreach ([
+            ['admin/moderation/case/' . $case, 'admin/moderation/case/' . $case . '/action', ['action' => 'remove', 'revision' => '1']],
+            ['admin/moderation/member/' . $this->idOf('alice'), 'admin/moderation/member/' . $this->idOf('alice'), ['action' => 'ban']],
+            ['admin/moderation/settings', 'admin/moderation/settings', ['moderation_contact_email' => 'evil@example.com']],
+        ] as [$formPath, $action, $fields]) {
+            $token = self::formToken($this->site()->request('GET', 'moderation/report?type=profile&id=' . $this->idOf('admin1'), ['Cookie' => $this->cookie('bob')])->body, 'moderation/report');
+            $response = $this->site()->request('POST', $action, ['Cookie' => $this->cookie('bob')], $token + $fields);
+            $this->assertNotSame(200, $response->status);
+        }
+        $this->assertSame('', (string) $this->inPlugin('return \Idno\Common\Entity::getByID(' . $this->literal($post) . ')->getModerationStatus();'));
+        $this->assertFalse((bool) $this->inPlugin('return \Idno\Entities\User::getByID(' . $this->literal($this->idOf('alice')) . ')->isBanned();'));
+        $this->assertSame('', (string) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Settings::class)->storedContact();'));
+    }
+
+    // Catches: an administrator's publishing credential (a signed API request) reading the queue or a case, or changing a setting: the pages are for the person in the browser.
+    public function testASignedApiRequestReachesNoAdministrationPage(): void
+    {
+        $this->member('admin1', true);
+        $this->member('alice');
+        $this->member('bob');
+        $post = $this->post('alice', 'A reported post');
+        $this->report('bob', 'post', $post, 'spam', 'Secret reporter context');
+        $case = (string) $this->openCase('post', $post);
+        $key = $this->apiKeyOf('admin1');
+
+        foreach (['admin/moderation/', 'admin/moderation/case/' . $case, 'admin/moderation/settings'] as $path) {
+            $response = $this->site()->request('GET', $path, self::signedHeadersFor('admin1', $key, '/' . $path));
+            $this->assertNotSame(200, $response->status, $path);
+            $this->assertStringNotContainsString('Secret reporter context', $response->body);
+        }
+        $remove = 'admin/moderation/case/' . $case . '/action';
+        $this->assertNotSame(302, $this->site()->request('POST', $remove, self::signedHeadersFor('admin1', $key, '/' . $remove), ['action' => 'remove', 'revision' => '1'])->status);
+        $this->assertSame('', (string) $this->inPlugin('return \Idno\Common\Entity::getByID(' . $this->literal($post) . ')->getModerationStatus();'));
+    }
+
+    // Catches: the settings being changed without the form token, by a request an administrator's browser was made to send.
+    public function testSettingsAreNotSavedWithoutTheFormToken(): void
+    {
+        $this->member('admin1', true);
+        $response = $this->site()->request('POST', 'admin/moderation/settings', ['Cookie' => $this->cookie('admin1')], ['moderation_contact_email' => 'evil@example.com']);
+        $this->assertGreaterThanOrEqual(300, $response->status);
+        $this->assertNotSame('evil@example.com', $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Settings::class)->storedContact();'));
+    }
+
+    // Catches: an administrator's own pages answering no one, or the settings not being kept.
+    public function testAdministratorsReachEveryPageAndKeepTheirSettings(): void
+    {
+        $this->member('admin1', true);
+        $this->member('alice');
+        $this->member('bob');
+        $post = $this->post('alice', 'A reported post');
+        $this->report('bob', 'post', $post, 'spam');
+        $case = (string) $this->openCase('post', $post);
+
+        foreach ($this->pages($case, $this->idOf('alice')) as $path) {
+            $this->assertSame(200, $this->site()->request('GET', $path, ['Cookie' => $this->cookie('admin1')])->status, $path);
+        }
+        $saved = $this->submit('admin1', 'admin/moderation/settings', 'admin/moderation/settings', ['moderation_contact_email' => 'appeals@example.com']);
+        $this->assertSame(302, $saved->status);
+        $this->assertSame('appeals@example.com', $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Settings::class)->storedContact();'));
+        $this->assertFalse((bool) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Settings::class)->notifiesAdmins();'), 'an unticked box is off');
+    }
+
+    // Catches: the pages failing on a site that has no reports at all.
+    public function testEveryQueuePageWorksWithNoCases(): void
+    {
+        $this->member('admin1', true);
+        foreach (['admin/moderation/', 'admin/moderation/?tab=resolved', 'admin/moderation/?tab=banned', 'admin/moderation/?tab=log', 'admin/moderation/settings'] as $path) {
+            $this->assertSame(200, $this->site()->request('GET', $path, ['Cookie' => $this->cookie('admin1')])->status, $path);
+        }
+    }
 }

@@ -1,0 +1,9 @@
+# Words Español writes as English does. One exact English string to a line.
+Bookmarklet
+Token
+Audio
+Video
+Webhooks
+No
+No:
+Token:

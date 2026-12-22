@@ -1,0 +1,202 @@
+@layer components {
+  /*
+   * An event post (IdnoPlugins/Event/templates/default/entity/Event.html.twig): a calendar tile beside the title,
+   * when and where as rows with an icon, then the answer buttons, the "Add to calendar" menu and who is coming.
+   */
+  /* The event form: its details side by side where there is room, one under another on a narrow screen */
+  .idno-event-form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    column-gap: var(--spacing-gap);
+  }
+
+  .idno-event-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: var(--spacing-section);
+  }
+
+  .idno-event-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .idno-event-date {
+    flex: none;
+    width: 3.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    text-align: center;
+    overflow: hidden;
+    line-height: 1.2;
+  }
+
+  .idno-event-month {
+    display: block;
+    padding: 0.2rem 0;
+    background: var(--color-primary);
+    color: var(--color-primary-text);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+  }
+
+  .idno-event-day {
+    display: block;
+    padding: 0.3rem 0 0.4rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .idno-event-heading {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .idno-event-heading .idno-entry-title {
+    margin: 0;
+  }
+
+  .idno-event-summary {
+    margin: 0.25rem 0 0;
+    color: var(--color-text-secondary);
+  }
+
+  .idno-event .idno-event-facts {
+    list-style: none;
+    margin: 1rem 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .idno-event-fact {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+    color: var(--color-text);
+  }
+
+  .idno-event-icon {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.2rem;
+    color: var(--color-text-muted);
+  }
+
+  .idno-event-when,
+  .idno-event-ends,
+  .idno-event-local {
+    display: block;
+  }
+
+  .idno-event-local[hidden] {
+    display: none;
+  }
+
+  .idno-event-zone {
+    text-decoration: none;
+    cursor: help;
+  }
+
+  .idno-event-ends,
+  .idno-event-local {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .idno-event-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .idno-event-rsvp,
+  .idno-event-rsvp-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .idno-event-rsvp-label {
+    margin-right: 0.25rem;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .idno-event-rsvp .idno-btn,
+  .idno-event-calendar > summary.idno-btn {
+    width: auto;
+    height: auto;
+    padding: 0.4rem 0.875rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .idno-event-rsvp .idno-btn:hover,
+  .idno-event-calendar > summary.idno-btn:hover,
+  .idno-event-calendar[open] > summary.idno-btn {
+    background: var(--color-bg);
+    border-color: var(--color-border);
+    color: var(--color-text-strong);
+  }
+
+  .idno-event-rsvp .idno-btn-primary,
+  .idno-event-rsvp .idno-btn-primary:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-primary-text);
+  }
+
+  .idno-event-calendar {
+    margin-left: auto;
+  }
+
+  .idno-event-calendar > summary .idno-event-icon {
+    margin-top: 0;
+  }
+
+  .idno-event-answers {
+    margin-top: 0.75rem;
+  }
+
+  /* What someone wrote with their answer, under their name */
+  .idno-rsvp-note {
+    display: block;
+  }
+
+  /* An RSVP post: the answer as a label, then the note */
+  .idno-rsvp-post {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+
+  .idno-rsvp-answer {
+    padding: 0.125rem 0.625rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .idno-rsvp-answer-yes {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-primary-text);
+  }
+}

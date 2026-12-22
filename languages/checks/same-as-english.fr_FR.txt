@@ -1,0 +1,31 @@
+# Words French writes as English does. One exact English string to a line.
+Description
+%d minute
+Public
+Image
+via %s
+Latitude
+Longitude
+Photo
+Photos
+Audio
+Pages
+Actions
+Webhooks
+Client ID
+Redirect URI
+port %d
+Admin
+Configuration
+Bookmarklet
+Administration
+Plugins
+Extensions
+Invitations
+TLS (port 465)
+Port
+Table
+Collection
+Version %s
+Portfolio
+Portfolios

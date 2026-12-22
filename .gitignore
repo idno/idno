@@ -46,23 +46,24 @@ test.php
 
 config.ini
 *.json
-!Themes/Twenty26/package.json
-!Themes/Twenty26/package-lock.json
+!frontend/package.json
+!frontend/package-lock.json
 
-Themes/Twenty26/node_modules/
+# Directories the template tests make and remove
+/templates/default/zz-core-probe-*
+/Themes/Zz*
 tests/_output/*
 *-ori.*
 
 IdnoPlugins.local/*
 
-IdnoPlugins/
+IdnoPlugins/*
 !IdnoPlugins/Checkin
 !IdnoPlugins/Event
 !IdnoPlugins/IndiePub
+!IdnoPlugins/HomepageTypes
 !IdnoPlugins/Like
 !IdnoPlugins/Media
-!IdnoPlugins/Video
-!IdnoPlugins/Portfolios
 !IdnoPlugins/Photo
 !IdnoPlugins/StaticPages
 !IdnoPlugins/Status
@@ -70,15 +71,20 @@ IdnoPlugins/
 !IdnoPlugins/Text
 !IdnoPlugins/Webhooks
 !IdnoPlugins/ActivityPub
-!IdnoPlugins/Moderation
 !IdnoPlugins/Atmosphere
+!IdnoPlugins/Moderation
+!IdnoPlugins/Portfolios
+!IdnoPlugins/Video
+!IdnoPlugins/LegacyPages
+# The lexicons the Atmosphere plugin ships, and the published ones its tests check records against (*.json is ignored above)
+!IdnoPlugins/Atmosphere/lexicons/*.json
+!IdnoPlugins/Atmosphere/Tests/fixtures/lexicons/*.json
 
 ConsolePlugins/*
 !ConsolePlugins/BuildLanguage
+!ConsolePlugins/Example
 !ConsolePlugins/Export
 !ConsolePlugins/GhostExport
-!ConsolePlugins/EventQueueService
-!ConsolePlugins/CronService
 
 error_log
 
@@ -93,3 +99,23 @@ configbackup.ini
 .elasticbeanstalk/*
 !.elasticbeanstalk/*.cfg.yml
 !.elasticbeanstalk/*.global.yml
+
+# Local test rig
+!/Tests/rig/config.ini
+/Tests/rig/.server.pid
+/Tests/rig/.server.log
+/Tests/rig/.mode
+/Tests/rig/baseline.xml
+
+/var/*
+!/var/.htaccess
+/data/*
+!/data/.htaccess
+!/data/readme.txt
+/config/reference.php
+
+# Per-host plugin/theme directories are not read any more
+/hosts/
+
+.claude/worktrees/
+.claude/settings.local.json

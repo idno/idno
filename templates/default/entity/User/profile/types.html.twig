@@ -1,0 +1,9 @@
+{#- Links from a member's profile to their posts of one kind (videos, photos...): /profile/<handle>/<kind>, where <kind> is the content type's category. The profile itself lists everything ("All"). `kinds` is what the profile page worked out (Idno\Http\Controller\Profile\ProfileKinds): url, label, icon and whether it is the page being shown. -#}
+{% if kinds is not empty %}
+<nav class="idno-content-type-bar" aria-label="{{ t('Kinds of post') }}">
+    {% for kind in kinds %}<a href="{{ kind.url|http_url }}" class="idno-content-type-tab"{% if kind.active %} aria-current="page"{% endif %}>
+        {{ idno_include('shell/icon', {icon: kind.icon ?: 'layers', class: 'idno-content-type-icon'}) }}
+        <span>{{ kind.label }}</span>
+    </a>{% endfor %}
+</nav>
+{% endif %}

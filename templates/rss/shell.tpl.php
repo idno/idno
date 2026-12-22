@@ -2,7 +2,6 @@
 
     $template = $this->formatShellVariables($vars);
     $vars = $template->vars;
-    header('Content-type: application/rss+xml');
     unset($vars['body']);
 
 if (empty($vars['title'])) {
@@ -65,9 +64,9 @@ if (!empty(\Idno\Core\Idno::site()->config()->itunes_explicit)) {
     $channel->appendChild($page->createElement('itunes:explicit', 'No'));
 }
 
-if (!empty(\Idno\Core\Idno::site()->config()->hub)) {
+if (\Idno\Core\Idno::site()->config()->getHub() !== '') {
     $hub = $page->createElement('atom:link');
-    $hub->setAttribute('href', \Idno\Core\Idno::site()->config()->hub);
+    $hub->setAttribute('href', \Idno\Core\Idno::site()->config()->getHub());
     $hub->setAttribute('rel', 'hub');
     $channel->appendChild($hub);
 }
@@ -92,7 +91,10 @@ if (empty($vars['items']) && !empty($vars['object'])) {
 
     // If we have a feed, add the items
 
-    $channel->appendChild($page->createComment('##KNOWNFEEDITEMS##')); // Helper for export, mark where feed items will be inserted so we can render these in chunks
+    // The export draws this document with no items and mixes them in, a part at a time, at this marker (FeedExporter::MARKER); a feed has none
+if (!empty($vars['export_marker'])) {
+    $channel->appendChild($page->createComment('##KNOWNFEEDITEMS##'));
+}
 
 if (!empty($vars['items'])) {
     foreach($vars['items'] as $item) {

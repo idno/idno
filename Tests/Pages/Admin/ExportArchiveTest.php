@@ -2,11 +2,11 @@
 
 namespace Tests\Pages\Admin {
 
-    use Idno\Core\Config;
     use Idno\Core\Idno;
     use Idno\Core\Migration;
     use Idno\Entities\User;
-    use Idno\Pages\Admin\Export\Generate;
+    use Idno\Portability\ArchiveExporter;
+    use Idno\Portability\SettingsRedactor;
 
     /**
      * The archive made by the site export holds everything on the site, the users' password
@@ -16,7 +16,9 @@ namespace Tests\Pages\Admin {
      * secrets among them.
      *
      * The requests are made over HTTP, so these tests need the site to be running (see
-     * IDNO_DOMAIN / IDNO_PORT).
+     * IDNO_DOMAIN / IDNO_PORT). The archive is stored the way Idno\Portability\PortabilityJobs stores
+     * it (the `restricted` mark), through the file system; Tests/Portability/ArchiveExporterTest and
+     * Tests/Characterisation/AdminPortabilityPagesTest cover making the archive itself.
      */
     class ExportArchiveTest extends \Tests\IdnoTestCase
     {
@@ -108,6 +110,7 @@ namespace Tests\Pages\Admin {
             $this->assertEquals(403, $result['status'], 'The export archive must not be served to a visitor who is not logged in.');
             $this->assertStringNotContainsString(self::CONTENTS, $result['body']);
             $this->assertNotCacheable($result);
+            $this->assertMatchesRegularExpression('/^Cache-Control: private, no-store\s*$/mi', $result['headers'], 'Not even the refusal may be kept by a cache.');
         }
 
         public function testArchiveIsNotServedInPartToAVisitor()
@@ -183,6 +186,23 @@ namespace Tests\Pages\Admin {
             $this->assertMatchesRegularExpression('/^Cache-Control: private, no-store\s*$/mi', $result['headers']);
         }
 
+        public function testArchiveWithTheMarkOfAnEarlierDevelopmentBuildIsNotServedToAVisitor()
+        {
+            // An earlier development build marked the archive `site_export`, and nothing else
+            $id = Idno::site()->filesystem()->storeContent(self::CONTENTS, ['filename' => 'site.zip', 'mime_type' => 'application/octet-stream', 'site_export' => true]);
+            $this->assertNotEmpty($id);
+            $this->files[] = $id;
+
+            $visitor = $this->request('file/' . $id . '/site.zip');
+            $this->assertEquals(403, $visitor['status']);
+            $this->assertStringNotContainsString(self::CONTENTS, $visitor['body']);
+            $this->assertMatchesRegularExpression('/^Cache-Control: private, no-store\s*$/mi', $visitor['headers'], 'Not even the refusal may be kept by a cache.');
+
+            $admin = $this->request('file/' . $id . '/site.zip', static::$admin);
+            $this->assertEquals(200, $admin['status']);
+            $this->assertMatchesRegularExpression('/^Cache-Control: private, no-store\s*$/mi', $admin['headers']);
+        }
+
         public function testAnOrdinaryFileIsStillPublic()
         {
             $id = Idno::site()->filesystem()->storeContent('an ordinary upload', ['filename' => 'ordinary.txt', 'mime_type' => 'text/plain']);
@@ -223,7 +243,10 @@ namespace Tests\Pages\Admin {
             } finally {
                 Migration::cleanUpFolder($dir);
             }
-            $exported = json_decode($json, true);
+            $document = json_decode($json, true);
+            $this->assertIsArray($document);
+            $this->assertSame(['config'], array_keys($document));
+            $exported = $document['config'];
 
             $this->assertIsArray($exported);
             foreach ($secrets as $secret) {
@@ -241,7 +264,40 @@ namespace Tests\Pages\Admin {
             // The saved settings are there
             $this->assertEquals($config->title, $exported['title'] ?? null);
             $this->assertEquals('someone', $exported['exporttest']['account'] ?? null);
-            $this->assertEquals(Config::REDACTED, $exported['smtp_password'] ?? null, 'A secret is replaced, so that the archive shows it was set.');
+            // A secret is removed from the archive's copy of the settings, not replaced
+            $this->assertArrayNotHasKey('smtp_password', $exported);
+            $this->assertArrayNotHasKey('exporttest_api_key', $exported);
+            $this->assertArrayNotHasKey('client_secret', $exported['exporttest']);
+        }
+
+        // A settings row copied from 1.x can still hold server paths and proxy settings; sharing the archive's config.json must not reveal them
+        public function testExportedConfigurationHoldsNoServerPathsOrProxySettingsFromAnOldStoredRecord()
+        {
+            $store = Idno::container()->get(\Idno\Storage\RecordStore::class);
+            $record = $store->findLatest('config');
+            $this->assertIsArray($record);
+            $stored = array_merge($record, [
+                'external_plugin_path' => '/srv/exporttest-external',
+                'directloadplugins' => ['/srv/exporttest-direct'],
+                'prerequisiteplugins' => ['ExportTestPlugin'],
+                'trusted_proxies' => ['10.9.8.7'],
+            ]);
+            $this->assertNotFalse($store->save('config', $stored));
+
+            $dir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'idno-export-test-' . md5(rand() . microtime(true));
+            mkdir($dir);
+            try {
+                $path = Migration::exportToFolder($dir);
+                $json = file_get_contents($path . DIRECTORY_SEPARATOR . 'config.json');
+            } finally {
+                Migration::cleanUpFolder($dir);
+                $store->save('config', $record);
+            }
+            $exported = json_decode($json, true)['config'];
+            foreach (['external_plugin_path', 'directloadplugins', 'prerequisiteplugins', 'trusted_proxies'] as $name) {
+                $this->assertArrayNotHasKey($name, $exported);
+            }
+            $this->assertStringNotContainsString('exporttest-external', $json);
         }
 
         public function testDiagnosticsAndExportAgreeOnWhatIsSecret()
@@ -263,21 +319,19 @@ namespace Tests\Pages\Admin {
                 'form_token_expiry' => 3600,
             ];
 
-            $redacted = Config::redactSecrets($settings);
+            $redacted = SettingsRedactor::redact($settings);
 
             $this->assertStringNotContainsString('hidden-', json_encode($redacted), 'Every secret should have been removed.');
             $this->assertEquals('A site', $redacted['title']);
             $this->assertEquals('mail.example.com', $redacted['smtp_host']);
             $this->assertEquals('someone', $redacted['someplugin']['account']);
-            $this->assertEquals('https://' . Config::REDACTED . '@hub.example.com/', $redacted['hub']);
-            $this->assertSame('', $redacted['empty_password'], 'A secret that is not set is shown as not set.');
-            $this->assertEquals(Config::REDACTED, $redacted['dbpass']);
+            $this->assertEquals('https://hub.example.com/', $redacted['hub'], 'The user name and password of an address are taken out.');
+            $this->assertEquals(SettingsRedactor::MARKER, $redacted['dbpass']);
+            $this->assertEquals(SettingsRedactor::MARKER, $redacted['dbstring']);
+            $this->assertEquals(SettingsRedactor::MARKER, $redacted['proxy_string']);
+            $this->assertEquals(SettingsRedactor::MARKER, $redacted['empty_password'], 'A secret is hidden whether or not it is set.');
             $this->assertEquals(3600, $redacted['form_token_expiry'], 'How long a token lasts is not a secret.');
-
-            // The diagnostics report and the export are both made with this function
-            foreach (['/Idno/Pages/Admin/Diagnostics.php', '/Idno/Core/Migration.php'] as $file) {
-                $this->assertStringContainsString('redactSecrets(', file_get_contents(dirname(__DIR__, 3) . $file));
-            }
+            $this->assertArrayNotHasKey('dbpass', SettingsRedactor::redact($settings, null), 'The archive removes the key.');
         }
 
         public function testRecordDumpIsACompleteCopyOfTheSite()
@@ -326,13 +380,16 @@ namespace Tests\Pages\Admin {
         }
 
         /**
-         * Store an archive as the export does, and have the site remember it
+         * Store an archive as the export does (marked as restricted to administrators), and have the site remember it
          */
         private function storeArchive()
         {
-            $path = $this->archiveOnDisk();
-            $id = Generate::storeArchive($path, 'site.zip');
-            unlink($path);
+            $id = Idno::site()->filesystem()->storeContent(self::CONTENTS, [
+                'filename' => 'site.zip',
+                'mime_type' => 'application/octet-stream',
+                'restricted' => ArchiveExporter::RESTRICTED_TO,
+                'purpose' => 'export',
+            ]);
             $this->assertNotEmpty($id, 'The archive should have been stored.');
             $this->files[] = $id;
 

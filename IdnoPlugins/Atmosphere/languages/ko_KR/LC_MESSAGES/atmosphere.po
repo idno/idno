@@ -1,0 +1,301 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: atmosphere\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-18 06:52+0000\n"
+"Language: ko_KR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AccountController.php:74
+#: ./Http/AdminController.php:59
+#: ./templates/classic/atmosphere/account/menu.tpl.php:5
+#: ./templates/classic/atmosphere/account/settings.tpl.php:5
+#: ./templates/classic/atmosphere/admin/menu.tpl.php:5
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:5
+#: ./templates/default/atmosphere/account/menu.html.twig:4
+#: ./templates/default/atmosphere/account/settings.html.twig:1
+#: ./templates/default/atmosphere/admin/menu.html.twig:4
+#: ./templates/default/atmosphere/admin/settings.html.twig:1
+msgid "Atmosphere"
+msgstr "Atmosphere"
+
+#: ./Http/AccountController.php:100
+#: ./Http/AccountController.php:244
+#: ./templates/classic/atmosphere/account/settings.tpl.php:23
+#: ./templates/default/atmosphere/account/settings.html.twig:16
+msgid "Syncing is not currently available. A site administrator needs to enable it before you can connect."
+msgstr "지금은 동기화를 사용할 수 없습니다. 연결하려면 사이트 관리자가 먼저 켜야 합니다."
+
+#: ./Http/AccountController.php:105
+msgid "Please enter your AT Protocol handle."
+msgstr "AT Protocol 핸들을 입력해 주세요."
+
+#: ./Http/AccountController.php:111
+msgid "That is not a valid AT Protocol handle. A handle looks like yourname.bsky.social."
+msgstr "올바른 AT Protocol 핸들이 아닙니다. 핸들은 yourname.bsky.social 같은 형태입니다."
+
+#: ./Http/AccountController.php:120
+#, php-format
+msgid "Failed to start authentication: %s"
+msgstr "인증을 시작하지 못했습니다: %s"
+
+#: ./Http/AccountController.php:144
+msgid "Your choice has been saved."
+msgstr "선택 사항이 저장되었습니다."
+
+#: ./Http/AccountController.php:165
+msgid "Your server did not approve the connection."
+msgstr "서버에서 연결을 승인하지 않았습니다."
+
+#: ./Http/AccountController.php:167
+#: ./Http/AccountController.php:192
+msgid "Invalid authentication state. Please try again."
+msgstr "인증 상태가 올바르지 않습니다. 다시 시도해 주세요."
+
+#: ./Http/AccountController.php:175
+msgid "No authorization code received."
+msgstr "인증 코드를 받지 못했습니다."
+
+#: ./Http/AccountController.php:184
+#, php-format
+msgid "Authentication failed: %s"
+msgstr "인증에 실패했습니다: %s"
+
+#: ./Http/AccountController.php:190
+msgid "Authentication session expired. Please try again."
+msgstr "인증 세션이 만료되었습니다. 다시 시도해 주세요."
+
+#: ./Http/AccountController.php:194
+#, php-format
+msgid "Successfully connected to your AT Protocol account (%s)."
+msgstr "AT Protocol 계정에 연결했습니다(%s)."
+
+#: ./Http/AccountController.php:213
+msgid "Disconnected from your AT Protocol account."
+msgstr "AT Protocol 계정과의 연결을 해제했습니다."
+
+#: ./Http/AccountController.php:216
+#, php-format
+msgid "%d record could not be removed from your account before it was disconnected. It stays there until you remove it from your own account."
+msgid_plural "%d records could not be removed from your account before it was disconnected. They stay there until you remove them from your own account."
+msgstr[0] "연결을 끊기 전에 계정에서 지우지 못한 기록이 %d개 있습니다. 직접 계정에서 지울 때까지 그대로 남아 있습니다."
+
+#: ./Http/AccountController.php:241
+msgid "This site is private, so its posts are not synced to a PDS."
+msgstr "이 사이트는 비공개라서 게시물이 PDS에 동기화되지 않습니다."
+
+#: ./Http/AccountController.php:247
+msgid "Not connected to an AT Protocol account."
+msgstr "AT Protocol 계정에 연결되어 있지 않습니다."
+
+#: ./Http/AccountController.php:250
+#, php-format
+msgid "Failed to create publication record: %s"
+msgstr "게시 레코드를 만들지 못했습니다: %s"
+
+#: ./Http/AccountController.php:253
+msgid "No content found to backfill."
+msgstr "동기화할 콘텐츠가 없습니다."
+
+#: ./Http/AccountController.php:257
+#, php-format
+msgid "Backfill started: %d post queued for sync to your account. It will be processed in the background."
+msgid_plural "Backfill started: %d posts queued for sync to your account. They will be processed in the background."
+msgstr[0] "동기화를 시작했습니다: 게시물 %d개를 계정으로 동기화하도록 대기열에 넣었습니다. 백그라운드에서 처리됩니다."
+
+#: ./Http/AccountController.php:264
+#, php-format
+msgid "Backfill complete: %d post processed."
+msgid_plural "Backfill complete: %d posts processed."
+msgstr[0] "동기화를 마쳤습니다: 게시물 %d개를 처리했습니다."
+
+#: ./Http/AdminController.php:46
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:17
+#: ./templates/default/atmosphere/admin/settings.html.twig:10
+msgid "This setting is fixed by the site's configuration."
+msgstr "이 설정은 사이트 구성으로 고정되어 있습니다."
+
+#: ./Http/AdminController.php:51
+msgid "Syncing to the Atmosphere is on for this site. Members can now connect their accounts from their account settings."
+msgstr "이 사이트에서 Atmosphere 동기화를 켰습니다. 이제 회원이 계정 설정에서 계정을 연결할 수 있습니다."
+
+#: ./Http/AdminController.php:52
+msgid "Syncing to the Atmosphere is off."
+msgstr "Atmosphere 동기화를 껐습니다."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:9
+#: ./templates/default/atmosphere/account/settings.html.twig:3
+msgid "Save what you publish here to your own account on the Atmosphere, the network of apps built on the AT Protocol (Bluesky is the best known). When you connect your account, your articles will also appear on apps like <a href=\"https://leaflet.pub\">Leaflet</a>, <a href=\"https://frontpage.fyi\">Frontpage</a>, and other readers that support <a href=\"https://standard.site\">standard.site</a>."
+msgstr "여기에 게시하는 내용을 AT Protocol 기반 앱 네트워크인 Atmosphere(가장 잘 알려진 앱은 Bluesky입니다)의 내 계정에 저장합니다. 계정을 연결하면 글이 <a href=\"https://leaflet.pub\">Leaflet</a>, <a href=\"https://frontpage.fyi\">Frontpage</a>, 그리고 <a href=\"https://standard.site\">standard.site</a>를 지원하는 다른 리더 앱에도 표시됩니다."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:12
+#: ./templates/default/atmosphere/account/settings.html.twig:6
+msgid "Your content stays on your site &mdash; syncing just makes it discoverable in more places."
+msgstr "콘텐츠는 내 사이트에 그대로 있습니다 &mdash; 동기화는 더 많은 곳에서 찾을 수 있게 해 줄 뿐입니다."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:15
+#: ./templates/default/atmosphere/account/settings.html.twig:10
+msgid "Status updates, videos, audio and photos are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are."
+msgstr "상태 업데이트, 동영상, 오디오, 사진은 각각 별도의 레코드로 내 계정에도 저장됩니다. 아래에서 요청하지 않으면 Bluesky에는 나타나지 않습니다. 여기서 게시물을 수정하거나 삭제하면 그 레코드도 변경되거나 삭제됩니다. 공개되어 게시된 글만 공유되며, 임시 저장 글과 비공개 글은 절대 공유되지 않습니다."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:32
+#: ./templates/default/atmosphere/account/settings.html.twig:23
+msgid "Your connection has expired"
+msgstr "연결이 만료되었습니다"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:33
+#: ./templates/default/atmosphere/account/settings.html.twig:24
+msgid "This site can no longer save your posts to your account, so nothing you publish is being synced. Disconnect below, then connect again. Afterwards, “Sync all my posts” will send what was missed."
+msgstr "이 사이트가 더 이상 게시물을 계정에 저장할 수 없어서 게시하는 내용이 동기화되지 않고 있습니다. 아래에서 연결을 해제한 다음 다시 연결하세요. 그런 다음 “내 게시물 모두 동기화”를 누르면 놓친 게시물이 전송됩니다."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:35
+#: ./templates/default/atmosphere/account/settings.html.twig:26
+msgid "You're connected!"
+msgstr "연결되었습니다!"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:37
+#: ./templates/default/atmosphere/account/settings.html.twig:27
+msgid "New posts you publish will automatically be synced. You don't need to do anything else."
+msgstr "새로 게시하는 글은 자동으로 동기화됩니다. 따로 할 일은 없습니다."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:40
+#: ./templates/default/atmosphere/account/settings.html.twig:29
+#, php-format
+msgid "The last attempt to save a post to your account failed, on %s. It will be tried again the next time that post is saved. If this keeps happening, disconnect and connect again."
+msgstr "%s에 게시물을 계정에 저장하려는 마지막 시도가 실패했습니다. 해당 게시물이 다시 저장될 때 다시 시도합니다. 계속 이런 일이 생기면 연결을 해제한 뒤 다시 연결하세요."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:44
+#: ./templates/default/atmosphere/account/settings.html.twig:33
+#, php-format
+msgid "What the server answered: %s"
+msgstr "서버 응답: %s"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:48
+#: ./templates/classic/atmosphere/account/settings.tpl.php:48
+#: ./templates/default/atmosphere/account/settings.html.twig:37
+msgid "Show technical details"
+msgstr "기술 세부 정보 보기"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:48
+msgid "Hide technical details"
+msgstr "기술 세부 정보 숨기기"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:51
+msgid "Your identity"
+msgstr "내 ID"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:53
+msgid "Server"
+msgstr "서버"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:59
+#: ./templates/default/atmosphere/account/settings.html.twig:53
+msgid "Are you sure you want to disconnect? Your posts will stop syncing."
+msgstr "정말 연결을 해제할까요? 게시물이 더 이상 동기화되지 않습니다."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:60
+#: ./templates/default/atmosphere/account/settings.html.twig:54
+msgid "Disconnect"
+msgstr "연결 해제"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:67
+#: ./templates/default/atmosphere/account/settings.html.twig:60
+msgid "Bluesky"
+msgstr "Bluesky"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:74
+#: ./templates/default/atmosphere/account/settings.html.twig:67
+msgid "Also post my status updates, videos, audio and photos to Bluesky"
+msgstr "내 상태 업데이트, 동영상, 오디오, 사진을 Bluesky에도 게시"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:77
+#: ./templates/default/atmosphere/account/settings.html.twig:69
+msgid "Your followers on Bluesky will see each one as a post, with a link back here where one is needed. If you turn this off, nothing more is posted there; posts already there stay until you delete them here or there."
+msgstr "Bluesky 팔로워에게는 각각이 게시물로 보이며, 필요한 경우 여기로 돌아오는 링크가 붙습니다. 이 기능을 끄면 더 이상 그곳에 게시되지 않으며, 이미 올라간 게시물은 여기나 그곳에서 삭제할 때까지 남습니다."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:78
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:36
+#: ./templates/default/atmosphere/account/settings.html.twig:71
+#: ./templates/default/atmosphere/admin/settings.html.twig:24
+msgid "Save"
+msgstr "저장"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:84
+#: ./templates/default/atmosphere/account/settings.html.twig:76
+msgid "Sync older posts"
+msgstr "이전 게시물 동기화"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:86
+#: ./templates/default/atmosphere/account/settings.html.twig:77
+msgid "Already have posts on this site? You can sync them all at once. Posts that have already been synced will be skipped, so it's safe to run this more than once."
+msgstr "이 사이트에 이미 게시물이 있나요? 한꺼번에 모두 동기화할 수 있습니다. 이미 동기화된 게시물은 건너뛰므로 여러 번 실행해도 안전합니다."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:91
+#: ./templates/default/atmosphere/account/settings.html.twig:82
+msgid "This will sync all your existing posts. Continue?"
+msgstr "기존 게시물을 모두 동기화합니다. 계속할까요?"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:92
+#: ./templates/default/atmosphere/account/settings.html.twig:83
+msgid "Sync all my posts"
+msgstr "내 게시물 모두 동기화"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:101
+#: ./templates/default/atmosphere/account/settings.html.twig:91
+msgid "Get started"
+msgstr "시작하기"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:103
+#: ./templates/default/atmosphere/account/settings.html.twig:92
+msgid "To start syncing, enter the handle for your AT Protocol account (this is usually your Bluesky handle, like <strong>yourname.bsky.social</strong>). You'll be taken to your server to approve the connection, then brought back here."
+msgstr "동기화를 시작하려면 AT Protocol 계정의 핸들을 입력하세요(보통 <strong>yourname.bsky.social</strong> 같은 Bluesky 핸들입니다). 서버로 이동해 연결을 승인한 뒤 다시 이곳으로 돌아옵니다."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:110
+#: ./templates/default/atmosphere/account/settings.html.twig:99
+msgid "Your handle"
+msgstr "핸들"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:117
+#: ./templates/default/atmosphere/account/settings.html.twig:102
+msgid "Connect"
+msgstr "연결"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:122
+#: ./templates/default/atmosphere/account/settings.html.twig:104
+msgid "Don't have one? You can create a free account at <a href=\"https://bsky.app\">bsky.app</a> or any AT Protocol provider."
+msgstr "계정이 없나요? <a href=\"https://bsky.app\">bsky.app</a>이나 다른 AT Protocol 제공업체에서 무료 계정을 만들 수 있습니다."
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:8
+#: ./templates/default/atmosphere/admin/settings.html.twig:3
+msgid "Lets members save what they publish here to their own account on the Atmosphere, the network of apps built on the AT Protocol (Bluesky is the best known). Articles become <a href=\"https://standard.site\">standard.site</a> documents, which apps like Leaflet and Frontpage read."
+msgstr "회원이 여기에 게시하는 내용을 AT Protocol 기반 앱 네트워크인 Atmosphere(가장 잘 알려진 앱은 Bluesky입니다)의 자기 계정에 저장할 수 있게 합니다. 글은 <a href=\"https://standard.site\">standard.site</a> 문서가 되어 Leaflet, Frontpage 같은 앱에서 읽힙니다."
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:12
+#: ./templates/default/atmosphere/admin/settings.html.twig:7
+msgid "Site-wide setting"
+msgstr "사이트 전체 설정"
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:14
+#: ./templates/default/atmosphere/admin/settings.html.twig:8
+msgid "Turn syncing to the Atmosphere on or off for this site. When it is on, members can connect their own AT Protocol accounts from their account settings."
+msgstr "이 사이트의 Atmosphere 동기화를 켜거나 끕니다. 켜면 회원이 계정 설정에서 자신의 AT Protocol 계정을 연결할 수 있습니다."
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:32
+#: ./templates/default/atmosphere/admin/settings.html.twig:19
+msgid "Sync members' posts to the Atmosphere"
+msgstr "회원의 게시물을 Atmosphere에 동기화"
+
+#: ./templates/default/atmosphere/account/settings.html.twig:40
+msgid "Your identity:"
+msgstr "내 ID:"
+
+#: ./templates/default/atmosphere/account/settings.html.twig:44
+msgid "Server:"
+msgstr "서버:"
+

@@ -1,7 +1,5 @@
 <?php
 
-    header('Content-type: application/json');
-    header("Access-Control-Allow-Origin: *");
 
     unset($vars['body']);
 
@@ -30,11 +28,11 @@ if (!empty(\Idno\Core\Idno::site()->config()->description)) {
     $json['description'] = \Idno\Core\Idno::site()->config()->getDescription();
 }
 
-if (!empty(\Idno\Core\Idno::site()->config()->hub)) {
+if (\Idno\Core\Idno::site()->config()->getHub() !== '') {
     $json['hubs'] = array();
     $hub = array();
     $hub['type'] = 'WebSub';
-    $hub['url'] = \Idno\Core\Idno::site()->config()->hub;
+    $hub['url'] = \Idno\Core\Idno::site()->config()->getHub();
     array_push($json['hubs'], $hub);
 }
 
@@ -61,7 +59,7 @@ if (!empty($vars['items'])) {
         $feedItem = array();
         $feedItem['title'] = strip_tags($title);
         $feedItem['url'] = $item->getSyndicationURL();
-        $feedItem['id'] = $item->getUUID();
+        $feedItem['id'] = $item->publicId();
         $feedItem['date_published'] = date('c', $item->created);
 
         $owner = $item->getOwner();
@@ -77,14 +75,17 @@ if (!empty($vars['items'])) {
 
         if ($item instanceof \IdnoPlugins\Like\Like) {
             $feedItem['external_url'] = $item->getBody();
-            $feedItem['url'] = $item->getUUID();
+            $feedItem['url'] = $item->publicId();
             unset($feedItem['content_text']);
-        } else if ($item instanceof \IdnoPlugins\Status\Reply) {
-            $feedItem['external_url'] = $item->inreplyto;
+        } else if ($item instanceof \IdnoPlugins\Status\Status && $item->inreplyto) {
+            // A reply (a status update with an address it replies to): JSON Feed wants one address, as a string
+            $replyTo = $item->inreplyto;
+            $replyTo = \Idno\Core\UrlValidator::httpUrl(is_array($replyTo) ? reset($replyTo) : $replyTo);
+            if ($replyTo !== '') {
+                $feedItem['external_url'] = $replyTo;
+            }
         } else if ($item instanceof \IdnoPlugins\Status\Status) {
             $feedItem['content_text'] = $feedItem['title'];
-            if ($item->inreplyto) { $feedItem['external_url'] = $item->inreplyto;
-            }
             unset($feedItem['content_html']);
             unset($feedItem['title']);
         } else if ($item instanceof \IdnoPlugins\Checkin\Checkin) {

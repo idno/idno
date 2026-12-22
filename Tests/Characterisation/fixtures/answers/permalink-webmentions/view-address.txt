@@ -1,0 +1,19 @@
+status 202
+content-type: text/plain
+
+result: true
+stored: {
+    "reply": {
+        "{id}": {
+            "permalink": "https://remote.example/reply-to-the-post",
+            "owner_name": "Remote Author",
+            "owner_url": "https://remote.example/",
+            "owner_image": "",
+            "content": "A reply from another site.",
+            "time": "{time}",
+            "title": "https://remote.example/reply-to-the-post",
+            "webmention_source": "https://remote.example/reply-to-the-post",
+            "made_here": false
+        }
+    }
+}

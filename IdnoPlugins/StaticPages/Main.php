@@ -4,11 +4,21 @@ namespace IdnoPlugins\StaticPages {
 
     use Idno\Common\Plugin;
 
+    /**
+     * Adds static pages: standalone pages an administrator writes, such as "About" or "Contact", which are not part of the stream of posts.
+     *
+     * Pages are grouped into categories that an administrator adds, renames, deletes and orders, and the pages
+     * in a category can be put in order by dragging. A page lives at `/pages/<slug>`. A page can forward to
+     * another address, hide its title, and be made the site's home page in place of the stream.
+     *
+     * Only administrators can write and change static pages.
+     */
     class Main extends Plugin
     {
 
-        public $cats_and_pages = [];
-
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
 
@@ -19,35 +29,32 @@ namespace IdnoPlugins\StaticPages {
             );
         }
 
+        /**
+         * Adds the plugin to the admin menu, and the list of pages (and, when a page is the home page, the posts) to the site menu. The pages and their
+         * administration are its controllers' routes.
+         */
         function registerPages()
         {
-
-            \Idno\Core\Idno::site()->routes()->addRoute('/staticpages?/edit/?', 'IdnoPlugins\StaticPages\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/staticpages?/edit/([A-Za-z0-9\-]+)/?', '\IdnoPlugins\StaticPages\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/staticpages?/delete/([A-Za-z0-9\-]+)/?', '\IdnoPlugins\StaticPages\Pages\Delete');
-            \Idno\Core\Idno::site()->routes()->addRoute('/staticpages?/homepage/set/([A-Za-z0-9\-]+)/?', 'IdnoPlugins\StaticPages\Pages\SetHomepage');
-            \Idno\Core\Idno::site()->routes()->addRoute('/staticpages?/homepage/clear/([A-Za-z0-9\-]+)/?', 'IdnoPlugins\StaticPages\Pages\ClearHomepage');
-
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/staticpages/?', 'IdnoPlugins\StaticPages\Pages\Admin');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/staticpages/add/?', 'IdnoPlugins\StaticPages\Pages\Admin\AddCategory');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/staticpages/edit/?', 'IdnoPlugins\StaticPages\Pages\Admin\EditCategory');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/staticpages/delete/?', 'IdnoPlugins\StaticPages\Pages\Admin\DeleteCategory');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/staticpages/categories/?', 'IdnoPlugins\StaticPages\Pages\Admin\Categories');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/staticpages/reorder/?', 'IdnoPlugins\StaticPages\Pages\Admin\ReorderCategory');
-            \Idno\Core\Idno::site()->routes()->addRoute('/admin/staticpages/reorder/page/?', 'IdnoPlugins\StaticPages\Pages\Admin\ReorderPage');
-
-            \Idno\Core\Idno::site()->routes()->addRoute('/pages/([^/.]+)/?', 'IdnoPlugins\StaticPages\Pages\View');
-
-            // This makes sure that the homepage is accessible even when it is overridden.
-            \Idno\Core\Idno::site()->routes()->addRoute('/content/default/?', 'Idno\Pages\Homepage');
-
-            if (!empty($this->getCurrentHomepageId())) {
-                \Idno\Core\Idno::site()->routes()->hijackRoute('', 'IdnoPlugins\StaticPages\Pages\Homepage');
-                \Idno\Core\Idno::site()->routes()->hijackRoute('/', 'IdnoPlugins\StaticPages\Pages\Homepage');
-            }
-
             \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'staticpages/admin/menu');
-            \Idno\Core\Idno::site()->template()->prependTemplate('shell/toolbar/links', 'staticpages/toolbar', true);
+            \Idno\Core\Idno::site()->template()->extendTemplate('shell/nav/items', 'staticpages/nav');
+        }
+
+        /**
+         * A static page set as the home page replaces the stream at the site's root, through the home page's replacement event
+         * (`homepage/replace`: see HomepageReplacement). The streams under `/content/` stay the stream.
+         */
+        function registerEventHooks()
+        {
+            \Idno\Core\Idno::site()->events()->addListener('homepage/replace', function (\Idno\Core\Event $event) {
+                $data = $event->data();
+                if (empty($data['page']) || empty($data['renderer'])) {
+                    return;
+                }
+                $response = (new HomepageReplacement($this))->respond($data['page'], $data['renderer']);
+                if ($response !== null) {
+                    $event->setResponse($response);
+                }
+            });
         }
 
         /**
@@ -62,8 +69,7 @@ namespace IdnoPlugins\StaticPages {
                 if (\Idno\Core\Idno::site()->session()->currentUser()->isAdmin()) {
                     $obj = \Idno\Common\Entity::getByID($pageId);
                     if (!empty($obj)) {
-                        \Idno\Core\Idno::site()->config()->staticPages['homepage'] = $pageId;
-                        return \Idno\Core\Idno::site()->config()->save();
+                        return $this->homepage()->set((string) $pageId);
                     }
                 }
             }
@@ -82,8 +88,7 @@ namespace IdnoPlugins\StaticPages {
 
             if (\Idno\Core\Idno::site()->session()->isLoggedIn()) {
                 if (\Idno\Core\Idno::site()->session()->currentUser()->isAdmin()) {
-                    unset(\Idno\Core\Idno::site()->config()->staticPages['homepage']);
-                    return \Idno\Core\Idno::site()->config()->save();
+                    return $this->homepage()->clear();
                 }
             }
 
@@ -92,126 +97,13 @@ namespace IdnoPlugins\StaticPages {
         }
 
         /**
-         * Gets the ID of the page which is currently acting as the homepage, if any is set.
-         * @return string
+         * The id of the static page that is the home page, or false when none is.
          */
         function getCurrentHomepageId()
         {
-            if (!empty(\Idno\Core\Idno::site()->config()->staticPages['homepage'])) {
-                return \Idno\Core\Idno::site()->config()->staticPages['homepage'];
-            }
-            return false;
-        }
+            $id = $this->homepage()->currentId();
 
-        /**
-         * Save static page categories
-         *
-         * @param $categories
-         * @return bool
-         */
-        function saveCategories($categories)
-        {
-
-            if (\Idno\Core\Idno::site()->session()->isLoggedIn()) {
-                if (\Idno\Core\Idno::site()->session()->currentUser()->isAdmin()) {
-
-                    if (is_array($categories)) {
-                        $categories = implode("\n", $categories);
-                    }
-                    \Idno\Core\Idno::site()->config()->staticPages['categories'] = $categories;
-
-                    return \Idno\Core\Idno::site()->config()->save();
-
-                }
-            }
-
-            return false;
-
-        }
-
-        /**
-         * Adds a category
-         * @param $category
-         * @return bool
-         */
-        function addCategory($category)
-        {
-
-            $category = trim($category);
-            if (empty($category)) {
-                return false;
-            }
-            $categories = $this->getCategories();
-
-            $key = array_search($category, $categories);
-            if ($key === false) {
-                $categories[] = $category;
-            }
-
-            return $this->saveCategories($categories);
-
-            return false;
-
-        }
-
-        /**
-         * Removes a category
-         * @param $category
-         * @return bool
-         */
-        function deleteCategory($category)
-        {
-
-            if ($categories = $this->getCategories()) {
-
-                $key = array_search($category, $categories);
-                if ($key !== false) {
-                    if ($pages = $this->getPagesByCategory($category)) {
-                        foreach ($pages as $page) {
-                            $page->category = 'No Category';
-                            $page->save();
-                        }
-                    }
-                    unset($categories[$key]);
-                }
-
-                return $this->saveCategories($categories);
-
-            }
-
-            return false;
-
-        }
-
-        /**
-         * Renames a category
-         * @param $category
-         * @param $new_category
-         * @return bool
-         */
-        function editCategory($category, $new_category)
-        {
-
-            if (empty($category) || empty($new_category)) {
-                return false;
-            }
-            if ($categories = $this->getCategories()) {
-                $key = array_search($category, $categories);
-                if ($key !== false) {
-                    if ($pages = $this->getPagesByCategory($category)) {
-                        foreach ($pages as $page) {
-                            $page->category = $new_category;
-                            $page->save();
-                        }
-                    }
-                    $categories[$key] = $new_category;
-                }
-
-                return $this->saveCategories($categories);
-            }
-
-            return false;
-
+            return $id === '' ? false : $id;
         }
 
         /**
@@ -220,26 +112,7 @@ namespace IdnoPlugins\StaticPages {
          */
         function getCategories()
         {
-
-            if (!empty(\Idno\Core\Idno::site()->config()->staticPages['categories'])) {
-                // Take the categories record and split it into an array
-                $categories = str_replace("\r", '', \Idno\Core\Idno::site()->config()->staticPages['categories']);
-                $categories = explode("\n", $categories);
-
-                // Trim all categories first
-                array_filter($categories, function ($var) {
-                    return trim($var);
-                });
-
-                // Then remove any empty categories
-                array_filter($categories);
-
-                // Now send back the array
-                return $categories;
-            }
-
-            return [];
-
+            return $this->categories()->all();
         }
 
         /**
@@ -249,39 +122,22 @@ namespace IdnoPlugins\StaticPages {
          */
         function getPagesByCategory($category)
         {
-            $pages = StaticPage::get(['category' => $category], [], PHP_INT_MAX);
-            if (!empty($pages)) {
-                usort($pages, function ($left, $right) {
-                    return $right->getPriority() - $left->getPriority();
-                });
-            }
+            return (new Service\StoredPages())->inCategory((string) $category);
+        }
 
-            return $pages;
+        private function homepage(): Service\Homepage
+        {
+            return new Service\Homepage(\Idno\Core\Idno::container()->get(\Idno\Config\SiteSettings::class));
+        }
+
+        private function categories(): Service\Categories
+        {
+            return new Service\Categories(\Idno\Core\Idno::container()->get(\Idno\Config\SiteSettings::class), new Service\StoredPages());
         }
 
         /**
-         * Returns a 2d array with categories as the main keys and an array of pages (or false) as the entities
-         * @param $force_refresh If set to true, never gets the cached version
-         * @return array
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
          */
-        function getPagesAndCategories($force_refresh = false)
-        {
-
-            if (!empty($this->cats_and_pages) && !$force_refresh) {
-                return $this->cats_and_pages;
-            }
-            $pages      = [];
-            $categories = $this->getCategories();
-            $categories = array_merge(['No Category'], $categories);
-            foreach ($categories as $category) {
-                $pages[$category] = $this->getPagesByCategory($category);
-            }
-            $this->cats_and_pages = $pages;
-
-            return $pages;
-
-        }
-
         function getAdminIcon()
         {
             return 'file';

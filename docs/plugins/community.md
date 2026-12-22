@@ -3,12 +3,15 @@
 The following plugins were created by members of the open source community. Like any open source plugin directory,
 listings here do not imply endorsement by the Idno project team in any way.
 
+Most of these plugins were written for Idno 1.x, and a plugin may need changes before it runs on Idno 2.0. Check the
+plugin's own page before you install it. If you maintain one, [Upgrading a plugin or theme](../developers/plugins/upgrading.md)
+says what changed. Video is now a bundled plugin, so you do not need a community plugin for it.
+
 ## Plugin listings
 
 
 ### Content types
 
-* [Video](https://github.com/cweiske/withknownVideo) – Post videos to your Idno site, by [Christian Weiske][]
 * [Recipe](https://github.com/cleverdevil/Known-Recipes) – Post recipes to your Idno site, by [Jonathan LaCour][]
 * [Review](https://github.com/cleverdevil/Known-Reviews) – Post reviews to your Idno site, by [Jonathan LaCour][]
 * [Food](https://github.com/cleverdevil/Known-Food) – Log your eating and drinking to your Idno site, by [Jonathan LaCour][]
@@ -111,7 +114,6 @@ listings here do not imply endorsement by the Idno project team in any way.
 [Yann Sallou]: http://winds.fr/
 [Tino Kremer]: https://tinokremer.nl/
 [Björn Stierand]: https://bjoern.stierand.org/
-[Christian Weiske]: https://cweiske.de/
 [Daniel Goldsmith]: https://ascraeus.org/
 [Arne Govaerts]: https://q4.re
 

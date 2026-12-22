@@ -1,0 +1,1266 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: moderation\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"Language: ms_MY\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/MemberController.php:73
+#: ./Http/QueueController.php:130
+#: ./templates/default/moderation/admin/header.html.twig:11
+#: ./templates/default/moderation/admin/menu.html.twig:5
+msgid "Moderation"
+msgstr "Penyederhanaan"
+
+#: ./Http/MemberController.php:105
+msgid "That isn't something you can do here."
+msgstr "Anda tidak boleh berbuat demikian di sini."
+
+#: ./Http/ReportController.php:75
+msgid "A moderator will review it, and we'll email you when it has been looked at."
+msgstr "Seorang moderator akan menyemaknya, dan kami akan e-mel anda apabila ia telah disemak."
+
+#: ./Http/ReportController.php:100
+#: ./Service/Reporting.php:50
+msgid "You can't report yourself or something you posted."
+msgstr "Anda tidak boleh melaporkan diri sendiri atau sesuatu yang anda siarkan."
+
+#: ./Http/ReportController.php:102
+msgid "This person"
+msgstr "Orang ini"
+
+#: ./Http/ReportController.php:104
+msgid "Report this comment"
+msgstr "Laporkan komen ini"
+
+#: ./Http/ReportController.php:105
+#: ./Service/ModerationTwigExtension.php:74
+#: ./Service/ModerationTwigExtension.php:119
+#, php-format
+msgid "Report %s"
+msgstr "Laporkan %s"
+
+#: ./Http/ReportController.php:106
+msgid "Report this post"
+msgstr "Laporkan siaran ini"
+
+#: ./Http/SettingsController.php:56
+#: ./templates/default/moderation/admin/settings.html.twig:3
+msgid "These settings are fixed by the site's configuration."
+msgstr "Tetapan ini ditetapkan oleh konfigurasi tapak."
+
+#: ./Http/SettingsController.php:58
+msgid "That doesn't look like an email address."
+msgstr "Itu tidak kelihatan seperti alamat e-mel."
+
+#: ./Http/SettingsController.php:61
+msgid "Your moderation settings were saved."
+msgstr "Tetapan penyederhanaan anda telah disimpan."
+
+#: ./Http/SettingsController.php:68
+msgid "Moderation settings"
+msgstr "Tetapan penyederhanaan"
+
+#: ./Service/Bans.php:38
+#: ./Service/Bans.php:81
+msgid "That member doesn't exist any more."
+msgstr "Ahli itu sudah tiada."
+
+#: ./Service/Bans.php:51
+msgid "That member is already banned."
+msgstr "Ahli itu sudah disekat."
+
+#: ./Service/Bans.php:56
+msgid "You can't ban yourself."
+msgstr "Anda tidak boleh menyekat diri sendiri."
+
+#: ./Service/Bans.php:59
+msgid "The last administrator can't be banned."
+msgstr "Pentadbir terakhir tidak boleh disekat."
+
+#: ./Service/Bans.php:69
+#, php-format
+msgid "%s has been banned."
+msgstr "%s telah disekat."
+
+#: ./Service/Bans.php:85
+msgid "That member isn't banned."
+msgstr "Ahli itu tidak disekat."
+
+#: ./Service/Bans.php:95
+#, php-format
+msgid "%s's ban has been lifted."
+msgstr "Sekatan %s telah ditarik balik."
+
+#: ./Service/CaseViews.php:73
+#: ./Service/CaseViews.php:217
+#: ./templates/email-text/moderation/mail.txt.twig:3
+#: ./templates/email/moderation/mail.html.twig:6
+msgid "someone"
+msgstr "seseorang"
+
+#: ./Service/CaseViews.php:110
+#: ./templates/default/moderation/admin/header.html.twig:4
+#: ./templates/default/moderation/admin/member.html.twig:61
+msgid "Unresolved"
+msgstr "Belum selesai"
+
+#: ./Service/CaseViews.php:110
+#: ./Service/CaseViews.php:112
+#: ./templates/default/moderation/admin/header.html.twig:5
+msgid "Resolved"
+msgstr "Selesai"
+
+#: ./Service/CaseViews.php:175
+msgid "Already gone"
+msgstr "Sudah dialih keluar"
+
+#: ./Service/CaseViews.php:176
+#: ./Service/CaseViews.php:177
+msgid "Posts hidden"
+msgstr "Siaran disembunyikan"
+
+#: ./Service/CaseViews.php:220
+#, php-format
+msgid "Comment by %s"
+msgstr "Komen oleh %s"
+
+#: ./Service/CaseViews.php:221
+#, php-format
+msgid "Profile: %s"
+msgstr "Profil: %s"
+
+#: ./Service/CaseViews.php:222
+#, php-format
+msgid "Post by %s"
+msgstr "Siaran oleh %s"
+
+#: ./Service/Decisions.php:51
+msgid "You can't act on a report."
+msgstr "Anda tidak boleh bertindak atas laporan."
+
+#: ./Service/Decisions.php:56
+msgid "That report doesn't exist any more."
+msgstr "Laporan itu sudah tiada."
+
+#: ./Service/Decisions.php:59
+msgid "You can't act on a report about yourself."
+msgstr "Anda tidak boleh bertindak atas laporan tentang diri anda."
+
+#: ./Service/Decisions.php:65
+msgid "Please write a note first."
+msgstr "Sila tulis nota dahulu."
+
+#: ./Service/Decisions.php:74
+msgid "Your note was added."
+msgstr "Nota anda telah ditambah."
+
+#: ./Service/Decisions.php:78
+#: ./Service/Decisions.php:89
+#: ./Service/Decisions.php:110
+#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:173
+#: ./Service/Decisions.php:191
+#: ./Service/Decisions.php:208
+#: ./Service/Decisions.php:224
+msgid "Another moderator has already handled this report, or it has changed. Have another look before you act."
+msgstr "Moderator lain sudah mengendalikan laporan ini, atau ia telah berubah. Lihat sekali lagi sebelum bertindak."
+
+#: ./Service/Decisions.php:86
+#: ./Service/Decisions.php:98
+#: ./Service/Decisions.php:122
+msgid "This report is already resolved."
+msgstr "Laporan ini sudah diselesaikan."
+
+#: ./Service/Decisions.php:94
+msgid "The report was dismissed."
+msgstr "Laporan telah ditolak."
+
+#: ./Service/Decisions.php:101
+msgid "A profile can't be removed. You can ban the member instead."
+msgstr "Profil tidak boleh dialih keluar. Anda boleh menyekat ahli itu sebaliknya."
+
+#: ./Service/Decisions.php:118
+msgid "The content was removed."
+msgstr "Kandungan telah dialih keluar."
+
+#: ./Service/Decisions.php:118
+msgid "The content was already gone. The report is resolved."
+msgstr "Kandungan sudah tiada. Laporan diselesaikan."
+
+#: ./Service/Decisions.php:126
+msgid "There is no member of this site to ban here."
+msgstr "Tiada ahli tapak ini untuk disekat di sini."
+
+#: ./Service/Decisions.php:163
+msgid "Only a dismissed report can be reopened."
+msgstr "Hanya laporan yang ditolak boleh dibuka semula."
+
+#: ./Service/Decisions.php:166
+msgid "There is a newer open report about the same thing. Handle that one instead."
+msgstr "Ada laporan terbuka yang lebih baharu tentang perkara yang sama. Kendalikan yang itu sebaliknya."
+
+#: ./Service/Decisions.php:177
+msgid "The report is back in the unresolved queue."
+msgstr "Laporan kembali ke baris gilir yang belum selesai."
+
+#: ./Service/Decisions.php:181
+msgid "There is nothing to restore here."
+msgstr "Tiada apa-apa untuk dipulihkan di sini."
+
+#: ./Service/Decisions.php:184
+msgid "The content couldn't be restored: its post no longer exists."
+msgstr "Kandungan tidak dapat dipulihkan: siarannya sudah tiada."
+
+#: ./Service/Decisions.php:196
+msgid "The content was restored."
+msgstr "Kandungan telah dipulihkan."
+
+#: ./Service/Decisions.php:200
+msgid "There is nothing to delete here."
+msgstr "Tiada apa-apa untuk dipadam di sini."
+
+#: ./Service/Decisions.php:203
+msgid "The post couldn't be deleted."
+msgstr "Siaran tidak dapat dipadam."
+
+#: ./Service/Decisions.php:212
+msgid "The content was deleted permanently."
+msgstr "Kandungan telah dipadam secara kekal."
+
+#: ./Service/Decisions.php:217
+msgid "There is no ban to lift here."
+msgstr "Tiada sekatan untuk ditarik balik di sini."
+
+#: ./Service/Decisions.php:230
+msgid "That isn't something you can do with a report."
+msgstr "Anda tidak boleh berbuat demikian dengan laporan."
+
+#: ./Service/ModerationTwigExtension.php:67
+#: ./Service/ModerationTwigExtension.php:95
+msgid "View in moderation queue"
+msgstr "Lihat dalam baris gilir penyederhanaan"
+
+#: ./Service/ModerationTwigExtension.php:71
+msgid "Report post"
+msgstr "Laporkan siaran"
+
+#: ./Service/ModerationTwigExtension.php:100
+msgid "Report comment"
+msgstr "Laporkan komen"
+
+#: ./Service/ModerationTwigExtension.php:117
+#: ./templates/default/moderation/admin/_case.html.twig:74
+#: ./templates/default/moderation/admin/useraction.html.twig:2
+msgid "Moderation record"
+msgstr "Rekod penyederhanaan"
+
+#: ./Service/Reasons.php:34
+msgid "Spam"
+msgstr "Spam (kandungan tidak diingini)"
+
+#: ./Service/Reasons.php:34
+msgid "Ads, scams, repeated or misleading links"
+msgstr "Iklan, penipuan, pautan berulang atau mengelirukan"
+
+#: ./Service/Reasons.php:35
+msgid "Harassment or bullying"
+msgstr "Gangguan atau buli"
+
+#: ./Service/Reasons.php:35
+msgid "Targeting, insults, pile-ons"
+msgstr "Menyasarkan seseorang, menghina, serangan beramai-ramai"
+
+#: ./Service/Reasons.php:36
+msgid "Hate speech"
+msgstr "Ucapan kebencian"
+
+#: ./Service/Reasons.php:36
+msgid "Attacks on people for who they are"
+msgstr "Serangan terhadap orang kerana siapa mereka"
+
+#: ./Service/Reasons.php:37
+msgid "Violence or threats"
+msgstr "Keganasan atau ugutan"
+
+#: ./Service/Reasons.php:37
+msgid "Threats, incitement, graphic violence"
+msgstr "Ugutan, hasutan, keganasan yang mengerikan"
+
+#: ./Service/Reasons.php:38
+msgid "Sexual content or nudity"
+msgstr "Kandungan seksual atau ketelanjangan"
+
+#: ./Service/Reasons.php:38
+msgid "Explicit or unwanted sexual material"
+msgstr "Bahan seksual yang eksplisit atau tidak diingini"
+
+#: ./Service/Reasons.php:39
+msgid "Child safety"
+msgstr "Keselamatan kanak-kanak"
+
+#: ./Service/Reasons.php:39
+msgid "Anything that puts a child at risk"
+msgstr "Apa-apa yang meletakkan kanak-kanak dalam bahaya"
+
+#: ./Service/Reasons.php:40
+msgid "Self-harm or suicide"
+msgstr "Mencederakan diri atau bunuh diri"
+
+#: ./Service/Reasons.php:40
+msgid "Someone may be in danger, or it is encouraged"
+msgstr "Seseorang mungkin dalam bahaya, atau ia digalakkan"
+
+#: ./Service/Reasons.php:41
+msgid "Impersonation"
+msgstr "Penyamaran"
+
+#: ./Service/Reasons.php:41
+msgid "Pretending to be someone else"
+msgstr "Berpura-pura menjadi orang lain"
+
+#: ./Service/Reasons.php:42
+msgid "Privacy or personal information"
+msgstr "Privasi atau maklumat peribadi"
+
+#: ./Service/Reasons.php:42
+msgid "Private details shared without consent"
+msgstr "Butiran peribadi dikongsi tanpa persetujuan"
+
+#: ./Service/Reasons.php:43
+msgid "False or misleading information"
+msgstr "Maklumat palsu atau mengelirukan"
+
+#: ./Service/Reasons.php:43
+msgid "Claims that are untrue and could cause harm"
+msgstr "Dakwaan palsu yang boleh mendatangkan mudarat"
+
+#: ./Service/Reasons.php:44
+msgid "Copyright or trademark"
+msgstr "Hak cipta atau tanda dagangan"
+
+#: ./Service/Reasons.php:44
+msgid "Someone's work used without permission"
+msgstr "Hasil kerja orang lain digunakan tanpa kebenaran"
+
+#: ./Service/Reasons.php:45
+msgid "Something else"
+msgstr "Sesuatu yang lain"
+
+#: ./Service/Reasons.php:45
+msgid "Tell the moderators in your own words"
+msgstr "Beritahu moderator dengan kata-kata anda sendiri"
+
+#: ./Service/Reasons.php:83
+msgid "Dismissed"
+msgstr "Ditolak"
+
+#: ./Service/Reasons.php:84
+msgid "Content removed"
+msgstr "Kandungan dialih keluar"
+
+#: ./Service/Reasons.php:85
+#: ./templates/default/moderation/admin/_case.html.twig:42
+msgid "Deleted permanently"
+msgstr "Dipadam secara kekal"
+
+#: ./Service/Reasons.php:86
+msgid "Content restored"
+msgstr "Kandungan dipulihkan"
+
+#: ./Service/Reasons.php:87
+msgid "Member banned"
+msgstr "Ahli disekat"
+
+#: ./Service/Reasons.php:88
+msgid "Ban lifted"
+msgstr "Sekatan ditarik balik"
+
+#: ./Service/Reporting.php:42
+msgid "Please choose a reason for your report."
+msgstr "Sila pilih sebab untuk laporan anda."
+
+#: ./Service/Reporting.php:46
+msgid "We couldn't find what you're reporting. It may have been removed already."
+msgstr "Kami tidak menemui apa yang anda laporkan. Mungkin ia sudah dialih keluar."
+
+#: ./Service/Reporting.php:70
+msgid "You've sent a lot of reports in the last hour. Please try again later."
+msgstr "Anda telah menghantar banyak laporan dalam sejam yang lalu. Sila cuba lagi nanti."
+
+#: ./Service/Reporting.php:73
+msgid "You've already reported this. A moderator will review it."
+msgstr "Anda sudah melaporkan ini. Seorang moderator akan menyemaknya."
+
+#: ./Service/Reporting.php:150
+msgid "Thanks. We've got your report."
+msgstr "Terima kasih. Kami telah menerima laporan anda."
+
+#: ./templates/default/moderation/admin/_case.html.twig:2
+msgid "comment"
+msgstr "komen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:2
+msgid "post"
+msgstr "siaran"
+
+#: ./templates/default/moderation/admin/_case.html.twig:15
+#, php-format
+msgid "First reported %s"
+msgstr "Mula-mula dilaporkan %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:23
+#, php-format
+msgid "%s by %s on %s."
+msgstr "%s oleh %s pada %s."
+
+#: ./templates/default/moderation/admin/_case.html.twig:23
+msgid "a moderator"
+msgstr "seorang moderator"
+
+#: ./templates/default/moderation/admin/_case.html.twig:24
+msgid "Only moderators see who acted."
+msgstr "Hanya moderator melihat siapa yang bertindak."
+
+#: ./templates/default/moderation/admin/_case.html.twig:28
+msgid "What was reported"
+msgstr "Apa yang dilaporkan"
+
+#: ./templates/default/moderation/admin/_case.html.twig:36
+msgid "No text. Open the post to see what it holds."
+msgstr "Tiada teks. Buka siaran untuk melihat isinya."
+
+#: ./templates/default/moderation/admin/_case.html.twig:38
+msgid "Saved copy from when it was first reported."
+msgstr "Salinan disimpan ketika ia mula-mula dilaporkan."
+
+#: ./templates/default/moderation/admin/_case.html.twig:39
+msgid "It no longer exists on the site."
+msgstr "Ia tidak lagi wujud di tapak."
+
+#: ./templates/default/moderation/admin/_case.html.twig:40
+msgid "It has been edited since."
+msgstr "Ia telah disunting sejak itu."
+
+#: ./templates/default/moderation/admin/_case.html.twig:41
+msgid "Open the profile"
+msgstr "Buka profil"
+
+#: ./templates/default/moderation/admin/_case.html.twig:41
+msgid "Open it on the site"
+msgstr "Buka di tapak"
+
+#: ./templates/default/moderation/admin/_case.html.twig:43
+msgid "Removed"
+msgstr "Dialih keluar"
+
+#: ./templates/default/moderation/admin/_case.html.twig:49
+#, php-format
+msgid "Reports (%d)"
+msgstr "Laporan (%d)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:55
+msgid "(account deleted)"
+msgstr "(akaun dipadam)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:56
+#: ./templates/default/moderation/admin/member.html.twig:12
+#, php-format
+msgid "Reports filed: %d · dismissed: %d"
+msgstr "Laporan difailkan: %d · ditolak: %d"
+
+#: ./templates/default/moderation/admin/_case.html.twig:62
+msgid "No context given."
+msgstr "Tiada konteks diberikan."
+
+#: ./templates/default/moderation/admin/_case.html.twig:71
+#, php-format
+msgid "About %s"
+msgstr "Mengenai %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:74
+#: ./templates/default/moderation/admin/member.html.twig:8
+#, php-format
+msgid "Member since %s"
+msgstr "Ahli sejak %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:75
+#, php-format
+msgid "Reported before: %d · Content removed: %d"
+msgstr "Dilaporkan sebelum ini: %d · Kandungan dialih keluar: %d"
+
+#: ./templates/default/moderation/admin/_case.html.twig:76
+#: ./templates/default/moderation/admin/member.html.twig:10
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Banned"
+msgstr "Disekat"
+
+#: ./templates/default/moderation/admin/_case.html.twig:76
+#, php-format
+msgid "since %s"
+msgstr "sejak %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:77
+#: ./templates/default/moderation/admin/member.html.twig:11
+msgid "Administrator"
+msgstr "Pentadbir"
+
+#: ./templates/default/moderation/admin/_case.html.twig:78
+msgid "This account no longer exists."
+msgstr "Akaun ini sudah tiada."
+
+#: ./templates/default/moderation/admin/_case.html.twig:79
+msgid "Not a member of this site: the comment came from another site, so there is no account to ban."
+msgstr "Bukan ahli tapak ini: komen datang dari tapak lain, jadi tiada akaun untuk disekat."
+
+#: ./templates/default/moderation/admin/_case.html.twig:82
+msgid "Moderator notes"
+msgstr "Nota moderator"
+
+#: ./templates/default/moderation/admin/_case.html.twig:82
+msgid "(private)"
+msgstr "(peribadi)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:91
+#: ./templates/default/moderation/admin/_case.html.twig:92
+msgid "Add a note for other moderators"
+msgstr "Tambah nota untuk moderator lain"
+
+#: ./templates/default/moderation/admin/_case.html.twig:94
+msgid "Add note"
+msgstr "Tambah nota"
+
+#: ./templates/default/moderation/admin/_case.html.twig:100
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Actions"
+msgstr "Tindakan"
+
+#: ./templates/default/moderation/admin/_case.html.twig:102
+msgid "Dismiss"
+msgstr "Tolak"
+
+#: ./templates/default/moderation/admin/_case.html.twig:104
+#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:140
+#: ./templates/default/moderation/admin/member.html.twig:22
+#: ./templates/default/moderation/admin/queue.html.twig:66
+#: ./templates/default/moderation/report.html.twig:10
+msgid "Close"
+msgstr "Tutup"
+
+#: ./templates/default/moderation/admin/_case.html.twig:104
+#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:140
+#: ./templates/default/moderation/admin/member.html.twig:22
+#: ./templates/default/moderation/admin/queue.html.twig:66
+#: ./templates/default/moderation/report.html.twig:11
+#: ./templates/default/moderation/report.html.twig:61
+msgid "Cancel"
+msgstr "Batal"
+
+#: ./templates/default/moderation/admin/_case.html.twig:105
+#, php-format
+msgid "Remove this %s?"
+msgstr "Alih keluar %s ini?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:106
+#, php-format
+msgid "It will be hidden from everyone except its author and moderators, and deleted from other servers that received it. %s gets an email with the reason. You can restore it later, but other servers may not show it again."
+msgstr "Ia akan disembunyikan daripada semua orang kecuali penulisnya dan moderator, dan dipadam daripada pelayan lain yang menerimanya. %s mendapat e-mel dengan sebabnya. Anda boleh memulihkannya kemudian, tetapi pelayan lain mungkin tidak memaparkannya semula."
+
+#: ./templates/default/moderation/admin/_case.html.twig:106
+#, php-format
+msgid "It will disappear from the post. %s gets an email with the reason if they are a member here. You can restore it later."
+msgstr "Ia akan hilang daripada siaran. %s mendapat e-mel dengan sebabnya jika dia ahli di sini. Anda boleh memulihkannya kemudian."
+
+#: ./templates/default/moderation/admin/_case.html.twig:107
+#: ./templates/default/moderation/admin/_case.html.twig:108
+#, php-format
+msgid "Remove %s"
+msgstr "Alih keluar %s ini"
+
+#: ./templates/default/moderation/admin/_case.html.twig:113
+#: ./templates/default/moderation/admin/member.html.twig:33
+#, php-format
+msgid "Ban %s…"
+msgstr "Sekat %s…"
+
+#: ./templates/default/moderation/admin/_case.html.twig:115
+#: ./templates/default/moderation/admin/member.html.twig:35
+#, php-format
+msgid "Ban %s?"
+msgstr "Sekat %s?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:116
+#: ./templates/default/moderation/admin/member.html.twig:36
+#, php-format
+msgid "%s will be signed out everywhere right away and will not be able to sign in or post. Their API key and connected apps stop working, and their profile stops being served to other servers."
+msgstr "%s akan dilog keluar di mana-mana serta-merta dan tidak boleh log masuk atau menyiarkan. Kunci API dan aplikasi yang disambungkan berhenti berfungsi, dan profilnya tidak lagi diberikan kepada pelayan lain."
+
+#: ./templates/default/moderation/admin/_case.html.twig:117
+#, php-format
+msgid "Also remove this %s"
+msgstr "Alih keluar juga kandungan ini (%s)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:118
+#: ./templates/default/moderation/admin/member.html.twig:37
+msgid "Also hide everything they have posted"
+msgstr "Sembunyikan juga semua yang telah disiarkannya"
+
+#: ./templates/default/moderation/admin/_case.html.twig:118
+#: ./templates/default/moderation/admin/member.html.twig:37
+msgid "Their profile and posts disappear for everyone but moderators. Lifting the ban brings them back."
+msgstr "Profil dan siarannya hilang untuk semua orang kecuali moderator. Menarik balik sekatan membawanya kembali."
+
+#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/member.html.twig:38
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Reason"
+msgstr "Sebab"
+
+#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/member.html.twig:38
+msgid "(only moderators see this)"
+msgstr "(hanya moderator nampak ini)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:121
+msgid "Email them to say their account was banned, with the reason category"
+msgstr "E-mel mereka untuk memberitahu akaun mereka disekat, dengan kategori sebab"
+
+#: ./templates/default/moderation/admin/_case.html.twig:123
+#: ./templates/default/moderation/admin/member.html.twig:43
+#, php-format
+msgid "Ban %s"
+msgstr "Sekat %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:127
+msgid "Reporters get an email saying their report was reviewed, without your name and without the details."
+msgstr "Pelapor mendapat e-mel yang mengatakan laporan mereka telah disemak, tanpa nama anda dan tanpa butiran."
+
+#: ./templates/default/moderation/admin/_case.html.twig:129
+msgid "Reopen"
+msgstr "Buka semula"
+
+#: ./templates/default/moderation/admin/_case.html.twig:131
+#, php-format
+msgid "Restore %s"
+msgstr "Pulihkan %s ini"
+
+#: ./templates/default/moderation/admin/_case.html.twig:133
+#, php-format
+msgid "Delete this %s permanently?"
+msgstr "Padam %s ini secara kekal?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:134
+msgid "It will be gone for good and can't be restored. The saved copy stays with this report."
+msgstr "Ia akan hilang selama-lamanya dan tidak boleh dipulihkan. Salinan yang disimpan kekal bersama laporan ini."
+
+#: ./templates/default/moderation/admin/_case.html.twig:135
+#: ./templates/default/moderation/admin/_case.html.twig:136
+msgid "Delete permanently"
+msgstr "Padam secara kekal"
+
+#: ./templates/default/moderation/admin/_case.html.twig:141
+#: ./templates/default/moderation/admin/member.html.twig:23
+#: ./templates/default/moderation/admin/queue.html.twig:67
+#, php-format
+msgid "Lift the ban on %s?"
+msgstr "Tarik balik sekatan %s?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:142
+#: ./templates/default/moderation/admin/member.html.twig:24
+#: ./templates/default/moderation/admin/queue.html.twig:68
+msgid "They will be able to sign in and post again, and any posts the ban hid will come back. They get an email saying so."
+msgstr "Mereka boleh log masuk dan menyiarkan semula, dan siaran yang disembunyikan oleh sekatan akan kembali. Mereka mendapat e-mel yang memberitahu hal itu."
+
+#: ./templates/default/moderation/admin/_case.html.twig:143
+#: ./templates/default/moderation/admin/_case.html.twig:144
+#: ./templates/default/moderation/admin/member.html.twig:25
+#: ./templates/default/moderation/admin/member.html.twig:28
+#: ./templates/default/moderation/admin/queue.html.twig:69
+#: ./templates/default/moderation/admin/queue.html.twig:73
+msgid "Lift ban"
+msgstr "Tarik balik sekatan"
+
+#: ./templates/default/moderation/admin/_case.html.twig:150
+#: ./templates/default/moderation/admin/member.html.twig:69
+msgid "History"
+msgstr "Sejarah"
+
+#: ./templates/default/moderation/admin/header.html.twig:6
+msgid "Banned members"
+msgstr "Ahli yang disekat"
+
+#: ./templates/default/moderation/admin/header.html.twig:7
+msgid "Activity log"
+msgstr "Log aktiviti"
+
+#: ./templates/default/moderation/admin/header.html.twig:8
+msgid "Settings"
+msgstr "Tetapan"
+
+#: ./templates/default/moderation/admin/header.html.twig:12
+msgid "Moderation sections"
+msgstr "Bahagian penyederhanaan"
+
+#: ./templates/default/moderation/admin/log.html.twig:4
+msgid "Someone"
+msgstr "Seseorang"
+
+#: ./templates/default/moderation/admin/log.html.twig:8
+#, php-format
+msgid "%s reported this"
+msgstr "%s melaporkan ini"
+
+#: ./templates/default/moderation/admin/log.html.twig:9
+#, php-format
+msgid "%s dismissed the report"
+msgstr "%s menolak laporan"
+
+#: ./templates/default/moderation/admin/log.html.twig:10
+#, php-format
+msgid "%s removed the content"
+msgstr "%s mengalih keluar kandungan"
+
+#: ./templates/default/moderation/admin/log.html.twig:11
+#, php-format
+msgid "%s banned the member"
+msgstr "%s menyekat ahli"
+
+#: ./templates/default/moderation/admin/log.html.twig:12
+#, php-format
+msgid "%s reopened the report"
+msgstr "%s membuka semula laporan"
+
+#: ./templates/default/moderation/admin/log.html.twig:13
+#, php-format
+msgid "%s restored the content"
+msgstr "%s memulihkan kandungan"
+
+#: ./templates/default/moderation/admin/log.html.twig:14
+#, php-format
+msgid "%s deleted the content permanently"
+msgstr "%s memadam kandungan secara kekal"
+
+#: ./templates/default/moderation/admin/log.html.twig:15
+#, php-format
+msgid "%s lifted the ban"
+msgstr "%s menarik balik sekatan"
+
+#: ./templates/default/moderation/admin/log.html.twig:16
+#, php-format
+msgid "%s added a note"
+msgstr "%s menambah nota"
+
+#: ./templates/default/moderation/admin/log.html.twig:20
+msgid "View report"
+msgstr "Lihat laporan"
+
+#: ./templates/default/moderation/admin/member.html.twig:8
+msgid "Profile"
+msgstr "Profil"
+
+#: ./templates/default/moderation/admin/member.html.twig:19
+#, php-format
+msgid "Banned on %s"
+msgstr "Disekat pada %s"
+
+#: ./templates/default/moderation/admin/member.html.twig:19
+#: ./templates/default/moderation/admin/queue.html.twig:63
+#, php-format
+msgid "by %s"
+msgstr "oleh %s"
+
+#: ./templates/default/moderation/admin/member.html.twig:20
+#: ./templates/default/moderation/admin/queue.html.twig:64
+msgid "No reason recorded"
+msgstr "Tiada sebab direkodkan"
+
+#: ./templates/default/moderation/admin/member.html.twig:21
+msgid "Their profile and posts are hidden."
+msgstr "Profil dan siarannya disembunyikan."
+
+#: ./templates/default/moderation/admin/member.html.twig:40
+msgid "Email them to say their account was banned"
+msgstr "E-mel mereka untuk memberitahu akaun mereka disekat"
+
+#: ./templates/default/moderation/admin/member.html.twig:48
+#, php-format
+msgid "Reports about %s (%d)"
+msgstr "Laporan tentang %s (%d)"
+
+#: ./templates/default/moderation/admin/member.html.twig:50
+msgid "No reports."
+msgstr "Tiada laporan."
+
+#: ./templates/default/moderation/admin/member.html.twig:50
+msgid "Nobody has reported this member or anything they posted."
+msgstr "Tiada sesiapa melaporkan ahli ini atau apa-apa yang disiarkannya."
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "What"
+msgstr "Apa"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Reasons"
+msgstr "Sebab-sebab"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Reported"
+msgstr "Dilaporkan"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Outcome"
+msgstr "Hasil"
+
+#: ./templates/default/moderation/admin/menu.html.twig:5
+#, php-format
+msgid "%d report waiting"
+msgid_plural "%d reports waiting"
+msgstr[0] "%d laporan menunggu"
+
+#: ./templates/default/moderation/admin/pager.html.twig:3
+msgid "Pages"
+msgstr "Halaman"
+
+#: ./templates/default/moderation/admin/pager.html.twig:4
+msgid "Newer"
+msgstr "Lebih baharu"
+
+#: ./templates/default/moderation/admin/pager.html.twig:5
+#, php-format
+msgid "%d–%d of %d"
+msgstr "%d–%d daripada %d"
+
+#: ./templates/default/moderation/admin/pager.html.twig:6
+msgid "Older"
+msgstr "Lebih lama"
+
+#: ./templates/default/moderation/admin/queue.html.twig:7
+#: ./templates/default/moderation/admin/queue.html.twig:38
+msgid "Unresolved reports"
+msgstr "Laporan yang belum selesai"
+
+#: ./templates/default/moderation/admin/queue.html.twig:7
+#: ./templates/default/moderation/admin/queue.html.twig:38
+msgid "Resolved reports"
+msgstr "Laporan yang diselesaikan"
+
+#: ./templates/default/moderation/admin/queue.html.twig:10
+msgid "Nothing waiting."
+msgstr "Tiada yang menunggu."
+
+#: ./templates/default/moderation/admin/queue.html.twig:10
+msgid "New reports from members will show up here."
+msgstr "Laporan baharu daripada ahli akan muncul di sini."
+
+#: ./templates/default/moderation/admin/queue.html.twig:11
+msgid "Nothing resolved yet."
+msgstr "Belum ada yang diselesaikan."
+
+#: ./templates/default/moderation/admin/queue.html.twig:11
+msgid "Reports you dismiss or act on move here."
+msgstr "Laporan yang anda tolak atau ambil tindakan akan berpindah ke sini."
+
+#: ./templates/default/moderation/admin/queue.html.twig:25
+#, php-format
+msgid "%d report"
+msgid_plural "%d reports"
+msgstr[0] "%d laporan"
+
+#: ./templates/default/moderation/admin/queue.html.twig:41
+msgid "Choose a report"
+msgstr "Pilih laporan"
+
+#: ./templates/default/moderation/admin/queue.html.twig:41
+msgid "Pick one from the list to see what was reported and decide what to do."
+msgstr "Pilih satu daripada senarai untuk melihat apa yang dilaporkan dan memutuskan apa yang perlu dibuat."
+
+#: ./templates/default/moderation/admin/queue.html.twig:49
+msgid "Nobody is banned."
+msgstr "Tiada sesiapa disekat."
+
+#: ./templates/default/moderation/admin/queue.html.twig:49
+msgid "Members you ban will be listed here, and you can lift a ban at any time."
+msgstr "Ahli yang anda sekat akan disenaraikan di sini, dan anda boleh menarik balik sekatan pada bila-bila masa."
+
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Member"
+msgstr "Ahli"
+
+#: ./templates/default/moderation/admin/queue.html.twig:60
+msgid "posts hidden"
+msgstr "siaran disembunyikan"
+
+#: ./templates/default/moderation/admin/queue.html.twig:89
+msgid "Nothing has happened yet."
+msgstr "Belum ada apa-apa yang berlaku."
+
+#: ./templates/default/moderation/admin/queue.html.twig:89
+msgid "Every report and every moderator action is recorded here. Only administrators can see it."
+msgstr "Setiap laporan dan setiap tindakan moderator direkodkan di sini. Hanya pentadbir boleh melihatnya."
+
+#: ./templates/default/moderation/admin/settings.html.twig:4
+msgid "Contact address for appeals"
+msgstr "Alamat hubungan untuk rayuan"
+
+#: ./templates/default/moderation/admin/settings.html.twig:5
+msgid "A member whose post was removed, or who was banned, is told they can write to this address."
+msgstr "Ahli yang siarannya dialih keluar, atau yang disekat, diberitahu bahawa mereka boleh menulis ke alamat ini."
+
+#: ./templates/default/moderation/admin/settings.html.twig:6
+#, php-format
+msgid "Left empty, it is %s."
+msgstr "Jika dibiarkan kosong, ia ialah %s."
+
+#: ./templates/default/moderation/admin/settings.html.twig:7
+msgid "No address is set, and the site has no sending address either: the mails will not name one."
+msgstr "Tiada alamat ditetapkan, dan tapak juga tiada alamat penghantaran: e-mel tidak akan menyebut sebarang alamat."
+
+#: ./templates/default/moderation/admin/settings.html.twig:9
+msgid "Email administrators about each new report"
+msgstr "E-mel pentadbir tentang setiap laporan baharu"
+
+#: ./templates/default/moderation/admin/settings.html.twig:9
+msgid "Reports about child safety, threats or self-harm are marked urgent in the subject."
+msgstr "Laporan tentang keselamatan kanak-kanak, ugutan atau mencederakan diri ditandakan segera dalam subjek."
+
+#: ./templates/default/moderation/admin/settings.html.twig:11
+msgid "Save settings"
+msgstr "Simpan tetapan"
+
+#: ./templates/default/moderation/admin/settings.html.twig:14
+msgid "What this cannot do for you"
+msgstr "Apa yang tidak dapat dilakukan ini untuk anda"
+
+#: ./templates/default/moderation/admin/settings.html.twig:15
+msgid "Some reports carry legal duties for whoever runs the site: above all anything involving the safety of a child, and in many places credible threats, copyright notices and requests about personal data. Removing a post or banning a member here does not report anything to anyone, and deleting content permanently can destroy evidence you are required to keep. If you are unsure, take the content down (which keeps it) and get advice before deleting."
+msgstr "Sesetengah laporan membawa kewajipan undang-undang kepada pengendali tapak: terutamanya apa-apa yang melibatkan keselamatan kanak-kanak, dan di banyak tempat ugutan yang boleh dipercayai, notis hak cipta dan permintaan tentang data peribadi. Mengalih keluar siaran atau menyekat ahli di sini tidak melaporkan apa-apa kepada sesiapa, dan memadam kandungan secara kekal boleh memusnahkan bukti yang anda wajib simpan. Jika anda tidak pasti, turunkan kandungan itu (yang menyimpannya) dan dapatkan nasihat sebelum memadam."
+
+#: ./templates/default/moderation/report.html.twig:5
+msgid "Thanks. We've got it."
+msgstr "Terima kasih. Kami telah menerimanya."
+
+#: ./templates/default/moderation/report.html.twig:6
+msgid "A moderator will review your report. We'll email you when it has been looked at. We won't share your name with the person you reported."
+msgstr "Seorang moderator akan menyemak laporan anda. Kami akan e-mel anda apabila ia telah disemak. Kami tidak akan berkongsi nama anda dengan orang yang dilaporkan."
+
+#: ./templates/default/moderation/report.html.twig:7
+msgid "If someone is in immediate danger, contact your local emergency services."
+msgstr "Jika seseorang berada dalam bahaya serta-merta, hubungi perkhidmatan kecemasan tempatan anda."
+
+#: ./templates/default/moderation/report.html.twig:8
+msgid "Done"
+msgstr "Selesai"
+
+#: ./templates/default/moderation/report.html.twig:9
+#: ./templates/default/moderation/report.html.twig:66
+msgid "Back"
+msgstr "Kembali"
+
+#: ./templates/default/moderation/report.html.twig:12
+msgid "Something went wrong and your report wasn't sent. Please try again."
+msgstr "Sesuatu tidak kena dan laporan anda tidak dihantar. Sila cuba lagi."
+
+#: ./templates/default/moderation/report.html.twig:22
+msgid "Step 1 of 2"
+msgstr "Langkah 1 daripada 2"
+
+#: ./templates/default/moderation/report.html.twig:22
+msgid "What's going on?"
+msgstr "Apa yang berlaku?"
+
+#: ./templates/default/moderation/report.html.twig:36
+msgid "Step 2 of 2"
+msgstr "Langkah 2 daripada 2"
+
+#: ./templates/default/moderation/report.html.twig:36
+msgid "Add context"
+msgstr "Tambah konteks"
+
+#: ./templates/default/moderation/report.html.twig:43
+msgid "Anything the moderators should know?"
+msgstr "Ada apa-apa yang moderator patut tahu?"
+
+#: ./templates/default/moderation/report.html.twig:43
+msgid "(optional)"
+msgstr "(pilihan)"
+
+#: ./templates/default/moderation/report.html.twig:46
+msgid "What happened, and where to look."
+msgstr "Apa yang berlaku, dan di mana hendak melihat."
+
+#: ./templates/default/moderation/report.html.twig:50
+msgid "Your report goes to this site's moderators."
+msgstr "Laporan anda dihantar kepada moderator tapak ini."
+
+#: ./templates/default/moderation/report.html.twig:51
+#, php-format
+msgid "%s won't be told who reported them."
+msgstr "%s tidak akan diberitahu siapa yang melaporkannya."
+
+#: ./templates/default/moderation/report.html.twig:62
+msgid "Send report"
+msgstr "Hantar laporan"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "a comment by %s"
+msgstr "komen oleh %s"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "the profile of %s"
+msgstr "profil %s"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "a post by %s"
+msgstr "siaran oleh %s"
+
+#: ./templates/email-text/moderation/mail.txt.twig:6
+#: ./templates/email/moderation/mail.html.twig:9
+#, php-format
+msgid "If you think this is a mistake, you can write to %s."
+msgstr "Jika anda rasa ini satu kesilapan, anda boleh menulis kepada %s."
+
+#: ./templates/email-text/moderation/mail.txt.twig:6
+#: ./templates/email/moderation/mail.html.twig:9
+msgid "If you think this is a mistake, you can contact the site's administrators."
+msgstr "Jika anda rasa ini satu kesilapan, anda boleh menghubungi pentadbir tapak."
+
+#: ./templates/email-text/moderation/mail.txt.twig:7
+#: ./templates/email/moderation/mail.html.twig:10
+#, php-format
+msgid "You got this email because you reported something on %s."
+msgstr "Anda menerima e-mel ini kerana anda melaporkan sesuatu di %s."
+
+#: ./templates/email-text/moderation/mail.txt.twig:8
+#: ./templates/email/moderation/mail.html.twig:11
+#, php-format
+msgid "You got this email because it is about your account on %s."
+msgstr "Anda menerima e-mel ini kerana ia berkenaan akaun anda di %s."
+
+#: ./templates/email-text/moderation/mail.txt.twig:10
+#: ./templates/email/moderation/mail.html.twig:14
+msgid "Thanks for your report"
+msgstr "Terima kasih atas laporan anda"
+
+#: ./templates/email-text/moderation/mail.txt.twig:11
+#: ./templates/email-text/moderation/mail.txt.twig:16
+#: ./templates/email/moderation/mail.html.twig:13
+#: ./templates/email/moderation/mail.html.twig:15
+#: ./templates/email/moderation/mail.html.twig:19
+#: ./templates/email/moderation/mail.html.twig:21
+#, php-format
+msgid "You reported %s on %s."
+msgstr "Anda melaporkan %s di %s."
+
+#: ./templates/email-text/moderation/mail.txt.twig:12
+#: ./templates/email/moderation/mail.html.twig:16
+msgid "A moderator will review it. We'll email you when it has been looked at."
+msgstr "Seorang moderator akan menyemaknya. Kami akan e-mel anda apabila ia telah disemak."
+
+#: ./templates/email-text/moderation/mail.txt.twig:13
+#: ./templates/email/moderation/mail.html.twig:17
+msgid "We won't share your name with the person you reported."
+msgstr "Kami tidak akan berkongsi nama anda dengan orang yang anda laporkan."
+
+#: ./templates/email-text/moderation/mail.txt.twig:15
+#: ./templates/email/moderation/mail.html.twig:20
+msgid "Your report has been reviewed"
+msgstr "Laporan anda telah disemak"
+
+#: ./templates/email-text/moderation/mail.txt.twig:17
+#: ./templates/email/moderation/mail.html.twig:22
+msgid "Our moderators reviewed it and have taken action."
+msgstr "Moderator kami telah menyemaknya dan telah mengambil tindakan."
+
+#: ./templates/email-text/moderation/mail.txt.twig:17
+#: ./templates/email/moderation/mail.html.twig:22
+msgid "Our moderators reviewed it and didn't find that it breaks this site's rules, so no action was taken."
+msgstr "Moderator kami telah menyemaknya dan tidak mendapati ia melanggar peraturan tapak ini, jadi tiada tindakan diambil."
+
+#: ./templates/email-text/moderation/mail.txt.twig:18
+#: ./templates/email/moderation/mail.html.twig:23
+#, php-format
+msgid "Thank you for helping to keep %s safe."
+msgstr "Terima kasih kerana membantu memastikan %s selamat."
+
+#: ./templates/email-text/moderation/mail.txt.twig:20
+#: ./templates/email/moderation/mail.html.twig:25
+#, php-format
+msgid "The moderators of %s have removed a comment of yours."
+msgstr "Moderator %s telah mengalih keluar komen anda."
+
+#: ./templates/email-text/moderation/mail.txt.twig:20
+#: ./templates/email/moderation/mail.html.twig:25
+#, php-format
+msgid "The moderators of %s have removed a post of yours. You can still see it when you are signed in; nobody else can."
+msgstr "Moderator %s telah mengalih keluar siaran anda. Anda masih boleh melihatnya apabila anda log masuk; tiada orang lain boleh."
+
+#: ./templates/email-text/moderation/mail.txt.twig:21
+#: ./templates/email/moderation/mail.html.twig:27
+msgid "Your comment was removed"
+msgstr "Komen anda telah dialih keluar"
+
+#: ./templates/email-text/moderation/mail.txt.twig:21
+#: ./templates/email/moderation/mail.html.twig:27
+msgid "Your post was removed"
+msgstr "Siaran anda telah dialih keluar"
+
+#: ./templates/email-text/moderation/mail.txt.twig:24
+#: ./templates/email-text/moderation/mail.txt.twig:41
+#: ./templates/email-text/moderation/mail.txt.twig:53
+#: ./templates/email/moderation/mail.html.twig:30
+#: ./templates/email/moderation/mail.html.twig:49
+#: ./templates/email/moderation/mail.html.twig:63
+#, php-format
+msgid "Reason: %s."
+msgstr "Sebab: %s."
+
+#: ./templates/email-text/moderation/mail.txt.twig:29
+#: ./templates/email/moderation/mail.html.twig:35
+#, php-format
+msgid "The moderators of %s have put back a comment of yours that had been removed."
+msgstr "Moderator %s telah memulihkan komen anda yang telah dialih keluar."
+
+#: ./templates/email-text/moderation/mail.txt.twig:29
+#: ./templates/email/moderation/mail.html.twig:35
+#, php-format
+msgid "The moderators of %s have put back a post of yours that had been removed."
+msgstr "Moderator %s telah memulihkan siaran anda yang telah dialih keluar."
+
+#: ./templates/email-text/moderation/mail.txt.twig:30
+#: ./templates/email/moderation/mail.html.twig:37
+msgid "Your comment was restored"
+msgstr "Komen anda telah dipulihkan"
+
+#: ./templates/email-text/moderation/mail.txt.twig:30
+#: ./templates/email/moderation/mail.html.twig:37
+msgid "Your post was restored"
+msgstr "Siaran anda telah dipulihkan"
+
+#: ./templates/email-text/moderation/mail.txt.twig:34
+#: ./templates/email/moderation/mail.html.twig:41
+msgid "See it"
+msgstr "Lihat"
+
+#: ./templates/email-text/moderation/mail.txt.twig:37
+#: ./templates/email/moderation/mail.html.twig:44
+#, php-format
+msgid "The moderators of %s have banned your account. You can no longer sign in or post."
+msgstr "Moderator %s telah menyekat akaun anda. Anda tidak lagi boleh log masuk atau menyiarkan."
+
+#: ./templates/email-text/moderation/mail.txt.twig:38
+#: ./templates/email/moderation/mail.html.twig:46
+msgid "Your account has been banned"
+msgstr "Akaun anda telah disekat"
+
+#: ./templates/email-text/moderation/mail.txt.twig:45
+#: ./templates/email/moderation/mail.html.twig:53
+#, php-format
+msgid "The moderators of %s have lifted the ban on your account. You can sign in again."
+msgstr "Moderator %s telah menarik balik sekatan akaun anda. Anda boleh log masuk semula."
+
+#: ./templates/email-text/moderation/mail.txt.twig:46
+#: ./templates/email/moderation/mail.html.twig:55
+msgid "Your ban has been lifted"
+msgstr "Sekatan anda telah ditarik balik"
+
+#: ./templates/email-text/moderation/mail.txt.twig:48
+#: ./templates/email/moderation/mail.html.twig:57
+msgid "Sign in"
+msgstr "Log masuk"
+
+#: ./templates/email-text/moderation/mail.txt.twig:50
+#: ./templates/email/moderation/mail.html.twig:59
+#, php-format
+msgid "A member reported %s."
+msgstr "Seorang ahli melaporkan %s."
+
+#: ./templates/email-text/moderation/mail.txt.twig:51
+#: ./templates/email/moderation/mail.html.twig:61
+msgid "An urgent report needs review"
+msgstr "Laporan segera perlu disemak"
+
+#: ./templates/email-text/moderation/mail.txt.twig:51
+#: ./templates/email/moderation/mail.html.twig:61
+msgid "A new report needs review"
+msgstr "Laporan baharu perlu disemak"
+
+#: ./templates/email-text/moderation/mail.txt.twig:55
+#: ./templates/email/moderation/mail.html.twig:65
+msgid "What they told us:"
+msgstr "Apa yang mereka beritahu kami:"
+
+#: ./templates/email-text/moderation/mail.txt.twig:59
+#: ./templates/email/moderation/mail.html.twig:69
+msgid "Open in the moderation queue"
+msgstr "Buka dalam baris gilir penyederhanaan"
+
+#: ./templates/email/moderation/mail.html.twig:13
+#, php-format
+msgid "We received your report to %s"
+msgstr "Kami menerima laporan anda kepada %s"
+
+#: ./templates/email/moderation/mail.html.twig:19
+#, php-format
+msgid "Your report to %s has been reviewed"
+msgstr "Laporan anda kepada %s telah disemak"
+
+#: ./templates/email/moderation/mail.html.twig:26
+#, php-format
+msgid "Your comment on %s was removed"
+msgstr "Komen anda di %s telah dialih keluar"
+
+#: ./templates/email/moderation/mail.html.twig:26
+#, php-format
+msgid "Your post on %s was removed"
+msgstr "Siaran anda di %s telah dialih keluar"
+
+#: ./templates/email/moderation/mail.html.twig:36
+#, php-format
+msgid "Your comment on %s was restored"
+msgstr "Komen anda di %s telah dipulihkan"
+
+#: ./templates/email/moderation/mail.html.twig:36
+#, php-format
+msgid "Your post on %s was restored"
+msgstr "Siaran anda di %s telah dipulihkan"
+
+#: ./templates/email/moderation/mail.html.twig:45
+#, php-format
+msgid "Your account on %s has been banned"
+msgstr "Akaun anda di %s telah disekat"
+
+#: ./templates/email/moderation/mail.html.twig:54
+#, php-format
+msgid "Your account on %s is no longer banned"
+msgstr "Akaun anda di %s tidak lagi disekat"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "Urgent: new report on %s: %s"
+msgstr "Segera: laporan baharu di %s: %s"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "New report on %s: %s"
+msgstr "Laporan baharu di %s: %s"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "You got this email because you are an administrator of %s. The moderation settings say whether administrators are emailed about new reports."
+msgstr "Anda menerima e-mel ini kerana anda pentadbir %s. Tetapan penyederhanaan menentukan sama ada pentadbir di-e-mel tentang laporan baharu."
+

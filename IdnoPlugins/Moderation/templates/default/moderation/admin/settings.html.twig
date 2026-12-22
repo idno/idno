@@ -1,0 +1,16 @@
+{{ idno_include('moderation/admin/header', {tab: tab, open_count: open_count, banned_count: banned_count}) }}
+<form class="mod-card mod-settings" method="post" action="{{ url|http_url }}">
+    {% if fixed %}<p class="mod-alert" role="note">{{ t("These settings are fixed by the site's configuration.") }}</p>{% endif %}
+    <label class="mod-label" for="moderation_contact_email">{{ t('Contact address for appeals') }}</label>
+    <p class="mod-muted" id="mod-contact-help">{{ t('A member whose post was removed, or who was banned, is told they can write to this address.') }}
+        {% if not contact and effective_contact %}{{ t('Left empty, it is %s.', [effective_contact]) }}{% endif %}
+        {% if not effective_contact %}<strong>{{ t('No address is set, and the site has no sending address either: the mails will not name one.') }}</strong>{% endif %}</p>
+    <input id="moderation_contact_email" class="mod-input" type="email" name="moderation_contact_email" value="{{ contact }}"{% if fixed %} disabled{% endif %} aria-describedby="mod-contact-help">
+    <label class="mod-check"><input type="checkbox" name="moderation_notify_admins" value="1"{% if notify %} checked{% endif %}{% if fixed %} disabled{% endif %}> <span><strong>{{ t('Email administrators about each new report') }}</strong><small>{{ t('Reports about child safety, threats or self-harm are marked urgent in the subject.') }}</small></span></label>
+    {{ form_token(url) }}
+    <button type="submit" class="mod-btn mod-btn-primary"{% if fixed %} disabled{% endif %}>{{ t('Save settings') }}</button>
+</form>
+<div class="mod-card">
+    <h3 class="mod-card-title">{{ t('What this cannot do for you') }}</h3>
+    <p>{{ t('Some reports carry legal duties for whoever runs the site: above all anything involving the safety of a child, and in many places credible threats, copyright notices and requests about personal data. Removing a post or banning a member here does not report anything to anyone, and deleting content permanently can destroy evidence you are required to keep. If you are unsure, take the content down (which keeps it) and get advice before deleting.') }}</p>
+</div>

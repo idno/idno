@@ -1,0 +1,39 @@
+{
+    "formFields": {
+        "name": {
+            "type": "text",
+            "name": "name",
+            "id": "inputName",
+            "description": "Your name"
+        },
+        "email": {
+            "type": "email",
+            "name": "email",
+            "id": "inputEmail",
+            "description": "Your email address"
+        },
+        "current_password": {
+            "type": "password",
+            "name": "current_password",
+            "id": "inputCurrentPassword",
+            "autocomplete": "off",
+            "description": "Current password"
+        },
+        "password": {
+            "type": "password",
+            "name": "password",
+            "id": "inputPassword",
+            "autocomplete": "off",
+            "description": "Password"
+        },
+        "timezone": {
+            "type": "select",
+            "multiple": false,
+            "name": "timezone",
+            "id": "inputTimezone",
+            "description": "Timezone"
+        }
+    },
+    "title": "Account settings",
+    "messages": []
+}

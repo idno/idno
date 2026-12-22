@@ -1,10 +1,13 @@
 <?php
 
     /**
-     * Idno webmention client.
+     * The webmention client Idno sends and discovers webmentions with.
      *
-     * This class extends the IndieWeb webmention client and better integrates it
-     * with Idno core.
+     * It is the IndieWeb library's client with its three HTTP calls (POST, HEAD, GET) replaced by
+     * Webservice::safeSend(). The pages being mentioned and the endpoints they name are chosen by other
+     * people, so every request goes through the remote client, which refuses addresses that point back
+     * into your own network. Each call returns the array shape the library expects: `code`, `headers`,
+     * and, as the call needs them, `body` and `url` (the address after redirects).
      *
      * @package    idno
      * @subpackage core

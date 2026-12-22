@@ -1,189 +1,166 @@
 # Syndication and webmentions
 
-After this page you will be able to write a plugin that copies posts to another service, record where a copy
-went, and send and receive webmentions.
+This page is for a plugin that sends a member's posts to another service, and for a content type or page that talks to other sites with webmentions.
 
-Idno follows the IndieWeb idea called **POSSE**: publish on your own site, syndicate elsewhere. A member writes
-a post on their site and chooses which other services should get a copy. A **syndication plugin** makes one
-service available.
+Idno follows the IndieWeb idea called **POSSE**: publish on your own site, syndicate elsewhere. A member writes a post here and chooses which other services get a copy. A **webmention** is how one website tells another "I linked to you", and it is what makes replies and likes work between independent sites.
 
-## How syndication works
+## Syndication
 
-1. A syndication plugin **registers a service**, saying which kinds of post it can take.
-2. A post's edit form draws a button for each service that takes its kind. The form calls
-   `$this->drawSyndication('note', ...)`; see [Content types](content-types.md#6-the-templates).
-3. When the post is published, Idno puts one event in [the queue](queue.md) for each service the member switched
-   on. The event is named `post/<kind>/<service>`, for example `post/note/webhooks`.
-4. The plugin listens for that event, sends the post to the service, and records the address of the copy on the
-   post.
+### How a post reaches a service
 
-The **kind** is what the post's `getActivityStreamsObjectType()` returns: `note`, `article`, `image`, `bookmark`,
-`event` and so on.
+1. Your plugin **registers a service** with `Idno\Core\Syndication`, naming the kinds of post it takes. The **kind** is what `getActivityStreamsObjectType()` returns: `note`, `article`, `image`, `event` and so on.
+2. The edit form of each of those kinds draws a button for the service, for a member the service is switched on for.
+3. The member ticks it and publishes. `Entity::publish()` saves the post and calls `syndicate()`, which triggers `post/<kind>` and `syndicate`. For each service or account the member ticked, the `Syndication` component queues one event named `post/<kind>/<service>`, for example `post/note/bananagram`.
+4. Your listener hears that event, sends the post, and records the address of the copy on it.
 
-## Writing a syndication plugin
+Nothing is queued for a draft, during an import, or outside a page (a script or a cron job has no form to read).
 
-The bundled Webhooks plugin is a complete, small example (`IdnoPlugins/Webhooks/Main.php`). The pattern:
+### Registering a service
 
-```php
-function registerEventHooks()
-{
-    $site = \Idno\Core\Idno::site();
+Register in `registerEventHooks()` of your `Main`, as the Webhooks plugin does:
 
-    // 1. Register the service
-    $site->syndication()->registerService('bananagram', function () {
-        return $this->isConnected();
-    }, ['note', 'article']);
+    function registerEventHooks()
+    {
+        \Idno\Core\Idno::site()->syndication()->registerService('bananagram', function () {
+            $member = \Idno\Core\Idno::site()->session()->currentUser();
 
-    // 2. Register the accounts the member can post to
-    if ($site->session()->isLoggedIn()) {
-        $accounts = $site->session()->currentUser()->bananagram_accounts;
-        foreach ((array) $accounts as $account) {
-            $site->syndication()->registerServiceAccount('bananagram', $account['username'], $account['name']);
+            return $member && !empty($member->bananagram_token);
+        }, ['note', 'article']);
+    }
+
+* `registerService($service, $checker, $content_types)` takes the service's name (made lower case), a function that says whether the signed-in member has the service switched on, and the kinds it takes. Idno calls the function when it draws a form, not while your plugin loads, so it may read the member. Here the member has connected an account, whose token you keep on the member, never printed. See [Storing and finding data](data.md).
+* `registerServiceAccount($service, $username, $display_name)` adds an account, and the member gets one button for each. Accounts are registered while plugins load, before anyone is known, so they are the site's, as Webhooks does for each hook an administrator saved. The `$username` comes back as `syndication_account` in the event. A service with no accounts has one button, and `syndication_account` is `false`.
+
+Each edit form draws the choices with a line like this one from the Status plugin. A content type of your own adds the line to its form with its own kind:
+
+    {{ idno_include('content/syndication', {services: syndication_services('note'), content_type: 'note', posseLinks: object.getPosseLinks()}) }}
+
+The generic button is enough. To change it, add `content/syndication/<service>.html.twig` to your plugin's `templates/default/` folder, or `content/syndication/icon/<service>.html.twig` for an icon. A service that already has a copy of the post is shown disabled.
+
+### Sending the post
+
+Write the listener as a service in `Service/`. The site's HTTP client suits a service's own fixed API; see [Making outbound HTTP requests](http.md).
+
+    #[AsEventListener(event: 'post/note/bananagram')]
+    #[AsEventListener(event: 'post/article/bananagram')]
+    public function send(Event $event): void
+    {
+        $post = $event->data()['object'] ?? null;
+        if (!$post instanceof Entity || !$post->isPublic()) {
+            return;
+        }
+        $member = $post->getOwner();
+        if (!$member || empty($member->bananagram_token)) {
+            return;
+        }
+
+        $response = $this->client->request('POST', 'https://api.bananagram.example/v1/posts', [
+            'auth_bearer' => (string) $member->bananagram_token,
+            'json'        => ['text' => $post->getPublicTitle() . ' ' . $post->getSyndicationURL()],
+            'timeout'     => 15,
+        ]);
+        if ($response->getStatusCode() !== 201) {
+            return;
+        }
+        $address = UrlValidator::httpUrl($response->toArray(false)['url'] ?? '');
+        if ($address === '') {
+            return;
+        }
+
+        // The queue holds the post as it was when the member published: read it again before saving
+        $current = $post::getByID($post->getID());
+        if ($current instanceof Entity) {
+            $current->setPosseLink('bananagram', $address, 'Bananagram');
+            $current->save();
         }
     }
 
-    // 3. Send the post when asked to
-    $send = function (\Idno\Core\Event $event) {
-        $data   = $event->data();
-        $object = $data['object'];
+`$this->client` is a `Symfony\Contracts\HttpClient\HttpClientInterface` taken in the constructor of a `final` service ([Services](services.md)). `Entity` is `Idno\Common\Entity`, `Event` is `Idno\Core\Event` and `UrlValidator` is `Idno\Core\UrlValidator`. The attribute is explained in [Events](events.md#listening-from-a-service).
 
-        if (!\Idno\Core\Idno::site()->config()->isPublicSite()) {
-            return;    // A private site tells no other server what its members post
-        }
+The event carries `object` (the post), `object_type` and `syndication_account`.
 
-        // $data['syndication_account'] is the username the member chose,
-        // or false when the service was chosen without an account
-        $address_of_copy = $this->postToBananagram($object, $data['syndication_account']);
+### Recording the copy
 
-        if ($address_of_copy) {
-            $object->setPosseLink('bananagram', $address_of_copy, $data['syndication_account']);
-            $object->save();
-        }
-    };
+`setPosseLink($service, $url, $identifier = '', $item_id = '', $account_id = '', $other_properties = [])` adds the address of a copy to the post. It saves nothing, so call `save()` after, and it returns `false` for an empty service or address. Pass the account's `$data['syndication_account']` as `$account_id` and its button stays disabled once there is a copy.
 
-    $site->events()->addListener('post/note/bananagram', $send);
-    $site->events()->addListener('post/article/bananagram', $send);
-}
-```
-
-`isConnected()` and `postToBananagram()` stand for your own code.
-
-* **`registerService($service, $checker, $content_types)`**: the name of the service (it is made lower case), a
-  function that returns whether the service is usable for the member who is signed in, and the kinds of post it
-  takes.
-* **`registerServiceAccount($service, $username, $display_name)`**: one account on the service. A member with two
-  accounts gets two buttons. The `$username` comes back to you as `syndication_account` in the event
-  (which is `false` for a service that has no accounts registered).
-* **`setPosseLink($service, $url, $identifier)`**: records where the copy is. Themes show these links on the post,
-  marked up as `u-syndication`, and feeds include them.
+The post's page then lists its copies under "Also on:". Each is a link marked `u-syndication`, and `rel="syndication"` on the post's own page, so other sites can see where the copies are. The `content/syndication/links` template draws it inside `entity/shell`, and prints only an http or https address. The Webhooks plugin records none: it posts and reads no answer.
 
 ### Things to get right
 
-* **The listener usually runs in the queue**, later and outside the member's request. Don't rely on the request:
-  read what you need from the event's data and from the post.
-* **Send what a visitor may see.** Use `$object->getPublicTitle()` and `$object->publicLocation()`, not
-  `getTitle()` and the stored location, because some posts show less to visitors than to their author. And only
-  syndicate a post that is public and published.
-* **Respect private sites.** Ask `\Idno\Core\Idno::site()->config()->isPublicSite()` before sending anything.
-* **Removing copies.** When a post is deleted, Idno triggers `delete/<kind>` and `unsyndicate`. Listen if your
-  service lets you take the copy down.
-* **Deleting an account** deletes all its posts. While that is going on,
-  `\Idno\Core\AccountContent::removalInProgress()` is true and `unsyndicate` is not triggered. If your plugin
-  listens for `delete` directly to tell another server, check it first and do nothing.
-* **Keep tokens secret.** Store a member's access token for the service on the member, and never print it. See
-  [Settings](settings.md#a-members-settings).
-
-### Connecting an account
-
-How a member connects their account is up to the service; usually it is OAuth. Give the member a page under
-`/account/` for it (see [Settings](settings.md#a-members-settings)). The Atmosphere plugin's
-`Pages/` folder is a full OAuth example.
+* **The listener usually runs in the queue**, later, as the member who published, and outside their request. Take what you need from the event and the post. With the default queue it runs at once.
+* **Idno does not check who may see the post.** It queues the event for any access. Check `isPublic()` before you make a public copy, and send what a visitor may read: `getPublicTitle()`, not the stored title.
+* **A private site does not stop it.** The member chose the service for this post, so the Webhooks plugin sends there too ([Private sites](../../admin/private-sites.md)). If your copy would give away more than the member chose, check `\Idno\Core\Idno::site()->config()->isPublicSite()`.
+* **Saving fires `updated`**, so with the ActivityPub plugin on, followers are sent an `Update` of the post. The event carries `was_public`, which says whether the post was published and readable by everybody before the save (`true`, `false`, or `null` when that is not known). Use it to tell a post that has just become public from one that already was.
+* **Taking a copy down.** Deleting a post triggers `delete/<kind>` and `unsyndicate`. Check `\Idno\Core\Idno::announcementsSuppressed()` first and do nothing when it is true, as it is while an account is removed.
 
 ## Webmentions
 
-A **webmention** is how one website tells another "I linked to you". It is what makes replies, likes and
-mentions work between independent sites.
-
 ### Sending
 
-When your kind of post is published and can contain links, tell the linked pages. In `saveDataFromInput()`,
-after a successful `publish()`:
+When a post is public and published, tell the pages its text links to. Call `\Idno\Core\Webmention::queueMentions($pageURL, $text)` after a successful save, and again from `deleteData()`, so that the pages you mentioned hear the post has gone. This is the Recipe plugin of [your first plugin](first-plugin.md), with the call added:
 
-```php
-if ($this->getAccess() == 'PUBLIC') {
-    \Idno\Core\Webmention::queueMentions(
-        $this->getURL(),
-        \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription())
-    );
-}
-```
+    function saveDataFromInput()
+    {
+        // ... read the form and handle a draft, as before ...
+        $this->setPublishStatus('published');
+        if (!$this->publish()) {
+            return false;
+        }
+        if ($this->announcesMentions()) {
+            \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+        }
 
-The first argument is the address of your post, and the second is HTML to look for links in. `queueMentions()`
-puts the sending on the queue (the event `webmention/sendall`), so saving a post that links to many pages
-does not wait for each of them. It queues nothing on a private site or when the request asks for no webmentions
-(`nomention`). With the asynchronous queue the worker sends them; without it they are sent at once. Every
-bundled content type works this way.
-
-Do the same from `deleteData()`, so that sites you mentioned learn the post is gone, but only for a post that
-was public and published: `announcesMentions()` says so, and a draft's address was never public.
-
-```php
-function deleteData()
-{
-    if ($this->announcesMentions()) {
-        \Idno\Core\Webmention::queueMentions(
-            $this->getURL(),
-            \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription())
-        );
+        return true;
     }
-}
-```
 
-Nothing is sent from a private site.
+    function deleteData()
+    {
+        if ($this->announcesMentions()) {
+            \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+        }
+    }
 
-For a post that replies to something, mark the link to it with the class `u-in-reply-to` in what
-`getDescription()` returns, as the Status plugin does. That is how the other site knows your post is a reply
-and not just a mention.
+`$text` is HTML with its addresses made into links: build it here, because the worker has no template. `announcesMentions()` is true for a public post that is published, never for a draft. `queueMentions()` queues the event `webmention/sendall`, so with the asynchronous queue the save makes no request to other sites. It queues nothing on a private site, during an import, or when the request asked for none (`nomention`). A link to another post of your own site needs no webmention: it is recorded on that post at once, even on a private site.
+
+A reply is marked with the class `u-in-reply-to` on its link to the post it answers, as the Status plugin does in `getDescription()`. That is how the other site knows it is a reply and not just a mention. A type that answers a post of this site as a like, a repost or a bookmark overrides `responseProperties()` to say so.
 
 ### Receiving
 
-You don't have to do anything. Every post on the site can receive webmentions. The endpoint is at `/webmention/`,
-and every page of the site advertises it.
+A post of your content type takes webmentions when it has a page: the `addRoute('/recipe/:id/.*', '\Idno\Pages\Entity\View')` line of your plugin's `registerPages()`. You implement nothing else. The site's webmention endpoint is `/webmention/`, advertised on every page. When a mention arrives, `Entity::addWebmentions()` reads the sender's page and stores a `reply`, `like`, `share`, `rsvp` or `mention` as an **annotation**, shown under the post. A sender whose page now answers 410 withdraws its mention.
 
-When one arrives, Idno fetches the page that claims to link to the post, checks that it really does, reads its
-microformats, and stores the result on the post as an **annotation**: a reply, like, share, mention or RSVP,
-shown under the post with the comments.
+To react, listen to `annotation/add/<subtype>`, which carries `annotation` and `object`:
 
-To react when one is stored, listen for `annotation/add/<subtype>`:
+    \Idno\Core\Idno::site()->events()->addListener('annotation/add/reply', function (\Idno\Core\Event $event) {
+        $data       = $event->data();
+        $post       = $data['object'];
+        $annotation = $data['annotation'];
+        // ...
+    });
 
-```php
-\Idno\Core\Idno::site()->events()->addListener('annotation/add/reply', function (\Idno\Core\Event $event) {
-    $data       = $event->data();
-    $post       = $data['object'];
-    $annotation = $data['annotation'];
-    // ...
-});
-```
+To refuse one, listen to `annotation/save` and answer `false`. Everything in an annotation was written by someone else's server: escape it, and put an address in `href` or `src` only after `\Idno\Core\UrlValidator::httpUrl()` (`|http_url` in Twig). See [Permissions and escaping](security.md).
 
-To refuse one before it is stored (a spam filter, say), listen for `annotation/save` and set the response to
-`false`.
+### Which addresses accept a mention
 
-A page of your own that is not a post can accept webmentions by overriding
-`webmentionContent($source, $target, $source_response, $source_mf2)` in its page class. Core's permalink page
-(`Idno/Pages/Entity/View.php`) shows what to do there.
+`Idno\Http\Webmention\WebmentionTargets` decides this before the sender's page is fetched. An address is a target only when:
 
-!!! warning "Annotations come from other websites"
-    Everything in an annotation (the name, the picture, the text, the addresses) was written by someone else's
-    server. Escape all of it when you print it, and put an address into `href` or `src` only after
-    `\Idno\Core\UrlValidator::httpUrl()` has accepted it.
+1. It is on the site's own host, as `url` sets it, or on a host in `previous_addresses`. The `www.` twin of a host and a subdomain are not the site's.
+2. The page behind it has a service that takes mentions for that route. Posts, shortlinks and profiles have one. Feeds, search, tag pages and a plugin's plain controller have none.
+3. The service says the address names something there that a visitor may read. A draft, a private post, a deleted post and one that never existed all get the same answer.
+
+Anything else is refused with `target_not_found`, and the endpoint makes no request for it.
+
+### A page of your own
+
+A page that is not a post takes mentions through a service that implements `Idno\Http\Webmention\ReceivesWebmentions`. [Pages](pages.md#receiving-webmentions) shows the StaticPages plugin's `StaticPageWebmentions`, tagged with the name of the page's `#[SitePage]`. A receiver may take mentions only for pages your plugin adds, and a page of yours takes none while the plugin is off.
 
 ## WebSub
 
-When a public post is published, Idno tells the site's **WebSub hub**, a service that passes the news on to
-anyone subscribed to the site's feeds. This happens for every content type without any code from you.
+When a public post is published on a public site, Idno tells the site's WebSub hub, if the administrator set one, so subscribers hear of it. Any type published with `publish()` gets this without code from you.
 
 ## Where next
 
 * [ActivityPub for plugin authors](activitypub.md)
-* [Background work: the queue and cron](queue.md)
-* [Security checklist](security.md)
+* [Events](events.md)
+* [Making outbound HTTP requests](http.md)
+* [Permissions and escaping](security.md)
+* [Federation](../../admin/federation.md)

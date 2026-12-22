@@ -1,0 +1,21 @@
+You're invited to join Fixture Site
+===================================
+
+<b>Ada</b> & "Co" 'x' has invited you to join Fixture Site.
+
+To accept, create your account:
+
+Create your account:
+{site}/account/register/?email=new%2Bmember%40example.com&code=a+b%26c
+
+Invitation for: new+member@example.com
+Role: Member
+
+This invitation is for new+member@example.com only. If you weren't
+expecting it, you can ignore this email.
+
+-- 
+You got this email because <b>Ada</b> & "Co" 'x' invited this address to
+join Fixture Site.
+Fixture Site
+{site}/

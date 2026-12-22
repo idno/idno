@@ -1,0 +1,8 @@
+<a data-form-id="{form-1}"   href="/status/delete" onclick="var f = document.getElementById('{form-1}'); if (f) { f.submit(); } return false; ">Remove</a>
+<form action="/status/delete" hidden id="{form-1}" method="POST">
+<textarea name="json">{&quot;uuid&quot;:&quot;abc&quot;}</textarea>
+<span class="known-security-token" hidden id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/status/delete" />
+</form>

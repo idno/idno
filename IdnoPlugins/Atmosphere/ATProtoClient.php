@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace IdnoPlugins\Atmosphere;
 
 /**
@@ -12,19 +14,16 @@ namespace IdnoPlugins\Atmosphere;
  *  - Token exchange and refresh
  *  - XRPC procedure calls (createRecord, putRecord, getRecord, deleteRecord)
  */
-class ATProtoClient
+final class ATProtoClient
 {
     /** @var array Session data (tokens, DID, PDS URL, DPoP keys, nonces) */
     private $session;
 
-    /**
-     * Replaces the HTTP transport, for tests: a callable that takes the method, the
-     * address, the body (or null) and the list of header lines, and returns what
-     * httpGet() and httpPost() do: ['status' => int, 'body' => string, 'headers' => string[]].
-     *
-     * @var callable|null
-     */
-    public static $transport = null;
+    /** @var \Symfony\Contracts\HttpClient\HttpClientInterface|null A client given to useClient() */
+    private static $client = null;
+
+    /** @var callable|null A TXT record lookup given to useTxtResolver() */
+    private static $txtResolver = null;
 
     /**
      * @param array $session Stored session data from the user entity
@@ -32,6 +31,50 @@ class ATProtoClient
     public function __construct(array $session = [])
     {
         $this->session = $session;
+        $this->started = $session;
+    }
+
+    /** @var array The session as it was when this client was made */
+    private $started = [];
+
+    /**
+     * Whether this client changed the member's tokens since it was made (it refreshed them). A client that did not has nothing newer than what it was given.
+     */
+    public function hasRefreshed(): bool
+    {
+        return ($this->session['refresh_token'] ?? null) !== ($this->started['refresh_token'] ?? null)
+            || ($this->session['access_token'] ?? null) !== ($this->started['access_token'] ?? null);
+    }
+
+    /**
+     * The tokens the client was made with.
+     *
+     * @return array 'access_token' and 'refresh_token' (null when the session had none)
+     */
+    public function startedWith(): array
+    {
+        return [
+            'access_token'  => $this->started['access_token'] ?? null,
+            'refresh_token' => $this->started['refresh_token'] ?? null,
+        ];
+    }
+
+    /**
+     * Replace the HTTP client every request of this class goes through (a test's, for instance);
+     * null restores the site's, fetched from the container at each request.
+     */
+    public static function useClient(?\Symfony\Contracts\HttpClient\HttpClientInterface $client): void
+    {
+        self::$client = $client;
+    }
+
+    /**
+     * Replace the DNS TXT lookup of resolveIdentity() (a test's, for instance); the callable takes a
+     * host name and returns what dns_get_record() returns for it. Null restores the real lookup.
+     */
+    public static function useTxtResolver(?callable $resolver): void
+    {
+        self::$txtResolver = $resolver;
     }
 
     /**
@@ -55,7 +98,9 @@ class ATProtoClient
     public static function resolveIdentity(string $handle): array
     {
         // Try DNS TXT _atproto.<handle>
-        $records = @dns_get_record('_atproto.' . $handle, DNS_TXT);
+        $records = self::$txtResolver !== null
+            ? (self::$txtResolver)('_atproto.' . $handle)
+            : @dns_get_record('_atproto.' . $handle, DNS_TXT);
         $did = null;
         if ($records) {
             foreach ($records as $r) {
@@ -75,7 +120,7 @@ class ATProtoClient
         }
 
         if (empty($did)) {
-            throw new \Idno\Exceptions\TechnicalException('Could not resolve handle to DID: ' . $handle);
+            throw new \Idno\Exceptions\TechnicalException('Could not resolve handle to DID: ' . self::plain($handle));
         }
 
         // Resolve DID document to find PDS
@@ -96,16 +141,16 @@ class ATProtoClient
             $domain = str_replace(':', '/', $domain);
             $resp = self::httpGet('https://' . $domain . '/.well-known/did.json');
         } else {
-            throw new \Idno\Exceptions\TechnicalException('Unsupported DID method: ' . $did);
+            throw new \Idno\Exceptions\TechnicalException('Unsupported DID method: ' . self::plain($did));
         }
 
         if (!$resp || $resp['status'] !== 200) {
-            throw new \Idno\Exceptions\TechnicalException('Failed to resolve DID document for: ' . $did);
+            throw new \Idno\Exceptions\TechnicalException('Failed to resolve DID document for: ' . self::plain($did));
         }
 
         $doc = json_decode($resp['body'], true);
         if (empty($doc['service'])) {
-            throw new \Idno\Exceptions\TechnicalException('No service entries in DID document for: ' . $did);
+            throw new \Idno\Exceptions\TechnicalException('No service entries in DID document for: ' . self::plain($did));
         }
 
         foreach ($doc['service'] as $svc) {
@@ -117,7 +162,7 @@ class ATProtoClient
             }
         }
 
-        throw new \Idno\Exceptions\TechnicalException('No PDS service endpoint found in DID document for: ' . $did);
+        throw new \Idno\Exceptions\TechnicalException('No PDS service endpoint found in DID document for: ' . self::plain($did));
     }
 
     /**
@@ -143,7 +188,7 @@ class ATProtoClient
 
         $resp = self::httpGet($authServerIssuer . '/.well-known/oauth-authorization-server');
         if (!$resp || $resp['status'] !== 200) {
-            throw new \Idno\Exceptions\TechnicalException('Failed to fetch authorization server metadata from: ' . $authServerIssuer);
+            throw new \Idno\Exceptions\TechnicalException('Failed to fetch authorization server metadata from: ' . self::plainUrl($authServerIssuer));
         }
 
         $metadata = json_decode($resp['body'], true);
@@ -240,7 +285,7 @@ class ATProtoClient
     // ------------------------------------------------------------------
 
     /**
-     * Build the client metadata URL for this Known installation.
+     * The address of this site's OAuth client metadata document.
      */
     public static function getClientMetadataUrl(): string
     {
@@ -338,7 +383,7 @@ class ATProtoClient
 
         if ($parResponse['status'] !== 201 && $parResponse['status'] !== 200) {
             $err = json_decode($parResponse['body'], true);
-            throw new \Idno\Exceptions\TechnicalException('PAR request failed: ' . ($err['error_description'] ?? $err['error'] ?? $parResponse['body']));
+            throw new \Idno\Exceptions\TechnicalException('PAR request failed: ' . self::errorText($err, ['error_description', 'error'], $parResponse['status']));
         }
 
         $parData = json_decode($parResponse['body'], true);
@@ -427,14 +472,14 @@ class ATProtoClient
 
         if ($response['status'] !== 200) {
             $err = json_decode($response['body'], true);
-            throw new \Idno\Exceptions\TechnicalException('Token exchange failed: ' . ($err['error_description'] ?? $err['error'] ?? $response['body']));
+            throw new \Idno\Exceptions\TechnicalException('Token exchange failed: ' . self::errorText($err, ['error_description', 'error'], $response['status']));
         }
 
         $tokenData = json_decode($response['body'], true);
 
         // Verify the sub matches the expected DID
         if (($tokenData['sub'] ?? '') !== $pendingAuth['did']) {
-            throw new \Idno\Exceptions\TechnicalException('Token DID mismatch: expected ' . $pendingAuth['did'] . ', got ' . ($tokenData['sub'] ?? 'none'));
+            throw new \Idno\Exceptions\TechnicalException('Token DID mismatch: expected ' . self::plain($pendingAuth['did']) . ', got ' . (isset($tokenData['sub']) ? self::plain($tokenData['sub']) : 'none'));
         }
 
         return [
@@ -507,8 +552,8 @@ class ATProtoClient
         }
 
         if ($response['status'] !== 200) {
-            // The answer of the server is not repeated: only its status and the name of the error
             $err = json_decode($response['body'], true);
+            // The server's own words are not repeated: only its status and the name of its error
             throw new XrpcException('Token refresh failed', (int) $response['status'], is_array($err) ? ($err['error'] ?? null) : null);
         }
 
@@ -604,7 +649,7 @@ class ATProtoClient
         if ($method === 'POST') {
             $response = self::httpPost($url, $body, $headers);
         } else {
-            $response = self::httpGet($url, $headers) ?? ['status' => 0, 'body' => '', 'headers' => []];
+            $response = self::httpGet($url, $headers) ?? throw self::getFailed($url);
         }
 
         // Handle DPoP nonce challenge
@@ -636,7 +681,7 @@ class ATProtoClient
             if ($method === 'POST') {
                 $response = self::httpPost($url, $body, $headers);
             } else {
-                $response = self::httpGet($url, $headers) ?? ['status' => 0, 'body' => '', 'headers' => []];
+                $response = self::httpGet($url, $headers) ?? throw self::getFailed($url);
             }
 
             $newNonce = self::extractDPoPNonce($response);
@@ -646,7 +691,7 @@ class ATProtoClient
         }
 
         if ($response['status'] >= 400 || $response['status'] < 200) {
-            // The answer of the server is not repeated: only its status and the name of the error
+            // The server's own words are not repeated: only its status and the name of its error
             $err = json_decode($response['body'], true);
             throw new XrpcException('XRPC error', (int) $response['status'], is_array($err) ? ($err['error'] ?? null) : null);
         }
@@ -658,23 +703,28 @@ class ATProtoClient
     // Records of any collection
     // ------------------------------------------------------------------
 
+    /** The largest file uploadBlob() sends, in bytes: what a card's picture may be, and no more */
+    public const MAX_BLOB_BYTES = 1000000;
+
+    /** The most uploadBlob() sends when it is told a larger limit: what Bluesky takes for a picture in a post (app.bsky.embed.images) */
+    public const MAX_IMAGE_BLOB_BYTES = 2000000;
+
     /**
      * The DID of the account this client writes to.
      */
     public function getDid(): string
     {
-        return (string) ($this->session['did'] ?? '');
+        return is_string($this->session['did'] ?? null) ? $this->session['did'] : '';
     }
 
     /**
-     * Write a record under a key: it is created, or the record that has the key is
-     * replaced (com.atproto.repo.putRecord). Writing the same record twice leaves one.
+     * Write a record under a key: it is created, or the record that has the key is replaced (com.atproto.repo.putRecord). Writing the same record
+     * twice leaves one.
      *
      * @param  string      $collection The NSID of the collection
      * @param  string      $rkey       The record key
      * @param  array       $record     The record
-     * @param  string|null $swapRecord When given, the write is refused (error "InvalidSwap") unless the
-     *                                 record now under the key has this CID
+     * @param  string|null $swapRecord When given, the write is refused (error "InvalidSwap") unless the record now under the key has this CID
      * @return array 'uri' and 'cid' of the record
      */
     public function putRecord(string $collection, string $rkey, array $record, ?string $swapRecord = null): array
@@ -693,8 +743,7 @@ class ATProtoClient
     }
 
     /**
-     * Delete a record (com.atproto.repo.deleteRecord). Deleting a record that is not
-     * there is not an error.
+     * Delete a record (com.atproto.repo.deleteRecord). Deleting a record that is not there is not an error.
      */
     public function deleteRecord(string $collection, string $rkey): array
     {
@@ -727,14 +776,24 @@ class ATProtoClient
     }
 
     /**
-     * Upload a file to be referenced from a record (com.atproto.repo.uploadBlob).
+     * Upload a file to be referenced from a record (com.atproto.repo.uploadBlob). The bytes are given, not read here: the caller has them from
+     * the file store or from a bounded fetch, and nothing larger than MAX_BLOB_BYTES (or the limit the caller names, for a kind of file that may be
+     * larger) is sent.
      *
      * @param  string $bytes    The file
      * @param  string $mimeType Its type
+     * @param  int    $limit    The most it may hold; never more than MAX_IMAGE_BLOB_BYTES
      * @return array|null The blob, to be put into a record as it is; null when the answer had none
      */
-    public function uploadBlob(string $bytes, string $mimeType): ?array
+    public function uploadBlob(string $bytes, string $mimeType, int $limit = self::MAX_BLOB_BYTES): ?array
     {
+        $limit = min($limit, self::MAX_IMAGE_BLOB_BYTES);
+        if ($bytes === '' || strlen($bytes) > $limit) {
+            throw new \Idno\Exceptions\TechnicalException('A file to upload must hold between 1 and ' . $limit . ' bytes');
+        }
+        if (preg_match('~\A[a-z]+/[a-z0-9.+-]{1,100}\z~', $mimeType) !== 1) {
+            throw new \Idno\Exceptions\TechnicalException('A file to upload needs a type of the form type/subtype');
+        }
         $this->ensureValidToken();
 
         $answer = $this->authenticatedRequest('POST', $this->session['pds'] . '/xrpc/com.atproto.repo.uploadBlob', $bytes, $mimeType);
@@ -753,15 +812,7 @@ class ATProtoClient
      */
     public function putPublication(): array
     {
-        $siteConfig = \Idno\Core\Idno::site()->config();
-
-        $record = [
-            '$type'       => 'site.standard.publication',
-            'url'         => $siteConfig->getDisplayURL(),
-            'name'        => $siteConfig->getTitle(),
-            'description' => $siteConfig->getDescription(),
-            'createdAt'   => date(\DateTime::RFC3339),
-        ];
+        $record = self::publicationValues() + ['createdAt' => date(\DateTime::RFC3339)];
 
         return $this->xrpcPost('com.atproto.repo.putRecord', [
             'repo'       => $this->session['did'],
@@ -769,6 +820,30 @@ class ATProtoClient
             'rkey'       => 'self',
             'record'     => $record,
         ]);
+    }
+
+    /**
+     * What stands for the publication record as it would be written to this account now: it changes when the site's address, name or description
+     * does, or the account is another one. A caller keeps it to know whether the record has to be written again.
+     */
+    public function publicationFingerprint(): string
+    {
+        return hash('sha256', (string) json_encode([$this->session['did'] ?? null, self::publicationValues()]));
+    }
+
+    /**
+     * @return array<string, mixed> what the publication record says of the site
+     */
+    private static function publicationValues(): array
+    {
+        $siteConfig = \Idno\Core\Idno::site()->config();
+
+        return [
+            '$type'       => 'site.standard.publication',
+            'url'         => $siteConfig->getDisplayURL(),
+            'name'        => $siteConfig->getTitle(),
+            'description' => $siteConfig->getDescription(),
+        ];
     }
 
     /**
@@ -863,7 +938,7 @@ class ATProtoClient
     public function entityToRkey(\Idno\Common\Entity $entity): string
     {
         $id = $entity->getID();
-        // The MongoDB ObjectID is already alphanumeric, just use it directly
+        // The entity ID is already alphanumeric, just use it directly
         return (string) $id;
     }
 
@@ -938,8 +1013,23 @@ class ATProtoClient
     }
 
     // ------------------------------------------------------------------
-    // HTTP helpers (raw curl to avoid Idno's multipart default)
+    // HTTP helpers
     // ------------------------------------------------------------------
+
+    /** The longest response body read, in bytes: these are small JSON documents. */
+    private const MAX_RESPONSE_BYTES = 1048576;
+
+    /** The longest time a request may last, in seconds (shorter than the client's own limit). */
+    private const MAX_DURATION = 30;
+
+    /**
+     * The HTTP client: the one given to useClient(), else the site's client for URLs a remote party
+     * supplies (it refuses private networks on every hop), fetched now and never kept.
+     */
+    private static function client(): \Symfony\Contracts\HttpClient\HttpClientInterface
+    {
+        return self::$client ?? \Idno\Core\Idno::container()->get('idno.http_client.remote');
+    }
 
     /**
      * Extract the DPoP-Nonce header from a response.
@@ -957,50 +1047,67 @@ class ATProtoClient
     }
 
     /**
+     * Send one request and read its response. A GET follows up to five redirects; a POST follows
+     * none, so a redirected POST comes back as its 3xx response. The body is read up to
+     * MAX_RESPONSE_BYTES and cut there.
+     *
+     * @param  string[] $headers 'Name: value' lines
+     * @return array{status: int, body: string, headers: array}
+     * @throws \Symfony\Contracts\HttpClient\Exception\ExceptionInterface when the request fails
+     */
+    private static function send(string $method, string $url, array $headers, ?string $body): array
+    {
+        $options = [
+            'headers'       => ['User-Agent' => 'Idno-Atmosphere/0.1'],
+            'max_duration'  => self::MAX_DURATION,
+            'max_redirects' => $method === 'GET' ? \Idno\Http\Client\HttpClientFactory::MAX_REDIRECTS : 0,
+        ];
+        foreach ($headers as $line) {
+            [$name, $value] = array_pad(explode(':', $line, 2), 2, '');
+            $options['headers'][trim($name)] = ltrim($value);
+        }
+        if ($body !== null) {
+            $options['body'] = $body;
+        }
+
+        $client = self::client();
+        $response = $client->request($method, $url, $options);
+        $status = $response->getStatusCode();
+
+        $responseHeaders = [];
+        foreach ($response->getHeaders(false) as $name => $values) {
+            foreach ($values as $value) {
+                $responseHeaders[] = $name . ': ' . $value;
+            }
+        }
+
+        return [
+            'status'  => $status,
+            'body'    => \Idno\Http\Client\BoundedBody::read($client, $response, self::MAX_RESPONSE_BYTES),
+            'headers' => $responseHeaders,
+        ];
+    }
+
+    /**
      * Perform an HTTP GET request.
      *
-     * @return array{status: int, body: string, headers: array}
+     * @return array{status: int, body: string, headers: array}|null null when the request fails
      */
     private static function httpGet(string $url, array $extraHeaders = []): ?array
     {
-        if (self::$transport) {
-            return call_user_func(self::$transport, 'GET', $url, null, $extraHeaders);
-        }
-
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-        curl_setopt($ch, CURLOPT_MAXREDIRS, 5);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-        curl_setopt($ch, CURLOPT_USERAGENT, 'Idno-Atmosphere/0.1');
-        curl_setopt($ch, CURLOPT_HEADER, true);
-
-        if (!empty($extraHeaders)) {
-            curl_setopt($ch, CURLOPT_HTTPHEADER, $extraHeaders);
-        }
-
-        // Proxy support from Idno config
-        if (!empty(\Idno\Core\Idno::site()->config()->proxy_string)) {
-            curl_setopt($ch, CURLOPT_PROXY, \Idno\Core\Idno::site()->config()->proxy_string);
-        }
-
-        $response = curl_exec($ch);
-        if ($response === false) {
-            curl_close($ch);
+        try {
+            return self::send('GET', $url, $extraHeaders, null);
+        } catch (\Symfony\Contracts\HttpClient\Exception\ExceptionInterface $e) {
             return null;
         }
+    }
 
-        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $headerSize = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-        $headerStr = substr($response, 0, $headerSize);
-        $body = substr($response, $headerSize);
-        curl_close($ch);
-
-        $headers = array_filter(explode("\r\n", $headerStr), function ($h) {
-            return strpos($h, ':') !== false;
-        });
-
-        return ['status' => $status, 'body' => $body, 'headers' => array_values($headers)];
+    /**
+     * The exception for a GET that got no response (the address without its query string).
+     */
+    private static function getFailed(string $url): \Idno\Exceptions\TechnicalException
+    {
+        return new \Idno\Exceptions\TechnicalException('HTTP GET failed: ' . self::plainUrl($url));
     }
 
     /**
@@ -1010,41 +1117,62 @@ class ATProtoClient
      */
     private static function httpPost(string $url, string $body, array $headers = []): array
     {
-        if (self::$transport) {
-            return call_user_func(self::$transport, 'POST', $url, $body, $headers);
+        try {
+            return self::send('POST', $url, $headers, $body);
+        } catch (\Symfony\Contracts\HttpClient\Exception\ExceptionInterface $e) {
+            throw new \Idno\Exceptions\TechnicalException('HTTP POST failed: ' . self::redactUrls($e->getMessage()));
         }
+    }
 
-        $ch = curl_init($url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-        curl_setopt($ch, CURLOPT_USERAGENT, 'Idno-Atmosphere/0.1');
-        curl_setopt($ch, CURLOPT_HEADER, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+    // ------------------------------------------------------------------
+    // Text taken from a remote party, for exception messages (which the callers log and show)
+    // ------------------------------------------------------------------
 
-        // Proxy support
-        if (!empty(\Idno\Core\Idno::site()->config()->proxy_string)) {
-            curl_setopt($ch, CURLOPT_PROXY, \Idno\Core\Idno::site()->config()->proxy_string);
+    /**
+     * A value from a remote party as plain text: control characters replaced, at most 200 bytes.
+     */
+    private static function plain($value): string
+    {
+        $text = is_scalar($value) ? (string) $value : '';
+        return substr((string) preg_replace('/[^\x20-\x7E\x80-\xFF]/', '?', $text), 0, 200);
+    }
+
+    /**
+     * The message of an error document (the first of $keys it has), else "HTTP <status>". Never the
+     * raw body, which can hold anything.
+     */
+    private static function errorText($document, array $keys, int $status): string
+    {
+        if (is_array($document)) {
+            foreach ($keys as $key) {
+                if (isset($document[$key]) && is_scalar($document[$key]) && $document[$key] !== '') {
+                    return self::plain($document[$key]);
+                }
+            }
         }
+        return 'HTTP ' . $status;
+    }
 
-        $response = curl_exec($ch);
-        if ($response === false) {
-            $error = curl_error($ch);
-            curl_close($ch);
-            throw new \Idno\Exceptions\TechnicalException('HTTP POST failed: ' . $error);
+    /**
+     * A URL reduced to scheme, host and path: no query, fragment, port or credentials.
+     */
+    private static function plainUrl($url): string
+    {
+        $parts = is_string($url) ? parse_url(trim($url)) : false;
+        if (!is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
+            return '[unparseable address]';
         }
+        return self::plain($parts['scheme'] . '://' . $parts['host'] . ($parts['path'] ?? ''));
+    }
 
-        $status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $headerSize = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
-        $headerStr = substr($response, 0, $headerSize);
-        $bodyContent = substr($response, $headerSize);
-        curl_close($ch);
-
-        $responseHeaders = array_filter(explode("\r\n", $headerStr), function ($h) {
-            return strpos($h, ':') !== false;
-        });
-
-        return ['status' => $status, 'body' => $bodyContent, 'headers' => array_values($responseHeaders)];
+    /**
+     * A transport failure's message with every URL in it reduced to scheme, host and path.
+     */
+    private static function redactUrls(string $message): string
+    {
+        $message = preg_replace_callback('#https?://[^\s"\']+#i', function ($m) {
+            return self::plainUrl($m[0]);
+        }, $message);
+        return self::plain($message);
     }
 }

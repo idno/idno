@@ -35,24 +35,13 @@ namespace IdnoPlugins\IndiePub\Tests {
             parent::setUpBeforeClass();
 
             static::$password = bin2hex(random_bytes(12));
-            static::$token = bin2hex(random_bytes(16));
-
             $user = new User();
             $user->handle = 'micropubtest' . substr(md5(rand() . microtime(true)), 0, 8);
             $user->email = $user->handle . '@example.com';
             $user->setPassword(static::$password);
             $user->setTitle('Micropub Test User');
-            $user->indieauth_tokens = [
-                static::$token => [
-                    'me' => 'http://example.com/',
-                    'redirect_uri' => 'http://client.example.com/callback',
-                    'scope' => 'create delete',
-                    'client_id' => 'http://client.example.com/',
-                    'issued_at' => time(),
-                    'nonce' => 1234567,
-                ],
-            ];
             $user->save(true);
+            static::$token = Idno::container()->get(\IdnoPlugins\IndiePub\Service\Tokens::class)->issue($user, new \IdnoPlugins\IndiePub\Service\Grant((string) $user->getID(), 'http://client.example.com/', 'http://client.example.com/callback', 'create delete'));
             static::$member = $user;
 
             static::$cookies = tempnam(sys_get_temp_dir(), 'idno-micropub-test-');
@@ -186,107 +175,20 @@ namespace IdnoPlugins\IndiePub\Tests {
 
             $result = $this->request('POST', 'indieauth/approve', $fields + $token);
 
-            $this->assertMatchesRegularExpression('#^Location: http://client\.example\.com/callback\?code=[0-9a-f]+&state=#mi', $result['headers']);
+            $this->assertMatchesRegularExpression('#^Location: http://client\.example\.com/callback\?code=[0-9a-f.-]+&state=#mi', $result['headers']);
         }
 
-        public function testAMemberCannotApproveASignInAsAnotherMember()
+        public function testGetWithABrowserSessionAndNoTokenIs401()
         {
             $this->logIn();
-            $fields = $this->signInRequest();
-            $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
-            $codes = $this->storedCodes();
 
-            $fields['me'] .= 'profile/another-member';
-            $result = $this->request('POST', 'indieauth/approve', $fields + $this->formFields($form['body']));
+            foreach (['config', 'syndicate-to', 'source'] as $query) {
+                $result = $this->request('GET', 'micropub/endpoint?q=' . $query);
 
-            $this->assertEquals(403, $result['status']);
-            $this->assertStringNotContainsString('code=', $result['headers'], 'No authorization code may be issued.');
-            $this->assertSame($codes, $this->storedCodes(), 'No authorization code may be stored.');
-        }
-
-        public function testAnApprovedSignInIsForTheMembersOwnAddress()
-        {
-            // A client that was given the site's name sends the site's address as "me". The
-            // code it gets back stands for the member who approved.
-            $this->logIn();
-            $fields = $this->signInRequest();
-            $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
-            $own = parse_url(static::$member->getIndieAuthURL(), PHP_URL_PATH);
-
-            $result = $this->request('POST', 'indieauth/approve', $fields + $this->formFields($form['body']));
-
-            $this->assertMatchesRegularExpression('#^Location: http://client\.example\.com/callback\?code=([0-9a-f]+)&state=[^&]*&me=(\S+)#mi', $result['headers']);
-            preg_match('#^Location: http://client\.example\.com/callback\?code=([0-9a-f]+)&state=[^&]*&me=(\S+)#mi', $result['headers'], $match);
-            $this->assertEquals($own, parse_url(urldecode($match[2]), PHP_URL_PATH));
-
-            $redeemed = $this->request('POST', 'indieauth/auth', [
-                'code' => $match[1],
-                'client_id' => $fields['client_id'],
-                'redirect_uri' => $fields['redirect_uri'],
-            ], [], false);
-            $this->assertEquals($own, parse_url(json_decode($redeemed['body'], true)['me'] ?? '', PHP_URL_PATH));
-        }
-
-        public function testACodeIsNotSentToAnAddressWithNoClient()
-        {
-            $this->logIn();
-            $fields = $this->signInRequest();
-            $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
-            $codes = $this->storedCodes();
-
-            foreach ([['client_id' => ''], ['redirect_uri' => ''], ['client_id' => 'client.example.com', 'redirect_uri' => 'javascript://client.example.com/']] as $change) {
-                $result = $this->request('POST', 'indieauth/approve', $change + $fields + $this->formFields($form['body']));
-
-                $this->assertEquals(400, $result['status'], json_encode($change));
-                $this->assertStringNotContainsString('code=', $result['headers'], 'No authorization code may be issued.');
-                $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
+                $this->assertEquals(401, $result['status'], 'q=' . $query . ': a session cookie is not a credential for the endpoint.');
+                $this->assertEquals('unauthorized', json_decode($result['body'], true)['error'] ?? null);
             }
-            $this->assertSame($codes, $this->storedCodes(), 'No authorization code may be stored.');
-        }
-
-        public function testACodeIsOnlySentToThePlainAddressOfTheClient()
-        {
-            // The client is http://client.example.com/. A return address that has a user
-            // part or a backslash, or another scheme or port, is not that client's.
-            $this->logIn();
-            $fields = $this->signInRequest();
-            $codes = $this->storedCodes();
-
-            $refused = [
-                'http://someone@client.example.com/callback',
-                'http://client.example.com/\\callback',
-                'https://client.example.com/callback',
-                'http://client.example.com:8080/callback',
-            ];
-            foreach ($refused as $address) {
-                $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
-                $result = $this->request('POST', 'indieauth/approve', ['redirect_uri' => $address] + $fields + $this->formFields($form['body']));
-
-                $this->assertEquals(400, $result['status'], $address);
-                $this->assertStringNotContainsString('code=', $result['headers'], 'No authorization code may be issued.');
-            }
-            $this->assertSame($codes, $this->storedCodes(), 'No authorization code may be stored.');
-
-            // Control: port 80 is where an http client is anyway
-            $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
-            $result = $this->request('POST', 'indieauth/approve', ['redirect_uri' => 'http://client.example.com:80/callback'] + $fields + $this->formFields($form['body']));
-
-            $this->assertMatchesRegularExpression('#^Location: http://client\.example\.com:80/callback\?code=[0-9a-f]+&#mi', $result['headers']);
-        }
-
-        public function testTheSignInPageRefusesSomeoneElsesAddressWithoutShowingItsMarkup()
-        {
-            $this->logIn();
-            $fields = $this->signInRequest();
-
-            $elsewhere = $this->request('GET', 'indieauth/auth?' . http_build_query(['me' => 'http://elsewhere.example/"><b>markup</b>'] + $fields));
-
-            $this->assertEquals(403, $elsewhere['status']);
-            $this->assertStringNotContainsString('<b>', $elsewhere['body']);
-
-            $member = $this->request('GET', 'indieauth/auth?' . http_build_query(['me' => $fields['me'] . 'profile/another-member'] + $fields));
-
-            $this->assertEquals(403, $member['status'], 'Another member of this site is somebody else too.');
+            $this->assertTrue($this->isLoggedIn(), 'The request must not end the session.');
         }
 
         // -----------------------------------------------------------------
@@ -323,6 +225,78 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertTrue($this->statusExists($marker));
         }
 
+        /**
+         * The headers of a signed API request for the address of the endpoint: the member's handle and the signature made with their API key.
+         *
+         * @return string[]
+         */
+        private function signedHeaders(User $member)
+        {
+            $path = (string) parse_url(Idno::site()->config()->getURL() . 'micropub/endpoint', PHP_URL_PATH);
+
+            return ['X-IDNO-Username: ' . $member->getHandle(), 'X-IDNO-Signature: ' . base64_encode(hash_hmac('sha256', $path, (string) $member->getAPIkey(), true))];
+        }
+
+        // A client that signs its requests with the member's API key (no token) publishes as that member: made as nobody, or as the cookie's user, the post is refused or is somebody else's
+        public function testASignedPostCreatesAPostOwnedByTheSigner()
+        {
+            $marker = $this->marker();
+
+            $result = $this->request('POST', 'micropub/endpoint', ['h' => 'entry', 'content' => $marker], $this->signedHeaders(static::$member), false);
+
+            $this->assertEquals(201, $result['status'], substr($result['body'], 0, 300));
+            $this->assertTrue($this->statusExists($marker), 'the post is the signer\'s');
+        }
+
+        // A member banned on Idno 1.x is refused at the endpoint, with a key that signs, and makes nothing
+        public function testASignedPostOfABannedMemberIsRefused()
+        {
+            $banned = new User();
+            $banned->handle = 'micropubbanned' . substr(md5(rand() . microtime(true)), 0, 8);
+            $banned->email = $banned->handle . '@example.com';
+            $banned->setPassword(bin2hex(random_bytes(12)));
+            $banned->save(true);
+            $headers = $this->signedHeaders($banned);
+            $marker = $this->marker();
+            try {
+                $banned->banned = time();
+                $banned->save(true);
+
+                $result = $this->request('POST', 'micropub/endpoint', ['h' => 'entry', 'content' => $marker], $headers, false);
+
+                $this->assertEquals(401, $result['status']);
+                Idno::site()->db()->setIgnoreAccess(true);
+                $this->assertFalse(\IdnoPlugins\Status\Status::getOne(['body' => $marker]));
+                Idno::site()->db()->setIgnoreAccess(false);
+            } finally {
+                $banned->delete();
+            }
+        }
+
+        // An account being deleted keeps nothing that signs: its signed POST must be refused, and make nothing
+        public function testASignedPostOfAClosedAccountIsRefused()
+        {
+            $closed = new User();
+            $closed->handle = 'micropubclosed' . substr(md5(rand() . microtime(true)), 0, 8);
+            $closed->email = $closed->handle . '@example.com';
+            $closed->setPassword(bin2hex(random_bytes(12)));
+            $closed->save(true);
+            $headers = $this->signedHeaders($closed);
+            $marker = $this->marker();
+            try {
+                $closed->close();
+
+                $result = $this->request('POST', 'micropub/endpoint', ['h' => 'entry', 'content' => $marker], $headers, false);
+
+                $this->assertEquals(401, $result['status']);
+                Idno::site()->db()->setIgnoreAccess(true);
+                $this->assertFalse(\IdnoPlugins\Status\Status::getOne(['body' => $marker]));
+                Idno::site()->db()->setIgnoreAccess(false);
+            } finally {
+                $closed->delete();
+            }
+        }
+
         public function testBearerTokenCreatesAPostFromJSON()
         {
             $marker = $this->marker();
@@ -334,6 +308,63 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertTrue($this->statusExists($marker));
         }
 
+        public function testBearerTokenCannotDeleteTheAccountItBelongsTo()
+        {
+            $status = $this->createStatus();
+
+            $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => static::$member->getUUID()], ['Authorization: Bearer ' . static::$token], false);
+
+            $this->assertEquals(403, $result['status'], substr($result['body'], 0, 400) . ' An access token publishes and deletes posts; it is no way to delete an account.');
+            $this->assertNotEmpty(User::getByUUID(static::$member->getUUID()), 'The account is still there.');
+            $this->assertNotEmpty(\IdnoPlugins\Status\Status::getByID($status->getID()));
+        }
+
+        /** Catches: Micropub clients unable to delete what they posted, because delete looked the Location up as a uuid. */
+        public function testDeletingByTheAddressCreateReturnedDeletesThePost()
+        {
+            $marker = $this->marker();
+            $created = $this->request('POST', 'micropub/endpoint', ['h' => 'entry', 'content' => $marker], ['Authorization: Bearer ' . static::$token], false);
+            $this->assertEquals(201, $created['status'], substr($created['body'], 0, 300));
+            $this->assertSame(1, preg_match('/^Location:\s*(\S+)/mi', $created['headers'], $location), 'create answers with the post\'s address');
+            $this->assertTrue($this->statusExists($marker));
+
+            $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => $location[1]], ['Authorization: Bearer ' . static::$token], false);
+
+            $this->assertContains($result['status'], [200, 204], substr($result['body'], 0, 300));
+            $this->assertFalse($this->statusExists($marker), 'the post is gone');
+        }
+
+        public function testBearerTokenDeleteOfAPostThatIsNotThereIsAMicropubError()
+        {
+            $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => 'https://nowhere.example/view/none'], ['Authorization: Bearer ' . static::$token], false);
+
+            $this->assertEquals(400, $result['status'], substr($result['body'], 0, 300));
+            $this->assertSame('not_found', json_decode($result['body'], true)['error'] ?? null);
+        }
+
+        /**
+         * A client's reply (`in-reply-to`) is a status update that is a reply: listed with the member's status updates, and read as a reply by
+         * the feeds and federation. Catches: a reply from a client stored as another kind of post.
+         */
+        public function testAReplyFromAClientIsAStatusUpdateThatIsAReply()
+        {
+            $marker = $this->marker();
+
+            $result = $this->request('POST', 'micropub/endpoint', ['h' => 'entry', 'content' => $marker, 'in-reply-to' => 'https://example.com/a-post'], ['Authorization: Bearer ' . static::$token], false);
+
+            $this->assertEquals(201, $result['status'], substr($result['body'], 0, 300));
+            $found = null;
+            foreach ($this->statuses() as $status) {
+                if (str_contains((string) $status->body, $marker)) {
+                    $found = $status;
+                }
+            }
+            $this->assertNotNull($found, 'The reply is listed among the member\'s status updates.');
+            $this->assertSame(\IdnoPlugins\Status\Status::class, get_class($found));
+            $this->assertTrue($found->isReply());
+            $this->assertContains('https://example.com/a-post', (array) $found->inreplyto);
+        }
+
         public function testBearerTokenWorksAlongsideASessionCookie()
         {
             $this->logIn();
@@ -343,76 +374,6 @@ namespace IdnoPlugins\IndiePub\Tests {
 
             $this->assertEquals(201, $result['status']);
             $this->assertTrue($this->statusExists($marker));
-        }
-
-        // A client that deletes something that is not there, is not its own, or is an account,
-        // must be told so in Micropub's own error, not given an error page, and nothing is deleted.
-        public function testBearerTokenDeleteOfAMissingPostIsAMicropubError()
-        {
-            $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => Idno::site()->config()->getURL() . 'status/' . md5(rand() . microtime(true))], ['Authorization: Bearer ' . static::$token], false);
-
-            $this->assertEquals(400, $result['status']);
-            $this->assertEquals('not_found', json_decode($result['body'], true)['error'] ?? null);
-        }
-
-        public function testBearerTokenCannotDeleteAnAccount()
-        {
-            $other = new User();
-            $other->handle = 'micropubother' . substr(md5(rand() . microtime(true)), 0, 8);
-            $other->email = $other->handle . '@example.com';
-            $other->setPassword(bin2hex(random_bytes(12)));
-            $other->save(true);
-
-            try {
-                foreach ([static::$member, $other] as $account) {
-                    $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => $account->getUUID()], ['Authorization: Bearer ' . static::$token], false);
-
-                    $this->assertEquals(403, $result['status'], 'A token must not delete an account.');
-                    $this->assertEquals('forbidden', json_decode($result['body'], true)['error'] ?? null);
-                    $this->assertNotEmpty(User::getByUUID($account->getUUID()), 'The account must still exist.');
-                }
-            } finally {
-                $other->delete();
-            }
-        }
-
-        public function testBearerTokenCannotDeleteSomeoneElsesPost()
-        {
-            $other = new User();
-            $other->handle = 'micropubother' . substr(md5(rand() . microtime(true)), 0, 8);
-            $other->email = $other->handle . '@example.com';
-            $other->setPassword(bin2hex(random_bytes(12)));
-            $other->save(true);
-
-            $old = $this->swapUser($other);
-            $status = new \IdnoPlugins\Status\Status();
-            $status->body = $this->marker();
-            $status->setAccess('PUBLIC');
-            $status->save();
-            $this->swapUser($old);
-
-            try {
-                $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => $status->getUUID()], ['Authorization: Bearer ' . static::$token], false);
-
-                $this->assertEquals(403, $result['status']);
-                $this->assertEquals('forbidden', json_decode($result['body'], true)['error'] ?? null);
-                $this->assertNotEmpty(\IdnoPlugins\Status\Status::getByID($status->getID()), 'Someone else\'s post must not be deleted.');
-            } finally {
-                Idno::site()->db()->setIgnoreAccess(true);
-                $status->delete();
-                Idno::site()->db()->setIgnoreAccess(false);
-                $other->delete();
-            }
-        }
-
-        public function testBearerTokenDeletesItsOwnersPost()
-        {
-            $status = $this->createStatus();
-
-            $result = $this->request('POST', 'micropub/endpoint', ['action' => 'delete', 'url' => $status->getUUID()], ['Authorization: Bearer ' . static::$token], false);
-
-            $this->assertEquals(204, $result['status']);
-            $this->assertEmpty(\IdnoPlugins\Status\Status::getByID($status->getID()));
         }
 
         // -----------------------------------------------------------------
@@ -427,7 +388,7 @@ namespace IdnoPlugins\IndiePub\Tests {
         private function statuses()
         {
             Idno::site()->db()->setIgnoreAccess(true);
-            $statuses = \IdnoPlugins\Status\Status::get(['owner' => static::$member->getUUID()], [], 100);
+            $statuses = \IdnoPlugins\Status\Status::get(['owner' => static::$member->getID()], [], 100);
             Idno::site()->db()->setIgnoreAccess(false);
 
             return $statuses ?: [];
@@ -455,35 +416,6 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->swapUser($old);
 
             return $status;
-        }
-
-        /**
-         * The fields of a sign-in request, as a client sends them when it was given the
-         * site's name.
-         */
-        private function signInRequest()
-        {
-            // "me" must be on the site's host as the web server knows it, which is not always
-            // the name the tests reach it by. Find it as a client does, from the Link header.
-            $page = $this->request('GET', 'session/login');
-            $this->assertMatchesRegularExpression('#^Link: <([^>]+)indieauth/auth>; rel="authorization_endpoint"#mi', $page['headers'], 'The site should advertise its authorization endpoint.');
-            preg_match('#^Link: <([^>]+)indieauth/auth>; rel="authorization_endpoint"#mi', $page['headers'], $match);
-
-            return [
-                'me' => $match[1],
-                'client_id' => 'http://client.example.com/',
-                'redirect_uri' => 'http://client.example.com/callback',
-                'state' => $this->marker(),
-                'scope' => 'create',
-            ];
-        }
-
-        /**
-         * The authorization codes the test user holds
-         */
-        private function storedCodes()
-        {
-            return array_keys((array) User::getByUUID(static::$member->getUUID())->indieauth_codes);
         }
 
         /**

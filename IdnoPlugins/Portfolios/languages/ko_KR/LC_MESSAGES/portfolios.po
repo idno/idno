@@ -1,0 +1,290 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: portfolios\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-17 02:58+0000\n"
+"Language: ko_KR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/DeleteController.php:67
+msgid "Your portfolio was deleted. The posts that were in it are still on your profile."
+msgstr "포트폴리오를 삭제했습니다. 포함되어 있던 게시물은 프로필에 그대로 남아 있습니다."
+
+#: ./Http/DeleteController.php:68
+msgid "The portfolio was deleted. The posts that were in it are still on their owner's profile."
+msgstr "포트폴리오를 삭제했습니다. 포함되어 있던 게시물은 회원의 프로필에 그대로 남아 있습니다."
+
+#: ./Http/DeleteController.php:71
+msgid "We couldn't delete the portfolio."
+msgstr "포트폴리오를 삭제하지 못했습니다."
+
+#: ./Http/EditController.php:74
+#: ./Http/PickController.php:121
+#, php-format
+msgid "You can have %d portfolios at most. Delete one to make another."
+msgstr "포트폴리오는 최대 %d개까지 만들 수 있습니다. 새로 만들려면 하나를 삭제하세요."
+
+#: ./Http/EditController.php:81
+#: ./templates/default/portfolios/list.html.twig:13
+#: ./templates/default/portfolios/pick.html.twig:26
+msgid "New portfolio"
+msgstr "새 포트폴리오"
+
+#: ./Http/EditController.php:81
+msgid "Edit portfolio"
+msgstr "포트폴리오 수정"
+
+#: ./Http/EditController.php:110
+msgid "Give your portfolio a name."
+msgstr "포트폴리오 이름을 입력하세요."
+
+#: ./Http/EditController.php:125
+msgid "We couldn't save your portfolio."
+msgstr "포트폴리오를 저장하지 못했습니다."
+
+#: ./Http/EditController.php:131
+msgid "Your portfolio was created. Add posts to it from the menu on each of your posts."
+msgstr "포트폴리오를 만들었습니다. 각 게시물의 메뉴에서 게시물을 추가하세요."
+
+#: ./Http/EditController.php:132
+msgid "Your portfolio is published."
+msgstr "포트폴리오를 게시했습니다."
+
+#: ./Http/EditController.php:133
+msgid "Your portfolio is a draft again. Only you can see it."
+msgstr "포트폴리오가 다시 임시 저장 상태가 되었습니다. 나만 볼 수 있습니다."
+
+#: ./Http/EditController.php:134
+msgid "Your portfolio was saved."
+msgstr "포트폴리오를 저장했습니다."
+
+#: ./Http/IndexController.php:48
+#: ./templates/default/portfolios/pick.html.twig:13
+#: ./templates/default/portfolios/view.html.twig:11
+msgid "Your portfolios"
+msgstr "내 포트폴리오"
+
+#: ./Http/IndexController.php:48
+#: ./templates/default/portfolios/view.html.twig:11
+#, php-format
+msgid "%s's portfolios"
+msgstr "%s님의 포트폴리오"
+
+#: ./Http/IndexController.php:52
+#, php-format
+msgid "Portfolios by %s"
+msgstr "%s님의 포트폴리오"
+
+#: ./Http/ItemsController.php:76
+msgid "The post was taken out of this portfolio."
+msgstr "이 게시물을 포트폴리오에서 뺐습니다."
+
+#: ./Http/ItemsController.php:81
+#: ./Http/PickController.php:133
+#, php-format
+msgid "A portfolio holds %d posts at most."
+msgstr "포트폴리오 하나에는 게시물을 최대 %d개까지 넣을 수 있습니다."
+
+#: ./Http/ItemsController.php:82
+msgid "That post can't go into this portfolio."
+msgstr "이 게시물은 이 포트폴리오에 넣을 수 없습니다."
+
+#: ./Http/PickController.php:71
+#: ./templates/default/portfolios/menuitem.html.twig:4
+msgid "Add to portfolio"
+msgstr "포트폴리오에 추가"
+
+#: ./Http/PickController.php:128
+msgid "Your new portfolio is a draft. Publish it when it is ready."
+msgstr "새 포트폴리오는 임시 저장 상태입니다. 준비되면 게시하세요."
+
+#: ./Http/PickController.php:136
+msgid "Your portfolios were updated."
+msgstr "포트폴리오를 업데이트했습니다."
+
+#: ./Http/ViewController.php:58
+#, php-format
+msgid "A portfolio by %s"
+msgstr "%s님의 포트폴리오"
+
+#: ./Portfolio.php:439
+msgid "Portfolio"
+msgstr "포트폴리오"
+
+#: ./templates/default/portfolios/card.html.twig:10
+#: ./templates/default/portfolios/edit.html.twig:17
+#: ./templates/default/portfolios/pick.html.twig:17
+#: ./templates/default/portfolios/view.html.twig:15
+msgid "Draft"
+msgstr "임시 저장 글"
+
+#: ./templates/default/portfolios/edit.html.twig:6
+msgid "Name"
+msgstr "이름"
+
+#: ./templates/default/portfolios/edit.html.twig:7
+msgid "My best reporting"
+msgstr "내 대표 취재물"
+
+#: ./templates/default/portfolios/edit.html.twig:10
+msgid "Description"
+msgstr "설명"
+
+#: ./templates/default/portfolios/edit.html.twig:11
+msgid "What this collection is and why you chose these pieces (optional)"
+msgstr "이 모음이 무엇이며 왜 이 작품들을 골랐는지 적어 주세요 (선택)"
+
+#: ./templates/default/portfolios/edit.html.twig:14
+msgid "Who can see it"
+msgstr "볼 수 있는 사람"
+
+#: ./templates/default/portfolios/edit.html.twig:17
+msgid "Only you can see it"
+msgstr "나만 볼 수 있습니다"
+
+#: ./templates/default/portfolios/edit.html.twig:21
+msgid "Published"
+msgstr "게시됨"
+
+#: ./templates/default/portfolios/edit.html.twig:21
+msgid "Anyone can see it, and it is listed on your profile"
+msgstr "누구나 볼 수 있으며 프로필에 표시됩니다"
+
+#: ./templates/default/portfolios/edit.html.twig:26
+msgid "Create portfolio"
+msgstr "포트폴리오 만들기"
+
+#: ./templates/default/portfolios/edit.html.twig:26
+#: ./templates/default/portfolios/pick.html.twig:32
+msgid "Save"
+msgstr "저장"
+
+#: ./templates/default/portfolios/edit.html.twig:27
+#: ./templates/default/portfolios/pick.html.twig:33
+msgid "Cancel"
+msgstr "취소"
+
+#: ./templates/default/portfolios/list.html.twig:20
+msgid "You don't have any portfolios yet"
+msgstr "아직 포트폴리오가 없습니다"
+
+#: ./templates/default/portfolios/list.html.twig:21
+msgid "A portfolio is a collection of your posts that you choose and put in order: your best videos, a series of articles, the work from one project. Make one, then add posts to it from the menu on each of your posts."
+msgstr "포트폴리오는 직접 고르고 순서를 정한 게시물 모음입니다. 대표 동영상, 연재 글, 한 프로젝트의 작업물 등을 담을 수 있습니다. 포트폴리오를 만든 뒤 각 게시물의 메뉴에서 게시물을 추가하세요."
+
+#: ./templates/default/portfolios/list.html.twig:22
+msgid "Make your first portfolio"
+msgstr "첫 포트폴리오 만들기"
+
+#: ./templates/default/portfolios/list.html.twig:26
+msgid "No portfolios yet"
+msgstr "아직 포트폴리오가 없습니다"
+
+#: ./templates/default/portfolios/list.html.twig:27
+#, php-format
+msgid "%s hasn't published a portfolio."
+msgstr "%s님은 아직 포트폴리오를 게시하지 않았습니다."
+
+#: ./templates/default/portfolios/list.html.twig:27
+msgid "See their profile"
+msgstr "프로필 보기"
+
+#: ./templates/default/portfolios/nav.html.twig:7
+#: ./templates/default/portfolios/profilebutton.html.twig:6
+msgid "Portfolios"
+msgstr "포트폴리오"
+
+#: ./templates/default/portfolios/pick.html.twig:4
+msgid "Your portfolios were updated"
+msgstr "포트폴리오를 업데이트했습니다"
+
+#: ./templates/default/portfolios/pick.html.twig:22
+msgid "You don't have a portfolio yet. Name one here and this post will be the first thing in it."
+msgstr "아직 포트폴리오가 없습니다. 여기에서 이름을 지으면 이 게시물이 첫 번째로 들어갑니다."
+
+#: ./templates/default/portfolios/pick.html.twig:27
+msgid "Name a new portfolio to add this post to"
+msgstr "이 게시물을 넣을 새 포트폴리오의 이름"
+
+#: ./templates/default/portfolios/view.html.twig:16
+msgid "Only you can see this portfolio. Publish it to show it on your profile."
+msgstr "이 포트폴리오는 나만 볼 수 있습니다. 게시하면 프로필에 표시됩니다."
+
+#: ./templates/default/portfolios/view.html.twig:16
+msgid "Only its owner and administrators can see this portfolio."
+msgstr "이 포트폴리오는 소유자와 관리자만 볼 수 있습니다."
+
+#: ./templates/default/portfolios/view.html.twig:26
+#, php-format
+msgid "%d post"
+msgid_plural "%d posts"
+msgstr[0] "게시물 %d개"
+
+#: ./templates/default/portfolios/view.html.twig:27
+msgid "Link"
+msgstr "링크"
+
+#: ./templates/default/portfolios/view.html.twig:35
+msgid "Publish"
+msgstr "게시"
+
+#: ./templates/default/portfolios/view.html.twig:35
+msgid "Unpublish"
+msgstr "게시 취소"
+
+#: ./templates/default/portfolios/view.html.twig:37
+msgid "Edit"
+msgstr "수정"
+
+#: ./templates/default/portfolios/view.html.twig:39
+msgid "Delete this portfolio? The posts in it stay on your profile. This can't be undone."
+msgstr "이 포트폴리오를 삭제할까요? 포함된 게시물은 프로필에 그대로 남습니다. 이 작업은 되돌릴 수 없습니다."
+
+#: ./templates/default/portfolios/view.html.twig:39
+msgid "Delete this portfolio? The posts in it stay on their owner's profile. This can't be undone."
+msgstr "이 포트폴리오를 삭제할까요? 포함된 게시물은 회원의 프로필에 그대로 남습니다. 이 작업은 되돌릴 수 없습니다."
+
+#: ./templates/default/portfolios/view.html.twig:41
+msgid "Delete"
+msgstr "삭제"
+
+#: ./templates/default/portfolios/view.html.twig:50
+msgid "Nothing in this portfolio yet"
+msgstr "이 포트폴리오에는 아직 아무것도 없습니다"
+
+#: ./templates/default/portfolios/view.html.twig:51
+msgid "Open the menu (the three dots) on any of your posts and choose \"Add to portfolio\"."
+msgstr "게시물의 메뉴(점 세 개)를 열고 \"포트폴리오에 추가\"를 선택하세요."
+
+#: ./templates/default/portfolios/view.html.twig:52
+msgid "Go to your posts"
+msgstr "내 게시물로 이동"
+
+#: ./templates/default/portfolios/view.html.twig:56
+msgid "Nothing here yet"
+msgstr "아직 아무것도 없습니다"
+
+#: ./templates/default/portfolios/view.html.twig:57
+msgid "There are no posts in this portfolio that you can see."
+msgstr "이 포트폴리오에는 볼 수 있는 게시물이 없습니다."
+
+#: ./templates/default/portfolios/view.html.twig:68
+#: ./templates/default/portfolios/view.html.twig:68
+msgid "Move up"
+msgstr "위로 이동"
+
+#: ./templates/default/portfolios/view.html.twig:71
+#: ./templates/default/portfolios/view.html.twig:71
+msgid "Move down"
+msgstr "아래로 이동"
+
+#: ./templates/default/portfolios/view.html.twig:76
+msgid "Remove from portfolio"
+msgstr "포트폴리오에서 빼기"
+

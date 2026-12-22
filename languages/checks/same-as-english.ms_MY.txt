@@ -1,0 +1,18 @@
+# Words Bahasa Melayu writes as English does. One exact English string to a line.
+Domain
+port %d
+Import data
+Bookmarklet
+Import
+TLS (port 465)
+Port
+Status
+RSVP:
+Audio
+Video
+HTML
+Webhooks
+%1$s: %2$s
+Token:
+IndiePub
+Portfolio

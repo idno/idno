@@ -1,0 +1,73 @@
+
+<link rel="stylesheet" href="{site}/IdnoPlugins/StaticPages/css/staticpages.css">
+<div class="staticpages-header">
+<h1 class="idno-admin-page-title">Pages</h1>
+<a href="{site}/staticpages/edit/" class="idno-btn idno-btn-primary">
++ Add new page
+</a>
+</div>
+<p class="idno-admin-description">
+Pages are a great way to add content to your site that you want to keep separate from your stream of normal posts and updates. Common examples of pages include an about page, a contact page, or a resume.</p>
+<!-- Categories Section -->
+<div class="idno-admin-card" x-data="{ showAddCategory: false }">
+<div class="staticpages-header">
+<h2 class="idno-admin-card-title">Categories</h2>
+<button type="button" @click="showAddCategory = !showAddCategory; if (showAddCategory) { $nextTick(() => $refs.newCategory.focus()) }" class="idno-btn staticpages-small-button">
++ Add category
+</button>
+</div>
+<p class="staticpages-muted">
+If you plan on adding many pages, you may want to group them under categories. However, you don&#039;t have to assign a page to a category.
+</p>
+<div x-show="showAddCategory" x-cloak class="staticpages-add-category">
+<form action="{site}/admin/staticpages/add/" method="post" class="staticpages-inline-form">
+<input type="text" name="category" x-ref="newCategory" placeholder="Name of category to add" class="idno-input staticpages-new-category" required>
+<button type="submit" class="idno-btn idno-btn-primary">Add</button>
+<span class="known-security-token" hidden id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/admin/staticpages/add" />
+</form>
+</div>
+</div>
+<form id="staticpages-reorder-token" hidden><span class="known-security-token" hidden id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/admin/staticpages/reorder" />
+</form>
+<script>
+function reorderToken() {
+    var field = document.querySelector('#staticpages-reorder-token [name="__bTk"]');
+    return field ? field.value : '';
+}
+
+function handlePageDrop(event, targetRow) {
+    var draggedId = event.dataTransfer.getData('text/plain');
+    var tbody = targetRow.closest('tbody');
+    var draggedRow = tbody.querySelector('[data-page-id="' + draggedId + '"]');
+    if (!draggedRow || draggedRow === targetRow) return;
+    tbody.insertBefore(draggedRow, targetRow);
+    var rows = tbody.querySelectorAll('[data-page-id]');
+    var newIndex = Array.prototype.indexOf.call(rows, draggedRow);
+    fetch('{site}\/admin\/staticpages\/reorder\/page', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+        body: new URLSearchParams({ page: draggedId, position: newIndex, __bTk: reorderToken() })
+    });
+}
+
+function handleCategoryDrop(event, targetRow) {
+    var draggedCategory = event.dataTransfer.getData('text/plain');
+    var tbody = targetRow.closest('tbody');
+    var draggedRow = tbody.querySelector('[data-category="' + draggedCategory + '"]');
+    if (!draggedRow || draggedRow === targetRow) return;
+    tbody.insertBefore(draggedRow, targetRow);
+    var rows = tbody.querySelectorAll('[data-category]');
+    var newIndex = Array.prototype.indexOf.call(rows, draggedRow);
+    fetch('{site}\/admin\/staticpages\/reorder\/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+        body: new URLSearchParams({ category: draggedCategory, position: newIndex, __bTk: reorderToken() })
+    });
+}
+</script>

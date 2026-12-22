@@ -1,0 +1,8 @@
+# Words Kiswahili writes as English does. One exact English string to a line.
+Video
+Webhooks
+Port
+Download Export File
+Bookmarks Toolbar
+Bookmarklet
+port %d

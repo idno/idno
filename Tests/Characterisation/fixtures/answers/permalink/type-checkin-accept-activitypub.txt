@@ -1,0 +1,83 @@
+status 200
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <the length of the body>
+content-type: application/activity+json
+expires: <past>
+last-modified: Fri, 20 Mar 2026 12:00:00 GMT
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://hub.example/>; rel="hub"
+link: <{site}/2026/checked-into-the-library>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+{
+    "@context": [
+        "https://www.w3.org/ns/activitystreams",
+        "https://w3id.org/security/v1",
+        {
+            "gts": "https://gotosocial.org/ns#",
+            "interactionPolicy": {
+                "@id": "gts:interactionPolicy",
+                "@type": "@id"
+            },
+            "canQuote": {
+                "@id": "gts:canQuote",
+                "@type": "@id"
+            },
+            "automaticApproval": {
+                "@id": "gts:automaticApproval",
+                "@type": "@id"
+            },
+            "QuoteAuthorization": "https://w3id.org/fep/044f#QuoteAuthorization",
+            "QuoteRequest": "https://w3id.org/fep/044f#QuoteRequest",
+            "interactingObject": {
+                "@id": "gts:interactingObject",
+                "@type": "@id"
+            },
+            "interactionTarget": {
+                "@id": "gts:interactionTarget",
+                "@type": "@id"
+            }
+        }
+    ],
+    "id": "{site}/view/00000000-0000-4000-8000-000000000021",
+    "type": "Note",
+    "url": "{site}/2026/checked-into-the-library",
+    "attributedTo": "{site}/actor/ada",
+    "published": "2026-03-11T12:00:00+00:00",
+    "to": [
+        "https://www.w3.org/ns/activitystreams#Public"
+    ],
+    "cc": [
+        "{site}/actor/ada/followers"
+    ],
+    "content": "<p>Checked into The Library</p>A quiet afternoon with a book.",
+    "updated": "2026-03-20T12:00:00+00:00",
+    "tag": [
+        {
+            "type": "Hashtag",
+            "href": "{site}/tag/books",
+            "name": "#books"
+        }
+    ],
+    "interactionPolicy": {
+        "canQuote": {
+            "automaticApproval": [
+                "https://www.w3.org/ns/activitystreams#Public"
+            ]
+        }
+    },
+    "location": {
+        "type": "Place",
+        "name": "The Library",
+        "latitude": 51.5072,
+        "longitude": -0.1276
+    }
+}

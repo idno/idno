@@ -1,0 +1,48 @@
+<div class="idno-login">
+    <div class="idno-editor idno-login-card">
+        <h4 class="idno-editor-heading">
+            {{ t('Welcome back!') }}
+        </h4>
+        {% if setting('walled_garden') %}
+            <p class="idno-gate-lead">
+                {{ t('%s is a private community. Sign in to read it. If you have been invited, use the link in your invitation email to create your account.', [site_title()]) }}
+            </p>
+        {% endif %}
+
+        <form action="{{ site_url() }}session/login" method="post">
+            <div class="idno-form-field">
+                <input type="text" name="email" autofocus
+                       class="idno-input idno-input-start"
+                       placeholder="{{ t('Your email address or username') }}">
+            </div>
+            <div class="idno-form-field">
+                <input type="password" name="password"
+                       class="idno-input idno-input-start"
+                       placeholder="{{ t('Password') }}">
+            </div>
+
+            {{ idno_include('forms/input/captcha', {action: '/session/login'}) }}
+
+            <div class="idno-form-field">
+                <button type="submit" class="idno-btn idno-btn-primary idno-btn-block">
+                    {{ t('Sign in') }}
+                </button>
+                <input type="hidden" name="fwd" value="{% if fwd %}{{ fwd }}{% elseif referrer() %}{{ referrer() }}{% else %}{{ site_url() }}{% endif %}">
+            </div>
+
+            {{ form_token('/session/login') }}
+        </form>
+
+        <div class="idno-login-links">
+            <a href="{{ site_url() }}account/password">
+                {{ t('Forgot your password?') }}
+            </a>
+            {% if setting('open_registration') == true and not setting('walled_garden') and can_add_users() %}
+                <span class="idno-login-links-sep">&middot;</span>
+                <a href="{{ site_url() }}account/register">
+                    {{ t('Register') }}
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>

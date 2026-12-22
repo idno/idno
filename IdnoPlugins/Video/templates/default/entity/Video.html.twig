@@ -1,0 +1,7 @@
+{% set post_tags = entity_value(object, 'tags') %}<div class="idno-video">
+    {% if not feed_view %}<h2 class="idno-entry-title p-name"><a href="{{ object.getDisplayURL() }}">{{ object.getTitle()|striptags }}</a></h2>
+    {% endif %}{{ idno_include('video/player', {object: object, feed_view: feed_view}) }}
+    {% if object.getDescription() != '' %}<div class="idno-entry-body e-content">{{ idno_include('forms/output/richtext', {value: object.getDescription(), object: object}) }}</div>
+    {% endif %}{% if post_tags %}{{ idno_include('forms/output/tags', {tags: post_tags}) }}{% endif %}
+</div>
+{{ idno_include('entity/content/embed') }}

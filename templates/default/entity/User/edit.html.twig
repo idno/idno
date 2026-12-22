@@ -1,0 +1,80 @@
+{# Build URLs array from user profile data #}{% set profile_urls = entity_value(user, 'profile').url ?? null %}{% set urls = [] %}{% if profile_urls %}{% for u in (profile_urls is iterable ? profile_urls : [profile_urls]) %}{% if u %}{% set urls = urls|merge([u|fix_url]) %}{% endif %}{% endfor %}{% endif %}{% if urls is empty %}{% set urls = [''] %}{% endif %}
+
+<form action="{{ user.getDisplayURL() }}" method="post" enctype="multipart/form-data">
+
+    <div class="idno-editor">
+
+        <h4 class="idno-editor-heading">{{ t('Edit your profile') }}</h4>
+
+        <!-- Avatar section -->
+        <div class="idno-form-field" x-data="{ preview: null, icon: {{ user.getIcon()|json_encode }} }" x-cloak>
+            <div class="idno-avatar-edit">
+                <img :src="preview || icon" class="idno-avatar-edit-photo"
+                     alt="{{ t('Profile photo') }}">
+                <div>
+                    <label for="avatar" class="idno-btn idno-btn-ghost idno-avatar-edit-choose">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                        {{ t('Change photo') }}
+                    </label>
+                    <input type="file" name="avatar" id="avatar" accept="image/jpeg,image/png,image/gif" hidden
+                           @change="if ($event.target.files[0]) { const r = new FileReader(); r.onload = e => preview = e.target.result; r.readAsDataURL($event.target.files[0]); }">
+                    {{ idno_include('forms/upload/limits', {kinds: ['JPEG', 'PNG', 'GIF']}) }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Name field -->
+        <div class="idno-form-field">
+            <label class="idno-label" for="name">{{ t('Your name') }}</label>
+            <input class="idno-input" type="text" id="name" name="name"
+                   value="{{ user.getTitle() }}">
+        </div>
+
+        <!-- Bio field -->
+        <div class="idno-form-field">
+            <label class="idno-label" for="body">{{ t('About you') }}</label>
+            <textarea class="idno-textarea" name="profile[description]" id="body"
+                      placeholder="{{ t('Tell people about yourself...') }}"
+            >{{ user.getDescription() }}</textarea>
+        </div>
+
+        <!-- Websites section -->
+        <div class="idno-form-field" x-data="{ urls: {{ urls|json_encode }} }" x-cloak>
+            <label class="idno-label">{{ t('Your websites') }}</label>
+            <p class="idno-form-help idno-profile-edit-help">{{ t('Other places on the web where people can find you.') }}</p>
+
+            <template x-for="(url, index) in urls" :key="index">
+                <div class="idno-profile-edit-url">
+                    <input type="url" name="profile[url][]" class="idno-input"
+                           x-model="urls[index]" placeholder="https://">
+                    <button type="button" @click="urls.splice(index, 1)" x-show="urls.length > 1"
+                            class="idno-profile-edit-remove"
+                            title="{{ t('Remove') }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </template>
+
+            <button type="button" @click="urls.push('')"
+                    class="idno-profile-edit-add">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                {{ t('Add another website') }}
+            </button>
+        </div>
+
+        <!-- CSRF token -->
+        {{ form_token('/profile/' ~ user.getHandle()) }}
+
+        <!-- Action buttons -->
+        <div class="idno-profile-edit-actions">
+            <button type="submit" class="idno-btn idno-btn-primary">
+                {{ t('Save Changes') }}
+            </button>
+            <a href="{{ user.getDisplayURL() }}" class="idno-btn idno-btn-ghost">
+                {{ t('Cancel') }}
+            </a>
+        </div>
+
+    </div>
+
+</form>

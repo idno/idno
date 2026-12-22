@@ -11,300 +11,352 @@ namespace IdnoPlugins\ActivityPub\Tests {
      * signature, checked against the key its actor publishes, and of nothing else. No form
      * token and no session is involved.
      *
-     * The web server cannot be pointed at the local test server, so this calls the handler
-     * that both inbox pages hand the request to. InboxRequestTest checks over HTTP that a
-     * POST without a form token reaches it.
+     * The web server cannot be pointed at a remote actor, so this calls the handler
+     * that both inbox pages hand the request to, or hands the request to the kernel in this
+     * process, with the remote client answering for the actor (ServesTestActor).
+     * InboxRequestTest checks over HTTP that a POST without a form token reaches it.
      */
-    class SignedInboxActivityTest extends \Tests\OutboundHttpTestCase
+    class SignedInboxActivityTest extends \Tests\IdnoTestCase
     {
+        use ServesTestActor;
+        use InboxRequests;
 
-        private static $privateKey;
-
-        private static $actor;
+        private static $publicKey;
 
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
+            static::$publicKey = self::makeActorKey();
+        }
 
-            $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-            openssl_pkey_export($key, static::$privateKey);
-            $public = openssl_pkey_get_details($key)['key'];
+        protected function setUp(): void
+        {
+            parent::setUp();
+            $this->serveActor(static::$publicKey);
+        }
 
-            // The local test server answers for this actor, with this key
-            static::$actor = 'http://203.0.113.10/actor?key=' . rtrim(strtr(base64_encode($public), '+/', '-_'), '=');
+        protected function tearDown(): void
+        {
+            $this->stopServingActor();
+            parent::tearDown();
         }
 
         public function testSignedActivityIsAccepted()
         {
-            $this->useLocalServerAsProxy();
             [$body, $headers] = $this->signedActivity('/actor/someone/inbox');
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/actor/someone/inbox', 'someone');
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/actor/someone/inbox', $headers, $body), 'someone');
 
             $this->assertEquals(200, $result['status'], 'An activity signed by its actor should be accepted.');
-            $this->assertSame(['GET ' . static::$actor], static::$server->requests(), "The actor's key should have been fetched.");
+            $this->assertSame(['GET ' . self::$actor], $this->remoteRequests, "The actor's key should have been fetched.");
         }
 
         public function testSignedActivityIsAcceptedByTheSharedInbox()
         {
-            $this->useLocalServerAsProxy();
             [$body, $headers] = $this->signedActivity('/inbox');
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
 
             $this->assertEquals(200, $result['status'], 'An activity signed by its actor should be accepted.');
         }
 
         public function testActivityWithoutASignatureIsRefused()
         {
-            $this->useLocalServerAsProxy();
             [$body, $headers] = $this->signedActivity('/inbox');
             unset($headers['signature']);
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
 
             $this->assertEquals(401, $result['status']);
         }
 
         public function testActivityChangedAfterSigningIsRefused()
         {
-            $this->useLocalServerAsProxy();
             [$body, $headers] = $this->signedActivity('/inbox');
             $body = str_replace('"Accept"', '"Reject"', $body);
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
 
             $this->assertEquals(401, $result['status']);
         }
 
         public function testActivitySignedForAnotherAddressIsRefused()
         {
-            $this->useLocalServerAsProxy();
             [$body, $headers] = $this->signedActivity('/inbox');
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/status/edit?x=/inbox');
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/status/edit?x=/inbox', $headers, $body));
 
             $this->assertEquals(401, $result['status']);
         }
 
-        // Catches one account of a server acting as another account of the same server
-        public function testActivityNamingAnotherActorOfTheSignersServerIsRefused()
+        /// Catches one account of a server with many accounts following, unfollowing or deleting as another account of the same server
+        public function testAnActivitySignedByOneAccountNamingAnotherOfTheSameServerIsRefused()
         {
-            $this->useLocalServerAsProxy();
-            [$body, $headers] = $this->signedActivity('/inbox', ['actor' => 'http://203.0.113.10/actor?key=somebodyelse']);
+            [$body, $headers] = $this->signedActivity('/inbox', ['actor' => 'http://203.0.113.10/other']);
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
 
-            $this->assertEquals(401, $result['status']);
+            $this->assertEquals(401, $result['status'], 'Only the account that signed a delivery may be its actor.');
         }
 
-        // Catches a delivery that embeds its actor being refused, or ending in an error
-        public function testActivityWhoseActorIsAnObjectIsTakenByItsId()
+        /// Catches a remote account that can never unfollow, or is delivered to twice: a Follow stores one follower (named by the member's record id), saying it again adds nobody, and an Undo removes it
+        public function testAFollowIsStoredOnceAndAnUndoRemovesIt()
         {
-            $this->useLocalServerAsProxy();
-            [$body, $headers] = $this->signedActivity('/inbox', ['actor' => ['id' => static::$actor, 'type' => 'Person']]);
+            $user = $this->user();
+            try {
+                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => $user->getActivityPubActorID()]);
+                $this->assertEquals(202, ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body))['status']);
+                $stored = ActivityPubFollower::getByActorAndUser(self::$actor, $user->getID());
+                $this->assertInstanceOf(ActivityPubFollower::class, $stored);
+                $this->assertSame($user->getID(), $stored->user_id);
+                $this->assertSame(1, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]));
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
+                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => $user->getActivityPubActorID()]);
+                ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
+                $this->assertSame(1, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]), 'A second Follow adds nobody.');
 
-            $this->assertEquals(200, $result['status']);
+                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Undo', 'object' => ['type' => 'Follow', 'actor' => self::$actor, 'object' => $user->getActivityPubActorID()]]);
+                $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
+                $this->assertEquals(200, $result['status']);
+                $this->assertSame(0, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]), 'The Undo removes the follower.');
+            } finally {
+                ActivityPubFollower::removeByActor(self::$actor);
+            }
+        }
+
+        /// Catches a banned member taking a Follow (shared inbox or their own), so a remote server is told it follows someone whose actor is gone; an Undo of an earlier follow still removes the record
+        public function testABannedMemberTakesNoFollowAndStillTakesAnUndo()
+        {
+            $user = $this->user();
+            $target = $user->getActivityPubActorID();
+            $by = $this->admin();
+            try {
+                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => $target]);
+                $this->assertEquals(202, ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body))['status'], 'control: a member who is not banned takes the follow');
+                $this->assertSame(1, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]));
+                ActivityPubFollower::removeByActor(self::$actor);
+
+                $this->assertTrue($user->ban('test', $by->getID()));
+                $user->save(true);
+
+                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => $target]);
+                $this->assertEquals(404, ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body))['status'], 'the shared inbox');
+                [$body, $headers] = $this->signedActivity('/actor/' . $user->getHandle() . '/inbox', ['type' => 'Follow', 'object' => $target]);
+                $this->assertEquals(404, ActivityHandler::handle(self::inboxRequest('POST', '/actor/' . $user->getHandle() . '/inbox', $headers, $body), $user->getHandle())['status'], 'their own inbox');
+                $this->assertSame(0, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]), 'nobody follows a banned member');
+
+                // a follower who followed before the ban, and unfollows during it
+                $follower = new ActivityPubFollower();
+                $follower->user_id = $user->getID();
+                $follower->actor_uri = self::$actor;
+                $follower->actor_inbox = 'http://203.0.113.10/inbox';
+                $follower->save(true);
+                [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Undo', 'object' => ['type' => 'Follow', 'actor' => self::$actor, 'object' => $target]]);
+                $this->assertEquals(200, ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body))['status']);
+                $this->assertSame(0, ActivityPubFollower::countFromAll(['actor_uri' => self::$actor]), 'the Undo removes the record, so nothing is delivered to them when the ban is lifted');
+            } finally {
+                $user->unban();
+                $user->save(true);
+                ActivityPubFollower::removeByActor(self::$actor);
+            }
+        }
+
+        /// Catches a follower stored under an identity its server's actor document only claimed: the document must be the one at its own address
+        public function testAFollowWhoseActorDocumentClaimsAnotherIdentityIsRefusedAndNothingIsStored()
+        {
+            $other = 'http://203.0.113.10/someone-else';
+            $this->serveActor(static::$publicKey, ['id' => $other]);
+            $user = $this->user();
+            [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => $user->getActivityPubActorID()]);
+
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
+
+            $this->assertEquals(401, $result['status'], 'A key from an actor document that is not its own address should not be trusted.');
+            $this->assertFalse(ActivityPubFollower::getByActorAndUser($other, $user->getID()));
+            $this->assertFalse(ActivityPubFollower::getByActorAndUser(self::$actor, $user->getID()));
         }
 
         /**
-         * Catches an actor that is no address ending in an error instead of a refusal
+         * Catches a delivery whose actor or object is not an address answering with a server error (and
+         * a stack trace in the log) instead of the refusal a malformed delivery gets.
          *
-         * @dataProvider actorsThatAreNoAddress
+         * @dataProvider activitiesWithAnAddressThatIsNotText
          */
-        public function testActivityWhoseActorIsNoAddressIsRefused($actor)
+        public function testAnActorOrObjectThatIsNotAnAddressIsRefused(array $changes, int $status)
         {
-            $this->useLocalServerAsProxy();
-            [$body, $headers] = $this->signedActivity('/inbox', ['actor' => $actor]);
+            [$body, $headers] = $this->signedActivity('/inbox', $changes);
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
 
-            $this->assertEquals(401, $result['status']);
+            $this->assertEquals($status, $result['status']);
         }
 
-        public function actorsThatAreNoAddress()
+        public static function activitiesWithAnAddressThatIsNotText(): array
         {
             return [
-                'a number' => [42],
-                'a list' => [['http://203.0.113.10/actor']],
-                'an object whose id is no text' => [['id' => ['http://203.0.113.10/actor']]],
-                'nothing' => [null],
+                'actor is a list'       => [['type' => 'Follow', 'actor' => ['http://203.0.113.10/actor']], 401],
+                'object id is a list'   => [['type' => 'Follow', 'object' => ['id' => ['http://203.0.113.10/x']]], 400],
+                'object id is a number' => [['type' => 'Follow', 'object' => ['id' => 7]], 400],
             ];
         }
 
-        // Catches servers whose keys have an address of their own (GoToSocial) being locked out
-        public function testActivitySignedWithAKeyThatHasItsOwnAddressIsAccepted()
-        {
-            $this->useLocalServerAsProxy();
-            $actor = static::$actor . '&keypath=1';
-            $keyId = str_replace('/actor?', '/actor/main-key?', $actor);
-            [$body, $headers] = $this->signedActivity('/inbox', ['actor' => $actor], $keyId);
-
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
-
-            $this->assertEquals(200, $result['status']);
-        }
-
-        // Catches servers that name a key <actor>/#main-key, with a slash the actor's address lacks (BookWyrm), being locked out
-        public function testActivitySignedWithAKeyNamedWithASlashAfterTheActorIsAccepted()
-        {
-            $this->useLocalServerAsProxy();
-            $actor = static::$actor . '&slashkey=1';
-            $keyId = str_replace('/actor?', '/actor/?', $actor) . '#main-key';
-            [$body, $headers] = $this->signedActivity('/inbox', ['actor' => $actor], $keyId);
-
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
-
-            $this->assertEquals(200, $result['status']);
-        }
-
-        // Catches a follow being refused, or stored under another address than its sender's
-        public function testFollowIsStoredForTheActorThatSignedIt()
-        {
-            $this->useLocalServerAsProxy();
-            $member = $this->user();
-            [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => $member->getActivityPubActorID()]);
-
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
-
-            $this->assertEquals(202, $result['status']);
-            $this->assertSame([static::$actor], $this->takeFollowers($member, [static::$actor]));
-        }
-
-        // Catches a sender whose address later answers with somebody else's actor being stored as that actor
-        public function testFollowIsNotStoredAsAnActorTheSendersAddressRedirectsTo()
-        {
-            $this->useLocalServerAsProxy();
-            $member = $this->user();
-            $other = 'http://203.0.113.11/actor';
-            $sender = static::$actor . '&then=' . rawurlencode($other);
-            [$body, $headers] = $this->signedActivity(
-                '/inbox',
-                ['type' => 'Follow', 'actor' => $sender, 'object' => $member->getActivityPubActorID()],
-                $sender . '#main-key'
-            );
-
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
-            $stored = $this->takeFollowers($member, [$sender, $other]);
-
-            $this->assertEquals(400, $result['status']);
-            $this->assertEmpty($stored, 'No follower may be stored.');
-            $this->assertNotContains('POST http://203.0.113.11/inbox', static::$server->requests(), 'Nothing may be sent to the other actor.');
-        }
-
-        // Catches a key document that says it belongs to an actor who does not publish that key
-        public function testKeyThatItsNamedOwnerDoesNotPublishIsRefused()
-        {
-            $this->useLocalServerAsProxy();
-            $owner = 'http://203.0.113.10/actor?key=' . $this->anotherPublicKey();
-            $keyId = str_replace('/actor?', '/actor/main-key?', static::$actor) . '&id=' . rawurlencode($owner);
-            [$body, $headers] = $this->signedActivity('/inbox', ['actor' => $owner], $keyId);
-
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
-
-            $this->assertEquals(401, $result['status']);
-        }
-
-        // Catches a signer whose own actor document says it is somebody else
-        public function testSignerWhoseActorDocumentNamesAnotherActorIsRefused()
-        {
-            $this->useLocalServerAsProxy();
-            $signer = static::$actor . '&id=' . rawurlencode('http://203.0.113.11/actor');
-            [$body, $headers] = $this->signedActivity('/inbox', ['actor' => $signer], $signer . '#main-key');
-
-            $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
-
-            $this->assertEquals(401, $result['status']);
-        }
-
-        // Catches a request, which need not be signed, making the site load every member at once
-        public function testNamingAnActorThatIsNoMemberDoesNotListEveryMember()
-        {
-            $this->useLocalServerAsProxy();
-            // The site's database, with every lookup of entities noted on its way through
-            $limits = [];
-            $real = \Idno\Core\Idno::site()->db();
-            $recording = $this->getMockBuilder(get_class($real))->disableOriginalConstructor()->onlyMethods(['getObjects'])->getMock();
-            for ($class = new \ReflectionObject($real); $class; $class = $class->getParentClass()) {
-                foreach ($class->getProperties() as $property) {
-                    if (!$property->isStatic() && $property->isInitialized($real)) {
-                        $property->setValue($recording, $property->getValue($real));
-                    }
-                }
-            }
-            $recording->method('getObjects')->willReturnCallback(
-                function (...$arguments) use (&$limits, $real) {
-                    $limits[] = $arguments[3] ?? 10;
-                    return $real->getObjects(...$arguments);
-                }
-            );
-            [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => 'http://203.0.113.10/actor/nobody']);
-            $headers['signature'] = str_replace('signature="', 'signature="AAAA', $headers['signature']);
-
-            $db = &\Idno\Core\Idno::site()->db();
-            $db = $recording;
-            try {
-                $result = ActivityHandler::handle($body, $headers, 'POST', '/inbox');
-            } finally {
-                $db = $real;
-            }
-
-            $this->assertEquals(401, $result['status']);
-            $this->assertLessThanOrEqual(50, max($limits ?: [0]), 'No lookup may ask for more than a page of entities.');
-        }
-
         /**
-         * Which of these actors are stored as followers of a member; their records are removed
+         * Catches deliveries refused, or not stored, once a request reaches the inbox through the router and the
+         * site-page lifecycle, at the root and in a subdirectory.
          *
-         * @return string[]
+         * The request is handled in this process by the kernel that booted the site (the response is not sent), so
+         * the remote client still answers for the actor.
+         *
+         * A Follow changed after it was signed is refused the same way, so the test fails if the route reaches
+         * the handler without the signature being checked.
+         *
+         * @dataProvider whereTheSiteIs
          */
-        private function takeFollowers($member, array $actors)
+        public function testASignedFollowThroughTheInboxAddressIsAcceptedInASubdirectoryToo(string $prefix, array $server, bool $changedAfterSigning)
         {
-            $found = [];
-            foreach (ActivityPubFollower::get(['user_uuid' => $member->getUUID()], [], 1000) ?: [] as $follower) {
-                if (in_array($follower->actor_uri, $actors, true)) {
-                    $found[] = $follower->actor_uri;
-                    $follower->delete();
-                }
+            $user = $this->user();
+            $site = rtrim(\Idno\Core\Idno::site()->config()->getURL(), '/');
+            $origin = preg_replace('#^(https?://[^/]+).*$#', '$1', $site);
+            [$body, $headers] = $this->signedActivity($prefix . '/inbox', ['type' => 'Follow', 'object' => $user->getActivityPubActorID()], $origin . '/');
+            if ($changedAfterSigning) {
+                $body = str_replace('"Follow"', '"Follow" ', $body);
             }
+            $request = self::inboxRequest('POST', $origin . $prefix . '/inbox', $headers + ['content-type' => 'application/activity+json'], $body, $server);
 
-            return $found;
+            try {
+                $response = \Idno\Core\Idno::container()->get('http_kernel')->handle($request);
+                $stored = ActivityPubFollower::getByActorAndUser(self::$actor, $user->getID());
+
+                $this->assertContains('GET ' . self::$actor, $this->remoteRequests, "The sender's key should have been fetched.");
+                if ($changedAfterSigning) {
+                    $this->assertSame(401, $response->getStatusCode());
+                    $this->assertFalse($stored, 'Nothing should have been stored.');
+                    $this->assertNotContains('POST http://203.0.113.10/inbox', $this->remoteRequests, 'Nothing should have been sent.');
+                } else {
+                    $this->assertSame(202, $response->getStatusCode(), (string) $response->getContent());
+                    $this->assertNotFalse($stored, 'The follower should have been stored.');
+                    $this->assertContains('POST http://203.0.113.10/inbox', $this->remoteRequests, 'The Accept should have been sent to the follower\'s inbox.');
+                }
+            } finally {
+                ActivityPubFollower::removeByActor(self::$actor);
+            }
         }
 
-        private function anotherPublicKey()
+        public static function whereTheSiteIs(): array
+        {
+            $blog = ['SCRIPT_NAME' => '/blog/index.php', 'SCRIPT_FILENAME' => '/srv/idno/index.php'];
+
+            return [
+                'at the root'                         => ['', [], false],
+                'in /blog'                            => ['/blog', $blog, false],
+                'at the root, changed after signing'  => ['', [], true],
+                'in /blog, changed after signing'     => ['/blog', $blog, true],
+            ];
+        }
+
+        /// Catches servers whose keys have an address of their own (GoToSocial: <actor>/main-key) being refused
+        public function testAnActivitySignedWithAKeyThatHasItsOwnAddressIsAccepted()
+        {
+            $actor = 'http://203.0.113.10/users/gts';
+            $keyId = $actor . '/main-key';
+            $document = self::actorDocument($actor, static::$publicKey, $keyId);
+            // The key's address answers with a short document of the actor, as GoToSocial's does
+            $this->serveDocuments([$keyId => ['id' => $actor, 'type' => 'Person', 'publicKey' => $document['publicKey']], $actor => $document]);
+            [$body, $headers] = $this->signedActivity('/inbox', ['actor' => $actor], null, $keyId);
+
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
+
+            $this->assertEquals(200, $result['status']);
+        }
+
+        /// Catches servers that name a key <actor>/#main-key, with a slash the actor's address lacks (BookWyrm), being refused
+        public function testAnActivitySignedWithAKeyNamedWithASlashAfterTheActorIsAccepted()
+        {
+            $actor = 'http://203.0.113.10/user/bookwyrm';
+            $keyId = $actor . '/#main-key';
+            $document = self::actorDocument($actor, static::$publicKey, $keyId);
+            $this->serveDocuments([$actor . '/' => $document, $actor => $document]);
+            [$body, $headers] = $this->signedActivity('/inbox', ['actor' => $actor], null, $keyId);
+
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
+
+            $this->assertEquals(200, $result['status']);
+        }
+
+        /// Catches a key at an address of its own taken as the key of an actor whose own document does not publish it
+        public function testAKeyThatTheActorItNamesDoesNotPublishIsRefused()
+        {
+            $actor = 'http://203.0.113.11/users/someone';
+            $keyId = 'http://203.0.113.10/keys/1';
+            $this->serveDocuments(
+                [
+                    $keyId => ['id' => $keyId, 'owner' => $actor, 'publicKeyPem' => static::$publicKey],
+                    $actor => self::actorDocument($actor, self::makeOtherKey()),
+                ]
+            );
+            [$body, $headers] = $this->signedActivity('/inbox', ['actor' => $actor], null, $keyId);
+
+            $result = ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
+
+            $this->assertEquals(401, $result['status']);
+        }
+
+        /// Catches a sender whose address later answers with somebody else's actor being stored, or answered, as that actor
+        public function testAFollowIsNotStoredAsAnActorTheSendersAddressRedirectsTo()
+        {
+            $other = 'http://203.0.113.11/users/victim';
+            $document = self::actorDocument(self::$actor, static::$publicKey);
+            $document['inbox'] = 'http://203.0.113.10/inbox';
+            // The first request for the sender's address answers its document, every later one redirects to the other actor
+            $this->serveDocuments([self::$actor => [$document, $other], $other => self::actorDocument($other, self::makeOtherKey())]);
+            $user = $this->user();
+            [$body, $headers] = $this->signedActivity('/inbox', ['type' => 'Follow', 'object' => $user->getActivityPubActorID()]);
+
+            try {
+                ActivityHandler::handle(self::inboxRequest('POST', '/inbox', $headers, $body));
+
+                $this->assertFalse(ActivityPubFollower::getByActorAndUser($other, $user->getID()), 'The other actor must not be stored as a follower.');
+                $this->assertNotContains('POST ' . $other . '/inbox', $this->remoteRequests, 'Nothing may be sent to the other actor.');
+            } finally {
+                ActivityPubFollower::removeByActor(self::$actor);
+                ActivityPubFollower::removeByActor($other);
+            }
+        }
+
+        private static function makeOtherKey()
         {
             $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
 
-            return rtrim(strtr(base64_encode(openssl_pkey_get_details($key)['key']), '+/', '-_'), '=');
+            return openssl_pkey_get_details($key)['key'];
         }
 
         /**
          * An activity from the test actor, and the headers of a signed POST of it to $path
          * as the inbox pages read them (names in lower case)
          *
-         * @param  string      $path
-         * @param  array       $fields Fields of the activity to set, 'actor' for example
-         * @param  string|null $keyId  The key the signature names, when not the test actor's
+         * @param array       $changes Members of the activity to replace
+         * @param string|null $base    The address $path is under (the site's address if null)
+         * @param string|null $keyId   The key the signature names (the test actor's if null)
          * @return array body, headers
          */
-        private function signedActivity($path, array $fields = [], $keyId = null)
+        private function signedActivity($path, array $changes = [], ?string $base = null, ?string $keyId = null)
         {
             $body = json_encode(
-                $fields + [
-                '@context' => 'https://www.w3.org/ns/activitystreams',
-                'id' => 'http://203.0.113.10/activity/' . md5(rand() . microtime(true)),
-                'type' => 'Accept',
-                'actor' => static::$actor,
-                'object' => 'http://203.0.113.10/activity/follow',
-                ], JSON_UNESCAPED_SLASHES
+                array_replace(
+                    [
+                    '@context' => 'https://www.w3.org/ns/activitystreams',
+                    'id' => 'http://203.0.113.10/activity/' . md5(rand() . microtime(true)),
+                    'type' => 'Accept',
+                    'actor' => self::$actor,
+                    'object' => 'http://203.0.113.10/activity/follow',
+                    ], $changes
+                ), JSON_UNESCAPED_SLASHES
             );
 
-            $url = \Idno\Core\Idno::site()->config()->getURL() . ltrim($path, '/');
+            $url = ($base ?? \Idno\Core\Idno::site()->config()->getURL()) . ltrim($path, '/');
             $parsed = parse_url($url);
             $headers = ['host' => $parsed['host'] . (empty($parsed['port']) || in_array($parsed['port'], [80, 443]) ? '' : ':' . $parsed['port'])];
-            foreach (HTTPSignature::sign(static::$privateKey, $keyId ?? static::$actor . '#main-key', $url, $body) as $line) {
+            foreach (HTTPSignature::sign(self::$privateKey, $keyId ?? self::$actor . '#main-key', $url, $body) as $line) {
                 [$name, $value] = explode(': ', $line, 2);
                 $headers[strtolower($name)] = $value;
             }

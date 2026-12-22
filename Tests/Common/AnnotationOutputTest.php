@@ -9,7 +9,7 @@ use IdnoPlugins\Status\Status;
 /**
  * The owner's address, the owner's image and the address of an annotation come from
  * whoever sent the webmention. They must be stored only when they are http or https
- * addresses, and the annotation templates of both looks (the core one and Twenty26)
+ * addresses, and the annotation templates of the web page look
  * must print them escaped, and must not print one with another scheme even when it
  * is already stored.
  */
@@ -25,9 +25,6 @@ class AnnotationOutputTest extends \Tests\IdnoTestCase
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
-        // Twenty26 only has templates of the "modern" type, so this changes nothing
-        // for the tests that draw the default type.
-        \Idno\Core\Bonita\Main::additionalPath(Idno::site()->config()->path . '/Themes/Twenty26');
     }
 
     public function setUp(): void
@@ -51,8 +48,9 @@ class AnnotationOutputTest extends \Tests\IdnoTestCase
     public static function lookProvider(): array
     {
         return [
-            'no theme' => ['default'],
-            'Twenty26' => ['modern'],
+            'Idno 2026' => ['default'],
+            // What a feed or a mail draws: the `classic` templates, reached by the rss type's fallback (never selected)
+            'classic, through the rss chain' => ['rss'],
         ];
     }
 
@@ -168,8 +166,9 @@ class AnnotationOutputTest extends \Tests\IdnoTestCase
             'action', 'method', 'type', 'name', 'value', 'title', 'aria-label', 'role',
             'data-confirm', 'width', 'height', 'viewbox', 'fill', 'stroke', 'd', 'xmlns',
             'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'points', 'x1', 'x2', 'y1', 'y2', 'aria-hidden',
-            // The comment's "More" menu: attributes with fixed names, whose values are checked like the others
-            'data-idno-more-menu', 'data-idno-copy-link', 'data-copied-text', 'aria-live', 'focusable', 'cx', 'cy', 'r', 'data-mod-report'];
+            // the More menu of a comment
+            'data-idno-more-menu', 'data-idno-copy-link', 'data-copied-text', 'aria-haspopup', 'aria-expanded',
+            'aria-live', 'focusable', 'cx', 'cy', 'r'];
 
         foreach ($doc->getElementsByTagName('*') as $element) {
             $this->assertNotContains($element->nodeName, ['script', 'iframe', 'object', 'embed'], 'No such element should be drawn: ' . $html);
@@ -249,6 +248,21 @@ class AnnotationOutputTest extends \Tests\IdnoTestCase
             $this->assertStringContainsString('src="http://alice.example/photo.jpg"', $html);
             $this->assertStringContainsString('href="https://alice.example/notes/1#c2"', $html);
         }
+    }
+
+    /**
+     * A comment that names a member with an @ links the name to the member's profile, as a post does.
+     */
+    public function testACommentThatNamesAMemberLinksToTheirProfile()
+    {
+        $member = $this->user();
+        $post = $this->post();
+        $post->addAnnotation('reply', 'Alice', 'https://alice.example/', '', 'Nice one, @' . $member->getHandle() . '!', 'https://alice.example/notes/2');
+
+        $html = $this->drawAnnotations($post, 'default');
+
+        $this->assertMarkupIsSafe($html);
+        $this->assertStringContainsString('href="' . $member->getDisplayURL() . '"', $html, 'the name is a link to the member');
     }
 
     /**

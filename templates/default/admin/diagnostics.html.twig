@@ -1,0 +1,72 @@
+<h1 class="idno-admin-page-title">{{ t('Diagnostics') }}</h1>
+<p>{{ t('Version: %s+%s', [system_info().idno, system_info().build]) }}</p>
+<p class="idno-admin-description">
+    {{ t('This page provides you with information that may help you or others diagnose any problems you may be experiencing with your Idno install.') }}
+</p>
+
+<div class="idno-admin-card" id="diagnostics-basic">
+    {% if basics.status != 'Ok' %}
+        {% for item, details in basics.report %}
+            {% if details.status != 'Ok' %}
+                {% set statusName = details.status|lower %}
+                {% if statusName in ['fail', 'failure', 'danger', 'error', 'warn', 'warning'] %}{% set class = 'idno-notice idno-notice-warning' %}{% elseif statusName == 'ok' %}{% set class = 'idno-notice idno-notice-ok' %}{% else %}{% set class = 'idno-notice' %}{% endif %}
+        <div class="{{ class }}">{{ details.message|raw }}</div>
+            {% endif %}
+        {% endfor %}
+    {% else %}
+        <div class="idno-notice idno-notice-ok">{{ t('Basic checks on installation discovered no problems.') }}</div>
+    {% endif %}
+</div>
+
+<div class="idno-admin-card" id="diagnostics-requirements">
+    <h2 class="idno-admin-card-title">{{ t('What Idno needs from this server') }}</h2>
+    <p data-requirement="php" data-state="{{ requirements.php.met ? 'met' : 'missing' }}">
+        {{ t('Version %s or greater', [requirements.php.required]) }}<br />
+        <span class="idno-badge {{ requirements.php.met ? 'idno-badge-ok' : 'idno-badge-warning' }}">{{ t('%s installed', [requirements.php.installed]) }}{% if not requirements.php.met %} - {{ t('too old') }}{% endif %}</span>
+    </p>
+    <p>
+        {{ t('PHP extensions required') }}<br />
+        <small class="idno-form-help">{{ t('These extend the way PHP works, and are required for functionality like database storage, webmentions, etc. Click an extension name to learn more about it, including installation instructions.') }}</small><br />
+        {% for extension in requirements.extensions %}<span data-requirement="{{ extension.name }}" data-state="{{ extension.loaded ? 'met' : 'missing' }}" class="idno-badge {{ extension.loaded ? 'idno-badge-ok' : 'idno-badge-warning' }}"><a href="https://php.net/{{ extension.name|form_urlencode }}" target="_blank" rel="noopener">{{ extension.name }}</a>{% if not extension.loaded %} - {{ t('missing') }}{% endif %}</span> {% endfor %}
+    </p>
+</div>
+
+<div class="idno-admin-card">
+    <div id="diagnostics-report" hidden>
+        <small><pre id="diagnostics-report-text" class="idno-report"></pre></small>
+    </div>
+
+    <button type="button" class="idno-btn idno-btn-primary" id="diagnostics-report-run">{{ t('Generate detailed report') }}</button>
+</div>
+
+<script>
+    (function () {
+        var button = document.getElementById('diagnostics-report-run');
+        var report = document.getElementById('diagnostics-report');
+        var text = document.getElementById('diagnostics-report-text');
+        if (!button || !report || !text) {
+            return;
+        }
+        button.addEventListener('click', function () {
+            button.textContent = '{{ t('Generating...')|e('js') }}';
+            button.disabled = true;
+            // The page answers an XMLHttpRequest with the report as plain text.
+            fetch('{{ current_url()|e('js') }}', {credentials: 'same-origin', headers: {'X-Requested-With': 'XMLHttpRequest'}})
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error(String(response.status));
+                    }
+                    return response.text();
+                })
+                .then(function (body) {
+                    text.textContent = body;
+                    button.hidden = true;
+                    report.hidden = false;
+                })
+                .catch(function () {
+                    button.textContent = '{{ t('Generate detailed report')|e('js') }}';
+                    button.disabled = false;
+                });
+        });
+    })();
+</script>

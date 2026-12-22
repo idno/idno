@@ -1,0 +1,3 @@
+{#- The "More" menu of a profile: "Copy link" (the profile's address), then what plugins add by extending entity/User/menu/items (drawn with the member as `user`). -#}
+{% if is_user(user ?? null) %}{% set items %}{{ idno_include('entity/User/menu/items', {user: user}) }}{% endset %}
+{{ idno_include('shell/moremenu', {label: t('More options for %s', [user.getTitle()|striptags]), copy_url: user.getDisplayURL(), menu_items: items}) }}{% endif %}

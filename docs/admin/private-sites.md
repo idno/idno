@@ -18,6 +18,8 @@ not feeds, and not the photos and other files of posts or members' profile pictu
 file. They get a page that says the site is private, offers a way to sign in, and tells people who were invited
 to use the link in their invitation email.
 
+![The page a visitor sees on a private site, saying the site is private and offering sign-in](../img/screens/private-site-visitor.png)
+
 A few pages stay open, so that people can get in:
 
 - signing in (`/session/login`);
@@ -28,12 +30,10 @@ Members who are signed in see the site as usual.
 
 ## Who can join
 
-A private site usually keeps **Allow registration** off. Then the only way in is an invitation: see
-[Inviting people](users.md#inviting-people). Someone who opens the registration page without an invitation is told
-that they need one. Someone whose invitation has expired, or was withdrawn or already used, is told so and asked to
-get a new one.
-
-If you leave **Allow registration** on, anyone can still create an account and then read the site.
+On a private site people join by invitation only: see [Inviting people](users.md#inviting-people). This is so
+whether or not **Allow registration** is on. Someone who opens the registration page without an invitation is told
+that they need one, and nobody can sign up without a valid invitation. Someone whose invitation has expired, or was
+withdrawn or already used, is told so and asked to get a new one.
 
 ## What a private site doesn't share
 

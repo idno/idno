@@ -2,50 +2,41 @@
 
 namespace Idno\Core {
 
+    use Idno\Translation\CatalogueLoader;
+
     /**
-     * Translate via GetText.
+     * Translates from gettext catalogues (`<path>/<locale>/LC_MESSAGES/<domain>.po`, else `.mo`). Core registers one with the domain
+     * `idno` and a plugin registers one with its own domain and its `languages` directory:
+     *
+     *     $site->language()->register(new \Idno\Core\GetTextTranslation('myplugin', __DIR__ . '/languages'));
+     *
+     * The files are read by Idno itself: the gettext extension is not needed and is never called. A
+     * catalogue is read the first time a string is looked up in it, and only for the current locale.
      */
     class GetTextTranslation extends Translation
     {
 
-        /**
-         * The domain of core's own strings: the catalogue of a language is
-         * languages/<locale>/LC_MESSAGES/idno.mo, made from languages/source/idno.pot.
-         */
-        const CORE_DOMAIN = 'idno';
-
-        /**
-         * The domain core's strings had while the project was called Known. A catalogue compiled
-         * under this name (known.mo) is still read, after the one named for CORE_DOMAIN.
-         */
-        const EARLIER_CORE_DOMAIN = 'known';
-
         private $domain;
-        private $canProvide;
+        private $path;
+        private $locale  = null;
+        private $strings = null;
+        private $plurals = null;
 
         /**
-         * Create a GetText translation.
+         * Create a catalogue translation. Nothing is read yet.
          *
-         * @param  string $domain 'idno' for core, 'mypluginname' for plugins
-         * @param  string $path   Full path to where to find the translations.
-         * @throws \RuntimeException
+         * @param  string $domain 'idno' for core, 'mypluginname' for plugins. Characters other than letters, digits, `-` and `_` are dropped.
+         * @param  string $path   Full path to where to find the translations; the site's `languages` directory when empty.
+         * @throws \Idno\Exceptions\TechnicalException when the domain is empty
          */
         public function __construct(
-            $domain = self::CORE_DOMAIN,
+            $domain = 'idno',
             $path = ''
         )
         {
-            if (!extension_loaded('gettext')) {
-                $this->canProvide = false;
-                return;
-            }
-
-            // If we've got here, gettext is installed and we can provide translations
-            $this->canProvide = true;
-
             // We can't provide translations with no specified translation domain.
             if (empty($domain)) {
-                throw new \Idno\Exceptions\TechnicalException('You must specify a language domain: "idno" for core translations, or "yourpluginname" for a plugin');
+                throw new \Idno\Exceptions\TechnicalException('You must specify a language domain: "idno" for core translations, or "yourpluginname", for a plugin');
             }
 
             // If the path for translations is empty, set a standard base path
@@ -54,55 +45,105 @@ namespace Idno\Core {
             }
 
             // Normalize path
-            $path = rtrim($path, '/') . '/';
+            $this->path = rtrim($path, '/') . '/';
 
             // Normalize domain
-            $domain = preg_replace("/[^a-zA-Z0-9\-\_\s]/", "", $domain);
-            $this->domain = $domain;
-
-            // Set domain
-            bindtextdomain($domain, $path);
-            bind_textdomain_codeset($domain, 'UTF-8');
+            $this->domain = preg_replace("/[^a-zA-Z0-9\-\_]/", "", $domain);
         }
 
         /**
-         * The translations of core's own strings, in the order they are to be registered.
-         *
-         * The first reads the catalogue of the core domain. The second is for catalogues made before
-         * the domain was renamed: it reads one compiled as known.mo, which Language::getTranslation()
-         * comes to only for a string the first has no translation of. Where there is no such
-         * catalogue it finds nothing and every string passes through it unchanged.
-         *
-         * @param  string $path Where the catalogues are; the site's languages folder when empty.
-         * @return GetTextTranslation[]
-         */
-        public static function forCore($path = '')
-        {
-            return [
-                new self(self::CORE_DOMAIN, $path),
-                new self(self::EARLIER_CORE_DOMAIN, $path),
-            ];
-        }
-
-        /**
-         * Whether this translation provider can provide translations.
-         *
-         * Note: Unlike the parent class, this does not check the specific
-         * $language parameter. GetText's language selection is handled by
-         * the system locale, not by this object's state. The $language
-         * parameter is accepted for interface compatibility but not used.
+         * Whether a catalogue exists for the locale (or for its language: fr for fr_CA).
+         * Nothing is read here; the catalogue is read when a string is first looked up. When it answers true the locale is
+         * remembered as the one strings are looked up in.
          *
          * @param string $language
          * @return bool
          */
         public function canProvide($language)
         {
-            return $this->canProvide;
+            if (!is_string($language) || !(new CatalogueLoader())->has($this->path, $this->domain, $language)) {
+                return false;
+            }
+            if ($this->locale !== $language) {
+                $this->locale  = $language;
+                $this->strings = null;
+                $this->plurals = null;
+            }
+
+            return true;
         }
 
+        /**
+         * The translation of $key (the English text), or $key itself when the catalogue has none. Reads the catalogue the
+         * first time.
+         *
+         * @param  string $key
+         * @return string
+         */
         public function getString($key)
         {
-            return $this->canProvide ? dgettext($this->domain, $key) : $key; // Get a specific translation, from this object's domain
+            $this->read();
+
+            return $this->strings[$key] ?? $key;
+        }
+
+        /**
+         * The forms of a counted string, in the order of the language's plural rule, or null when the catalogue has no entry
+         * for the pair.
+         *
+         * @param  string $singular
+         * @param  string $plural
+         * @return string[]|null
+         */
+        public function getPluralForms(string $singular, string $plural): ?array
+        {
+            $this->read();
+
+            return $this->plurals[$singular . "\0" . $plural] ?? null;
+        }
+
+        /**
+         * The locale directories this catalogue holds (`fr_FR`, `sw_KE`, ...).
+         *
+         * @return string[]
+         */
+        public function locales(): array
+        {
+            return (new CatalogueLoader())->locales($this->path, $this->domain);
+        }
+
+        /**
+         * A digest of this catalogue's files (see CatalogueLoader::fingerprint()).
+         *
+         * @return string|null
+         */
+        public function fingerprint(): ?string
+        {
+            return sha1($this->path . '|' . $this->domain . '|' . (new CatalogueLoader())->fingerprint($this->path, $this->domain));
+        }
+
+        /**
+         * The domain of this catalogue: 'idno' for core.
+         *
+         * @return string
+         */
+        public function domain()
+        {
+            return $this->domain;
+        }
+
+        /**
+         * Loads the strings and plural forms of the current locale, once. With no locale chosen yet (`canProvide()` not
+         * called, or answered false) the catalogue is empty.
+         */
+        private function read()
+        {
+            if ($this->strings === null) {
+                $logger        = \Idno\Core\Idno::site()->logging();
+                $loader        = new CatalogueLoader($logger ?? new \Psr\Log\NullLogger());
+                $this->strings = $this->locale === null ? [] : $loader->load($this->path, $this->domain, $this->locale);
+                $this->plurals = $this->locale === null ? [] : $loader->loadPlurals($this->path, $this->domain, $this->locale);
+            }
         }
 
     }

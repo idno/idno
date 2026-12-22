@@ -2,25 +2,39 @@
 
 namespace IdnoPlugins\Event {
 
+    /**
+     * Adds events and RSVPs to a site.
+     *
+     * An event says what is happening, where, and when. An RSVP is a reply to an event, yours or one on
+     * another site, that says whether you are going. Both are marked up as microformats (`h-event`,
+     * `h-entry` with `p-rsvp`) so other sites can read them.
+     */
     class Main extends \Idno\Common\Plugin
     {
+        /**
+         * Adds the routes to write, edit, delete and view events and RSVPs.
+         */
         function registerPages()
         {
 
             // Events
-            \Idno\Core\Idno::site()->routes()->addRoute('/event/edit/?', '\IdnoPlugins\Event\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/event/edit/:id/?', '\IdnoPlugins\Event\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/event/delete/:id/?', '\IdnoPlugins\Event\Pages\Delete');
-            \Idno\Core\Idno::site()->routes()->addRoute('/event/:id/.*', '\Idno\Pages\Entity\View');
+            $routes = \Idno\Core\Idno::site()->routes();
+            $routes->addContentEditRoute('/event/edit/?', ContentType::class);
+            $routes->addContentEditRoute('/event/edit/:id/?', ContentType::class);
+            $routes->addContentDeleteRoute('/event/delete/:id/?', ContentType::class);
+            $routes->addRoute('/event/:id/.*', '\Idno\Pages\Entity\View');
 
             // RSVPs
-            \Idno\Core\Idno::site()->routes()->addRoute('/rsvp/edit/?', '\IdnoPlugins\Event\Pages\RSVP\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/rsvp/edit/:id/?', '\IdnoPlugins\Event\Pages\RSVP\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/rsvp/delete/:id/?', '\IdnoPlugins\Event\Pages\RSVP\Delete');
-            \Idno\Core\Idno::site()->routes()->addRoute('/rsvp/:id/.*', '\Idno\Pages\Entity\View');
+            $routes->addContentEditRoute('/rsvp/edit/?', RSVPContentType::class);
+            $routes->addContentEditRoute('/rsvp/edit/:id/?', RSVPContentType::class);
+            $routes->addContentDeleteRoute('/rsvp/delete/:id/?', RSVPContentType::class);
+            $routes->addRoute('/rsvp/:id/.*', '\Idno\Pages\Entity\View');
 
         }
 
+        /**
+         * Registers the two content types, event and RSVP, so they show in the new post picker.
+         */
         function registerContentTypes()
         {
 
@@ -29,6 +43,9 @@ namespace IdnoPlugins\Event {
 
         }
 
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
 
@@ -39,6 +56,9 @@ namespace IdnoPlugins\Event {
             );
         }
 
+        /**
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         */
         function getAdminIcon()
         {
             return 'calendar';

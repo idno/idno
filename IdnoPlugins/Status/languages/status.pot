@@ -1,61 +1,90 @@
-#: ./ContentType.php:8
+# Translation template for status.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: status\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ./ContentType.php:14
+#: ./Status.php:26
 msgid "Status update"
 msgstr ""
 
-#: ./ContentType.php:9
+#: ./ContentType.php:15
 msgid "Status updates"
 msgstr ""
 
-#: ./Pages/Delete.php:29
-msgid "Delete %s"
-msgstr ""
-
-#: ./Pages/Delete.php:43
-msgid "You don't have permission to perform this task."
-msgstr ""
-
-#: ./Pages/Delete.php:48
-msgid "Your status update was deleted."
-msgstr ""
-
-#: ./Pages/Delete.php:50
-msgid "We couldn't delete %s."
-msgstr ""
-
-#: ./Pages/Edit.php:37
+#: ./ContentType.php:30
 msgid "What are you up to?"
 msgstr ""
 
-#: ./Pages/Edit.php:39
-#: ./templates/default/entity/Status/edit.tpl.php:32
+#: ./ContentType.php:33
+#: ./templates/classic/entity/Status/edit.tpl.php:32
+#: ./templates/default/entity/Status/edit.html.twig:8
 msgid "Edit status update"
 msgstr ""
 
-#: ./templates/default/entity/Status/edit.tpl.php:30
+#: ./ContentType.php:54
+msgid "Short update"
+msgstr ""
+
+#: ./Status.php:172
+msgid "You can't save an empty status update."
+msgstr ""
+
+#: ./templates/classic/entity/Status/edit.tpl.php:30
+#: ./templates/default/entity/Status/edit.html.twig:8
 msgid "New status update"
 msgstr ""
 
-#: ./templates/default/entity/Status/edit.tpl.php:48
+#: ./templates/classic/entity/Status/edit.tpl.php:48
+#: ./templates/default/entity/Status/edit.html.twig:16
 msgid "Share a quick note or comment. You can use links and #hashtags."
 msgstr ""
 
-#: ./templates/default/entity/Status/edit.tpl.php:82
-msgid "Reply to a site"
-msgstr ""
-
-#: ./templates/default/entity/Status/edit.tpl.php:93
+#: ./templates/classic/entity/Status/edit.tpl.php:79
+#: ./templates/classic/entity/Status/edit.tpl.php:91
+#: ./templates/classic/entity/Status/edit.tpl.php:156
 msgid "Paste the link you're replying to"
 msgstr ""
 
-#: ./templates/default/entity/Status/edit.tpl.php:97
+#: ./templates/classic/entity/Status/edit.tpl.php:79
+#: ./templates/classic/entity/Status/edit.tpl.php:95
+#: ./templates/classic/entity/Status/edit.tpl.php:159
 msgid "Remove link"
 msgstr ""
 
-#: ./templates/default/entity/Status/edit.tpl.php:114
+#: ./templates/classic/entity/Status/edit.tpl.php:80
+#: ./templates/default/entity/Status/edit.html.twig:42
+msgid "Reply to a site"
+msgstr ""
+
+#: ./templates/classic/entity/Status/edit.tpl.php:112
+#: ./templates/default/entity/Status/edit.html.twig:67
 msgid "Cancel"
 msgstr ""
 
-#: ./templates/default/entity/Status/edit.tpl.php:115
+#: ./templates/classic/entity/Status/edit.tpl.php:113
+#: ./templates/default/entity/Status/edit.html.twig:61
 msgid "Publish"
+msgstr ""
+
+#: ./templates/default/entity/Status/edit.html.twig:8
+msgid "Draft"
+msgstr ""
+
+#: ./templates/default/entity/Status/edit.html.twig:46
+msgid "Add the URL that you're replying to"
+msgstr ""
+
+#: ./templates/default/entity/Status/edit.html.twig:64
+msgid "Save as draft"
 msgstr ""
 

@@ -9,17 +9,28 @@ A **plugin** adds something to Idno: a kind of post (photos, events, check-ins),
 (ActivityPub, the AT Protocol), or a tool (moderation, custom CSS). Idno comes with a set of plugins; see
 [Official plugins](../plugins/project.md) for what each one does.
 
-A new site starts with a few turned on: Status updates, Text posts, Photos, IndiePub, ActivityPub and Portfolios.
+A new site starts with six turned on: Status updates, Text posts, Photos, IndiePub, ActivityPub and Portfolios. Every
+other bundled plugin is off until you turn it on.
 
 ### Turning a plugin on or off
 
-Open `/admin/plugins/` ("Plugins" in the menu). Every plugin installed on the server is listed, by name, with its
-version, its author and a short description. Press **Enable** to turn one on, or **Disable** to turn it off.
+Open `/admin/plugins/` ("Plugins" in the menu). Every plugin installed on the server is listed in alphabetical
+order, with its version, its author and a short description. Press **Enable** to turn one on, or **Disable** to turn it
+off. The change takes effect at once, without leaving the page.
 
-Turning a plugin off doesn't delete anything it stored, so you can turn it on again later and carry on.
+![The Plugins page listing each plugin with its version, author, description and an Enable or Disable button](../img/screens/admin-plugins.png)
 
-In the default look, each plugin also says whether it is enabled, and lists what it needs to run if its author said:
-a version of Idno or PHP, PHP extensions, or other plugins.
+Turning a plugin off doesn't delete anything it stored, so you can turn it on again later and carry on. While a plugin
+is off, its page leaves the administration menu, and a federation plugin stops sending and receiving. Posts that were
+already delivered to other servers stay there.
+
+Turning on a plugin that adds a page to the administration menu (ActivityPub, Atmosphere, Homepage content,
+Moderation, Video, Custom CSS, Pages, Webhooks) adds that page between "Email" and "Statistics". Each is explained in
+[Federation](federation.md), [Moderation](moderation.md), [Site settings](site-settings.md#homepage-content) or
+[Plugin settings](plugin-settings.md).
+
+A plugin whose code Idno could not load says "Could not be loaded" and gives the reason. It cannot be enabled until
+that is fixed. One that is on the site's list but cannot load still has a **Disable** button, so you can take it off.
 
 ### Installing another plugin
 
@@ -33,6 +44,9 @@ Plugins written by other people are listed on [Community plugins](../plugins/com
 
 Read the plugin's own instructions too: some need extra steps, such as installing libraries.
 
+A plugin made for an earlier version of Idno may not work on this one. If a plugin breaks your site, take its folder
+out of `IdnoPlugins/`, or ask whoever runs the server to name it in `antiplugins[]` (below).
+
 !!! warning "Only install plugins you trust"
     A plugin runs with the same access as Idno itself: it can read and change everything on your site, including
     members' accounts. Install plugins only from people you trust.
@@ -42,10 +56,10 @@ Read the plugin's own instructions too: some need extra steps, such as installin
 Whoever runs the server can control plugins from `config.ini`, which wins over the Plugins page:
 
 `alwaysplugins[]`
-: Plugins that are always on. On the Plugins page they have no Disable button (Twenty26 marks them "Always on").
+: Plugins that are always on. On the Plugins page they say "Always on" and have no Disable button.
 
 `antiplugins[]`
-: Plugins that are never loaded. They are left out of the list on the Plugins page.
+: Plugins that are never loaded. On the Plugins page they say "Turned off" and have no Enable button.
 
 `hiddenplugins[]`
 : Plugins left out of the list on the Plugins page. Whether they are loaded does not change.
@@ -55,42 +69,29 @@ For example, to make sure the Moderation plugin is always on and the Webhooks pl
     alwaysplugins[] = 'Moderation'
     antiplugins[] = 'Webhooks'
 
-Use the plugin's folder name. See [the configuration reference](../install/config.md) for more.
+Use the plugin's folder name. See [the configuration reference](../install/config.md#plugins-and-themes) for more.
 
 ## Themes
 
-A **theme** changes how your site looks. Open `/admin/themes/` ("Themes" in the menu) to see the themes installed on
-the server. The theme in use is listed first and marked "Active" (in the default look, "(Selected)"). Press
-**Enable** on another one to switch to it. The change is immediate, and your posts and settings stay as they were.
+Idno comes with one look, shown when no theme is chosen. It is the look you see on a new site, and it also draws the
+administration pages.
 
-A site with no theme chosen uses Idno's default look.
+A **theme** changes how that look appears. Open `/admin/themes/` ("Themes" in the menu) to see the themes installed
+on the server. The theme in use is marked "Active". Press **Enable** on another one to switch to
+it. The change is immediate, and your posts and settings stay as they were. A new Idno has no extra themes
+installed.
 
-### The themes that come with Idno
 
-| Theme | Folder | What it is |
-|---|---|---|
-| Idno 2026 | `Twenty26` | A modern, clean theme built on Tailwind CSS. |
-| Cherwell | `Cherwell` | A basic theme with a background image. It adds a "Set Background" page to the administration menu. |
-| Elkins Park | `ElkinsPark` | A Bootstrap-free theme. |
-| Kandinsky | `Kandinsky` | A simple theme with warm colors. |
-| Market Street | `MarketStreet` | A modern, white theme for bloggers. |
-| O’Keeffe | `Green` | A simple theme with cool colors. |
-| Solo | `Solo` | A simple black and white single-user theme. |
-| Tabula rasa | `Black` | A simple, minimal, blank-slate theme. |
-| The Fauvists | `Fauvists` | A colorful theme that works well with multi-user sites. |
-
-Idno 2026 (Twenty26) is different from the others: instead of restyling Idno's default look, it draws the site with
-templates of its own, including the administration pages, which it lays out with a side bar. The other themes
-restyle the default look.
+If the server's configuration fixes the theme, the page says so and the choice here has no effect.
 
 ### Installing another theme
 
-Copy the theme's folder into the `Themes/` folder of your Idno installation. It needs a `theme.ini` file to be listed.
-Then open `/admin/themes/` and press **Enable**.
+Copy the theme's folder into the `Themes/` folder of your Idno installation. It needs a `theme.ini` file to be
+listed. Then open `/admin/themes/` and press **Enable**.
 
 To leave a theme out of the list, name its folder in `config.ini`:
 
-    hiddenthemes[] = 'Black'
+    hiddenthemes[] = 'ThemeFolder'
 
 ### Changing the look yourself
 

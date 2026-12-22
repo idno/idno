@@ -1,379 +1,220 @@
 <?php
 
-namespace IdnoPlugins\Video\Tests {
+declare(strict_types=1);
 
-    use Idno\Core\Idno;
-    use Idno\Core\Webservice;
-    use Idno\Entities\User;
-    use IdnoPlugins\Video\Video;
+namespace IdnoPlugins\Video\Tests;
 
-    /**
-     * The pages of the Video plugin over HTTP: the form at /video/edit, saving and
-     * refusing, the permalink, and a member's videos on their profile.
-     */
-    class VideoPagesTest extends \Tests\IdnoTestCase
+/**
+ * What members and visitors do with video posts over HTTP.
+ */
+final class VideoPagesTest extends VideoSiteTestCase
+{
+    private const YOUTUBE = ['video_source' => 'link', 'video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=30', 'video_provider' => 'youtube', 'video_id' => 'dQw4w9WgXcQ', 'video_start' => 30];
+
+    // Catches: a video post stored by Idno 1.9 not being drawn after the upgrade, or the page missing the microformat that names the video.
+    public function testAVideoStoredByAnOlderIdnoIsDrawnWithItsPlayerAndAMicroformatsLink(): void
     {
+        $this->member('alice');
+        $video = $this->storedVideo('alice', 'My <b>holiday</b>', self::YOUTUBE);
 
-        /// A member with a known password, and that password
-        private static $member;
-        private static $password;
+        $page = $this->get(parse_url($video['url'], PHP_URL_PATH));
 
-        /// File holding the cookies of the logged-in browser
-        private static $cookies;
-
-        /// Entities to remove after each test
-        private $toDelete = [];
-
-        public static function setUpBeforeClass(): void
-        {
-            parent::setUpBeforeClass();
-
-            static::$password = bin2hex(random_bytes(12));
-
-            $user = new User();
-            $user->handle = 'videotest' . substr(md5(rand() . microtime(true)), 0, 8);
-            $user->email = $user->handle . '@example.com';
-            $user->setPassword(static::$password);
-            $user->setTitle('Video Test User');
-            $user->save(true);
-            static::$member = $user;
-
-            static::$cookies = tempnam(sys_get_temp_dir(), 'idno-video-test-');
-        }
-
-        public static function tearDownAfterClass(): void
-        {
-            if (static::$member) {
-                static::$member->delete();
-                static::$member = null;
-            }
-            if (static::$cookies && file_exists(static::$cookies)) {
-                unlink(static::$cookies);
-            }
-            parent::tearDownAfterClass();
-        }
-
-        protected function tearDown(): void
-        {
-            $old = $this->swapUser($this->admin());
-            foreach ($this->toDelete as $entity) {
-                $entity->delete();
-            }
-            $this->toDelete = [];
-            $this->swapUser($old);
-        }
-
-        /**
-         * The videos the test member has, newest first, read without regard to access.
-         */
-        private function videosOfMember(): array
-        {
-            $ia = Idno::site()->db()->setIgnoreAccess(true);
-            $videos = Video::get(['owner' => static::$member->getUUID()]) ?: [];
-            Idno::site()->db()->setIgnoreAccess($ia);
-
-            return $videos;
-        }
-
-        /**
-         * A published, public video of the test member's, made in this process.
-         */
-        private function publish(string $address, string $title, string $body = ''): Video
-        {
-            $old = $this->swapUser(static::$member);
-            $video = new Video();
-            $this->assertTrue($video->setVideoAddress($address));
-            $video->title = $title;
-            $video->body = $body;
-            $video->setAccess('PUBLIC');
-            $video->setPublishStatus('published');
-            $this->assertNotEmpty($video->save(), 'The video should have been saved.');
-            $this->toDelete[] = $video;
-            $this->swapUser($old);
-
-            return $video;
-        }
-
-        public function testFormNeedsALogin()
-        {
-            $result = Webservice::get(Idno::site()->config()->getURL() . 'video/edit');
-
-            $this->assertNotEquals(200, $result['response'], 'The form is for members only. If this is failing, you may need to set IDNO_DOMAIN.');
-        }
-
-        // The compose form of a video opens for a member, with its address and title fields.
-        public function testFormLoads()
-        {
-            $this->logIn();
-
-            $result = $this->request('GET', 'video/edit');
-
-            $this->assertEquals(200, $result['status'], 'The form at /video/edit should load.');
-            $this->assertMatchesRegularExpression('~<input[^>]*name="video"~', $result['body'], 'The form should have a field for the address.');
-            $this->assertMatchesRegularExpression('~<input[^>]*name="title"~', $result['body']);
-            $this->assertStringContainsString('YouTube', $result['body'], 'The form should name the services that can be used.');
-        }
-
-        public function testVideoSettingsAreForAdministratorsOnly()
-        {
-            $anonymous = Webservice::get(Idno::site()->config()->getURL() . 'admin/video/');
-            $this->assertNotEquals(200, $anonymous['response']);
-
-            $this->logIn();
-            $member = $this->request('GET', 'admin/video/');
-            $this->assertNotEquals(200, $member['status'], 'A member is not an administrator.');
-            $this->assertStringNotContainsString('video_blocked_hosts', $member['body']);
-        }
-
-        public function testPostingAVideoAndEditingIt()
-        {
-            $this->logIn();
-            $title = 'Posted video ' . substr(md5(rand() . microtime(true)), 0, 10);
-
-            $result = $this->post('video/edit', 'video/edit', [
-                'video'  => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-                'title'  => $title,
-                'body'   => 'A description',
-                'access' => 'PUBLIC',
-            ]);
-            $this->assertContains($result['status'], [302, 303], 'Saving should forward to the new post.');
-
-            $videos = $this->videosOfMember();
-            $this->toDelete = $videos;
-            $this->assertCount(1, $videos, 'One video should have been saved.');
-            $video = $videos[0];
-            $this->assertSame($title, $video->getTitle());
-            $this->assertSame('youtube', $video->video_provider);
-            $this->assertSame('dQw4w9WgXcQ', $video->video_id);
-
-            // The form for the saved video holds what was saved
-            $form = $this->request('GET', 'video/edit/' . $video->getID());
-            $this->assertEquals(200, $form['status']);
-            $this->assertStringContainsString('value="https://www.youtube.com/watch?v=dQw4w9WgXcQ"', $form['body']);
-            $this->assertStringContainsString($title, $form['body']);
-
-            // Changing the address changes the player
-            $result = $this->post('video/edit/' . $video->getID(), 'video/edit/' . $video->getID(), [
-                'video'  => 'https://vimeo.com/76979871',
-                'title'  => $title,
-                'body'   => 'A description',
-                'access' => 'PUBLIC',
-            ]);
-            $this->assertContains($result['status'], [302, 303]);
-            $videos = $this->videosOfMember();
-            $this->assertCount(1, $videos);
-            $this->assertSame('vimeo', $videos[0]->video_provider);
-            $this->assertSame('76979871', $videos[0]->video_id);
-
-            // The permalink, as anyone sees it
-            $page = Webservice::get($videos[0]->getURL());
-            $this->assertEquals(200, $page['response']);
-            $this->assertStringContainsString('src="https://player.vimeo.com/video/76979871?dnt=1"', $page['content']);
-
-            // Deleting
-            $result = $this->post('video/edit/' . $video->getID(), 'video/delete/' . $video->getID(), []);
-            $this->assertContains($result['status'], [302, 303]);
-            $this->assertCount(0, $this->videosOfMember(), 'The video should have been deleted.');
-            $this->toDelete = [];
-        }
-
-        public function testAnAddressThatIsNotAVideoIsRefused()
-        {
-            $this->logIn();
-
-            $result = $this->post('video/edit', 'video/edit', [
-                'video'  => 'https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ',
-                'title'  => 'Should not be saved',
-                'access' => 'PUBLIC',
-            ]);
-            $this->toDelete = $this->videosOfMember();
-
-            $this->assertCount(0, $this->toDelete, 'Nothing should have been saved.');
-            $this->assertNotEquals(500, $result['status']);
-
-            // The next page tells the member why
-            $next = $this->request('GET', 'video/edit');
-            $this->assertStringContainsString('YouTube, Vimeo, Dailymotion', $next['body']);
-        }
-
-        public function testSomeoneElseCannotEditOrDelete()
-        {
-            $video = $this->publish('https://vimeo.com/76979871', 'Not yours ' . substr(md5(rand()), 0, 8));
-            $other = new User();
-            $other->handle = 'videoother' . substr(md5(rand() . microtime(true)), 0, 8);
-            $other->email = $other->handle . '@example.com';
-            $other->setPassword(static::$password);
-            $other->setTitle('Another Member');
-            $other->save(true);
-            $this->toDelete[] = $other;
-
-            $cookies = static::$cookies;
-            static::$cookies = tempnam(sys_get_temp_dir(), 'idno-video-test-other-');
-            try {
-                $this->logIn($other);
-                $this->post('video/edit', 'video/edit/' . $video->getID(), [
-                    'video'  => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-                    'title'  => 'Taken over',
-                    'access' => 'PUBLIC',
-                ]);
-                $this->post('video/edit', 'video/delete/' . $video->getID(), []);
-            } finally {
-                unlink(static::$cookies);
-                static::$cookies = $cookies;
-            }
-
-            $videos = $this->videosOfMember();
-            $this->assertCount(1, $videos, 'The video should still be there.');
-            $this->assertSame('vimeo', $videos[0]->video_provider);
-            $this->assertSame($video->getTitle(), $videos[0]->getTitle());
-        }
-
-        // A visitor sees the video at its address: the nocookie player, the h-entry and u-video marks, and the description without its script.
-        public function testPermalink()
-        {
-            $title = 'Permalink video ' . substr(md5(rand() . microtime(true)), 0, 10);
-            $video = $this->publish('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=30', $title, 'Filmed <em>last week</em> <script>alert(1)</script>');
-
-            $result = Webservice::get($video->getURL());
-
-            $this->assertEquals(200, $result['response'], 'The permalink should load anonymously. If this is failing, you may need to set IDNO_DOMAIN.');
-            $html = (string) $result['content'];
-            $this->assertStringContainsString('src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=30"', $html);
-            $this->assertStringContainsString($title, $html);
-            $this->assertStringContainsString('h-entry', $html);
-            $this->assertStringContainsString('u-video', $html);
-            $this->assertStringContainsString('Filmed <em>last week</em>', $html);
-            $this->assertStringNotContainsString('<script>alert(1)</script>', $html);
-        }
-
-        public function testFeedsCarryTheLinkAndNoPlayer()
-        {
-            $title = 'Feed video ' . substr(md5(rand() . microtime(true)), 0, 10);
-            $video = $this->publish('https://vimeo.com/76979871', $title, 'In the feed');
-
-            foreach (['rss', 'jsonfeed', 'json'] as $type) {
-                $result = Webservice::get($video->getURL() . '?_t=' . $type);
-                $this->assertEquals(200, $result['response'], "The $type form of the permalink should load.");
-                $this->assertStringContainsString('vimeo.com', (string) $result['content'], "The $type form should carry the address of the video.");
-                $this->assertStringContainsString('In the feed', (string) $result['content'], "The $type form should carry the description.");
-                $this->assertStringNotContainsString('iframe', (string) $result['content'], "The $type form should have no player.");
-            }
-        }
-
-        /**
-         * A member's videos on their own: /profile/<handle>/videos, linked from the profile.
-         */
-        public function testProfileCanShowVideosOnly()
-        {
-            $marker = substr(md5(rand() . microtime(true)), 0, 10);
-            $this->publish('https://vimeo.com/76979871', 'Profile video ' . $marker);
-
-            $old = $this->swapUser(static::$member);
-            $status = new \IdnoPlugins\Status\Status();
-            $status->body = 'Profile note ' . $marker;
-            $status->setAccess('PUBLIC');
-            $status->setPublishStatus('published');
-            $this->assertNotEmpty($status->save());
-            $this->toDelete[] = $status;
-            $this->swapUser($old);
-
-            $profile = Idno::site()->config()->getURL() . 'profile/' . static::$member->getHandle();
-
-            $videos = Webservice::get($profile . '/videos');
-            $this->assertEquals(200, $videos['response'], 'The page of a member\'s videos should load.');
-            $this->assertStringContainsString('Profile video ' . $marker, (string) $videos['content']);
-            $this->assertStringNotContainsString('Profile note ' . $marker, (string) $videos['content'], 'Only videos should be listed.');
-            $this->assertStringContainsString('player.vimeo.com/video/76979871', (string) $videos['content']);
-
-            // The profile itself lists everything the member has published
-            $front = Webservice::get($profile);
-            $this->assertEquals(200, $front['response']);
-            $this->assertStringContainsString('Profile video ' . $marker, (string) $front['content'], 'The profile should list the member\'s videos.');
-            $this->assertStringContainsString('Profile note ' . $marker, (string) $front['content'], 'The profile should list the member\'s status updates.');
-            $this->assertMatchesRegularExpression(
-                '~href="[^"]*/profile/' . preg_quote(static::$member->getHandle(), '~') . '/videos/?"~',
-                (string) $front['content'],
-                'The profile should link to the member\'s videos.'
-            );
-
-            // The stream of the whole site has the same filter
-            $stream = Webservice::get(Idno::site()->config()->getURL() . 'content/videos/');
-            $this->assertEquals(200, $stream['response']);
-            $this->assertStringContainsString('Profile video ' . $marker, (string) $stream['content']);
-            $this->assertStringNotContainsString('Profile note ' . $marker, (string) $stream['content']);
-        }
-
-        /**
-         * Make a request as a browser would, keeping cookies between requests.
-         *
-         * @param  string $method
-         * @param  string $path   Path below the site's address, with any query string
-         * @param  array  $body   Form fields
-         * @return array 'status' and 'body'
-         */
-        private function request($method, $path, ?array $body = null)
-        {
-            $curl = curl_init(Idno::site()->config()->getURL() . $path);
-            curl_setopt($curl, CURLOPT_CUSTOMREQUEST, $method);
-            curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($curl, CURLOPT_FOLLOWLOCATION, false);
-            curl_setopt($curl, CURLOPT_TIMEOUT, 30);
-            curl_setopt($curl, CURLOPT_COOKIEFILE, static::$cookies);
-            curl_setopt($curl, CURLOPT_COOKIEJAR, static::$cookies);
-            if ($body !== null) {
-                curl_setopt($curl, CURLOPT_POSTFIELDS, http_build_query($body));
-            }
-            $response = (string) curl_exec($curl);
-            $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
-            unset($curl); // Writes the cookie jar
-
-            return ['status' => $status, 'body' => $response];
-        }
-
-        /**
-         * The form token fields of a page.
-         */
-        private function token(string $path): array
-        {
-            $form = $this->request('GET', $path);
-            $fields = [];
-            foreach (['__bTs', '__bTk', '__bTa'] as $name) {
-                if (preg_match('/name="' . $name . '" value="([^"]*)"/', $form['body'], $match)) {
-                    $fields[$name] = html_entity_decode($match[1]);
-                }
-            }
-
-            return $fields;
-        }
-
-        /**
-         * Post a form, with the token of the form at $formPath.
-         */
-        private function post(string $formPath, string $path, array $fields)
-        {
-            $token = $this->token($formPath);
-            $this->assertCount(3, $token, "The page at /$formPath should have a form token.");
-
-            return $this->request('POST', $path, $token + $fields);
-        }
-
-        /**
-         * Log the test's browser in through the login form, unless it already is
-         */
-        private function logIn(?User $user = null)
-        {
-            if ($this->request('GET', 'account/settings/')['status'] == 200) {
-                return;
-            }
-
-            $fields = $this->token('session/login');
-            $this->assertCount(3, $fields, 'The login page should have a form token. If this is failing, you may need to set IDNO_DOMAIN.');
-
-            $this->request('POST', 'session/login', $fields + ['email' => ($user ?: static::$member)->getHandle(), 'password' => static::$password]);
-
-            $this->assertEquals(200, $this->request('GET', 'account/settings/')['status'], 'The test user should be able to log in.');
-        }
-
+        $this->assertSame(200, $page->status);
+        $this->assertStringContainsString('src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?start=30"', $page->body);
+        $this->assertStringContainsString('class="u-video"', $page->body);
+        $this->assertStringContainsString('h-entry', $page->body);
+        $this->assertStringNotContainsString('My <b>holiday</b>', $page->body, 'a title is escaped where it is printed');
+        $this->assertStringContainsString('IdnoPlugins/Video/css/video.css', $page->body, 'the plugin loads its style where a video is drawn');
+        $this->assertStringNotContainsString('video-player.min.js', $page->body, 'a frame needs no stream script');
     }
 
+    // Catches: a stored record that was changed by hand (a quote in the id, another host, an address that is not http) becoming markup, and the plugin's files loading on pages that show no video.
+    public function testAStoredRecordThatIsNotAVideoAddressIsOnlyALinkAndOtherPagesLoadNoVideoFiles(): void
+    {
+        $this->member('alice');
+        $bad = $this->storedVideo('alice', 'Tampered', ['video_source' => 'link', 'video_url' => 'javascript:alert(1)', 'video_provider' => 'youtube', 'video_id' => 'x" onload="alert(1)']);
+        $other = $this->storedVideo('alice', 'Another host', ['video_source' => 'link', 'video_url' => 'https://evil.example/', 'video_provider' => 'peertube', 'video_id' => 'abc', 'video_host' => '127.0.0.1']);
+
+        foreach ([$bad, $other] as $stored) {
+            $page = $this->get(parse_url($stored['url'], PHP_URL_PATH));
+            $this->assertSame(200, $page->status);
+            $this->assertStringNotContainsString('<iframe', $page->body);
+            $this->assertStringNotContainsString('onload=', $page->body);
+            $this->assertStringNotContainsString('javascript:alert', $page->body);
+        }
+        $this->assertStringNotContainsString('IdnoPlugins/Video/', $this->get('account/settings/', 'alice')->body, 'a page with no video loads no video files');
+    }
+
+    // Catches: a member whose video address is refused still getting a post, a post saved without the form token, and another member or a visitor changing or deleting a video.
+    public function testOnlyTheOwnerPostsChangesAndDeletesAVideoAndOnlyWithTheFormToken(): void
+    {
+        $this->member('alice');
+        $this->member('bob');
+
+        $refused = $this->submit('alice', 'video/edit', ['video' => 'https://localhost/w/iWa2a6GGoZqnLinqgeaYR3', 'title' => 'x'], 'video/edit', 'video/edit/');
+        $this->assertNotSame(302, $refused->status, 'an address of this machine is refused: no post');
+        $this->assertSame('0', (string) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \IdnoPlugins\Video\Video::count();'));
+
+        $noToken = $this->site()->request('POST', 'video/edit', ['Cookie' => $this->cookie('alice')], ['video' => 'https://youtu.be/dQw4w9WgXcQ']);
+        $this->assertNotSame(200, $noToken->status);
+        $this->assertSame('0', (string) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \IdnoPlugins\Video\Video::count();'));
+
+        $made = $this->submit('alice', 'video/edit', ['video' => 'https://youtu.be/dQw4w9WgXcQ?t=5', 'title' => 'Mine'], 'video/edit', 'video/edit/');
+        $this->assertSame(302, $made->status, $made->body);
+        $id = (string) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \IdnoPlugins\Video\Video::getOne([])->getID();');
+        $this->assertSame('dQw4w9WgXcQ', $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Common\Entity::getByID(' . $this->literal($id) . ')->video_id;'));
+
+        $this->assertNotSame(200, $this->get('video/edit/' . $id, 'bob')->status, 'another member is not given the form');
+        $changed = $this->submit('bob', 'video/edit/' . $id, ['video' => 'https://vimeo.com/76979871', 'title' => 'Taken'], 'video/edit', 'video/edit/');
+        $this->assertNotSame(302, $changed->status);
+        $this->assertNotSame(302, $this->submit('bob', 'video/delete/' . $id, [], 'video/edit', 'video/edit/')->status);
+        $this->assertSame('Mine', $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Common\Entity::getByID(' . $this->literal($id) . ')->title;'));
+        $this->assertSame(200, $this->get('video/edit/' . $id, 'alice')->status);
+
+        $this->assertSame(302, $this->submit('alice', 'video/delete/' . $id, [], 'video/edit/' . $id, 'video/delete/' . $id)->status);
+        $this->assertSame('0', (string) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \IdnoPlugins\Video\Video::count();'));
+    }
+
+    // Catches: a member changing which services may be used, or the blocked list, on a site where they are not an administrator; and the settings not being kept.
+    public function testOnlyAnAdministratorChangesTheVideoSettings(): void
+    {
+        $this->member('alice');
+        $this->member('boss', true);
+
+        $this->assertNotSame(200, $this->get('admin/video/', 'alice')->status);
+        $this->assertSame(200, $this->get('admin/video/', 'boss')->status);
+
+        $saved = $this->submit('boss', 'admin/video/', ['video_blocked_hosts' => "Bad.Example\nbad.example\nhttps://worse.example/x"], 'admin/video/', 'admin/video/');
+        $this->assertSame(302, $saved->status, $saved->body);
+        $this->assertTrue((bool) $this->runInSite('return \Idno\Core\Idno::container()->get(\IdnoPlugins\Video\Service\VideoSettings::class)->isBlockedHost("bad.example");'));
+    }
+
+    private const PEERTUBE = ['video_source' => 'link', 'video_url' => 'https://tube.example.org/w/iWa2a6GGoZqnLinqgeaYR3', 'video_provider' => 'peertube', 'video_id' => '913b145c-ab72-4bea-a2a0-6ee692616414', 'video_host' => 'tube.example.org'];
+
+    // Catches: a blocked host, or every open service once an administrator turns them off, still being framed on a video that was posted before; and the
+    // settings page saving but the draw ignoring it. A parent domain blocks its subdomains.
+    public function testAnAdministratorsBlockedHostAndTurningOpenServicesOffTakeTheFrameAwayFromExistingVideos(): void
+    {
+        $this->member('boss', true);
+        $video = $this->storedVideo('boss', 'On a PeerTube', self::PEERTUBE);
+        $path = parse_url($video['url'], PHP_URL_PATH);
+
+        $framed = $this->get($path);
+        $this->assertStringContainsString('src="https://tube.example.org/videos/embed/913b145c-ab72-4bea-a2a0-6ee692616414"', $framed->body);
+        $this->assertStringContainsString('sandbox=', $framed->body, 'a host anybody can run is sandboxed');
+
+        $blocked = $this->submit('boss', 'admin/video/', ['video_open_services' => '1', 'video_blocked_hosts' => 'Example.ORG'], 'admin/video/', 'admin/video/');
+        $this->assertSame(302, $blocked->status);
+        $page = $this->get($path);
+        $this->assertStringNotContainsString('<iframe', $page->body, 'the parent domain is blocked');
+        $this->assertStringContainsString('class="u-video"', $page->body, 'the address stays as a link');
+        $this->assertStringContainsString('https://tube.example.org/w/iWa2a6GGoZqnLinqgeaYR3', $page->body);
+
+        $this->submit('boss', 'admin/video/', ['video_open_services' => '1', 'video_blocked_hosts' => ''], 'admin/video/', 'admin/video/');
+        $this->assertStringContainsString('<iframe', $this->get($path)->body, 'unblocked, it is framed again');
+
+        $this->submit('boss', 'admin/video/', ['video_blocked_hosts' => ''], 'admin/video/', 'admin/video/');
+        $this->assertStringNotContainsString('<iframe', $this->get($path)->body, 'open services are off');
+        $this->assertStringContainsString('class="u-video"', $this->get($path)->body);
+
+        $youtube = $this->storedVideo('boss', 'On YouTube', self::YOUTUBE);
+        $this->assertStringContainsString('<iframe', $this->get(parse_url($youtube['url'], PHP_URL_PATH))->body, 'the services with fixed hosts are not open services');
+    }
+
+    // Catches: a member's address on a blocked host, or any PeerTube or Loops address while open services are off, making the site ask that host; and the
+    // same address being asked when nothing is blocked (so the test is not passing because nothing is ever asked).
+    public function testNothingIsAskedOfABlockedHostOrWhenOpenServicesAreOff(): void
+    {
+        $this->member('alice');
+        $result = $this->runInSite(
+            '$c = \Idno\Core\Idno::container();'
+            . ' $stub = new class { public int $asked = 0; public function resolve($candidate) { $this->asked++; return null; } };'
+            . ' $c->set(\IdnoPlugins\Video\Service\OpenVideo::class, $stub);'
+            . ' $settings = $c->get(\IdnoPlugins\Video\Service\VideoSettings::class);'
+            . ' $try = function (bool $open, array $blocked, string $address) use ($settings, $stub) {'
+            . '   $settings->save($open, $blocked); $before = $stub->asked; $v = new \IdnoPlugins\Video\Video();'
+            . '   return [$v->setVideoAddress($address), $stub->asked - $before]; };'
+            . ' $peertube = "https://tube.example.org/w/iWa2a6GGoZqnLinqgeaYR3"; $loops = "https://loops.school.example/v/gm_hz4W_iG";'
+            . ' return ['
+            . '   "control" => $try(true, [], $peertube),'
+            . '   "blocked" => $try(true, ["example.org"], $peertube),'
+            . '   "blocked loops" => $try(true, ["loops.school.example"], $loops),'
+            . '   "off" => $try(false, [], $peertube),'
+            . '   "off loops" => $try(false, [], $loops),'
+            . '   "youtube off" => $try(false, [], "https://youtu.be/dQw4w9WgXcQ"),'
+            . ' ];'
+        );
+
+        $this->assertSame([false, 1], $result['control'], 'an allowed host is asked once');
+        $this->assertSame([false, 0], $result['blocked']);
+        $this->assertSame([false, 0], $result['blocked loops']);
+        $this->assertSame([false, 0], $result['off']);
+        $this->assertSame([false, 0], $result['off loops']);
+        $this->assertSame([true, 0], $result['youtube off'], 'a service with fixed hosts is still accepted, and never asked');
+    }
+
+    // Catches: a hostile or tampered video record putting script, a frame or a javascript: address into what other servers and feed readers are given
+    // (ActivityPub, RSS, JSON), and a good record's output losing its link or growing a player.
+    public function testFeedJsonAndFederatedOutputCarryTheLinkAndNeverAPlayerOrMarkupFromARecord(): void
+    {
+        $this->member('alice');
+        $good = $this->storedVideo('alice', 'A good one', self::YOUTUBE);
+        $hostile = $this->storedVideo('alice', '<script>alert(1)</script>Hostile', [
+            'video_source' => 'link', 'video_url' => 'javascript:alert(1)', 'video_provider' => 'youtube', 'video_id' => 'x" onload="alert(1)',
+            'body' => '<script>alert(2)</script><p onclick="alert(3)">Words</p>',
+        ]);
+        $badHost = $this->storedVideo('alice', 'Bad host', ['video_source' => 'link', 'video_url' => 'https://evil.example/"><iframe src=//evil.example>', 'video_provider' => 'peertube', 'video_id' => 'abc', 'video_host' => '127.0.0.1']);
+
+        foreach (['?_t=rss', '?_t=json'] as $suffix) {
+            $feed = $this->get('content/all/' . $suffix)->body;
+            $this->assertStringContainsString('https://www.youtube.com/watch?v=dQw4w9WgXcQ', str_replace(['\\/', '&amp;'], ['/', '&'], $feed), 'the link to the video is in ' . $suffix);
+            $this->assertStringNotContainsString('youtube-nocookie', $feed, 'no player in ' . $suffix);
+            foreach (['javascript:', '<script', '<iframe', 'onclick=', 'onload='] as $forbidden) {
+                $this->assertStringNotContainsString($forbidden, str_replace(['\\u003C', '\\u003c'], '<', $feed), $forbidden . ' is not in ' . $suffix);
+            }
+        }
+
+        $objects = $this->runInSite(
+            '$out = []; foreach (json_decode(' . $this->literal((string) json_encode([$good['id'], $hostile['id'], $badHost['id']])) . ', true) as $id) {'
+            . ' $out[] = \IdnoPlugins\ActivityPub\ActivityBuilder::buildObject(\Idno\Common\Entity::getByID($id)); } return $out;'
+        );
+        $this->assertSame('Note', $objects[0]['type']);
+        $this->assertStringContainsString('<a href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;t=30">', $objects[0]['content'], 'the federated post links the video');
+        $this->assertStringNotContainsString('<iframe', $objects[0]['content']);
+        foreach ([$objects[1], $objects[2]] as $object) {
+            $content = (string) json_encode($object);
+            foreach (['javascript:', '<script', '<iframe', 'onclick', 'onload'] as $forbidden) {
+                $this->assertStringNotContainsString($forbidden, str_replace(['\\u003C', '\\u003c'], '<', $content), $forbidden . ' is not federated');
+            }
+        }
+    }
+
+    // Catches: a video record stored as Idno 1.9 left it (its document converted by the upgrade's reference conversion: public ids replaced by record ids,
+    // the class name as its subtype) not being listed or drawn by the plugin, or being drawn with markup from its fields.
+    public function testAVideoRecordTheUpgradeConvertedIsListedAndDrawn(): void
+    {
+        $this->member('alice');
+        $stored = $this->runInSite(
+            '\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); $alice = \Idno\Entities\User::getByHandle("alice");'
+            . ' $members = \Idno\Upgrade\References\MemberDirectory::of([["id" => $alice->getID(), "handle" => "alice", "created" => (int) $alice->created, "uuid" => $alice->publicId()]]);'
+            . ' $map = \Idno\Upgrade\References\ReferenceMap::of([$alice->publicId() => ["id" => $alice->getID(), "type" => "user"]], $members);'
+            . ' $addresses = \Idno\Core\Idno::container()->get(\Idno\Legacy\LegacyIdentityAddresses::class)->current();'
+            . ' $document = ["entity_subtype" => "IdnoPlugins\\Video\\Video", "owner" => $alice->publicId(), "access" => "PUBLIC", "title" => "An old holiday film", "body" => "<p>From 1.9</p>",'
+            . '   "slug" => "an-old-holiday-film", "publish_status" => "published", "created" => 1500000000, "updated" => 1500000000,'
+            . '   "video_source" => "link", "video_url" => "https://vimeo.com/76979871/0a1b2c3d4e", "video_provider" => "vimeo", "video_id" => "76979871", "video_key" => "0a1b2c3d4e", "video_start" => 0];'
+            . ' $converted = \Idno\Upgrade\References\DocumentReferences::convert($document, $map, $addresses)->document;'
+            . ' if ($converted["owner"] !== $alice->getID()) { return ["owner not converted"]; }'
+            . ' $v = new \IdnoPlugins\Video\Video();'
+            . ' foreach ($converted as $field => $value) { if ($field !== "entity_subtype") { $v->$field = $value; } }'
+            . ' $v->save(true); return ["id" => $v->getID(), "url" => $v->getURL(), "found" => (bool) \IdnoPlugins\Video\Video::getByID($v->getID())];'
+        );
+        $this->assertSame(true, $stored['found'] ?? null, json_encode($stored));
+
+        $page = $this->get(parse_url((string) $stored['url'], PHP_URL_PATH));
+        $this->assertSame(200, $page->status);
+        $this->assertStringContainsString('src="https://player.vimeo.com/video/76979871?h=0a1b2c3d4e&amp;dnt=1"', $page->body);
+        $this->assertStringContainsString('An old holiday film', $page->body);
+        $this->assertStringContainsString('From 1.9', $page->body);
+        $this->assertStringContainsString('An old holiday film', $this->get('content/all/')->body, 'the stream lists it');
+    }
 }

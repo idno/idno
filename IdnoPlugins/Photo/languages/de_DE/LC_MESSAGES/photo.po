@@ -1,0 +1,174 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: photo\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-18 19:10+0000\n"
+"Language: de_DE\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:13
+msgid "Photo"
+msgstr "Foto"
+
+#: ./ContentType.php:14
+msgid "Photos"
+msgstr "Fotos"
+
+#: ./ContentType.php:24
+msgid "Upload a photo"
+msgstr "Foto hochladen"
+
+#: ./ContentType.php:27
+msgid "Edit photo details"
+msgstr "Fotodetails bearbeiten"
+
+#: ./ContentType.php:35
+msgid "Image post"
+msgstr "Bildbeitrag"
+
+#: ./Photo.php:31
+msgid "Untitled"
+msgstr "Ohne Titel"
+
+#: ./Photo.php:336
+#, php-format
+msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
+msgstr "„%s“ ist kein Bild, das diese Website anzeigen kann, daher wurde nichts gespeichert. Ein Foto kann %s sein."
+
+#: ./Photo.php:342
+msgid "This image seems to contain malicious code, so it can't be uploaded."
+msgstr "Dieses Bild scheint schädlichen Code zu enthalten und kann daher nicht hochgeladen werden."
+
+#: ./Photo.php:352
+msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
+msgstr "Ein Foto-Beitrag braucht ein Foto, und es ist keines angekommen, daher wurde nichts gespeichert. Wähle ein Foto und versuche es noch einmal."
+
+#: ./Photo.php:422
+#, php-format
+msgid "This site could not store \"%s\", so nothing was saved. Please try again."
+msgstr "Diese Website konnte „%s“ nicht speichern, daher wurde nichts gespeichert. Bitte versuche es noch einmal."
+
+#: ./templates/classic/entity/Photo.tpl.php:41
+#, php-format
+msgid "%d more..."
+msgid_plural "%d more..."
+msgstr[0] "%d weitere..."
+msgstr[1] "%d weitere..."
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:22
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "New photo"
+msgstr "Neues Foto"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:24
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "Edit photo"
+msgstr "Foto bearbeiten"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:46
+#: ./templates/default/entity/Photo/edit.html.twig:53
+msgid "Title"
+msgstr "Titel"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:50
+#: ./templates/default/entity/Photo/edit.html.twig:57
+msgid "Give it a title"
+msgstr "Gib einen Titel ein"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:61
+#: ./templates/default/entity/Photo/edit.html.twig:69
+msgid "Describe your photo"
+msgstr "Beschreibe dein Foto"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:62
+#: ./templates/default/entity/Photo/edit.html.twig:70
+msgid "Description"
+msgstr "Beschreibung"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:77
+#: ./templates/default/entity/Photo/edit.html.twig:92
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:78
+#: ./templates/default/entity/Photo/edit.html.twig:86
+msgid "Publish"
+msgstr "Veröffentlichen"
+
+#: ./templates/default/entity/Photo.html.twig:13
+#, php-format
+msgid "%d picture"
+msgid_plural "%d pictures"
+msgstr[0] "%d Bild"
+msgstr[1] "%d Bilder"
+
+#: ./templates/default/entity/Photo.html.twig:28
+msgid "Previous picture"
+msgstr "Vorheriges Bild"
+
+#: ./templates/default/entity/Photo.html.twig:29
+msgid "Next picture"
+msgstr "Nächstes Bild"
+
+#: ./templates/default/entity/Photo.html.twig:30
+#: ./templates/default/entity/Photo.html.twig:31
+#, php-format
+msgid "Picture %d of %d"
+msgstr "Bild %d von %d"
+
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "Draft"
+msgstr "Entwurf"
+
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:21
+#, php-format
+msgid "Picture %d"
+msgstr "Bild %d"
+
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:41
+#, php-format
+msgid "Alt text for picture %d"
+msgstr "Alternativtext für Bild %d"
+
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:24
+#, php-format
+msgid "Remove picture %d"
+msgstr "Bild %d entfernen"
+
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:42
+msgid "Describe this picture for people who cannot see it"
+msgstr "Beschreibe dieses Bild für Menschen, die es nicht sehen können"
+
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#, php-format
+msgid "You can add %d picture at a time."
+msgid_plural "You can add up to %d pictures at a time."
+msgstr[0] "Du kannst %d Bild auf einmal hinzufügen."
+msgstr[1] "Du kannst bis zu %d Bilder auf einmal hinzufügen."
+
+#: ./templates/default/entity/Photo/edit.html.twig:25
+msgid "Are you sure you want to permanently delete this?"
+msgstr "Möchtest du das wirklich endgültig löschen?"
+
+#: ./templates/default/entity/Photo/edit.html.twig:33
+msgid "Add photos"
+msgstr "Fotos hinzufügen"
+
+#: ./templates/default/entity/Photo/edit.html.twig:46
+msgid "A photo post needs a photo. Choose one before you publish."
+msgstr "Ein Foto-Beitrag braucht ein Foto. Wähle vor dem Veröffentlichen eines aus."
+
+#: ./templates/default/entity/Photo/edit.html.twig:89
+msgid "Save as draft"
+msgstr "Als Entwurf speichern"
+

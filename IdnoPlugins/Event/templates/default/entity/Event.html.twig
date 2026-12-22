@@ -1,0 +1,113 @@
+{#- An event, laid out as an event listing: a calendar tile with the title, when and where as rows, the description, then (for a signed-in member who is not the organizer) the buttons that answer it, the "Add to calendar" menu and who is coming. The machine-readable times carry the event's own time zone (Event::startsAt()); the words show the time as its author typed it, with the zone's short name, and event.js adds the time in the reader's own zone when that is another one. A feed gets the facts and the description only. -#}
+{% set starttime = entity_value(object, 'starttime')|to_timestamp %}{% set endtime = entity_value(object, 'endtime')|to_timestamp %}
+{% set starts_at = object.startsAt() %}{% set ends_at = object.endsAt() %}{% set same_day = endtime and endtime > starttime and endtime < starttime + 86400 %}
+{% set owner = object.getOwner() %}{% set me = current_user() %}
+<div class="idno-event">
+    <div class="idno-event-head">
+        {% if starttime and not feed_view %}
+        <div class="idno-event-date" aria-hidden="true">
+            <span class="idno-event-month">{{ starttime|local_date('M') }}</span>
+            <span class="idno-event-day">{{ starttime|date('j') }}</span>
+        </div>
+        {% endif %}
+        <div class="idno-event-heading">
+            {% if not feed_view %}
+            <h2 class="idno-entry-title p-name">
+                <a href="{{ object.getDisplayURL() }}"
+                   class="u-url">{{ object.getTitle()|striptags }}</a>
+            </h2>
+            {% endif %}
+            {% if entity_value(object, 'summary') %}
+            <p class="idno-event-summary p-summary">{{ entity_value(object, 'summary')|striptags }}</p>
+            {% endif %}
+        </div>
+    </div>
+    <ul class="idno-event-facts">
+        {% if entity_value(object, 'starttime') %}
+        <li class="idno-event-fact">
+            {% if not feed_view %}<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>{% endif %}
+            <div>
+                <span class="idno-event-when">
+                    <time class="dt-start"
+                          datetime="{{ starts_at ? starts_at.format('c') : starttime|date('c') }}">{{ starttime|local_date('l, jS F Y') }} · {{ starttime|local_date('g:i A') }}</time>
+                    {% if same_day %}– <time class="dt-end"
+                          datetime="{{ ends_at ? ends_at.format('c') : endtime|date('c') }}">{{ endtime|local_date('g:i A') }}</time>{% endif %}
+                    {% if starts_at and entity_value(object, 'timezone') %}<abbr class="idno-event-zone" title="{{ entity_value(object, 'timezone') }}">{{ starts_at.format('T') }}</abbr>{% endif %}
+                </span>
+                {% if endtime and not same_day and endtime > starttime %}
+                <span class="idno-event-ends">
+                    {{ t('Ends:') }}
+                    <time class="dt-end"
+                          datetime="{{ ends_at ? ends_at.format('c') : endtime|date('c') }}">{{ endtime|local_date('l, jS F Y') }} · {{ endtime|local_date('g:i A') }}</time>
+                </span>
+                {% endif %}
+                {% if starts_at and not feed_view %}
+                {# translators: %s is a day and a time, such as "Sat, 2:00 – 3:00 AM GMT": the event's time in the reader's own time zone #}
+                <span class="idno-event-local" data-event-local data-start="{{ starts_at.format('c') }}"{% if same_day and ends_at %} data-end="{{ ends_at.format('c') }}"{% endif %} data-label="{{ t('%s in your time zone', ['%s']) }}" hidden></span>
+                {% endif %}
+            </div>
+        </li>
+        {% endif %}
+        {% if entity_value(object, 'location') %}
+        <li class="idno-event-fact">
+            {% if not feed_view %}<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>{% endif %}
+            <div>
+                {% set place = entity_value(object, 'location')|striptags %}{% set place_url = place|http_url %}
+                {% if place_url != '' %}<a href="{{ place_url }}" class="p-location" rel="nofollow">{{ place }}</a>{% else %}<span class="p-location">{{ place }}</span>{% endif %}
+            </div>
+        </li>
+        {% endif %}
+    </ul>
+</div>
+<div class="idno-entry-body e-content">
+    {{ entity_value(object, 'body')|sanitize_html|parse_urls|parse_hashtags|autop }}
+</div>
+{% if not feed_view %}
+{% set links = object.calendarLinks() %}{% set may_answer = me and owner and me.getID() != owner.getID() and entity_value(object, '_id') %}
+{% if links or may_answer %}
+<div class="idno-event-actions">
+    {% if may_answer %}
+    {# The member's answer is an RSVP post of their own (a new one, or the one they made before, changed), so it reaches the event as any RSVP does #}
+    {% set mine = object.rsvpOf(me) %}{% set answer = mine ? entity_value(mine, 'rsvp') : '' %}
+    <form action="{{ site_url('rsvp/edit/') }}{{ mine ? mine.getID() ~ '/' : '' }}" method="post" class="idno-event-rsvp">
+        <span class="idno-event-rsvp-label" id="rsvp-label-{{ object.getID() }}">{{ t('Are you going?') }}</span>
+        <span class="idno-event-rsvp-buttons" role="group" aria-labelledby="rsvp-label-{{ object.getID() }}">
+            <button type="submit" name="rsvp" value="yes" class="idno-btn{{ answer == 'yes' ? ' idno-btn-primary' : '' }}" aria-pressed="{{ answer == 'yes' ? 'true' : 'false' }}">{{ t('Going') }}</button>
+            <button type="submit" name="rsvp" value="maybe" class="idno-btn{{ answer == 'maybe' ? ' idno-btn-primary' : '' }}" aria-pressed="{{ answer == 'maybe' ? 'true' : 'false' }}">{{ t('Maybe') }}</button>
+            <button type="submit" name="rsvp" value="no" class="idno-btn{{ answer == 'no' ? ' idno-btn-primary' : '' }}" aria-pressed="{{ answer == 'no' ? 'true' : 'false' }}">{{ t("Can't go") }}</button>
+        </span>
+        <input type="hidden" name="inreplyto" value="{{ object.getURL() }}">
+        <input type="hidden" name="body" value="{{ mine ? entity_value(mine, 'body') : '' }}">
+        <input type="hidden" name="access" value="{{ entity_value(object, 'access') }}">
+        <input type="hidden" name="forward-to" value="{{ object.getDisplayURL() }}">
+        {{ form_token('/status/edit') }}
+    </form>
+    {% endif %}
+    {% if links %}
+    <details class="idno-more idno-event-calendar">
+        <summary class="idno-btn">
+            <svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/></svg>
+            {{ t('Add to calendar') }}
+        </summary>
+        <div class="idno-more-list">
+            {% set file = site_url('calendar/event/' ~ object.getID() ~ '.ics') %}
+            <a class="idno-more-item" href="{{ links.google }}" target="_blank" rel="noopener nofollow">Google Calendar</a>
+            <a class="idno-more-item" href="{{ file }}" rel="nofollow">Apple Calendar</a>
+            <a class="idno-more-item" href="{{ links.outlook }}" target="_blank" rel="noopener nofollow">Outlook.com</a>
+            <a class="idno-more-item" href="{{ links.office365 }}" target="_blank" rel="noopener nofollow">Microsoft 365</a>
+            <a class="idno-more-item" href="{{ links.yahoo }}" target="_blank" rel="noopener nofollow">Yahoo Calendar</a>
+            <div class="idno-more-separator"></div>
+            <a class="idno-more-item" href="{{ file }}" download rel="nofollow">{{ t('Download calendar file') }}</a>
+        </div>
+    </details>
+    {% endif %}
+</div>
+{% endif %}
+{# Under the post on its own page the answers are with the other responses; in a stream they are here #}
+{% if not is_permalink_for(object) %}{% set answers = object.getAnnotations('rsvp') %}{% if answers %}
+<div class="idno-event-answers">
+    {{ idno_include('entity/annotations/rsvps', {annotations: answers}) }}
+</div>
+{% endif %}{% endif %}
+<script src="{{ static_url('IdnoPlugins/Event/event.js') }}" defer></script>
+{% endif %}

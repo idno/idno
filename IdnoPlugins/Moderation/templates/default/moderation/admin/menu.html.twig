@@ -1,0 +1,7 @@
+{% if is_admin() %}{% set waiting = moderation_open_count() %}
+<a href="{{ site_url() }}admin/moderation/"
+   class="idno-admin-nav-item{% if moderation_page() %} active{% endif %}">
+    {{ idno_include('shell/icon', {icon: 'scroll-text'}) }}
+    <span>{{ t('Moderation') }}{% if waiting > 0 %} <span class="mod-count" aria-label="{{ t_plural('%d report waiting', '%d reports waiting', waiting) }}">{{ waiting }}</span>{% endif %}</span>
+</a>
+{% endif %}

@@ -1,77 +1,81 @@
 # System requirements
 
-This page tells you what a server needs to run Idno, so you can check yours, or ask your host, before you install.
+This page lists what a server needs to run Idno: the web server, PHP and its extensions, and a database. Check it before
+you install. The web installer and `php bin/console idno:install` repeat the checks and say how to fix what is missing.
 
-## What you need
+Idno _requires_ the following server components:
 
-- **A web server that can rewrite addresses.** Idno sends every page address to `index.php`. Apache with `mod_rewrite` and nginx with PHP-FPM both work. See [Apache](#apache) and [nginx](#nginx) below.
-- **PHP 8.3 or later.** Idno is tested on PHP 8.3, 8.4 and 8.5.
-- **MySQL.** Idno is tested with MySQL 8.0. MongoDB also works but is deprecated; see [MongoDB](#mongodb).
-- **Composer**, to fetch the libraries Idno uses when you install or upgrade.
++ A web server that supports URL rewriting (Apache with mod_rewrite, nginx, or Caddy).
++ If you use Apache, `.htaccess` files must be switched on (with [the AllowOverride All directive](https://help.ubuntu.com/community/EnablingUseOfApacheHtaccessFiles)).
++ PHP 8.4 or later.
++ A database, one of:
+    + MySQL 8.0 or later, or MariaDB 10.6 or later. This is the recommended choice. Idno refuses to start on an
+      older server, with a page that says so.
+    + SQLite 3.38 or later, through PHP's `pdo_sqlite`. It works for a small site on a single server with a
+      local disk: the database is one file in the `data/` directory, the PHP sessions are files, and search
+      has no full-text index. It does not work on a network filesystem or with several web servers.
++ [Composer](https://getcomposer.org/), on the server or on your own computer, to fetch the libraries Idno uses
+  (see [the installation instructions](instructions.md#getting-the-files)).
 
-Idno can run at the root of a domain or subdomain, or in a subfolder.
+The web installer and `php bin/console idno:install` can both set up either database (the web installer always puts
+an SQLite database in `data/idno.sqlite`); see [the installation instructions](instructions.md).
 
-## PHP extensions
+MongoDB is no longer supported. A site that was configured for it does not start: it shows a page that says so. Move
+its data to MySQL, MariaDB or SQLite with `php bin/console idno:import:mongo` (see
+[Upgrading](upgrade.md#moving-a-mongodb-site)).
 
-Idno needs these PHP extensions. The installer checks for each one, and so does the Diagnostics page.
-
-- curl
-- date
-- dom
-- gd
-- gettext
-- json
-- libxml
-- mbstring
-- openssl
-- pdo
-- pdo_mysql
-- reflection
-- session
-- simplexml
-
-Most PHP packages include several of these already. On Debian or Ubuntu, the rest usually come from packages named like `php8.3-curl`, `php8.3-gd`, `php8.3-mbstring`, `php8.3-mysql` and `php8.3-xml`. Restart the web server or PHP-FPM after installing an extension.
-
-These are optional, and Idno uses them when they are there:
-
-- **exif**, to read the orientation and details of uploaded photos.
-- **intl**, to handle accented letters better when it makes the address of a portfolio and when it compares usernames.
-- **phar**, to build the archive of a site export. It is part of most PHP installations.
+Idno is installed at the top of a domain or subdomain, such as `notes.example.com`. The web installer checks for this and will not go on from a folder of a domain.
 
 ## Apache
 
-Allow `.htaccess` files for Idno's folder with `AllowOverride All`, and turn on `mod_rewrite`. The installer copies `warmup/webserver-configs/htaccess.dist` to `.htaccess` if there is none.
+Idno needs Apache 2.4 or later with `mod_rewrite`, and `AllowOverride All` for the folder it is installed in.
 
-That file uses the access rules of Apache 2.2 (`Order allow,deny`). Apache 2.4 understands them only with `mod_access_compat`. On Apache 2.4 either turn on `mod_access_compat`, or use the 2.4 version of the file instead:
+Keep the `.htaccess` file that comes with Idno: besides sending every address to `index.php`, it stops the web server handing out
+`configuration/`, `data/`, `Uploads/` and other folders that must stay private.
 
-```bash
-cp warmup/webserver-configs/htaccess-2.4.dist .htaccess
-```
+## PHP extensions
 
-The `configuration/` folder has an `.htaccess` file of its own (`deny from all`), which also needs `mod_access_compat` on Apache 2.4. Without it, replace its contents with `Require all denied`.
+Idno requires these PHP extensions:
 
-## nginx
++ curl
++ date
++ dom
++ gd
++ json
++ libxml
++ mbstring
++ openssl
++ pdo, and pdo_mysql (for MySQL or MariaDB) or pdo_sqlite (for SQLite)
++ reflection
++ session
++ simplexml
 
-`warmup/webserver-configs/nginx.conf` is a complete sample configuration. Change the `root` to your installation's folder and the `upstream` to your PHP-FPM address or socket. It sends addresses to `index.php`, refuses `.ini`, `.json` and similar files, and closes the `configuration/`, `Uploads/`, `Tests/` and `docs/` folders, the command-line scripts and the PHP files under `vendor/`, in any letter case. The Caddyfile in `docker/caddy/` and the `.htaccess` files close the same paths.
+Two more are optional. With `exif`, Idno reads the orientation and metadata of uploaded photos and turns each one the
+right way up. With `zip`, the administrator can make the full export archive, which is a zip file (the RSS and
+WordPress exports work without it).
 
-## MongoDB
+!!! note "Note"
+    You may need to restart the web server after installing these components. Idno's installer will tell you if a required module isn't available.
 
-MongoDB support is deprecated. It needs:
+## nginx and Caddy
 
-- the PHP `mongodb` extension, and
-- the `mongodb/mongodb` library, which Composer doesn't install by default: run `composer require mongodb/mongodb` in Idno's folder.
+`warmup/webserver-configs/nginx.conf` is a complete sample configuration for nginx with PHP-FPM. Change the `root` to
+your installation's folder and the `upstream` to your PHP-FPM address or socket. It listens on port 80 only, so add
+your certificate and a `listen 443 ssl` line. It sends addresses to `index.php` and closes `configuration/`, `data/`,
+`Uploads/`, `Tests/` and `docs/`, the command-line scripts, PHP files under `vendor/` and the other folders and
+file types that must stay private, in any letter case.
 
-Idno is tested with MongoDB 6.
+`docker/caddy/Caddyfile` is the Caddy configuration of Idno's Docker setup. It closes the same paths, and you can use it
+as a starting point for your own (it expects PHP-FPM at `known:9000` and the files in `/app`). If you copied one of
+these samples earlier, compare it with the current one when you upgrade.
 
-## Recommended
+## Recommendations
 
-- A Linux or other Unix-like server.
-- HTTPS, with a certificate for the site's name. Other sites on the IndieWeb and the Fediverse expect it, and the Diagnostics page warns without it.
-- OPcache, PHP's built-in code cache, for speed.
-- A way to run a long-lived background process (systemd, for example), or cron, for the [background worker](advanced.md).
+Idno works better with these:
 
-## Where next
-
-- [Installing Idno](instructions.md)
-- [Command line installer](cliinstaller.md)
-- [Configuration reference](config.md)
++ A Linux or UNIX-based server
++ A secure certificate, so connections to Idno are encrypted. The web installer requires HTTPS, except on your own computer (`localhost`, `127.0.0.1`, or a name ending in `.localhost` or `.test`)
++ A PHP accelerator such as OPcache. If you switch off its timestamp checks (`opcache.validate_timestamps=0`), restart PHP after every upgrade (see [Upgrading](upgrade.md))
++ A way to keep a long-running process going (systemd, for example), or cron, for the [background worker](advanced.md)
++ The PHP `intl` extension. With it, a page in another language shows its dates in that language (month names and order). Without it, dates are written in English on every page
++ PHP's `upload_max_filesize` and `post_max_size` set high enough for the photos and audio your members upload. PHP refuses a larger upload before Idno sees it

@@ -59,16 +59,6 @@ namespace Tests\Core {
             );
         }
 
-        public function testTotalTimerThatWasNotStarted()
-        {
-            $this->assertThrowsTechnicalException(
-                function () {
-                    \Idno\Stats\TotalTimer::value('technical-exception-sites-test');
-                },
-                'technical-exception-sites-test'
-            );
-        }
-
         public function testServiceCallWithNoEndpoint()
         {
             $this->assertThrowsTechnicalException(

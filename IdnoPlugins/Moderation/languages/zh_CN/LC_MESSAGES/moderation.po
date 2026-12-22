@@ -1,0 +1,1266 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: moderation\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"Language: zh_CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/MemberController.php:73
+#: ./Http/QueueController.php:130
+#: ./templates/default/moderation/admin/header.html.twig:11
+#: ./templates/default/moderation/admin/menu.html.twig:5
+msgid "Moderation"
+msgstr "内容审核"
+
+#: ./Http/MemberController.php:105
+msgid "That isn't something you can do here."
+msgstr "您在这里不能这样做。"
+
+#: ./Http/ReportController.php:75
+msgid "A moderator will review it, and we'll email you when it has been looked at."
+msgstr "版主会审核，审核完成后我们会通过电子邮件通知您。"
+
+#: ./Http/ReportController.php:100
+#: ./Service/Reporting.php:50
+msgid "You can't report yourself or something you posted."
+msgstr "您不能举报自己或自己发布的内容。"
+
+#: ./Http/ReportController.php:102
+msgid "This person"
+msgstr "此人"
+
+#: ./Http/ReportController.php:104
+msgid "Report this comment"
+msgstr "举报这条评论"
+
+#: ./Http/ReportController.php:105
+#: ./Service/ModerationTwigExtension.php:74
+#: ./Service/ModerationTwigExtension.php:119
+#, php-format
+msgid "Report %s"
+msgstr "举报 %s"
+
+#: ./Http/ReportController.php:106
+msgid "Report this post"
+msgstr "举报这条帖子"
+
+#: ./Http/SettingsController.php:56
+#: ./templates/default/moderation/admin/settings.html.twig:3
+msgid "These settings are fixed by the site's configuration."
+msgstr "这些设置由网站的配置固定。"
+
+#: ./Http/SettingsController.php:58
+msgid "That doesn't look like an email address."
+msgstr "这看起来不像电子邮件地址。"
+
+#: ./Http/SettingsController.php:61
+msgid "Your moderation settings were saved."
+msgstr "您的审核设置已保存。"
+
+#: ./Http/SettingsController.php:68
+msgid "Moderation settings"
+msgstr "审核设置"
+
+#: ./Service/Bans.php:38
+#: ./Service/Bans.php:81
+msgid "That member doesn't exist any more."
+msgstr "该成员已不存在。"
+
+#: ./Service/Bans.php:51
+msgid "That member is already banned."
+msgstr "该成员已被封禁。"
+
+#: ./Service/Bans.php:56
+msgid "You can't ban yourself."
+msgstr "您不能封禁自己。"
+
+#: ./Service/Bans.php:59
+msgid "The last administrator can't be banned."
+msgstr "最后一位管理员不能被封禁。"
+
+#: ./Service/Bans.php:69
+#, php-format
+msgid "%s has been banned."
+msgstr "%s 已被封禁。"
+
+#: ./Service/Bans.php:85
+msgid "That member isn't banned."
+msgstr "该成员没有被封禁。"
+
+#: ./Service/Bans.php:95
+#, php-format
+msgid "%s's ban has been lifted."
+msgstr "已解除对 %s 的封禁。"
+
+#: ./Service/CaseViews.php:73
+#: ./Service/CaseViews.php:217
+#: ./templates/email-text/moderation/mail.txt.twig:3
+#: ./templates/email/moderation/mail.html.twig:6
+msgid "someone"
+msgstr "某人"
+
+#: ./Service/CaseViews.php:110
+#: ./templates/default/moderation/admin/header.html.twig:4
+#: ./templates/default/moderation/admin/member.html.twig:61
+msgid "Unresolved"
+msgstr "未解决"
+
+#: ./Service/CaseViews.php:110
+#: ./Service/CaseViews.php:112
+#: ./templates/default/moderation/admin/header.html.twig:5
+msgid "Resolved"
+msgstr "已解决"
+
+#: ./Service/CaseViews.php:175
+msgid "Already gone"
+msgstr "已被移除"
+
+#: ./Service/CaseViews.php:176
+#: ./Service/CaseViews.php:177
+msgid "Posts hidden"
+msgstr "已隐藏帖子"
+
+#: ./Service/CaseViews.php:220
+#, php-format
+msgid "Comment by %s"
+msgstr "%s 的评论"
+
+#: ./Service/CaseViews.php:221
+#, php-format
+msgid "Profile: %s"
+msgstr "个人资料：%s"
+
+#: ./Service/CaseViews.php:222
+#, php-format
+msgid "Post by %s"
+msgstr "%s 的帖子"
+
+#: ./Service/Decisions.php:51
+msgid "You can't act on a report."
+msgstr "您不能处理举报。"
+
+#: ./Service/Decisions.php:56
+msgid "That report doesn't exist any more."
+msgstr "该举报已不存在。"
+
+#: ./Service/Decisions.php:59
+msgid "You can't act on a report about yourself."
+msgstr "您不能处理与自己有关的举报。"
+
+#: ./Service/Decisions.php:65
+msgid "Please write a note first."
+msgstr "请先写一条备注。"
+
+#: ./Service/Decisions.php:74
+msgid "Your note was added."
+msgstr "您的备注已添加。"
+
+#: ./Service/Decisions.php:78
+#: ./Service/Decisions.php:89
+#: ./Service/Decisions.php:110
+#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:173
+#: ./Service/Decisions.php:191
+#: ./Service/Decisions.php:208
+#: ./Service/Decisions.php:224
+msgid "Another moderator has already handled this report, or it has changed. Have another look before you act."
+msgstr "另一位版主已经处理了这条举报，或者它已发生变化。操作前请再看一遍。"
+
+#: ./Service/Decisions.php:86
+#: ./Service/Decisions.php:98
+#: ./Service/Decisions.php:122
+msgid "This report is already resolved."
+msgstr "该举报已经解决。"
+
+#: ./Service/Decisions.php:94
+msgid "The report was dismissed."
+msgstr "该举报已被驳回。"
+
+#: ./Service/Decisions.php:101
+msgid "A profile can't be removed. You can ban the member instead."
+msgstr "个人资料无法移除。您可以改为封禁该成员。"
+
+#: ./Service/Decisions.php:118
+msgid "The content was removed."
+msgstr "内容已被移除。"
+
+#: ./Service/Decisions.php:118
+msgid "The content was already gone. The report is resolved."
+msgstr "内容已经不在了。举报已解决。"
+
+#: ./Service/Decisions.php:126
+msgid "There is no member of this site to ban here."
+msgstr "这里没有可封禁的本站成员。"
+
+#: ./Service/Decisions.php:163
+msgid "Only a dismissed report can be reopened."
+msgstr "只有已驳回的举报可以重新打开。"
+
+#: ./Service/Decisions.php:166
+msgid "There is a newer open report about the same thing. Handle that one instead."
+msgstr "关于同一件事有一条更新的未结举报。请改为处理那一条。"
+
+#: ./Service/Decisions.php:177
+msgid "The report is back in the unresolved queue."
+msgstr "该举报已回到未解决队列。"
+
+#: ./Service/Decisions.php:181
+msgid "There is nothing to restore here."
+msgstr "这里没有可恢复的内容。"
+
+#: ./Service/Decisions.php:184
+msgid "The content couldn't be restored: its post no longer exists."
+msgstr "无法恢复内容：它所属的帖子已不存在。"
+
+#: ./Service/Decisions.php:196
+msgid "The content was restored."
+msgstr "内容已恢复。"
+
+#: ./Service/Decisions.php:200
+msgid "There is nothing to delete here."
+msgstr "这里没有可删除的内容。"
+
+#: ./Service/Decisions.php:203
+msgid "The post couldn't be deleted."
+msgstr "无法删除该帖子。"
+
+#: ./Service/Decisions.php:212
+msgid "The content was deleted permanently."
+msgstr "内容已被永久删除。"
+
+#: ./Service/Decisions.php:217
+msgid "There is no ban to lift here."
+msgstr "这里没有可解除的封禁。"
+
+#: ./Service/Decisions.php:230
+msgid "That isn't something you can do with a report."
+msgstr "您不能对举报执行此操作。"
+
+#: ./Service/ModerationTwigExtension.php:67
+#: ./Service/ModerationTwigExtension.php:95
+msgid "View in moderation queue"
+msgstr "在审核队列中查看"
+
+#: ./Service/ModerationTwigExtension.php:71
+msgid "Report post"
+msgstr "举报帖子"
+
+#: ./Service/ModerationTwigExtension.php:100
+msgid "Report comment"
+msgstr "举报评论"
+
+#: ./Service/ModerationTwigExtension.php:117
+#: ./templates/default/moderation/admin/_case.html.twig:74
+#: ./templates/default/moderation/admin/useraction.html.twig:2
+msgid "Moderation record"
+msgstr "审核记录"
+
+#: ./Service/Reasons.php:34
+msgid "Spam"
+msgstr "垃圾信息"
+
+#: ./Service/Reasons.php:34
+msgid "Ads, scams, repeated or misleading links"
+msgstr "广告、诈骗、重复或误导性链接"
+
+#: ./Service/Reasons.php:35
+msgid "Harassment or bullying"
+msgstr "骚扰或欺凌"
+
+#: ./Service/Reasons.php:35
+msgid "Targeting, insults, pile-ons"
+msgstr "针对个人、辱骂、集体围攻"
+
+#: ./Service/Reasons.php:36
+msgid "Hate speech"
+msgstr "仇恨言论"
+
+#: ./Service/Reasons.php:36
+msgid "Attacks on people for who they are"
+msgstr "因身份而攻击他人"
+
+#: ./Service/Reasons.php:37
+msgid "Violence or threats"
+msgstr "暴力或威胁"
+
+#: ./Service/Reasons.php:37
+msgid "Threats, incitement, graphic violence"
+msgstr "威胁、煽动、血腥暴力"
+
+#: ./Service/Reasons.php:38
+msgid "Sexual content or nudity"
+msgstr "性内容或裸露"
+
+#: ./Service/Reasons.php:38
+msgid "Explicit or unwanted sexual material"
+msgstr "露骨或不受欢迎的性内容"
+
+#: ./Service/Reasons.php:39
+msgid "Child safety"
+msgstr "儿童安全"
+
+#: ./Service/Reasons.php:39
+msgid "Anything that puts a child at risk"
+msgstr "任何使儿童面临风险的内容"
+
+#: ./Service/Reasons.php:40
+msgid "Self-harm or suicide"
+msgstr "自残或自杀"
+
+#: ./Service/Reasons.php:40
+msgid "Someone may be in danger, or it is encouraged"
+msgstr "可能有人处于危险之中，或此类行为受到鼓励"
+
+#: ./Service/Reasons.php:41
+msgid "Impersonation"
+msgstr "冒充他人"
+
+#: ./Service/Reasons.php:41
+msgid "Pretending to be someone else"
+msgstr "假装成别人"
+
+#: ./Service/Reasons.php:42
+msgid "Privacy or personal information"
+msgstr "隐私或个人信息"
+
+#: ./Service/Reasons.php:42
+msgid "Private details shared without consent"
+msgstr "未经同意分享的私人信息"
+
+#: ./Service/Reasons.php:43
+msgid "False or misleading information"
+msgstr "虚假或误导性信息"
+
+#: ./Service/Reasons.php:43
+msgid "Claims that are untrue and could cause harm"
+msgstr "可能造成伤害的虚假说法"
+
+#: ./Service/Reasons.php:44
+msgid "Copyright or trademark"
+msgstr "版权或商标"
+
+#: ./Service/Reasons.php:44
+msgid "Someone's work used without permission"
+msgstr "未经许可使用了他人的作品"
+
+#: ./Service/Reasons.php:45
+msgid "Something else"
+msgstr "其他"
+
+#: ./Service/Reasons.php:45
+msgid "Tell the moderators in your own words"
+msgstr "请用您自己的话告诉版主"
+
+#: ./Service/Reasons.php:83
+msgid "Dismissed"
+msgstr "已驳回"
+
+#: ./Service/Reasons.php:84
+msgid "Content removed"
+msgstr "内容已移除"
+
+#: ./Service/Reasons.php:85
+#: ./templates/default/moderation/admin/_case.html.twig:42
+msgid "Deleted permanently"
+msgstr "已永久删除"
+
+#: ./Service/Reasons.php:86
+msgid "Content restored"
+msgstr "内容已恢复"
+
+#: ./Service/Reasons.php:87
+msgid "Member banned"
+msgstr "成员已被封禁"
+
+#: ./Service/Reasons.php:88
+msgid "Ban lifted"
+msgstr "封禁已解除"
+
+#: ./Service/Reporting.php:42
+msgid "Please choose a reason for your report."
+msgstr "请为您的举报选择一个原因。"
+
+#: ./Service/Reporting.php:46
+msgid "We couldn't find what you're reporting. It may have been removed already."
+msgstr "我们找不到您要举报的内容。它可能已被移除。"
+
+#: ./Service/Reporting.php:70
+msgid "You've sent a lot of reports in the last hour. Please try again later."
+msgstr "您在过去一小时内发送了很多举报。请稍后再试。"
+
+#: ./Service/Reporting.php:73
+msgid "You've already reported this. A moderator will review it."
+msgstr "您已经举报过这个了。版主会审核。"
+
+#: ./Service/Reporting.php:150
+msgid "Thanks. We've got your report."
+msgstr "谢谢。我们已收到您的举报。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:2
+msgid "comment"
+msgstr "评论"
+
+#: ./templates/default/moderation/admin/_case.html.twig:2
+msgid "post"
+msgstr "帖子"
+
+#: ./templates/default/moderation/admin/_case.html.twig:15
+#, php-format
+msgid "First reported %s"
+msgstr "首次举报于 %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:23
+#, php-format
+msgid "%s by %s on %s."
+msgstr "%s，经办人 %s，日期 %s。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:23
+msgid "a moderator"
+msgstr "一位版主"
+
+#: ./templates/default/moderation/admin/_case.html.twig:24
+msgid "Only moderators see who acted."
+msgstr "只有版主能看到是谁处理的。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:28
+msgid "What was reported"
+msgstr "被举报的内容"
+
+#: ./templates/default/moderation/admin/_case.html.twig:36
+msgid "No text. Open the post to see what it holds."
+msgstr "没有文字。请打开帖子查看内容。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:38
+msgid "Saved copy from when it was first reported."
+msgstr "首次被举报时保存的副本。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:39
+msgid "It no longer exists on the site."
+msgstr "它已不在网站上。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:40
+msgid "It has been edited since."
+msgstr "此后已被编辑。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:41
+msgid "Open the profile"
+msgstr "打开个人资料"
+
+#: ./templates/default/moderation/admin/_case.html.twig:41
+msgid "Open it on the site"
+msgstr "在网站上打开"
+
+#: ./templates/default/moderation/admin/_case.html.twig:43
+msgid "Removed"
+msgstr "已移除"
+
+#: ./templates/default/moderation/admin/_case.html.twig:49
+#, php-format
+msgid "Reports (%d)"
+msgstr "举报 (%d)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:55
+msgid "(account deleted)"
+msgstr "(账号已删除)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:56
+#: ./templates/default/moderation/admin/member.html.twig:12
+#, php-format
+msgid "Reports filed: %d · dismissed: %d"
+msgstr "已提交举报：%d · 已驳回：%d"
+
+#: ./templates/default/moderation/admin/_case.html.twig:62
+msgid "No context given."
+msgstr "没有提供说明。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:71
+#, php-format
+msgid "About %s"
+msgstr "关于 %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:74
+#: ./templates/default/moderation/admin/member.html.twig:8
+#, php-format
+msgid "Member since %s"
+msgstr "%s 起成为成员"
+
+#: ./templates/default/moderation/admin/_case.html.twig:75
+#, php-format
+msgid "Reported before: %d · Content removed: %d"
+msgstr "此前被举报：%d 次 · 已移除内容：%d 条"
+
+#: ./templates/default/moderation/admin/_case.html.twig:76
+#: ./templates/default/moderation/admin/member.html.twig:10
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Banned"
+msgstr "已封禁"
+
+#: ./templates/default/moderation/admin/_case.html.twig:76
+#, php-format
+msgid "since %s"
+msgstr "自 %s 起"
+
+#: ./templates/default/moderation/admin/_case.html.twig:77
+#: ./templates/default/moderation/admin/member.html.twig:11
+msgid "Administrator"
+msgstr "管理员"
+
+#: ./templates/default/moderation/admin/_case.html.twig:78
+msgid "This account no longer exists."
+msgstr "此账号已不存在。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:79
+msgid "Not a member of this site: the comment came from another site, so there is no account to ban."
+msgstr "不是本站成员：该评论来自其他网站，因此没有可封禁的账号。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:82
+msgid "Moderator notes"
+msgstr "版主备注"
+
+#: ./templates/default/moderation/admin/_case.html.twig:82
+msgid "(private)"
+msgstr "(私密)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:91
+#: ./templates/default/moderation/admin/_case.html.twig:92
+msgid "Add a note for other moderators"
+msgstr "为其他版主添加备注"
+
+#: ./templates/default/moderation/admin/_case.html.twig:94
+msgid "Add note"
+msgstr "添加备注"
+
+#: ./templates/default/moderation/admin/_case.html.twig:100
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Actions"
+msgstr "操作"
+
+#: ./templates/default/moderation/admin/_case.html.twig:102
+msgid "Dismiss"
+msgstr "驳回"
+
+#: ./templates/default/moderation/admin/_case.html.twig:104
+#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:140
+#: ./templates/default/moderation/admin/member.html.twig:22
+#: ./templates/default/moderation/admin/queue.html.twig:66
+#: ./templates/default/moderation/report.html.twig:10
+msgid "Close"
+msgstr "关闭"
+
+#: ./templates/default/moderation/admin/_case.html.twig:104
+#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:140
+#: ./templates/default/moderation/admin/member.html.twig:22
+#: ./templates/default/moderation/admin/queue.html.twig:66
+#: ./templates/default/moderation/report.html.twig:11
+#: ./templates/default/moderation/report.html.twig:61
+msgid "Cancel"
+msgstr "取消"
+
+#: ./templates/default/moderation/admin/_case.html.twig:105
+#, php-format
+msgid "Remove this %s?"
+msgstr "移除这条%s？"
+
+#: ./templates/default/moderation/admin/_case.html.twig:106
+#, php-format
+msgid "It will be hidden from everyone except its author and moderators, and deleted from other servers that received it. %s gets an email with the reason. You can restore it later, but other servers may not show it again."
+msgstr "除作者和版主外，所有人都将看不到它，并且会从收到它的其他服务器上删除。%s 会收到一封说明原因的邮件。您以后可以恢复它，但其他服务器可能不会再次显示。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:106
+#, php-format
+msgid "It will disappear from the post. %s gets an email with the reason if they are a member here. You can restore it later."
+msgstr "它会从帖子中消失。如果是本站成员，%s 会收到一封说明原因的邮件。您以后可以恢复它。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:107
+#: ./templates/default/moderation/admin/_case.html.twig:108
+#, php-format
+msgid "Remove %s"
+msgstr "移除这条%s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:113
+#: ./templates/default/moderation/admin/member.html.twig:33
+#, php-format
+msgid "Ban %s…"
+msgstr "封禁 %s…"
+
+#: ./templates/default/moderation/admin/_case.html.twig:115
+#: ./templates/default/moderation/admin/member.html.twig:35
+#, php-format
+msgid "Ban %s?"
+msgstr "封禁 %s？"
+
+#: ./templates/default/moderation/admin/_case.html.twig:116
+#: ./templates/default/moderation/admin/member.html.twig:36
+#, php-format
+msgid "%s will be signed out everywhere right away and will not be able to sign in or post. Their API key and connected apps stop working, and their profile stops being served to other servers."
+msgstr "%s 将立即在所有设备上退出登录，且无法再登录或发布。其 API 密钥和已连接的应用将失效，其个人资料也不再提供给其他服务器。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:117
+#, php-format
+msgid "Also remove this %s"
+msgstr "同时移除这条%s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:118
+#: ./templates/default/moderation/admin/member.html.twig:37
+msgid "Also hide everything they have posted"
+msgstr "同时隐藏其发布的所有内容"
+
+#: ./templates/default/moderation/admin/_case.html.twig:118
+#: ./templates/default/moderation/admin/member.html.twig:37
+msgid "Their profile and posts disappear for everyone but moderators. Lifting the ban brings them back."
+msgstr "其个人资料和帖子将对版主以外的所有人隐藏。解除封禁后会恢复。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/member.html.twig:38
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Reason"
+msgstr "原因"
+
+#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/member.html.twig:38
+msgid "(only moderators see this)"
+msgstr "(仅版主可见)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:121
+msgid "Email them to say their account was banned, with the reason category"
+msgstr "发邮件告知其账号已被封禁，并附上原因类别"
+
+#: ./templates/default/moderation/admin/_case.html.twig:123
+#: ./templates/default/moderation/admin/member.html.twig:43
+#, php-format
+msgid "Ban %s"
+msgstr "封禁 %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:127
+msgid "Reporters get an email saying their report was reviewed, without your name and without the details."
+msgstr "举报人会收到一封邮件，说明其举报已被审核，其中不含您的姓名，也不含详情。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:129
+msgid "Reopen"
+msgstr "重新打开"
+
+#: ./templates/default/moderation/admin/_case.html.twig:131
+#, php-format
+msgid "Restore %s"
+msgstr "恢复这条%s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:133
+#, php-format
+msgid "Delete this %s permanently?"
+msgstr "永久删除这条%s？"
+
+#: ./templates/default/moderation/admin/_case.html.twig:134
+msgid "It will be gone for good and can't be restored. The saved copy stays with this report."
+msgstr "它将被永久删除，无法恢复。保存的副本会留在这条举报中。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:135
+#: ./templates/default/moderation/admin/_case.html.twig:136
+msgid "Delete permanently"
+msgstr "永久删除"
+
+#: ./templates/default/moderation/admin/_case.html.twig:141
+#: ./templates/default/moderation/admin/member.html.twig:23
+#: ./templates/default/moderation/admin/queue.html.twig:67
+#, php-format
+msgid "Lift the ban on %s?"
+msgstr "解除对 %s 的封禁？"
+
+#: ./templates/default/moderation/admin/_case.html.twig:142
+#: ./templates/default/moderation/admin/member.html.twig:24
+#: ./templates/default/moderation/admin/queue.html.twig:68
+msgid "They will be able to sign in and post again, and any posts the ban hid will come back. They get an email saying so."
+msgstr "他们可以再次登录和发布，被封禁隐藏的帖子也会恢复。他们会收到一封说明此事的邮件。"
+
+#: ./templates/default/moderation/admin/_case.html.twig:143
+#: ./templates/default/moderation/admin/_case.html.twig:144
+#: ./templates/default/moderation/admin/member.html.twig:25
+#: ./templates/default/moderation/admin/member.html.twig:28
+#: ./templates/default/moderation/admin/queue.html.twig:69
+#: ./templates/default/moderation/admin/queue.html.twig:73
+msgid "Lift ban"
+msgstr "解除封禁"
+
+#: ./templates/default/moderation/admin/_case.html.twig:150
+#: ./templates/default/moderation/admin/member.html.twig:69
+msgid "History"
+msgstr "历史记录"
+
+#: ./templates/default/moderation/admin/header.html.twig:6
+msgid "Banned members"
+msgstr "已封禁的成员"
+
+#: ./templates/default/moderation/admin/header.html.twig:7
+msgid "Activity log"
+msgstr "活动日志"
+
+#: ./templates/default/moderation/admin/header.html.twig:8
+msgid "Settings"
+msgstr "设置"
+
+#: ./templates/default/moderation/admin/header.html.twig:12
+msgid "Moderation sections"
+msgstr "审核栏目"
+
+#: ./templates/default/moderation/admin/log.html.twig:4
+msgid "Someone"
+msgstr "某人"
+
+#: ./templates/default/moderation/admin/log.html.twig:8
+#, php-format
+msgid "%s reported this"
+msgstr "%s 举报了此内容"
+
+#: ./templates/default/moderation/admin/log.html.twig:9
+#, php-format
+msgid "%s dismissed the report"
+msgstr "%s 驳回了该举报"
+
+#: ./templates/default/moderation/admin/log.html.twig:10
+#, php-format
+msgid "%s removed the content"
+msgstr "%s 移除了该内容"
+
+#: ./templates/default/moderation/admin/log.html.twig:11
+#, php-format
+msgid "%s banned the member"
+msgstr "%s 封禁了该成员"
+
+#: ./templates/default/moderation/admin/log.html.twig:12
+#, php-format
+msgid "%s reopened the report"
+msgstr "%s 重新打开了该举报"
+
+#: ./templates/default/moderation/admin/log.html.twig:13
+#, php-format
+msgid "%s restored the content"
+msgstr "%s 恢复了该内容"
+
+#: ./templates/default/moderation/admin/log.html.twig:14
+#, php-format
+msgid "%s deleted the content permanently"
+msgstr "%s 永久删除了该内容"
+
+#: ./templates/default/moderation/admin/log.html.twig:15
+#, php-format
+msgid "%s lifted the ban"
+msgstr "%s 解除了封禁"
+
+#: ./templates/default/moderation/admin/log.html.twig:16
+#, php-format
+msgid "%s added a note"
+msgstr "%s 添加了备注"
+
+#: ./templates/default/moderation/admin/log.html.twig:20
+msgid "View report"
+msgstr "查看举报"
+
+#: ./templates/default/moderation/admin/member.html.twig:8
+msgid "Profile"
+msgstr "个人资料"
+
+#: ./templates/default/moderation/admin/member.html.twig:19
+#, php-format
+msgid "Banned on %s"
+msgstr "封禁于 %s"
+
+#: ./templates/default/moderation/admin/member.html.twig:19
+#: ./templates/default/moderation/admin/queue.html.twig:63
+#, php-format
+msgid "by %s"
+msgstr "作者 %s"
+
+#: ./templates/default/moderation/admin/member.html.twig:20
+#: ./templates/default/moderation/admin/queue.html.twig:64
+msgid "No reason recorded"
+msgstr "没有记录原因"
+
+#: ./templates/default/moderation/admin/member.html.twig:21
+msgid "Their profile and posts are hidden."
+msgstr "其个人资料和帖子已被隐藏。"
+
+#: ./templates/default/moderation/admin/member.html.twig:40
+msgid "Email them to say their account was banned"
+msgstr "发邮件告知其账号已被封禁"
+
+#: ./templates/default/moderation/admin/member.html.twig:48
+#, php-format
+msgid "Reports about %s (%d)"
+msgstr "关于 %s 的举报 (%d)"
+
+#: ./templates/default/moderation/admin/member.html.twig:50
+msgid "No reports."
+msgstr "没有举报。"
+
+#: ./templates/default/moderation/admin/member.html.twig:50
+msgid "Nobody has reported this member or anything they posted."
+msgstr "没有人举报过该成员或其发布的任何内容。"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "What"
+msgstr "内容"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Reasons"
+msgstr "原因列表"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Reported"
+msgstr "已举报"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Outcome"
+msgstr "结果"
+
+#: ./templates/default/moderation/admin/menu.html.twig:5
+#, php-format
+msgid "%d report waiting"
+msgid_plural "%d reports waiting"
+msgstr[0] "%d 条举报待处理"
+
+#: ./templates/default/moderation/admin/pager.html.twig:3
+msgid "Pages"
+msgstr "页面"
+
+#: ./templates/default/moderation/admin/pager.html.twig:4
+msgid "Newer"
+msgstr "较新"
+
+#: ./templates/default/moderation/admin/pager.html.twig:5
+#, php-format
+msgid "%d–%d of %d"
+msgstr "第 %d–%d 条，共 %d 条"
+
+#: ./templates/default/moderation/admin/pager.html.twig:6
+msgid "Older"
+msgstr "较早"
+
+#: ./templates/default/moderation/admin/queue.html.twig:7
+#: ./templates/default/moderation/admin/queue.html.twig:38
+msgid "Unresolved reports"
+msgstr "未解决的举报"
+
+#: ./templates/default/moderation/admin/queue.html.twig:7
+#: ./templates/default/moderation/admin/queue.html.twig:38
+msgid "Resolved reports"
+msgstr "已解决的举报"
+
+#: ./templates/default/moderation/admin/queue.html.twig:10
+msgid "Nothing waiting."
+msgstr "没有待处理的内容。"
+
+#: ./templates/default/moderation/admin/queue.html.twig:10
+msgid "New reports from members will show up here."
+msgstr "成员的新举报会显示在这里。"
+
+#: ./templates/default/moderation/admin/queue.html.twig:11
+msgid "Nothing resolved yet."
+msgstr "尚无已解决的举报。"
+
+#: ./templates/default/moderation/admin/queue.html.twig:11
+msgid "Reports you dismiss or act on move here."
+msgstr "您驳回或处理过的举报会移到这里。"
+
+#: ./templates/default/moderation/admin/queue.html.twig:25
+#, php-format
+msgid "%d report"
+msgid_plural "%d reports"
+msgstr[0] "%d 条举报"
+
+#: ./templates/default/moderation/admin/queue.html.twig:41
+msgid "Choose a report"
+msgstr "请选择一条举报"
+
+#: ./templates/default/moderation/admin/queue.html.twig:41
+msgid "Pick one from the list to see what was reported and decide what to do."
+msgstr "从列表中选择一条，查看被举报的内容并决定如何处理。"
+
+#: ./templates/default/moderation/admin/queue.html.twig:49
+msgid "Nobody is banned."
+msgstr "没有被封禁的人。"
+
+#: ./templates/default/moderation/admin/queue.html.twig:49
+msgid "Members you ban will be listed here, and you can lift a ban at any time."
+msgstr "您封禁的成员会列在这里，您可以随时解除封禁。"
+
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Member"
+msgstr "成员"
+
+#: ./templates/default/moderation/admin/queue.html.twig:60
+msgid "posts hidden"
+msgstr "条帖子已隐藏"
+
+#: ./templates/default/moderation/admin/queue.html.twig:89
+msgid "Nothing has happened yet."
+msgstr "目前还没有发生任何事。"
+
+#: ./templates/default/moderation/admin/queue.html.twig:89
+msgid "Every report and every moderator action is recorded here. Only administrators can see it."
+msgstr "每一条举报和每一次版主操作都记录在这里。只有管理员能看到。"
+
+#: ./templates/default/moderation/admin/settings.html.twig:4
+msgid "Contact address for appeals"
+msgstr "申诉联系地址"
+
+#: ./templates/default/moderation/admin/settings.html.twig:5
+msgid "A member whose post was removed, or who was banned, is told they can write to this address."
+msgstr "内容被移除或被封禁的成员会被告知，可以写信到这个地址。"
+
+#: ./templates/default/moderation/admin/settings.html.twig:6
+#, php-format
+msgid "Left empty, it is %s."
+msgstr "留空时为 %s。"
+
+#: ./templates/default/moderation/admin/settings.html.twig:7
+msgid "No address is set, and the site has no sending address either: the mails will not name one."
+msgstr "没有设置地址，网站也没有发件地址：邮件中不会写明任何地址。"
+
+#: ./templates/default/moderation/admin/settings.html.twig:9
+msgid "Email administrators about each new report"
+msgstr "每有新举报就给管理员发邮件"
+
+#: ./templates/default/moderation/admin/settings.html.twig:9
+msgid "Reports about child safety, threats or self-harm are marked urgent in the subject."
+msgstr "涉及儿童安全、威胁或自残的举报会在邮件主题中标为紧急。"
+
+#: ./templates/default/moderation/admin/settings.html.twig:11
+msgid "Save settings"
+msgstr "保存设置"
+
+#: ./templates/default/moderation/admin/settings.html.twig:14
+msgid "What this cannot do for you"
+msgstr "这无法为您做到的事"
+
+#: ./templates/default/moderation/admin/settings.html.twig:15
+msgid "Some reports carry legal duties for whoever runs the site: above all anything involving the safety of a child, and in many places credible threats, copyright notices and requests about personal data. Removing a post or banning a member here does not report anything to anyone, and deleting content permanently can destroy evidence you are required to keep. If you are unsure, take the content down (which keeps it) and get advice before deleting."
+msgstr "有些举报会给网站运营者带来法律义务：尤其是涉及儿童安全的内容，以及在许多地方，可信的威胁、版权通知和个人数据请求。在这里移除帖子或封禁成员并不会向任何人报告任何事，而永久删除内容可能会销毁您必须保留的证据。如果拿不准，请先下架内容(这样会保留它)，并在删除前寻求专业意见。"
+
+#: ./templates/default/moderation/report.html.twig:5
+msgid "Thanks. We've got it."
+msgstr "谢谢。我们已收到。"
+
+#: ./templates/default/moderation/report.html.twig:6
+msgid "A moderator will review your report. We'll email you when it has been looked at. We won't share your name with the person you reported."
+msgstr "版主会审核您的举报。审核完成后我们会通过电子邮件通知您。我们不会向被举报的人透露您的姓名。"
+
+#: ./templates/default/moderation/report.html.twig:7
+msgid "If someone is in immediate danger, contact your local emergency services."
+msgstr "如果有人面临紧急危险，请联系当地的紧急服务。"
+
+#: ./templates/default/moderation/report.html.twig:8
+msgid "Done"
+msgstr "完成"
+
+#: ./templates/default/moderation/report.html.twig:9
+#: ./templates/default/moderation/report.html.twig:66
+msgid "Back"
+msgstr "返回"
+
+#: ./templates/default/moderation/report.html.twig:12
+msgid "Something went wrong and your report wasn't sent. Please try again."
+msgstr "出了点问题，您的举报没有发出。请再试一次。"
+
+#: ./templates/default/moderation/report.html.twig:22
+msgid "Step 1 of 2"
+msgstr "第 1 步，共 2 步"
+
+#: ./templates/default/moderation/report.html.twig:22
+msgid "What's going on?"
+msgstr "发生了什么？"
+
+#: ./templates/default/moderation/report.html.twig:36
+msgid "Step 2 of 2"
+msgstr "第 2 步，共 2 步"
+
+#: ./templates/default/moderation/report.html.twig:36
+msgid "Add context"
+msgstr "补充说明"
+
+#: ./templates/default/moderation/report.html.twig:43
+msgid "Anything the moderators should know?"
+msgstr "有什么需要让版主知道的吗？"
+
+#: ./templates/default/moderation/report.html.twig:43
+msgid "(optional)"
+msgstr "(可选)"
+
+#: ./templates/default/moderation/report.html.twig:46
+msgid "What happened, and where to look."
+msgstr "发生了什么，以及该看哪里。"
+
+#: ./templates/default/moderation/report.html.twig:50
+msgid "Your report goes to this site's moderators."
+msgstr "您的举报会发送给本站的版主。"
+
+#: ./templates/default/moderation/report.html.twig:51
+#, php-format
+msgid "%s won't be told who reported them."
+msgstr "%s 不会被告知是谁举报了他们。"
+
+#: ./templates/default/moderation/report.html.twig:62
+msgid "Send report"
+msgstr "发送举报"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "a comment by %s"
+msgstr "%s 的一条评论"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "the profile of %s"
+msgstr "%s 的个人资料"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "a post by %s"
+msgstr "%s 的一篇帖子"
+
+#: ./templates/email-text/moderation/mail.txt.twig:6
+#: ./templates/email/moderation/mail.html.twig:9
+#, php-format
+msgid "If you think this is a mistake, you can write to %s."
+msgstr "如果您认为这是个错误，可以写信到 %s。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:6
+#: ./templates/email/moderation/mail.html.twig:9
+msgid "If you think this is a mistake, you can contact the site's administrators."
+msgstr "如果您认为这是个错误，可以联系网站管理员。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:7
+#: ./templates/email/moderation/mail.html.twig:10
+#, php-format
+msgid "You got this email because you reported something on %s."
+msgstr "您收到这封邮件，是因为您在 %s 举报了某些内容。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:8
+#: ./templates/email/moderation/mail.html.twig:11
+#, php-format
+msgid "You got this email because it is about your account on %s."
+msgstr "您收到这封邮件，是因为它与您在 %s 的账号有关。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:10
+#: ./templates/email/moderation/mail.html.twig:14
+msgid "Thanks for your report"
+msgstr "感谢您的举报"
+
+#: ./templates/email-text/moderation/mail.txt.twig:11
+#: ./templates/email-text/moderation/mail.txt.twig:16
+#: ./templates/email/moderation/mail.html.twig:13
+#: ./templates/email/moderation/mail.html.twig:15
+#: ./templates/email/moderation/mail.html.twig:19
+#: ./templates/email/moderation/mail.html.twig:21
+#, php-format
+msgid "You reported %s on %s."
+msgstr "您在 %s 举报了 %s。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:12
+#: ./templates/email/moderation/mail.html.twig:16
+msgid "A moderator will review it. We'll email you when it has been looked at."
+msgstr "版主会审核。审核完成后我们会通过电子邮件通知您。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:13
+#: ./templates/email/moderation/mail.html.twig:17
+msgid "We won't share your name with the person you reported."
+msgstr "我们不会向您举报的人透露您的姓名。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:15
+#: ./templates/email/moderation/mail.html.twig:20
+msgid "Your report has been reviewed"
+msgstr "您的举报已审核"
+
+#: ./templates/email-text/moderation/mail.txt.twig:17
+#: ./templates/email/moderation/mail.html.twig:22
+msgid "Our moderators reviewed it and have taken action."
+msgstr "我们的版主已审核并采取了行动。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:17
+#: ./templates/email/moderation/mail.html.twig:22
+msgid "Our moderators reviewed it and didn't find that it breaks this site's rules, so no action was taken."
+msgstr "我们的版主已审核，没有发现违反本站规则，因此没有采取行动。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:18
+#: ./templates/email/moderation/mail.html.twig:23
+#, php-format
+msgid "Thank you for helping to keep %s safe."
+msgstr "感谢您帮助保持 %s 的安全。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:20
+#: ./templates/email/moderation/mail.html.twig:25
+#, php-format
+msgid "The moderators of %s have removed a comment of yours."
+msgstr "%s 的版主已移除您的一条评论。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:20
+#: ./templates/email/moderation/mail.html.twig:25
+#, php-format
+msgid "The moderators of %s have removed a post of yours. You can still see it when you are signed in; nobody else can."
+msgstr "%s 的版主已移除您的一篇帖子。登录后您仍然可以看到它，其他人看不到。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:21
+#: ./templates/email/moderation/mail.html.twig:27
+msgid "Your comment was removed"
+msgstr "您的评论已被移除"
+
+#: ./templates/email-text/moderation/mail.txt.twig:21
+#: ./templates/email/moderation/mail.html.twig:27
+msgid "Your post was removed"
+msgstr "您的帖子已被移除"
+
+#: ./templates/email-text/moderation/mail.txt.twig:24
+#: ./templates/email-text/moderation/mail.txt.twig:41
+#: ./templates/email-text/moderation/mail.txt.twig:53
+#: ./templates/email/moderation/mail.html.twig:30
+#: ./templates/email/moderation/mail.html.twig:49
+#: ./templates/email/moderation/mail.html.twig:63
+#, php-format
+msgid "Reason: %s."
+msgstr "原因：%s。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:29
+#: ./templates/email/moderation/mail.html.twig:35
+#, php-format
+msgid "The moderators of %s have put back a comment of yours that had been removed."
+msgstr "%s 的版主已恢复您之前被移除的一条评论。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:29
+#: ./templates/email/moderation/mail.html.twig:35
+#, php-format
+msgid "The moderators of %s have put back a post of yours that had been removed."
+msgstr "%s 的版主已恢复您之前被移除的一篇帖子。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:30
+#: ./templates/email/moderation/mail.html.twig:37
+msgid "Your comment was restored"
+msgstr "您的评论已被恢复"
+
+#: ./templates/email-text/moderation/mail.txt.twig:30
+#: ./templates/email/moderation/mail.html.twig:37
+msgid "Your post was restored"
+msgstr "您的帖子已被恢复"
+
+#: ./templates/email-text/moderation/mail.txt.twig:34
+#: ./templates/email/moderation/mail.html.twig:41
+msgid "See it"
+msgstr "查看"
+
+#: ./templates/email-text/moderation/mail.txt.twig:37
+#: ./templates/email/moderation/mail.html.twig:44
+#, php-format
+msgid "The moderators of %s have banned your account. You can no longer sign in or post."
+msgstr "%s 的版主已封禁您的账号。您无法再登录或发布。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:38
+#: ./templates/email/moderation/mail.html.twig:46
+msgid "Your account has been banned"
+msgstr "您的账号已被封禁"
+
+#: ./templates/email-text/moderation/mail.txt.twig:45
+#: ./templates/email/moderation/mail.html.twig:53
+#, php-format
+msgid "The moderators of %s have lifted the ban on your account. You can sign in again."
+msgstr "%s 的版主已解除对您账号的封禁。您可以再次登录。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:46
+#: ./templates/email/moderation/mail.html.twig:55
+msgid "Your ban has been lifted"
+msgstr "您的封禁已解除"
+
+#: ./templates/email-text/moderation/mail.txt.twig:48
+#: ./templates/email/moderation/mail.html.twig:57
+msgid "Sign in"
+msgstr "登录"
+
+#: ./templates/email-text/moderation/mail.txt.twig:50
+#: ./templates/email/moderation/mail.html.twig:59
+#, php-format
+msgid "A member reported %s."
+msgstr "有成员举报了 %s。"
+
+#: ./templates/email-text/moderation/mail.txt.twig:51
+#: ./templates/email/moderation/mail.html.twig:61
+msgid "An urgent report needs review"
+msgstr "有一条紧急举报需要审核"
+
+#: ./templates/email-text/moderation/mail.txt.twig:51
+#: ./templates/email/moderation/mail.html.twig:61
+msgid "A new report needs review"
+msgstr "有一条新举报需要审核"
+
+#: ./templates/email-text/moderation/mail.txt.twig:55
+#: ./templates/email/moderation/mail.html.twig:65
+msgid "What they told us:"
+msgstr "对方告诉我们的："
+
+#: ./templates/email-text/moderation/mail.txt.twig:59
+#: ./templates/email/moderation/mail.html.twig:69
+msgid "Open in the moderation queue"
+msgstr "在审核队列中打开"
+
+#: ./templates/email/moderation/mail.html.twig:13
+#, php-format
+msgid "We received your report to %s"
+msgstr "我们已收到您对 %s 的举报"
+
+#: ./templates/email/moderation/mail.html.twig:19
+#, php-format
+msgid "Your report to %s has been reviewed"
+msgstr "您对 %s 的举报已审核"
+
+#: ./templates/email/moderation/mail.html.twig:26
+#, php-format
+msgid "Your comment on %s was removed"
+msgstr "您在 %s 的评论已被移除"
+
+#: ./templates/email/moderation/mail.html.twig:26
+#, php-format
+msgid "Your post on %s was removed"
+msgstr "您在 %s 的帖子已被移除"
+
+#: ./templates/email/moderation/mail.html.twig:36
+#, php-format
+msgid "Your comment on %s was restored"
+msgstr "您在 %s 的评论已被恢复"
+
+#: ./templates/email/moderation/mail.html.twig:36
+#, php-format
+msgid "Your post on %s was restored"
+msgstr "您在 %s 的帖子已被恢复"
+
+#: ./templates/email/moderation/mail.html.twig:45
+#, php-format
+msgid "Your account on %s has been banned"
+msgstr "您在 %s 的账号已被封禁"
+
+#: ./templates/email/moderation/mail.html.twig:54
+#, php-format
+msgid "Your account on %s is no longer banned"
+msgstr "您在 %s 的账号不再被封禁"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "Urgent: new report on %s: %s"
+msgstr "紧急：%s 上的新举报：%s"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "New report on %s: %s"
+msgstr "%s 上的新举报：%s"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "You got this email because you are an administrator of %s. The moderation settings say whether administrators are emailed about new reports."
+msgstr "您收到这封邮件，是因为您是 %s 的管理员。审核设置决定是否就新举报给管理员发邮件。"
+

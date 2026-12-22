@@ -13,26 +13,27 @@ namespace Idno\Core {
     use Idno\Common\Entity;
 
     /**
-     * The protocol is WebSub (W3C). The names that were given out or stored while it was still
-     * called by its earlier name are kept: the callback address, which hubs hold, and the
-     * fields on members (`pubsub_pending`, `pubsub_self`, `pubsub_hub`).
+     * WebSub (the W3C standard once called PubSubHubbub) in both directions.
+     *
+     * Publishing: when a public post goes up on a public site, a `websub/ping` event is queued, and
+     * publish() tells the site's hub (the `hub` setting) which feed addresses changed, so subscribers
+     * hear about the post without polling. Every page also advertises the hub and its own address
+     * in `Link` headers.
+     *
+     * Subscribing: when a member follows someone, the follower's site looks for a hub in the
+     * followed person's feeds and asks it to deliver new posts to the callback address (see
+     * callbackUrl()). Unfollowing sends the matching unsubscribe.
+     *
+     * The names that were given out or stored while the protocol was still called by its earlier name
+     * are kept: the callback address, which hubs hold, and the fields on members (`pubsub_pending`,
+     * `pubsub_self`, `pubsub_hub`, `pubsub_secrets`).
      */
     class WebSub extends \Idno\Common\Component
     {
 
-        /// The event that pings the site's hub (queued when a post is published) and that the
-        /// callback triggers when a hub delivers something. Listeners registered under its
-        /// earlier name still get it: see EventDispatcher::RENAMED.
+        /// The event that pings the site's hub (queued when a post is published). Listeners
+        /// registered under its earlier name still get it: see EventDispatcher::RENAMED.
         const PING_EVENT = 'websub/ping';
-
-        /// The event the callback triggers when a hub delivers content for a subscription a member
-        /// made. Its data are `subscriber` and `subscription` (members) and `data` (the body,
-        /// as the hub sent it). It is separate from PING_EVENT, which is the site telling its own
-        /// hub about a post: what a hub delivers is another server's content.
-        const RECEIVED_EVENT = 'websub/received';
-
-        /// The longest hub.challenge the callback repeats, in bytes: a hub's are short random strings.
-        const MAX_CHALLENGE = 512;
 
         /// Where hubs call back, under the site's address, followed by the ids of the
         /// subscriber and of the member subscribed to. Hubs hold this address for every
@@ -40,7 +41,9 @@ namespace Idno\Core {
         const CALLBACK_PATH = 'pubsub/callback/';
 
         /**
-         * The address a hub calls back for one member's subscription to another.
+         * The address a hub calls back for one member's subscription to another, such as
+         * `https://example.com/pubsub/callback/<subscriber id>/<followed id>`. It is different for each
+         * pair, so a delivery can be matched to the subscription it belongs to.
          *
          * @param  \Idno\Entities\User $subscriber
          * @param  \Idno\Entities\User $following
@@ -51,153 +54,26 @@ namespace Idno\Core {
             return Idno::site()->config()->url . self::CALLBACK_PATH . $subscriber->getID() . '/' . $following->getID();
         }
 
-
         /**
-         * Read the subscriptions a member is waiting for a hub to verify (`pubsub_pending`): an
-         * object with the lists `subscribe` and `unsubscribe`. Whatever is stored (nothing, text,
-         * the plain array an earlier release stored after a verification, an object of another
-         * class) gives an object, and no class is made from stored text.
-         *
-         * @param  mixed $stored
-         * @return \stdClass
+         * Nothing to set up. Everything WebSub does is attached in registerEventHooks().
          */
-        static function readPending($stored)
-        {
-            if (is_string($stored) && $stored !== '') {
-                $pending = @unserialize($stored, ['allowed_classes' => [\stdClass::class]]);
-                if ($pending instanceof \stdClass) {
-                    return $pending;
-                }
-            }
-
-            return new \stdClass();
-        }
-
-        /**
-         * Add an entry to one list of the pending subscriptions (once).
-         *
-         * @param \stdClass $pending
-         * @param string    $mode  'subscribe' or 'unsubscribe'
-         * @param string    $entry The subscription's uuid
-         */
-        static function addPending(\stdClass $pending, $mode, $entry)
-        {
-            if (!isset($pending->$mode) || !is_array($pending->$mode)) {
-                $pending->$mode = array();
-            }
-            if (!in_array($entry, $pending->$mode, true)) {
-                $pending->{$mode}[] = $entry;
-            }
-        }
-
-        /**
-         * Whether one of the entries is in the mode's list.
-         *
-         * @param  \stdClass $pending
-         * @param  string    $mode
-         * @param  array     $entries The ids a subscription is known by (uuid and id)
-         * @return bool
-         */
-        static function isPending(\stdClass $pending, $mode, array $entries)
-        {
-            if (!isset($pending->$mode) || !is_array($pending->$mode)) {
-                return false;
-            }
-            foreach ($pending->$mode as $entry) {
-                if (is_string($entry) && in_array($entry, $entries, true)) {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        /**
-         * Remove the entries from the mode's list, and leave the other list as it is.
-         *
-         * @param \stdClass $pending
-         * @param string    $mode
-         * @param array     $entries
-         */
-        static function removePending(\stdClass $pending, $mode, array $entries)
-        {
-            $list           = (isset($pending->$mode) && is_array($pending->$mode)) ? $pending->$mode : array();
-            $pending->$mode = array_values(
-                array_filter(
-                    $list, function ($entry) use ($entries) {
-                        return !in_array($entry, $entries, true);
-                    }
-                )
-            );
-        }
-
-        /**
-         * The secret the site gave a hub for a member's subscription, or '' when it gave none
-         * (a subscription made before secrets were sent, or to a hub that is not https).
-         *
-         * @param  \Idno\Entities\User $subscriber
-         * @param  \Idno\Entities\User $following
-         * @return string
-         */
-        static function getSecret($subscriber, $following)
-        {
-            $secrets = $subscriber->pubsub_secrets;
-            if (is_array($secrets) && isset($secrets[$following->getUUID()]) && is_string($secrets[$following->getUUID()])) {
-                return $secrets[$following->getUUID()];
-            }
-
-            return '';
-        }
-
-        /**
-         * Keep (or, with '', forget) the secret for a member's subscription. Does not save the member.
-         *
-         * @param \Idno\Entities\User $subscriber
-         * @param \Idno\Entities\User $following
-         * @param string              $secret
-         */
-        static function setSecret($subscriber, $following, $secret)
-        {
-            $secrets = $subscriber->pubsub_secrets;
-            if (!is_array($secrets)) {
-                $secrets = array();
-            }
-            if ($secret === '') {
-                unset($secrets[$following->getUUID()]);
-            } else {
-                $secrets[$following->getUUID()] = $secret;
-            }
-            $subscriber->pubsub_secrets = $secrets;
-        }
-
-        /**
-         * Whether a delivery's X-Hub-Signature header is the HMAC of its body with the secret,
-         * by sha256, sha384 or sha512 (sha1 is not accepted).
-         *
-         * @param  string      $secret
-         * @param  string      $body
-         * @param  string|null $header
-         * @return bool
-         */
-        static function isSignedWith($secret, $body, $header)
-        {
-            if (!is_string($header) || strpos($header, '=') === false) {
-                return false;
-            }
-            list($method, $digest) = explode('=', $header, 2);
-            $method = strtolower(trim($method));
-            if (!in_array($method, array('sha256', 'sha384', 'sha512'), true)) {
-                return false;
-            }
-
-            return hash_equals(hash_hmac($method, $body, $secret), strtolower(trim($digest)));
-        }
-
         function init()
         {
 
         }
 
+        /**
+         * Attaches WebSub to the site's events:
+         *
+         * - `published` queues a `websub/ping` for a public post on a public site (not during an import);
+         * - `websub/ping` tells the hub through publish();
+         * - `page/head` sends the hub and self `Link` headers, when a valid hub is configured;
+         * - `follow` finds the followed member's feed and hub and asks the hub for a subscription, noting
+         *   it as pending until the hub confirms. A secret for signing deliveries is given only to an
+         *   https hub, and a hub that answers a secret-carrying request with a redirect is treated as
+         *   a subscription not made;
+         * - `unfollow` asks the hub to cancel the subscription.
+         */
         function registerEventHooks()
         {
 
@@ -205,9 +81,12 @@ namespace Idno\Core {
             Idno::site()->events()->addListener(
                 'published', function (Event $event) {
                     $eventdata = $event->data();
+                    if (Idno::announcementsSuppressed()) {
+                        return; // An import brings in history, not news
+                    }
                     if ($object = $eventdata['object']) {
                         /* @var \Idno\Common\Entity $object */
-                        if ($object->isPublic()) {
+                        if ($object->isPublic() && Idno::site()->config()->isPublicSite()) {
                             Idno::site()->queue()->enqueue('default', self::PING_EVENT, $eventdata);
                         }
                     }
@@ -227,10 +106,18 @@ namespace Idno\Core {
             Idno::site()->events()->addListener(
                 'page/head', function (Event $event) {
 
-                    if (!empty(site()->config()->hub)) {
+                    // A hub stored before the settings checked it may hold what a header cannot: it is not advertised
+                    $hub = site()->config()->getHub();
+                    if ($hub !== '') {
                         $eventdata = $event->data();
-                        header('Link: <' . site()->config()->hub . '>; rel="hub"', false);
-                        header('Link: <' . site()->template()->getCurrentURL() . '>; rel="self"', false);
+                        header('Link: <' . $hub . '>; rel="hub"', false);
+                        $self = site()->template()->getCurrentURL();
+                        // The WebSub callback is asked with a challenge in its query, which is answered once and is no part of the page's address
+                        $page = Idno::site()->currentPage();
+                        if (is_object($page) && method_exists($page, 'pageClassName') && $page->pageClassName() === 'Idno\\Pages\\WebSub\\Callback') {
+                            $self = strtok($self, '?');
+                        }
+                        header('Link: <' . $self . '>; rel="self"', false);
                     }
 
                 }
@@ -255,34 +142,61 @@ namespace Idno\Core {
 
                             if ($hubs = $this->discoverHubs($url)) {
 
-                                $pending = self::readPending($user->pubsub_pending);
-                                self::addPending($pending, 'subscribe', $following->getUUID());
+                                // The pending list is read by the one rule (an earlier release left lists of other shapes) and the entry is dated: it expires
+                                $pending = \Idno\Http\Controller\WebSub\PendingList::read($user->pubsub_pending);
+                                \Idno\Http\Controller\WebSub\PendingList::add($pending, 'subscribe', (string) $following->getID(), time());
                                 $user->pubsub_pending = serialize($pending);
 
-                                $following->pubsub_hub = $hubs[0];
-                                $following->save();
-
-                                $params = array(
+                                $request = array(
                                     'hub.callback' => self::callbackUrl($user, $following), // Callback, unique to each subscriber
                                     'hub.mode'     => 'subscribe',
                                     'hub.verify'   => 'async', // Backwards compatibility with v0.3 hubs
                                     'hub.topic'    => $feed, // Subscribe to rss
                                 );
-
-                                // A secret lets the callback tell the hub's deliveries from anybody else's.
-                                // It is only sent over https, and is never written to the log.
-                                if (preg_match('#^https://#i', $following->pubsub_hub)) {
+                                // A hub signs what it delivers with the secret it is given (WebSub: only over https, never over plain http). The secret
+                                // is kept on the subscriber, by the subscription, and is never logged or printed. A hub that is no longer https (the
+                                // followed site changed it) is given none, and the secret kept for this subscription goes: it would only make every
+                                // delivery fail its signature
+                                $kept    = is_array($user->pubsub_secrets) ? $user->pubsub_secrets : array();
+                                $secrets = $kept;
+                                $secret  = null;
+                                if (\Idno\Http\Controller\WebSub\WebSubCallbacks::secretIsSentTo($hubs[0])) {
                                     $secret = bin2hex(random_bytes(32));
-                                    self::setSecret($user, $following, $secret);
-                                    $params['hub.secret'] = $secret;
+                                    $secrets[$following->getID()] = $secret;
+                                    $request['hub.secret'] = $secret;
                                 } else {
-                                    self::setSecret($user, $following, '');
+                                    unset($secrets[$following->getID()]);
+                                }
+                                if ($secrets !== $kept) {
+                                    $user->pubsub_secrets = $secrets;
                                 }
                                 $user->save();
 
-                                $return = Webservice::safeSend('post', $following->pubsub_hub, $params);
+                                $following->pubsub_hub = $hubs[0];
+                                $following->save();
 
-                                Idno::site()->logging()->info("WebSub subscribed", ['response' => $return]);
+                                // A request with a secret in it is sent where it was asked to be and nowhere else: an answer that is a redirect (a 307 or
+                                // 308 would send the secret again, to whatever address it names, over plain http if it says so) is a subscription that
+                                // was not made, and its secret goes
+                                if ($secret !== null) {
+                                    $return = Webservice::safeSendWithoutRedirects('post', $following->pubsub_hub, $request);
+                                    if (in_array($return['response'] ?? 0, array(301, 302, 303, 307, 308), true)) {
+                                        // (the hub is not asked again at the address it names, even if that is https too: the owner is told, and the hub's
+                                        // settings, or the followed site's, are the thing to put right. Nothing waits for a verification that cannot come.)
+                                        unset($secrets[$following->getID()]);
+                                        $user->pubsub_secrets = $secrets;
+                                        \Idno\Http\Controller\WebSub\PendingList::remove($pending, 'subscribe', array((string) $following->getID()));
+                                        $user->pubsub_pending = serialize($pending);
+                                        $user->save();
+                                        Idno::site()->logging()->warning("WebSub subscription was not made: the hub answered with a redirect, which a subscription that carries a secret does not follow", ['response' => (int) $return['response']]);
+
+                                        return;
+                                    }
+                                } else {
+                                    $return = Webservice::safeSend('post', $following->pubsub_hub, $request);
+                                }
+
+                                Idno::site()->logging()->info("WebSub subscribed", ['response' => $return['response'] ?? 0]);
                             } else {
                                 Idno::site()->logging()->info("WebSub: No hubs found");
                             }
@@ -302,14 +216,11 @@ namespace Idno\Core {
 
                     if (($user instanceof \Idno\Entities\User) && ($following instanceof \Idno\Entities\User)) {
 
-                        // A person who was never subscribed to at a hub has nothing to cancel
-                        if (empty($following->pubsub_hub) || empty($following->pubsub_self)) {
-                            return;
-                        }
+                        $url = $following->getURL();
 
-                        $pending = self::readPending($user->pubsub_pending);
-                        self::addPending($pending, 'unsubscribe', $following->getUUID());
-                        $user->pubsub_pending = serialize($pending);
+                        $pending = \Idno\Http\Controller\WebSub\PendingList::read($user->pubsub_pending);
+                        \Idno\Http\Controller\WebSub\PendingList::add($pending, 'unsubscribe', (string) $following->getID(), time());
+                        $user->pubsub_pending   = serialize($pending);
                         $user->save();
 
                         $return = Webservice::safeSend(
@@ -321,25 +232,23 @@ namespace Idno\Core {
                             )
                         );
 
-                        Idno::site()->logging()->info("WebSub unsubscribed.", ['response' => $return]);
+                        Idno::site()->logging()->info("WebSub unsubscribed.", ['response' => $return['response'] ?? 0]);
                     }
                 }
             );
         }
 
-        function registerPages()
-        {
-            // Create an endpoint for subscription pings
-            Idno::site()->routes()->addRoute('/' . self::CALLBACK_PATH . ':id/:id/?', '\Idno\Pages\WebSub\Callback');
-
-        }
-
         /**
          * Find all hub urls for a given url, by looking at its feeds.
          *
-         * @param $url  the URL of the page to check
-         * @param $page optionally, the contents of the page at $url
-         * @todo  replace this with xpath.
+         * Looks for `rel="hub"` links in the page, then in its first RSS or Atom feed. The pages are
+         * fetched through the remote client, since the address belongs to someone else. Note that
+         * hubs found in the feed replace, not add to, those found in the page.
+         *
+         * @param  string $url  the URL of the page to check
+         * @param  string $page optionally, the contents of the page at $url
+         * @return string[]|false The hub addresses, or false when there are none.
+         * @todo   replace this with xpath.
          */
         protected function discoverHubs($url, $page = '')
         {
@@ -383,10 +292,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Find the (first) feed on a given URL.
+         * Find the (first) feed on a given URL: the address in the first RSS `<link>`, or, if the
+         * page has none, the first Atom one.
          *
-         * @param  type $url
-         * @return type
+         * @param  string      $url
+         * @param  string|null $data The page's HTML, if you already have it; fetched when empty.
+         * @return string|null The feed's address as the page wrote it (it may be relative), or null.
          */
         protected function findFeed($url, $data = null)
         {
@@ -422,7 +333,9 @@ namespace Idno\Core {
          * Find the self resource.
          * This method will find a link self on a feed, finding the feed first
          *
-         * @param type $url
+         * @param  string $url
+         * @return string|null The address the feed gives as `rel="self"`, which is the topic to
+         *                     subscribe to, or null when the page has no feed or the feed names none.
          */
         protected function findSelf($url)
         {
@@ -449,20 +362,25 @@ namespace Idno\Core {
         }
 
         /**
-         * If this Idno installation has a WebSub hub, send a publish notification to the hub
+         * If this Idno installation has a WebSub hub, send a publish notification to the hub.
+         *
+         * The notice names the feeds the post appears in (the home page when its type is shown there,
+         * its content type's feed, the all-content feed, and a feed for each tag), each with its RSS
+         * counterpart. Nothing is sent on a private site.
          *
          * @param  \Idno\Common\Entity $object
-         * @return array
+         * @return bool True when the hub was pinged. False when the site is private, has no hub, or
+         *              `$object` is not an entity.
          */
         static function publish($object)
         {
-            // A private site tells no hub that something was posted on it: the addresses it
+            // A private site tells no hub that something was posted on it, whenever the ping was queued: the addresses it
             // would send include the post's tags, and nobody could read the feeds anyway
             if (!Idno::site()->config()->isPublicSite()) {
                 return false;
             }
 
-            if ($hub = Idno::site()->config()->hub) {
+            if ($hub = Idno::site()->config()->getHub()) {
 
                 $base   = Idno::site()->config()->getDisplayURL();
                 $feeds  = array();

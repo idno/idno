@@ -1,136 +1,133 @@
 <?php
 
-namespace Idno\Core {
+declare(strict_types=1);
+
+namespace Idno\Core;
+
+/**
+ * Which of the records an account owns are ITS content, and go when the account is deleted, and the mode that keeps the removal quiet.
+ *
+ * The rule is one list of what is NOT a member's content: every record the account owns goes with it except a record of one of these classes (or a
+ * subclass of one). They belong to the site, not to whoever made them: the entity constructor makes the signed-in user the owner, so an administrator
+ * "owns" the static pages they wrote, the access groups they made and the link previews their visit unfurled, and a member's
+ * posts may be visible to a group someone else needs. A record whose class no longer exists cannot be one of them, so it is content (a record of a
+ * removed plugin's post type is the member's) and is removed as a record. Another account is never content, whoever its `owner` names.
+ *
+ * A plugin whose entity class is site content calls AccountContent::keep() with the class name when it loads (its `registerEventHooks()`): the class
+ * stays as it is when an account that made some is deleted, its owner unchanged.
+ *
+ * Removal is also a mode of the process (whileRemoving(), removalInProgress()): what the removal of an account deletes is not announced one post at a
+ * time (Idno::announcementsSuppressed() asks it, with the import mode).
+ */
+final class AccountContent
+{
+    /** @var array<string, string> the class names registered, by lower-case name without a leading backslash */
+    private static array $kept = [];
+
+    private static int $removing = 0;
+
+    /** @var list<class-string|string> */
+    private const CORE = [
+        \Idno\Entities\User::class,
+        \Idno\Entities\RemoteUser::class,
+        \Idno\Entities\RemoteObject::class,
+        \Idno\Entities\AccessGroup::class,
+        \Idno\Entities\Invitation::class,
+        \Idno\Entities\UnfurledUrl::class,
+        \Idno\Entities\AsynchronousQueuedEvent::class,
+        \Idno\Entities\GenericDataItem::class,
+        \Idno\Entities\ReservedHandle::class,
+        // a bundled plugin's, named here and not registered by the plugin, so that a site that has the plugin switched off keeps its pages
+        'IdnoPlugins\\StaticPages\\StaticPage',
+    ];
 
     /**
-     * Which of the records an account owns are ITS content, and go when the account is
-     * deleted, and the mode that keeps that removal quiet.
+     * Marks an entity class (and its subclasses) as the site's content: the records of it that an account owns stay when the account is deleted.
      *
-     * The rule is one list of what is NOT a member's content: every record the account owns
-     * goes with it, except a record of one of these classes or of a subclass of one. Those
-     * belong to the site, not to whoever made them: the entity constructor makes the
-     * signed-in member the owner, so an administrator "owns" the static pages they wrote, the
-     * access groups they made, the invitations they sent and the link previews their visit
-     * unfurled. A record whose class no longer exists cannot be one of them, so it is content
-     * (a post of a plugin that was taken away is the member's). Another account is never
-     * content, whoever its owner field names.
+     * A plugin calls this from `registerEventHooks()` with its entity's class name, for example
+     * `AccountContent::keep(\IdnoPlugins\Wiki\WikiPage::class)`. A leading backslash and the letter case do not matter.
      *
-     * A plugin whose entity class is the site's calls AccountContent::keep() with the class
-     * name from its registerEventHooks().
+     * @param string $class The fully qualified class name.
      */
-    class AccountContent
+    public static function keep(string $class): void
     {
-
-        /// The classes plugins registered, by lower-case name without a leading backslash
-        private static $kept = [];
-
-        /// How deep in whileRemoving() this process is
-        private static $removing = 0;
-
-        /// The core's own, and the bundled StaticPages plugin's by name, so that a site that has the plugin switched off keeps its pages
-        const CORE = [
-            'Idno\\Entities\\User',
-            'Idno\\Entities\\RemoteUser',
-            'Idno\\Entities\\RemoteObject',
-            'Idno\\Entities\\AccessGroup',
-            'Idno\\Entities\\Invitation',
-            'Idno\\Entities\\UnfurledUrl',
-            'Idno\\Entities\\AsynchronousQueuedEvent',
-            'Idno\\Entities\\GenericDataItem',
-            'Idno\\Entities\\ClosedAccount',
-            'Idno\\Entities\\ReservedHandle',
-            'IdnoPlugins\\StaticPages\\StaticPage',
-        ];
-
-        /**
-         * Marks an entity class (and its subclasses) as the site's: the records of it that an
-         * account owns stay, with their owner unchanged, when that account is deleted.
-         *
-         * @param string $class
-         */
-        static function keep($class)
-        {
-            self::$kept[self::normalise($class)] = ltrim((string) $class, '\\');
-        }
-
-        /**
-         * The names of the classes that are kept, as they are stored with a record: the
-         * core's, the registered ones, and the subclasses of both that are loaded (a stored
-         * class name never matches a parent class).
-         *
-         * @return string[]
-         */
-        static function classes()
-        {
-            $names = array_merge(self::CORE, array_values(self::$kept));
-            foreach (get_declared_classes() as $declared) {
-                foreach ($names as $kept) {
-                    if (is_subclass_of($declared, $kept)) {
-                        $names[] = $declared;
-                        break;
-                    }
-                }
-            }
-
-            return array_values(array_unique($names));
-        }
-
-        /**
-         * Does this record stay when the account that owns it is deleted?
-         *
-         * @param  array|string $record A raw record, or the name of its class
-         * @return bool
-         */
-        static function keeps($record)
-        {
-            $class = is_array($record) ? ($record['entity_subtype'] ?? '') : $record;
-            if (!is_string($class) || $class === '') {
-                return false;
-            }
-            $class = self::normalise($class);
-            foreach (array_merge(array_map([self::class, 'normalise'], self::CORE), array_keys(self::$kept)) as $kept) {
-                if ($class === $kept || (class_exists($class) && is_a($class, $kept, true))) {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        /**
-         * Is an account being removed in this process? What its removal deletes is not
-         * announced to anybody one post at a time: no syndication is undone, no ActivityPub
-         * activity and no AT Protocol write is made for each post. A listener of the delete
-         * and deleted events that tells another server about a post asks this first.
-         *
-         * @return bool
-         */
-        static function removalInProgress()
-        {
-            return self::$removing > 0;
-        }
-
-        /**
-         * Runs $work with the removal mode on, and puts it back however $work ends.
-         *
-         * @param  callable $work
-         * @return mixed What $work returned
-         */
-        static function whileRemoving(callable $work)
-        {
-            self::$removing++;
-            try {
-                return $work();
-            } finally {
-                self::$removing--;
-            }
-        }
-
-        private static function normalise($class)
-        {
-            return strtolower(ltrim((string) $class, '\\'));
-        }
-
+        self::$kept[self::normalise($class)] = ltrim($class, '\\');
     }
 
+    /**
+     * The class names that are kept (the core's and the registered ones), as written, and the loaded subclasses of each.
+     *
+     * @return list<string>
+     */
+    public static function classes(): array
+    {
+        $names = [...array_map(static fn (string $class): string => ltrim($class, '\\'), self::CORE), ...array_values(self::$kept)];
+        // What a listing exempts is matched by the stored type, which never matches a subclass: the loaded subclasses of the kept classes are named too (a plugin's
+        // classes are loaded when it is; a class that is not loaded yet is named by keep())
+        foreach (get_declared_classes() as $declared) {
+            foreach ($names as $kept) {
+                if (is_subclass_of($declared, $kept)) {
+                    $names[] = $declared;
+                    break;
+                }
+            }
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    /**
+     * Whether the record stays when its owner is deleted: its stored type is one of the kept classes or a subclass of one.
+     *
+     * A record with no stored type, or one whose class no longer exists and is not a kept name, is not kept, so it goes with its
+     * owner.
+     *
+     * @param array<string, mixed> $record the raw record
+     */
+    public static function keeps(array $record): bool
+    {
+        $class = $record['entity_subtype'] ?? '';
+        if (!is_string($class) || $class === '') {
+            return false;
+        }
+        $class = self::normalise($class);
+        foreach ([...array_map(self::normalise(...), self::CORE), ...array_keys(self::$kept)] as $kept) {
+            if ($class === $kept || (class_exists($class) && is_a($class, $kept, true))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether an account is being removed in this process: what its removal deletes is not announced to other servers one post at a time.
+     */
+    public static function removalInProgress(): bool
+    {
+        return self::$removing > 0;
+    }
+
+    /**
+     * Runs $work with the removal mode on, and puts it back however $work ends (also when it throws). Calls may nest.
+     *
+     * @template T
+     * @param callable(): T $work
+     *
+     * @return T
+     */
+    public static function whileRemoving(callable $work): mixed
+    {
+        self::$removing++;
+        try {
+            return $work();
+        } finally {
+            self::$removing--;
+        }
+    }
+
+    private static function normalise(string $class): string
+    {
+        return strtolower(ltrim($class, '\\'));
+    }
 }

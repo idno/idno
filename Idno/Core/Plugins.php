@@ -11,32 +11,60 @@ namespace Idno\Core {
 
     use Idno\Common\Plugin;
 
+    /**
+     * The plugin manager: loads the plugins the site has switched on, and enables, disables and lists them.
+     *
+     * Loading builds each plugin's `Main` class once, so its pages, listeners and content types are registered. Which
+     * plugins load comes from the site settings (`plugins`), the boot configuration (`alwaysplugins`,
+     * `prerequisiteplugins`, `directloadplugins`) and the `antiplugins` list, which keeps a plugin out. The loaded plugin
+     * is read as a property: `$plugins->Photo` is that plugin's `Main` object, or null when it is not loaded.
+     */
     class Plugins extends \Idno\Common\Component
     {
-        public $plugins = array(); // Property containing instantiated plugin classes
-
-        /// Bundled plugins that have been renamed: the old name, and the name the plugin has now
-        const RENAMED = [
-            'StandardSiteSync' => 'Atmosphere',
-        ];
+        /** @var array The loaded plugins' `Main` objects, by plugin name */
+        public $plugins = array();
 
         /**
-         * On initialization, the plugin management class loads plugins from the system
-         * configuration and saves an instantiated copy of each one in its local $plugins
-         * array property.
+         * Loads the plugins named in the configuration and keeps one instance of each in $plugins.
+         *
+         * Order: plugins in `directloadplugins`, then `prerequisiteplugins`, then the stored `plugins` list together
+         * with `alwaysplugins`, leaving out any in `antiplugins`. A plugin the kernel found broken is skipped. When it has
+         * finished it tells the site its plugins and triggers the `plugins/loaded` event.
          */
         public function init()
         {
 
+            // A plugin the kernel left out because its code does not load or its services cannot be wired is out as a whole: its Main is
+            // not built, so it registers no pages, listeners or reserved addresses (the plugins page says why).
+            $broken = $this->brokenPlugins();
+
+            // A bundled plugin that was renamed is meant by its earlier name too, in every list the server and the settings hold.
+            $config = \Idno\Core\Idno::site()->config();
+            foreach (['prerequisiteplugins', 'antiplugins', 'alwaysplugins'] as $list) {
+                $config->$list = \Idno\Config\RenamedPlugins::current($config->$list);
+            }
+
+            // A plugin's code comes from the checkout, then from the boot-only external_plugin_path, then from a folder of the server's
+            // directloadplugins, as Idno\Kernel\InstalledPlugins finds it: a direct-load folder never replaces a plugin found earlier.
             if (!empty(\Idno\Core\Idno::site()->config()->directloadplugins)) {
                 foreach (\Idno\Core\Idno::site()->config()->directloadplugins as $plugin => $folder) {
-                    @include $folder . '/Main.php';
+                    $plugin = (string) $plugin;
+                    if (!preg_match('/\A[a-zA-Z][a-zA-Z0-9]*\z/', $plugin) || isset($broken[$plugin])) {
+                        continue;
+                    }
+                    $this->loadFromExternalPath($plugin);
+                    if (!class_exists("IdnoPlugins\\{$plugin}\\Main")) {
+                        @include $folder . '/Main.php';
+                    }
                 }
             }
 
             if (!empty(\Idno\Core\Idno::site()->config()->prerequisiteplugins)) {
                 \Idno\Core\Idno::site()->config()->prerequisiteplugins = array_unique(\Idno\Core\Idno::site()->config()->prerequisiteplugins);
                 foreach (\Idno\Core\Idno::site()->config()->prerequisiteplugins as $plugin) {
+                    if (isset($broken[(string) $plugin])) {
+                        continue;
+                    }
                     if (is_subclass_of("IdnoPlugins\\{$plugin}\\Main", 'Idno\\Common\\Plugin')) {
                         $class = "IdnoPlugins\\{$plugin}\\Main";
                         if (empty($this->plugins[$plugin])) {
@@ -52,9 +80,9 @@ namespace Idno\Core {
                 \Idno\Core\Idno::site()->config()->plugins = array_merge(\Idno\Core\Idno::site()->config()->plugins, \Idno\Core\Idno::site()->config()->alwaysplugins);
             }
             if (!empty(\Idno\Core\Idno::site()->config()->plugins)) {
-                \Idno\Core\Idno::site()->config()->plugins = self::currentNames(\Idno\Core\Idno::site()->config()->plugins);
+                \Idno\Core\Idno::site()->config()->plugins = \Idno\Config\RenamedPlugins::current(\Idno\Core\Idno::site()->config()->plugins);
                 foreach (\Idno\Core\Idno::site()->config()->plugins as $plugin) {
-                    if (!in_array($plugin, \Idno\Core\Idno::site()->config()->antiplugins)) {
+                    if (!in_array($plugin, \Idno\Core\Idno::site()->config()->antiplugins) && !isset($broken[(string) $plugin])) {
                         $this->loadFromExternalPath((string)$plugin);
                         if (is_subclass_of("IdnoPlugins\\{$plugin}\\Main", 'Idno\\Common\\Plugin')) {
                             $class = "IdnoPlugins\\{$plugin}\\Main";
@@ -66,53 +94,52 @@ namespace Idno\Core {
                 }
             }
 
+            // The site knows its plugins from here on, so a listener of `plugins/loaded` (a plugin's container listener among them) can ask.
+            \Idno\Core\Idno::site()->setPlugins($this);
             \Idno\Core\Idno::site()->events()->triggerEvent('plugins/loaded');
         }
 
         /**
-         * A list of plugin names with every renamed plugin under the name it has now, once
-         * each: a site that enabled a plugin under its old name still has it enabled.
+         * The plugins the kernel left out (name => reason): none when the site runs without the kernel's container, or with one that
+         * does not have the list.
          *
-         * @param  mixed $plugins
-         * @return string[]
+         * @return array<string, string>
          */
-        public static function currentNames($plugins): array
+        private function brokenPlugins(): array
         {
-            $names = [];
-            foreach ((array) $plugins as $plugin) {
-                if (is_string($plugin) && $plugin !== '') {
-                    $names[] = self::RENAMED[$plugin] ?? $plugin;
-                }
+            try {
+                $container = \Idno\Core\Idno::container();
+            } catch (\LogicException) {
+                return [];
             }
 
-            return array_values(array_unique($names));
+            return $container->has(\Idno\Kernel\BrokenPlugins::class) ? $container->get(\Idno\Kernel\BrokenPlugins::class)->all() : [];
         }
 
         /**
-         * Loads the code of a plugin on the plugin list from the IdnoPlugins directory of the boot-only
-         * `external_plugin_path` (config.ini or the environment, never the stored settings), when the
-         * installation has no such plugin. The folder is derived from that path and the plugin's name.
+         * Loads the code of a plugin that is on the plugin list from the IdnoPlugins directory of the boot-only
+         * `external_plugin_path`, when the checkout has no such plugin. The folder is derived here, from the server's
+         * configuration and the plugin's name, and is never read from the stored settings.
          *
          * @param string $plugin
          */
         private function loadFromExternalPath(string $plugin): void
         {
             $path = \Idno\Core\Idno::site()->config()->external_plugin_path;
-            if (empty($path) || !is_string($path) || !preg_match('/^[a-zA-Z0-9]+$/', $plugin)) {
+            if (empty($path) || !is_string($path) || !preg_match('/\A[a-zA-Z][a-zA-Z0-9]*\z/', $plugin)) {
                 return;
             }
-            if (class_exists("IdnoPlugins\\{$plugin}\\Main", false)) {
+            if (class_exists("IdnoPlugins\\{$plugin}\\Main")) {
                 return;
             }
             @include_once $path . '/IdnoPlugins/' . $plugin . '/Main.php';
         }
 
         /**
-         * Magic method to return the instantiated plugin object when
-         * $Plugins->plugin_name is accessed
+         * Lets a loaded plugin be read as a property: `$plugins->Photo`.
          *
-         * @param  $name
-         * @return mixed
+         * @param  string $name The plugin's name.
+         * @return mixed The plugin's object, or null when it is not loaded.
          */
         public function __get($name)
         {
@@ -124,10 +151,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Magic method to check for the existence of plugin objects as properties
-         * on the plugin handler object
+         * Whether a plugin is loaded, for `isset($plugins->Photo)`.
          *
-         * @param  $name
+         * @param  string $name The plugin's name.
          * @return bool
          */
         public function __isset($name)
@@ -140,9 +166,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves the array of loaded plugin objects
+         * The loaded plugins.
          *
-         * @return array
+         * @return array The plugins' `Main` objects, by plugin name.
          */
         public function getLoaded()
         {
@@ -150,10 +176,10 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve the Plugin object associated with a loaded plugin
+         * The object of a loaded plugin.
          *
          * @param  string $plugin Plugin name
-         * @return bool|\Idno\Common\Plugin
+         * @return bool|\Idno\Common\Plugin The plugin, or false when it is not loaded.
          */
         public function get($plugin)
         {
@@ -165,9 +191,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Is the specified plugin allowed to be displayed?
+         * Whether the plugin may be shown on the plugins page: false only when it is in the `hiddenplugins` setting.
          *
-         * @param  $plugin
+         * @param  string $plugin The plugin's name.
          * @return bool
          */
         public function isVisible($plugin)
@@ -183,57 +209,29 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves a list of stored plugins (but not necessarily loaded ones)
+         * Lists the installed plugins (not only the loaded ones): those in the checkout, in `external_plugin_path` and in
+         * `directloadplugins`, as Idno\Kernel\InstalledPlugins finds them, apart from any that isAllowed() refuses.
          *
-         * @return array
+         * @return array Each plugin's description by name, sorted by name: from its `plugin.ini` and, under
+         *               `Plugin description`, its `package.json`. A plugin with neither file is left out of the list.
          */
         public function getStored()
         {
             $plugins = array();
-            if ($folders = scandir(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins')) {
-                foreach ($folders as $folder) {
-                    if ($folder != '.' && $folder != '..') {
-                        if (is_dir(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins/' . $folder)) {
-                            if ($this->isAllowed($folder)) {
+            foreach (\Idno\Kernel\InstalledPlugins::discover(\Idno\Core\Idno::site()->config()->path) as $installed) {
+                $folder = $installed->name;
+                if ($this->isAllowed($folder)) {
 
-                                // See if we can load some values from a package.json
-                                if (file_exists(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins/' . $folder . '/package.json')) {
-                                    $plugins[$folder]= [];
-                                    $plugins[$folder]['Plugin description'] = array_replace_recursive($plugins[$folder], json_decode(file_get_contents(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins/' . $folder . '/package.json'), true));
-                                }
-
-                                // Get stuff from plugin.ini
-                                if (file_exists(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins/' . $folder . '/plugin.ini')) {
-                                    $plugins[$folder]= [];
-                                    $plugins[$folder] = array_replace_recursive($plugins[$folder], parse_ini_file(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins/' . $folder . '/plugin.ini', true));
-                                }
-                            }
-                        }
+                    // See if we can load some values from a package.json
+                    if (file_exists($installed->directory . '/package.json')) {
+                        $plugins[$folder]= [];
+                        $plugins[$folder]['Plugin description'] = array_replace_recursive($plugins[$folder], json_decode(file_get_contents($installed->directory . '/package.json'), true));
                     }
-                }
-            }
-            if (defined('IDNO_MULTITENANT_HOST')) {
-                $host = IDNO_MULTITENANT_HOST;
-                if (file_exists(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/IdnoPlugins')) {
-                    if ($folders = scandir(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/IdnoPlugins')) {
-                        foreach ($folders as $folder) {
-                            if ($folder != '.' && $folder != '..') {
-                                if ($this->isAllowed($folder)) {
 
-                                    // See if we can load some values from a package.json
-                                    if (file_exists(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/IdnoPlugins/' . $folder . '/package.json')) {
-                                        $plugins[$folder]= [];
-                                        $plugins[$folder]['Plugin description'] = array_replace_recursive($plugins[$folder], json_decode(file_get_contents(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/IdnoPlugins/' . $folder . '/package.json'), true));
-                                    }
-
-                                    // Get stuff from plugin.ini
-                                    if (file_exists(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/IdnoPlugins/' . $folder . '/plugin.ini')) {
-                                        $plugins[$folder]= [];
-                                        $plugins[$folder] = array_replace_recursive($plugins[$folder], $plugins[$folder] = parse_ini_file(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/IdnoPlugins/' . $folder . '/plugin.ini', true));
-                                    }
-                                }
-                            }
-                        }
+                    // Get stuff from plugin.ini
+                    if (file_exists($installed->directory . '/plugin.ini')) {
+                        $plugins[$folder]= [];
+                        $plugins[$folder] = array_replace_recursive($plugins[$folder], parse_ini_file($installed->directory . '/plugin.ini', true));
                     }
                 }
             }
@@ -243,9 +241,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Is the specified plugin allowed to be loaded?
+         * Whether the plugin may be loaded: not in `antiplugins`, unless it is also in `prerequisiteplugins` or `alwaysplugins`.
          *
-         * @param  $plugin
+         * @param  string $plugin The plugin's name.
          * @return bool
          */
         public function isAllowed($plugin)
@@ -271,9 +269,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves the number of bytes stored by all plugins in the system.
+         * The number of bytes of files stored by all loaded plugins together.
          *
-         * @return int
+         * @return int Zero when no plugin reports any.
          */
         public function getTotalFileUsage()
         {
@@ -285,9 +283,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves the file bytes stored by each plugin
+         * The bytes of files stored by each loaded plugin.
          *
-         * @return array
+         * @return array<string,int> The usage by plugin class name.
          */
         public function getFileUsageByPlugin()
         {
@@ -304,10 +302,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Enable a specific plugin
+         * Switches a plugin on: triggers `plugin/load/<name>`, adds it to the stored `plugins` list and saves the site's settings.
          *
-         * @param  string $plugin
-         * @return boolean
+         * The plugin is loaded from the next request on, not in this one.
+         *
+         * @param  string $plugin The plugin's name.
+         * @return boolean False when no such plugin is installed, otherwise true.
          */
         public function enable($plugin)
         {
@@ -327,17 +327,22 @@ namespace Idno\Core {
         }
 
         /**
-         * Disable a plugin
+         * Switches a plugin off: triggers `plugin/unload/<name>`, takes it out of the stored `plugins` list and saves the site's settings.
          *
-         * @param  string $plugin The plugin
-         * @return boolean
+         * @param  string $plugin The plugin's name.
+         * @return boolean|null True when it was switched off. Null (no value) when it was not in the stored list, in which
+         *                      case nothing is saved and no event is triggered.
          */
         public function disable($plugin)
         {
-            if (!$this->exists($plugin)) {
-                return false;
+            $key = false;
+            foreach ((array) (\Idno\Core\Idno::site()->config()->config['plugins'] ?? []) as $index => $stored) {
+                if (is_scalar($stored) && (string) $stored === (string) $plugin) {
+                    $key = $index;
+                    break;
+                }
             }
-            if (($key = array_search($plugin, \Idno\Core\Idno::site()->config()->config['plugins'])) !== false) {
+            if ($key !== false) {
                 \Idno\Core\Idno::site()->events()->triggerEvent('plugin/unload/' . $plugin);
                 unset(\Idno\Core\Idno::site()->config()->config['plugins'][$key]);
 
@@ -349,26 +354,27 @@ namespace Idno\Core {
         }
 
         /**
-         * Returns whether the selected plugin exists.
+         * Whether a plugin of this name is installed, in the checkout, in `external_plugin_path` or among the installed
+         * plugins the kernel discovers. A name that is not letters and digits starting with a letter is never a plugin.
          *
-         * @param  string $plugin
+         * @param  string $plugin The plugin's name.
          * @return boolean
          */
         public function exists($plugin)
         {
 
-            if (defined('IDNO_MULTITENANT_HOST')) {
-                $host = IDNO_MULTITENANT_HOST;
-            }
-
-            if (!preg_match('/^[a-zA-Z0-9]+$/', $plugin)) {
+            if (!preg_match('/\A[a-zA-Z][a-zA-Z0-9]*\z/', $plugin)) {
                 return false;
             }
             if ((file_exists(\Idno\Core\Idno::site()->config()->path . '/IdnoPlugins/' . $plugin))
                 || (!empty(\Idno\Core\Idno::site()->config()->external_plugin_path) && file_exists(\Idno\Core\Idno::site()->config()->external_plugin_path . '/IdnoPlugins/' . $plugin))
-                || (!empty($host) && file_exists(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/IdnoPlugins/' . $plugin))
             ) {
                  return true;
+            }
+            foreach (\Idno\Kernel\InstalledPlugins::discover(\Idno\Core\Idno::site()->config()->path) as $installed) {
+                if ($installed->name === $plugin) {
+                    return true;
+                }
             }
 
             return false;

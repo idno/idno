@@ -1,0 +1,17 @@
+Your import did not finish
+==========================
+
+Some or all of the file you uploaded to Fixture Site could not be
+imported.
+
+Some posts may already have been imported. Check your posts before you
+import the file again, or it may add them twice. If it fails again, the
+site's error log may say why.
+
+Try the import again:
+{site}/admin/import/
+
+-- 
+You got this email because you started an import into Fixture Site.
+Fixture Site
+{site}/

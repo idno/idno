@@ -1,0 +1,7 @@
+{#- An RSVP: the answer as a label, then what its author wrote with it. The event it answers is the line above the post. -#}
+{% set rel = is_permalink_for(object) ? 'rel="in-reply-to" class="u-in-reply-to"' : '' %}{% set answers = {'yes': t('Going'), 'no': t("Can't go"), 'maybe': t('Maybe')} %}{% set answer = (entity_value(object, 'rsvp') ?? '')|lower %}
+<div class="idno-rsvp-post p-name e-content entry-content">
+    <data class="p-rsvp idno-rsvp-answer{{ answers[answer] is defined ? ' idno-rsvp-answer-' ~ answer : '' }}" value="{{ entity_value(object, 'rsvp') }}">{{ answers[answer] ?? t('RSVP:') }}</data>
+    {% if entity_value(object, 'body') %}<span class="idno-rsvp-text">{{ entity_value(object, 'body')|sanitize_html|parse_hashtags|parse_urls(rel) }}</span>{% endif %}
+</div>
+{{ idno_include('entity/content/embed') }}

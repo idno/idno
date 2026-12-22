@@ -1,165 +1,63 @@
-# Forms and tokens
+# Form input
 
-After this page you will be able to build a form that Idno accepts, send a signed request from a link, and read
-what was sent.
+Form submissions and API calls in Idno reach the same controller. A controller that takes a POST is also an API endpoint: a client that signs its request, or sends a token your page accepts, posts the same fields a form does.
 
-Read [Pages and routes](pages.md) first: a form is sent to a page.
+* Prerequisites: [you should read about pages in Idno.](pages.md)
 
-## Why forms need a token
+## Browser-based form submission
 
-Imagine a member of your site visits another website, and that website quietly sends a form to your site from
-the member's browser. The browser would attach the member's session cookie, and your site would think the member
-sent it. This attack is called cross-site request forgery (CSRF).
+A form that changes something posts over POST, and carries the session's form token. Idno checks the token before it calls your controller, so the controller never validates it. A POST without a valid token is refused. The token protects a signed-in member from a page on another site that makes their browser post.
 
-Idno prevents it with **tokens**. Every form carries a token that is made from a secret only the site knows,
-the visitor's session, the time, and the address the form is for. Another website cannot make one.
+### From within an HTML form
 
-`Page::post()` checks the token before it calls your `postContent()`. A form without a valid token is refused
-with the message "Invalid token.", and your code does not run. The same goes for PUT and DELETE.
+Put the token in the form with `form_token()`. This is the Webhooks plugin's form, trimmed:
 
-A token is valid for an hour by default (the `form_token_expiry` setting, in seconds).
+    <form action="" method="post">
+        <input type="text" name="titles[]" placeholder="{{ t('Name of this webhook') }}" class="idno-input">
+        <input type="text" name="webhooks[]" placeholder="{{ t('Webhook URL') }}" class="idno-input">
+        {{ form_token('/admin/webhooks/') }}
+        <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save webhooks') }}</button>
+    </form>
 
-## A form
+The argument is the form's address. The token is the session's own: one for the whole session, the same in every form, and it changes when the member signs in. It does not expire by time, so `form_token_expiry` in the site configuration is ignored. Never put a token in a log line or an address. A form drawn by an earlier release fails once with "Invalid token."; reloading the page gives a new one.
 
-All forms that change something must use `method="post"` and include the token fields. Print them with
-`signForm()`, anywhere inside the `<form>`:
+The page that takes the form lists POST in its route and in `#[SitePage]`:
 
-```php
-<form action="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL() ?>banana/edit/" method="post">
-    <p>
-        <label>
-            A URL:
-            <input type="url" name="my_url" placeholder="https://..." value="">
-        </label>
-    </p>
-    <p>
-        <?php echo \Idno\Core\Idno::site()->actions()->signForm('/banana/edit/') ?>
-        <input type="submit" value="Save">
-    </p>
-</form>
-```
+    #[Route('/{lead}admin/webhooks{slash}', name: 'admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
+    #[SitePage(name: 'IdnoPlugins\Webhooks\Pages\Admin', settingsPage: true, methods: ['GET', 'POST'])]
 
-Pass `signForm()` the path the form is sent to.
+and reads the fields with `$page->input()` or `$page->text()`:
 
-That is all. The page that receives the form needs no extra code for the token.
+    $form = WebhookList::fromForm($page->input('webhooks'), $page->input('titles'));
 
-## Reading the form
+`$page->text('name')` returns the field as text, or an empty string. `$page->input('name')` returns whatever the request holds under that name, an array for `name[]`. A JSON body is parsed for you, and its values come through the same two methods.
 
-In the page class registered for `/banana/edit/`:
+A `.tpl.php` template of an older plugin prints the token with `\Idno\Core\Idno::site()->actions()->signForm('your/form/url')`. It still works.
 
-```php
-function postContent()
-{
-    $this->gatekeeper();
+### From within a link
 
-    $url = \Idno\Core\UrlValidator::httpUrl($this->getTextInput('my_url'));
-    if ($url === '') {
-        \Idno\Core\Idno::site()->session()->addErrorMessage('That does not look like a web address.');
-        $this->forwardBack();
-    }
+A link can submit a POST with the token. In Twig, `action_link()` makes one. This is the delete link of a static page:
 
-    // ... store $url ...
+    {{ action_link(object.getDeleteURL(), t('Delete'), [], {'method': 'POST', 'class': 'idno-btn idno-btn-danger idno-btn-sm edit', 'confirm': true, 'confirm-text': t('Are you sure you want to permanently delete this page?')}) }}
 
-    $this->forward(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'banana/');
-}
-```
+The first argument is the address, the second the label (escaped, unless it is markup your template captured with `{% set label %}...{% endset %}`), the third the fields to send with the request, and the fourth the options:
 
-* `getTextInput()` reads one field as text. Use `getInput()` only for a field that is meant to be a list. See
-  [Reading input](pages.md#reading-input).
-* The token says the form came from your site. It does not say the member is allowed to do what the form asks.
-  Check that yourself, with a [gatekeeper](pages.md#gatekeepers) and, for an existing entity,
-  [`canEdit()`](access.md).
-* Check each value. Here `UrlValidator::httpUrl()` returns the address only if it is an `http` or `https` one,
-  and an empty string otherwise.
+* `class`: a CSS class to apply
+* `title`: a title attribute for the link
+* `confirm`: if true, asks the person to confirm before submitting
+* `confirm-text`: a custom text for `confirm`
+* `method`: `POST` by default; leave it as it is. The link sends a form with the form token, and a browser sends a form only as GET or POST (it sends any other method as a GET, with the token in the address), so `PUT`, `DELETE` and any other value are sent as a POST, and a warning is logged. `GET` draws a plain link instead, with no token and without `$data`. To send a PUT or DELETE, make the request from a script.
 
-## A link that sends a request
+`action_link()` gives nothing for an address that is not on the site or a web address. In a PHP template, `\Idno\Core\Idno::site()->actions()->createLink($url, $label, $data, $options)` takes the same arguments.
 
-Sometimes you want a link, not a form: "Sign out", "Delete". A plain link is a GET request, and a GET request
-must never change anything. `createLink()` draws a link that sends a signed POST instead:
+## Pages that other servers post to
 
-```php
-<?php echo \Idno\Core\Idno::site()->actions()->createLink(
-    \Idno\Core\Idno::site()->config()->getDisplayURL() . 'session/logout',
-    \Idno\Core\Idno::site()->language()->_('Sign out')
-); ?>
-```
+A page that is posted to by another server, a webmention sender or an ActivityPub server for example, has no browser session, so it cannot carry a form token. Such a page says what proves the request instead, with `formTokenReplacedBy` in `#[SitePage]`, and checks that proof itself. See [the form token](pages.md#the-form-token).
 
-`createLink($url, $label, $data = [], $options = [])`:
+## API form submission
 
-* `$url` is where the request goes.
-* `$label` is the content of the link. It is printed as HTML, so that you can put an icon in it. **Escape any
-  text in it that came from a person.**
-* `$data` is an optional array of names and values to send along. They reach the page through `getInput()`.
-* `$options` can hold:
+See [making and accepting API calls](api.md).
 
-| Option | Meaning |
-|---|---|
-| `class` | A CSS class for the link |
-| `title` | A title attribute |
-| `confirm` | If true, asks the visitor to confirm first |
-| `confirm-text` | The question to ask (default "Are you sure?") |
-| `method` | `POST`, the default. Leave it as it is: the link sends an HTML form with the token, and browsers send forms only as GET or POST, so any other value is sent as a POST too. To send a PUT or DELETE, make the request from a script. `GET` draws a plain link instead, with no token and without `$data`. |
+## Posting to a page
 
-For example, a delete link that asks first:
-
-```php
-<?php echo \Idno\Core\Idno::site()->actions()->createLink(
-    $object->getDeleteURL(),
-    \Idno\Core\Idno::site()->language()->esc_('Delete'),
-    [],
-    ['confirm' => true, 'confirm-text' => \Idno\Core\Idno::site()->language()->_('Delete this banana?')]
-); ?>
-```
-
-## Ready-made form fields
-
-Core has templates for form fields, so that your forms look like the rest of the site and work in every theme.
-Draw one by passing its attributes as variables:
-
-```php
-<?php echo $this->__([
-    'name'        => 'title',
-    'id'          => 'title',
-    'value'       => $vars['object']->title,
-    'placeholder' => \Idno\Core\Idno::site()->language()->_('Give it a title'),
-    'required'    => true,
-])->draw('forms/input/text'); ?>
-```
-
-The value is escaped for you.
-
-| Template | Draws |
-|---|---|
-| `forms/input/text`, `email`, `url`, `password`, `hidden`, `file`, `datetime-local` | An `<input>` of that type |
-| `forms/input/input` | An `<input>` whose type you give in `type` |
-| `forms/input/longtext` | A plain `<textarea>` |
-| `forms/input/richtext` | The rich text editor |
-| `forms/input/select` | A `<select>` |
-| `forms/input/submit`, `forms/input/button` | Buttons |
-| `forms/input/image-file` | A file field for a picture, with a preview |
-| `forms/upload/limits` | A note of the accepted kinds and sizes of file, with a check in the browser. See [Files and uploads](files.md). |
-
-The files are in `templates/default/forms/input/`. Each is short, and reading one tells you which variables it
-takes.
-
-The bundled plugins' edit templates show these in use. `IdnoPlugins/Like/templates/default/entity/Like/edit.tpl.php`
-is a good one to copy from.
-
-## Forms for posts
-
-A form that creates or edits a post has a few extra parts (who may see it, where to copy it to, tags). Those are
-described in [Content types](content-types.md).
-
-## Requests from scripts and other programs
-
-* A request signed with a member's API key needs no token. See [The API](api.md).
-* JavaScript in the page can send the same fields a form would. The token fields are named `__bTs` (the time),
-  `__bTk` (the token) and `__bTa` (the action), and you can read them from a form that `signForm()` printed.
-* If a request is larger than PHP's `post_max_size`, PHP throws the whole body away, token included. Idno
-  notices this and answers with status 413 and a message about the size, instead of "Invalid token."
-
-## Where next
-
-* [Entities](entities.md): store what the form sent.
-* [Access control](access.md)
-* [Security checklist](security.md)
+A controller that takes a POST needs nothing more for an API call than for a form. Send the fields the form would send, and the request signature or token the page accepts. For example, `/status/edit` takes `body` whether it comes from the site's form or from a client.

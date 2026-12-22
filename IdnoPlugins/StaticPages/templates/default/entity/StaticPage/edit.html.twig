@@ -1,0 +1,87 @@
+{{ idno_include('entity/edit/header') -}}
+<link rel="stylesheet" href="{{ static_url('IdnoPlugins/StaticPages/css/staticpages.css') }}">
+{% set page_title = object.getTitle() %}{% set forward_address = entity_value(object, 'forward_url') %}{% set hide_title_value = entity_value(object, 'hide_title') %}{% if page_title == t('Untitled') %}{% set page_title = '' %}{% endif %}
+    <form action="{{ object.getURL() }}" method="post">
+
+        <div class="idno-editor">
+
+                <h4 class="idno-editor-heading">
+                {% if not entity_value(object, '_id') %}
+                        {{ t('New page') }}
+                {% else %}
+                        {{ t('Edit page') }}
+                {% endif %}
+                </h4>
+
+                <div class="idno-form-field">
+                    <label class="idno-label" for="title">{{ t('Title') }}</label>
+                    <input type="text" name="title" id="title" placeholder="{{ t('Give it a title') }}"
+                           value="{{ page_title }}" class="idno-input"/>
+                </div>
+
+                {# The body is HTML the administrator wrote (forms, ids, styles, frames): it is edited as source, so that nothing of it is rewritten by an editor that only knows some tags. #}
+                <div class="idno-form-field">
+                    <label class="idno-label" for="body">{{ t('Body') }} <small>({{ t('HTML') }})</small></label>
+                    <textarea name="body" id="body" class="idno-textarea staticpages-source" rows="24" spellcheck="false" autocapitalize="off" autocomplete="off"
+                              placeholder="{{ t('Write your page content') }}">
+{{ entity_value(object, 'body') ?? '' }}</textarea>
+                </div>
+
+                {{ idno_include('entity/tags/input') }}
+
+                <div class="idno-form-field">
+                    <label class="idno-label" for="category">{{ t('Parent category') }}</label>
+                    <select name="category" id="category" class="idno-select">
+                        <option value="No Category" {% if category == 'No Category' %}selected{% endif %}>{{ t('No category') }}
+                        </option>
+                        {% if categories %}{% for page_category in categories %}
+                                    <option {% if page_category == category %}selected{% endif %}>{{ page_category }}</option>
+                        {% endfor %}{% endif %}
+                    </select>
+                </div>
+
+                <div x-data="{ open: {{ (hide_title_value or forward_address) ? 'true' : 'false' }} }">
+                <p id="show-options" x-show="!open">
+                    <a href="#moreoptions" class="staticpages-toggle" x-on:click.prevent="open = true">+ {{ t('Show advanced options') }}</a>
+                </p>
+                <div id="moreoptions" x-show="open" x-cloak>
+
+                    <p id="hide-options">
+                        <a href="#show-options" class="staticpages-toggle" x-on:click.prevent="open = false">- {{ t('Hide advanced options') }}</a>
+                    </p>
+
+                    <div class="idno-form-field">
+                        <label class="idno-label" for="forward_url">{{ t('Redirect address') }}</label>
+                        <input type="text" name="forward_url" id="forward_url"
+                               placeholder="{{ t('Address to send visitors to') }}"
+                               value="{{ forward_address }}" class="idno-input"/>
+                        <p class="idno-form-help">{{ t('Usually you should leave this blank. Add an address here to send visitors to another page instead of showing this page\'s content.') }}</p>
+                    </div>
+                    <fieldset class="idno-form-field staticpages-option">
+                        <legend class="idno-label">{{ t('Show the page title as a heading?') }}</legend>
+                        <div class="idno-checkbox-group">
+                            <input type="radio" name="hide_title" id="title-heading-yes" value="0" {% if not hide_title_value %}checked{% endif %}>
+                            <label for="title-heading-yes">{{ t('Yes') }}</label>
+                        </div>
+                        <div class="idno-checkbox-group">
+                            <input type="radio" name="hide_title" id="title-heading-no" value="1" {% if hide_title_value %}checked{% endif %}>
+                            <label for="title-heading-no">{{ t('No') }}</label>
+                        </div>
+                    </fieldset>
+
+                </div>
+                </div>
+
+                {{ idno_include('content/extra') }}
+                {{ idno_include('content/access') }}
+
+                {{ form_token('/staticpages/edit') }}
+
+                <div class="idno-form-buttons">
+                    <button type="submit" class="idno-btn idno-btn-primary">{{ t('Publish') }}</button>
+                    <a href="{{ entity_value(object, '_id') ? object.getDisplayURL() : site_url() }}" class="idno-btn idno-btn-ghost">{{ t('Cancel') }}</a>
+                </div>
+
+        </div>
+    </form>
+{{ idno_include('entity/edit/footer') }}

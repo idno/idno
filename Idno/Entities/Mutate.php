@@ -1,9 +1,8 @@
 <?php
 
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
+/**
+ * Implements Mutable for an entity class: rewrites the stored record so it is an instance of another class in the
+ * same family. Use it in an entity class that implements Mutable (see RemoteUser).
  */
 
 namespace Idno\Entities;
@@ -13,6 +12,16 @@ use Idno\Common\Entity;
 trait Mutate
 {
 
+    /**
+     * Changes the stored record's class to `$targetClass` and returns it loaded as that class.
+     *
+     * In practice the class has to be the current class or one of its parents: the test meant to let a child class
+     * through compares a class name with an object, so it never passes.
+     *
+     * @param  string $targetClass The class name and namespace
+     * @return Entity|null The record as the new class, or null when it has no collection to be stored in
+     * @throws \Idno\Exceptions\TechnicalException When the class is not a parent or child of this one
+     */
     public function mutate(string $targetClass): ? Entity
     {
 

@@ -5,27 +5,50 @@ namespace IdnoPlugins\StaticPages {
     use Idno\Common\Entity;
     use Idno\Entities\User;
 
+    /**
+     * A static page: a standalone page with a title and a body, in a category, written by an administrator.
+     *
+     * The stored fields that matter are `title`, `body` (HTML, cleaned when it is read), `category` (one of the
+     * categories the administrator made, or "No Category"), `priority` (the page's place in its category, the
+     * highest first), `forward_url` (an address to send visitors to instead of showing the page) and `hide_title`.
+     * The page's address uses its slug under `/pages/`.
+     *
+     * It is part of the site, so it is not federated and not written to AT Protocol, and only administrators can
+     * change it.
+     */
+    #[\Idno\Storage\Attribute\AsEntity('static_page')]
+    #[\Idno\Storage\Attribute\IndexedField('category')]
     class StaticPage extends Entity
     {
 
+        /**
+         * The page's title, or "Untitled" when it has none.
+         */
         function getTitle()
         {
             if (!empty($this->title)) {
                 return $this->title;
             }
 
-            return 'Untitled';
+            return \Idno\Core\Idno::site()->language()->_('Untitled');
         }
 
+        /**
+         * The page's body as HTML, cleaned the way a post's is, because feeds, JSON and the page's description are made from it.
+         */
         function getDescription()
         {
             if (!empty($this->body)) {
-                return $this->body;
+                // (cleaned like a post's body: feeds, JSON and the page's description are made from it)
+                return \Idno\Core\Idno::site()->template()->sanitize_html((string) $this->body);
             }
 
             return '';
         }
 
+        /**
+         * The page's place in its category: a higher number comes first. A page that was never put in order has 0.
+         */
         function getPriority()
         {
             if (!empty($this->priority)) {
@@ -35,16 +58,25 @@ namespace IdnoPlugins\StaticPages {
             return 0;
         }
 
+        /**
+         * The address that makes this page the home page.
+         */
         function getSetAsHomepageURL()
         {
             return \Idno\Core\Idno::site()->config()->getDisplayURL() . $this->getClassSelector() . '/homepage/set/' . $this->getID();
         }
 
+        /**
+         * The address that stops this page being the home page.
+         */
         function getClearHomepageURL()
         {
             return \Idno\Core\Idno::site()->config()->getDisplayURL() . $this->getClassSelector() . '/homepage/clear/' . $this->getID();
         }
 
+        /**
+         * Whether this page is the site's home page now.
+         */
         function isHomepage()
         {
             if ($staticpages = \Idno\Core\Idno::site()->plugins()->get('StaticPages')) {
@@ -53,11 +85,33 @@ namespace IdnoPlugins\StaticPages {
             return false;
         }
 
+        /**
+         * A static page is an `article` in the activity stream.
+         */
         function getActivityStreamsObjectType()
         {
             return 'article';
         }
 
+        /**
+         * A static page is part of the site, not a post: it is not written to the member's AT Protocol account.
+         */
+        function asAtProtoSource(array $source): ?array
+        {
+            return null;
+        }
+
+        /**
+         * A static page is part of the site, not a post: it is not announced to other servers.
+         */
+        function asActivityPubObject(array $object): ?array
+        {
+            return null;
+        }
+
+        /**
+         * The address of the page: one set on it, its canonical one, or `/pages/<slug>`. A page that has no slug yet answers with the address of its form (the edit form for a new page, or its `view` address).
+         */
         function getURL()
         {
 
@@ -84,22 +138,22 @@ namespace IdnoPlugins\StaticPages {
 
             $id = $this->getID();
             if (!$new && !empty($id)) {
-                $uuid = $this->getUUID();
-                if (!empty($uuid)) {
-                    return $uuid;
-                }
+                return \Idno\Core\Idno::site()->config()->getDisplayURL() . 'view/' . $id;
             }
 
             return \Idno\Core\Idno::site()->config()->url . $this->getClassSelector() . '/edit';
 
         }
 
+        /**
+         * Only administrators can change a static page.
+         */
         function canEdit($user_id = '')
         {
             if (empty($user_id)) {
                 $user = \Idno\Core\Idno::site()->session()->currentUser();
             } else {
-                $user = User::getByUUID($user_id);
+                $user = User::getByIdCached($user_id);
             }
             if (!($user instanceof User)) {
                 return false;
@@ -111,6 +165,12 @@ namespace IdnoPlugins\StaticPages {
             return true;
         }
 
+        /**
+         * Reads the page from the request and publishes it.
+         *
+         * Returns true when it was saved. It returns false, with a message for the administrator, when the category is not
+         * in the site's list (or "No Category"). Whatever was typed stays on the page, so the form is drawn again with it.
+         */
         function saveDataFromInput()
         {
 
@@ -121,32 +181,35 @@ namespace IdnoPlugins\StaticPages {
             $hide_title  = \Idno\Core\Idno::site()->currentPage()->getInput('hide_title');
             $access      = \Idno\Core\Idno::site()->currentPage()->getInput('access');
 
+            // What was typed is kept in the page before the category is looked at, so that a form that cannot be saved is drawn again with it
+            $this->title       = $title;
+            $this->body        = $body;
+            $this->category    = $category;
+            $this->forward_url = $forward_url;
+            $this->hide_title  = $hide_title;
+            $this->setAccessFromRequest($access);
+
             if ($staticpages = \Idno\Core\Idno::site()->plugins()->get('StaticPages')) {
                 /* @var IdnoPlugins\StaticPages\Main $staticpages */
                 $categories = $staticpages->getCategories();
                 if (in_array($category, $categories) || $category == 'No Category') {
-
-                    $this->title       = $title;
-                    $this->body        = $body;
-                    $this->category    = $category;
-                    $this->forward_url = $forward_url;
-                    $this->hide_title  = $hide_title;
-                    $this->setAccess($access);
 
                     if ($result = $this->publish()) {
                         return true;
                     }
 
                 } else {
-                    \Idno\Core\Idno::site()->session()->addMessage("Your selected category wasn't found in the list.");
+                    \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->_("Your selected category wasn't found in the list."));
                 }
-                    //}
             }
 
             return false;
 
         }
 
+        /**
+         * A static page is not announced to other sites, so nothing is sent when it is deleted.
+         */
         function deleteData()
         {
         }

@@ -1,6 +1,4 @@
-# Coding standards
-
-After this page you will know how code in Idno is expected to look and behave, so that a pull request is reviewed for what it does and not for how it is laid out. The rules apply to core and to the bundled plugins; following them in your own plugins makes them easier for others to read.
+# Coding Standards
 
 ## The basics
 
@@ -13,8 +11,8 @@ After this page you will know how code in Idno is expected to look and behave, s
 We like easily readable code, and we also like code that is hard to break.
 
 * Think carefully about using the ternary operator ``` $var == 'foo' ? true : false ```, as they can often result in hard to follow code. 
-  * Nesting these is almost always a bad idea, since PHP's behaviour in this situation is far from obvious. If you find yourself needing to do this, you probably need to think about doing things a different way
-  * Think carefully about using the ternary operator with all but the most trivial string concatenations, as it often leads to fragile and hard to read code if a bracket gets missed. E.g. ``` $foo = 'SELECT * from bar where foo="' . $var == 'foo' ? 'foo' : 'bar' . '" limit 5' ``` will not necessarily do what you think it will, and can be hard to spot. 
+    * Nesting these is almost always a bad idea, since PHP's behavior in this situation is far from obvious. If you find yourself needing to do this, you probably need to think about doing things a different way
+    * Think carefully about using the ternary operator with all but the most trivial string concatenations, as it often leads to fragile and hard to read code if a bracket gets missed. E.g. ``` $foo = 'SELECT * from bar where foo="' . $var == 'foo' ? 'foo' : 'bar' . '" limit 5' ``` will not necessarily do what you think it will, and can be hard to spot. 
 * Always try to use brackets in if statements, even if there's only one line of enclosed logic, as not doing so leads to fragile code: So
 
 ```
@@ -37,7 +35,7 @@ is bad.
 * Namespaces should be UpperCamelCase, with a matching /UpperCamelCase/ file path. Code in a plugin or theme uses the braced form, `namespace IdnoPlugins\Foo { ... }`.
 * Classes should use UpperCamelCase, with a matching UpperCamelCase.php file.
 * All method names should use lower camelCase 
-* Prefer snake_case for variable names in new code.
+* Variable names in new code use lowerCamelCase (`$memberId`). Older code uses snake_case, and the coding standard accepts both; when you edit an old file, keep its style.
 
 ## Indentation
 
@@ -68,8 +66,27 @@ switch ($var) {
 
 ## Variables
 
-* You should try and make use of [type hinting](https://www.php.net/manual/en/functions.arguments.php#functions.arguments.type-declaration) in your function arguments.
-* Use return types too, where you can.
+* Type your properties, parameters and return types.
+* New code starts with `declare(strict_types=1);`.
+
+## New code
+
+Idno is a legacy application that is moving onto Symfony step by step. Code you add to the kernel, to the pages and commands, and everything in a plugin's `Http/`, `Service/` and `Console/` folders is written in the new style. The older files keep theirs, and a change to one of them stays small and keeps the file's style.
+
+* `declare(strict_types=1);` and a file-scoped namespace (`namespace Idno\Foo;`, no braces). The older plugin files, such as `Main` and an entity class, use a braced namespace block (`namespace IdnoPlugins\Foo { ... }`) and you can keep that for them.
+* Classes are `final` unless you mean them to be extended.
+* A class asks for what it needs in its constructor (see [Services](plugins/services.md)). Do not call `Idno::site()` or `Idno::container()` from new code.
+* Do not read `$_GET`, `$_POST`, `$_SERVER` or `$_FILES`. A controller takes input from the `PageContext`.
+* New controllers are Symfony controllers, not `\Idno\Common\Page` classes: see [Pages](plugins/pages.md).
+* Log with a `Psr\Log\LoggerInterface` argument. Do not call `error_log()`, and do not put request data in a log message unless you have replaced control characters and bounded its length (`\Idno\Http\Page\LogText::clean()`).
+* Everything a person reads goes through translation (`t()` in Twig, `Language::_()` in PHP): see [Translating Idno](languages/index.md).
+* Do not add a new top-level directory or a command-line script without telling the maintainers. Such files need deny rules in every web server configuration the project ships.
+
+## Checking your code
+
+* `vendor/bin/phpcs -n` checks the coding standard (the rules are in `phpcs.xml`), and it must pass. CI runs it.
+* `php -l path/to/File.php` checks syntax.
+* Run the tests you changed before you push, and the whole suite before you open a pull request: see [Testing](testing.md).
 
 ## Error handling
 
@@ -83,9 +100,9 @@ switch ($var) {
 
 ## Fetching URLs
 
-* Use `\Idno\Core\Webservice` for outbound HTTP requests, so that the site's proxy and TLS settings apply. Don't call curl, `file_get_contents()` or `fopen()` on a URL directly.
-* If the URL was supplied by a remote party (for example a webmention source, an ActivityPub actor or inbox, or a file a Micropub client asks the site to download), fetch it with `\Idno\Core\Webservice::safeSend($verb, $url, $params, $headers)`. It refuses URLs that are not HTTP or HTTPS, and hosts on the server itself or its private network, and it applies the same check to every redirect, following five at most. A refused request returns `'response' => 0` and a message in `'error'`.
-* `Webservice::get()`, `post()` and the other verbs follow redirects without these checks. Only use them for URLs that the site's administrator or its users chose.
+* Outbound HTTP requests go through Symfony's HTTP client, so that the site's proxy and TLS settings apply. Don't call curl, `file_get_contents()` or `fopen()` on a URL directly. New code takes the client by constructor injection: `HttpClientInterface $client` is the site's client, and an argument named `$remoteClient` is the remote client. See [Outbound HTTP requests](plugins/http.md).
+* If the URL was supplied by a remote party (for example a webmention source, an ActivityPub actor or inbox, or a file a Micropub client asks the site to download), fetch it with the remote client (`$remoteClient`). It refuses URLs that are not HTTP or HTTPS, and hosts on the server itself or its private network, and it applies the same check to every redirect. Legacy code that is not built by the container calls `\Idno\Core\Webservice::safeSend($verb, $url, $params, $headers)`, which does the same: a refused request returns empty `'content'` and a message in `'error'`.
+* `Webservice::get()`, `post()` and the other verbs use the site client: use them only for URLs the site's administrator chose.
 * HTTPS certificates are verified. Don't turn verification off in code; a site that really needs to can set `disable_ssl_verify` in its config.ini.
 
 ## Comments
@@ -115,9 +132,3 @@ Use [phpDocumentor blocks](http://docs.phpdoc.org/references/phpdoc/basic-syntax
 
 * Open your PHP blocks with ```<?php```, and close with ```?>```
 * Shorthand ```<?=``` is ok in templates
-
-## Where next
-
-* [Security checklist](plugins/security.md)
-* [Running the tests](testing.md), which includes the code style check.
-* [Commit messages](commit-messages.md)

@@ -1,0 +1,84 @@
+status 200
+cache-control: no-store, no-cache, must-revalidate
+content-type: text/html; charset=utf-8
+expires: <past>
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://hub.example/>; rel="hub"
+link: <{site}/account/password?_t=jsonp&callback=f>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-content-type-options: nosniff
+x-powered-by: https://idno.co
+
+<!DOCTYPE html>
+<html lang="en" data-site-url="{site}/">
+<head>
+<meta charset="utf-8">
+<title>Reset Test Site — Account</title>
+<link rel="stylesheet" href="{site}/css/idno-2026.min.css">
+<link rel="authorization_endpoint" href="{site}/indieauth/auth">
+<link rel="token_endpoint" href="{site}/indieauth/token">
+<link rel="micropub" href="{site}/micropub/endpoint"><meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body class="account-template">
+<div class="idno-account-shell">
+<nav class="idno-account-sidebar">
+<div class="idno-account-header">Account</div>
+<ul class="nav">
+<li  role="presentation"><a
+            href="{site}/account/settings/">Settings</a></li>
+<li  role="presentation">
+<a href="{site}/account/settings/tools/">Tools and Apps</a></li>
+<li  role="presentation">
+<a href="{site}/account/indiepub/">IndiePub</a>
+</li>
+<li  role="presentation">
+<a href="{site}/account/export/">Export Data</a></li>
+</ul>
+<div class="idno-account-back">
+<a href="{site}/" class="idno-account-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+<span>Back to site</span>
+</a>
+</div>
+</nav>
+<main class="idno-account-main">
+<div class="idno-account-content">
+<div id="page-messages">
+</div>
+<div class="idno-gate">
+<div class="idno-editor">
+<h1 class="idno-editor-heading">Reset your password</h1>
+<p class="idno-gate-lead">Enter the email address of your Reset Test Site account, and we will send you a link to choose a new password.</p>
+<form action="{site}/account/password" method="post">
+<div class="idno-form-field">
+<label class="idno-label" for="reset-email">Your email address</label>
+<input type="email" id="reset-email" name="email" class="idno-input" required autofocus
+                       autocomplete="email" autocapitalize="off" placeholder="you@example.com">
+</div>
+<!-- Captcha control -->
+<div class="idno-gate-actions">
+<button type="submit" class="idno-btn idno-btn-primary">Send password reset email</button>
+</div>
+<span class="known-security-token" style="display: none;" id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{form-token}" />
+<input type="hidden" name="__bTa" value="/account/password" />
+</form>
+<p class="idno-gate-foot">
+<a href="{site}/session/login">Back to sign in</a>
+</p>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script type="module" src="{site}/js/idno-2026.min.js" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>
+<div class="blank-footer">
+</div></body>
+</html>

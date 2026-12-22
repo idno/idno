@@ -1,0 +1,32 @@
+<div class="idno-portfolio-form-page">
+<form class="idno-portfolio-form idno-portfolio-picker" data-portfolio-picker action="{site}/portfolio/pick" method="post" data-saved-text="Your portfolios were updated">
+<h1 class="idno-portfolios-title" id="portfolio-picker-title">Add to portfolio</h1>
+<p class="idno-portfolio-picker-about">&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;</p>
+<input type="hidden" name="object" value="p1">
+<input type="hidden" name="return" value="https://example.com/ada/post">
+<fieldset class="idno-portfolio-picker-list">
+<legend class="idno-label">Your portfolios</legend>
+<label class="idno-portfolio-choice">
+<input type="checkbox" name="portfolios[]" value="a" checked>
+<span>&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;
+<span class="idno-portfolio-badge">Draft</span></span>
+</label>
+<label class="idno-portfolio-choice">
+<input type="checkbox" name="portfolios[]" value="b">
+<span>Second</span>
+</label>
+</fieldset>
+<div class="idno-portfolio-field form-group">
+<label class="idno-label" for="portfolio-new-name">New portfolio</label>
+<input class="idno-input" type="text" id="portfolio-new-name" name="new_name" maxlength="100" placeholder="Name a new portfolio to add this post to">
+</div>
+<span class="known-security-token" hidden id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="portfolio/pick" />
+<div class="idno-portfolio-actions">
+<button type="submit" class="idno-btn idno-btn-primary">Save</button>
+<a class="idno-btn idno-btn-ghost" data-portfolio-picker-cancel href="https://example.com/ada/post">Cancel</a>
+</div>
+</form>
+</div>

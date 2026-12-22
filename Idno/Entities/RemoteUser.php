@@ -1,7 +1,9 @@
 <?php
 
     /**
-     * Remote user representation
+     * A person on another site that a member of this one follows, kept as a stub record (name, profile address and
+     * so on). A remote user can never sign in. When they join this site, mutate() turns the stub into a local User
+     * so the history stays attached.
      *
      * @package    idno
      * @subpackage core
@@ -9,11 +11,18 @@
 
 namespace Idno\Entities {
 
+    #[\Idno\Storage\Attribute\AsEntity('remote_user')]
     class RemoteUser extends \Idno\Entities\User implements Mutable
     {
 
         use Mutate;
 
+        /**
+         * Saves the stub record. Access checks are skipped by default, since the record belongs to no signed-in member.
+         *
+         * @param  bool $overrideAccess True (the default) to skip the check that the signed-in member may edit it
+         * @return mixed What User::save() returns
+         */
         public function save($overrideAccess = true)
         {
             // TODO: use a remote API to save to external sources if we have permission to
@@ -23,27 +32,23 @@ namespace Idno\Entities {
             return parent::save($overrideAccess);
         }
 
+        /**
+         * A remote user has no password here, so any password is wrong.
+         *
+         * @param  string $password
+         * @return bool Always false
+         */
         public function checkPassword($password)
         {
             return false; // Remote users can never log in
         }
 
         /**
-         * A remote member is a record about somebody on another site, not an account: it
-         * is deleted as a record. There is nothing to close and nothing it owns here.
+         * The address of the person's profile on their own site. When none is stored, the address this site gave the stub record
+         * (`/view/<id>`), or an empty string for a record that is not saved yet.
          *
-         * @return bool
+         * @return string
          */
-        public function delete()
-        {
-            return \Idno\Common\Entity::delete();
-        }
-
-        public function close()
-        {
-            return false;
-        }
-
         public function getURL()
         {
 
@@ -52,24 +57,14 @@ namespace Idno\Entities {
                 return $this->url;
             }
 
-            return $this->getUUID();
-        }
-
-        public function getUUID()
-        {
-            // Ensure UUID returns a local UUID as reference, so we can manage following etc
-            if (!empty($this->uuid)) {
-                return $this->uuid;
-            }
-            if (!empty($this->_id)) {
-                return \Idno\Core\Idno::site()->config()->url . 'view/' . $this->_id;
-            }
+            // (the address the site gave this record: a remote member with no address of its own is shown at it)
+            return empty($this->_id) ? '' : \Idno\Core\Idno::site()->config()->getDisplayURL() . 'view/' . $this->_id;
         }
 
         /**
-         * Set this user's remote profile url.
+         * Sets the address of this person's profile on their own site.
          *
-         * @param type $url
+         * @param string $url
          */
         public function setUrl($url)
         {

@@ -1,0 +1,67 @@
+<h1 class="idno-admin-page-title">{{ t('Micropub accounts') }}</h1>
+<p class="idno-admin-description">
+    {{ t('Manage third-party apps authorized to post to your site via Micropub.') -}}
+</p>
+
+{% if not tokens %}
+<div class="idno-admin-card">
+    <p>{{ t('There are currently no Micropub accounts connected to this site.') }}</p>
+</div>
+{% else %}
+    {% for token, details in tokens %}
+    <div class="idno-admin-card">
+        <h2 class="idno-admin-card-title">
+            <a href="{{ details.client_id|http_url }}" target="_blank">{{ details.client_id }}</a>
+        </h2>
+        <p class="idno-form-help">
+            {% set issued %}<strong>{{ details.issued_at|local_date('M j, Y') }}</strong>{% endset %}{% set scope %}<strong>{{ details.scope }}</strong>{% endset %}
+            {# translators: %1$s is the date the app was given access, "Jan 5, 2026"; %2$s is the name of the access it was given (its scope), such as "create update": "Authorized on Jan 5, 2026 with the scope create update." #}
+            {{ t_html('Authorized on %1$s with the scope %2$s.', [issued, scope]) }}
+        </p>
+        <p class="idno-form-help">
+            {{ t('Redirect URI:') }} {{ details.redirect_uri }}
+        </p>
+        {#- The token is printed once: the field that shows it is also the one the revoke form sends. -#}
+        <form action="{{ site_url() }}account/indiepub/revoke" method="POST">
+            <div class="idno-form-group">
+                <label class="idno-label" for="indiepub-token-{{ loop.index }}">{{ t('Access token') }}</label>
+                <input name="token" type="text" value="{{ token }}" id="indiepub-token-{{ loop.index }}" class="idno-input" readonly autocomplete="off" spellcheck="false">
+                <p class="idno-form-help">{{ t('Give this token to the app. Anyone who has it can post as you.') }}</p>
+            </div>
+            <button type="submit" class="idno-btn idno-btn-danger"
+                    onclick="return confirm({{ js_string(t('Are you sure you want to revoke this token?')) }});">
+                {{ t('Revoke access') }}
+            </button>
+            {{ form_token('account/indiepub/revoke') }}
+        </form>
+    </div>
+    {% endfor %}
+{% endif %}
+
+<div x-data="{ showAddForm: false }">
+    <p class="idno-form-actions">
+        <button type="button" class="idno-btn idno-btn-ghost" @click="showAddForm = !showAddForm" :aria-expanded="showAddForm ? 'true' : 'false'">
+            + {{ t('Add Micropub account') }}
+        </button>
+    </p>
+
+    <div class="idno-admin-card" x-show="showAddForm" x-cloak>
+        <h2 class="idno-admin-card-title">{{ t('Add Micropub account') }}</h2>
+        <p>{{ t('To add a Micropub client account manually and generate an API token, enter the details below.') }}</p>
+
+        <form action="{{ site_url() }}account/indiepub/add" method="post">
+            <div class="idno-form-group">
+                <label class="idno-label" for="indiepub-client-id">{{ t('Client ID') }}</label>
+                <input type="text" id="indiepub-client-id" name="client_id" class="idno-input" required>
+            </div>
+            <div class="idno-form-group">
+                <label class="idno-label" for="indiepub-redirect-uri">{{ t('Redirect URI') }}</label>
+                <input type="text" id="indiepub-redirect-uri" name="redirect_uri" class="idno-input" required>
+            </div>
+            <div class="idno-form-actions">
+                <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save') }}</button>
+            </div>
+            {{ form_token('account/indiepub/add') }}
+        </form>
+    </div>
+</div>

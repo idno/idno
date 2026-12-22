@@ -19,49 +19,17 @@
  */
 
 /*jshint ignore:start*/
-const sass = require('dart-sass');
 /*jshint ignore:end*/
 
 module.exports = function (grunt) {
   // Project configuration.
   grunt.initConfig({
     pkg: grunt.file.readJSON('package.json'),
-    sass: {
-	options: {
-	    sourcemap: 'none',
-	    implementation: sass,
-	    noCache: true
-	},
-	dev: {
-	    files: {
-	        'css/idno.css': 'css/scss/idno.scss',
-		'css/idno-simple.css': 'css/scss/idno-simple.scss'
-	    },
-	},
-	dist: {
-	    files: {
-	        'css/idno.min.css': 'css/scss/idno.scss',
-		'css/idno-simple.min.css': 'css/scss/idno-simple.scss'
-	    },
-	    options: {
-	      outputStyle: 'compressed'
-	    }
-	}
-    },
     concat: {
       options: {
       },
       js: {
         files: {
-          'js/idno.es6': [
-	      'js/src/classes/Security.js',
-	      'js/src/classes/Logger.js',
-	      'js/src/lib/Idno.js',
-	      'js/src/classes/Image.js',
-	      'js/src/lib/Image.js',
-	      'js/src/classes/Template.js',
-	      'js/src/lib/Template.js',
-	  ],
           'js/service-worker.es6': [
 	      'js/src/ServiceWorker.js'
 	  ]
@@ -116,23 +84,6 @@ module.exports = function (grunt) {
 	    }]
 	},
     },
-    modernizr: {
-      dist: {
-        "crawl": false,
-        "minify": true,
-        "uglify": true,
-        "options": [
-          "setClasses"
-        ],
-        "tests": [
-          "inputtypes"
-        ],
-        "dest": "js/modernizr/modernizr-custom.js"
-      }
-    },
-    stylelint: {
-      all: ['css/scss/*.scss', 'css/scss/idno/*.scss']
-    },
     jshint: {
       // define the files to lint
       files: [
@@ -144,21 +95,10 @@ module.exports = function (grunt) {
       options: {
         // more options here if you want to override JSHint defaults
         globals: {
-          jQuery: true,
           console: true,
           module: true,
           document: true,
-          "$": false,
-          idno: false,
-          wwwroot: true,
-          base64ToArrayBuffer: true,
-
-          EXIF: true,
           self: true,
-
-          Security: true,
-          Template: true,
-          ImageTools: true,
         },
         node: true,
         browser: true,
@@ -172,10 +112,6 @@ module.exports = function (grunt) {
             grunt.log.writeln('Waiting for more changes...');
           },
         },
-        sass: {
-            files: 'css/scss/**/*.scss',
-            tasks:  ['build-css', 'stylelint']
-        },
         js: {
             files: ['js/src/**/*.js', 'Gruntfile.js'],
             tasks:  ['build-js', 'jshint']
@@ -185,18 +121,15 @@ module.exports = function (grunt) {
   });
 
   // Load the plugins
-  grunt.loadNpmTasks('grunt-sass');
   grunt.loadNpmTasks('grunt-babel');
   grunt.loadNpmTasks('grunt-terser');
   grunt.loadNpmTasks('grunt-contrib-concat');
   grunt.loadNpmTasks('grunt-contrib-jshint');
   grunt.loadNpmTasks('grunt-contrib-watch');
-  grunt.loadNpmTasks('grunt-stylelint');
-  grunt.loadNpmTasks("grunt-modernizr");
 
 
   // Tests
-  grunt.registerTask('test', ['stylelint', 'jshint']);
+  grunt.registerTask('test', ['jshint']);
 
   // Build language pack
   grunt.registerTask('build-lang', '', function () {
@@ -211,6 +144,5 @@ module.exports = function (grunt) {
 
   // Default task(s).
   grunt.registerTask('build-js', ['concat', 'babel', 'terser']);
-  grunt.registerTask('build-css', ['sass']);
-  grunt.registerTask('default', ['build-js', 'build-css', 'build-lang', 'modernizr', 'test']);
+  grunt.registerTask('default', ['build-js', 'build-lang', 'test']);
 };

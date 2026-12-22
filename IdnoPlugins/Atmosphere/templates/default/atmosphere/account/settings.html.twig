@@ -1,0 +1,109 @@
+<h1 class="idno-admin-page-title">{{ t('Atmosphere') }}</h1>
+<p class="idno-admin-description">
+    {{ t_html('Save what you publish here to your own account on the Atmosphere, the network of apps built on the AT Protocol (Bluesky is the best known). When you connect your account, your articles will also appear on apps like <a href="https://leaflet.pub">Leaflet</a>, <a href="https://frontpage.fyi">Frontpage</a>, and other readers that support <a href="https://standard.site">standard.site</a>.') -}}
+</p>
+<p class="idno-admin-description">
+    {{ t_html('Your content stays on your site &mdash; syncing just makes it discoverable in more places.') -}}
+</p>
+
+<p class="idno-admin-description">
+    {{ t("Status updates, videos, audio and photos are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are.") -}}
+</p>
+
+{% if not sync_enabled %}
+
+<div class="idno-admin-card">
+    <p>{{ t('Syncing is not currently available. A site administrator needs to enable it before you can connect.') }}</p>
+</div>
+
+{% elseif connected %}
+
+<div class="idno-admin-card">
+    {% if failure and failure.kind == 'expired' %}
+    <h2 class="idno-admin-card-title">{{ t('Your connection has expired') }}</h2>
+    <p role="alert">{{ t('This site can no longer save your posts to your account, so nothing you publish is being synced. Disconnect below, then connect again. Afterwards, “Sync all my posts” will send what was missed.') }}</p>
+    {% else %}
+    <h2 class="idno-admin-card-title">{{ t("You're connected!") }}</h2>
+    <p>{{ t("New posts you publish will automatically be synced. You don't need to do anything else.") }}</p>
+    {% if failure %}
+    <p role="alert">{{ t('The last attempt to save a post to your account failed, on %s. It will be tried again the next time that post is saved. If this keeps happening, disconnect and connect again.', [failure.at|local_date('j M Y, H:i')]) }}</p>
+    {% endif %}
+    {% endif %}
+    {% if failure and failure.detail %}
+    <p>{{ t('What the server answered: %s', [failure.detail]) }}</p>
+    {% endif %}
+
+    <details class="idno-details-spaced">
+        <summary class="idno-details-summary">{{ t('Show technical details') }}</summary>
+        <dl class="idno-details-facts">
+            <div>
+                <dt>{{ t('Your identity:') }}</dt>
+                <dd><code>{{ did }}</code></dd>
+            </div>
+            <div>
+                <dt>{{ t('Server:') }}</dt>
+                <dd><code>{{ pds }}</code></dd>
+            </div>
+        </dl>
+    </details>
+
+    <form action="{{ site_url() }}account/settings/atmosphere/disconnect/" method="post" class="idno-form-spaced-more">
+        {{ form_token('/account/settings/atmosphere/disconnect/') }}
+        <button type="submit" class="idno-btn idno-btn-danger"
+                onclick="return confirm({{ js_string(t('Are you sure you want to disconnect? Your posts will stop syncing.')) }});">
+            {{ t('Disconnect') }}
+        </button>
+    </form>
+</div>
+
+<div class="idno-admin-card">
+    <h2 class="idno-admin-card-title">{{ t('Bluesky') }}</h2>
+    <form action="{{ site_url() }}account/settings/atmosphere/" method="post">
+        {{ form_token('/account/settings/atmosphere/') }}
+        <input type="hidden" name="action" value="options">
+        <div class="idno-form-group">
+            <label for="atproto-bluesky">
+                <input type="checkbox" id="atproto-bluesky" name="bluesky" value="1"{% if bluesky %} checked{% endif %}>
+                {{ t('Also post my status updates, videos, audio and photos to Bluesky') }}
+            </label>
+            <p class="idno-form-help">{{ t('Your followers on Bluesky will see each one as a post, with a link back here where one is needed. If you turn this off, nothing more is posted there; posts already there stay until you delete them here or there.') }}</p>
+        </div>
+        <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save') }}</button>
+    </form>
+</div>
+
+<div class="idno-admin-card">
+    <h2 class="idno-admin-card-title">{{ t('Sync older posts') }}</h2>
+    <p>{{ t("Already have posts on this site? You can sync them all at once. Posts that have already been synced will be skipped, so it's safe to run this more than once.") }}</p>
+
+    <form action="{{ site_url() }}account/settings/atmosphere/backfill/" method="post" class="idno-form-spaced">
+        {{ form_token('/account/settings/atmosphere/backfill/') }}
+        <button type="submit" class="idno-btn idno-btn-primary"
+                onclick="return confirm({{ js_string(t('This will sync all your existing posts. Continue?')) }});">
+            {{ t('Sync all my posts') }}
+        </button>
+    </form>
+</div>
+
+{% else %}
+
+<div class="idno-admin-card">
+    <h2 class="idno-admin-card-title">{{ t('Get started') }}</h2>
+    <p>{{ t_html("To start syncing, enter the handle for your AT Protocol account (this is usually your Bluesky handle, like <strong>yourname.bsky.social</strong>). You'll be taken to your server to approve the connection, then brought back here.") }}</p>
+
+    <form action="{{ site_url() }}account/settings/atmosphere/" method="post" class="idno-form-spaced">
+        {{ form_token('/account/settings/atmosphere/') }}
+        <input type="hidden" name="action" value="connect">
+
+        <div class="idno-form-group">
+            <label class="idno-label" for="atproto-handle">{{ t('Your handle') }}</label>
+            <div class="idno-inline-form-row">
+                <input type="text" id="atproto-handle" name="handle" placeholder="yourname.bsky.social" class="idno-input idno-input-narrow" required>
+                <button type="submit" class="idno-btn idno-btn-primary">{{ t('Connect') }}</button>
+            </div>
+            <p class="idno-form-help">{{ t_html("Don't have one? You can create a free account at <a href=\"https://bsky.app\">bsky.app</a> or any AT Protocol provider.") }}</p>
+        </div>
+    </form>
+</div>
+
+{% endif %}

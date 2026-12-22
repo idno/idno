@@ -3,13 +3,17 @@
 
 namespace Idno\Core\Templating {
 
+    /**
+     * Short plain-text excerpts of longer text, for summaries and descriptions. Used by `DefaultTemplate`.
+     */
     trait SampleText
     {
 
         /**
-         * Given HTML text, attempts to return text from the first $paras paragraphs
+         * Given HTML text, attempts to return text from the first $paras paragraphs. The paragraphs are joined with no
+         * separator. The text must contain at least that many `<p>` elements: asking for more than it has is an error.
          *
-         * @param  $html_text
+         * @param  string $html_text
          * @param  int $paras     Number of paragraphs to return; defaults to 1
          * @return string
          */
@@ -28,11 +32,12 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Returns a snippet of plain text
+         * Returns a snippet of plain text: the text with tags removed, cut to the first $words words, with ` ...` added when
+         * something was cut.
          *
-         * @param  $text
+         * @param  string $text
          * @param  int $words
-         * @return array|string
+         * @return string
          */
         function sampleText($text, $words = 32)
         {
@@ -47,10 +52,14 @@ namespace Idno\Core\Templating {
         }
 
         /**
-         * Return a snippet of plain text based on a number of characters.
+         * Return a snippet of plain text based on a number of characters: tags removed, cut at the last space before $chars
+         * characters (or at $chars when there is no space), with $dots added when something was cut. Text that is already
+         * short enough comes back without tags and without $dots.
          *
-         * @param type $text
-         * @param type $chars
+         * @param  string $text
+         * @param  int    $chars Most characters to keep
+         * @param  string $dots  What to add after a cut
+         * @return string
          */
         function sampleTextChars($text, $chars = 250, $dots = '...')
         {

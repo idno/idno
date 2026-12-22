@@ -1,0 +1,35 @@
+<h1 class="idno-admin-page-title">{{ t('About Idno') }}</h1>
+<div class="idno-admin-card idno-admin-about">
+    <a href="https://idno.co"><img src="{{ static_url('gfx/logos/logo_idno_200.png') }}" alt=""></a>
+    <div>
+        {% set product %}<a href="https://idno.co/">{{ t('Idno') }}</a>{% endset %}
+        {# translators: %s is always the product name, "Idno", as a link: "Idno is a social publishing platform for groups and individuals." #}
+        <p class="idno-admin-about-lead">{{ t_html('%s is a social publishing platform for groups and individuals.', [product]) }}</p>
+        <p>
+            <a href="https://idno.co/opensource/">{{ t('Open source project details') }}</a>
+        </p>
+        <p>
+            {{ t('Version: %s+%s', [system_info().idno, system_info().build]) }}
+        </p>
+        <p id="idno-latest-version" role="status" hidden></p>
+    </div>
+</div>
+<script>
+    (function () {
+        var line = document.getElementById('idno-latest-version');
+        if (!line || !window.fetch) { return; }
+        var newer = '{{ t('A newer version of Idno is available: %s', ['%s'])|e('js') }}';
+        var current = '{{ t('You are running the newest version of Idno.')|e('js') }}';
+        fetch('{{ (site_url() ~ 'admin/version/')|e('js') }}', {
+            credentials: 'same-origin',
+            headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+        })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (answer) {
+            if (!answer || typeof answer.newer !== 'boolean') { return; }
+            line.textContent = answer.newer ? newer.replace('%s', String(answer.latest)) : current;
+            line.hidden = false;
+        })
+        .catch(function () {});
+    })();
+</script>

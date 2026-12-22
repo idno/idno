@@ -1,17 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace IdnoPlugins\Moderation\Entities {
 
     /**
-     * One reported thing (a post, a comment or a member) and what was done about it. A case
-     * collects every report made about the thing while it is open; once resolved it is the
-     * record, and a later report opens a new case.
+     * One reported thing (a post, a comment or a member) and what was done about it. A case collects every report made about the thing while it is open;
+     * once resolved it is the record, and a later report opens a new case.
+     *
+     * The field names are the ones Idno 1.9 stored (a 1.9 site's cases are these records, converted by `idno:upgrade`); where a name says `uuid` or
+     * `url` the value is now a record id or a comment's id.
      *
      * target_type      'post', 'comment' or 'profile'
-     * target_uuid      UUID of the post, of the comment's post, or of the member
-     * target_local     For a comment: its local address on the post
-     * target_key       sha1 of the three above, for lookups
-     * subject_uuid     UUID of the member the case is about ('' for a commenter from another site)
+     * target_uuid      Record id of the post, of the comment's post, or of the member
+     * target_local     For a comment: its id (the key it is stored under on the post)
+     * target_key       sha1 of the three above, for lookups (keyFor())
+     * subject_uuid     Record id of the member the case is about ('' for a commenter from another site)
      * subject_name, subject_url   Their name and address when the case was opened
      * snapshot         What was reported, as it was: title, text, url, author_name, author_url, time, hash
      * status           'open' or 'resolved'
@@ -19,105 +23,43 @@ namespace IdnoPlugins\Moderation\Entities {
      * reasons          slug => number of reports that gave it
      * urgent           Whether any report gave an urgent reason
      * report_count, first_reported, last_reported
-     * resolved_at, resolved_by    When, and the UUID of the administrator
-     * notes            List of ['time', 'by', 'text']: private to administrators
+     * resolved_at, resolved_by    When, and the record id of the administrator (resolved_by_name: their name then)
+     * notes            List of ['time', 'by', 'by_name', 'text']: private to administrators; `by` is the administrator's record id
      * revision         Goes up with every change; an action must name the revision it saw
      * content_removed, content_deleted, banned_here, hid_all   What the actions did
-     * kept_comment     A removed comment: ['subtype', 'local', 'annotation']
-     * reviewed_mailed  UUIDs of the reporters who have been told the outcome
+     * kept_comment     A removed comment: ['subtype', 'local' (the key it was stored under: its id, or the address an upgraded comment keeps), 'annotation' (with 'owner_id', its author, when a member of this site)]
+     * reviewed_mailed  The reporters who have been told the outcome: sha1(the reporter's record id) => 'action' or 'none'
      */
-    class ModerationCase extends Record
+    #[\Idno\Storage\Attribute\AsEntity('moderation_case')]
+    #[\Idno\Storage\Attribute\IndexedField('target_key')]
+    final class ModerationCase extends Record
     {
-
         const OPEN = 'open';
         const RESOLVED = 'resolved';
 
-        public static function keyFor($type, $uuid, $local = '')
+        /**
+         * The key that says two reports are about one thing. The upgrade makes the same key again from a converted case
+         * (`Idno\Upgrade\References\ModerationCases`): a test holds the two together.
+         */
+        public static function keyFor($type, $id, $local = '')
         {
-            return sha1($type . "\n" . $uuid . "\n" . $local);
+            return sha1($type . "\n" . $id . "\n" . $local);
         }
 
+        /**
+         * Whether the case is still open, so a new report about the same thing joins it.
+         */
         public function isOpen()
         {
             return $this->status === self::OPEN;
         }
 
         /**
-         * @return \IdnoPlugins\Moderation\Entities\Report[]
+         * The address of the case's page in the moderation admin.
          */
-        public function getReports()
-        {
-            $reports = Report::find(['case_id' => ((string) $this->getID())]);
-            usort(
-                $reports, function ($a, $b) {
-                    return $a->created <=> $b->created;
-                }
-            );
-
-            return $reports;
-        }
-
-        /**
-         * The member this case is about, if they are a member of this site and still exist
-         *
-         * @return \Idno\Entities\User|null
-         */
-        public function getSubject()
-        {
-            if (empty($this->subject_uuid)) {
-                return null;
-            }
-            $user = \Idno\Entities\User::getByUUID($this->subject_uuid, false);
-
-            return $user instanceof \Idno\Entities\User ? $user : null;
-        }
-
-        /**
-         * The reported post (for a comment: the post it is on), whatever its state
-         *
-         * @return \Idno\Common\Entity|null
-         */
-        public function getTargetEntity()
-        {
-            if ($this->target_type === 'profile' || empty($this->target_uuid)) {
-                return null;
-            }
-            $uuid = $this->target_uuid;
-            $entity = \IdnoPlugins\Moderation\Moderation::unrestricted(
-                function () use ($uuid) {
-                    return \Idno\Common\Entity::getByUUID($uuid, false);
-                }
-            );
-
-            return ($entity instanceof \Idno\Common\Entity && !($entity instanceof \Idno\Entities\User)) ? $entity : null;
-        }
-
-        /**
-         * The address where the reported thing is (or was)
-         */
-        public function getTargetURL()
-        {
-            return (string) ($this->snapshot['url'] ?? '');
-        }
-
         public function getAdminURL()
         {
             return \Idno\Core\Idno::site()->config()->getDisplayURL() . 'admin/moderation/case/' . ((string) $this->getID());
-        }
-
-        /**
-         * Has the reported thing changed since it was first reported? Null when it no longer exists.
-         *
-         * @return bool|null
-         */
-        public function editedSince()
-        {
-            $now = \IdnoPlugins\Moderation\Moderation::currentHash($this);
-            if ($now === null) {
-                return null;
-            }
-
-            return $now !== ($this->snapshot['hash'] ?? '');
         }
     }
 

@@ -1,0 +1,2 @@
+{#- "Edit" and "Delete" are in the post's "More" menu (content/menu). What is left here is what a content type adds for those who may edit its posts. -#}
+{% if object.canEdit() %}{{ idno_include('content/entity/' ~ object.getEntityTypeName() ~ '/edit') }}{% endif %}

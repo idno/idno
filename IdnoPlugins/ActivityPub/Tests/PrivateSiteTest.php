@@ -1,339 +1,127 @@
 <?php
 
+declare(strict_types=1);
+
 namespace IdnoPlugins\ActivityPub\Tests;
 
-use Idno\Core\Idno;
-use IdnoPlugins\ActivityPub\ActivityBuilder;
-use IdnoPlugins\ActivityPub\ActivityHandler;
-use IdnoPlugins\ActivityPub\Delivery;
-use IdnoPlugins\ActivityPub\Entities\ActivityPubFollower;
-use IdnoPlugins\ActivityPub\HTTPSignature;
-use IdnoPlugins\ActivityPub\Main;
+use Tests\Queue\AsyncSiteTestCase;
 
 /**
- * A private site (the "walled_garden" setting) does not federate: it has no actors, outboxes,
- * collections, inboxes or NodeInfo, accepts no Follow and delivers nothing. Making the site
- * public again brings all of it back, without saving any post again.
- *
- * Most requests are made over HTTP, so these tests need the site to be running (see
- * IDNO_DOMAIN / IDNO_PORT).
+ * A private site (`walled_garden`) does not federate: a member's followers on other servers are sent nothing, and a stranger or another
+ * server finds no actor, no outbox (with the text of the member's posts), no inbox that takes a Follow, no NodeInfo and no WebFinger answer.
+ * The same site made public queues the delivery, so the first test cannot pass because the follower or the queue was never set up.
+ * A site of the test's own with the asynchronous queue.
  */
-class PrivateSiteTest extends \Tests\BrowserTestCase
+final class PrivateSiteTest extends AsyncSiteTestCase
 {
-
-    private static $author;
-    private static $queued = [];
-    private static $listening = false;
-
-    /// @var \Tests\LocalHttpServer Stands in for another server
-    private static $remote;
-
-    private $settings = [];
-
-    public static function setUpBeforeClass(): void
+    protected function siteEnvironment(): array
     {
-        parent::setUpBeforeClass();
-        static::$remote = \Tests\LocalHttpServer::start();
+        // (read when the site starts, before the test body runs: the control test names itself)
+        return str_contains($this->getName(false), 'PublicSite') ? [] : ['IDNO_WALLED_GARDEN' => '1'];
     }
 
-    public static function tearDownAfterClass(): void
+    /** @return list<string> the names of the queued events, sorted */
+    private function queuedNames(): array
     {
-        static::$remote->stop();
-        parent::tearDownAfterClass();
-        static::$author = null;
+        $names = array_column($this->queuedEvents(), 'event');
+        sort($names);
+
+        return $names;
     }
 
-    public function setUp(): void
+    /** A member's follower on another server is sent nothing when a private site's member posts, and nothing queued earlier reaches the follower's inbox. */
+    public function testAPrivateSiteDeliversToNoFollowerAndNamesNoActor(): void
     {
-        if (!Idno::site()->plugins()->get('ActivityPub')) {
-            $this->markTestSkipped('The ActivityPub plugin is not enabled.');
+        $cookie = $this->registerUser('alice');
+        $sink = $this->newSink('inbox');
+        $this->addFollower('alice', $this->baseUrl() . '_test/sink/' . $sink);
+
+        $this->publishStatus($cookie, 'A post of a private site');
+
+        $this->assertSame([], $this->queuedNames(), 'no delivery, hub ping or webmention was queued');
+        $this->assertSame(0, $this->runWorkerOnce()['exit']);
+        $this->assertSame([], $this->sink($sink), 'the follower heard nothing');
+
+        // A delivery that was queued while the site was public is refused when it runs
+        $delivered = $this->runInSite(
+            '$user = \Idno\Entities\User::getByHandle("alice");' . "\n"
+            . 'return \IdnoPlugins\ActivityPub\Delivery::deliver($user, ["type" => "Create"], ' . $this->literal($this->baseUrl() . '_test/sink/' . $sink) . ');'
+        );
+        $this->assertFalse($delivered);
+        $this->assertSame([], $this->sink($sink), 'a delivery queued earlier is not sent either');
+
+        $host = (string) parse_url($this->baseUrl(), PHP_URL_HOST);
+        foreach (['actor/alice', 'actor/alice/outbox', 'actor/alice/followers', 'actor/alice/following', 'nodeinfo/2.0', '.well-known/nodeinfo', '.well-known/webfinger?resource=acct:alice@' . $host] as $path) {
+            $response = $this->site()->request('GET', $path, ['Accept' => 'application/activity+json']);
+            $this->assertSame(404, $response->status, $path);
+            $this->assertStringNotContainsString('alice', strtolower($response->body), $path . ' names the member');
         }
-        foreach (['walled_garden', 'proxy_string'] as $name) {
-            $this->settings[$name] = Idno::site()->config()->$name ?? null;
+        // Whatever the method: another server that probes with a HEAD, PUT or DELETE is told the same, and no member's name
+        foreach (['actor/alice', 'actor/alice/outbox', 'actor/alice/followers', 'actor/alice/following', 'nodeinfo/2.0', '.well-known/nodeinfo', 'activitypub/quote-stamp/'] as $path) {
+            foreach (['HEAD', 'PUT', 'DELETE'] as $method) {
+                $response = $this->site()->request($method, $path, ['Accept' => 'application/activity+json']);
+                $this->assertSame(404, $response->status, $method . ' ' . $path);
+                $this->assertStringNotContainsString('alice', strtolower($response->body), $method . ' ' . $path . ' names the member');
+            }
         }
-        $this->setPrivate(false);
-        if (!static::$listening) {
-            static::$listening = true;
-            // Deliveries are queued as activitypub/deliver events: note each one
-            Idno::site()->events()->addListener(
-                'activitypub/deliver', function (\Idno\Core\Event $event) {
-                    static::$queued[] = $event->data();
-                }, 100
+        foreach (['actor/alice/inbox', 'inbox'] as $path) {
+            $follow = json_encode(['type' => 'Follow', 'actor' => 'https://remote.example/users/bob', 'object' => $this->baseUrl() . 'actor/alice']);
+            $response = $this->site()->request('POST', $path, ['Content-Type' => 'application/activity+json'], $follow);
+            $this->assertSame(404, $response->status, $path . ' takes no Follow');
+        }
+    }
+
+    /**
+     * Catches: a private site telling a follower's server about a post when the moderators take it down or put it back (a Delete or Create for a post the
+     * server never had, which names the site and the member).
+     */
+    public function testAPrivateSiteSendsNothingWhenThePostsAreTakenDownOrPutBack(): void
+    {
+        $cookie = $this->registerUser('alice');
+        $this->addFollower('alice', $this->baseUrl() . '_test/sink/' . $this->newSink('inbox'));
+        $this->publishStatus($cookie, 'A post of a private site, moderated');
+        foreach (['takedown', 'restore'] as $action) {
+            $this->runInSite(
+                '\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); $e = null; foreach (\IdnoPlugins\Status\Status::get([], [], 50) ?: [] as $s) { $e = $s; }'
+                . ' ' . ($action === 'takedown' ? '$e->moderate();' : '$e->unmoderate();') . ' $e->save(true);'
+                . ' \Idno\Core\Idno::site()->events()->triggerEvent("moderation/' . $action . '", ["object" => $e]);'
             );
-        }
-        if (!static::$author) {
-            static::$author = static::member('approvate');
-            $follower = new ActivityPubFollower();
-            $follower->user_uuid = static::$author->getUUID();
-            $follower->actor_uri = 'https://remote.invalid/users/someone';
-            $follower->actor_inbox = 'https://remote.invalid/users/someone/inbox';
-            $follower->save(true);
-            static::$cleanup[] = $follower;
-        }
-        static::$queued = [];
-        static::$remote->reset();
-    }
-
-    public function tearDown(): void
-    {
-        if ($this->settings) {
-            Idno::site()->config()->proxy_string = $this->settings['proxy_string'];
-            $this->setPrivate(!empty($this->settings['walled_garden']));
+            $this->assertSame([], $this->queuedNames(), $action . ' queued nothing');
         }
     }
 
     /**
-     * Make the site private or public, for this process and for the web server
-     */
-    private function setPrivate($private)
-    {
-        Idno::site()->config()->walled_garden = (bool) $private;
-        Idno::site()->config()->save();
-    }
-
-    private function types()
-    {
-        return array_map(
-            function ($delivery) {
-                return $delivery['activity']['type'] ?? '';
-            }, static::$queued
-        );
-    }
-
-    /**
-     * The address of webfinger for a member. The web server may know the site by another
-     * host name than this process, so try each.
-     */
-    private function webfinger($handle)
-    {
-        foreach (array_unique([Idno::site()->config()->host, 'localhost', '127.0.0.1', '0.0.0.0']) as $host) {
-            $candidate = '/.well-known/webfinger?resource=' . rawurlencode('acct:' . $handle . '@' . $host);
-            if ($this->get($candidate)['status'] == 200) {
-                return $candidate;
-            }
-        }
-        $this->fail('Control: webfinger finds the member on a public site.');
-    }
-
-    // The one rule everything else asks: a site federates until it is made private.
-    public function testFederates()
-    {
-        $this->assertTrue(Main::federates());
-        Idno::site()->config()->walled_garden = true;
-        $this->assertFalse(Main::federates());
-    }
-
-    public function testPrivateSiteHasNoFederationEndpoints()
-    {
-        $marker = static::marker();
-        $this->post(static::$author, 'Not for other servers ' . $marker);
-        $handle = static::$author->getHandle();
-        $accept = ['Accept: application/activity+json'];
-        $paths = [
-            '/actor/' . $handle,
-            '/actor/' . $handle . '/outbox',
-            '/actor/' . $handle . '/outbox?page=1',
-            '/actor/' . $handle . '/followers',
-            '/actor/' . $handle . '/followers?page=1',
-            '/actor/' . $handle . '/following',
-            '/actor/' . $handle . '/inbox',
-            '/inbox',
-            '/.well-known/nodeinfo',
-            '/nodeinfo/2.0',
-        ];
-        $paths[] = $this->webfinger($handle);
-
-        foreach ($paths as $path) {
-            $this->assertEquals(200, $this->get($path, null, $accept)['status'], "Control: $path is served by a public site.");
-        }
-        $this->assertStringContainsString($marker, $this->get('/actor/' . $handle . '/outbox?page=1', null, $accept)['body'], 'Control: the outbox of a public site holds the post.');
-
-        $this->setPrivate(true);
-
-        foreach ([null, static::$author] as $viewer) {
-            foreach ($paths as $path) {
-                $result = $this->get($path, $viewer, $accept);
-                $who = $viewer ? 'a member' : 'a visitor';
-                $this->assertEquals(404, $result['status'], "$path of a private site should not be found by $who.");
-                foreach ([$marker, 'publicKey', 'remote.invalid', 'localPosts', 'OrderedCollection', 'nodeinfo/2.0', '"subject"'] as $leak) {
-                    $this->assertStringNotContainsString($leak, $result['body'], "$path of a private site should say nothing ($leak).");
-                }
-            }
-        }
-
-        // An inbox takes nothing either, whatever is sent to it
-        foreach (['/actor/' . $handle . '/inbox', '/inbox'] as $inbox) {
-            $curl = curl_init(rtrim(Idno::site()->config()->getDisplayURL(), '/') . $inbox);
-            curl_setopt($curl, CURLOPT_POSTFIELDS, json_encode(['type' => 'Follow', 'actor' => 'https://remote.invalid/users/someone', 'object' => static::$author->getActivityPubActorID()]));
-            curl_setopt($curl, CURLOPT_HTTPHEADER, ['Content-Type: application/activity+json']);
-            curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-            curl_exec($curl);
-            $this->assertEquals(404, curl_getinfo($curl, CURLINFO_RESPONSE_CODE), "A POST to $inbox of a private site should not be found.");
-        }
-
-        // Public again: everything is back, the post included, and nothing was saved again
-        $this->setPrivate(false);
-
-        foreach ($paths as $path) {
-            $this->assertEquals(200, $this->get($path, null, $accept)['status'], "$path is served again when the site is public again.");
-        }
-        $this->assertStringContainsString($marker, $this->get('/actor/' . $handle . '/outbox?page=1', null, $accept)['body']);
-    }
-
-    /**
-     * A post has an ActivityPub form at its own addresses (its id and its permalink), and a
-     * quote of it has a stamp. A private site gives out neither, to a visitor or to a member.
-     */
-    public function testPrivateSiteGivesNoPostOrQuoteStampToOtherServers()
-    {
-        $marker = static::marker();
-        $post = $this->post(static::$author, 'Not for other servers ' . $marker);
-        $quoting = 'https://remote.invalid/users/someone/statuses/1';
-        $accept = ['Accept: application/activity+json, application/ld+json'];
-        $path = function ($url) {
-            $parts = parse_url($url);
-
-            return $parts['path'] . (isset($parts['query']) ? '?' . $parts['query'] : '');
-        };
-        $paths = [
-            $path($post->getUUID()),
-            $path($post->getURL()),
-            $path(ActivityBuilder::buildQuoteStampUrl($post->getUUID(), $quoting)),
-            $path(ActivityBuilder::buildLegacyQuoteStampUrl($post->getUUID(), $quoting)),
-        ];
-        $request = [
-            'id' => $quoting . '/quote',
-            'type' => 'QuoteRequest',
-            'actor' => 'https://remote.invalid/users/someone',
-            'object' => $post->getUUID(),
-            'instrument' => $quoting,
-        ];
-
-        foreach ($paths as $address) {
-            $this->assertEquals(200, $this->get($address, null, $accept)['status'], "Control: $address is served by a public site.");
-        }
-        $this->assertStringContainsString($marker, $this->get($paths[0], null, $accept)['body'], 'Control: a public site gives the post.');
-        $this->assertNotNull(ActivityHandler::acceptQuoteRequest($request), 'Control: a public site accepts a quote.');
-
-        $this->setPrivate(true);
-
-        $this->assertFalse(ActivityBuilder::isFederated($post));
-        $this->assertNull(ActivityHandler::acceptQuoteRequest($request), 'A private site accepts no quote.');
-        foreach ([null, static::$author] as $viewer) {
-            foreach ($paths as $address) {
-                $result = $this->get($address, $viewer, $accept);
-                $who = $viewer ? 'a member' : 'a visitor';
-                $this->assertNotEquals(200, $result['status'], "$address of a private site should give $who no ActivityPub document.");
-                // The words of the post, not its marker: the address of a post holds the marker
-                foreach (['Not for other servers', 'QuoteAuthorization', '"content"', 'attributedTo'] as $leak) {
-                    $this->assertStringNotContainsString($leak, $result['body'], "$address of a private site should say nothing ($leak).");
-                }
-            }
-        }
-    }
-
-    public function testAdminPageSaysThatFederationIsOff()
-    {
-        $admin = static::member('apprivadmin', true);
-
-        $this->assertStringNotContainsString('federation is off', $this->get('/admin/activitypub/', $admin)['body']);
-
-        $this->setPrivate(true);
-
-        $page = $this->get('/admin/activitypub/', $admin);
-        $this->assertEquals(200, $page['status']);
-        $this->assertStringContainsString('This site is private, so federation is off', $page['body']);
-    }
-
-    public function testNothingIsDeliveredFromAPrivateSite()
-    {
-        $entry = $this->post(static::$author);
-        $this->assertContains('Create', $this->types(), 'Control: a post on a public site is delivered to followers.');
-        static::$queued = [];
-
-        $this->setPrivate(true);
-
-        $entry = $this->post(static::$author);
-        $old = $this->swapUser(static::$author);
-        $entry->body = 'Changed ' . static::marker();
-        $entry->save();
-        Idno::site()->events()->triggerEvent('moderation/takedown', ['object' => $entry]);
-        Idno::site()->events()->triggerEvent('moderation/restore', ['object' => $entry]);
-        $entry->delete();
-        $this->swapUser($old);
-        Delivery::deliverToFollowers(static::fresh(static::$author), ['type' => 'Create', 'id' => 'https://example.invalid/1']);
-
-        $this->assertSame([], $this->types(), 'Nothing is queued for followers on a private site.');
-
-        // A delivery that was queued while the site was public is not made once it is private
-        Idno::site()->config()->proxy_string = static::$remote->proxy();
-        $this->assertFalse(Delivery::deliver(static::fresh(static::$author), ['type' => 'Create', 'id' => 'https://example.invalid/2'], 'http://203.0.113.10/inbox'));
-        $this->assertSame([], static::$remote->requests(), 'A private site sends nothing to an inbox.');
-
-        $this->setPrivate(false);
-        Delivery::deliver(static::fresh(static::$author), ['type' => 'Create', 'id' => 'https://example.invalid/3'], 'http://203.0.113.10/inbox');
-        $this->assertSame(['POST http://203.0.113.10/inbox'], static::$remote->requests(), 'Control: a public site delivers.');
-    }
-
-    public function testNoFollowIsAcceptedOnAPrivateSite()
-    {
-        Idno::site()->config()->proxy_string = static::$remote->proxy();
-        $member = static::member('apprivfollowed');
-        $handle = $member->getHandle();
-        $path = '/actor/' . $handle . '/inbox';
-
-        $this->setPrivate(true);
-
-        [$body, $headers] = $this->signedFollow($member, $path);
-        $result = ActivityHandler::handle($body, $headers, 'POST', $path, $handle);
-
-        $this->assertEquals(404, $result['status']);
-        $this->assertSame([], static::$remote->requests(), 'A private site asks nothing of the server that sent the Follow, and sends it no Accept.');
-        $this->assertEquals(0, ActivityPubFollower::getFollowerCount($member->getUUID()), 'A private site keeps no follower.');
-
-        $this->setPrivate(false);
-
-        [$body, $headers] = $this->signedFollow($member, $path);
-        $result = ActivityHandler::handle($body, $headers, 'POST', $path, $handle);
-        foreach (ActivityPubFollower::getFollowersForUser($member->getUUID(), 10, 0) as $follower) {
-            static::$cleanup[] = $follower;
-        }
-
-        $this->assertEquals(202, $result['status'], 'Control: a public site accepts the same Follow.');
-        $this->assertContains('POST http://203.0.113.10/inbox', static::$remote->requests(), 'Control: a public site sends an Accept.');
-        $this->assertEquals(1, ActivityPubFollower::getFollowerCount($member->getUUID()));
-    }
-
-    /**
-     * A Follow of a member from an actor the local test server answers for, and the headers of
-     * a signed POST of it to $path as the inbox pages read them (names in lower case)
+     * The member's followers are told about the post on a public site, which is what the private site above must not do: every follower recorded by the member's id
+     * is delivered to.
      *
-     * @return array body, headers
+     * Catches: followers no longer receiving the member's posts.
      */
-    private function signedFollow($member, $path)
+    public function testAPublicSiteQueuesTheDeliveryToAFollower(): void
     {
-        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-        openssl_pkey_export($key, $privateKey);
-        $actor = 'http://203.0.113.10/actor?key=' . rtrim(strtr(base64_encode(openssl_pkey_get_details($key)['key']), '+/', '-_'), '=');
+        $cookie = $this->registerUser('alice');
+        $inboxes = [
+            $this->baseUrl() . '_test/sink/' . $this->newSink('inbox'),
+            $this->baseUrl() . '_test/sink/' . $this->newSink('old-inbox'),
+        ];
+        $this->addFollower('alice', $inboxes[0]);
+        $this->addFollower('alice', $inboxes[1], 'https://remote.example/users/carol');
 
-        $body = json_encode(
-            [
-            '@context' => 'https://www.w3.org/ns/activitystreams',
-            'id' => 'http://203.0.113.10/activity/' . md5(rand() . microtime(true)),
-            'type' => 'Follow',
-            'actor' => $actor,
-            'object' => $member->getActivityPubActorID(),
-            ], JSON_UNESCAPED_SLASHES
-        );
+        $this->publishStatus($cookie, 'A post of a public site');
 
-        $url = Idno::site()->config()->getURL() . ltrim($path, '/');
-        $parsed = parse_url($url);
-        $headers = ['host' => $parsed['host'] . (empty($parsed['port']) || in_array($parsed['port'], [80, 443]) ? '' : ':' . $parsed['port'])];
-        foreach (HTTPSignature::sign($privateKey, $actor . '#main-key', $url, $body) as $line) {
-            [$name, $value] = explode(': ', $line, 2);
-            $headers[strtolower($name)] = $value;
+        $this->assertContains('activitypub/deliver', $this->queuedNames());
+        $delivered = [];
+        foreach ($this->queuedEvents() as $event) {
+            if ($event['event'] === 'activitypub/deliver') {
+                $this->assertSame($this->idOf('alice'), $event['data']['user_id']);
+                $delivered[] = $event['data']['inbox'];
+            }
         }
-
-        return [$body, $headers];
+        sort($delivered);
+        $expected = $inboxes;
+        sort($expected);
+        $this->assertSame($expected, $delivered, 'one delivery to each follower');
+        $this->assertSame(200, $this->site()->request('GET', 'actor/alice', ['Accept' => 'application/activity+json'])->status);
+        $followers = $this->site()->request('GET', 'actor/alice/followers', ['Accept' => 'application/activity+json'])->json();
+        $this->assertSame(2, $followers['totalItems'], 'both followers are counted');
     }
 }

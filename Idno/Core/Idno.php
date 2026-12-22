@@ -12,6 +12,18 @@ namespace Idno\Core {
     use Idno\Common\Page;
     use Idno\Entities\User;
 
+    /**
+     * The site: the one object that holds the running Idno site's services and answers questions about it.
+     *
+     * Legacy code and plugins reach it through the static `site()` accessor, then ask it for a service:
+     * `config()`, `session()`, `db()`, `events()`, `routes()`, `plugins()`, `themes()`, `template()`, `language()`,
+     * `queue()`, `logging()`, `cache()`, `syndication()` and `actions()`. The services themselves are built by the
+     * kernel's container (see `container()`) and handed over while the site starts.
+     *
+     * Building it loads the settings, the language, the session and the plugins, registers the core routes, signs
+     * in the member the request names, and runs any pending upgrade steps. It cannot be serialised. New code takes
+     * the services it needs through its constructor instead of calling this class.
+     */
     class Idno extends \Idno\Common\Component
     {
         // Install Idno deprecated functions
@@ -33,79 +45,62 @@ namespace Idno\Core {
         private $logging;
         /* @var \Idno\Core\Idno $site */
         private static $site;
+        /* @var \Psr\Container\ContainerInterface $container */
+        private static $container;
         private $currentPage;
-        private $idno_hub;
-        private $helper_robot;
         private $cache;
         private $statistics;
         private $site_details;
 
+        /**
+         * Builds the site: runs the component start-up (init(), then registerPages()), then signs in the member the
+         * request names, announces a retired theme to an administrator, and applies any upgrade steps that are due.
+         *
+         * Signing in comes last so plugins and pages are registered and can answer the events it triggers.
+         *
+         * @throws \Idno\Legacy\NotInstalledException When there is no configuration yet (see init()).
+         */
         function __construct()
         {
             parent::__construct();
             // auth the user after all the plugins and pages have registered so they can respond to events
             $this->session()->tryAuthUser();
+            $this->themes()->announceRetiredTheme();
             $this->upgrade();
         }
 
+        /**
+         * Makes this object the current site and fetches the services from the container: routes, events, settings,
+         * database, file store, logger, session, actions, template, language, syndication, queue, statistics and cache.
+         *
+         * Reads the boot configuration files and then the stored settings. A failure to read the stored settings is
+         * reported and the site carries on with the boot configuration. Registers the core translations and the
+         * user events.
+         *
+         * @throws \Idno\Legacy\NotInstalledException When no configuration exists, so the entry point can send the
+         *         visitor to the installer.
+         * @throws \Idno\Exceptions\TechnicalConfigurationException When the site's base URL cannot be worked out.
+         */
         function init()
         {
             self::$site       = $this;
-            $this->routes     = new PageHandler();
-            $this->dispatcher = new EventDispatcher();
-            $this->config     = new Config();
+            $this->routes     = self::container()->get(PageHandler::class);
+            $this->dispatcher = self::container()->get(EventDispatcher::class);
+            $this->config     = self::container()->get(Config::class);
             if ($this->config->isDefaultConfig()) {
-                // The installer is beside index.php, wherever in the site the request was for
-                header('Location: ' . Installer::address((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')));
-                exit; // Load the installer
+                // Idno\Legacy\LegacyBootstrap checks this before constructing anything; the
+                // entry points send the redirect to the installer.
+                throw new \Idno\Legacy\NotInstalledException('Idno is not installed: no config.ini or config.json was found.');
             }
 
             // We need to load initial values from the .ini files
             $this->config()->loadIniFiles();
 
-            switch (trim(strtolower($this->config->database))) {
-                case 'mongo':
-                case 'mongodb':
-                    $this->db = new \Idno\Data\Mongo();
-                    break;
-                case 'mysql':
-                    $this->db = new \Idno\Data\MySQL();
-                    break;
-                case 'beanstalk-mysql': // A special instance of MYSQL designed for use with Amazon Elastic Beanstalk
-                    $this->config->dbhost = $_SERVER['RDS_HOSTNAME'];
-                    $this->config->dbuser = $_SERVER['RDS_USERNAME'];
-                    $this->config->dbpass = $_SERVER['RDS_PASSWORD'];
-                    $this->config->dbport = $_SERVER['RDS_PORT'];
-                    if (empty($this->config->dbname)) {
-                        $this->config->dbname = $_SERVER['RDS_DB_NAME'];
-                    }
-                    $this->db = new \Idno\Data\MySQL();
-                    break;
-                default:
-                    $this->db = $this->componentFactory($this->config->database, "Idno\\Core\\DataConcierge", "Idno\\Data\\", "Idno\\Data\\MySQL");
-                    break;
-            }
+            // Services are built by Idno\Legacy\LegacyServiceFactory when first fetched.
+            $this->db         = self::container()->get(DataConcierge::class);
+            $this->filesystem = self::container()->get(\Idno\Files\FileSystem::class);
 
-            switch ($this->config->filesystem) {
-                case 'local':
-                    $this->filesystem = new \Idno\Files\LocalFileSystem();
-                    break;
-                default:
-
-                    if (empty($this->filesystem)) {
-                        if ($fs = $this->db()->getFilesystem()) {
-                            $this->filesystem = $fs;
-                        }
-                    }
-
-                    if (!empty($this->config->filesystem)) {
-                        $this->filesystem = $this->componentFactory($this->config->filesystem, "Idno\\Files\\FileSystem", "Idno\\Files\\", "Idno\\Files\\LocalFileSystem");
-                    }
-
-                    break;
-            }
-
-            $this->logging = new Logging();
+            $this->logging = self::container()->get(Logging::class);
             try {
                 $this->config->load();
             } catch (\Throwable $e) {
@@ -116,19 +111,15 @@ namespace Idno\Core {
                 $this->logging->setLogLevel($this->config->loglevel);
             }
 
-            $this->session      = new Session();
-            $this->actions      = new Actions();
+            $this->session      = self::container()->get(Session::class);
+            $this->actions      = self::container()->get(Actions::class);
             $this->site_details = $this->site_details();
-            $this->template     = $this->componentFactory($this->config->template, Template::class, "Idno\\Core\\", HybridTwigTemplate::class);
-            $this->language     = new Language();
-            // Core's gettext translations: the "idno" catalogue, then one made before the domain was renamed ("known")
-            foreach (GetTextTranslation::forCore() as $translation) {
-                $this->language()->register($translation);
-            }
-            $this->syndication  = new Syndication();
-            $this->helper_robot = new HelperRobot();
-            $this->queue        = $this->componentFactory($this->config->event_queue, "Idno\\Core\\EventQueue", "Idno\\Core\\", "Idno\\Core\\SynchronousQueue");
-            $this->statistics   = $this->componentFactory($this->config->statistics_collector, "Idno\\Stats\\StatisticsCollector", "Idno\\Stats\\", "Idno\\Stats\\DummyStatisticsCollector");
+            $this->template     = self::container()->get(Template::class);
+            $this->language     = self::container()->get(Language::class);
+            $this->language()->register(new GetTextTranslation()); // Register the core translations (domain idno)
+            $this->syndication  = self::container()->get(Syndication::class);
+            $this->queue        = self::container()->get(EventQueue::class);
+            $this->statistics   = self::container()->get(\Idno\Stats\StatisticsCollector::class);
 
             // Log some page statistics
             \Idno\Stats\Timer::start('script');
@@ -141,17 +132,13 @@ namespace Idno\Core {
                 }
             );
 
-            // Attempt to create a cache object, making use of support present on the system
-            $cache_default = "Idno\\Caching\\FilesystemCache";
-            if (extension_loaded('apc') && ini_get('apc.enabled')) {
-                $cache_default = "Idno\\Caching\\APCuCache";
-            }
-            $this->cache = $this->componentFactory($this->config->cache, "Idno\\Caching\\Cache", "Idno\\Caching\\", $cache_default);
+            // The cache is the old cache API over the site's one cache pool
+            $this->cache = self::container()->get(\Idno\Caching\PersistentCache::class);
 
             // No URL is a critical error, default base fallback is now a warning (Refs #526)
             if (!defined('IDNO_CONSOLE')) {
                 if (!$this->config->url) {
-                    throw new \Idno\Exceptions\ConfigurationException('Idno was unable to work out your base URL! You might try setting url="http://yourdomain.com/" in your config.ini');
+                    throw new \Idno\Exceptions\TechnicalConfigurationException('Idno was unable to work out your base URL! You might try setting url="http://yourdomain.com/" in your config.ini');
                 }
                 if ($this->config->url == '/') {
                     $this->logging->warning(
@@ -162,138 +149,54 @@ namespace Idno\Core {
                 }
             }
 
-            // Connect to an Idno hub if one is listed in the configuration file
-            // (and this isn't the hub!)
-            if (empty(site()->session()->hub_connect)) {
-                site()->session()->hub_connect = 0;
-            }
-            $hub_url = !empty($this->config->idno_hub) ? $this->config->idno_hub : (!empty($this->config->known_hub) ? $this->config->known_hub : false);
-            if (!empty($hub_url)
-                && !substr_count($_SERVER['REQUEST_URI'], '.')
-                && $hub_url != $this->config->url
-            ) {
-                site()->session()->hub_connect     = time();
-                \Idno\Core\Idno::site()->idno_hub = new \Idno\Core\Hub($hub_url);
-                \Idno\Core\Idno::site()->hub()->connect();
-            }
-
             User::registerEvents();
         }
 
         /**
-         * Registers some core page URLs
+         * Registers the core addresses the site decides at run time (a post's permalink and its annotations, a member's profile: every other page is a
+         * controller with routes of its own), then loads the plugins and the theme.
+         *
+         * Plugins and the theme load last so a content type registers its own permalink patterns after the core's.
          */
         function registerPages()
         {
             $permalink_route = \Idno\Common\Entity::getPermalinkRoute();
 
             /**
-             * Homepage
-            */
-            $this->routes()->addRoute('/?', '\Idno\Pages\Homepage');
-            $this->routes()->addRoute('/feed\.xml', '\Idno\Pages\Feed');
-            $this->routes()->addRoute('/feed/?', '\Idno\Pages\Feed');
-            $this->routes()->addRoute('/rss\.xml', '\Idno\Pages\Feed');
-            $this->routes()->addRoute('/content/([A-Za-z\-\/]+)+', '\Idno\Pages\Homepage');
-
-            /**
-             * Individual entities / posting / deletion
+             * Individual entities
             */
             $this->routes()->addRoute('/view/:id/?', '\Idno\Pages\Entity\View');
-            $this->routes()->addRoute('/s/:id/?', '\Idno\Pages\Entity\Shortlink');
             $this->routes()->addRoute($permalink_route . '/?', '\Idno\Pages\Entity\View');
-            $this->routes()->addRoute('/edit/:id/?', '\Idno\Pages\Entity\Edit');
-            $this->routes()->addRoute('/delete/:id/?', '\Idno\Pages\Entity\Delete');
-            $this->routes()->addRoute('/withdraw/:id/?', '\Idno\Pages\Entity\Withdraw');
-
-            $this->routes()->addRoute('/attachment/:id/:id/?', '\Idno\Pages\Entity\Attachment\Delete');
 
             /**
              * Annotations
             */
-            $this->routes()->addRoute('/view/:id/annotations/:id?', '\Idno\Pages\Annotation\View');
-            $this->routes()->addRoute($permalink_route . '/annotations/:id?', '\Idno\Pages\Annotation\View');
-            $this->routes()->addRoute($permalink_route . '/annotations/:id/delete/?', '\Idno\Pages\Annotation\Delete'); // Delete annotation
-            $this->routes()->addRoute($permalink_route .'/annotation/delete/?', '\Idno\Pages\Annotation\Delete'); // Delete annotation alternate
-            $this->routes()->addRoute('/annotation/post/?', '\Idno\Pages\Annotation\Post');
-
-            /**
-             * Bookmarklets and sharing
-            */
-            $this->routes()->addRoute('/share/?', '\Idno\Pages\Entity\Share');
-            $this->routes()->addRoute('/bookmarklet\.js', '\Idno\Pages\Entity\Bookmarklet', true);
-
-            /**
-             * Mobile integrations
-            */
-            $this->routes()->addRoute('/chrome/manifest\.json', '\Idno\Pages\Chrome\Manifest', true);
-
-            /**
-             * Service worker
-            */
-            $this->routes()->addRoute('/service-worker(\.min)?\.js', '\Idno\Pages\Chrome\ServiceWorker', true);
-
-            /**
-             * Files
-            */
-            $this->routes()->addRoute('/file/mint/?', \Idno\Pages\File\Mint::class);
-            $this->routes()->addRoute('/file/upload/?', '\Idno\Pages\File\Upload', true);
-            $this->routes()->addRoute('/file/picker/?', '\Idno\Pages\File\Picker', true);
-            $this->routes()->addRoute('/filepicker/?', '\Idno\Pages\File\Picker', true);
-            $this->routes()->addRoute('/file/(:id)(/.*)?', '\Idno\Pages\File\View', true);
+            $this->routes()->addRoute('/view/:id/annotations/:id?', \Idno\Legacy\Placeholder\AnnotationView::class);
+            $this->routes()->addRoute($permalink_route . '/annotations/:id?', \Idno\Legacy\Placeholder\AnnotationView::class);
+            $this->routes()->addRoute($permalink_route . '/annotations/:id/delete/?', \Idno\Legacy\Placeholder\AnnotationDelete::class); // Delete annotation
+            $this->routes()->addRoute($permalink_route .'/annotation/delete/?', \Idno\Legacy\Placeholder\AnnotationDelete::class); // Delete annotation alternate
+            // the other layouts a site could choose for a post's address, before it had one: a post's address, and the address of one of its annotations, are
+            // sent to the address they have now. After the annotation routes, so that an address of the one layout is never taken for another's (the list of
+            // the annotations of a post whose slug is two digits, `/2026/12/annotations/`, is the annotation route's)
+            $this->routes()->addRoute('/[0-9]{4}/[0-9]{2}/([^/.]+)/?', \Idno\Legacy\Placeholder\PermalinkOtherLayout::class);
+            $this->routes()->addRoute('/[0-9]{4}/[0-9]{2}/[0-9]{2}/([^/.]+)/?', \Idno\Legacy\Placeholder\PermalinkOtherLayout::class);
+            $this->routes()->addRoute('/[0-9]{4}/[0-9]{2}/([^/.]+)/annotations/:id?', \Idno\Legacy\Placeholder\AnnotationOtherLayout::class);
+            $this->routes()->addRoute('/[0-9]{4}/[0-9]{2}/[0-9]{2}/([^/.]+)/annotations/:id?', \Idno\Legacy\Placeholder\AnnotationOtherLayout::class);
 
             /**
              * Users
             */
             $this->routes()->addRoute('/profile/([^\/]+)/?', '\Idno\Pages\User\View');
-            $this->routes()->addRoute('/profile/([^\/]+)/edit/?', '\Idno\Pages\User\Edit');
             $this->routes()->addRoute('/profile/([^\/]+)/([A-Za-z\-\/]+)+', '\Idno\Pages\User\View');
             $this->routes()->addRoute('/actor/([^\/]+)/?', '\Idno\Pages\User\View');
 
-            /**
-             * Search
-            */
-            $this->routes()->addRoute('/search/?', '\Idno\Pages\Search\Forward');
-            $this->routes()->addRoute('/search/mentions\.json', '\Idno\Pages\Search\Mentions');
-            $this->routes()->addRoute('/tag/([^\s]+)\/?', '\Idno\Pages\Search\Tags');
-            $this->routes()->addRoute('/search/users/?', '\Idno\Pages\Search\User');
-
-            /**
-             * robots.txt
-            */
-            $this->routes()->addRoute('/robots\.txt', '\Idno\Pages\Txt\Robots');
-
-            /**
-             * Autosave / preview
-            */
-            $this->routes()->addRoute('/autosave/?', '\Idno\Pages\Entity\Autosave');
-
-            /**
-             * Installation / first use
-            */
-            $this->routes()->addRoute('/begin/?', '\Idno\Pages\Onboarding\Begin', true);
-            $this->routes()->addRoute('/begin/register/?', '\Idno\Pages\Onboarding\Register', true);
-            $this->routes()->addRoute('/begin/profile/?', '\Idno\Pages\Onboarding\Profile');
-            $this->routes()->addRoute('/begin/connect/?', '\Idno\Pages\Onboarding\Connect');
-            $this->routes()->addRoute('/begin/connect\-forwarder/?', '\Idno\Pages\Onboarding\ConnectForwarder');
-            $this->routes()->addRoute('/begin/publish/?', '\Idno\Pages\Onboarding\Publish');
-
-            /**
-             * Add some services
-            */
-            $this->routes()->addRoute('/service/db/optimise/?', '\Idno\Pages\Service\Db\Optimise');
-            $this->routes()->addRoute('/service/security/csrftoken/?', '\Idno\Pages\Service\Security\CSRFToken');
-            $this->routes()->addRoute('/service/system/log/?', '\Idno\Pages\Service\System\Log');
-            $this->routes()->addRoute('/service/geo/geocoder/?', '\Idno\Pages\Service\Geo\Geocoder');
-            // Shared inbox route is registered by the ActivityPub plugin
-
             // These must be loaded last
-            $this->plugins = new Plugins();
-            $this->themes  = new Themes();
+            $this->plugins = self::container()->get(Plugins::class);
+            $this->themes  = self::container()->get(Themes::class);
         }
 
         /**
-         * Return the database layer loaded as part of this site
+         * The database layer of this site.
          *
          * @return \Idno\Core\DataConcierge
          */
@@ -303,7 +206,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the event dispatcher loaded as part of this site
+         * The event dispatcher: triggers events and registers listeners.
          *
          * @return \Idno\Core\EventDispatcher
          */
@@ -313,8 +216,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Access to the EventQueue for dispatching events
-         * asynchronously
+         * The queue that runs events later, outside the request, by the worker.
          *
          * @return \Idno\Core\EventQueue
          */
@@ -324,7 +226,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Returns the current filesystem
+         * The file store: where uploaded files and attachments are kept.
          *
          * @return \Idno\Files\FileSystem
          */
@@ -334,17 +236,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Returns the current Idno hub
-         *
-         * @return \Idno\Core\Hub
-         */
-        function &hub() : ?Hub
-        {
-            return $this->idno_hub;
-        }
-
-        /**
-         * Returns the current logging interface
+         * The site's logger, which honours the configured log level.
          *
          * @return \Idno\Core\Logging
          */
@@ -354,7 +246,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return a persistent cache object.
+         * The cache, for values worth keeping between requests.
          *
          * @return \Idno\Caching\PersistentCache
          */
@@ -364,7 +256,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return a statistics collector
+         * The collector that records timings and counters for the site.
          *
          * @return \Idno\Stats\StatisticsCollector
          */
@@ -374,7 +266,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return page handlers
+         * The route table: register or look up the page for an address.
          *
          * @return \Idno\Core\PageHandler
          */
@@ -384,12 +276,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Helper function that returns the current configuration object
-         * for this site (or a configuration setting value)
+         * The site's configuration object, or the value of one setting.
          *
-         * @param The configuration setting value to retrieve (optional)
+         * @param string|false $setting The name of the setting to read. Leave it out to get the whole object.
          *
-         * @return \Idno\Core\Config|array
+         * @return \Idno\Core\Config|mixed The configuration object, or the setting's value (null when it has none).
          */
         function &config($setting = false)
         {
@@ -401,7 +292,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Helper function that returns the current syndication object for this site
+         * The syndication service: the accounts the site can post to and the posts it has sent out.
          *
          * @return \Idno\Core\Syndication
          */
@@ -411,7 +302,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the session handler associated with this site
+         * The session: who is signed in, and the messages waiting for the next page.
          *
          * @return \Idno\Core\Session
          */
@@ -421,7 +312,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the plugin handler associated with this site
+         * The plugin manager. Null until the plugins have loaded during start-up.
          *
          * @return \Idno\Core\Plugins
          */
@@ -431,7 +322,18 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the theme handler associated with this site
+         * Hands the site its plugin manager. The manager calls this once it has loaded the plugins, before it
+         * triggers `plugins/loaded`, so a listener of that event can ask for the plugins.
+         *
+         * @param \Idno\Core\Plugins $plugins
+         */
+        function setPlugins(Plugins $plugins): void
+        {
+            $this->plugins = $plugins;
+        }
+
+        /**
+         * The theme manager.
          *
          * @return \Idno\Core\Themes
          */
@@ -441,7 +343,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the template handler associated with this site
+         * The template engine that draws pages and fragments.
          *
          * @return \Idno\Core\Template
          */
@@ -452,7 +354,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the language handler associated with this site
+         * The language service that translates text. A plain one is created if none was set yet.
          *
          * @return \Idno\Core\Language
          */
@@ -466,7 +368,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the action helper associated with this site
+         * The helper that draws signed links and forms (see Actions).
          *
          * @return \Idno\Core\Actions
          */
@@ -476,7 +378,15 @@ namespace Idno\Core {
         }
 
         /**
-         * Return the site object for the current site, creating a new entry if one doesn't exist.
+         * The stored record of this site, created when the site has none.
+         *
+         * A site has one record. When a database holds several (1.x made one for every host a request named), the one
+         * named after this host is used, else the oldest, so the same one is used every time. The host is the
+         * configured `url`'s, never the request's. A console process (the queue's worker, a command) never creates the
+         * record, and answers null when the site has none for it. Saving the first record needs a session.
+         *
+         * @return Site|null
+         * @throws \Idno\Exceptions\TechnicalException When a new record could not be created.
          */
         function &site_details() : ? Site
         {
@@ -486,8 +396,28 @@ namespace Idno\Core {
 
                 if (!empty($domain) && !empty($this->session())) {
 
-                    $this->site_details = Site::getOne([ 'domain' => $domain ]);
+                    // One lookup in the usual case: a site has one record. A database with several (1.x made one for every host a request
+                    // named) gives the one named after this host, else the oldest, so the same record is used every time.
+                    $sites = Site::get([], [], 2);
+                    $this->site_details = null;
+                    if (count($sites) === 1) {
+                        $this->site_details = $sites[0];
+                    } elseif (count($sites) > 1) {
+                        $this->site_details = Site::getOne(['domain' => $domain]) ?: null;
+                        if (empty($this->site_details) && !defined('IDNO_CONSOLE')) {
+                            $oldest = Site::get([], [], 1, $this->db()->countObjects(Site::class, [], 'site') - 1);
+                            $this->site_details = $oldest[0] ?? $sites[0];
+                        }
+                    }
 
+                    // A console process (the queue's worker, a command) takes its host from the boot `url`, which
+                    // may not be the host visitors use (example.com, www.example.com): it never creates a site
+                    // record. It uses the site's record when it has one for this host or only one, else it has none.
+                    if (empty($this->site_details) && defined('IDNO_CONSOLE')) {
+                        return $this->site_details;
+                    }
+
+                    // A record is made only for a site that has none, and never because a request named another host.
                     if (empty($this->site_details)) {
 
                         $this->site_details = new Site();
@@ -505,7 +435,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Sets the current page (if any) for access throughout the system
+         * Records which page is being served, so code far from the page (the icons, the embedded mode) can ask for it.
          *
          * @param \Idno\Common\Page $page
          */
@@ -515,9 +445,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve the current page
+         * The page being served.
          *
-         * @return bool|\Idno\Common\Page
+         * @return bool|\Idno\Common\Page False when no page has been set, as on the console.
          */
         function currentPage()
         {
@@ -534,9 +464,10 @@ namespace Idno\Core {
          * this entity?
          *
          * This essentially means 'can the user edit configuration about the site', generally only admins can do this.
+         * A plugin can change the answer by listening to `canEdit/site`.
          *
-         * @param  string $user_id
-         * @return true|false
+         * @param  string $user_id Record id of the user, or empty for the signed-in one.
+         * @return true|false False when nobody is signed in or the user cannot be found.
          */
         function canEdit($user_id = '')
         {
@@ -545,10 +476,10 @@ namespace Idno\Core {
             }
 
             if (empty($user_id)) {
-                $user_id = \Idno\Core\Idno::site()->session()->currentUserUUID();
+                $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
             }
 
-            if ($user = \Idno\Entities\User::getByUUID($user_id)) {
+            if ($user = \Idno\Entities\User::getByIdCached($user_id)) {
 
                 return \Idno\Core\Idno::site()->events()->triggerEvent(
                     'canEdit/site', [
@@ -575,8 +506,11 @@ namespace Idno\Core {
          * or the currently logged-in user if this is left blank) publish
          * content on the site?
          *
-         * @param  string $user_id
-         * @return true|false
+         * Local members can publish unless they are read-only. A remote user never can. A plugin can change the answer by
+         * listening to `canWrite/site`.
+         *
+         * @param  string $user_id Record id of the user, or empty for the signed-in one.
+         * @return true|false False when nobody is signed in or the user cannot be found.
          */
         function canWrite($user_id = '')
         {
@@ -585,10 +519,10 @@ namespace Idno\Core {
             }
 
             if (empty($user_id)) {
-                $user_id = \Idno\Core\Idno::site()->session()->currentUserUUID();
+                $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
             }
 
-            if ($user = \Idno\Entities\User::getByUUID($user_id)) {
+            if ($user = \Idno\Entities\User::getByIdCached($user_id)) {
 
                 // Make site level canWrite extensible
                 return \Idno\Core\Idno::site()->events()->triggerEvent(
@@ -636,11 +570,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve site icons.
-         * Retrieve a set of one or more icon for the current site, allowing plugins and other components
-         * access icons for displaying in various contexts
+         * The icons of the site, for tab icons, home screen icons and the web manifest.
          *
-         * @returns array An associative array of various icons => url
+         * The built-in logo comes in several sizes under `defaults`, and the page being served can add its own under
+         * `page`. Listeners of `site/icons` can change the whole set.
+         *
+         * @return array<string,array<string,string>> Icon name to address, grouped by source.
          */
         function getSiteIcons() : array
         {
@@ -679,6 +614,9 @@ namespace Idno\Core {
         /**
          * Is this site being run in embedded mode? Hides the navigation bar, maybe more.
          *
+         * A page asked for with `?embedded` turns the mode on for the rest of the session, and `?unembed` turns it off.
+         * Needs a current page, so it is for web requests only.
+         *
          * @return bool
          */
         function embedded()
@@ -701,7 +639,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Apply updates.
+         * Applies any update steps that are due: when the stored `update_version` is older than this build, it triggers the
+         * `upgrade` event with the old and new version, and on success stores the new version. A listener that returns
+         * false makes it log an error and try again on the next request.
          */
         function upgrade()
         {
@@ -733,9 +673,9 @@ namespace Idno\Core {
         }
 
         /**
-         * This is a state dependant object, and so can not be serialised.
+         * The site holds live services, so none of it is serialised.
          *
-         * @return array
+         * @return array Always empty.
          */
         function __sleep()
         {
@@ -743,9 +683,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Helper method that returns the current site object
+         * The running site: the object the rest of the legacy code asks for its services.
          *
-         * @return \Idno\Core\Idno $site
+         * @return \Idno\Core\Idno|null Null before the site has started.
          */
         static function &site() : ?Idno
         {
@@ -753,13 +693,67 @@ namespace Idno\Core {
         }
 
         /**
-         * Attempt to construct a component.
-         * This allows for config configurable, and plugin extensible, system conponents, without the need for a lot of repeat typing.
+         * Sets the service container the legacy services are fetched from.
+         * Called by \Idno\Legacy\LegacyBootstrap before the site is constructed.
+         *
+         * @param \Psr\Container\ContainerInterface $c
+         */
+        public static function setContainer(\Psr\Container\ContainerInterface $c): void
+        {
+            self::$container = $c;
+        }
+
+        /**
+         * Returns the service container. New code should have its services injected
+         * rather than fetching them from here.
+         *
+         * @return \Psr\Container\ContainerInterface
+         * @throws \LogicException When the container has not been set, which means Idno was not started through the kernel.
+         */
+        public static function container(): \Psr\Container\ContainerInterface
+        {
+            if (self::$container === null) {
+                throw new \LogicException('The service container has not been set: boot Idno through \Idno\Kernel.');
+            }
+
+            return self::$container;
+        }
+
+        /**
+         * Is an import running in this process? What an import brings in is history, not news: while it
+         * runs, nothing is federated, syndicated, sent as a webmention or pinged to a hub for it. Every place
+         * that would announce a post asks this (Idno\Portability\ImportMode is the flag).
+         *
+         * @return bool
+         */
+        public static function importInProgress(): bool
+        {
+            return self::container()->get(\Idno\Portability\ImportMode::class)->active();
+        }
+
+        /**
+         * Is this process doing something that other servers and syndication targets are not told about post by post? An import brings in history, not
+         * news; the removal of an account is announced once (the account's followers are sent one `Delete` of the actor when it is closed). Every place that
+         * would announce a post, or its deletion, asks this: importInProgress() and AccountContent::removalInProgress() are its two reasons.
+         *
+         * @return bool
+         */
+        public static function announcementsSuppressed(): bool
+        {
+            return self::importInProgress() || \Idno\Core\AccountContent::removalInProgress();
+        }
+
+        /**
+         * Builds a component from a class name that a setting or a plugin supplies, falling back to a default.
+         *
+         * The name is tried as a full class name, then as a name inside $defaultClassNameBase. The class must extend
+         * $expectedBaseClass. If neither works, the default is used (when it fits the same base class).
          *
          * @param string $className            Class name of component, either partial or full namespace
          * @param string $expectedBaseClass    Class type to verify newly created component against
-         * @param string $defaultClassNameBase If a full namespace is not provided in $configValue, use this value as base class namespace
-         * @param string $defaultClass         If class could not be constructed, return a new instance of this class name
+         * @param string $defaultClassNameBase Namespace to try the name in when it is not a full class name
+         * @param string|object|null $defaultClass The class name, or an object, to use when nothing else fits
+         * @return object|null The component, or null when neither the name nor the default fits.
          */
         public function componentFactory($className, $expectedBaseClass = "Idno\\Common\\Component" , $defaultClassNameBase = "Idno\\Core\\", $defaultClass = null)
         {
@@ -809,7 +803,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Get the current version
+         * The human readable version of this Idno, such as `2.0.0-dev` (see Version).
          *
          * @return boolean|string
          */

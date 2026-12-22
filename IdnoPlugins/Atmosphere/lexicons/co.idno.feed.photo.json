@@ -1,0 +1,114 @@
+{
+  "lexicon": 1,
+  "id": "co.idno.feed.photo",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "A photo post published on a website running Idno: one to four pictures, by their addresses, with a title and a description.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": [
+          "images",
+          "url",
+          "createdAt"
+        ],
+        "properties": {
+          "images": {
+            "type": "array",
+            "minLength": 1,
+            "maxLength": 4,
+            "description": "The pictures of the post, in order, by their addresses.",
+            "items": {
+              "type": "ref",
+              "ref": "#image"
+            }
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 3000,
+            "maxGraphemes": 300,
+            "description": "The title of the post, if it has one."
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 100000,
+            "maxGraphemes": 10000,
+            "description": "The description of the photos, as plain text."
+          },
+          "facets": {
+            "type": "array",
+            "description": "Links and hashtags in text, by the range of UTF-8 bytes each covers.",
+            "items": {
+              "type": "ref",
+              "ref": "app.bsky.richtext.facet"
+            }
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "The address of the post on the site it was published on. This is the original; the record is a copy of it."
+          },
+          "tags": {
+            "type": "array",
+            "maxLength": 50,
+            "description": "Tags of the post, without a leading '#', besides any hashtags in text.",
+            "items": {
+              "type": "string",
+              "maxLength": 640,
+              "maxGraphemes": 64
+            }
+          },
+          "langs": {
+            "type": "array",
+            "maxLength": 3,
+            "description": "The human language of the post.",
+            "items": {
+              "type": "string",
+              "format": "language"
+            }
+          },
+          "bskyPostRef": {
+            "type": "ref",
+            "ref": "com.atproto.repo.strongRef",
+            "description": "The Bluesky post (app.bsky.feed.post) that was made for this post, if its author chose to have one."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "When the post was published."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "When the post was last changed, if it has been."
+          }
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "required": [
+        "image"
+      ],
+      "properties": {
+        "image": {
+          "type": "string",
+          "format": "uri",
+          "description": "The address of the picture on the site it was published on."
+        },
+        "alt": {
+          "type": "string",
+          "maxLength": 10000,
+          "maxGraphemes": 1000,
+          "description": "A description of the picture for people who cannot see it."
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 255,
+          "description": "The media type of the picture."
+        }
+      }
+    }
+  }
+}

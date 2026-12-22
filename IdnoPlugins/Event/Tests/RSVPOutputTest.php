@@ -23,10 +23,8 @@ namespace IdnoPlugins\Event\Tests {
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
-            // The Event plugin need not be enabled for its templates to be drawn here;
-            // Twenty26 only has templates of the "modern" type.
+            // The Event plugin need not be enabled for its templates to be drawn here.
             \Idno\Core\Bonita\Main::additionalPath(Idno::site()->config()->path . '/IdnoPlugins/Event');
-            \Idno\Core\Bonita\Main::additionalPath(Idno::site()->config()->path . '/Themes/Twenty26');
         }
 
         public function setUp(): void
@@ -39,7 +37,7 @@ namespace IdnoPlugins\Event\Tests {
         public function tearDown(): void
         {
             Idno::site()->template()->setTemplateType($this->previousTemplateType);
-            Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Pages\Homepage());
+            Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Legacy\BarePage());
             foreach ($this->toDelete as $entity) {
                 $entity->delete();
             }
@@ -49,8 +47,9 @@ namespace IdnoPlugins\Event\Tests {
         public static function lookProvider(): array
         {
             return [
-                'no theme' => ['default'],
-                'Twenty26' => ['modern'],
+                'Idno 2026' => ['default'],
+            // What a feed or a mail draws: the `classic` templates, reached by the rss type's fallback (never selected)
+            'classic, through the rss chain' => ['rss'],
             ];
         }
 
@@ -129,7 +128,7 @@ namespace IdnoPlugins\Event\Tests {
 
             $html = $this->draw($rsvp, $look);
 
-            $this->assertStringContainsString('<data class="p-rsvp"', $html, 'The RSVP should be drawn.');
+            $this->assertStringContainsString('<data class="p-rsvp', $html, 'The RSVP should be drawn.');
             $this->assertMarkupIsSafe($html);
             $this->assertStringNotContainsString('<script', $html);
             $this->assertStringNotContainsString('onerror', $html);
@@ -148,10 +147,37 @@ namespace IdnoPlugins\Event\Tests {
             $html = $this->draw($rsvp, $look);
 
             $this->assertMarkupIsSafe($html);
-            $this->assertStringContainsString('<data class="p-rsvp" value="yes"><strong>Yes:</strong>', $html);
+            $this->assertMatchesRegularExpression('~<data class="p-rsvp[^"]*" value="yes">~', $html, 'the answer is there for a reader of microformats');
             $this->assertStringContainsString('Fish &amp; chips after?', $html);
             $this->assertStringContainsString('href="https://example.com/menu"', $html);
             $this->assertStringContainsString('#dinner</a>', $html);
+        }
+
+        /**
+         * The body of an RSVP is sanitized, then its hashtags and addresses are linked: markup the purifier keeps (an escaped
+         * quote in an attribute, an address in an alt) must stay what it was.
+         *
+         * @dataProvider lookProvider
+         */
+        public function testLinkingTheSanitizedBodyAddsNothingToTheMarkup($look)
+        {
+            $rsvp = new RSVP();
+            $rsvp->rsvp = 'yes';
+            $rsvp->body = '<p title="x&quot; onmouseover=&quot;alert(1)">#tag</p><img src="https://example.com/i.png" alt="see http://x.example/onerror=alert(1)//"> and http://ok.example/p';
+            $rsvp->inreplyto = 'https://example.com/event';
+
+            $html = $this->draw($rsvp, $look);
+
+            $this->assertMarkupIsSafe($html);
+            $document = \Dom\HTMLDocument::createFromString('<!DOCTYPE html><body>' . $html, LIBXML_NOERROR);
+            $this->assertSame('x" onmouseover="alert(1)', $document->querySelector('p[title]')?->getAttribute('title'), 'the escaped quote is still part of the title');
+            $this->assertSame('see http://x.example/onerror=alert(1)//', $document->querySelector('img')?->getAttribute('alt'));
+            $this->assertNull($document->querySelector('[onmouseover], [onerror]'));
+            $links = [];
+            foreach ($document->querySelectorAll('a') as $link) {
+                $links[] = $link->getAttribute('href');
+            }
+            $this->assertSame([Idno::site()->config()->getDisplayURL() . 'tag/tag', 'http://ok.example/p'], $links, 'the hashtag and the address in the text are linked, nothing else');
         }
 
         public static function hostileDescriptionProvider(): array
@@ -186,7 +212,6 @@ namespace IdnoPlugins\Event\Tests {
             $this->assertStringNotContainsString('javascript:', $html);
         }
 
-        // A plain RSVP is described to feeds with its markup kept and the event's address escaped.
         public function testOrdinaryDescription()
         {
             $rsvp = new RSVP();
@@ -211,7 +236,7 @@ namespace IdnoPlugins\Event\Tests {
 
         private function saveFromInput(array $input): RSVP
         {
-            $page = new \Idno\Pages\Homepage();
+            $page = new \Idno\Legacy\BarePage();
             foreach ($input + ['access' => 'SITE'] as $name => $value) {
                 $page->setInput($name, $value);
             }

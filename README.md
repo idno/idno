@@ -1,171 +1,73 @@
-# Idno: a social publishing platform
+# Idno
 
-Idno is an open source social publishing platform. Find out more at <https://idno.co/>.
+![The Idno logo: the word idno in white on a dark red square](gfx/logos/logo_idno_200.png)
 
-## Installation 
+Idno is a social publishing platform that you run yourself. Members publish notes, articles, photos, audio, events,
+bookmarks and check-ins on their own domain, and Idno shares them with the rest of the web: it marks every page up for
+the IndieWeb (Microformats2, Webmention, Micropub), federates with Mastodon and other Fediverse servers through
+ActivityPub, and can send posts to the Atmosphere (Bluesky and the apps built on the AT Protocol). It suits a personal
+site or a community of members, and it is written in PHP.
 
-Idno is under active development and requires PHP 8.3+ with selected extensions, together with a supported database backend. You can find detailed installation instructions here: <http://docs.idno.co/en/latest/install/index.html>
+The full documentation is at <https://docs.idno.co/>.
 
-#### Installing from packages
+## Get a site running
 
-_Unofficial_ install packages, which are periodically built from the latest code, are available: <https://www.marcus-povey.co.uk/known/>
+You need a server with PHP 8.4 or later, MySQL 8.0 or later, MariaDB 10.6 or later, or SQLite, and a web server that can
+rewrite addresses (Apache with `.htaccess` files, or nginx or Caddy with the sample configurations in
+`warmup/webserver-configs/` and `docker/caddy/`). The
+[system requirements](https://docs.idno.co/en/latest/install/requirements/) list the PHP extensions.
 
-#### Installing from Github
+1. Get the code and its dependencies. You need [Composer](https://getcomposer.org/):
 
-You can opt to check out the work-in-progress development code from the git repository: <https://github.com/idno/idno>
+        git clone https://github.com/idno/idno.git
+        cd idno
+        composer install
 
-* Check out the repo: ```git clone https://github.com/idno/idno.git```
-* Fetch dependencies: ```cd idno; composer install```
+2. Point your web server at the `idno` folder. Idno has to be at the top of a domain or subdomain, such as
+   `notes.example.com`, and served over HTTPS.
+3. Open your site's address in a browser and follow the four steps of the installer, or, from the `idno` folder, run
+   `php bin/console idno:install` to do the same in a terminal.
 
-#### Installing with composer
+The installer writes `configuration/config.ini`, creates the database tables, and makes the first account, which is the
+site's administrator. Install the site as soon as you have put it online: until it has an administrator, whoever opens it
+first can set it up.
 
-You can install Idno directly from composer using: ``` composer create-project idno/idno ```
+[Installation instructions](https://docs.idno.co/en/latest/install/instructions/) covers each step, including shared
+hosting and containers, and [the command line installer](https://docs.idno.co/en/latest/install/cliinstaller/) can run
+without anyone at the keyboard.
 
-Optionally, you can install the latest bleeding edge code the same way: ``` composer create-project idno/idno -s dev ```
+## Keep it running
 
-### Setting up the async pipeline
+If your site federates with the Fediverse, run the background worker. It sends webmentions and delivers posts to followers
+without making the person who published wait. Add `event_queue = 'AsynchronousQueue'` and your site's address
+(`url = 'https://example.com/'`) to `configuration/config.ini`, then keep this command running under systemd or cron:
 
-By default, Idno processes events **synchronously** — that is, things like
-Webmention pings, syndication, and ActivityPub delivery all happen inside the
-web request that triggered them. This works, but it makes page saves slow and
-means a timeout or crash loses the work.
+    php bin/console service-event-queue
 
-Enabling the **asynchronous queue** moves all of that into a background worker.
-The web request just drops an event into the database and returns immediately;
-the worker picks it up and processes it separately.
+[Running background services](https://docs.idno.co/en/latest/install/advanced/) has the systemd unit, the cron
+line, and what to do with events that fail.
 
-**ActivityPub works without it, and is much better with it.** Post
-distribution to followers and update/delete propagation are all dispatched
-through the queue. Without the asynchronous queue each of those deliveries is
-made inside the request of the member who published, who waits for every
-follower's server to answer: fine for a handful of followers, slow and prone
-to time out for many. The ActivityPub administration page says which of the
-two your site is doing.
+More for people who run a site:
 
-Once you enable the asynchronous queue you must also run the worker. If the
-worker is not running, those events sit in the database unprocessed and
-remote servers will never receive them.
+* [Configuration reference](https://docs.idno.co/en/latest/install/config/): every setting you can put in `config.ini` or the environment
+* [Upgrading](https://docs.idno.co/en/latest/install/upgrade/)
+* [Logs and diagnostics](https://docs.idno.co/en/latest/install/debugging/)
+* [Administering an Idno site](https://docs.idno.co/en/latest/admin/)
+* [Writing plugins and themes](https://docs.idno.co/en/latest/developers/)
 
-#### 1. Enable the async queue
-
-Add this line to your `config.ini`:
-
-```ini
-event_queue = 'AsynchronousQueue'
-```
-
-Without this line (or with the default `SynchronousQueue`), all events are
-processed inline during the web request.
-
-#### 2. Start the event queue worker
-
-```bash
-sudo -u www-data IDNO_DOMAIN='your.domain' ./idno.php service-event-queue
-```
-
-| Option       | Default   | Description                                |
-|--------------|-----------|--------------------------------------------|
-| `--queue`    | `default` | Named queue to process                     |
-| `--interval` | `1`       | Seconds to sleep between polling cycles    |
-
-**How it works:** The worker runs an infinite loop. Each cycle it:
-
-1. Queries the database for up to 50 pending events.
-2. Dispatches each one via an internal HTTP call to `/service/queue/dispatch/{id}`,
-   which triggers the event handler (e.g., signing and POSTing an ActivityPub
-   activity to a remote inbox).
-3. Runs garbage collection to remove completed events older than 5 minutes.
-4. Sleeps for `--interval` seconds, then repeats.
-
-**If the worker dies, queued events pile up in the database but are not lost.**
-They will be processed once the worker is restarted.
-
-#### 3. Keep it alive with systemd (recommended)
-
-The worker must stay running permanently. The simplest way is a systemd service
-unit. Create `/etc/systemd/system/idno-queue.service`, taking care to replace the
-values here with your own paths, users, and domains:
-
-```ini
-[Unit]
-Description=Idno async event queue worker
-After=network.target
-
-[Service]
-Type=simple
-User=www-data
-Environment=IDNO_DOMAIN=your.domain
-WorkingDirectory=/var/www/idno
-ExecStart=/var/www/idno/idno.php service-event-queue #replace with your path
-Restart=always
-RestartSec=5
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Then enable and start it:
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now idno-queue
-```
-
-Check status any time with:
-
-```bash
-sudo systemctl status idno-queue
-sudo journalctl -u idno-queue -f   # tail the logs
-```
-
-#### Alternative: use cron instead of systemd
-
-If you don't have access to systemd (e.g. shared hosting), you can use cron
-instead. The `--once` flag makes the worker process one batch of pending events
-and exit, which is ideal for cron:
-
-```
-* * * * * sudo -u www-data IDNO_DOMAIN='your.domain' /var/www/idno/idno.php service-event-queue --once >> /var/log/idno-queue.log 2>&1
-```
-
-This processes pending events once per minute. Events may take up to 60 seconds
-to be delivered (compared to ~1 second with the systemd worker above).
-
-#### 4. Run the periodic cron service (optional)
-
-If you need periodic background tasks (triggered via `cron/minute`,
-`cron/hourly`, and `cron/daily` events), start the cron service the same way:
-
-```bash
-sudo -u www-data IDNO_DOMAIN='your.domain' ./idno.php service-cron
-```
-
-You can create a second systemd unit (`idno-cron.service`) following the same
-pattern as above if you want it managed automatically.
-
-#### 5. After updates — restart the workers
-
-When you update Idno core or any plugins, **restart both services** so they
-pick up the new code:
-
-```bash
-sudo systemctl restart idno-queue idno-cron
-```
-
-### Support us
+## Support us
 
 * [Star us on GitHub](https://github.com/idno/idno)
-* [Like us on alternativeto.net](http://alternativeto.net/software/known/)
 * [Contribute](CONTRIBUTING.md)
 
-### Get support
+## Get support
 
 * Try the open source mailing list: <https://groups.google.com/forum/#!forum/known-dev>
 
 ## Community links
 
 * Learn more and sign up to get updates: <https://idno.co>
-* Full project documentation: <http://docs.idno.co/>
+* Full project documentation: <https://docs.idno.co/>
 
 For details on contributing to the Idno project, please read [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -201,21 +103,14 @@ Third party libraries are licensed separately.
 * Steve Clay's AutoP, which is distributed under the MIT License. Source: https://code.google.com/p/mrclay/
 * Aaron Parecki's Webmention Client, which is distributed under the Apache 2.0 license. Source: https://github.com/aaronpk/mention-client
 * Barnaby Walters's Microformats 2 Parser, which is distributed under the MIT License. Source: https://github.com/indieweb/php-mf2
-* FitVids.js, which is distributed under the WTFPL License. Source: http://fitvidsjs.com/
 * Leaflet.js, which is distributed under the BSD 2-Clause License. Source: http://leafletjs.com/ 
-* SwiftMailer, which is distributed under the MIT License. Source: https://github.com/swiftmailer/swiftmailer
+* Symfony Mailer, which is distributed under the MIT License. Source: https://github.com/symfony/mailer
 * Antwort, an email template which is distributed under the MIT License. Source: https://github.com/internations/antwort
 * Mention.js, a Bootstrap user at-mention library, which is distributed under the MIT License. Source: https://github.com/jakiestfu/Mention.js
-* MediaElement.js, a cross-browser media player, which is distributed under the MIT License. Source: https://github.com/johndyer/mediaelement
-* Simplepie, a feed parser, which is distributed under the BSD 3-Clause License. Source: https://github.com/simplepie/simplepie/
 * Bootstrap Toggle, which is distributed under the MIT License. Source: http://www.bootstraptoggle.com/
-* TinyMCE, a rich text editor, which is distributed under the GPL License (version 2 or later). Source: https://github.com/tinymce/tinymce
 * The Paypal Bootstrap Accessibility Plugin, which is distributed under the BSD 3-Clause License. Source: https://github.com/paypal/bootstrap-accessibility-plugin
 * HTMLPurifier, which is distributed under the LGPL License. Source: http://htmlpurifier.org
-* Wavesurfer, which is distributed under a Creative Commons Attribution 3.0 Unported License. Source: https://github.com/katspaugh/wavesurfer.js
-* MongoDB-PHP-Library, which is distributed under the Apache 2 Licence. Source: https://github.com/mongodb/mongo-php-library
-* Exif-js, which is distributed under the MIT Licence. Source: https://github.com/exif-js/exif-js
-* PHP-OGP, distributed under the GPL2 Licence. Source: https://github.com/mapkyca/php-ogp
+* PHP-OGP, distributed under the GPL2 License. Source: https://github.com/mapkyca/php-ogp
 
 ## Thank you
 

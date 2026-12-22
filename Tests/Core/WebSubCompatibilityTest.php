@@ -8,21 +8,19 @@ namespace Tests\Core {
     use Idno\Core\WebSub;
 
     /**
-     * The protocol is called WebSub. What was named after its earlier name, and is used by
-     * plugins, held by hubs or waiting in a queue, keeps working: the two class names, the
-     * event name and the callback address.
+     * The protocol is called WebSub. What was named after its earlier name, and is used by plugins, held by hubs or waiting
+     * in a queue, keeps working: the class name, the event name and the callback address.
      */
     class WebSubCompatibilityTest extends \Tests\IdnoTestCase
     {
 
         /// The earlier names, spelled out here because this is the test that they still work
-        const OLD_CLASS    = 'Idno\Core\PubSubHubbub';
-        const OLD_CALLBACK = 'Idno\Pages\Pubsubhubbub\Callback';
-        const OLD_EVENT    = 'pubsubhubbub/ping';
+        const OLD_CLASS = 'Idno\Core\PubSubHubbub';
+        const OLD_EVENT = 'pubsubhubbub/ping';
 
         /**
-         * What a new PHP process, which has loaded nothing but the autoloader, prints for a
-         * line of code. The code reads the class names it is given as $argv[2] and $argv[3].
+         * What a new PHP process, which has loaded nothing but the autoloader, prints for a line of code. The code reads
+         * the class names it is given as $argv[2] and $argv[3].
          */
         private function inNewProcess($code, $first, $second = '')
         {
@@ -34,41 +32,24 @@ namespace Tests\Core {
             return trim((string) shell_exec($command));
         }
 
-        public static function classNames()
+        public function testEarlierClassNameIsTheSameClass()
         {
-            return [
-                'the component' => [self::OLD_CLASS, 'Idno\Core\WebSub'],
-                'the callback page' => [self::OLD_CALLBACK, 'Idno\Pages\WebSub\Callback'],
-            ];
+            $this->assertTrue(class_exists(self::OLD_CLASS), self::OLD_CLASS . ' should still name a class.');
+            $this->assertSame(WebSub::class, (new \ReflectionClass(self::OLD_CLASS))->getName(), 'The earlier name should be the class itself, so that instanceof and static calls work under either name.');
         }
 
-        /**
-         * @dataProvider classNames
-         */
-        public function testEarlierClassNameIsTheSameClass($old, $new)
-        {
-            $this->assertTrue(class_exists($old), "$old should still name a class.");
-            $this->assertSame($new, (new \ReflectionClass($old))->getName(), "$old should be $new itself, so that instanceof and static calls work under either name.");
-        }
-
-        /**
-         * @dataProvider classNames
-         */
-        public function testEarlierClassNameLoadsByItself($old, $new)
+        public function testEarlierClassNameLoadsByItself()
         {
             $code = 'echo (new ReflectionClass($argv[2]))->getName();';
 
-            $this->assertSame($new, $this->inNewProcess($code, $old), "Code that names $old before anything has loaded $new should get it from the autoloader.");
+            $this->assertSame(WebSub::class, $this->inNewProcess($code, self::OLD_CLASS), 'Code that names the earlier class before anything has loaded WebSub should get it from the autoloader.');
         }
 
-        /**
-         * @dataProvider classNames
-         */
-        public function testNewClassNameBringsTheEarlierOne($old, $new)
+        public function testNewClassNameBringsTheEarlierOne()
         {
             $code = 'class_exists($argv[2]); echo class_exists($argv[3], false) ? "yes" : "no";';
 
-            $this->assertSame('yes', $this->inNewProcess($code, $new, $old), "Once $new is loaded, $old should exist in whatever letter case it is written.");
+            $this->assertSame('yes', $this->inNewProcess($code, WebSub::class, self::OLD_CLASS), 'Once WebSub is loaded, the earlier name should exist in whatever letter case it is written.');
         }
 
         public function testEventHasItsNewName()
@@ -76,6 +57,7 @@ namespace Tests\Core {
             $this->assertSame('websub/ping', WebSub::PING_EVENT);
             $this->assertSame('websub/ping', EventDispatcher::currentName(self::OLD_EVENT));
             $this->assertSame('websub/ping', EventDispatcher::currentName('websub/ping'));
+            $this->assertSame('websub/received', EventDispatcher::currentName('websub/received'));
             $this->assertSame('saved', EventDispatcher::currentName('saved'), 'An event that was not renamed keeps its name.');
         }
 
@@ -104,12 +86,41 @@ namespace Tests\Core {
                 }
             );
 
-            // What code written before the change triggers, and what an event that was
-            // queued before it is dispatched as
+            // What code written before the change triggers, and what an event that was queued before it is dispatched as
             $events->triggerEvent(self::OLD_EVENT, ['n' => 1]);
             $events->dispatch(self::OLD_EVENT, new Event(['n' => 2]));
 
             $this->assertSame([1, 2], $heard);
+        }
+
+        public function testAListenerAddedUnderTheNewNameIsRemovedUnderTheEarlierOne()
+        {
+            $events   = new EventDispatcher();
+            $heard    = 0;
+            $listener = function (Event $event) use (&$heard) {
+                $heard++;
+            };
+            $events->addListener(WebSub::PING_EVENT, $listener);
+
+            $events->removeListener(self::OLD_EVENT, $listener);
+            $events->triggerEvent(WebSub::PING_EVENT, []);
+
+            $this->assertSame(0, $heard, 'the one listener is registered under the one name, which both spellings reach');
+        }
+
+        public function testAListenerAddedUnderTheEarlierNameIsRemovedUnderTheNewOne()
+        {
+            $events   = new EventDispatcher();
+            $heard    = 0;
+            $listener = function (Event $event) use (&$heard) {
+                $heard++;
+            };
+            $events->addListener(self::OLD_EVENT, $listener);
+
+            $events->removeListener(WebSub::PING_EVENT, $listener);
+            $events->triggerEvent(self::OLD_EVENT, []);
+
+            $this->assertSame(0, $heard);
         }
 
         public function testListenerForBothNamesRunsOnce()
@@ -166,11 +177,10 @@ namespace Tests\Core {
 
         public function testEarlierEventNameReachesTheSitesOwnListener()
         {
-            // The site's listener answers with what WebSub::publish() returned, which is
-            // false when there is nothing to publish; an event nobody hears answers true
+            // The site's listener answers with what WebSub::publish() returned, which is false when there is nothing to publish
             $this->assertFalse(Idno::site()->events()->triggerEvent(self::OLD_EVENT, ['object' => null]));
             $this->assertFalse(Idno::site()->events()->triggerEvent(WebSub::PING_EVENT, ['object' => null]));
-            $this->assertFalse(Idno::site()->events()->triggerEvent(WebSub::PING_EVENT, []), 'A ping from a hub carries no post, and that is no error.');
+            $this->assertFalse(Idno::site()->events()->triggerEvent(WebSub::PING_EVENT, []), 'A ping with no post is no error.');
         }
 
         public function testCallbackAddressIsTheOneHubsHold()
@@ -182,17 +192,6 @@ namespace Tests\Core {
                 Idno::site()->config()->url . 'pubsub/callback/' . $this->user()->getID() . '/' . $this->admin()->getID(),
                 $url
             );
-        }
-
-        public function testCallbackAddressIsServedByTheCallbackPage()
-        {
-            $path = '/pubsub/callback/' . $this->user()->getID() . '/' . $this->admin()->getID();
-
-            foreach ([$path, $path . '/'] as $address) {
-                $page = Idno::site()->routes()->getRoute($address);
-                $this->assertInstanceOf(\Idno\Pages\WebSub\Callback::class, $page, "$address should be answered by the callback page.");
-                $this->assertInstanceOf(self::OLD_CALLBACK, $page);
-            }
         }
 
     }

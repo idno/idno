@@ -9,22 +9,35 @@
 
 namespace Idno\Core {
 
+    /**
+     * The site's settings: one object that holds every setting, from the defaults, the boot files, the environment and the
+     * database.
+     *
+     * Read a setting as a property, `$config->title`, and set it the same way. Setting a value changes it for this request
+     * only: call save() to keep it. A setting that does not exist reads as null. Which source wins:
+     *
+     *  - the defaults in `$config`, then the settings the administrator saved in the database (load()),
+     *  - then the boot configuration (`config.ini`, `config.json` and environment variables), which always wins and is never
+     *    written to the database, so a value pinned there cannot be changed from the settings page.
+     *
+     * Secrets such as database credentials, and settings that name where code or files live, are never saved to the
+     * database and never read back from it.
+     */
     class Config extends \Idno\Common\Component
     {
 
+        /** The plugins a site runs on while its settings hold no list of plugins (the boot configuration's `initial_plugins` replaces them entry by entry) */
+        public const INITIAL_PLUGINS = array('Status', 'Text', 'Photo', 'IndiePub', 'ActivityPub', 'Portfolios');
+
         public $config = array(
             'database'               => 'mysql',
-            'dbstring'               => 'mongodb://localhost:27017',
-            'dbname'                 => 'idno', // Default MongoDB database
+            'dbname'                 => 'idno', // Default database name
             'sessionname'            => 'idno', // Default session name
             'boolean_search'         => true, // Should search be boolean?
             'open_registration'      => true, // Can anyone register for this system?
-            'initial_plugins'        => array('Status', 'Text', 'Photo', 'IndiePub', 'ActivityPub', 'Portfolios'),
+            'initial_plugins'        => self::INITIAL_PLUGINS,
             'plugins'                => array(), // Default plugins
-            'assets'                 => [      // Assets to be included
-                                               'mediaelementplayer' => true,
-                                               'fitvids'            => true,
-            ],
+            'assets'                 => [],    // Assets to be included: the names of templates under assets/ (none ships)
             'themes'                 => array(),
             'antiplugins'            => array(),
             'alwaysplugins'          => array(),
@@ -34,7 +47,6 @@ namespace Idno\Core {
             'hiddenplugins'          => array(),
             'items_per_page'         => 10, // Default items per page
             'experimental'           => false, // A common way to enable experimental functions still in development
-            'multitenant'            => false,
             'default_config'         => true, // This is a trip-switch - changed to false if configuration is loaded from an ini file / the db
             'loglevel'               => 5,
             'multi_syndication'      => true,
@@ -43,184 +55,59 @@ namespace Idno\Core {
             'form_token_expiry'      => 3600,
             'show_privacy'           => true,
             'bypass_fulltext_search' => false,
-            'permalink_structure'    => '/:year/:slug',
             'single_user'            => true,
             'pedantic_mode'          => false, // When true, PHP errors (including notices) will throw exceptions.
         );
 
+        /** @var array The settings the boot configuration supplied, as read by loadIniFiles() */
         public $ini_config = array();
 
-        /// What a secret is replaced with when the configuration is shown or exported
-        const REDACTED = '** REDACTED **';
+        /**
+         * Configuration pinned by config.ini, config.json and the environment.
+         *
+         * @var \Idno\Config\BootConfig
+         */
+        protected $bootConfig;
+
+        /** @var string|null the folder of the files, once found (see filesFolderOfThisAddress()) */
+        private $files_folder = null;
+
+        /** @var string|null what the lookup found (a FilesFolderChoice kind) */
+        private $files_folder_kind = null;
+
+        /** @var bool the site has been served at other addresses */
+        private $files_folder_moved = false;
+
+        /** @var bool the folder is the kept setting, not an answer for this process only */
+        private $files_folder_final = false;
+
+        /** @var bool the folder is being read for a caller that must write nothing (see getFileBaseDirNameWithoutSettling()) */
+        private $files_folder_readonly = false;
 
         /**
-         * A copy of some settings with the secrets among them replaced by self::REDACTED, for
-         * showing or exporting the configuration (the diagnostics report, the site export).
+         * Builds the settings: reads the boot configuration, then runs the component start-up (init()).
          *
-         * A setting is taken to be a secret when its name says so: see isSecretSetting().
-         * A secret that is empty is left as it is, so that it can be seen that it is not set.
-         * Any other text has the user name and password taken out of every address in it
-         * (scheme://user:password@host): see redactAddresses(). Lists of settings are gone
-         * through at every depth.
-         *
-         * @param  array $settings Settings by name
-         * @return array
+         * @param \Idno\Config\BootConfig|null $bootConfig Boot configuration; when null it is read from the
+         *                                                  project directory and the process's server and environment variables.
          */
-        static function redactSecrets(array $settings)
+        function __construct(?\Idno\Config\BootConfig $bootConfig = null)
         {
-            foreach ($settings as $name => $value) {
-                if (is_string($name) && static::isSecretSetting($name)) {
-                    if (!empty($value)) {
-                        $settings[$name] = static::REDACTED;
-                    }
-                } else if (is_array($value)) {
-                    $settings[$name] = static::redactSecrets($value);
-                } else if (is_string($value)) {
-                    $settings[$name] = static::redactAddresses($value);
-                }
-            }
-
-            return $settings;
-        }
-
-        /// What follows "scheme://" in an address that holds a password: a colon, and an @ after it
-        const ADDRESS_WITH_PASSWORD = <<<'PATTERN'
-#([a-z][a-z0-9+.\-]*://)\S*:\S*@#i
-PATTERN;
-
-        /**
-         * A text with the user name and password taken out of every address in it
-         * (scheme://user:password@host), wherever in the text the address is.
-         *
-         * A password can hold any character, "/", "?", "#" and "@" included, and a user name can
-         * be an email address, so nothing is read out of the part between "//" and the host: when
-         * there is a colon after "//" and an @ after that colon, before any white space,
-         * everything from "//" to the LAST @ is replaced. That removes more than the password
-         * from an address such as https://host:8080/@name, which is the side to err on. An
-         * address with no colon before an @ (https://host/@name) holds no password and is left
-         * as it is.
-         *
-         * @param  string $text
-         * @return string
-         */
-        static function redactAddresses($text)
-        {
-            return (string) preg_replace(static::ADDRESS_WITH_PASSWORD, '$1' . static::REDACTED . '@', (string) $text);
+            // Must be set before the parent constructor, which calls init() and so loadIniFiles().
+            $this->bootConfig = $bootConfig ?? (new \Idno\Config\LegacyConfigLoader())->load(
+                dirname(dirname(dirname(__FILE__))),
+                $_SERVER,
+                $_ENV
+            );
+            parent::__construct();
         }
 
         /**
-         * A copy of PHP's server variables ($_SERVER, which holds the environment of the
-         * process and the headers of the request) for showing them, as the diagnostics report
-         * does. The names are all kept, so that it can be seen what is set; a value is replaced
-         * by self::REDACTED when the variable is a secret (see isSecretServerVariable()), and
-         * everything else goes through redactSecrets().
+         * Lets a setting be read as a property: `$config->title`.
          *
-         * @param  array $server Server variables by name
-         * @return array
-         */
-        static function redactServerVariables(array $server)
-        {
-            foreach ($server as $name => $value) {
-                if (static::isSecretServerVariable($name) && $value !== '' && $value !== null) {
-                    $server[$name] = static::REDACTED;
-                } elseif (is_string($value)) {
-                    // What the request asked for and came from: a token or code in the query is a credential
-                    $plain = strtoupper(preg_replace('/^(REDIRECT_)+/i', '', (string) $name));
-                    if ($plain === 'QUERY_STRING') {
-                        $server[$name] = QueryRedactor::query($value);
-                    } elseif (in_array($plain, ['REQUEST_URI', 'UNENCODED_URL', 'HTTP_REFERER', 'HTTP_REFERRER'], true)) {
-                        $server[$name] = QueryRedactor::uri($value);
-                    }
-                }
-            }
-
-            return static::redactSecrets($server);
-        }
-
-        /**
-         * Is a server variable one whose value must not be shown? True for
-         *  - a variable that sets a setting of the site (IDNO_<SETTING>, and KNOWN_<SETTING> as
-         *    it was called before: see loadIniFiles()) when that setting is a secret by
-         *    isSecretSetting(): IDNO_DBPASS and IDNO_SITE_SECRET, not IDNO_TITLE;
-         *  - what a request carries to say who sent it: the Cookie, Authorization and
-         *    Proxy-Authorization headers, the password and digest of HTTP authentication, and
-         *    the signature of an API request (X-IDNO-SIGNATURE, X-KNOWN-SIGNATURE);
-         *  - a name that ends in a word for a password (MYSQL_PWD, PGPASSWD; not PWD and OLDPWD
-         *    themselves, which are the working folders of the process).
-         * Apache puts REDIRECT_ before the name of a variable after an internal redirect, once
-         * for each redirect, so the name is read without it. (Any other name that
-         * isSecretSetting() knows, and an address with a password in it, such as
-         * IDNO_DATABASE_URL, are left to redactSecrets().)
+         * Reading a setting that has no value gives null. The name `config` gives the whole array of settings.
          *
-         * @param  string $name
-         * @return bool
-         */
-        static function isSecretServerVariable($name)
-        {
-            $name = preg_replace('/^(REDIRECT_)+/i', '', (string) $name);
-
-            if (preg_match('/^(?:IDNO|KNOWN)_(.+)$/i', $name, $setting)) {
-                return static::isSecretSetting(strtolower($setting[1]));
-            }
-
-            // PWD and OLDPWD are the shell's working folders; MYSQL_PWD is a password
-            return (bool) preg_match('/(^|_)(COOKIE|AUTHORIZATION|SIGNATURE|PW|PASSWD)$|_PWD$|^PHP_AUTH_DIGEST$/i', $name);
-        }
-
-        /**
-         * Does the name of a setting say that its value is a secret? True for a name that
-         * contains "pass", "secret", "token", "key", "salt", "credential", "private" or
-         * "signature", and for the database connection string and the proxy string, which
-         * can hold a password. A name that ends in "expiry" or "lifetime" says how long a
-         * secret lasts, and is not one. A plugin that stores a secret in the configuration
-         * should give the setting such a name.
-         *
-         * @param  string $name
-         * @return bool
-         */
-        static function isSecretSetting($name)
-        {
-            if (preg_match('/(expiry|lifetime)$/i', (string) $name)) {
-                return false;
-            }
-
-            return (bool) preg_match('/pass|secret|token|key|salt|credential|private|signature|^dbstring$|^proxy_string$/i', (string) $name);
-        }
-
-        /// Settings that describe the server the site runs on (its database, paths, sessions,
-        /// outbound proxy) and not the site. They belong to the configuration file or the
-        /// environment, though save() can leave a copy of some of them in the database.
-        const SERVER_SETTINGS = [
-            'database', 'dbname', 'dbuser', 'dbpass', 'dbhost', 'dbport', 'dbstring', 'dbauthsrc',
-            'path', 'url', 'host', 'feed', 'uploadpath', 'upload_tmp_dir',
-            'session_path', 'session_hash_function', 'sessions_database', 'sessions_storage',
-            'cookie_jar', 'proxy_string', 'proxy_type', 'disable_ssl_verify',
-            'antiplugins', 'alwaysplugins', 'bypass_fulltext_search', 'external_plugin_path', 'directloadplugins',
-        ];
-
-        /**
-         * The settings that were saved in the database by the site itself: the stored
-         * configuration record, without the settings that describe the server
-         * (self::SERVER_SETTINGS) and without anything that the site's configuration file or
-         * environment sets. (The record holds a copy of most of those values too, because
-         * save() writes the loaded configuration back.)
-         *
-         * @return array
-         */
-        function getStoredSettings()
-        {
-            $stored = \Idno\Core\Idno::site()->db()->getAnyRecord('config');
-            if (!is_array($stored)) {
-                return [];
-            }
-
-            return array_diff_key($stored, (array) $this->ini_config, array_flip(static::SERVER_SETTINGS));
-        }
-
-        /**
-         * We're overloading the "get" method for the configuration
-         * class, so you can simply check $config->property to get
-         * a configuration value.
+         * @param  string $name The setting's name.
+         * @return mixed The setting's value, by reference.
          */
 
         function &__get($name)
@@ -233,9 +120,11 @@ PATTERN;
         }
 
         /**
-         * Overloading the "set" method for the configuration class,
-         * so you can simply set $configuration->property = $value to
-         * overwrite configuration values.
+         * Lets a setting be changed as a property: `$config->title = 'My site'`. The change lasts for this request until
+         * save() is called.
+         *
+         * @param string $name  The setting's name.
+         * @param mixed  $value The new value.
          */
 
         function __set($name, $value)
@@ -248,9 +137,11 @@ PATTERN;
         }
 
         /**
-         * Overloading the entity property isset check, so that
-         * isset($entity->property) and empty($entity->property)
-         * work as expected.
+         * Lets `isset($config->name)` and `empty($config->name)` work on settings.
+         *
+         * @param  string $name The setting's name.
+         * @return bool True only when the setting has a value that is not empty (so a setting set to false, 0 or the empty
+         *              string is not "set").
          */
 
         function __isset($name)
@@ -263,8 +154,12 @@ PATTERN;
         }
 
         /**
-         * Retrieves configuration information from the database, if possible - while
-         * ensuring that config.ini overwrites db fields.
+         * Reads the stored settings from the database over the defaults, then puts the boot configuration back over them.
+         *
+         * Settings that must come only from the boot configuration (database credentials, paths, the site's address, the
+         * plugin lists a server pins, proxies and the storage service's keys) are dropped from the stored record, so the
+         * database cannot set them. A site with no stored settings is new: it gets the default plugins. A site secret is made
+         * and saved the first time it is missing.
          */
         function load()
         {
@@ -284,6 +179,7 @@ PATTERN;
                 unset($config['uploadpath']);
                 unset($config['antiplugins']);
                 unset($config['alwaysplugins']);
+                unset($config['prerequisiteplugins']);
                 unset($config['session_path']);
                 unset($config['session_hash_function']);
                 unset($config['sessions_database']);
@@ -291,11 +187,20 @@ PATTERN;
                 unset($config['cookie_jar']);
                 unset($config['proxy_string']);
                 unset($config['proxy_type']);
+                unset($config['http_allow_private']);
+                unset($config['external_plugin_path']);
+                unset($config['directloadplugins']);
+                unset($config['trusted_proxies']);
+                unset($config['previous_addresses']);
                 unset($config['disable_ssl_verify']);
                 unset($config['upload_tmp_dir']);
                 unset($config['bypass_fulltext_search']);
-                unset($config['external_plugin_path']); // Boot-only: decides which code the site loads
-                unset($config['directloadplugins']);
+                // The storage service's settings are the boot configuration's, whatever they are called (the pattern save() refuses)
+                foreach (array_keys($config) as $key) {
+                    if (is_string($key) && preg_match('/^(?:target_)?aws_|^cloudcube_/i', $key) === 1) {
+                        unset($config[$key]);
+                    }
+                }
                 $this->config = array_replace_recursive($this->config, $config);
 
                 // Crufty hack to allow plugins to be toggled - loaded plugins ALWAYS take precidence (#1427)
@@ -314,7 +219,6 @@ PATTERN;
                 $this->config['plugins'][] = 'Text';
                 $this->config['plugins'][] = 'Photo';
                 $this->config['plugins'][] = 'IndiePub';
-                $this->config['plugins'][] = 'Portfolios';
             }
 
             $this->loadIniFiles();
@@ -330,182 +234,43 @@ PATTERN;
         }
 
         /**
-         * The folders configuration files are read from, in the order they are read.
+         * Applies the boot configuration (config.ini, config.json and environment variables, read by
+         * \Idno\Config\LegacyConfigLoader) over the current settings.
          *
-         * @return string[]
-         */
-        protected function configurationPaths()
-        {
-            return [
-                $this->path,                    // Check old location (Warning: @deprecated and will be removed in future installs)
-                $this->path . '/configuration'  // Check for configuration in the new location
-            ];
-        }
-
-        /**
-         * The names a per-domain configuration file may have, without ".ini", in the order they are
-         * tried: the host as it is in the site's address, and then, for a host that begins with
-         * "www.", the host without it. That second name is what the host goes by everywhere else:
-         * `host` once init() has finished, the `hosts/<host>/` folders of plugins and themes, the
-         * database of a multitenant site and its folder of uploads. Only the first file found is
-         * read, so a site that has a file named with "www." is configured by that file alone.
-         *
-         * @return string[]
-         */
-        protected function hostConfigurationNames()
-        {
-            $host  = (string) $this->host;
-            $names = [$host];
-            if (substr($host, 0, 4) == 'www.') {
-                $names[] = substr($host, 4);
-            }
-
-            return $names;
-        }
-
-        /// The words that config.ini reads as on and as off; an environment variable means the same by them
-        const ENVIRONMENT_WORDS = [
-            'true' => true, 'on' => true, 'yes' => true,
-            'false' => false, 'off' => false, 'no' => false, 'none' => false, 'null' => false,
-        ];
-
-        /// Settings that hold a name or other words of the operator's own, and are never a switch
-        const TEXT_SETTINGS = ['title', 'description', 'dbname', 'dbuser', 'sessionname', 'from_name', 'smtp_username'];
-
-        /**
-         * What the value of an IDNO_ or KNOWN_ environment variable is as a setting. A variable is
-         * always text, so "false" would be a text that is not empty, and a setting that code tests
-         * with empty() or as a condition (`debug`, say) would be on. A value that is exactly one of
-         * self::ENVIRONMENT_WORDS, in any letter case, is that boolean; any other value, "0", "1"
-         * and the empty text included, is returned as it is.
-         *
-         * A setting that is text by its nature (isTextSetting(): a password, a key, the site's
-         * name) is never read as a switch: config.ini can say dbpass = "no" in quotes, and the
-         * environment has no quotes to say it with.
-         *
-         * @param  mixed       $value
-         * @param  string|null $setting The name of the setting the value is for, when known
-         * @return mixed
-         */
-        static function environmentValue($value, $setting = null)
-        {
-            if (is_string($value) && !static::isTextSetting($setting)) {
-                $word = strtolower($value);
-                if (array_key_exists($word, static::ENVIRONMENT_WORDS)) {
-                    return static::ENVIRONMENT_WORDS[$word];
-                }
-            }
-
-            return $value;
-        }
-
-        /**
-         * Is a setting text by its nature, so that no word given for it turns it on or off? True
-         * for the names in self::TEXT_SETTINGS and for a name that ends in a word for a secret
-         * (dbpass, smtp_password, site_secret, api_key, some_token, salt). The word must end the
-         * name: bypass_fulltext_search and show_api_keys are switches.
-         *
-         * @param  string|null $name
-         * @return bool
-         */
-        static function isTextSetting($name)
-        {
-            $name = strtolower((string) $name);
-
-            return in_array($name, static::TEXT_SETTINGS, true)
-                || (bool) preg_match('/(^|_)(db)?(pass|password|passwd|secret|key|token|salt)$/', $name);
-        }
-
-        /**
-         * Load configuration from ini files
+         * The site's `host` is always the host of its configured `url`, without a leading `www.`, whatever the request says: it
+         * names the site's record and the folder its files are kept in, so a visitor must not be able to choose it.
          */
         function loadIniFiles()
         {
-            if (empty($this->ini_config)) {
+            $this->ini_config = $this->bootConfig->all();
 
-                $this->ini_config = array();
-
-                foreach ($this->configurationPaths() as $path) {
-
-                    if ($config = @parse_ini_file($path . '/config.ini', true)) {
-                        if (!empty($config)) {
-                            $this->default_config = false;
-                            $this->ini_config     = array_replace_recursive($config, $this->ini_config);
-                        }
-                    }
-                    if (file_exists($path . '/config.json')) {
-                        if ($json = file_get_contents($path . '/config.json')) {
-                            if ($json = json_decode($json, true)) {
-                                if (!empty($json)) {
-                                    $this->default_config = false;
-                                    $this->ini_config     = array_replace_recursive($this->ini_config, $json);
-                                }
-                            }
-                        }
-                    }
-                    $dbUrl = $_ENV['IDNO_DATABASE_URL'] ?? $_ENV['KNOWN_DATABASE_URL'] ?? null;
-                    if ($dbUrl) {
-                        $parsed = parse_url($dbUrl);
-                        $this->ini_config['database'] = $parsed['scheme'];
-                        $this->ini_config['dbname'] = basename($parsed['path']);
-                        $this->ini_config['dbuser'] = $parsed['user'];
-                        $this->ini_config['dbpass'] = $parsed['pass'];
-                        $this->ini_config['dbhost'] = $parsed['host'];
-                        $this->ini_config['dbport'] = $parsed['port'];
-                    }
-
-                    $uploadPath = $_ENV['IDNO_UPLOAD_PATH'] ?? $_ENV['KNOWN_UPLOAD_PATH'] ?? null;
-                    if ($uploadPath) {
-                        $this->ini_config['uploadpath'] = $uploadPath;
-                    }
-
-                    // Per domain configuration: one file, the first of the host's names that has one
-                    foreach ($this->hostConfigurationNames() as $name) {
-                        if ($config = @parse_ini_file($path . '/' . $name . '.ini', true)) {
-                            unset($this->ini_config['initial_plugins']);  // Don't let plugin settings be merged
-                            unset($this->ini_config['alwaysplugins']);
-                            unset($this->ini_config['antiplugins']);
-                            $this->ini_config = array_replace_recursive($this->ini_config, $config);
-                            break;
-                        }
-                    }
-                }
-
-                // Check environment variables and set as appropriate
-                // IDNO_ prefixed variables take precedence over KNOWN_ prefixed ones
-                foreach ($_SERVER as $name => $val) {
-                    if (substr($name, 0, 5) == 'IDNO_') {
-                        $configName = strtolower(str_replace('IDNO_', '', $name));
-                        $this->ini_config[$configName] = static::environmentValue($val, $configName);
-                    }
-                }
-                // Backwards compat: also process KNOWN_ but don't override IDNO_ values
-                foreach ($_SERVER as $name => $val) {
-                    if (substr($name, 0, 6) == 'KNOWN_') {
-                        $configName = strtolower(str_replace('KNOWN_', '', $name));
-                        if (!isset($this->ini_config[$configName])) {
-                            $this->ini_config[$configName] = static::environmentValue($val, $configName);
-                        }
-                    }
-                }
-
-                // Perform some sanity checks on some user contributed settings
-                if (isset($this->ini_config['uploadpath'])) {
-                    $this->ini_config['uploadpath'] = rtrim($this->ini_config['uploadpath'], ' /') . '/'; // End trailing slash insanity once and for all
-                }
-                unset($this->ini_config['path']); // Path should always be derived
-                unset($this->ini_config['host']); // Host should always come from URL
+            if (!$this->bootConfig->isDefault()) {
+                $this->default_config = false;
             }
 
             if (!empty($this->ini_config)) {
                 $this->config = array_replace_recursive($this->config, $this->ini_config);
             }
+
+            // The site's host is the host of its configured address (`url`), whatever the request says: a web server may name the site
+            // after the request's Host header (Apache does by default), and a console process has no request at all. The host names
+            // the site's record and the folder its files are kept in, so a visitor must not be able to choose it.
+            if (!empty($this->ini_config['url'])) {
+                $host = parse_url((string)$this->ini_config['url'], PHP_URL_HOST);
+                if (is_string($host) && $host !== '') {
+                    $this->config['host'] = substr($host, 0, 4) == 'www.' ? substr($host, 4) : $host;
+                }
+            }
         }
 
         /**
-         * Saves configuration information to the database, if possible.
+         * Saves the settings to the database, then reloads them so what is in memory is what the next request will see.
          *
-         * @return true|false
+         * Settings that belong to the boot configuration or to the server (credentials, paths, the address, proxies, the
+         * storage service's keys) are left out, and a setting that still holds its boot value is not stored as the
+         * administrator's choice (see withoutBootSettings()).
+         *
+         * @return true|false False when the database refused the record.
          */
         function save()
         {
@@ -526,17 +291,18 @@ PATTERN;
             unset($array['cookie_jar']); // Don't save the cookie path in the database
             unset($array['proxy_string']);
             unset($array['proxy_type']);
-            unset($array['disable_ssl_verify']);
-            unset($array['idno_hub']);
-            unset($array['idno_hubs']);
-            unset($array['known_hub']);
-            unset($array['known_hubs']);
-            unset($array['directloadplugins']);
+            unset($array['http_allow_private']);
             unset($array['external_plugin_path']);
+            unset($array['prerequisiteplugins']);
+            unset($array['trusted_proxies']);
+            unset($array['previous_addresses']);
+            unset($array['disable_ssl_verify']);
+            unset($array['directloadplugins']);
             unset($array['bypass_fulltext_search']);
             unset($array['filter_shell']);
+            $array = $this->withoutBootSettings($array);
 
-            /* $array['_id'] = 'config'; // Hardcode configuration ID */ // MP: Removed as not compatible with Mongo. If hard coded IDs are absolutely necessary, another way needs to be found.
+            /* $array['_id'] = 'config'; // Hardcode configuration ID */ // MP: Removed as it is not compatible with every backend. If hard coded IDs are absolutely necessary, another way needs to be found.
 
             if (\Idno\Core\Idno::site()->db()->saveRecord('config', $array)) {
                 $this->init();
@@ -551,6 +317,48 @@ PATTERN;
             return false;
         }
 
+        /**
+         * The settings to store: what the boot configuration (config.ini, config.json, the environment) gave is not the administrator's to keep. A
+         * boot setting still holding its boot value is dropped, or, when the stored settings already hold that key, keeps its own stored value (the
+         * boot value wins whenever the site runs, so nothing is lost). A setting the code changed since boot is kept. The storage service's
+         * settings and credentials are never stored, whatever put them in the configuration (the old environment group, a shared `.env`).
+         *
+         * @param array<string, mixed> $array
+         * @return array<string, mixed>
+         */
+        private function withoutBootSettings(array $array): array
+        {
+            foreach (array_keys($array) as $key) {
+                if (is_string($key) && preg_match('/^(?:target_)?aws_|^cloudcube_/i', $key) === 1) {
+                    unset($array[$key]);
+                }
+            }
+            if (empty($this->ini_config)) {
+                return $array;
+            }
+            $record = \Idno\Core\Idno::site()->db()->getAnyRecord('config');
+            $record = is_array($record) ? $record : [];
+            foreach ($this->ini_config as $key => $bootValue) {
+                if (!array_key_exists($key, $array) || $array[$key] !== $bootValue) {
+                    continue;
+                }
+                if (array_key_exists($key, $record)) {
+                    $array[$key] = $record[$key];
+                } else {
+                    unset($array[$key]);
+                }
+            }
+
+            return $array;
+        }
+
+        /**
+         * Sets every setting to its default: the site's path and address (worked out from the web server's name for the
+         * site, or from `IDNO_DOMAIN` and `IDNO_PORT` on the console), title, time zone, session handling and the default
+         * plugin list. Then applies the boot configuration over them and sets PHP's default time zone.
+         *
+         * Runs when the object is built and again by save(), which is what puts the defaults back under the stored settings.
+         */
         function init()
         {
             // Load the config.ini file in the root folder, if it exists.
@@ -565,16 +373,10 @@ PATTERN;
             $this->feed                      = $this->getDisplayURL() . 'content/all/?_t=rss';
             $this->indieweb_citation         = false;
             $this->indieweb_reference        = false;
-            $this->idno_hub                  = false;
-            $this->idno_hubs                 = [];
-            $this->known_hub                 = false;
-            $this->known_hubs                = [];
-            $this->hub                       = 'https://withknown.superfeedr.com/';
-            $this->session_path              = session_save_path(); // Session path when not storing sessions in the database
-            $this->session_hash_function     = 'sha256'; // Default hash function
+            $this->hub                       = ''; // No WebSub hub unless the site's owner chooses one
+            $this->session_path              = ini_get('session.save_path'); // Session path when not storing sessions in the database
             $this->sessions_database         = true; // Let the database handle the session
             $this->disable_cleartext_warning = false; // Set to true to disable warning when access credentials are sent in the clear
-            $this->cookie_jar                = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR; // Cookie jar for API requests, default location isn't terribly secure on shared hosts!
             $this->multi_syndication         = true; // Do we allow multiple accounts per syndication endpoint?
 
             $this->loadIniFiles();
@@ -582,22 +384,6 @@ PATTERN;
 
             if (substr($this->host, 0, 4) == 'www.') {
                 $this->host = substr($this->host, 4);
-            }
-
-            if ($this->multitenant) {
-                $dbname       = $this->dbname;
-                $host         = $this->host;
-                $this->dbname = preg_replace('/[^0-9a-z\.\-\_]/i', '', $host);
-
-                // Idno now defaults to not including periods in database names for multitenant installs. Add
-                // 'multitenant_periods = true' to config.ini if you wish to override this.
-                if (empty($this->multitenant_periods)) {
-                    $this->dbname = str_replace('.', '_', $this->dbname);
-                }
-
-                if (empty($this->dbname)) {
-                    $this->dbname = $dbname;
-                }
             }
 
             if (!empty($this->initial_plugins)) {
@@ -616,7 +402,11 @@ PATTERN;
         }
 
         /**
-         * Attempt to detect your idno configuration's server name.
+         * Works out the site's base address when no `url` is configured: the web server's own name for the site (with a
+         * port that is not 80 or 443, and the subdirectory the site is in), or the environment's `IDNO_DOMAIN` on the
+         * console. The visitor's Host header is never used.
+         *
+         * @return string The address with a trailing slash, or `/` when nothing names the site.
          */
         protected function detectBaseURL()
         {
@@ -626,7 +416,7 @@ PATTERN;
 
                 // Servername specified, so we can construct things in the normal way.
                 $url = (\Idno\Common\Page::isSSL() ? 'https://' : 'http://') . $_SERVER['SERVER_NAME'];
-                if (!empty($_SERVER['HTTP_X_FORWARDED_PORT'])) {
+                if (!empty($_SERVER['HTTP_X_FORWARDED_PORT']) && \Idno\Http\TrustedProxies::believesForwardedPort(\Idno\Http\TrustedProxies::requestFor($_SERVER))) {
                     if ($_SERVER['HTTP_X_FORWARDED_PORT'] != 80 && $_SERVER['HTTP_X_FORWARDED_PORT'] != 443) {
                         $url .= ':' . $_SERVER['HTTP_X_FORWARDED_PORT'];
                     }
@@ -673,7 +463,8 @@ PATTERN;
         }
 
         /**
-         * Return a version of the URL suitable for displaying in templates etc
+         * The site's address with the scheme of the current request: `https:` when the request is secure, `http:` when it is
+         * not, so the pages never mix schemes.
          *
          * @return string
          */
@@ -697,9 +488,9 @@ PATTERN;
         }
 
         /**
-         * Retrieve the canonical URL of the site
+         * The canonical address of the site, with a trailing slash: `https://example.com/`.
          *
-         * @return string
+         * @return string `/` when the site has no address configured.
          */
         function getURL()
         {
@@ -711,7 +502,7 @@ PATTERN;
         }
 
         /**
-         * Returns the upload path for Idno.
+         * The folder uploads are written to (the `uploadpath` setting).
          *
          * @return string
          */
@@ -721,7 +512,7 @@ PATTERN;
         }
 
         /**
-         * Returns the installation path for Idno.
+         * The folder Idno is installed in.
          *
          * @return string
          */
@@ -731,7 +522,7 @@ PATTERN;
         }
 
         /**
-         * Make sure configuration values are what you'd expect
+         * Gives the `url` and `static_url` settings a trailing slash, or false when they are empty or not addresses.
          */
         protected function sanitizeValues()
         {
@@ -740,10 +531,10 @@ PATTERN;
         }
 
         /**
-         * Given a URL, ensure it fits the content standards we need
+         * Gives an address a trailing slash.
          *
-         * @param  $url
-         * @return bool
+         * @param  string $url
+         * @return string|false The address with its trailing slash, or false when it is empty or cannot be read as an address.
          */
         function sanitizeURL($url)
         {
@@ -761,10 +552,11 @@ PATTERN;
         }
 
         /**
-         * Make sure attachment URL is pointing to the right place
+         * Swaps the host of an attachment's address for the `attachment_base_host` setting, when the site has one (a
+         * different host that serves the files). With no such setting the address is returned unchanged.
          *
-         * @param  $url
-         * @return mixed
+         * @param  string $url
+         * @return string
          */
         function sanitizeAttachmentURL($url)
         {
@@ -778,8 +570,9 @@ PATTERN;
         }
 
         /**
-         * Get a version of the URL without URI scheme or trailing slash
+         * The site's address without the scheme or the trailing slash: `example.com`.
          *
+         * @param  bool $preceding_slashes True to keep the leading `//` instead (`//example.com`).
          * @return string
          */
         function getSchemelessURL($preceding_slashes = false)
@@ -799,7 +592,8 @@ PATTERN;
         }
 
         /**
-         * Retrieves the URL for static assets
+         * The address that static files (scripts, styles, images) are served from: the `static_url` setting, or the site's own
+         * address when there is none.
          *
          * @return string
          */
@@ -813,10 +607,10 @@ PATTERN;
         }
 
         /**
-         * Adds an email address to the blocked list
+         * Adds an email address to the list that may not register, in lower case. Call save() to keep the change.
          *
-         * @param  $email
-         * @return array|bool
+         * @param  string $email
+         * @return array|bool The new list, or false when it is not an email address.
          */
         function addBlockedEmail($email)
         {
@@ -831,9 +625,9 @@ PATTERN;
         }
 
         /**
-         * Retrieve an array of email addresses that are blocked from registering on this site.
+         * The email addresses that are blocked from registering on this site.
          *
-         * @return array
+         * @return array An empty array when there are none.
          */
         function getBlockedEmails()
         {
@@ -846,10 +640,10 @@ PATTERN;
         }
 
         /**
-         * Remove an email address from the blocklist
+         * Takes an email address off the blocklist. Call save() to keep the change.
          *
-         * @param  $email
-         * @return array|bool
+         * @param  string $email
+         * @return int|false How many entries were removed, or false when the blocklist is empty.
          */
         function removeBlockedEmail($email)
         {
@@ -869,9 +663,9 @@ PATTERN;
         }
 
         /**
-         * Is the specified email address blocked from registering?
+         * Whether the email address is on the blocklist. Case does not matter. Something that is not an email address is not blocked.
          *
-         * @param  $email
+         * @param  string $email
          * @return bool
          */
         function emailIsBlocked($email)
@@ -889,21 +683,7 @@ PATTERN;
         }
 
         /**
-         * Does this site have SSL?
-         *
-         * @return bool
-         */
-        function hasSSL()
-        {
-            if (substr_count(site()->config()->getURL(), 'https://') || !empty($this->config()->force_ssl)) {
-                return true;
-            }
-
-            return false;
-        }
-
-        /**
-         * Retrieve the name of this site
+         * The name of the site, or the empty string when it has none.
          *
          * @return string
          */
@@ -917,7 +697,7 @@ PATTERN;
         }
 
         /**
-         * Retrieve the description of this site
+         * The description of the site, or the empty string when it has none.
          *
          * @return string
          */
@@ -931,15 +711,19 @@ PATTERN;
         }
 
         /**
-         * Returns the base folder name to use when storing files (usually the site host)
+         * The name of the folder the site's files are stored in (usually the site's host).
+         *
+         * The `file_path_host` setting wins when it is set. Otherwise the folder is found once and then kept as that setting.
+         * A listener of `file/path/host` can change the answer.
          *
          * @return mixed|string
          */
         function getFileBaseDirName()
         {
-            $host = $this->pathHost();
             if (!empty($this->file_path_host)) {
                 $host = $this->file_path_host;
+            } else {
+                $host = $this->filesFolderOfThisAddress();
             }
             $host = site()->events()->triggerEvent('file/path/host', ['host' => $host], $host);
 
@@ -947,7 +731,165 @@ PATTERN;
         }
 
         /**
-         * Return a normalized version of the host, for use in file paths etc
+         * The folder of the site's files, as getFileBaseDirName() says, without keeping the decision: no setting is stored and no cache item is
+         * written, so a caller that promised to write nothing (a dry run) keeps it. The folder is looked for as usual (it only reads).
+         *
+         * @return mixed|string
+         */
+        function getFileBaseDirNameWithoutSettling()
+        {
+            $this->files_folder_readonly = true;
+            try {
+                return $this->getFileBaseDirName();
+            } finally {
+                $this->files_folder_readonly = false;
+            }
+        }
+
+        /**
+         * The folder of the site's files when no `file_path_host` names it: the one that holds them, found once a process
+         * (`FilesFolderChoice`: the address's own folder or one of an old address that holds files, else the one folder in which a
+         * file that the site's posts attach is found; never a folder that cannot be shown to be the site's) and then kept as the
+         * setting, so it is decided once and no later request, process or folder can change it. Nothing from the request takes part.
+         *
+         * @param bool $forWrite a file is about to be written
+         *
+         * @return string
+         * @throws \Idno\Storage\Files\FileStoreException
+         */
+        protected function filesFolderOfThisAddress($forWrite = false)
+        {
+            $own = $this->pathHost();
+            if ($this->files_folder === null) {
+                $candidates = [$own];
+                foreach (\Idno\Identity\SiteAddresses::previousFromConfig($this->bootConfig->all()) as $address) {
+                    $previous = str_replace('www.', '', (string)parse_url($address, PHP_URL_HOST));
+                    if ($previous !== '' && !in_array($previous, $candidates, true)) {
+                        $candidates[] = $previous;
+                    }
+                }
+                // "nothing to find" is remembered for a few minutes in the cache pool (not as a setting), so that processes that touch the
+                // file store do not read the records each time; an upload settles the folder and forgets it
+                $pool = \Idno\Core\Idno::container()->get(\Psr\Cache\CacheItemPoolInterface::class);
+                $none = $pool->getItem('idno_files_folder_none_' . md5($own));
+                if ($none->isHit()) {
+                    $result = new \Idno\Storage\Files\FilesFolderResult(null, \Idno\Storage\Files\FilesFolderChoice::NONE, []);
+                } else {
+                    $result = \Idno\Core\Idno::container()->get(\Idno\Storage\Files\FilesFolderSettler::class)
+                        ->settle($candidates, count($candidates) > 1, fn () => $this->attachedFileIds());
+                    if ($result->kind === \Idno\Storage\Files\FilesFolderChoice::NONE) {
+                        if (!$this->files_folder_readonly) {
+                            $pool->save($none->set(true)->expiresAfter(300));
+                        }
+                    }
+                }
+                $this->files_folder_kind = $result->kind;
+                $this->files_folder_moved = count($candidates) > 1;
+                $this->files_folder = $own;
+                if ($result->kind === \Idno\Storage\Files\FilesFolderChoice::HELD || $result->kind === \Idno\Storage\Files\FilesFolderChoice::ADOPTED) {
+                    $this->files_folder = (string)$result->folder;
+                    if ($this->files_folder_readonly) {
+                        $this->files_folder_kind = null;
+                    } else {
+                        $this->rememberFilesFolder($this->files_folder);
+                    }
+                }
+            }
+
+            if ($forWrite && !in_array($this->files_folder_kind, [\Idno\Storage\Files\FilesFolderChoice::HELD, \Idno\Storage\Files\FilesFolderChoice::ADOPTED], true)) {
+                if ($this->files_folder_kind === \Idno\Storage\Files\FilesFolderChoice::NONE && !$this->files_folder_final) {
+                    // a site with no files: its first file settles the folder it makes
+                    $this->rememberFilesFolder($own);
+                    \Idno\Core\Idno::container()->get(\Psr\Cache\CacheItemPoolInterface::class)->deleteItem('idno_files_folder_none_' . md5($own));
+                } elseif ($this->files_folder_kind === \Idno\Storage\Files\FilesFolderChoice::AMBIGUOUS || ($this->files_folder_kind === \Idno\Storage\Files\FilesFolderChoice::FAILED && $this->files_folder_moved)) {
+                    // a site that has moved must not write where it cannot see its files, and one whose files are in several folders must not
+                    // make one of them the winner: that is how a site splits
+                    throw new \Idno\Storage\Files\FileStoreException('Uploads are unavailable: the folder of the site\'s files could not be found or told apart.');
+                }
+            }
+
+            return $this->files_folder;
+        }
+
+        /**
+         * Ids of files that the site's own records hold: what a folder must contain to be the site's. The records are read newest first, a
+         * hundred at a time, and the ids are taken from the files a record attaches (`attachments`) and from a member's picture (`icon`),
+         * until twenty are found or 2,000 records have been read: one query of a hundred records for each page, the same on every database.
+         *
+         * @return array
+         * @throws \Idno\Storage\Files\FileStoreException when the records cannot be read (that is not "no files")
+         */
+        protected function attachedFileIds()
+        {
+            $ids = [];
+            try {
+                $store    = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+                $criteria = \Idno\Storage\Criteria::fromLegacyArray([]);
+                for ($offset = 0; $offset < 2000 && count($ids) < 20; $offset += 100) {
+                    $records = $store->find('entities', $criteria, 100, $offset);
+                    foreach ($records as $record) {
+                        $found = [];
+                        foreach ((is_array($record['attachments'] ?? null) ? $record['attachments'] : []) as $attachment) {
+                            if (is_array($attachment) && is_string($attachment['_id'] ?? null)) {
+                                $found[] = $attachment['_id'];
+                            }
+                        }
+                        if (is_string($record['icon'] ?? null) && preg_match('/^([a-f0-9]{32}|[a-f0-9]{24})(?:\/|$)/i', $record['icon'], $match)) {
+                            $found[] = $match[1];
+                        }
+                        foreach ($found as $id) {
+                            $ids[$id] = $id;
+                        }
+                    }
+                    if (count($records) < 100) {
+                        break;
+                    }
+                }
+            } catch (\Throwable $e) {
+                throw new \Idno\Storage\Files\FileStoreException('The site\'s records could not be read.', 0, $e);
+            }
+
+            return array_slice(array_values($ids), 0, 20);
+        }
+
+        /**
+         * Settles the folder of the site's files before a first file is written to it (called by the file store). Does
+         * nothing when `file_path_host` is already set.
+         *
+         * @throws \Idno\Storage\Files\FileStoreException when a site that has moved cannot find the folder of its files: nothing is written
+         */
+        function settleFilesFolderForWrite()
+        {
+            if (empty($this->file_path_host)) {
+                $this->filesFolderOfThisAddress(true);
+            }
+        }
+
+        /**
+         * Keeps the folder as the site setting `file_path_host`, changing nothing else of the stored settings. A site with no stored settings
+         * keeps it for this process only (no settings are made from nothing).
+         *
+         * @param string $folder
+         */
+        protected function rememberFilesFolder($folder)
+        {
+            $this->config['file_path_host'] = $folder;
+            $this->files_folder_final       = true;
+            try {
+                $stored = \Idno\Core\Idno::site()->db()->getAnyRecord('config');
+                if (is_array($stored) && empty($stored['file_path_host'])) {
+                    $stored['file_path_host'] = $folder;
+                    if (!\Idno\Core\Idno::site()->db()->saveRecord('config', $stored)) {
+                        \Idno\Core\Idno::site()->logging()->warning('The folder of the site\'s files could not be kept as the setting file_path_host.');
+                    }
+                }
+            } catch (\Throwable $e) {
+                \Idno\Core\Idno::site()->logging()->warning('The folder of the site\'s files could not be kept as the setting file_path_host: ' . get_class($e));
+            }
+        }
+
+        /**
+         * The site's host without a `www.`, for use in file paths and the like.
          *
          * @return string
          */
@@ -957,7 +899,8 @@ PATTERN;
         }
 
         /**
-         * Is this site's content available to non-members?
+         * Whether the site's content is open to visitors who are not members. False for a site that is a walled garden
+         * (the `walled_garden` setting).
          *
          * @return bool
          */
@@ -971,7 +914,7 @@ PATTERN;
         }
 
         /**
-         * Does this site allow users to have multiple syndication accounts?
+         * Whether a member can connect several accounts of one syndication service (the `multi_syndication` setting).
          *
          * @return bool
          */
@@ -985,7 +928,7 @@ PATTERN;
         }
 
         /**
-         * Can new users be added to the site? Defaults to true; uses a hook to determine.
+         * Can new users be added to the site? Yes unless a listener of `users/add/check` says no.
          *
          * @return bool
          */
@@ -999,7 +942,7 @@ PATTERN;
         }
 
         /**
-         * Can the site administrator make this site private? Defaults to true; uses a hook to determine.
+         * Can the site administrator make this site private? Yes unless a listener of `site/walledgarden/check` says no.
          *
          * @return bool
          */
@@ -1013,7 +956,8 @@ PATTERN;
         }
 
         /**
-         * Is this the default site configuration?
+         * Whether the site has no configuration yet: neither a boot configuration nor stored settings were found. That
+         * is what sends a visitor to the installer.
          *
          * @return bool
          */
@@ -1027,30 +971,76 @@ PATTERN;
         }
 
         /**
-         * Get the content types that this site should display on its homepage.
+         * The content types the site's home page lists: every registered content type, unless a listener of the event `homepage/types` narrows
+         * the list. The event's value is the list of registered classes; a listener leaves a list of them (fewer, or in another order). Only
+         * registered content type classes are kept, each once; an answer that is not a list, or leaves none, is ignored and every type is listed.
          *
-         * @return array
+         * @return array<int, string> entity classes
          */
         function getHomepageContentTypes()
         {
-            $friendly_types = array();
-            if ($temp_types = $this->default_feed_content) {
-                if (is_array($temp_types)) {
-                    foreach ($temp_types as $temp_type) {
-                        if ($content_type_class = \Idno\Common\ContentType::categoryTitleToClass($temp_type)) {
-                            $friendly_types[] = $content_type_class;
-                        }
-                    }
+            $registered = \Idno\Common\ContentType::getRegisteredClasses();
+            $answer     = \Idno\Core\Idno::site()->events()->triggerEvent('homepage/types', ['registered' => $registered], $registered);
+            if (!is_array($answer)) {
+                return $registered;
+            }
+            $types = array();
+            foreach ($answer as $class) {
+                if (is_string($class) && in_array($class, $registered, true) && !in_array($class, $types, true)) {
+                    $types[] = $class;
                 }
             }
 
-            return $friendly_types;
+            return $types === array() ? $registered : $types;
+        }
+
+        /** @var bool whether this process has said that the stored hub is not used */
+        private static $hubRefusalLogged = false;
+
+        /**
+         * The WebSub hub the site advertises (in the `Link` header, the head of every page, the feeds) and pings: the `hub` setting when it is a plain web
+         * address (`UrlValidator::hubUrl()`), else ''. A value stored before the settings checked it is not used, and one warning a process says so
+         * (it names the setting, never the value).
+         *
+         * @return string
+         */
+        function getHub()
+        {
+            $stored = $this->hub;
+            if (!is_string($stored) || $stored === '') {
+                return '';
+            }
+            $hub = UrlValidator::hubUrl($stored);
+            if ($hub === '' && !self::$hubRefusalLogged) {
+                self::$hubRefusalLogged = true;
+                \Idno\Core\Idno::site()->logging()->warning('The hub setting is not a plain web address, so no WebSub hub is advertised or pinged: change it on the site settings page');
+            }
+
+            return $hub;
         }
 
         /**
-         * Attempt to get a temporary folder suitable for writing in.
+         * The most posts a page lists at once: a larger `items_per_page` (a setting stored before it was limited) is read as this.
+         */
+        const MAX_ITEMS_PER_PAGE = 100;
+
+        /**
+         * How many posts a page lists: the `items_per_page` setting, from 1 to MAX_ITEMS_PER_PAGE (a setting that is no number above zero is the default, 10).
          *
-         * @return string
+         * @return int
+         */
+        function getItemsPerPage()
+        {
+            $items = (int)$this->items_per_page;
+
+            return $items < 1 ? 10 : min($items, self::MAX_ITEMS_PER_PAGE);
+        }
+
+        /**
+         * A folder that can be written to for temporary files: PHP's upload temporary folder, else the system's, else the
+         * upload path, else `/tmp/`.
+         *
+         * @return string Usually with a trailing slash.
          */
         function getTempDir()
         {
@@ -1081,10 +1071,9 @@ PATTERN;
         }
 
         /**
-         * Add a trailing slash to the ends of paths
+         * Adds a trailing directory separator to a path when it has none.
          *
-         * @todo   Further sanitization tasks
-         * @param  $path
+         * @param  string $path
          * @return string
          */
         function sanitizePath($path)
@@ -1097,18 +1086,15 @@ PATTERN;
         }
 
         /**
-         * Get the configured permalink structure for posts in the
-         * format /:tag1/:tag2
+         * The layout of a post's address, `/:year/:slug`. It is fixed: a site no longer chooses one, and a
+         * `permalink_structure` setting stored by a site that did is ignored.
          *
          * @return string
+         * @deprecated A post's address has one layout; use \Idno\Common\Entity::getURL() and getPermalinkRoute().
          */
         function getPermalinkStructure()
         {
-            if (empty($this->permalink_structure)) {
-                return '/:year/:slug';
-            }
-
-            return $this->permalink_structure;
+            return '/:year/:slug';
         }
 
     }

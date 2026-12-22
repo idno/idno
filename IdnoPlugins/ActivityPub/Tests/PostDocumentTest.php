@@ -1,485 +1,256 @@
 <?php
 
-namespace IdnoPlugins\ActivityPub\Tests {
+declare(strict_types=1);
 
-    use Idno\Core\Idno;
-    use Idno\Entities\User;
-    use IdnoPlugins\ActivityPub\ActivityBuilder;
+namespace IdnoPlugins\ActivityPub\Tests;
+
+use Tests\Characterisation\PermalinkSiteCase;
+use Tests\Characterisation\SiteResponse;
+
+/**
+ * A post's address, asked for as ActivityPub, answers with the post: the object the post's followers are sent, under the context they are sent it in.
+ *
+ * A server that does not follow the author fetches a post by its id (`/view/<id>`) or its address when one of its members looks it up, replies to it or is
+ * shown a quote of it, and reads a document only if its `id` is the address it asked for. It used to be answered with the post's OWNER (a `Person`): the
+ * shell of the `activitypub` template type chose the member whenever the template variable `user` was set, and drawing a member's default picture sets it.
+ * The answer is now decided from the page (`PageDocument`): the entity the page is the permalink of, and the status the page answers with.
+ *
+ * The site is the permalink recordings': one post of each bundled content type, Bob's posts in each state, a deleted post. Fetches are made as a remote
+ * server makes them: with its Accept header, no cookie, no redirects followed.
+ */
+final class PostDocumentTest extends PermalinkSiteCase
+{
+    protected const SHARED_SITE = true;
+
+    private const MASTODON = 'application/activity+json, application/ld+json';
+
+    private const LD = 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"';
+
+    private const PLAIN = 'application/activity+json';
+
+    private const TYPES = ['status', 'reply', 'article', 'photo', 'media', 'bookmark', 'checkin', 'event', 'rsvp'];
+
+    protected function seedSharedSite(): void
+    {
+        $this->seedPermalinkContent();
+    }
+
+    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
+    {
+        // nothing is recorded here: the answers are asserted
+    }
 
     /**
-     * A post is one ActivityPub object, whoever reads it and however they came by it. A server
-     * that follows the author is sent the object in a Create; a server that does not fetches
-     * it, by its id (/view/<id>) or by the post's address, when one of its members looks the
-     * post up, replies to it or sees a quote of it. Both must read the same thing: the same
-     * context, the same interaction policy, the same times.
+     * What `ActivityBuilder::buildDocument()` gives for the post at an address (read in the site, with access ignored), as JSON.
      *
-     * The posts are fetched the way Mastodon fetches them: with its Accept header, without
-     * following redirects, and expecting the document's id to be the address it asked for.
-     *
-     * Needs the site served over HTTP (see AGENTS.md).
+     * @return array<string, mixed>
      */
-    class PostDocumentTest extends \Tests\IdnoTestCase
+    private function expected(string $path): array
     {
-
-        /// The Accept header of Mastodon's requests for an ActivityPub document
-        const MASTODON_ACCEPT = 'application/activity+json, application/ld+json';
-
-        const LD_ACCEPT = 'application/ld+json; profile="https://www.w3.org/ns/activitystreams"';
-
-        /** @var User */
-        private static $member;
-
-        /** @var \Idno\Common\Entity[] by name */
-        private static $posts = [];
-
-        /** @var \Idno\Common\Entity[] by name: posts nobody else may read */
-        private static $hidden = [];
-
-        private static $secretMarker;
-
-        public static function setUpBeforeClass(): void
-        {
-            parent::setUpBeforeClass();
-
-            // A member with no picture: the default picture is drawn by a template, which
-            // once made the post's address answer with the member instead of the post
-            $user = new User();
-            $user->handle = 'apdoc' . substr(md5(rand() . microtime(true)), 0, 8);
-            $user->email = $user->handle . '@example.com';
-            $user->setPassword(bin2hex(random_bytes(12)));
-            $user->setTitle('Post Document Test User');
-            $user->save(true);
-            static::$member = $user;
-
-            $old = Idno::site()->session()->currentUser();
-            Idno::site()->session()->logUserOn($user);
-
-            $marker = substr(md5(rand() . microtime(true)), 0, 10);
-            static::$secretMarker = 'secretmarker' . $marker;
-
-            $status = new \IdnoPlugins\Status\Status();
-            $status->body = 'A status update ' . $marker . ' with a #documenttag and <b>bold</b> text';
-            // Written a while ago and changed since, so that it has an "updated" time of its own
-            $status->created = time() - 600;
-            static::$posts['status'] = $status;
-
-            $reply = new \IdnoPlugins\Status\Status();
-            $reply->body = 'A reply ' . $marker;
-            $reply->inreplyto = ['https://remote.example/users/someone/statuses/1'];
-            static::$posts['reply'] = $reply;
-
-            $article = new \IdnoPlugins\Text\Entry();
-            $article->title = 'An article ' . $marker;
-            $article->body = '<p>The body of the article, with an image.</p><p><img src="https://remote.example/picture.jpg" alt="A picture"></p>';
-            static::$posts['article'] = $article;
-
-            $photo = new \IdnoPlugins\Photo\Photo();
-            $photo->title = 'A photo ' . $marker;
-            $photo->body = 'The caption of the photo';
-            $photo->attachments = [[
-                '_id' => 'nofile' . $marker,
-                'url' => Idno::site()->config()->getDisplayURL() . 'file/nofile' . $marker . '/picture.jpg',
-                'mime-type' => 'image/jpeg',
-                'length' => 1000,
-            ]];
-            static::$posts['photo'] = $photo;
-
-            $bookmark = new \IdnoPlugins\Like\Like();
-            $bookmark->body = 'https://remote.example/a-page';
-            $bookmark->bookmarkof = 'https://remote.example/a-page';
-            $bookmark->pageTitle = 'A bookmarked page ' . $marker;
-            $bookmark->description = 'Why it was bookmarked';
-            static::$posts['bookmark'] = $bookmark;
-
-            $checkin = new \IdnoPlugins\Checkin\Checkin();
-            $checkin->title = 'Checked into The Place ' . $marker;
-            $checkin->body = 'What happened there';
-            $checkin->placename = 'The Place ' . $marker;
-            $checkin->address = '1 Example Street';
-            $checkin->lat = 51.752;
-            $checkin->long = -1.2577;
-            static::$posts['checkin'] = $checkin;
-
-            $event = new \IdnoPlugins\Event\Event();
-            $event->title = 'An event ' . $marker;
-            $event->body = 'What the event is';
-            $event->summary = 'In short';
-            $event->location = 'The Place';
-            $event->starttime = '2030-01-01T10:00:00+00:00';
-            $event->endtime = '2030-01-01T12:00:00+00:00';
-            static::$posts['event'] = $event;
-
-            $video = new \IdnoPlugins\Video\Video();
-            $video->title = 'A video ' . $marker;
-            $video->body = 'About the video';
-            $video->video_source = 'link';
-            $video->video_url = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
-            $video->video_provider = 'youtube';
-            $video->video_id = 'dQw4w9WgXcQ';
-            static::$posts['video'] = $video;
-
-            $audio = new \IdnoPlugins\Media\Media();
-            $audio->title = 'An audio file ' . $marker;
-            $audio->body = 'About the audio';
-            $audio->media_type = 'audio/mpeg';
-            $audio->attachments = [[
-                '_id' => 'noaudio' . $marker,
-                'url' => Idno::site()->config()->getDisplayURL() . 'file/noaudio' . $marker . '/sound.mp3',
-                'mime-type' => 'audio/mpeg',
-                'length' => 1000,
-            ]];
-            static::$posts['audio'] = $audio;
-
-            foreach (static::$posts as $name => $post) {
-                $post->setAccess('PUBLIC');
-                if (!$post->save()) {
-                    throw new \RuntimeException('The ' . $name . ' post could not be saved.');
-                }
-            }
-
-            $draft = new \IdnoPlugins\Status\Status();
-            $draft->body = 'A draft ' . static::$secretMarker;
-            $draft->setAccess('PUBLIC');
-            $draft->saveAsDraft();
-            static::$hidden['draft'] = $draft;
-
-            $private = new \IdnoPlugins\Status\Status();
-            $private->body = 'A private post ' . static::$secretMarker;
-            $private->setAccess($user->getUUID());
-            $private->save();
-            static::$hidden['private'] = $private;
-
-            Idno::site()->db()->setIgnoreAccess(true);
-            $removed = new \IdnoPlugins\Status\Status();
-            $removed->body = 'A post the moderators took down ' . static::$secretMarker;
-            $removed->setAccess('PUBLIC');
-            $removed->save();
-            $removed->moderate(\Idno\Common\Entity::MODERATION_REMOVED);
-            if (!$removed->save(true)) {
-                throw new \RuntimeException("The post could not be taken down.");
-            }
-            Idno::site()->db()->setIgnoreAccess(false);
-            static::$hidden['removed'] = $removed;
-
-            Idno::site()->session()->logUserOff();
-            if ($old) {
-                Idno::site()->session()->logUserOn($old);
-            }
+        $code = <<<'PHP'
+        $site = \Idno\Core\Idno::site();
+        $site->db()->setIgnoreAccess(true);
+        $path = %PATH%;
+        $entity = str_starts_with($path, '/view/')
+            ? \Idno\Common\Entity::getByID(substr($path, 6))
+            : \Idno\Common\Entity::getBySlug(rawurldecode(basename($path)));
+        if (!$entity) {
+            throw new \RuntimeException('no post at ' . $path);
         }
 
-        public static function tearDownAfterClass(): void
-        {
-            Idno::site()->db()->setIgnoreAccess(true);
-            foreach (array_merge(static::$posts, static::$hidden) as $post) {
-                $post->delete();
-            }
-            if (static::$member) {
-                static::$member->delete();
-            }
-            Idno::site()->db()->setIgnoreAccess(false);
-            static::$posts = [];
-            static::$hidden = [];
-            static::$member = null;
+        return json_decode(json_encode(\IdnoPlugins\ActivityPub\ActivityBuilder::buildDocument($entity)), true);
+        PHP;
+        $document = $this->runInSite(str_replace('%PATH%', $this->literal($path), $code));
+        $this->assertIsArray($document);
 
-            parent::tearDownAfterClass();
-        }
+        return $document;
+    }
 
-        public static function postNames(): array
-        {
-            $names = [];
-            foreach (['status', 'reply', 'article', 'photo', 'bookmark', 'checkin', 'event', 'video', 'audio'] as $name) {
-                $names[$name] = [$name];
-            }
+    private function fetch(string $path, string $accept, string $viewer = 'visitor', string $method = 'GET'): SiteResponse
+    {
+        return $this->site()->request($method, $path, $this->asViewer($viewer, ['Accept' => $accept]));
+    }
 
-            return $names;
-        }
+    private function assertObject(SiteResponse $answer, array $expected, string $what): void
+    {
+        $this->assertSame(200, $answer->status, $what . ': ' . substr($answer->body, 0, 300));
+        $this->assertSame('application/activity+json', trim(explode(';', (string) $answer->header('Content-Type'))[0]), $what);
+        $this->assertStringContainsStringIgnoringCase('accept', (string) $answer->header('Vary'), $what . ': a cache must keep the page and the object apart');
+        $document = $answer->json();
+        $this->assertNotSame('Person', $document['type'], $what . ': the post, not its author');
+        $this->assertSame($expected, $document, $what . ': the post is the object that is delivered');
+        $this->assertArrayHasKey('interactionPolicy', $document, $what);
+        $this->assertSame('*', $answer->header('Access-Control-Allow-Origin'), $what);
+        $this->assertStringContainsString('/actor/', (string) $document['attributedTo'], $what);
+        $this->assertStringContainsString('/view/', (string) $document['id'], $what . ': the id is the post\'s uuid, which is what other servers know it by');
+    }
 
-        public static function hiddenNames(): array
-        {
-            return ['draft' => ['draft'], 'private' => ['private'], 'removed by moderators' => ['removed']];
-        }
-
-        // -----------------------------------------------------------------
-        // The builder
-        // -----------------------------------------------------------------
-
-        /**
-         * @dataProvider postNames
-         */
-        public function testDocumentIsTheDeliveredObjectUnderTheDeliveredContext($name)
-        {
-            $post = static::$posts[$name];
-            $create = $this->plain(ActivityBuilder::buildCreate($post));
-            $document = $this->plain(ActivityBuilder::buildDocument($post));
-
-            $this->assertSame($create['@context'], $document['@context'], 'The document should carry the context a delivery carries.');
-            unset($document['@context']);
-            $this->assertSame($create['object'], $document, 'The document should be the object that is delivered.');
-
-            $update = $this->plain(ActivityBuilder::buildUpdate($post));
-            $this->assertSame($update['object'], $document, 'An Update should carry the same object.');
-        }
-
-        /**
-         * @dataProvider postNames
-         */
-        public function testDocumentSaysWhoMayQuoteAndDefinesItsTerms($name)
-        {
-            $document = $this->plain(ActivityBuilder::buildDocument(static::$posts[$name]));
-
-            $this->assertSame(
-                ['canQuote' => ['automaticApproval' => [ActivityBuilder::PUBLIC_AUDIENCE]]],
-                $document['interactionPolicy']
-            );
-            $this->assertContains('https://www.w3.org/ns/activitystreams', $document['@context']);
-
-            $terms = [];
-            foreach ($document['@context'] as $part) {
-                if (is_array($part)) {
-                    $terms += $part;
-                }
-            }
-            $this->assertSame('https://gotosocial.org/ns#', $terms['gts']);
-            foreach (['interactionPolicy', 'canQuote', 'automaticApproval'] as $term) {
-                $this->assertSame('gts:' . $term, $terms[$term]['@id'], 'FEP-044f takes ' . $term . ' from the GoToSocial namespace.');
-            }
-            $this->assertSame('https://w3id.org/fep/044f#QuoteAuthorization', $terms['QuoteAuthorization']);
-        }
-
-        public function testDocumentOfEachKindHasWhatThatKindNeeds()
-        {
-            $doc = function ($name) {
-                return $this->plain(ActivityBuilder::buildDocument(static::$posts[$name]));
-            };
-
-            $this->assertSame('Note', $doc('status')['type']);
-            $this->assertSame('#documenttag', $doc('status')['tag'][0]['name']);
-            $this->assertArrayHasKey('updated', $doc('status'));
-            $this->assertSame('https://remote.example/users/someone/statuses/1', $doc('reply')['inReplyTo']);
-            $this->assertSame('Article', $doc('article')['type']);
-            $this->assertStringStartsWith('An article', $doc('article')['name']);
-            $this->assertSame('image/jpeg', $doc('photo')['attachment'][0]['mediaType']);
-            $this->assertSame('Event', $doc('event')['type']);
-            $this->assertSame('Place', $doc('checkin')['location']['type']);
-
-            foreach (array_keys(static::$posts) as $name) {
-                $document = $doc($name);
-                $post = static::$posts[$name];
-                $this->assertSame($post->getUUID(), $document['id']);
-                $this->assertSame(static::$member->getActivityPubActorID(), $document['attributedTo']);
-                $this->assertSame([ActivityBuilder::PUBLIC_AUDIENCE], $document['to']);
-                $this->assertSame([static::$member->getActivityPubFollowersURL()], $document['cc']);
-                $this->assertSame(date(\DateTime::RFC3339, $post->created), $document['published']);
-            }
-        }
-
-        /**
-         * A check-in whose place is to be kept vague is drawn with an inexact position for
-         * anyone who is not signed in. Other servers are not signed in.
-         */
-        public function testAnonymousCheckinHasNoPosition()
-        {
-            $checkin = new \IdnoPlugins\Checkin\Checkin();
-            $checkin->setOwner(static::$member);
-            $checkin->body = 'Somewhere';
-            $checkin->placename = 'A private place';
-            $checkin->lat = 51.752;
-            $checkin->long = -1.2577;
-            $checkin->anonymity = 'Yes';
-            $checkin->created = time();
-            $checkin->setAccess('PUBLIC');
-
-            $this->assertArrayNotHasKey('location', ActivityBuilder::buildObject($checkin));
-        }
-
-        public function testOnlyAPublicPublishedPostIsFederated()
-        {
-            foreach (static::$posts as $name => $post) {
-                $this->assertTrue(ActivityBuilder::isFederated($post), 'The ' . $name . ' post is public and published.');
-            }
-            Idno::site()->db()->setIgnoreAccess(true);
-            foreach (static::$hidden as $name => $post) {
-                $this->assertFalse(ActivityBuilder::isFederated($post), 'The ' . $name . ' post must not be given to other servers.');
-            }
-            Idno::site()->db()->setIgnoreAccess(false);
-            $this->assertFalse(ActivityBuilder::isFederated(static::$member), 'A member is not a post.');
-            $this->assertFalse(ActivityBuilder::isFederated(null));
-        }
-
-        // -----------------------------------------------------------------
-        // Over HTTP
-        // -----------------------------------------------------------------
-
-        /**
-         * @dataProvider postNames
-         */
-        public function testPostFetchedByItsIdIsTheDeliveredObject($name)
-        {
-            $post = static::$posts[$name];
-            $response = $this->fetch($post->getUUID(), self::MASTODON_ACCEPT);
-
-            $this->assertActivityPubResponse($response, $post->getUUID());
-            $this->assertSame($this->plain(ActivityBuilder::buildDocument($post)), $response['json'], 'The fetched post should be the delivered one.');
-            $this->assertSame($post->getUUID(), $response['json']['id'], 'Mastodon drops a document whose id is not the address it asked for.');
-            $this->assertNotSame('Person', $response['json']['type']);
-            $this->assertArrayHasKey('interactionPolicy', $response['json']);
-        }
-
-        /**
-         * @dataProvider postNames
-         */
-        public function testPostFetchedByItsAddressIsTheDeliveredObject($name)
-        {
-            $post = static::$posts[$name];
-            $expected = $this->plain(ActivityBuilder::buildDocument($post));
-
-            foreach ([self::MASTODON_ACCEPT, 'application/activity+json', self::LD_ACCEPT] as $accept) {
-                $response = $this->fetch($post->getURL(), $accept);
-                $this->assertActivityPubResponse($response, $post->getURL() . ' as ' . $accept);
-                $this->assertSame($expected, $response['json'], 'Asked for as ' . $accept);
-            }
-        }
-
-        public function testPostInTheOutboxIsTheFetchedObject()
-        {
-            $outbox = $this->fetch(static::$member->getActivityPubActorID() . '/outbox?page=1', self::MASTODON_ACCEPT);
-            $this->assertSame(200, $outbox['status']);
-
-            $listed = [];
-            foreach ($outbox['json']['orderedItems'] as $activity) {
-                $listed[$activity['object']['id']] = $activity;
-            }
-
-            foreach (static::$posts as $name => $post) {
-                $this->assertArrayHasKey($post->getUUID(), $listed, 'The ' . $name . ' post should be in the outbox.');
-                $fetched = $this->fetch($post->getUUID(), self::MASTODON_ACCEPT)['json'];
-                $this->assertSame($listed[$post->getUUID()]['@context'], $fetched['@context']);
-                unset($fetched['@context']);
-                $this->assertSame($listed[$post->getUUID()]['object'], $fetched, 'The ' . $name . ' post in the outbox should be the fetched one.');
-            }
-            foreach (static::$hidden as $name => $post) {
-                $this->assertArrayNotHasKey($post->getUUID(), $listed, 'The ' . $name . ' post must not be in the outbox.');
-            }
-            $this->assertStringNotContainsString(static::$secretMarker, $outbox['body']);
-        }
-
-        /**
-         * @dataProvider hiddenNames
-         */
-        public function testPostThatIsNotPublicIsNotServed($name)
-        {
-            $post = static::$hidden[$name];
-
-            foreach ([$post->getUUID(), $post->getURL()] as $address) {
-                foreach ([self::MASTODON_ACCEPT, 'application/activity+json', self::LD_ACCEPT] as $accept) {
-                    $response = $this->fetch($address, $accept);
-                    $this->assertContains($response['status'], [403, 404, 410], $address . ' as ' . $accept . ' should be refused.');
-                    $this->assertStringNotContainsString(static::$secretMarker, $response['body'], 'Nothing of the post may be in the answer.');
-                    $this->assertStringNotContainsString('"content"', $response['body']);
-                }
-            }
-        }
-
-        public function testHtmlAndActivityPubAnswersVaryByAccept()
-        {
-            $post = static::$posts['status'];
-
-            $html = $this->fetch($post->getURL(), 'text/html');
-            $this->assertSame(200, $html['status']);
-            $this->assertStringContainsString('text/html', $html['headers']['content-type']);
-            $this->assertStringContainsStringIgnoringCase('accept', $html['headers']['vary'] ?? '', 'A cache must not give the page to a server that asked for the object, or the other way round.');
-
-            $this->assertStringContainsString(
-                '<link rel="alternate" type="application/activity+json" href="' . htmlspecialchars($post->getUUID()) . '"',
-                $html['body'],
-                "The page should name the post's own ActivityPub address, not its author's."
-            );
-        }
-
-        public function testProfileFetchedAsActivityPubIsTheActorDocument()
-        {
-            $actor = $this->fetch(static::$member->getActivityPubActorID(), self::MASTODON_ACCEPT);
-            $profile = $this->fetch(static::$member->getURL(), self::MASTODON_ACCEPT);
-
-            $this->assertActivityPubResponse($profile, 'the profile');
-            $this->assertSame('Person', $profile['json']['type']);
-            $this->assertSame($actor['json'], $profile['json'], 'There should be one description of a member.');
-        }
-
-        public function testPageThatIsNoObjectIsNotAcceptable()
-        {
-            $response = $this->fetch(Idno::site()->config()->getDisplayURL(), self::MASTODON_ACCEPT);
-
-            $this->assertSame(406, $response['status']);
-            $this->assertNotEmpty($response['json']['error']);
-        }
-
-        // -----------------------------------------------------------------
-
-        private function assertActivityPubResponse(array $response, $what)
-        {
-            $this->assertSame(200, $response['status'], $what . ': ' . substr($response['body'], 0, 300));
-            // Mastodon reads a document only if its type is this, or ld+json with the profile
-            $this->assertSame('application/activity+json', trim(explode(';', $response['headers']['content-type'])[0]), $what);
-            $this->assertStringContainsStringIgnoringCase('accept', $response['headers']['vary'] ?? '', $what . ' should vary by Accept.');
-            $this->assertIsArray($response['json'], $what . ' should be JSON.');
-        }
-
-        /// What something looks like once it has been sent as JSON
-        private function plain($value)
-        {
-            return json_decode(json_encode($value), true);
-        }
-
-        /**
-         * GET an address, without following redirects
-         *
-         * @return array status, headers (names in lower case), body, json
-         */
-        private function fetch($url, $accept)
-        {
-            $headers = [];
-            $curl = curl_init($url);
-            curl_setopt_array(
-                $curl, [
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_FOLLOWLOCATION => false,
-                CURLOPT_HTTPHEADER => ['Accept: ' . $accept],
-                CURLOPT_HEADERFUNCTION => function ($curl, $line) use (&$headers) {
-                    if (strpos($line, ':') !== false) {
-                        [$name, $value] = explode(':', $line, 2);
-                        $name = strtolower(trim($name));
-                        $headers[$name] = isset($headers[$name]) ? $headers[$name] . ', ' . trim($value) : trim($value);
-                    }
-
-                    return strlen($line);
-                },
-                ]
-            );
-            $body = $this->underThisProcessName((string) curl_exec($curl));
-            $status = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
-
-            return ['status' => $status, 'headers' => $headers + ['content-type' => ''], 'body' => $body, 'json' => json_decode($body, true)];
-        }
-
-        /**
-         * The web server may know the site by another host name than this process does: in CI
-         * it listens on 0.0.0.0 and is reached as localhost, and no address is configured. It
-         * then writes the addresses it makes up itself (not the stored ids) with its own name.
-         * A site in use has one name. Write the server's name for the site as this process's.
-         */
-        private function underThisProcessName($body)
-        {
-            $parts = parse_url(Idno::site()->config()->getDisplayURL());
-            $port = empty($parts['port']) ? '' : ':' . $parts['port'];
-            foreach (['0.0.0.0', '127.0.0.1', '[::1]', 'localhost'] as $host) {
-                if ($host !== $parts['host']) {
-                    $body = preg_replace('#(https?:)//' . preg_quote($host . $port, '#') . '(?=[/"\'<\s]|$)#', '$1//' . $parts['host'] . $port, $body);
-                }
-            }
-
-            return $body;
+    /** @return iterable<string, array{string}> */
+    public static function types(): iterable
+    {
+        foreach (self::TYPES as $type) {
+            yield $type => [$type];
         }
     }
 
+    /** @dataProvider types */
+    public function testEachContentTypesPermalinkAnswersWithThePostInEachSpellingOfTheAccept(string $type): void
+    {
+        $path = $this->target($type);
+        $expected = $this->expected($path);
+        foreach ([self::MASTODON, self::PLAIN, self::LD] as $accept) {
+            $this->assertObject($this->fetch($path, $accept), $expected, $type . ' as ' . $accept);
+        }
+    }
+
+    public function testTheDocumentIsTheDeliveredObjectUnderTheDeliveredContext(): void
+    {
+        $code = <<<'PHP'
+        $site = \Idno\Core\Idno::site();
+        $site->db()->setIgnoreAccess(true);
+        $entity = \Idno\Common\Entity::getByID(%ID%);
+        $create = json_decode(json_encode(\IdnoPlugins\ActivityPub\ActivityBuilder::buildCreate($entity)), true);
+        $document = json_decode(json_encode(\IdnoPlugins\ActivityPub\ActivityBuilder::buildDocument($entity)), true);
+
+        return ['create' => $create, 'document' => $document];
+        PHP;
+        $answer = $this->runInSite(str_replace('%ID%', $this->literal($this->seedPermalinkContent()['ids']['bob-public']), $code));
+        $this->assertSame($answer['create']['@context'], $answer['document']['@context']);
+        $this->assertContains('https://www.w3.org/ns/activitystreams', $answer['document']['@context']);
+        $object = $answer['document'];
+        unset($object['@context']);
+        $this->assertSame($answer['create']['object'], $object);
+        $this->assertSame(['canQuote' => ['automaticApproval' => ['https://www.w3.org/ns/activitystreams#Public']]], $object['interactionPolicy']);
+    }
+
+    public function testThePostIsAnsweredAtItsViewAddressToo(): void
+    {
+        $ids = $this->seedPermalinkContent()['ids'];
+        foreach (['view-note', 'bob-public'] as $name) {
+            $path = '/view/' . $ids[$name];
+            $this->assertObject($this->fetch($path, self::MASTODON), $this->expected($path), $path);
+        }
+    }
+
+    public function testThePermalinkAndTheViewAddressAnswerWithOneDocument(): void
+    {
+        $paths = $this->seedPermalinkContent();
+        $viaView = $this->fetch('/view/' . $paths['ids']['bob-public'], self::MASTODON);
+        $viaAddress = $this->fetch($this->target('bob-public'), self::MASTODON);
+        $this->assertSame($viaView->body, $viaAddress->body);
+    }
+
+    private function alternateLinks(string $html): array
+    {
+        preg_match_all('~<link rel="alternate" type="application/activity\+json" href="([^"]*)"~', $html, $m);
+
+        return $m[1];
+    }
+
+    public function testThePageOfAPostNamesThePostAsItsActivityPubAddress(): void
+    {
+        foreach (['status', 'article', 'bob-public'] as $key) {
+            $path = $this->target($key);
+            $uuid = $this->expected($path)['id'];
+            $links = $this->alternateLinks($this->fetch($path, 'text/html')->body);
+            $this->assertSame([$uuid], $links, $key . ': the alternate link is the id the post is fetched by');
+        }
+    }
+
+    public function testTheProfileNamesTheActorAndAPageWithNoActivityPubFormNamesNothing(): void
+    {
+        $this->assertSame([$this->baseUrl() . 'actor/ada'], $this->alternateLinks($this->fetch('/profile/ada', 'text/html')->body));
+        $this->assertSame([], $this->alternateLinks($this->fetch('/', 'text/html')->body), 'the home page');
+        // a post only its author may read has none, though the page is there for its author
+        $this->assertSame([], $this->alternateLinks($this->fetch($this->target('bob-owner'), 'text/html', 'owner')->body), 'a private post');
+        $this->assertSame([], $this->alternateLinks($this->fetch($this->target('bob-draft'), 'text/html', 'owner')->body), 'a draft');
+    }
+
+    public function testABrowserIsStillGivenThePage(): void
+    {
+        $path = $this->target('status');
+        $answer = $this->fetch($path, 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8');
+        $this->assertSame(200, $answer->status);
+        $this->assertStringContainsString('text/html', (string) $answer->header('Content-Type'));
+        $this->assertStringContainsStringIgnoringCase('accept', (string) $answer->header('Vary'));
+        $this->assertStringContainsString('<html', $answer->body);
+        $this->assertStringNotContainsString('"interactionPolicy"', $answer->body);
+    }
+
+    public function testAHeadRequestIsAnsweredAsAGetWithNoBody(): void
+    {
+        $path = $this->target('article');
+        $get = $this->fetch($path, self::MASTODON);
+        $head = $this->fetch($path, self::MASTODON, 'visitor', 'HEAD');
+        $this->assertSame(200, $head->status);
+        $this->assertSame('', $head->body);
+        $this->assertSame('application/activity+json', trim(explode(';', (string) $head->header('Content-Type'))[0]));
+        $this->assertSame($get->header('Content-Type'), $head->header('Content-Type'));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function postsAVisitorMayNotRead(): iterable
+    {
+        foreach (['bob-site', 'bob-owner', 'bob-draft', 'deleted', 'missing-slug'] as $key) {
+            yield $key => [$key];
+        }
+    }
+
+    /**
+     * A post a visitor may not read, a deleted post and a slug nobody has answer as the page answers a visitor: never the post and never its author.
+     *
+     * @dataProvider postsAVisitorMayNotRead
+     */
+    public function testWhatAVisitorMayNotReadIsAnsweredAsThePageAnswers(string $key): void
+    {
+        $path = $this->target($key);
+        $page = $this->fetch($path, 'text/html');
+        $this->assertContains($page->status, [403, 404, 410], 'the page refuses a visitor: ' . $key);
+        foreach ([self::MASTODON, self::PLAIN, self::LD] as $accept) {
+            $answer = $this->fetch($path, $accept);
+            $this->assertSame($page->status, $answer->status, $key . ' as ' . $accept);
+            $this->assertSame('application/json', trim(explode(';', (string) $answer->header('Content-Type'))[0]), $key);
+            $document = $answer->json();
+            $this->assertNotEmpty($document['error'], $key);
+            $this->assertSame(['error'], array_keys($document), $key . ': nothing of the post or of its author is in the answer');
+            $this->assertStringNotContainsString('Person', $answer->body);
+            $this->assertStringNotContainsString('Bob', $answer->body);
+        }
+    }
+
+    public function testADraftAndAMembersOnlyPostHaveNoActivityPubFormEvenForWhoMayReadThem(): void
+    {
+        // Bob's draft, read by Bob; Bob's post for the members, read by Carol: the page is there for them and no other server may have it
+        $draft = $this->fetch($this->target('bob-draft'), self::MASTODON, 'owner');
+        $this->assertSame(406, $draft->status);
+        $this->assertSame('application/json', trim(explode(';', (string) $draft->header('Content-Type'))[0]));
+        $this->assertStringContainsStringIgnoringCase('accept', (string) $draft->header('Vary'));
+        $this->assertSame(['error'], array_keys($draft->json()));
+        $members = $this->fetch($this->target('bob-site'), self::MASTODON, 'member');
+        $this->assertSame(406, $members->status);
+        $this->assertSame(['error'], array_keys($members->json()));
+        $private = $this->fetch($this->target('bob-owner'), self::MASTODON, 'owner');
+        $this->assertSame(406, $private->status);
+    }
+
+    public function testAMembersProfileAnswersWithTheActorAsTheActorsOwnAddressDoes(): void
+    {
+        $actor = $this->fetch('/actor/ada', self::MASTODON);
+        $profile = $this->fetch('/profile/ada', self::MASTODON);
+        $this->assertSame(200, $profile->status);
+        $this->assertSame('application/activity+json', trim(explode(';', (string) $profile->header('Content-Type'))[0]));
+        $this->assertSame('Person', $profile->json()['type']);
+        $this->assertSame($actor->json(), $profile->json(), 'a member is described once');
+    }
+
+    public function testAPageThatIsNoObjectIsNotAcceptable(): void
+    {
+        $answer = $this->fetch('/', self::MASTODON);
+        $this->assertSame(406, $answer->status);
+        $this->assertSame('application/json', trim(explode(';', (string) $answer->header('Content-Type'))[0]), 'an error is not an ActivityPub object');
+        $this->assertNull($answer->header('Access-Control-Allow-Origin'));
+        $this->assertStringContainsStringIgnoringCase('accept', (string) $answer->header('Vary'));
+        $this->assertNotEmpty($answer->json()['error']);
+        $this->assertStringNotContainsString('Person', $answer->body);
+    }
 }

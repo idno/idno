@@ -1,0 +1,9 @@
+status 200
+content-type: application/json
+
+{
+    "default_feed_content": [
+        "photos",
+        "statusupdates"
+    ]
+}

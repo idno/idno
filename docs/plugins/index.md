@@ -1,8 +1,12 @@
 # Idno Plugins
 
-Plugins add features to Idno: kinds of post, connections to other networks, and tools for running your site.
+A plugin adds a feature to your site: a kind of post, a connection to another network, or a tool for running the site.
+You turn them on and off on the Plugins page of the administration (see
+[Plugins and themes](../admin/plugins-and-themes.md)).
 
-* [Official plugins](project.md): the plugins that come with Idno, and what each one does.
-* [Community plugins](community.md): plugins written by other people.
-* [Plugins and themes](../admin/plugins-and-themes.md): turning plugins on and off, and installing new ones.
-* [Writing plugins](../developers/plugins/index.md): making a plugin of your own.
+* [Official plugins](project.md): every plugin that comes with Idno, in one list, and which are on for a new site.
+* [Content types](content-types.md): each kind of post, and how it appears on the fediverse and on the AT Protocol.
+* [Atmosphere](atmosphere.md): saving members' posts to their own AT Protocol accounts.
+* [Portfolios](portfolios.md): lists of a member's posts.
+* [Video](video.md): posting videos from other services.
+* [Community plugins](community.md): plugins made by other people.

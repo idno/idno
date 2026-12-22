@@ -1,0 +1,5 @@
+<a href="{{ site_url() }}admin/homepage/"
+   class="idno-admin-nav-item{% if path_matches('/admin/homepage/') %} active{% endif %}">
+    {{ idno_include('shell/icon', {icon: 'home'}) }}
+    <span>{{ t('Homepage content') }}</span>
+</a>

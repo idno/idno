@@ -1,0 +1,304 @@
+# Translation template for atmosphere.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: atmosphere\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 06:52+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ./Http/AccountController.php:74
+#: ./Http/AdminController.php:59
+#: ./templates/classic/atmosphere/account/menu.tpl.php:5
+#: ./templates/classic/atmosphere/account/settings.tpl.php:5
+#: ./templates/classic/atmosphere/admin/menu.tpl.php:5
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:5
+#: ./templates/default/atmosphere/account/menu.html.twig:4
+#: ./templates/default/atmosphere/account/settings.html.twig:1
+#: ./templates/default/atmosphere/admin/menu.html.twig:4
+#: ./templates/default/atmosphere/admin/settings.html.twig:1
+msgid "Atmosphere"
+msgstr ""
+
+#: ./Http/AccountController.php:100
+#: ./Http/AccountController.php:244
+#: ./templates/classic/atmosphere/account/settings.tpl.php:23
+#: ./templates/default/atmosphere/account/settings.html.twig:16
+msgid "Syncing is not currently available. A site administrator needs to enable it before you can connect."
+msgstr ""
+
+#: ./Http/AccountController.php:105
+msgid "Please enter your AT Protocol handle."
+msgstr ""
+
+#: ./Http/AccountController.php:111
+msgid "That is not a valid AT Protocol handle. A handle looks like yourname.bsky.social."
+msgstr ""
+
+#: ./Http/AccountController.php:120
+#, php-format
+msgid "Failed to start authentication: %s"
+msgstr ""
+
+#: ./Http/AccountController.php:144
+msgid "Your choice has been saved."
+msgstr ""
+
+#: ./Http/AccountController.php:165
+msgid "Your server did not approve the connection."
+msgstr ""
+
+#: ./Http/AccountController.php:167
+#: ./Http/AccountController.php:192
+msgid "Invalid authentication state. Please try again."
+msgstr ""
+
+#: ./Http/AccountController.php:175
+msgid "No authorization code received."
+msgstr ""
+
+#: ./Http/AccountController.php:184
+#, php-format
+msgid "Authentication failed: %s"
+msgstr ""
+
+#: ./Http/AccountController.php:190
+msgid "Authentication session expired. Please try again."
+msgstr ""
+
+#: ./Http/AccountController.php:194
+#, php-format
+msgid "Successfully connected to your AT Protocol account (%s)."
+msgstr ""
+
+#: ./Http/AccountController.php:213
+msgid "Disconnected from your AT Protocol account."
+msgstr ""
+
+#: ./Http/AccountController.php:216
+#, php-format
+msgid "%d record could not be removed from your account before it was disconnected. It stays there until you remove it from your own account."
+msgid_plural "%d records could not be removed from your account before it was disconnected. They stay there until you remove them from your own account."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./Http/AccountController.php:241
+msgid "This site is private, so its posts are not synced to a PDS."
+msgstr ""
+
+#: ./Http/AccountController.php:247
+msgid "Not connected to an AT Protocol account."
+msgstr ""
+
+#: ./Http/AccountController.php:250
+#, php-format
+msgid "Failed to create publication record: %s"
+msgstr ""
+
+#: ./Http/AccountController.php:253
+msgid "No content found to backfill."
+msgstr ""
+
+#: ./Http/AccountController.php:257
+#, php-format
+msgid "Backfill started: %d post queued for sync to your account. It will be processed in the background."
+msgid_plural "Backfill started: %d posts queued for sync to your account. They will be processed in the background."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./Http/AccountController.php:264
+#, php-format
+msgid "Backfill complete: %d post processed."
+msgid_plural "Backfill complete: %d posts processed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: ./Http/AdminController.php:46
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:17
+#: ./templates/default/atmosphere/admin/settings.html.twig:10
+msgid "This setting is fixed by the site's configuration."
+msgstr ""
+
+#: ./Http/AdminController.php:51
+msgid "Syncing to the Atmosphere is on for this site. Members can now connect their accounts from their account settings."
+msgstr ""
+
+#: ./Http/AdminController.php:52
+msgid "Syncing to the Atmosphere is off."
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:9
+#: ./templates/default/atmosphere/account/settings.html.twig:3
+msgid "Save what you publish here to your own account on the Atmosphere, the network of apps built on the AT Protocol (Bluesky is the best known). When you connect your account, your articles will also appear on apps like <a href=\"https://leaflet.pub\">Leaflet</a>, <a href=\"https://frontpage.fyi\">Frontpage</a>, and other readers that support <a href=\"https://standard.site\">standard.site</a>."
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:12
+#: ./templates/default/atmosphere/account/settings.html.twig:6
+msgid "Your content stays on your site &mdash; syncing just makes it discoverable in more places."
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:15
+#: ./templates/default/atmosphere/account/settings.html.twig:10
+msgid "Status updates, videos, audio and photos are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are."
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:32
+#: ./templates/default/atmosphere/account/settings.html.twig:23
+msgid "Your connection has expired"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:33
+#: ./templates/default/atmosphere/account/settings.html.twig:24
+msgid "This site can no longer save your posts to your account, so nothing you publish is being synced. Disconnect below, then connect again. Afterwards, “Sync all my posts” will send what was missed."
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:35
+#: ./templates/default/atmosphere/account/settings.html.twig:26
+msgid "You're connected!"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:37
+#: ./templates/default/atmosphere/account/settings.html.twig:27
+msgid "New posts you publish will automatically be synced. You don't need to do anything else."
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:40
+#: ./templates/default/atmosphere/account/settings.html.twig:29
+#, php-format
+msgid "The last attempt to save a post to your account failed, on %s. It will be tried again the next time that post is saved. If this keeps happening, disconnect and connect again."
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:44
+#: ./templates/default/atmosphere/account/settings.html.twig:33
+#, php-format
+msgid "What the server answered: %s"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:48
+#: ./templates/classic/atmosphere/account/settings.tpl.php:48
+#: ./templates/default/atmosphere/account/settings.html.twig:37
+msgid "Show technical details"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:48
+msgid "Hide technical details"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:51
+msgid "Your identity"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:53
+msgid "Server"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:59
+#: ./templates/default/atmosphere/account/settings.html.twig:53
+msgid "Are you sure you want to disconnect? Your posts will stop syncing."
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:60
+#: ./templates/default/atmosphere/account/settings.html.twig:54
+msgid "Disconnect"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:67
+#: ./templates/default/atmosphere/account/settings.html.twig:60
+msgid "Bluesky"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:74
+#: ./templates/default/atmosphere/account/settings.html.twig:67
+msgid "Also post my status updates, videos, audio and photos to Bluesky"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:77
+#: ./templates/default/atmosphere/account/settings.html.twig:69
+msgid "Your followers on Bluesky will see each one as a post, with a link back here where one is needed. If you turn this off, nothing more is posted there; posts already there stay until you delete them here or there."
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:78
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:36
+#: ./templates/default/atmosphere/account/settings.html.twig:71
+#: ./templates/default/atmosphere/admin/settings.html.twig:24
+msgid "Save"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:84
+#: ./templates/default/atmosphere/account/settings.html.twig:76
+msgid "Sync older posts"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:86
+#: ./templates/default/atmosphere/account/settings.html.twig:77
+msgid "Already have posts on this site? You can sync them all at once. Posts that have already been synced will be skipped, so it's safe to run this more than once."
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:91
+#: ./templates/default/atmosphere/account/settings.html.twig:82
+msgid "This will sync all your existing posts. Continue?"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:92
+#: ./templates/default/atmosphere/account/settings.html.twig:83
+msgid "Sync all my posts"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:101
+#: ./templates/default/atmosphere/account/settings.html.twig:91
+msgid "Get started"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:103
+#: ./templates/default/atmosphere/account/settings.html.twig:92
+msgid "To start syncing, enter the handle for your AT Protocol account (this is usually your Bluesky handle, like <strong>yourname.bsky.social</strong>). You'll be taken to your server to approve the connection, then brought back here."
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:110
+#: ./templates/default/atmosphere/account/settings.html.twig:99
+msgid "Your handle"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:117
+#: ./templates/default/atmosphere/account/settings.html.twig:102
+msgid "Connect"
+msgstr ""
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:122
+#: ./templates/default/atmosphere/account/settings.html.twig:104
+msgid "Don't have one? You can create a free account at <a href=\"https://bsky.app\">bsky.app</a> or any AT Protocol provider."
+msgstr ""
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:8
+#: ./templates/default/atmosphere/admin/settings.html.twig:3
+msgid "Lets members save what they publish here to their own account on the Atmosphere, the network of apps built on the AT Protocol (Bluesky is the best known). Articles become <a href=\"https://standard.site\">standard.site</a> documents, which apps like Leaflet and Frontpage read."
+msgstr ""
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:12
+#: ./templates/default/atmosphere/admin/settings.html.twig:7
+msgid "Site-wide setting"
+msgstr ""
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:14
+#: ./templates/default/atmosphere/admin/settings.html.twig:8
+msgid "Turn syncing to the Atmosphere on or off for this site. When it is on, members can connect their own AT Protocol accounts from their account settings."
+msgstr ""
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:32
+#: ./templates/default/atmosphere/admin/settings.html.twig:19
+msgid "Sync members' posts to the Atmosphere"
+msgstr ""
+
+#: ./templates/default/atmosphere/account/settings.html.twig:40
+msgid "Your identity:"
+msgstr ""
+
+#: ./templates/default/atmosphere/account/settings.html.twig:44
+msgid "Server:"
+msgstr ""
+

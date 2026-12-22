@@ -9,42 +9,33 @@
 
 namespace Idno\Core {
 
+    /**
+     * Draws links and forms that change something when clicked, with the form token filled in.
+     *
+     * A link that deletes or changes a post must be sent as a POST with the session's form token, not as a
+     * plain link a stranger could point you at. `createLink()` draws such a link, `createForm()` wraps your own
+     * fields in a signed form, and `signForm()` gives you just the token field.
+     */
     class Actions extends \Idno\Core\Bonita\Forms
     {
 
         /**
-         *  Gatekeeper function that validates input forms and prevents csrf attacks.
-         *  Call this from your form action code.
-         *
-         * @param  string  $targetURL                 The URL of the form action that brought us here.
-         * @param  boolean $haltExecutionOnBadRequest If set to true, the function halts all execution if the form doesn't validate. (True by default.)
-         * @return true|false
-         */
-        public static function validateToken($action = '', $haltExecutionOnBadRequest = true)
-        {
-            if (Idno::site()->session()->isAPIRequest()) {
-                return true;
-            }
-
-            return parent::validateToken($action, $haltExecutionOnBadRequest);
-        }
-
-        /**
-         * Creates an action link that will submit via POST to the page
-         * specified at $pageurl with the data specified in $data
+         * Draws a link that submits a hidden form to $pageurl with the data in $data.
          *
          * @param  string $pageurl URL of the page to point to
          * @param  string $label   The text of the link
          * @param  array  $data    Array of name:value pairs that will be submitted to $pageurl
-         * @param  array  $options Array of options for future use (optional)
-         * @return string
+         * @param  array  $options Overrides for the drawn link: `class`, `title`, `method` (see linkMethod()),
+         *                         `confirm` (true asks first) and `confirm-text` (the question asked).
+         * @return string The link's HTML.
          */
         function createLink($pageurl, $label, $data = array(), $options = array())
         {
-            $params = array('url' => $pageurl, 'label' => $label, 'data' => $data, 'class' => '', 'confirm' => false, 'confirm-text' => 'Are you sure?', 'title' => '');
+            $params = array('url' => $pageurl, 'label' => $label, 'data' => $data, 'class' => '', 'confirm' => false, 'confirm-text' => \Idno\Core\Idno::site()->language()->_('Are you sure?'), 'title' => '');
             $params = array_merge($params, $options);
 
-            return site()->template()->__($params)->draw('forms/link');
+            // drawn on a copy: the variables of the link stay off the site's template object
+            return (clone site()->template())->__($params)->draw('forms/link');
         }
 
         /**
@@ -67,30 +58,36 @@ namespace Idno\Core {
             if ($method === 'GET') {
                 return 'GET';
             }
-            if ($method !== '' && $method !== 'POST' && empty($logged[$method])) {
-                $logged[$method] = true;
-                site()->logging()->warning('An action link was asked for with the method ' . preg_replace('/[^A-Z]/', '?', substr($method, 0, 16)) . ', which a browser cannot send from a link or a form. It was drawn as a POST.');
+            if ($method !== '' && $method !== 'POST') {
+                $name = preg_replace('/[^A-Z]/', '?', substr($method, 0, 16));
+                if (empty($logged[$name])) {
+                    $logged[$name] = true;
+                    site()->logging()->warning('An action link was asked for with the method ' . $name . ', which a browser cannot send from a link or a form. It was drawn as a POST.');
+                }
             }
 
             return 'POST';
         }
 
         /**
-         * Creates a properly-signed POST form
+         * Draws a POST form that carries the form token and posts to $pageurl.
          *
-         * @param  string $pageurl URL of the page to point to
-         * @param  string $body    The body for the form
-         * @return type
+         * @param  string $pageurl URL of the page to post to
+         * @param  string $body    The HTML put inside the form, which the caller has already escaped
+         * @return string The form's HTML.
          */
         function createForm($pageurl, $body)
         {
-            return site()->template()->__(array('body' => $body))->draw('forms/action');
+            // drawn on a copy: the body stays off the site's template object. The form posts to $pageurl (the template reads
+            // `action` and `method`, which this once left to whatever an earlier draw had left on the site's template).
+            return (clone site()->template())->__(array('body' => $body, 'action' => $pageurl, 'method' => 'post'))->draw('forms/action');
         }
 
         /**
-         * Signs forms so that you don't need to use createForm if you don't want to.
+         * Draws only the hidden token fields, for a form you write yourself instead of using createForm().
          *
-         * @param string $pageurl The URL of the page we're signing for
+         * @param  string $pageurl The URL of the page the form posts to
+         * @return string The fields' HTML, to put inside your form.
          */
         function signForm($pageurl)
         {

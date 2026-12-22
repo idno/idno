@@ -22,6 +22,12 @@ class Delivery
      */
     public static function deliver(User $user, array $activity, string $inboxUrl): bool
     {
+        // Nothing is delivered in the name of a banned member but the Delete of a post that was taken down (a Delete is queued as nobody, so a ban made after it was queued does not drop it)
+        if ($user->isBanned() && ($activity['type'] ?? '') !== 'Delete') {
+            \Idno\Core\Idno::site()->logging()->debug('ActivityPub: This member is banned; nothing is delivered in their name');
+            return false;
+        }
+
         // A private site sends nothing, whenever the delivery was queued
         if (!Main::federates()) {
             \Idno\Core\Idno::site()->logging()->debug('ActivityPub: This site is private; nothing is delivered');
@@ -53,8 +59,6 @@ class Delivery
         }
 
         try {
-            // The inbox URL comes from the remote actor's profile: safeSend() refuses it, and
-            // anything it redirects to, if it is on this machine or its private network
             $response = Webservice::safeSend('post', $inboxUrl, $body, $headers);
 
             $httpCode = $response['response'] ?? 0;
@@ -75,17 +79,17 @@ class Delivery
 
     /**
      * Enqueue delivery of an activity to all of a user's followers' inboxes. With the
-     * asynchronous queue the worker makes the deliveries. Without it the queue runs each
-     * one at once, so they are all made here, inside the request, before this returns:
-     * that is logged as one warning for the activity, with the number of inboxes.
+     * asynchronous queue the worker makes the deliveries. Without it the queue runs each one
+     * at once, so they are all made here, inside the request, before this returns: that is
+     * logged as one warning for the activity, with the number of inboxes.
      *
      * @param User  $user     The local user whose followers should receive the activity
      * @param array $activity The activity to deliver
      */
     public static function deliverToFollowers(User $user, array $activity): void
     {
-        // Nothing new goes out in the name of a banned member, or of an account that is being deleted
-        if ($user->isBanned() || $user->isClosed()) {
+        // Nothing new goes out in the name of a banned member: only the Delete of a post, which takes content back
+        if ($user->isBanned() && ($activity['type'] ?? '') !== 'Delete') {
             return;
         }
 
@@ -94,7 +98,7 @@ class Delivery
             return;
         }
 
-        $inboxes = ActivityPubFollower::getUniqueInboxesForUser($user->getUUID());
+        $inboxes = ActivityPubFollower::getUniqueInboxesForUser($user);
 
         if (empty($inboxes)) {
             \Idno\Core\Idno::site()->logging()->debug('ActivityPub: No follower inboxes for user ' . $user->getHandle());
@@ -113,85 +117,85 @@ class Delivery
 
         foreach ($inboxes as $inbox) {
             \Idno\Core\Idno::site()->queue()->enqueue('default', 'activitypub/deliver', [
-                'user_uuid' => $user->getUUID(),
-                'activity'  => $activity,
-                'inbox'     => $inbox,
-            ], $user->getUUID());
+                'user_id'  => $user->getID(),
+                'activity' => $activity,
+                'inbox'    => $inbox,
+            ], ($activity['type'] ?? '') === 'Delete' || $user->isBanned() ? false : $user->getID()); // (an event queued as a banned member is dropped when it runs, and the Delete of a post must still go out when its author is banned after it was queued: it needs no one's session, deliver() signs it)
         }
     }
 
     /**
-     * Tell the servers of a local account's followers that the actor is gone: ONE Delete
-     * whose object is the actor (ActivityBuilder::buildActorDelete()), for each follower's
-     * inbox (a shared inbox once for each server). Called when the account is closed
-     * (the account/closed event), while it still has its key. The deliveries are SIGNED
-     * HERE and queued as they are to be sent (the inbox, the body and the signed headers:
-     * the event activitypub/deliver-signed, run as nobody), so the worker needs neither the
-     * account nor its key, which are gone by then. Once every delivery is handed over the
-     * account's follower records are removed; if one could not be queued they are kept.
-     * Without a queue worker the deliveries are made after the response.
+     * Tell the servers of a local account's followers that the actor is gone: ONE Delete whose object is the actor, signed with the account's key and
+     * sent to each follower's inbox (a shared inbox once for each server). The deliveries are SIGNED HERE and queued as they are to be sent (the inbox, the
+     * body and the signed headers), so they need neither the account nor its key when a worker runs them: the account is deleted by then. Then the
+     * account's follower records are removed once the deliveries are handed over. With the synchronous queue the deliveries are made after the response. Nothing is sent when the account has no key (it never federated) or no followers.
      *
-     * Nothing is sent from a private site, or for an account with no key or no followers.
-     * A signature is dated when it is made, and servers accept a date within twelve hours:
-     * a queue that is not worked for longer has these deliveries refused.
+     * A signature is dated when it is made, and the servers that receive it accept a date within twelve hours: a queue that is not worked for longer than
+     * that has these deliveries refused.
      *
      * @param User $user The account that is being deleted
-     * @return int How many deliveries were signed
+     * @return int How many deliveries were queued
      */
     public static function announceActorDeleted(User $user): int
     {
-        $send = [];
-        $privateKey = (string) $user->privateKey; // (as stored: an account that never federated has none, and is given none now)
-        $inboxes = Main::federates() ? ActivityPubFollower::getUniqueInboxesForUser($user->getUUID()) : [];
-        if (!empty($inboxes) && $privateKey !== '') {
-            $keyId = $user->getPublicKey()['id'];
-            $body = json_encode(ActivityBuilder::buildActorDelete($user), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        $queued  = 0;
+        // A private site sends nothing, the Delete of an actor included; the follower records are still removed below
+        $inboxes = Main::federates() ? ActivityPubFollower::getUniqueInboxesForUser($user) : [];
+        $send    = [];
+        if (!empty($inboxes) && !empty($user->privateKey)) {
+            $actorId  = $user->getActivityPubActorID();
+            $keyId    = $actorId . '#main-key';
+            $body     = json_encode(ActivityBuilder::buildActorDelete($user), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
             foreach ($inboxes as $inbox) {
                 if ($body === false || !filter_var($inbox, FILTER_VALIDATE_URL)) {
                     continue;
                 }
-                $headers = HTTPSignature::sign($privateKey, $keyId, $inbox, $body);
+                $headers = HTTPSignature::sign((string) $user->privateKey, $keyId, $inbox, $body);
                 if (!empty($headers)) {
                     $send[] = ['inbox' => $inbox, 'body' => $body, 'headers' => $headers];
                 }
             }
         }
-
-        $userUuid = $user->getUUID();
-        $handOver = static function () use ($send, $userUuid) {
+        // The follower records are removed only once the deliveries are handed over (queued, or with the synchronous queue actually run): if a queue write
+        // fails they are kept, and nothing sends the Delete again (with the synchronous queue "handed over" means attempted)
+        $handOver = static function () use ($send, $user, &$queued): void {
             $all = true;
             foreach ($send as $delivery) {
-                if (\Idno\Core\Idno::site()->queue()->enqueue('default', 'activitypub/deliver-signed', $delivery, false) === false) {
+                if (\Idno\Core\Idno::site()->queue()->enqueue('default', 'activitypub/deliver-signed', $delivery, false) !== false) {
+                    $queued++;
+                } else {
                     $all = false;
                 }
             }
             if ($all) {
-                ActivityPubFollower::removeForUser($userUuid);
+                ActivityPubFollower::removeForUser($user);
             }
         };
-        if (\Idno\Core\Idno::site()->queue() instanceof \Idno\Core\AsynchronousQueue) {
+        if (\Idno\Core\Idno::site()->queue()->isAsynchronous()) {
             $handOver();
         } else {
-            // With no worker a queued event runs at once: not inside the administrator's request
+            // With no worker the deliveries are made at once: not inside the administrator's request, which has other things to do
             \Idno\Core\AfterResponse::later($handOver);
         }
 
-        return count($send);
+        return $queued;
     }
 
     /**
-     * Send a body that was signed already (see announceActorDeleted()) to an inbox.
+     * Send a body that has been signed already (see announceActorDeleted()) to an inbox. Whether the server took it (HTTP 2xx).
      *
      * @param string $inboxUrl
      * @param string $body
      * @param array  $headers The signed header lines
-     * @return bool Did the server take it (HTTP 2xx)?
+     * @return bool
      */
     public static function deliverSigned(string $inboxUrl, string $body, array $headers): bool
     {
+        // A private site sends nothing, whenever the delivery was queued
         if (!Main::federates()) {
             return false;
         }
+
         if (!filter_var($inboxUrl, FILTER_VALIDATE_URL)) {
             \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Invalid inbox URL for delivery: ' . $inboxUrl);
             return false;

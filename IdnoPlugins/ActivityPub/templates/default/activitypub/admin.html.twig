@@ -1,0 +1,88 @@
+<h1 class="idno-admin-page-title">{{ t('ActivityPub federation') }}</h1>
+<p class="idno-admin-description">
+    {{ t('ActivityPub federation allows users on this site to be followed from Mastodon and other compatible platforms. When users publish content, it is automatically delivered to their followers on the fediverse.') -}}
+</p>
+
+{% if federation_off %}
+<div class="idno-admin-card">
+    <h2 class="idno-admin-card-title">{{ t('This site is private, so federation is off') }}</h2>
+    <p>
+        {{ t('Nothing posted here is sent to other servers, members cannot be found or followed from them, and no new follower is accepted. Followers from before the site was made private are kept, and are sent new posts again if the site is made public.') }}
+    </p>
+</div>
+{% endif %}
+
+{% if not queue_ok and not federation_off %}
+<div class="idno-admin-card" id="activitypub-in-request-delivery">
+    <h2 class="idno-admin-card-title">{{ t('Posts are delivered while members wait') }}</h2>
+    <p>
+        {{ t('This site federates without the asynchronous event queue: follows are accepted, and when a member publishes, changes or deletes a post it is sent to every follower’s server before the member’s page comes back. With many followers, or a slow server among them, publishing is slow and can time out.') }}
+        {{ t_html('To deliver in the background, set <code>event_queue = \'AsynchronousQueue\'</code> in <code>config.ini</code> and run the queue worker: see the <a href="https://github.com/idno/idno#setting-up-the-async-pipeline">setup instructions</a> in the README.') }}
+    </p>
+</div>
+{% endif %}
+
+<div class="idno-admin-card">
+    <h2 class="idno-admin-card-title">{{ t('Status') }}</h2>
+    <div class="idno-admin-stats">
+        <div class="idno-admin-stat">
+            <div class="idno-admin-stat-value">{{ total_users }}</div>
+            <div class="idno-admin-stat-label">{{ t('Total users') }}</div>
+        </div>
+        <div class="idno-admin-stat">
+            <div class="idno-admin-stat-value">{{ total_followers }}</div>
+            <div class="idno-admin-stat-label">{{ t('ActivityPub followers') }}</div>
+        </div>
+    </div>
+</div>
+
+{% if user_stats %}
+<div class="idno-admin-card">
+    <h2 class="idno-admin-card-title">{{ t('Users') }}</h2>
+    <table class="idno-admin-table">
+        <thead>
+            <tr>
+                <th>{{ t('User') }}</th>
+                <th>{{ t('Handle') }}</th>
+                <th>{{ t('ActivityPub followers') }}</th>
+                <th>{{ t('Keys') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stat in user_stats %}
+            <tr>
+                <td>{{ stat.name }}</td>
+                <td><code>{{ stat.handle }}</code></td>
+                <td>{{ stat.followers }}</td>
+                <td>
+                    {% if stat.has_keys %}
+                        <span class="idno-status-good">✓ {{ t('Generated') }}</span>
+                    {% else %}
+                        <span class="idno-status-pending">⏳ {{ t('Pending') }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="idno-admin-card">
+    <h2 class="idno-admin-card-title">{{ t('Configuration') }}</h2>
+    <p>{{ t('ActivityPub is enabled. To disable it, go to the Plugins page and deactivate the ActivityPub plugin.') }}</p>
+    <dl class="idno-admin-facts">
+        <div>
+            <dt>{{ t('WebFinger:') }}</dt>
+            <dd><code>{{ site_url() }}.well-known/webfinger</code></dd>
+        </div>
+        <div>
+            <dt>{{ t('Shared inbox:') }}</dt>
+            <dd><code>{{ site_url() }}inbox</code></dd>
+        </div>
+        <div>
+            <dt>{{ t('NodeInfo:') }}</dt>
+            <dd><code>{{ site_url() }}.well-known/nodeinfo</code></dd>
+        </div>
+    </dl>
+</div>

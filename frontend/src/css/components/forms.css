@@ -1,0 +1,589 @@
+@layer components {
+  .idno-input,
+  .idno-select,
+  .idno-textarea {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-base);
+    font-family: var(--font-sans);
+    color: var(--color-text);
+    background: var(--color-surface);
+    transition: border-color 0.15s;
+  }
+
+  .idno-input:focus,
+  .idno-select:focus,
+  .idno-textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(17, 17, 17, 0.1);
+  }
+
+  .idno-input::placeholder,
+  .idno-textarea::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  .idno-textarea {
+    resize: vertical;
+    min-height: 6rem;
+  }
+
+  .idno-label {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-strong);
+    margin-bottom: 0.375rem;
+  }
+
+  .idno-form-group {
+    margin-bottom: var(--spacing-section);
+  }
+
+  .idno-form-help {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin-top: 0.25rem;
+  }
+
+  .idno-form-actions {
+    padding-top: 0.5rem;
+  }
+
+  .idno-file-choose {
+    width: 100%;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* A small button that opens the file chooser, its field hidden inside */
+  .idno-file-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--color-border, #d1d5db);
+    border-radius: 6px;
+    font-size: 0.875rem;
+  }
+
+  /* A text field and its button on one line */
+  .idno-form-row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .idno-grow {
+    flex: 1;
+  }
+
+  .idno-grow-2 {
+    flex: 2;
+  }
+
+  .idno-input-start {
+    text-align: left;
+  }
+
+  /* A tall field for code */
+  .idno-code-editor {
+    height: 20em;
+    font-family: 'SF Mono', 'Fira Code', Courier, monospace;
+    font-size: 0.8125rem;
+    resize: vertical;
+  }
+
+  /* The field the character counter sits in, and the counter in its corner */
+  .idno-field-with-counter {
+    position: relative;
+  }
+
+  .idno-char-counter {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.75rem;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    pointer-events: none;
+  }
+
+  .idno-checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* A service or account a post can be sent to: a checkbox with its name beside it */
+  .idno-syndication-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-right: 1rem;
+  }
+
+  .idno-syndication-toggle label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  /* Above a form reached from the share bookmarklet: the kinds of post the shared page can become */
+  .idno-share-kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: var(--spacing-gap);
+    padding: 0.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .idno-share-kind {
+    flex: 1;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .idno-share-kind:hover {
+    background: var(--color-bg);
+  }
+
+  .idno-share-kind.active {
+    background: var(--color-primary);
+    color: var(--color-primary-text);
+  }
+
+  /* The share bookmarklet: a button to drag to the bookmarks bar */
+  .idno-bookmarklet {
+    padding: 1rem 0;
+  }
+
+  .idno-tag-input {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    padding: 0.375rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    min-height: 2.5rem;
+    align-items: center;
+  }
+
+  .idno-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    background: var(--color-bg);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+  }
+
+  .idno-tag-remove {
+    cursor: pointer;
+    opacity: 0.5;
+    background: none;
+    border: none;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .idno-tag-remove:hover {
+    opacity: 1;
+  }
+
+  /* Alpine.js cloak — hide elements until Alpine initializes */
+  [x-cloak] {
+    display: none !important;
+  }
+
+  /* Access control dropdown (Alpine.js) */
+  .idno-access-dropdown {
+    position: relative;
+    display: inline-block;
+  }
+
+  .idno-access-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .idno-access-trigger:hover {
+    border-color: var(--color-text-muted);
+    color: var(--color-text);
+  }
+
+  .idno-access-trigger:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .idno-access-trigger svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .idno-access-trigger .chevron {
+    width: 10px;
+    height: 10px;
+    opacity: 0.4;
+  }
+
+  .idno-access-menu {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    left: 0;
+    min-width: 200px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+    padding: 0.25rem;
+    z-index: 50;
+  }
+
+  .idno-access-option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .idno-access-option:hover {
+    background: var(--color-bg);
+  }
+
+  .idno-access-option:focus-visible {
+    background: var(--color-bg);
+    outline: none;
+  }
+
+  .idno-access-option.active {
+    background: var(--color-bg);
+    font-weight: 600;
+  }
+
+  .idno-access-option svg {
+    width: 16px;
+    height: 16px;
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+  }
+
+  .idno-access-option .check {
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    color: var(--color-primary);
+  }
+
+  /* Image file upload */
+  .image-file-input input[type="file"] {
+    display: none;
+  }
+
+  .image-file-input .preview {
+    width: 100%;
+    max-width: 400px;
+    margin-bottom: 0.75rem;
+    border-radius: var(--radius-sm);
+    display: block;
+  }
+
+  .image-file-input .preview[hidden] {
+    display: none;
+  }
+
+  .idno-image-existing {
+    position: relative;
+    margin-bottom: 0.75rem;
+  }
+
+  .idno-image-existing img {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    display: block;
+  }
+
+  .idno-image-delete {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-sm);
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .idno-image-delete:hover {
+    background: rgba(220, 38, 38, 0.8);
+  }
+
+  .idno-image-delete:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+  }
+
+  .idno-image-delete svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* The pictures of a photo post: the one selected shown large, a strip of tiles under it, and a tile that adds more */
+  .idno-photo-stage {
+    display: flex;
+    justify-content: center;
+    background: var(--color-surface-muted, rgba(0, 0, 0, 0.04));
+    border-radius: var(--radius-sm);
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+  }
+
+  .idno-photo-stage[hidden] {
+    display: none;
+  }
+
+  .idno-photo-stage img {
+    display: block;
+    max-width: 100%;
+    max-height: 26rem;
+    object-fit: contain;
+  }
+
+  .idno-photo-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0 0 0.75rem;
+    padding: 0;
+  }
+
+  .idno-photo-tile {
+    position: relative;
+    width: 5.5rem;
+    height: 5.5rem;
+    flex: none;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .idno-photo-tile[hidden] {
+    display: none;
+  }
+
+  .idno-photo-tile-select {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: var(--radius-sm);
+    background: none;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .idno-photo-tile-select img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .idno-photo-tile.is-selected .idno-photo-tile-select {
+    border-color: var(--color-primary);
+  }
+
+  .idno-photo-tile-select:focus-visible,
+  .idno-photo-tile-remove:focus-visible,
+  .idno-photo-tile-remove a:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .idno-photo-tile-remove {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.65);
+    color: white;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .idno-photo-tile-remove:hover {
+    background: rgba(220, 38, 38, 0.9);
+  }
+
+  .idno-photo-tile-remove a {
+    color: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  .idno-photo-tile-remove svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .idno-photo-tile-add {
+    border: 2px dashed var(--color-border);
+    overflow: visible;
+  }
+
+  .idno-photo-add {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    width: 100%;
+    height: 100%;
+    font-size: 0.75rem;
+    text-align: center;
+    color: var(--color-text-muted, inherit);
+    cursor: pointer;
+  }
+
+  .idno-photo-add:hover {
+    color: var(--color-primary);
+  }
+
+  /* Without the script the file field is shown as it is, under the tile; with it, the tile is the field */
+  .idno-photo-picker:not(.is-enhanced) .idno-photo-tile-add {
+    width: auto;
+    height: auto;
+    border: none;
+  }
+
+  .idno-photo-picker:not(.is-enhanced) .idno-photo-add {
+    flex-direction: row;
+    justify-content: flex-start;
+    margin-bottom: 0.25rem;
+  }
+
+  .idno-photo-picker.is-enhanced .idno-photo-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .idno-photo-picker.is-enhanced .idno-photo-tile-add:focus-within {
+    border-color: var(--color-primary);
+  }
+
+  .idno-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* A row of buttons that ends a form */
+  .idno-form-buttons {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: var(--spacing-section);
+  }
+
+  /* The map of the check-in form: shown once there is a position to show */
+  .idno-checkin-map {
+    height: 250px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin: var(--spacing-gap) 0;
+  }
+
+  /* The members suggested while an @-mention is typed (js/modules/mentions.js places it under the field). */
+  .idno-mention-list {
+    position: absolute;
+    z-index: 60;
+    max-height: 14rem;
+    overflow-y: auto;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-md);
+  }
+
+  .idno-mention-list[hidden] {
+    display: none;
+  }
+
+  .idno-mention-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    cursor: pointer;
+  }
+
+  .idno-mention-item:hover {
+    background: var(--color-bg);
+  }
+
+  .idno-mention-item img {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+  }
+
+  .idno-mention-item small {
+    color: var(--color-text-secondary);
+  }
+}

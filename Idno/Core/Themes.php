@@ -9,27 +9,59 @@
 
 namespace Idno\Core {
 
+    /**
+     * Loads the site's chosen theme and lists the themes that are installed.
+     *
+     * A theme is a folder under `Themes/` with a `theme.ini`. It adds its templates to the template search path and
+     * can extend or prepend to other templates, and it can have a `Controller` class that extends `Idno\Common\Theme`.
+     * With no theme chosen, Idno draws its built-in look.
+     */
     class Themes extends \Idno\Common\Component
     {
 
-        public $theme = ''; // Property containing the current theme (blank if none)
-        public $themes = array(); // Array containing instantiated theme controllers
+        /** @var string The name of the current theme (blank if none) */
+        public $theme = '';
+        /** @var array The instantiated theme controllers, by theme name */
+        public $themes = array();
 
         /**
-         * On initialization, the theme management class loads the current theme and sets it as
-         * a template directory
+         * The name the look that is built into Idno 2026 had when it was a theme. A site whose stored `theme` setting is
+         * this name renders the built-in look and loads no theme.
+         */
+        public const BUILT_IN = 'Twenty26';
+
+        /**
+         * Themes that are no longer bundled; a site configured to use one uses the built-in look instead.
+         */
+        public const RETIRED = ['Black', 'Cherwell', 'ElkinsPark', 'Fauvists', 'Green', 'Kandinsky', 'MarketStreet', 'Solo'];
+
+        /**
+         * The theme to load for a configured theme name: the empty string (no theme: the built-in look) for the built-in
+         * look's old name and for a retired theme, otherwise the name unchanged (including the name of a theme that is
+         * merely missing).
+         *
+         * @param  string $configured
+         * @return string
+         */
+        public static function resolve(string $configured): string
+        {
+            return $configured === self::BUILT_IN || in_array($configured, self::RETIRED, true) ? '' : $configured;
+        }
+
+        /**
+         * Loads the configured theme: adds its folder to the template search path, applies the template extensions its
+         * `theme.ini` asks for (`extensions`, `prepend extensions`) and builds its `Controller` class when it has one.
+         *
+         * A theme is loaded only on a request that has a Host header, so not on the console. A configured theme that is
+         * retired or missing leaves the built-in look in place.
          */
         public function init()
         {
 
             if (!empty(site()->config()->theme)) {
-                $this->theme = site()->config()->theme;
-                if (defined('IDNO_MULTITENANT_HOST')) {
-                    $host = IDNO_MULTITENANT_HOST;
-                    if (file_exists(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/Themes/' . $this->theme)) {
-                        \Idno\Core\Bonita\Main::additionalPath(site()->config()->path . '/hosts/' . $host . '/Themes/' . $this->theme);
-                        $config = parse_ini_file(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/Themes/' . $this->theme . '/theme.ini', true);
-                    } else if (file_exists(\Idno\Core\Idno::site()->config()->path . '/Themes/' . $this->theme . '/theme.ini')) {
+                $this->theme = self::resolve(site()->config()->theme);
+                if ($this->theme !== '' && $this->requestHasHostHeader()) {
+                    if (file_exists(\Idno\Core\Idno::site()->config()->path . '/Themes/' . $this->theme . '/theme.ini')) {
                         \Idno\Core\Bonita\Main::additionalPath(site()->config()->path . '/Themes/' . $this->theme);
                         $config = parse_ini_file(\Idno\Core\Idno::site()->config()->path . '/Themes/' . $this->theme . '/theme.ini', true);
                     }
@@ -40,9 +72,6 @@ namespace Idno\Core {
                     } else if (!empty($config['Extensions'])) {
                         $extensions = $config['Extensions'];
                     }
-                    // [Extensions] (template = extension): the extension is drawn BEFORE the
-                    // template it extends, after the extensions that were added earlier
-                    // (see DefaultTemplate::draw() for the whole order)
                     if (!empty($extensions)) {
                         foreach ($extensions as $template => $extension) {
                             site()->template()->extendTemplate($template, $extension);
@@ -53,9 +82,6 @@ namespace Idno\Core {
                     } else if (!empty($config['Prepend Extensions'])) {
                         $prep_extensions = $config['Prepend Extensions'];
                     }
-                    // [Prepend Extensions]: drawn ahead of everything else of the template,
-                    // its other extensions included. Each one is put at the front, so of
-                    // several for one template the one added last is drawn first
                     if (!empty($prep_extensions)) {
                         foreach ($prep_extensions as $template => $extension) {
                             //site()->template()->extendTemplate($template, $extension, true);
@@ -72,9 +98,54 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves the array of loaded theme objects
+         * If the configured theme is a retired one, saves the replacement (no theme: the built-in
+         * look) in the site configuration and tells the administrator, once. The built-in look's old
+         * name is resolved on load and never saved or announced: it renders the same. Does nothing unless the current
+         * user is an admin on a web request, so visitors never write the configuration and
+         * see no message. It runs after the user is authenticated (Idno::__construct), which
+         * is after init(): the session user is not known when this class is built.
          *
-         * @return array
+         * @return void
+         */
+        public function announceRetiredTheme()
+        {
+            $configured = (string)site()->config()->theme;
+            // A theme pinned in config.ini or the environment would override the saved value on
+            // every load, so saving and announcing would repeat forever: leave it alone.
+            // (Same data as SiteSettings::isOverridden('theme'): ini_config is the boot config.)
+            if (array_key_exists('theme', site()->config()->ini_config)) {
+                return;
+            }
+            if (!$this->requestHasHostHeader() || !in_array($configured, self::RETIRED, true) || !site()->session()->isAdmin()) {
+                return;
+            }
+            // For an admin authenticated by API token the setting is saved but the session notice may never be seen.
+            $theme = self::resolve($configured);
+            site()->config()->config['theme'] = $theme;
+            site()->config()->theme           = $theme;
+            site()->config()->save();
+            site()->session()->addMessage(site()->language()->_('The %s theme has been retired. Your site now uses Idno 2026.', [$configured]));
+        }
+
+        /**
+         * Whether this process is serving a request that carries a Host header.
+         *
+         * Preserved legacy condition: the configured theme is loaded only in that case, so a
+         * theme is loaded for web requests but not on the console, which has no Host header.
+         * (It used to be tested by whether a multi-tenant host constant, defined from the Host
+         * header, existed.)
+         *
+         * @return bool
+         */
+        private function requestHasHostHeader()
+        {
+            return !empty($_SERVER['HTTP_HOST']);
+        }
+
+        /**
+         * The name of the current theme.
+         *
+         * @return string The name, or the empty string when the built-in look is in use.
          */
         public function get()
         {
@@ -82,9 +153,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves a list of stored themes (but not necessarily loaded ones)
+         * Lists the installed themes (not only the loaded one), apart from those in the `hiddenthemes` setting.
          *
-         * @return array
+         * The built-in look is always in the list, under the empty string.
+         *
+         * @return array The contents of each theme's `theme.ini` by folder name, sorted by name. Each has
+         *               `Theme description` with the `path` and `url` of its folder added.
          */
         public function getStored()
         {
@@ -102,31 +176,15 @@ namespace Idno\Core {
                     }
                 }
             }
-            if (defined('IDNO_MULTITENANT_HOST')) {
-                $host = IDNO_MULTITENANT_HOST;
-                if (file_exists(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/Themes')) {
-                    if ($folders = scandir(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/Themes')) {
-                        foreach ($folders as $folder) {
-                            if ($folder != '.' && $folder != '..') {
-                                if (file_exists(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/Themes/' . $folder . '/theme.ini')) {
-                                    $themes[$folder]                              = parse_ini_file(\Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/Themes/' . $folder . '/theme.ini', true);
-                                    $themes[$folder]['Theme description']['path'] = \Idno\Core\Idno::site()->config()->path . '/hosts/' . $host . '/Themes/' . $folder . '/';
-                                    $themes[$folder]['Theme description']['url']  = \Idno\Core\Idno::site()->config()->getURL() . 'hosts/' . $host . '/Themes/' . $folder . '/';
-                                }
-                            }
-                        }
-                    }
-                }
-            }
 
             $themes[''] = array(
                 'Theme description' => array(
-                    'name'         => 'Default theme',
+                    'name'         => \Idno\Core\Idno::site()->language()->_('Idno 2026 (built in)'),
                     'version'      => '0.1',
                     'author'       => "Idno",
                     'author_email' => "hello@idno.co",
                     'author_url'   => "https://idno.co",
-                    'description'  => 'The default Idno theme, built to be used as a basis for your designs.'
+                    'description'  => \Idno\Core\Idno::site()->language()->_('The look Idno comes with. An installed theme overrides its templates.')
                 )
             );
 

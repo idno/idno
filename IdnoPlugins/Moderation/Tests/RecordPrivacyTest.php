@@ -1,154 +1,91 @@
 <?php
 
-namespace IdnoPlugins\Moderation\Tests {
+declare(strict_types=1);
 
-    use Idno\Common\Entity;
-    use Idno\Core\Idno;
-    use IdnoPlugins\Moderation\Entities\LogEntry;
-    use IdnoPlugins\Moderation\Entities\ModerationCase;
+namespace IdnoPlugins\Moderation\Tests;
 
-    /**
-     * Cases, reports and log entries are for administrators only. Nothing a visitor, a
-     * member, the reporter or the reported member can fetch gives them out, or says who
-     * reported whom.
-     */
-    class RecordPrivacyTest extends ModerationTestCase
+/**
+ * What the moderators keep is theirs: no member and no visitor finds a moderation record, by its address, a query, a feed or a search, and the member
+ * a report is about never learns who made it.
+ */
+final class RecordPrivacyTest extends ModerationSiteTestCase
+{
+    private const NEEDLE = 'unrepeatablesnapshotwords';
+
+    /** @return array{post: string, case: string} */
+    private function reportedByZebulon(): array
     {
+        $this->member('admin1', true);
+        $this->member('alice');
+        $this->member('zebulon');
+        $post = $this->post('alice', 'A post with ' . self::NEEDLE . ' in it');
+        $this->report('zebulon', 'post', $post, 'harassment', 'zebulon says: look at this');
 
-        private static $author;
-        private static $reporter;
-        private static $admin;
-        private static $entry;
-        private static $case;
-        private static $report;
-        private static $marker;
+        return ['post' => $post, 'case' => (string) $this->openCase('post', $post)];
+    }
 
-        public function setUp(): void
-        {
-            parent::setUp();
-            if (!static::$author) {
-                static::$author = static::member('privauthor');
-                static::$reporter = static::member('privreporter');
-                static::$admin = static::member('privadmin', true);
-                static::$marker = static::marker();
-                static::$entry = $this->post(static::$author, 'Zebra one two three four five six seven eight nine ten eleven twelve');
-                static::$case = $this->report(static::$reporter, 'post', static::$entry, 'harassment', 'reporterwords ' . static::$marker)['case'];
-                static::$report = static::$case->getReports()[0];
-            }
-        }
+    // Catches: a moderation record (case, report, log line) read by a member or a visitor through the entity queries every page and feed is built on.
+    public function testNoMemberAndNoVisitorFindsAModerationRecordByQueryOrId(): void
+    {
+        $this->reportedByZebulon();
+        $ids = $this->inPlugin('$ids = []; foreach ([\IdnoPlugins\Moderation\Entities\ModerationCase::class, \IdnoPlugins\Moderation\Entities\Report::class, \IdnoPlugins\Moderation\Entities\LogEntry::class] as $class) { foreach ($class::get([], [], 20) ?: [] as $r) { $ids[] = $r->getID(); } } return $ids;');
+        $this->assertGreaterThanOrEqual(3, count($ids), 'the administrator side finds the case, the report and the log line');
 
-        public static function tearDownAfterClass(): void
-        {
-            parent::tearDownAfterClass();
-            static::$author = static::$reporter = static::$admin = static::$entry = static::$case = static::$report = static::$marker = null;
-        }
-
-        public static function viewers()
-        {
-            return ['a visitor' => [null], 'the reported member' => ['author'], 'the reporter' => ['reporter']];
-        }
-
-        private function secrets()
-        {
-            return [static::$marker, 'reporterwords'];
-        }
-
-        /**
-         * @dataProvider viewers
-         */
-        public function testRecordsCannotBeFetchedByTheirAddress($who)
-        {
-            $as = $who ? static::$$who : null;
-            $log = LogEntry::find(['case_id' => ((string) static::$case->getID())])[0];
-
-            foreach ([static::$case, static::$report, $log] as $record) {
-                foreach (['/view/' . ((string) $record->getID()), '/view/' . ((string) $record->getID()) . '?_t=json', '/view/' . ((string) $record->getID()) . '?_t=jsonp', '/view/' . ((string) $record->getID()) . '?_t=rss', '/' . date('Y') . '/' . $record->getSlug()] as $path) {
-                    $result = $this->get($path, $as);
-                    $this->assertNotEquals(200, $result['status'], "$path must not be served.");
-                    foreach ($this->secrets() as $secret) {
-                        $this->assertStringNotContainsString($secret, $result['body'], "$path must not give out a report.");
-                    }
-                    if ($who !== 'reporter') {
-                        $this->assertStringNotContainsString(static::$reporter->getHandle(), $result['body'], "$path must not say who reported.");
-                    }
-                }
-            }
-        }
-
-        /**
-         * @dataProvider viewers
-         */
-        public function testNothingTheReportedMemberCanFetchNamesTheReporter($who)
-        {
-            $as = $who ? static::$$who : null;
-            $pages = [
-                static::$entry->getDisplayURL(), static::$entry->getDisplayURL() . '?_t=json', static::$entry->getDisplayURL() . '?_t=rss',
-                static::$author->getDisplayURL(), static::$author->getDisplayURL() . '?_t=json',
-                '/', '/?_t=json', '/?_t=rss', '/content/all/', '/content/all/?_t=json',
-                '/search/?q=reporterwords', '/search/?q=' . static::$marker, '/search/?q=reporterwords&_t=json',
-                '/account/settings/', '/account/settings/notifications/',
-            ];
-            foreach ($pages as $page) {
-                $result = $this->get($page, $as);
-                foreach ($this->secrets() as $secret) {
-                    $this->assertStringNotContainsString($secret, $result['body'], "$page must not give out what a reporter wrote.");
-                }
-                if ($who !== 'reporter') {
-                    $this->assertStringNotContainsString(static::$reporter->getHandle(), $result['body'], "$page must not say who reported.");
-                    $this->assertStringNotContainsString(static::$reporter->getTitle(), $result['body'], "$page must not say who reported.");
-                }
-                $this->assertStringNotContainsString('admin/moderation/case', $result['body']);
-            }
-        }
-
-        public function testRecordsAreNotFoundByMembersInThisProcess()
-        {
-            foreach ([null, static::$author, static::$reporter] as $viewer) {
-                $old = $this->swapUser($viewer);
-                try {
-                    $this->assertEmpty(ModerationCase::get(['target_key' => static::$case->target_key]), 'A lookup made as a member must find no case.');
-                    $found = Entity::getByUUID(static::$case->getUUID(), false);
-                    $this->assertTrue(empty($found) || !$found->canRead(), 'A case must not be readable by a member.');
-                    foreach (Entity::getFromAll([], [], 200) ?: [] as $entity) {
-                        $this->assertNotInstanceOf(\IdnoPlugins\Moderation\Entities\Record::class, $entity);
-                    }
-                    $this->assertFalse(static::$case->canRead());
-                    $this->assertFalse(static::$report->canEdit());
-                } finally {
-                    $this->swapUser($old);
-                }
-            }
-        }
-
-        public function testRecordsSerialiseToNothing()
-        {
-            $this->assertEquals('[]', json_encode(static::$case));
-            $this->assertEquals('[]', json_encode(static::$report));
-            $this->assertFalse(static::$case->getActivityStreamsObjectType());
-            $this->assertStringNotContainsString('reporterwords', static::$report->getSlug());
-        }
-
-        public function testDeletingTheReportersAccountKeepsTheCase()
-        {
-            $leaver = static::member('privleaver');
-            $case = $this->report($leaver, 'post', $this->post(static::$author), 'spam')['case'];
-
-            $old = $this->swapUser(static::$admin);
-            static::fresh($leaver)->delete();
-            $this->swapUser($old);
-
-            $this->assertNotEmpty(static::freshCase($case), 'A case must outlive the account of the member who reported.');
-            $this->assertCount(1, static::freshCase($case)->getReports());
-        }
-
-        public function testAnAdministratorCanReadTheCase()
-        {
-            $result = $this->get('/admin/moderation/case/' . ((string) static::$case->getID()), static::$admin);
-
-            $this->assertEquals(200, $result['status']);
-            $this->assertStringContainsString(static::$marker, $result['body']);
-            $this->assertStringContainsString(static::$reporter->getTitle(), $result['body']);
+        foreach (['alice', 'zebulon', ''] as $who) {
+            $found = $this->runInSite(
+                '$user = ' . ($who === '' ? 'null' : '\Idno\Entities\User::getByHandle(' . $this->literal($who) . ')') . ';'
+                . ' if ($user) { \Idno\Core\Idno::site()->session()->logUserOn($user); } \Idno\Core\Idno::site()->db()->setIgnoreAccess(false);'
+                . ' $seen = [];'
+                . ' foreach (json_decode(' . $this->literal(json_encode($ids)) . ', true) as $id) { $e = \Idno\Common\Entity::getByID($id); if ($e && $e->canRead()) { $seen[] = $id; } }'
+                . ' foreach ([\IdnoPlugins\Moderation\Entities\ModerationCase::class, \IdnoPlugins\Moderation\Entities\Report::class, \IdnoPlugins\Moderation\Entities\LogEntry::class] as $class) { foreach ($class::get([], [], 20) ?: [] as $r) { $seen[] = $r->getID(); } }'
+                . ' foreach (\Idno\Common\Entity::getFromAll([], [], 200) ?: [] as $r) { if (in_array($r->getID(), json_decode(' . $this->literal(json_encode($ids)) . ', true), true)) { $seen[] = $r->getID(); } }'
+                . ' return $seen;'
+            );
+            $this->assertSame([], $found, 'what ' . ($who ?: 'a visitor') . ' can read of the moderation records');
         }
     }
 
+    // Catches: the saved copy of a reported post, or a report's words, turning up in a search, a feed or a record's own address for a member or a visitor.
+    public function testNoMemberAndNoVisitorFindsAModerationRecordInSearchFeedsOrByAddress(): void
+    {
+        ['case' => $case] = $this->reportedByZebulon();
+        $address = (string) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($case) . ')->getURL();');
+        $path = substr($address, strlen($this->baseUrl()));
+
+        foreach (['alice' => ['Cookie' => $this->cookie('alice')], 'a visitor' => []] as $who => $headers) {
+            foreach (['search/?q=zebulon+says', 'content/all/?q=zebulon+says', 'content/all/?_t=rss', 'content/all/?_t=json', 'content/all/?_t=atom', $path, $path . '?_t=json'] as $url) {
+                $response = $this->site()->request('GET', $url, $headers);
+                $this->assertStringNotContainsString('zebulon says', $response->body, $who . ' reading ' . $url);
+                $this->assertStringNotContainsString('Please look', $response->body);
+                if ($url === $path || $url === $path . '?_t=json') {
+                    $this->assertNotSame(200, $response->status, $who . ' was served a moderation record at its address');
+                }
+            }
+        }
+    }
+
+    // Catches: the reported member finding out who reported them, in the pages and JSON about the post, their own profile or their account.
+    public function testAReportedMemberCannotLearnTheReporterFromAnyPageOrJson(): void
+    {
+        ['post' => $post, 'case' => $case] = $this->reportedByZebulon();
+        $permalink = substr((string) $this->inPlugin('return \Idno\Common\Entity::getByID(' . $this->literal($post) . ')->getDisplayURL();'), strlen($this->baseUrl()));
+        $alice = ['Cookie' => $this->cookie('alice')];
+
+        foreach ([$permalink, $permalink . '?_t=json', 'alice', 'alice?_t=json', 'account/settings/', 'content/all/', 'admin/moderation/', 'admin/moderation/case/' . $case, 'moderation/report?type=post&id=' . $post] as $url) {
+            $body = $this->site()->request('GET', $url, $alice)->body;
+            $this->assertStringNotContainsStringIgnoringCase('zebulon', $body, 'a page alice reads: ' . $url);
+        }
+
+        // Taking the post down tells alice why, and not who reported it
+        $this->mail();
+        $case = (string) $this->openCase('post', $post);
+        $revision = (string) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($case) . ')->revision;');
+        $this->submit('admin1', 'admin/moderation/case/' . $case, 'admin/moderation/case/' . $case . '/action', ['action' => 'remove', 'revision' => $revision]);
+        $toAlice = array_values(array_filter($this->mail(), fn (array $m): bool => ($m['to'][0]['address'] ?? '') === 'alice@example.com'));
+        $this->assertNotEmpty($toAlice, 'alice was told her post was removed');
+        foreach ($toAlice as $mail) {
+            $this->assertStringNotContainsStringIgnoringCase('zebulon', $mail['subject'] . $mail['text'] . $mail['html'] . $mail['headers']);
+            $this->assertStringNotContainsStringIgnoringCase('look at this', $mail['text'] . $mail['html']);
+        }
+    }
 }

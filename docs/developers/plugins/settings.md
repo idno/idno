@@ -1,231 +1,227 @@
 # Settings and admin pages
 
-After this page you will be able to store settings for your plugin, give the administrator a page to change them,
-add that page to the administration menu, and do the same for a member's own settings.
+This page shows you where a plugin keeps its settings, and walks you through an administration page for a site-wide setting and an account settings page for one member's. The Atmosphere plugin has both, with a menu entry for each, and is the one to read. The Webhooks plugin is the one to read for a page that saves a list, and Moderation for a page that saves several values.
 
-## Reading settings
+## Two kinds of setting
 
-All of a site's settings are properties of the configuration object:
+**A site-wide setting** belongs to the whole site and is changed by an administrator. Read and save it through `Idno\Config\SiteSettings`, which a service or a controller takes in its constructor:
 
-```php
-$config = \Idno\Core\Idno::site()->config();
+* `get($name, $default)` reads it.
+* `set($name, $value)` changes it in memory, and `save()` stores it in the database.
+* `isOverridden($name)` is true when the site's `config.ini`, `config.json` or environment sets the setting. The stored value is then ignored, and `set()` throws a `LogicException`. A settings page checks `isOverridden()` first and shows the setting as fixed. For a setting named `recipe_public_sharing`, the `config.ini` line is `recipe_public_sharing = 1` and the environment variable is `IDNO_RECIPE_PUBLIC_SHARING`. To turn it off from the environment write `0`: the word `false` stays text there, and text is not empty.
 
-$config->title;              // The site's name
-$config->items_per_page;     // A core setting
-$config->banana_ripeness;    // A setting of your plugin's
-```
+Start your setting's name with your plugin's name, so it cannot clash with the site's own.
 
-A setting that was never set is empty, so always allow for that:
+**A member's setting** is a property of that member's `User`. Set it and save the member:
 
-```php
-$ripeness = !empty($config->banana_ripeness) ? $config->banana_ripeness : 'yellow';
-```
+    $member->recipe_default_servings = 4;
+    $member->save();
 
-A setting's value comes from one of two places:
+Name it after your plugin as well. A page that changes it must change the signed-in member's own record and nobody else's: `User::save()` does not check who is asking.
 
-* the site's `config.ini` file (or an environment variable), which the site's owner edits by hand
-* the database, where settings saved from the administration screens are kept
+A Twig template's `setting()` reads only the settings on the site's allow-list, and not yours, so pass the values a template shows as variables (or make a setting readable with `allowSettings()`: see [Templates](../templating/index.md)). A secret, such as a token for another site, is never an ordinary variable of a page, because the page's JSON view prints every variable. Draw a template that holds one with `$renderer->templateOnACopy()`.
 
-When both have a value, **the file wins**. That lets an owner fix a setting so that it cannot be changed from the
-screens. The [configuration reference](../../install/config.md) explains the details.
+## An administration page
 
-### Useful things the configuration knows
+The page lets an administrator turn one thing on or off. The steps are in the order you do them.
 
-| Call | Returns |
-|---|---|
-| `$config->getDisplayURL()` | The address of the site, ending in `/`. Build links from this. |
-| `$config->getStaticURL()` | The address to load the site's static files (scripts, images) from |
-| `$config->isPublicSite()` | `false` when the site is private |
-| `$config->getTitle()`, `getDescription()` | The site's name and description |
-| `$config->getUploadPath()` | The folder uploaded files are kept in |
-| `$config->getTempDir()` | A folder for temporary files |
+1. **Give the setting a service.** One small class names the key and says how it is read and saved, so no controller repeats it. It is the Atmosphere plugin's `SyncSettings`:
 
-## Saving settings
+        <?php
 
-Set the property and call `save()`:
+        declare(strict_types=1);
 
-```php
-\Idno\Core\Idno::site()->config()->banana_ripeness = 'green';
-\Idno\Core\Idno::site()->config()->save();
-```
+        namespace IdnoPlugins\Recipe\Service;
 
-`save()` writes the site's settings to the database. It leaves out the ones that describe the server, such as
-the database, the site's address and the upload folder, which belong in `config.ini`.
+        use Idno\Config\SiteSettings;
 
-Three rules for naming and storing:
-
-* **Start the name with your plugin's name**, in lower case with underscores: `banana_ripeness`, not `ripeness`.
-  All plugins share one list of settings.
-* **Group related values in one array** if you have many. The Styles plugin keeps its stylesheet in
-  `styles['css']`.
-* **Name secrets so Idno knows they are secrets.** When the configuration is shown on the diagnostics page or
-  written into a site export, a setting is hidden if its name contains `pass`, `secret`, `token`, `key`, `salt`,
-  `credential`, `private` or `signature`. Call your setting `banana_api_key`, not `banana_code`. (A name that
-  ends in `expiry` or `lifetime` is not treated as a secret, so `banana_token_lifetime` is shown.)
-
-Settings are for the site as a whole. Something that belongs to one member belongs on the member; see
-[A member's settings](#a-members-settings) below.
-
-## An admin page
-
-An admin page is an ordinary [page](pages.md) with three things added: a route under `/admin/`, a gatekeeper that
-lets only administrators in, and a link in the administration menu. The Video plugin's is a good model. In
-shortened form:
-
-**The route and the menu item**, in `Main.php`:
-
-```php
-function registerPages()
-{
-    \Idno\Core\Idno::site()->routes()->addRoute('admin/banana/?', '\IdnoPlugins\Banana\Pages\Admin');
-    \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'banana/admin/menu');
-}
-```
-
-**The page**, `Pages/Admin.php`:
-
-```php
-<?php
-
-namespace IdnoPlugins\Banana\Pages {
-
-    use Idno\Core\Idno;
-
-    class Admin extends \Idno\Common\Page
-    {
-        function getContent()
+        final class RecipeSettings
         {
-            $this->adminGatekeeper();
+            public const KEY = 'recipe_public_sharing';
 
-            $t = Idno::site()->template();
-            $t->__([
-                'body'  => $t->__(['ripeness' => Idno::site()->config()->banana_ripeness])->draw('banana/admin'),
-                'title' => Idno::site()->language()->_('Bananas'),
-            ])->drawPage();
-        }
-
-        function postContent()
-        {
-            $this->adminGatekeeper();
-
-            $ripeness = $this->getTextInput('banana_ripeness');
-            if (!in_array($ripeness, ['green', 'yellow', 'brown'], true)) {
-                $ripeness = 'yellow';
+            public function __construct(private readonly SiteSettings $settings)
+            {
             }
 
-            Idno::site()->config()->banana_ripeness = $ripeness;
-            Idno::site()->config()->save();
+            public function enabled(): bool
+            {
+                return !empty($this->settings->get(self::KEY));
+            }
 
-            Idno::site()->session()->addMessage(Idno::site()->language()->_('Your banana settings were saved.'));
-            $this->forward(Idno::site()->config()->getDisplayURL() . 'admin/banana/');
+            public function isFixed(): bool
+            {
+                return $this->settings->isOverridden(self::KEY);
+            }
+
+            public function save(bool $enabled): void
+            {
+                $this->settings->set(self::KEY, $enabled);
+                $this->settings->save();
+            }
         }
-    }
 
-}
-```
+2. **Write the controller** in `Http/`. It answers GET with the form and POST with the save, and four things keep it safe. `#[IsGranted('ROLE_ADMIN')]` keeps out everyone but an administrator (a signed API request is never one). `#[SitePage]` makes Idno check the form token of the POST before the action runs, and a route under `/admin/` must say `settingsPage: true` or the page is left out. `isFixed()` is asked before saving, so a setting that `config.ini` fixes is never written over. A message is HTML, so its text goes through `htmlspecialchars()`.
 
-`adminGatekeeper()` goes first in **both** methods. It also keeps API requests out, so settings cannot be changed
-with an API key.
+        #[AsController]
+        #[IsGranted('ROLE_ADMIN')]
+        final class AdminController
+        {
+            public function __construct(
+                private readonly PageRenderer $renderer,
+                private readonly RecipeSettings $settings,
+                private readonly TemplateTranslation $translation,
+                private readonly SessionMessages $messages,
+                private readonly SiteAddresses $addresses,
+            )
+            {
+            }
 
-**The form**, `templates/default/banana/admin.tpl.php`:
+            #[Route('/{lead}admin/recipe{slash}', name: 'admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
+            #[SitePage(name: 'IdnoPlugins\Recipe\Pages\Admin', settingsPage: true, methods: ['GET', 'POST'])]
+            public function __invoke(PageContext $page): Response
+            {
+                if ($page->request()->isMethod('POST')) {
+                    if ($this->settings->isFixed()) {
+                        $this->messages->addError(htmlspecialchars($this->translation->translate("This setting is fixed by the site's configuration."), ENT_QUOTES));
+                    } else {
+                        $this->settings->save(!in_array($page->text('public_sharing'), ['', '0'], true));
+                        $this->messages->add(htmlspecialchars($this->translation->translate('Your settings were saved.'), ENT_QUOTES));
+                    }
 
-```php
-<?php
-    $lang   = \Idno\Core\Idno::site()->language();
-    $action = \Idno\Core\Idno::site()->config()->getDisplayURL() . 'admin/banana/';
-?>
-<div class="row">
-    <div class="col-md-10 col-md-offset-1">
-        <?php echo $this->draw('admin/menu'); ?>
-        <h1><?php echo $lang->_('Bananas'); ?></h1>
-    </div>
-</div>
-<form action="<?php echo htmlspecialchars($action) ?>" method="post">
-    <div class="row">
-        <div class="col-md-10 col-md-offset-1">
-            <p>
-                <label for="banana_ripeness"><?php echo $lang->_('Preferred ripeness'); ?></label>
-                <input type="text" class="form-control" name="banana_ripeness" id="banana_ripeness"
-                       value="<?php echo htmlspecialchars((string) $vars['ripeness']) ?>">
-            </p>
-            <p>
-                <?php echo \Idno\Core\Idno::site()->actions()->signForm($action) ?>
-                <input type="submit" class="btn btn-primary" value="<?php echo $lang->_('Save'); ?>"/>
-            </p>
+                    return $this->renderer->redirect($page, $this->addresses->displayUrl() . 'admin/recipe/');
+                }
+
+                return $this->renderer->page($page, [
+                    'title' => $this->translation->translate('Recipes'),
+                    'body' => $this->renderer->template('recipe/admin/settings', [
+                        'public_sharing' => $this->settings->enabled(),
+                        'fixed' => $this->settings->isFixed(),
+                    ]),
+                ]);
+            }
+        }
+
+3. **Write the template**, `IdnoPlugins/Recipe/templates/default/recipe/admin/settings.html.twig`. Print the token with `form_token()`, naming the form's address, and disable the control when the setting is fixed:
+
+        <h1 class="idno-admin-page-title">{{ t('Recipes') }}</h1>
+
+        <div class="idno-admin-card">
+            <h2 class="idno-admin-card-title">{{ t('Site-wide setting') }}</h2>
+            {% if fixed %}
+            <p>{{ t("This setting is fixed by the site's configuration.") }}</p>
+            {% endif %}
+
+            <form action="{{ site_url() }}admin/recipe/" method="post">
+                {{ form_token('/admin/recipe/') }}
+                <div class="idno-checkbox-group">
+                    <input type="checkbox" name="public_sharing" id="public_sharing" value="1" {% if public_sharing %}checked{% endif %}{% if fixed %} disabled{% endif %}>
+                    <label for="public_sharing">{{ t('Let members share recipes by mail') }}</label>
+                </div>
+                <div class="idno-form-actions">
+                    <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save') }}</button>
+                </div>
+            </form>
         </div>
-    </div>
-</form>
-```
 
-In the default look, an admin template draws the administration menu itself, with `$this->draw('admin/menu')`.
+4. **Add the menu entry.** In your plugin's `Main`, extend `admin/menu/items` with a template that holds the link. [Extending templates](../templating/extending.md#menus-and-other-places-to-add-to) lists the other names you can extend:
 
-**The menu item**, `templates/default/banana/admin/menu.tpl.php`:
+        function registerPages()
+        {
+            \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'recipe/admin/menu');
+        }
 
-```php
-<li <?php if (\Idno\Core\Idno::site()->currentPage()->doesPathMatch('/admin/banana/')) echo 'class="active"'; ?>>
-    <a href="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL() ?>admin/banana/">
-        <?php echo \Idno\Core\Idno::site()->language()->_('Bananas'); ?>
-    </a>
-</li>
-```
+    The link is `recipe/admin/menu.html.twig`, the Webhooks plugin's with its name changed. `path_matches()` marks the entry as the current one, and the icon is one of the fixed set Idno draws (see [Your first plugin](first-plugin.md)):
 
-`doesPathMatch()` marks the item as the current one when the administrator is on your page.
+        <a href="{{ site_url() }}admin/recipe/"
+           class="idno-admin-nav-item{% if path_matches('/admin/recipe/') %} active{% endif %}">
+            {{ idno_include('shell/icon', {icon: 'bookmark'}) }}
+            <span>{{ t('Recipes') }}</span>
+        </a>
 
-### In the Twenty26 theme
+5. **Check it.** Sign in as an administrator and as a member. The administrator can save the setting. The member gets the site's 403 page at `/admin/recipe/`. Then set `recipe_public_sharing` in `config.ini` and look at the page again: the control is disabled and says why.
 
-Twenty26 draws the administration pages in its own layout, with the menu at the side, so its templates are
-simpler: the page template has no menu in it, and the menu item is a link with an icon. Add both under
-`templates/modern/`. From the Video plugin, `templates/modern/video/admin/menu.tpl.php`:
+A setting that holds a list, such as Webhooks' list of addresses, works the same way. Only the form differs: Webhooks reads `$page->input('webhooks')`, checks every address, keeps the good ones and tells the administrator about the rest.
 
-```php
-<?php
-    $page = \Idno\Core\Idno::site()->currentPage();
-    $baseUrl = \Idno\Core\Idno::site()->config()->getDisplayURL();
-?>
-<a href="<?= $baseUrl ?>admin/video/"
-   class="idno-admin-nav-item<?php if ($page->doesPathMatch('/admin/video/')) echo ' active'; ?>">
-    <?= $this->__(['icon' => 'video'])->draw('shell/icon') ?>
-    <span><?= \Idno\Core\Idno::site()->language()->_('Video') ?></span>
-</a>
-```
+## A member's account settings page
 
-See [The modern look](../themes/modern.md) for the classes to use in the page itself.
+An account page lives under `/account/` and changes only the signed-in member's own record. This is Atmosphere's `AccountController`, cut down to one setting. It uses a small `Members` service that finds the signed-in member, which [Services](services.md#the-signed-in-member) shows.
 
-## A member's settings
+1. **Write the controller.** It differs from the administration page in three ways. `#[IsGranted('ROLE_USER')]` asks for a member, and because the route is under `/account/`, `#[SitePage]` says `accountPage: true`; a signed API request never reaches an account page, because account pages hold credentials. The record it changes is the one `members->current()` returns, never one the request names. And the value from the form is kept within bounds before it is stored.
 
-Things each member chooses for themselves are stored on the member, not in the configuration. A member is an
-entity, so:
+        #[AsController]
+        #[IsGranted('ROLE_USER')]
+        final class AccountController
+        {
+            public function __construct(
+                private readonly PageRenderer $renderer,
+                private readonly Members $members,
+                private readonly TemplateTranslation $translation,
+                private readonly SessionMessages $messages,
+                private readonly SiteAddresses $addresses,
+            )
+            {
+            }
 
-```php
-$user = \Idno\Core\Idno::site()->session()->currentUser();
+            #[Route('/{lead}account/settings/recipe{slash}', name: 'account', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS', 'POST'])]
+            #[SitePage(name: 'IdnoPlugins\Recipe\Pages\UserSettings', accountPage: true, methods: ['GET', 'POST'])]
+            public function __invoke(PageContext $page): Response
+            {
+                $member = $this->members->current();
+                if ($member === null) {
+                    return $this->renderer->denied($page);
+                }
 
-$user->banana_favourite = 'Cavendish';
-$user->save();
-```
+                if ($page->request()->isMethod('POST')) {
+                    $member->recipe_default_servings = max(1, min(99, (int) $page->text('servings')));
+                    if (!$member->save()) {
+                        $this->messages->addError(htmlspecialchars($this->translation->translate('Your settings could not be saved.'), ENT_QUOTES));
+                    } else {
+                        $this->messages->add(htmlspecialchars($this->translation->translate('Your settings were saved.'), ENT_QUOTES));
+                    }
 
-Start the property's name with your plugin's name.
+                    return $this->renderer->redirect($page, $this->addresses->displayUrl() . 'account/settings/recipe/');
+                }
 
-Give the member a page under `/account/` to change it, and add it to the account menu by extending
-`account/menu/items`. The IndiePub plugin does this:
+                return $this->renderer->page($page, [
+                    'title' => $this->translation->translate('Recipes'),
+                    'body' => $this->renderer->templateOnACopy('recipe/account/settings', [
+                        'servings' => (int) ($member->recipe_default_servings ?: 4),
+                    ]),
+                ]);
+            }
+        }
 
-```php
-\Idno\Core\Idno::site()->routes()->addRoute('/account/indiepub/?', '\IdnoPlugins\IndiePub\Pages\Account');
-\Idno\Core\Idno::site()->template()->extendTemplate('account/menu/items', 'account/menu/items/indiepub');
-```
+2. **Write the template**, `recipe/account/settings.html.twig`:
 
-Begin the page's methods with `$this->gatekeeper()`.
+        <h1 class="idno-admin-page-title">{{ t('Recipes') }}</h1>
 
-Pages registered under `/account/` are special in one way: Idno refuses API requests to them, because they are
-where passwords, keys and connections to other services are managed. That is the reason to put a member's
-settings there, and a reason not to put anything else there.
+        <div class="idno-admin-card">
+            <form action="{{ site_url() }}account/settings/recipe/" method="post">
+                {{ form_token('/account/settings/recipe/') }}
+                <div class="idno-form-group">
+                    <label class="idno-label" for="servings">{{ t('Default number of servings') }}</label>
+                    <input type="number" id="servings" name="servings" min="1" max="99" value="{{ servings }}" class="idno-input idno-input-narrow">
+                </div>
+                <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save') }}</button>
+            </form>
+        </div>
 
-!!! warning "Don't print secrets"
-    If a member's setting is a secret (an access token for another service, say), never print it back into the
-    form, and never pass it to a template as a variable: template variables can end up in the JSON form of the
-    page. Show that a value is set, and offer a field to replace it.
+3. **Add the menu entry.** The member's menu is `account/menu/items`. The link uses the class `idno-account-nav-item`:
+
+        \Idno\Core\Idno::site()->template()->extendTemplate('account/menu/items', 'recipe/account/menu');
+
+    The link, in `recipe/account/menu.html.twig`:
+
+        <a href="{{ site_url() }}account/settings/recipe/"
+           class="idno-account-nav-item{% if path_matches('/account/settings/recipe/') %} active{% endif %}">
+            {{ idno_include('shell/icon', {icon: 'bookmark'}) }}
+            <span>{{ t('Recipes') }}</span>
+        </a>
 
 ## Where next
 
-* [Extending templates](../templating/extending.md) lists the other menus you can add to.
-* [Access control](access.md)
-* [Configuration reference](../../install/config.md)
+* [Pages](pages.md): routes, `#[SitePage]`, permissions and the form token.
+* [Forms](forms.md): how a page takes input.
+* [The plugin class](class.md#registerpages): `registerPages()` and template extensions.
+* [Storing and finding data](data.md#settings): settings and entities.
+* [Plugin settings](../../admin/plugin-settings.md): the same pages from an administrator's side.

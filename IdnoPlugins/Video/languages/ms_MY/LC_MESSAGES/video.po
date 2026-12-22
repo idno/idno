@@ -1,0 +1,163 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: video\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"Language: ms_MY\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:14
+#: ./Http/SettingsController.php:57
+#: ./Video.php:78
+#: ./templates/default/video/admin.html.twig:1
+#: ./templates/default/video/admin/menu.html.twig:4
+#: ./templates/markdown/entity/Video.tpl.php:14
+msgid "Video"
+msgstr "Video"
+
+#: ./ContentType.php:15
+msgid "Videos"
+msgstr "Video"
+
+#: ./ContentType.php:27
+#: ./templates/classic/entity/Video/edit.tpl.php:22
+#: ./templates/default/entity/Video/edit.html.twig:6
+msgid "New video"
+msgstr "Video baharu"
+
+#: ./ContentType.php:30
+#: ./templates/classic/entity/Video/edit.tpl.php:24
+#: ./templates/default/entity/Video/edit.html.twig:6
+msgid "Edit video"
+msgstr "Sunting video"
+
+#: ./ContentType.php:47
+msgid "Share a video link"
+msgstr "Kongsi pautan video"
+
+#: ./Http/SettingsController.php:47
+#: ./templates/default/video/admin.html.twig:9
+msgid "These settings are fixed by the site's configuration."
+msgstr "Tetapan ini ditetapkan oleh konfigurasi tapak."
+
+#: ./Http/SettingsController.php:50
+msgid "Your video settings were saved."
+msgstr "Tetapan video anda telah disimpan."
+
+#: ./Video.php:75
+#, php-format
+msgid "Video on %s"
+msgstr "Video di %s"
+
+#: ./Video.php:193
+msgid "We couldn't find a video in that Bluesky post. Check the address, or try again in a moment."
+msgstr "Kami tidak menjumpai sebarang video dalam siaran Bluesky itu. Semak alamat, atau cuba lagi sebentar nanti."
+
+#: ./Video.php:202
+#, php-format
+msgid "We couldn't find that video on %s. Check the address, or try again in a moment."
+msgstr "Kami tidak menjumpai video itu di %s. Semak alamat, atau cuba lagi sebentar nanti."
+
+#: ./Video.php:299
+#, php-format
+msgid "That doesn't look like the address of a video we can show. Paste the address of a video on one of: %s."
+msgstr "Itu tidak kelihatan seperti alamat video yang boleh kami paparkan. Tampal alamat video daripada salah satu: %s."
+
+#: ./templates/classic/entity/Video/edit.tpl.php:30
+#: ./templates/default/entity/Video/edit.html.twig:10
+msgid "Video address"
+msgstr "Alamat video"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:40
+#: ./templates/default/entity/Video/edit.html.twig:20
+#, php-format
+msgid "Paste the address of a video on one of: %s."
+msgstr "Tampal alamat video daripada salah satu: %s."
+
+#: ./templates/classic/entity/Video/edit.tpl.php:43
+#: ./templates/default/entity/Video/edit.html.twig:24
+msgid "Title"
+msgstr "Tajuk"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:47
+#: ./templates/default/entity/Video/edit.html.twig:28
+msgid "Give it a title (optional)"
+msgstr "Beri tajuk (pilihan)"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:58
+#: ./templates/default/entity/Video/edit.html.twig:40
+msgid "Describe your video..."
+msgstr "Huraikan video anda..."
+
+#: ./templates/classic/entity/Video/edit.tpl.php:59
+#: ./templates/default/entity/Video/edit.html.twig:41
+msgid "Description"
+msgstr "Penerangan"
+
+#: ./templates/classic/entity/Video/edit.tpl.php:72
+#: ./templates/default/video/admin.html.twig:23
+msgid "Save"
+msgstr "Simpan"
+
+#: ./templates/classic/video/player.tpl.php:17
+#: ./templates/classic/video/player.tpl.php:19
+#: ./templates/default/video/player.html.twig:35
+#: ./templates/default/video/player.html.twig:37
+#, php-format
+msgid "Watch on %s"
+msgstr "Tonton di %s"
+
+#: ./templates/classic/video/player.tpl.php:19
+#: ./templates/default/video/player.html.twig:39
+msgid "Watch the video"
+msgstr "Tonton video"
+
+#: ./templates/default/entity/Video/edit.html.twig:6
+msgid "Draft"
+msgstr "Draf"
+
+#: ./templates/default/entity/Video/edit.html.twig:54
+msgid "Publish"
+msgstr "Terbitkan"
+
+#: ./templates/default/entity/Video/edit.html.twig:57
+msgid "Save as draft"
+msgstr "Simpan sebagai draf"
+
+#: ./templates/default/entity/Video/edit.html.twig:60
+msgid "Cancel"
+msgstr "Batal"
+
+#: ./templates/default/video/admin.html.twig:3
+#, php-format
+msgid "Members can post videos from %s."
+msgstr "Ahli boleh menyiarkan video daripada %s."
+
+#: ./templates/default/video/admin.html.twig:4
+msgid "PeerTube and Loops are different: anybody can run one, on any address. When a member posts a video from one, this site asks that address whether it has the video, and shows its player in a restricted frame that cannot take visitors away from your site."
+msgstr "PeerTube dan Loops berbeza: sesiapa sahaja boleh menjalankannya, pada mana-mana alamat. Apabila seorang ahli menyiarkan video daripada salah satunya, tapak ini bertanya alamat itu sama ada ia mempunyai video tersebut, dan memaparkan pemainnya dalam bingkai terhad yang tidak boleh membawa pelawat keluar dari tapak anda."
+
+#: ./templates/default/video/admin.html.twig:13
+msgid "Allow videos from PeerTube and Loops sites"
+msgstr "Benarkan video daripada tapak PeerTube dan Loops"
+
+#: ./templates/default/video/admin.html.twig:17
+msgid "Sites to block"
+msgstr "Tapak untuk disekat"
+
+#: ./templates/default/video/admin.html.twig:19
+msgid "One address to a line. Videos from these sites, and from sites under them, can't be posted, and ones already posted are shown as a link only."
+msgstr "Satu alamat setiap baris. Video daripada tapak ini, dan tapak di bawahnya, tidak boleh disiarkan, dan yang sudah disiarkan dipaparkan sebagai pautan sahaja."
+
+#: ./templates/default/video/player.html.twig:15
+#: ./templates/default/video/player.html.twig:25
+#, php-format
+msgid "Video player: %s"
+msgstr "Pemain video: %s"
+

@@ -1,0 +1,4 @@
+{#- The menu entries of the Moderation plugin: `links` from the plugin's Twig functions (label, url, danger, report). Each is a More-menu item. -#}
+{%- for link in links %}
+<a class="idno-more-item{% if link.danger %} idno-more-item-danger{% endif %}" role="menuitem" href="{{ link.url|http_url }}"{% if link.report %} data-mod-report{% endif %}>{{ link.label }}</a>
+{%- endfor %}

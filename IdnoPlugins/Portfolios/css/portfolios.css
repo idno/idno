@@ -129,13 +129,6 @@
     overflow-wrap: anywhere;
 }
 
-.idno-portfolio-card-meta {
-    margin-top: auto;
-    padding-top: 6px;
-    color: var(--color-text-secondary, #6b7280);
-    font-size: var(--font-size-sm, 13px);
-}
-
 .idno-portfolio-badge {
     display: inline-block;
     vertical-align: middle;

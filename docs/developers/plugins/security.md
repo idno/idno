@@ -1,167 +1,57 @@
-# Security checklist
+# Permissions and escaping
 
-After this page you will know the handful of habits that keep a plugin from becoming the weak point of the sites
-that install it. Each one comes with the tool Idno gives you for it.
+An Idno site has many members and receives requests from other servers, so a plugin has to assume that every value it is given came from someone who wants to break something. This page is the short list of rules that keep a plugin safe, with the reason for each. It is for every plugin author, and the first three rules matter most.
 
-A plugin runs with the full power of the site. Idno protects you from some mistakes (forged forms, for example)
-but it cannot know what your code means to do. Most security bugs in plugins are one of the six things below.
+## Escape what you print
 
-## 1. Check who is asking, first
+Anything a person or another site supplied (a title, a comment, a profile name, a URL from a webmention) can contain markup. A template that prints it unescaped lets that person run script in every visitor's browser.
 
-Every page method that does something starts by asking whether this visitor may do it.
+* In Twig, `{{ value }}` escapes. Leave it at that.
+* Do not use `|raw` on a value from outside. `|raw` is for markup your own code made, such as the result of `idno_include()`.
+* To print HTML a person wrote (a post body), pass it through `|sanitize_html`, which keeps harmless tags and removes the rest.
+* An address in `href` or `src` must be an `http` or `https` one: a `javascript:` address is a link that runs script. Use `{{ url|http_url }}` in Twig, or `\Idno\Core\UrlValidator::httpUrl($url)` in PHP, which returns the address or an empty string. It does not escape; printing is still the template's job (`htmlspecialchars()` in PHP).
+* In PHP that builds markup, escape with `htmlspecialchars()` yourself.
 
-```php
-function postContent()
-{
-    $this->createGatekeeper();           // A member who may post
+## Who may do it
 
-    $object = Banana::getByID($this->arguments[0]);
-    if (!($object instanceof Banana)) {
-        $this->noContent();
-    }
-    $this->editGatekeeper($object);      // ... and may change this one
+A page that changes something asks three questions, in this order, before it changes anything:
 
-    // Only now read the rest of the request
-}
-```
+1. **Who is asking?** `#[IsGranted('ROLE_USER')]` on a controller means a signed-in member; `ROLE_ADMIN` means an administrator; `SitePermission::WRITE` means a member the site lets write. See [Pages](pages.md#permissions).
+2. **Did the page ask for this?** A form carries a token (`{{ form_token('/the/form/address') }}`), and Idno checks it for a page marked `#[SitePage]` before the action runs. This stops another site from making a member's browser submit your form. See [The form token](pages.md#the-form-token) and [Forms](forms.md).
+3. **May this member change this thing?** The first two prove who is asking and that they meant it, not that they may touch this post. Check it yourself: `$entity->canEdit()` is true for the post's owner, an administrator and anyone a plugin's own rule allows. If it is false, return `$renderer->denied($page)` before you change anything. `save()` and `delete()` check `canEdit()` too and refuse, but a handler that does work first (sends a mail, removes a file) must ask before that work.
 
-* Use a [gatekeeper](pages.md#gatekeepers) at the top of `getContent()` **and** `postContent()`. They are
-  separate requests.
-* **Check before any side effect.** Storing an uploaded file, fetching an address, sending a mail and queuing a
-  job all count. `save()` checks permission, but only at the end, after your code may already have done those.
-* `delete()` checks nothing. Call `$this->deleteGatekeeper($object)` first.
-* `getByID()` returns any kind of entity. Check that you got the class you expected.
-* A valid form token or API signature proves who sent the request, not that they are allowed.
-* **Refuse with a page, not a redirect.** `deniedContent()`, `noContent()` and the gatekeepers always end the
-  request. A redirect does not end a request made by a script.
-* Pages for administrators begin with `adminGatekeeper()`. Pages that manage a member's credentials go under
-  `/account/`, where API keys cannot reach them.
+Hiding a button does not stop a request. Every handler checks for itself.
 
-More in [Access control](access.md).
+Two more rules sit beside these:
 
-## 2. Don't trust what was sent
+* An unpublished post (a draft) is visible only to its owner and administrators. A finder such as `Recipe::get()` already leaves out what the visitor may not read; do not write a query that skips that.
+* On a private site, a plugin announces nothing and names no member to other servers.
 
-Everything in a request is chosen by whoever sent it: fields, file names, file types, the `Referer`, the address
-itself.
+### Pages other servers call
 
-* Read text with **`$this->getTextInput('name')`**. A field can be sent as an array (`name[]=x`), and an array
-  passed to a database lookup is read as a condition. `getTextInput()` never returns an array. Use `getInput()`
-  only for fields that are meant to be lists, and check each element.
-* **Check the value** against what you expect: a length, a list of allowed words, a pattern. Do it on the server;
-  `maxlength` and `required` in a form are only hints to honest browsers.
-* **An address someone typed** must be `http` or `https` before you store or print it:
+A page that other servers call (a webhook receiver, an inbox) has no browser session and so no form token. Say what proves the request with `formTokenReplacedBy` in `#[SitePage]`, and verify it in the page (a signature, a shared secret). Do not call `Session::setIsAPIRequest(true)` or `authenticateStatelessly()` for a request that has not presented a credential, and never decide what a request is for by looking at its address (`REQUEST_URI`). See [The form token](pages.md#the-form-token).
 
-        $url = \Idno\Core\UrlValidator::httpUrl($this->getTextInput('url'));   // '' if it is not
+## Trust nothing from a request
 
-    PHP's `FILTER_VALIDATE_URL` is not enough: it accepts `javascript://...`.
+* A request value reaches a lookup as text or finds nothing. `PageContext::text('name')` returns a string; use it for finders. An array where text was expected can be read as a search operator.
+* A redirect target that came from input goes through `\Idno\Http\RedirectTarget::sanitize($url, $siteUrl)`, which keeps it on your own site.
+* A record is referred to by its record id, `getID()`. A value that is not an id grants nothing. See [Storing and finding data](data.md#records-refer-to-each-other-by-id).
 
-* **HTML someone typed** (from the rich text editor) goes through the sanitizer before you store it:
+## Call other sites safely
 
-        $body = \Idno\Core\Idno::site()->template()->sanitize_html($this->getInput('body'));
+A server that fetches any address it is given can be made to read the site's own network. For a URL you did not choose (from a post, a webmention, a feed, an ActivityPub actor), use the remote client: take `HttpClientInterface $remoteClient` in your constructor, or call `\Idno\Core\Webservice::safeSend()` from legacy code. It refuses private and local addresses, on every redirect. Read a response through `\Idno\Http\Client\BoundedBody::read()` so a huge answer cannot use all the memory. [Outbound HTTP requests](http.md) has the details.
 
-* **Uploaded files**: read each file's error code, and check what the file really is. See
-  [Files and uploads](files.md).
-* Never use request input to build the name of a file, a template or a class.
+## Write messages and logs with care
 
-## 3. Escape what you print
+* Do not put request data in a log line unless you have replaced control characters and bounded its length (`\Idno\Http\Page\LogText::clean($text)` does both). A visitor could otherwise add forged lines to the log.
+* Never log a password, token, signature or secret. To show settings, print them through `\Idno\Portability\SettingsRedactor::redact()`.
+* An exception's message is shown to visitors. Throw `\Idno\Exceptions\TechnicalException` for a message written for the maintainer: it is logged, and shown only when the site is in debug mode.
+* Passwords go through `\Idno\Security\Passwords` (`hash()` and `verify()`, a service you take by constructor injection); never store or compare one yourself. Never pass a secret to a template: the JSON and JSONP views print every template variable.
 
-Templates escape nothing for you. Any value that came from a person or from another website must be escaped at
-the place it is printed.
+## A checklist before you ship
 
-```php
-<h2><?php echo htmlspecialchars((string) $vars['object']->title) ?></h2>
-
-<a href="<?php echo htmlspecialchars(\Idno\Core\UrlValidator::httpUrl($vars['object']->link)) ?>">...</a>
-```
-
-* Use **`htmlspecialchars()`** in text and inside attributes alike. `strip_tags()` does not make a value safe
-  in an attribute, because it keeps the double quote.
-* An address in `href` or `src` needs two steps: `UrlValidator::httpUrl()` so that it cannot be a
-  `javascript:` address, then `htmlspecialchars()`.
-* **Escape where you print, even if you checked when you stored.** Records saved by an older version of your
-  plugin were not checked, and neither was anything that arrived another way.
-* Text from other websites deserves the same suspicion as text from visitors: names and pictures in
-  webmentions, titles of fetched pages, anything from a remote server's API.
-* Translated text with values in it: use `language()->esc_('Hello %s', [$name])`, which escapes the result,
-  when the values came from people.
-* The label of `createLink()` is printed as HTML on purpose. Escape any text you put in it.
-* In JavaScript, pass values with `json_encode()`, never by pasting them between quotes.
-* An exception's message is shown to visitors (as text) unless it is marked technical. Don't put secrets, file
-  paths or SQL in the message of an ordinary exception; throw `\Idno\Exceptions\TechnicalException` for those.
-
-## 4. Be careful what you fetch
-
-If your plugin requests an address that somebody else supplied, that somebody can point it at the server
-itself or at machines on its private network, and use your site to read what only the server should reach. This
-is called server-side request forgery.
-
-Fetch such addresses only with **`Webservice::safeSend()`**:
-
-```php
-$result = \Idno\Core\Webservice::safeSend('GET', $url);
-
-if ($result['response'] == 200) {
-    $content = $result['content'];
-}
-```
-
-* `safeSend($verb, $url, $params = null, $headers = null)` refuses anything that is not `http` or `https`, and
-  any host that resolves to the server itself or to a private or reserved address. It follows at most five
-  redirects and checks each one the same way.
-* A refused request returns `'response' => 0`, empty `'content'`, and the reason in `'error'`.
-* "Supplied by somebody else" includes members, webmentions, other servers' ActivityPub messages, and addresses
-  found inside pages you fetched.
-* `Webservice::get()`, `post()` and the others do **not** make these checks. Use them only for addresses fixed
-  in your code or chosen by the site's administrator.
-* Never use `file_get_contents()`, `fopen()` or curl directly on an address. They skip the site's proxy and
-  certificate settings as well as the checks.
-* Fetch when something is saved, not every time it is drawn.
-* Leave certificate checking on.
-
-## 5. Keep secrets secret
-
-* **Name a secret setting so Idno knows what it is**: include `pass`, `secret`, `token`, `key`, `salt`,
-  `credential`, `private` or `signature` in the name. Such settings are hidden when the configuration is shown
-  or exported. See [Settings](settings.md#saving-settings).
-* **Never print a stored secret back** into a form or a page. Show that one is set and offer to replace it.
-* **Never pass a secret to a template as a variable.** The same page can be asked for as JSON, and template
-  variables are what the JSON form is made of. The JSONP form can be loaded by any other website.
-* **Override `jsonSerialize()`** on an entity that holds anything not every viewer may see.
-* A member's account email address is private. Don't print `$user->email` on any page others can see.
-* **Make codes and tokens with `random_bytes()`**, never `rand()`, `mt_rand()`, `uniqid()` or the time, and
-  compare them with `hash_equals()`.
-* Don't write secrets, or text people typed in confidence, to the log.
-
-## 6. Mind where things go
-
-* **Redirects.** Never `forward()` to an address taken from the request. Use `$this->forwardBack()` to go back
-  where the visitor came from, or `$this->forwardToTarget($default)` for a form's `forward-to` field. Both
-  accept only addresses on this site.
-* **Private sites.** A private site tells no other server anything. Before your plugin sends a post, or word of
-  one, anywhere, check `\Idno\Core\Idno::site()->config()->isPublicSite()`.
-* **What visitors may see.** When you build something that leaves the site or outlives the request (a feed
-  entry, a message to another server, a stored title), use `getPublicTitle()` and `publicLocation()`, which say
-  what a visitor may know, not what the signed-in author sees.
-* **Forms.** Every form that changes something is a POST with `signForm()` in it, and its page uses
-  `postContent()`. Don't override `post()`; that is where the token is checked. Don't change anything on a GET.
-
-## Before you publish a plugin
-
-Read through it once with these questions:
-
-1. For each page method: who can reach this, and what is the worst thing they can ask it to do?
-2. For each `echo`: where did this value come from?
-3. For each request to another server: who chose the address?
-4. For each thing stored: who can read it back, and in which forms (page, JSON, feed)?
-
-Then write a test for the answers that matter. A test that signs in as an ordinary member and tries to edit
-someone else's post is worth more than any amount of careful reading. See [Testing a plugin](testing.md).
-
-If you find a security problem in Idno itself, please report it privately as described in `SECURITY.md` in the
-repository, not in a public issue.
-
-## Where next
-
-* [Access control](access.md)
-* [Forms and tokens](forms.md)
-* [Coding standards](../standards.md)
+* Every template value from outside is `{{ }}`, not `|raw`.
+* Every address in `href`/`src` goes through `|http_url`.
+* Every state-changing page has a token and a `canEdit()` check.
+* Every fetched URL that is not yours goes through the remote client.
+* No secret is in a log, a template variable or a message.

@@ -3,100 +3,84 @@
 namespace Idno\Core {
 
     use Idno\Common\Component;
+    use Idno\Storage\QuoteNormaliser;
+    use Idno\Translation\LocaleChoice;
+    use Idno\Translation\LocaleNegotiator;
+    use Idno\Translation\LocaleTag;
+    use Idno\Translation\PluralRules;
 
+    /**
+     * The site's translator. Reach it with `site()->language()`.
+     *
+     * Call `_('Text to translate')` for a sentence, with `sprintf` placeholders when it has values
+     * (`_('Hello, %s', [$name])`), and `plural()` for a count. In Twig these are `t()` and `t_plural()`. The language is
+     * chosen when the object is built: the member's own, then the site's setting, then the browser's, then English. Strings
+     * are looked up in the registered `Translation` objects; a string with no translation is shown in English.
+     */
     class Language extends Component
     {
 
         /**
-         * Language associated array of translation objects.
+         * The registered translations that can provide the current language, in the order they were registered.
          *
-         * @var type
+         * @var Translation[]
          */
         private $translations = [];
 
         /**
-         * Current language
+         * Every translation that was registered, whatever its language (`$translations` holds those that can provide the current one),
+         * so that work can be done in another language (see inLocale()).
          *
-         * @var type
+         * @var Translation[]
+         */
+        private $registered = [];
+
+        /**
+         * Current language (a locale such as `fr_FR`)
+         *
+         * @var string
          */
         private $language;
 
         /**
-         * The form of a language the site works with: a language of two or three letters, alone
-         * ("fr") or with a country ("fr_FR"). Nothing else reaches the environment or the locale.
-         */
-        const LOCALE_PATTERN = <<<'PATTERN'
-/^([a-z]{2,3})(?:[-_][a-z]{4})?(?:[-_](?:([a-z]{2})|[0-9]{3}))?(?:[-_.@][a-z0-9\-_.@]*)?$/Di
-PATTERN;
-
-        /**
          * Construct a language object.
          *
-         * The language is the one asked for; without one, the language stored on the member who is
-         * signed in (their `language` property), then the first language the browser asks for,
-         * then en_US. A value that is not a language (see normalise()) is passed over.
-         *
-         * @param string|null $language A language to use whoever is asking, as "fr_FR" or "fr-FR"
+         * @param string|null $language A locale such as `sw_KE`. When empty it is chosen as described in the body: the member's, the
+         *                              site's, the browser's, else English (the console uses the environment's).
          */
         public function __construct($language = null)
         {
-            $language = self::normalise($language);
-
-            if ($language === '') {
-                $session = \Idno\Core\Idno::site()->session();
-                if (!empty($session) && ($user = $session->currentUser())) {
-                    $language = self::normalise($user->language);
+            // An explicit locale wins. Otherwise a request is in the signed-in member's own language (a `language` attribute, which nothing in
+            // Idno sets today), then the site's (the `language` setting), then the browser's first language a catalogue serves, then English;
+            // the console's is the environment's (LocaleChoice).
+            if (empty($language)) {
+                if (defined('IDNO_CONSOLE')) {
+                    $language = LocaleChoice::forConsole(['LANGUAGE' => getenv('LANGUAGE'), 'LANG' => getenv('LANG')]);
+                } else {
+                    $member   = null;
+                    $session  = \Idno\Core\Idno::site()->session();
+                    if (!empty($session) && ($user = $session->currentUser()) && !empty($user->language) && is_string($user->language)) {
+                        $member = $user->language;
+                    }
+                    $settings = \Idno\Core\Idno::site()->config()->config;
+                    $site     = is_array($settings) && is_string($settings['language'] ?? null) ? $settings['language'] : null;
+                    $header   = !empty($_SERVER['HTTP_ACCEPT_LANGUAGE']) && is_string($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? $_SERVER['HTTP_ACCEPT_LANGUAGE'] : null;
+                    $language = LocaleChoice::forRequest($member, $site, $header, LocaleChoice::servedBy(rtrim((string) \Idno\Core\Idno::site()->config()->getPath(), '/') . '/languages'));
                 }
             }
 
-            if ($language === '') {
-                $language = self::detectBrowserLanguage();
-            }
+            // The value can come from a request header: only a locale identifier is used, because it builds a path.
+            $this->language = LocaleNegotiator::normalise((string) $language, 'en_US');
 
-            if ($language === '') {
-                $language = 'en_US';
-            }
-
-            $this->language = $language;
-
-            // Set locale, now we have one.
-            putenv("LANG=" . $language);
-            putenv("LANGUAGE=" . $language);
-            putenv("LC_ALL=" . $language . '.UTF-8');
-            setlocale(LC_ALL, $language . '.UTF-8');
-
+            // The process locale is left alone: translation reads its own catalogues, not the C library's.
             parent::__construct();
         }
 
         /**
-         * Make a language tag ("fr-FR", "fr_fr", "zh-Hans-CN", "fr_FR.UTF-8") the name the site
-         * uses for a language: "fr_FR", or "fr" when the tag names no country. A script, a
-         * numbered region, a character set and anything else after the country are left out.
+         * Magic method to get stored language variable: `$language->{'Some text'}` is the translation of the text, as `get()` gives it.
          *
-         * The result goes into the environment and the locale of the process, and the value may
-         * be a visitor's or a member's, so anything that is not such a tag gives an empty string.
-         *
-         * @param  mixed $tag
-         * @return string "xx", "xx_YY" (the language may have three letters), or ''
-         */
-        public static function normalise($tag)
-        {
-            if (!is_string($tag) || strlen($tag) > 64) {
-                return '';
-            }
-            if (!preg_match(self::LOCALE_PATTERN, trim($tag), $matches)) {
-                return '';
-            }
-            $language = strtolower($matches[1]);
-            if (!empty($matches[2])) {
-                $language .= '_' . strtoupper($matches[2]);
-            }
-
-            return $language;
-        }
-
-        /**
-         * Magic method to get stored language variable
+         * @param  string $string
+         * @return string|bool
          */
         function __get($string)
         {
@@ -104,21 +88,201 @@ PATTERN;
         }
 
         /**
-         * Return a translated string, substituting variables in subs in the format of sprintf.
+         * Return a translated string, substituting variables in subs in the format of sprintf. When a translation's
+         * placeholders do not fit the values, the English text is used and one warning is logged. In `lang_debug` mode a string
+         * with no translation triggers the `language/translation/missing-string` event.
          *
-         * @param  type  $string String to translate
-         * @param  array $subs   List of substitution variables to be used in the translated string
+         * @param  string $string String to translate, in English
+         * @param  array  $subs   List of substitution variables to be used in the translated string
          * @return string
          */
         public function _($string, array $subs = [])
         {
-            return vsprintf($this->get($string), $subs);
+            $translated = $this->get($string);
+            if ($translated === $string) {
+                return vsprintf($translated, $subs);
+            }
+            try {
+                return vsprintf($translated, $subs);
+            } catch (\ValueError | \ArgumentCountError $e) {
+                // A translation whose placeholders do not fit the values: the source string is shown instead.
+                $this->misfit((string) $string);
+
+                return vsprintf($string, $subs);
+            }
         }
 
         /**
-         * Return an ESCAPED translated string, substituting variables in subs in the format of sprintf.
+         * Return the form of a counted phrase for a count: `plural('%d star', '%d stars', 3)`. The form comes from the
+         * first registered translation that has forms for the pair, chosen by the rule of the current language
+         * (`PluralRules`); with none, the English rule. `$subs` is the count alone when empty.
          *
-         * @param  type  $string String to translate
+         * @param  string $singular The English singular, with the count's placeholder
+         * @param  string $plural   The English plural
+         * @param  int    $count
+         * @param  array  $subs     Values for the placeholders, as sprintf takes them
+         * @return string
+         */
+        public function plural($singular, $plural, $count, array $subs = [])
+        {
+            $count = (int) $count;
+            $subs  = $subs === [] ? [$count] : $subs;
+            $form  = null;
+            foreach ($this->translations as $translation) {
+                $forms = $translation->getPluralForms((string) $singular, (string) $plural);
+                if ($forms !== null) {
+                    $candidate = $forms[PluralRules::index($this->language, $count)] ?? '';
+                    if ($candidate !== '') {
+                        $form = $candidate;
+                        break;
+                    }
+                }
+            }
+            $english = $count === 1 || $count === -1 ? $singular : $plural;
+            if ($form === null) {
+                if (!empty(\Idno\Core\Idno::site()->config()->lang_debug)) {
+                    \Idno\Core\Idno::site()->events()->triggerEvent(
+                        'language/translation/missing-string', [
+                        'string' => $singular,
+                        'language' => $this->language
+                        ]
+                    );
+                }
+
+                return vsprintf($english, $subs);
+            }
+            try {
+                return vsprintf($form, $subs);
+            } catch (\ValueError | \ArgumentCountError $e) {
+                $this->misfit($singular . ' | ' . $plural);
+
+                return vsprintf($english, $subs);
+            }
+        }
+
+        /**
+         * A date written for a person to read, in the language of the page: the `.tpl.php` templates' twin of the `local_date` filter
+         * (`Idno\Translation\LocalDates`; English, and a format that has no skeleton there, are exactly what `date()` writes). A
+         * `datetime` attribute, a feed or anything a program reads is still `date('c', ...)`.
+         *
+         * @param  \DateTimeInterface|int|string|null $when   A timestamp (as `date()` takes it, in the server's time zone), a date, or null for now; anything else (`false` from a failed `strtotime()`, text that is no number) prints nothing
+         * @param  string                             $format A PHP date format that is a key of `LocalDates::SKELETONS`
+         * @return string
+         */
+        public function localDate($when, $format)
+        {
+            if ($when instanceof \DateTimeInterface) {
+                $date = $when;
+            } elseif ($when === null || is_int($when) || (is_string($when) && is_numeric($when))) {
+                $date = (new \DateTimeImmutable('@' . ($when === null ? time() : (int) $when)))->setTimezone(new \DateTimeZone(date_default_timezone_get()));
+            } else {
+                return '';
+            }
+            static $dates = null;
+            $dates ??= new \Idno\Translation\LocalDates();
+
+            return $dates->format($date, (string) $format, $this->servedLocale());
+        }
+
+        /**
+         * The locale whose core catalogue serves the current language: the current locale when the core catalogue
+         * (domain `idno`) provides it, else en_US.
+         *
+         * @return string
+         */
+        public function servedLocale()
+        {
+            foreach ($this->translations as $translation) {
+                if ($translation instanceof GetTextTranslation && $translation->domain() === 'idno') {
+                    return $this->language;
+                }
+            }
+
+            return 'en_US';
+        }
+
+        /**
+         * What `<html lang>` and a feed's `<language>` say: `en` for an English locale and for a locale the core catalogue does not serve (the page is
+         * English, even when a plugin ships strings for the locale), else the served locale as a BCP 47 tag (`sw_KE` is `sw-KE`).
+         *
+         * @return string
+         */
+        public function htmlTag()
+        {
+            $locale = $this->servedLocale();
+
+            return str_starts_with($locale, 'en') ? 'en' : LocaleTag::bcp47($locale);
+        }
+
+        /**
+         * Every locale any registered translation has strings for.
+         *
+         * @return string[]
+         */
+        public function knownLocales()
+        {
+            $locales = [];
+            foreach ($this->registered as $translation) {
+                foreach ($translation->locales() as $locale) {
+                    $locales[$locale] = true;
+                }
+            }
+            $locales = array_keys($locales);
+            sort($locales, SORT_STRING);
+
+            return $locales;
+        }
+
+        /**
+         * A digest of every registered catalogue: it changes when a catalogue, in any language, is added, removed or edited. Null when a
+         * registered translation cannot tell, so that nothing built from the catalogues is kept.
+         *
+         * @return string|null
+         */
+        public function catalogueFingerprint(): ?string
+        {
+            $parts = [];
+            foreach ($this->registered as $translation) {
+                $part = $translation->fingerprint();
+                if ($part === null) {
+                    return null;
+                }
+                $parts[] = $part;
+            }
+
+            return sha1(implode("\n", $parts));
+        }
+
+        /**
+         * One warning for each translated string that does not fit the values it is given, for the life of the process.
+         * Names the start of the source string with control characters replaced; no value and nothing of the request.
+         */
+        private function misfit(string $source): void
+        {
+            static $warned = [];
+            if (isset($warned[$source])) {
+                return;
+            }
+            $warned[$source] = true;
+            $name = preg_replace('/[\x00-\x1f\x7f]/', ' ', mb_strcut($source, 0, 60, 'UTF-8'));
+            $this->logger()->warning('A translation does not fit its placeholders and the English text is shown: ' . $name);
+        }
+
+        /**
+         * The logger a warning goes to.
+         *
+         * @return \Psr\Log\LoggerInterface
+         */
+        protected function logger()
+        {
+            return \Idno\Core\Idno::site()->logging() ?? new \Psr\Log\NullLogger();
+        }
+
+        /**
+         * Return an ESCAPED translated string (HTML entities, quotes included), substituting variables in subs in the format of
+         * sprintf. The values are escaped too, as part of the whole.
+         *
+         * @param  string $string String to translate
          * @param  array $subs   List of substitution variables to be used in the translated string
          * @return string
          */
@@ -128,14 +292,14 @@ PATTERN;
         }
 
         /**
-         * Register a translation.
-         * Register translation strings. It is safe to provide Translation objects for multiple languages, only translations for
-         * $this->getLanguage() will be loaded.
+         * Registers a translation. It is safe to provide Translation objects for multiple languages: only those that can provide
+         * `getLanguage()` are used for lookups, and the rest are kept for `inLocale()`. Translations registered first are asked first.
          *
          * @param \Idno\Core\Translation $translation
          */
         public function register(Translation $translation)
         {
+            $this->registered[] = $translation;
             if ($translation->canProvide($this->getLanguage())) {
                 //$this->addTranslations($translation->getStrings());
                 $this->translations[] = $translation;
@@ -143,10 +307,43 @@ PATTERN;
         }
 
         /**
+         * Runs a piece of work with another language and puts the current one back afterwards, also when the work throws. For what is
+         * written for somebody else than whoever is asking: a mail is in the site's language, not in the language of the request that caused it.
+         *
+         * @param  string   $locale
+         * @param  callable $work
+         * @return mixed What the work returned
+         */
+        public function inLocale($locale, callable $work)
+        {
+            $locale = LocaleNegotiator::normalise((string) $locale, 'en_US');
+            if ($locale === $this->language) {
+                return $work();
+            }
+            $saved              = [$this->language, $this->translations];
+            $this->language     = $locale;
+            $this->translations = [];
+            foreach ($this->registered as $translation) {
+                if ($translation->canProvide($locale)) {
+                    $this->translations[] = $translation;
+                }
+            }
+            try {
+                return $work();
+            } finally {
+                [$this->language, $this->translations] = $saved;
+                // A catalogue remembers the language it was last asked about: ask it about the current one again
+                foreach ($this->translations as $translation) {
+                    $translation->canProvide($this->language);
+                }
+            }
+        }
+
+        /**
          * Shortcut for getTranslation.
          *
-         * @param  $string
-         * @param  bool|true $failover
+         * @param  string $string
+         * @param  bool   $failover Return the original string when there is no translation (default); otherwise false
          * @return bool|string
          */
         function get($string, $failover = true)
@@ -156,10 +353,11 @@ PATTERN;
 
         /**
          * Retrieves a translation for a given string. If $failover is true (as set by default), the function will
-         * return the original string if no translation exists. Otherwise it will return false.
+         * return the original string if no translation exists. Otherwise it will return false. The first registered translation
+         * that gives a different, non-empty string wins.
          *
-         * @param  $string
-         * @param  bool|true $failover
+         * @param  string $string
+         * @param  bool   $failover
          * @return string|bool
          */
         function getTranslation($string, $failover = true)
@@ -192,6 +390,8 @@ PATTERN;
 
         /**
          * Return the current language code for this object.
+         *
+         * @return string a locale such as `en_US`
          */
         public function getLanguage()
         {
@@ -201,87 +401,35 @@ PATTERN;
         /**
          * Replace curly quotes with uncurly quotes
          *
-         * @param  $string
-         * @return mixed
+         * @param  string $string
+         * @return string
          */
         function uncurlQuotes($string)
         {
-            $chr_map = array(
-                // Windows codepage 1252
-                "\xC2\x82" => "'", // U+0082⇒U+201A single low-9 quotation mark
-                "\xC2\x84" => '"', // U+0084⇒U+201E double low-9 quotation mark
-                "\xC2\x8B" => "'", // U+008B⇒U+2039 single left-pointing angle quotation mark
-                "\xC2\x91" => "'", // U+0091⇒U+2018 left single quotation mark
-                "\xC2\x92" => "'", // U+0092⇒U+2019 right single quotation mark
-                "\xC2\x93" => '"', // U+0093⇒U+201C left double quotation mark
-                "\xC2\x94" => '"', // U+0094⇒U+201D right double quotation mark
-                "\xC2\x9B" => "'", // U+009B⇒U+203A single right-pointing angle quotation mark
-                // Regular Unicode     // U+0022 quotation mark (")
-                // U+0027 apostrophe     (')
-                "\xC2\xAB" => '"', // U+00AB left-pointing double angle quotation mark
-                "\xC2\xBB" => '"', // U+00BB right-pointing double angle quotation mark
-                "\xE2\x80\x98" => "'", // U+2018 left single quotation mark
-                "\xE2\x80\x99" => "'", // U+2019 right single quotation mark
-                "\xE2\x80\x9A" => "'", // U+201A single low-9 quotation mark
-                "\xE2\x80\x9B" => "'", // U+201B single high-reversed-9 quotation mark
-                "\xE2\x80\x9C" => '"', // U+201C left double quotation mark
-                "\xE2\x80\x9D" => '"', // U+201D right double quotation mark
-                "\xE2\x80\x9E" => '"', // U+201E double low-9 quotation mark
-                "\xE2\x80\x9F" => '"', // U+201F double high-reversed-9 quotation mark
-                "\xE2\x80\xB9" => "'", // U+2039 single left-pointing angle quotation mark
-                "\xE2\x80\xBA" => "'", // U+203A single right-pointing angle quotation mark
-            );
-            $chr = array_keys($chr_map); // but: for efficiency you should
-            $rpl = array_values($chr_map); // pre-calculate these two arrays
-            $string = str_replace($chr, $rpl, html_entity_decode($string, ENT_QUOTES, "UTF-8"));
-
-            return $string;
+            return QuoteNormaliser::normalise((string) $string);
         }
 
         /**
-         * The language the browser asks for first: the first entry of the Accept-Language header
-         * that names a language and is not refused (q=0), whether the header lists one language
-         * or several. It is not compared with the translations that are installed. From the
-         * command line, the LANGUAGE or LANG environment variable is used instead.
+         * Detect the language the visitor's browser asks for (the Accept-Language header), or the environment's on the command
+         * line. This does not look at the site's or the member's setting: the constructor does that.
          *
-         * @param  bool $full if true the country is included when the browser gave one, e.g. en_GB;
-         *                    otherwise the language alone, e.g. en
-         * @return string "xx_YY" or "xx", or '' when no language is named
+         * @param  bool $full if true, the full locale is returned, e.g. en_GB
+         * @return string a locale, or an empty string when none could be found
          */
         public static function detectBrowserLanguage($full = true)
         {
             $lang = '';
 
-            $header = $_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? '';
-            if (is_string($header) && $header !== '') {
-                foreach (explode(',', $header, 20) as $entry) {
-                    $parts = explode(';', $entry);
-                    $refused = false;
-                    foreach (array_slice($parts, 1) as $parameter) {
-                        if (preg_match('/^\s*q\s*=\s*0(\.0*)?\s*$/i', $parameter)) {
-                            $refused = true;
-                        }
-                    }
-                    if (!$refused && ($lang = self::normalise($parts[0])) !== '') {
-                        break;
-                    }
-                }
+            if (!empty($_SERVER['HTTP_ACCEPT_LANGUAGE']) && is_string($_SERVER['HTTP_ACCEPT_LANGUAGE'])) {
+                $lang = LocaleNegotiator::fromAcceptLanguage($_SERVER['HTTP_ACCEPT_LANGUAGE'], '');
             }
 
             // If running as console app, detect via environment
             if (defined('IDNO_CONSOLE')) {
-                $lang = '';
-                foreach ([getenv('LANGUAGE'), getenv('LANG')] as $value) {
-                    // LANGUAGE may list several, with colons between them
-                    foreach (explode(':', (string) $value) as $candidate) {
-                        if ($lang === '') {
-                            $lang = self::normalise($candidate);
-                        }
-                    }
-                }
+                $lang = LocaleNegotiator::fromEnvironment(['LANGUAGE' => getenv('LANGUAGE'), 'LANG' => getenv('LANG')], '');
             }
 
-            if (!$full) {
+            if (!$full && $lang !== '') {
                 $lang = explode('_', $lang)[0];
             }
 

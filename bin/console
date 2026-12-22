@@ -1,0 +1,58 @@
+#!/usr/bin/env php
+<?php
+// Command line only: under a web server, answer 404 with an empty body before loading anything.
+// (a `php` that is php-cgi, run from a shell or cron, is the command line: it sets none of the variables a web server does)
+if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg'
+    && (PHP_SAPI !== 'cgi-fcgi' || (static function (): bool {
+        // any sign of a web server (a FastCGI server need not send every variable: FCGI_ROLE is PHP's own)
+        foreach (['REQUEST_METHOD', 'GATEWAY_INTERFACE', 'FCGI_ROLE', 'HTTP_HOST', 'SERVER_SOFTWARE', 'SERVER_NAME', 'REQUEST_URI', 'REMOTE_ADDR', 'SERVER_PROTOCOL', 'QUERY_STRING'] as $name) {
+            foreach ([$_SERVER[$name] ?? false, getenv($name)] as $value) {
+                if ($value !== false && ($name !== 'QUERY_STRING' || $value !== '')) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    })())) {
+    http_response_code(404);
+    exit;
+}
+
+/**
+ * The Idno command line: Symfony's console commands and the legacy console plugins.
+ * idno.php and known.php are aliases that run this file.
+ */
+
+// Must be defined before the kernel boots: the legacy boot skips its web-only steps for the console.
+define('IDNO_CONSOLE', 'true');
+if (!defined('KNOWN_CONSOLE')) {
+    define('KNOWN_CONSOLE', IDNO_CONSOLE);
+}
+
+// The CGI binary defines no STDERR
+if (!defined('STDERR')) {
+    define('STDERR', fopen('php://stderr', 'w'));
+}
+
+// Load external libraries
+if (file_exists(dirname(__DIR__) . '/vendor/autoload.php')) {
+    include_once dirname(__DIR__) . '/vendor/autoload.php';
+} else {
+    exit('Could not find autoload.php, did you run "composer install" ..?');
+}
+
+// Boot Idno: the Symfony kernel boots the legacy application (see \Idno\Legacy\LegacyBootstrap),
+// unless the schema gate is closed (the database needs creating or upgrading): then the legacy
+// application and its console plugins are not loaded, and Symfony's own commands and idno:upgrade
+// still run (see \Idno\Console\Application). On a site that is not installed only idno:install runs.
+$kernel = \Idno\Kernel::fromGlobals();
+try {
+    $kernel->boot();
+} catch (\Throwable $e) {
+    fwrite(STDERR, 'Idno could not start: ' . (new \ReflectionClass($e))->getShortName() . ': ' . $e->getMessage() . "\n");
+    exit(1);
+}
+
+$console = new \Idno\Console\Application($kernel);
+$console->run();

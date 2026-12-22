@@ -1,80 +1,117 @@
-#: ./Pages/Delete.php:29
-msgid "Delete %s"
+# Translation template for media.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: media\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-18 00:00+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: ./ContentType.php:13
+#: ./ContentType.php:14
+#: ./templates/markdown/entity/Media.tpl.php:20
+msgid "Audio"
 msgstr ""
 
-#: ./Pages/Delete.php:43
-msgid "You don't have permission to perform this task."
-msgstr ""
-
-#: ./Pages/Delete.php:48
-msgid "Your media was deleted."
-msgstr ""
-
-#: ./Pages/Delete.php:50
-msgid "We couldn't delete your media."
-msgstr ""
-
-#: ./Pages/Edit.php:34
+#: ./ContentType.php:32
+#: ./templates/classic/entity/Media/edit.tpl.php:27
+#: ./templates/default/entity/Media/edit.html.twig:14
 msgid "Upload audio"
 msgstr ""
 
-#: ./Pages/Edit.php:36
+#: ./ContentType.php:35
 msgid "Edit audio details"
 msgstr ""
 
-#: ./templates/default/entity/Media/edit.tpl.php:13
-msgid "New audio"
-msgstr ""
-
-#: ./templates/default/entity/Media/edit.tpl.php:15
-msgid "Edit audio"
-msgstr ""
-
-#: ./templates/default/entity/Media/edit.tpl.php:25
-msgid "Choose different audio"
-msgstr ""
-
-#: ./templates/default/entity/Media/edit.tpl.php:38
-msgid "Title"
-msgstr ""
-
-#: ./templates/default/entity/Media/edit.tpl.php:42
-msgid "Give it a title"
-msgstr ""
-
-#: ./templates/default/entity/Media/edit.tpl.php:54
-msgid "Describe your audio"
-msgstr ""
-
-#: ./templates/default/entity/Media/edit.tpl.php:55
-msgid "Description"
-msgstr ""
-
-#: ./templates/default/entity/Media/edit.tpl.php:66
-msgid "Cancel"
-msgstr ""
-
-#: ./templates/default/entity/Media/edit.tpl.php:67
-msgid "Publish"
-msgstr ""
-
-#: ./templates/default/entity/Media.tpl.php:41
-msgid "Your browser doesn't support embedded video."
-msgstr ""
-
-#: ./Media.php:11
+#: ./Media.php:26
 msgid "Untitled"
 msgstr ""
 
-#: ./Media.php:131
+#: ./Media.php:216
 msgid "No file was attached."
 msgstr ""
 
-#: ./Media.php:134
-msgid "This doesn\'t seem to be a media file: %s"
+#: ./Media.php:222
+#, php-format
+msgid "This doesn't seem to be a media file: %s"
 msgstr ""
 
-#: ./Media.php:137
-msgid "We couldn\'t access your media. Please try again."
+#: ./Media.php:228
+msgid "We couldn't access your media. Please try again."
+msgstr ""
+
+#: ./Media.php:242
+msgid "An audio or video post needs a file, and none arrived, so nothing was saved. Choose a file and try again."
+msgstr ""
+
+#: ./templates/classic/entity/Media.tpl.php:42
+#: ./templates/default/entity/Media.html.twig:15
+msgid "Your browser doesn't support embedded video."
+msgstr ""
+
+#: ./templates/classic/entity/Media/edit.tpl.php:13
+#: ./templates/default/entity/Media/edit.html.twig:7
+msgid "New audio"
+msgstr ""
+
+#: ./templates/classic/entity/Media/edit.tpl.php:15
+#: ./templates/default/entity/Media/edit.html.twig:7
+msgid "Edit audio"
+msgstr ""
+
+#: ./templates/classic/entity/Media/edit.tpl.php:29
+#: ./templates/default/entity/Media/edit.html.twig:14
+msgid "Choose different audio"
+msgstr ""
+
+#: ./templates/classic/entity/Media/edit.tpl.php:43
+#: ./templates/default/entity/Media/edit.html.twig:27
+msgid "Title"
+msgstr ""
+
+#: ./templates/classic/entity/Media/edit.tpl.php:47
+#: ./templates/default/entity/Media/edit.html.twig:31
+msgid "Give it a title"
+msgstr ""
+
+#: ./templates/classic/entity/Media/edit.tpl.php:59
+#: ./templates/default/entity/Media/edit.html.twig:43
+msgid "Describe your audio"
+msgstr ""
+
+#: ./templates/classic/entity/Media/edit.tpl.php:60
+#: ./templates/default/entity/Media/edit.html.twig:44
+msgid "Description"
+msgstr ""
+
+#: ./templates/classic/entity/Media/edit.tpl.php:71
+#: ./templates/default/entity/Media/edit.html.twig:62
+msgid "Cancel"
+msgstr ""
+
+#: ./templates/classic/entity/Media/edit.tpl.php:72
+#: ./templates/default/entity/Media/edit.html.twig:56
+msgid "Publish"
+msgstr ""
+
+#: ./templates/default/entity/Media.html.twig:21
+msgid "Sorry, your browser does not support the audio tag."
+msgstr ""
+
+#: ./templates/default/entity/Media/edit.html.twig:7
+msgid "Draft"
+msgstr ""
+
+#: ./templates/default/entity/Media/edit.html.twig:59
+msgid "Save as draft"
+msgstr ""
+
+#: ./templates/markdown/entity/Media.tpl.php:20
+msgid "Video"
 msgstr ""
 

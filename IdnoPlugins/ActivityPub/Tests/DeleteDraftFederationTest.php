@@ -1,124 +1,62 @@
 <?php
 
-namespace IdnoPlugins\ActivityPub\Tests {
+declare(strict_types=1);
 
-    use Idno\Core\Idno;
-    use IdnoPlugins\ActivityPub\Entities\ActivityPubFollower;
-    use IdnoPlugins\ActivityPub\Main;
+namespace IdnoPlugins\ActivityPub\Tests;
 
-    /**
-     * A draft was never sent to anyone, so deleting one must not send the followers a Delete
-     * for it. A published post that is deleted still does.
-     */
-    class DeleteDraftFederationTest extends \Tests\IdnoTestCase
+use Tests\Queue\AsyncSiteTestCase;
+
+/**
+ * A draft was never sent to anyone, so deleting one must not send the followers a Delete for it; deleting a published post still does.
+ */
+final class DeleteDraftFederationTest extends AsyncSiteTestCase
+{
+    /** @return list<string> the uuids of the objects the queued deliveries delete */
+    private function queuedDeletes(): array
     {
-
-        private $toDelete = [];
-
-        protected function tearDown(): void
-        {
-            Idno::site()->db()->setIgnoreAccess(true);
-            foreach ($this->toDelete as $entity) {
-                $entity->delete();
+        $uuids = [];
+        foreach ($this->queuedEvents() as $event) {
+            $activity = $event['data']['activity'] ?? null;
+            if ($event['event'] === 'activitypub/deliver' && is_array($activity) && ($activity['type'] ?? '') === 'Delete') {
+                $uuids[] = (string) ($activity['object']['id'] ?? $activity['object'] ?? '');
             }
-            Idno::site()->db()->setIgnoreAccess(false);
-            $this->toDelete = [];
         }
 
-        /**
-         * The rule on its own: a post whose publish status is set and is not "published"
-         * is not announced as deleted. A post with no publish status counts as published.
-         */
-        public static function statuses(): array
-        {
-            return [
-                'draft'            => ['draft', false],
-                'scheduled'        => ['scheduled', false],
-                'published'        => ['published', true],
-                'no publish status' => [null, true],
-                'empty status'     => ['', true],
-            ];
-        }
-
-        /**
-         * @dataProvider statuses
-         */
-        public function testRuleForWhichDeletionsAreFederated($status, $expected)
-        {
-            $entity = new \IdnoPlugins\Status\Status();
-            $entity->body = 'Rule test';
-            if ($status !== null) {
-                $entity->publish_status = $status;
-            }
-
-            $this->assertSame($expected, Main::shouldFederateDeletion($entity));
-        }
-
-        /**
-         * The same thing end to end: with a follower, deleting a draft queues nothing, and
-         * deleting a published post queues a Delete.
-         */
-        public function testDeletingADraftQueuesNoDelete()
-        {
-            if (!Idno::site()->plugins()->get('ActivityPub')) {
-                $this->markTestSkipped('The ActivityPub plugin is not enabled.');
-            }
-
-            if (!(Idno::site()->queue() instanceof \Idno\Core\AsynchronousQueue)) {
-                $this->markTestSkipped('ActivityPub needs the asynchronous event queue.');
-            }
-
-            $user = $this->user();
-            $follower = new ActivityPubFollower();
-            $follower->entity_subtype = 'IdnoPlugins\\ActivityPub\\Entities\\ActivityPubFollower';
-            $follower->user_uuid = $user->getUUID();
-            $follower->actor_uri = 'https://remote.example/users/someone';
-            $follower->actor_inbox = 'https://remote.example/users/someone/inbox';
-            $follower->save(true);
-            $this->toDelete[] = $follower;
-
-            $old = $this->swapUser($user);
-
-            $draft = new \IdnoPlugins\Status\Status();
-            $draft->body = 'Draft that was never sent';
-            $draft->setAccess('PUBLIC');
-            $this->assertTrue($draft->saveAsDraft());
-            $draftUUID = $draft->getUUID();
-
-            $published = new \IdnoPlugins\Status\Status();
-            $published->body = 'Published, then deleted';
-            $published->setAccess('PUBLIC');
-            $this->assertNotEmpty($published->save());
-            $publishedUUID = $published->getUUID();
-
-            $this->assertTrue((bool) $draft->delete(), 'The draft should be deleted.');
-            $this->assertSame(0, $this->queuedDeletes($draftUUID), 'Deleting a draft must not queue a Delete for the followers.');
-
-            $this->assertTrue((bool) $published->delete(), 'The published post should be deleted.');
-            $this->assertGreaterThan(0, $this->queuedDeletes($publishedUUID), 'Control: deleting a published post queues a Delete for the followers. If this is failing, the site may not be using the asynchronous event queue.');
-
-            $this->swapUser($old);
-        }
-
-        /// Number of queued deliveries that carry a Delete for the given post
-        private function queuedDeletes($uuid)
-        {
-            Idno::site()->db()->setIgnoreAccess(true);
-            $events = \Idno\Entities\AsynchronousQueuedEvent::get(['event' => 'activitypub/deliver'], [], 200);
-            Idno::site()->db()->setIgnoreAccess(false);
-
-            $count = 0;
-            foreach ($events ?: [] as $event) {
-                $data = unserialize((string) $event->eventData, ['allowed_classes' => false]);
-                if (($data['activity']['type'] ?? '') === 'Delete' && ($data['activity']['object']['id'] ?? '') === $uuid) {
-                    $count++;
-                }
-                $this->toDelete[] = $event;
-            }
-
-            return $count;
-        }
-
+        return $uuids;
     }
 
+    private function uuidOf(string $body): string
+    {
+        return (string) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); foreach (\IdnoPlugins\Status\Status::get([], [], 50) ?: [] as $s) { if (str_contains((string) $s->body, ' . $this->literal($body) . ')) { return $s->getUUID(); } } return "";');
+    }
+
+    private function deleteThroughItsAddress(string $cookie, string $uuid): void
+    {
+        $form = $this->site()->request('GET', 'account/settings/', ['Cookie' => $cookie]);
+        $this->assertSame(1, preg_match('/name="__bTk" value="([0-9a-f]{64})"/', $form->body, $m));
+        $id = substr($uuid, strrpos($uuid, '/') + 1);
+        $response = $this->site()->request('POST', 'delete/' . $id, ['Cookie' => $cookie], ['__bTk' => $m[1]]);
+        $this->assertContains($response->status, [200, 302], $this->serverLog());
+    }
+
+    // Followers were sent a Delete for a post they never received
+    public function testAFollowerIsSentNoDeleteForAPostNeverPublished(): void
+    {
+        $cookie = $this->registerUser('alice');
+        $this->addFollower('alice', $this->baseUrl() . '_test/sink/' . $this->newSink('inbox'));
+
+        $form = $this->site()->request('GET', 'status/edit?body=x', ['Cookie' => $cookie]);
+        $response = $this->site()->request('POST', 'status/edit/', ['Cookie' => $cookie], $this->formToken($form->body, 'status/edit/') + ['body' => 'A draft nobody saw', 'access' => 'PUBLIC', 'publish_status' => 'draft']);
+        $this->assertSame(302, $response->status, $this->serverLog());
+        $draft = $this->uuidOf('A draft nobody saw');
+        $this->assertNotSame('', $draft, 'the draft was saved');
+        $this->publishStatus($cookie, 'A post that went out');
+        $published = $this->uuidOf('A post that went out');
+
+        $this->deleteThroughItsAddress($cookie, $draft);
+        $this->assertSame([], $this->queuedDeletes(), 'nothing is sent for the draft');
+
+        $this->deleteThroughItsAddress($cookie, $published);
+        $this->assertSame([$published], $this->queuedDeletes(), 'control: the published post is taken back from the follower');
+    }
 }

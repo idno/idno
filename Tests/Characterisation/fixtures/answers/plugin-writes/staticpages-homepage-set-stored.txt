@@ -1,0 +1,17 @@
+status 200
+content-type: application/json
+
+{
+    "staticPages": {
+        "categories": "Docs\nAbout",
+        "homepage": "00000000000040008000000000000051"
+    },
+    "first": {
+        "priority": 5,
+        "category": "Docs"
+    },
+    "second": {
+        "priority": 3,
+        "category": "Docs"
+    }
+}

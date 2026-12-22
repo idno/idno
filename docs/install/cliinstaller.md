@@ -1,104 +1,69 @@
-# Command line installer
+# Command line installation
 
-This page shows you how to install Idno from a terminal, by answering questions or from a file of answers, which suits scripted installs and servers you reach over SSH.
+This page shows you how to install Idno from a terminal, with questions or with no one at the keyboard. `php bin/console idno:install`, run from the Idno folder, does what the web installer does: it checks the server, checks or creates the database, writes `configuration/config.ini`, creates Idno's tables and creates the administrator account. It never replaces a configuration that exists, and it does nothing at all when the environment already names a database (`IDNO_DATABASE` or `IDNO_DATABASE_URL`: see below).
 
-The command line installer makes the same checks and does the same steps as the [web installer](instructions.md): it checks the upload folder, connects to the database, creates the tables, and writes the configuration file. It can also set up a MongoDB site, which the web installer can't.
+## Answering questions
 
-Before you start, get the code and run `composer install`, and create the database (steps 1 to 3 of [Installing Idno](instructions.md)).
+    php bin/console idno:install
 
-## Installing, with questions
+It asks for the site's name and address (`https://example.com/`), the database (`sqlite`, the default, or `mysql` for MySQL or MariaDB) and its settings, the folder for uploaded files, and the administrator's username, email address and password (typed twice, not shown).
 
-From Idno's folder, run:
+## Unattended
 
-```bash
-php warmup/CLI/CLIInstaller.php install
-```
+Every answer can be an option, so that nothing is asked:
 
-Run it as the web server's user (for example with `sudo -u www-data`), so that the files it makes belong to that user.
+    php bin/console idno:install --no-interaction \
+        --url=https://example.com/ --site-title="My site" \
+        --database=sqlite \
+        --admin-handle=ada --admin-email=ada@example.com \
+        --admin-password-file=/run/secrets/idno_admin_password
 
-It first checks your PHP version and extensions. Then it asks for:
-
-- the site's name,
-- the database type (`MySQL` unless you type something else),
-- the database name (`known` unless you type something else), user and password,
-- the database server (`localhost` unless you type something else) and port (empty for 3306),
-- the upload folder (the `Uploads` folder inside the installation unless you type something else).
-
-The server can carry its port after a colon (`db.example.com:3307`), or you can give the port on its own. A socket path is not accepted: `localhost` uses the server's default socket.
-
-If anything is wrong, the installer says what and how to fix it, doesn't save a configuration file, and exits with status 1. On success it saves `configuration/config.ini`, tells you where, and exits with status 0. Then open the site in a browser and make the first account, which becomes the administrator (see [Make your account](instructions.md#5-make-your-account)).
-
-!!! note "MongoDB"
-    For MongoDB, the installer doesn't connect to the database or create anything in it. It still needs a database user, and writes the user and password into the file, so MongoDB must be set up to require them. The server and port are written too, but MongoDB doesn't use them: Idno connects with the `dbstring` setting, which is `mongodb://localhost:27017` unless you add it to the file. See [MongoDB](instructions.md#mongodb).
-
-The installer stops with an error if Idno is already installed (if there is a `config.ini` in `configuration/` or in the top folder). It never replaces a configuration file.
-
-!!! note "The site's name"
-    The command line installer asks for the site's name, but doesn't save it. The site starts as "New Idno site" until you make the first account, when it takes that member's name ("Sam's Idno", for example). Change it on the Site settings page at `/admin/`.
-
-## Installing from a manifest
-
-A manifest is a file of answers, so the installer doesn't need to ask. It is an INI file with these keys:
-
-| Key | What it is |
+| Option | Meaning |
 |---|---|
-| `site_title` | The site's name |
-| `database` | `MySQL` or `MongoDB` |
-| `mysql_name` | The database name |
-| `mysql_user` | The database user |
-| `mysql_pass` | The database password |
-| `mysql_host` | The database server |
-| `mysql_port` | The port, or empty for 3306 |
-| `upload_path` | The full path of the upload folder |
+| `--url` | The site's address: `http://` or `https://`, a domain, nothing after it. Required. |
+| `--site-title` | The site's name. |
+| `--database` | `sqlite` (default) or `mysql`. `mongodb` is refused: see [Upgrading](upgrade.md). |
+| `--sqlite-path` | For SQLite: the database file (default `data/idno.sqlite`). Its name must end in `.sqlite`. |
+| `--db-name`, `--db-user`, `--db-host` | For MySQL or MariaDB. The host may be `host:port`; the default is `localhost`. |
+| `--db-password-file` | A file whose first line is the database password. In a manifest, use `mysql_pass`. |
+| `--upload-path` | The folder for uploaded files (default `Uploads`). It must exist and be writable. A folder inside Idno's folder gets a `.htaccess` that refuses everything, and the web server must refuse it too (see [Where uploaded files go](instructions.md#where-uploaded-files-go)). Or `s3://bucket/prefix/` to keep files in object storage: the command tries the bucket before it writes anything, using the `IDNO_AWS_*` settings in its environment (see [Keeping files in object storage](object_storage.md#a-new-site-on-amazon-s3)). |
+| `--admin-name`, `--admin-handle`, `--admin-email` | The administrator. |
+| `--admin-password-file`, `--admin-password-stdin` | The administrator's password: the first line of a file, or of standard input. |
+| `--use-existing` | Use the Idno site the database already holds. Without it, a database that holds a site is refused; with it, nothing is replaced, and a site from an older version is upgraded. |
+| `--no-admin` | Do not create the administrator now. |
+| `--manifest` | An ini file of settings (below). Options win over it. |
 
-The `mysql_` keys are used for MongoDB too. Put quotes around any value that has anything but letters and digits in it.
+**Passwords are never options**, because other users of the server can read a command's arguments. Give them in a file, on standard input, or at the prompt.
 
-To start one, have the installer write a template:
+If the server fails a check (a PHP version or extension, or a folder that cannot be written), the command says what to fix and changes nothing. A `data/` or `Uploads/` folder that cannot be written does not stop it, because you can name other places for the database and for uploads.
 
-```bash
-php warmup/CLI/CLIInstaller.php generate-manifest /path/to/manifest.ini
-```
+A manifest is an ini file with any of the keys `site_title`, `url`, `database`, `sqlite_path`, `mysql_name`, `mysql_user`, `mysql_pass`, `mysql_host`, `upload_path`, `admin_name`, `admin_handle`, `admin_email`:
 
-Fill in the values, then install with it:
+    php bin/console idno:install --no-interaction --manifest=/path/to/manifest.ini --admin-password-stdin < password.txt
 
-```bash
-php warmup/CLI/CLIInstaller.php install config.ini /path/to/manifest.ini
-```
+In a container, set the `IDNO_` environment variables instead (see [the instructions](instructions.md)): the site then needs no configuration file, and only these two commands:
 
-The first argument is the name of the configuration file to write, inside `configuration/`; `config.ini` is the usual one. Any key the manifest leaves empty is asked for, except `mysql_pass` and `mysql_port`, which are only asked for when they are missing from the file altogether.
+    php bin/console idno:upgrade
+    php bin/console idno:admin:create --no-interaction --handle=ada --email=ada@example.com --password-stdin < password.txt
 
-The manifest holds the database password, so delete it, or keep it somewhere safe, when you are done.
+## What differs from the web installer
 
-## Other commands
+Whoever runs the command has the server already, so it accepts what the web installer refuses: a path for the SQLite database and for uploads, and an `http://` address (for a site on a private network; it says so). The name of an SQLite database file must still end in `.sqlite`, and a value that cannot be written safely to the configuration file (one with a quote or a line break) is refused before anything is created.
 
-### Checking the requirements
+## Who owns the files
 
-To check that the server has what Idno needs, without installing anything:
+The command creates files as the user who runs it and changes no permissions, and it says so when it finishes. The web server must be able to read `configuration/config.ini` and to write to the upload folder; for SQLite, the database file, its folder and the files SQLite and the upgrade create beside it (`-wal`, `-shm`, `.upgrade.lock`) must be owned by (or writable for) the web server's user, for example `chown -R www-data data/`. Run later console commands as that user (`sudo -u www-data php bin/console ...`), or run the installation as that user in the first place.
 
-```bash
-php warmup/CLI/CLIInstaller.php check-requirements
-```
+## The other commands
 
-### Writing a configuration file from a manifest
+* `php bin/console idno:admin:create` creates the first administrator of a site that has none (after `idno:upgrade`). Options: `--handle`, `--email`, `--name`, `--site-title`, `--password-file`, `--password-stdin`. It refuses once the site has an administrator.
+* `php bin/console idno:setup:link` prints a link, which works once, to the "Create your account" step in a browser, for a site that has no administrator: after a hand-written configuration, or when the browser that ran the web installer is no longer at hand. Run it as the web server's user: it writes the file `configuration/setup-pending`, which the site removes once the administrator exists. If the web server cannot remove it (the folder `configuration` is not writable for it), every request checks the database once more for an administrator, and the site's log says so: remove the file yourself (`rm configuration/setup-pending`).
+* `php bin/console idno:upgrade` creates or upgrades the tables.
 
-To build a configuration file without installing anything (for example, a [per-domain file](config.md#per-domain-configuration) for another site), run:
-
-```bash
-php warmup/CLI/CLIInstaller.php makeconfig /path/to/manifest.ini > example.com.ini
-```
-
-It checks the manifest the way `install` does, but touches neither the database nor the upload folder, and prints the file instead of saving it. Move the file into `configuration/` yourself.
-
-### Installing somewhere else
-
-Set `IDNO_INSTALL_PATH` to install into a different copy of Idno than the one the installer is in:
-
-```bash
-IDNO_INSTALL_PATH=/var/www/other-site php warmup/CLI/CLIInstaller.php install
-```
+On a site that is not installed, every other command says `Idno is not installed yet: run php bin/console idno:install`.
 
 ## Where next
 
-- [Installing Idno](instructions.md)
-- [Configuration reference](config.md)
-- [Running background services](advanced.md)
+* [Installing Idno](instructions.md)
+* [Configuration reference](config.md)
+* [Running background services](advanced.md)

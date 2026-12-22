@@ -8,10 +8,9 @@ namespace Tests\Core {
     class GatekeeperTest extends \Tests\IdnoTestCase
     {
 
-        // A page for members answers 403 to a visitor and 200 to a request signed with a member's API key.
         public function testGatekeeper()
         {
-            $result = \Idno\Core\Webservice::get(\Idno\Core\Idno::site()->config()->url . 'begin/profile/', [], []);
+            $result = \Idno\Core\Webservice::get(\Idno\Core\Idno::site()->config()->url . 'drafts/', [], []);
 
             $response = $result['response'];
             $this->assertEmpty($result['error'], 'The result\'s error property should be empty.');
@@ -20,11 +19,11 @@ namespace Tests\Core {
             $user = \Tests\IdnoTestCase::user();
             $this->assertIsObject(\Idno\Core\Idno::site()->session()->logUserOn($user));
 
-            // Not an account page: those are closed to API requests, see Tests\API\AccountPagesTest
+            // The member's drafts page: not an account page (those are closed to API requests, see Tests\API\AccountPagesTest)
             $result = \Idno\Core\Webservice::get(
-                \Idno\Core\Idno::site()->config()->url . 'begin/profile/', [], [
+                \Idno\Core\Idno::site()->config()->url . 'drafts/', [], [
                 'X-IDNO-USERNAME: ' . $user->handle,
-                'X-IDNO-SIGNATURE: ' . base64_encode(hash_hmac('sha256', '/begin/profile/', $user->getAPIkey(), true)),
+                'X-IDNO-SIGNATURE: ' . base64_encode(hash_hmac('sha256', '/drafts/', $user->getAPIkey(), true)),
 
                 ]
             );
@@ -36,7 +35,6 @@ namespace Tests\Core {
             \Idno\Core\Idno::site()->session()->logUserOff();
         }
 
-        // An admin page answers 403 to a visitor, to a signed member, and to a signed administrator: an API request is never an administrator.
         public function testAdminGatekeeper()
         {
             $result = \Idno\Core\Webservice::get(\Idno\Core\Idno::site()->config()->url . 'admin/', [], []);

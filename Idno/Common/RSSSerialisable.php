@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Describe an interface for outputting something as an RSS compatible DOM.
+ * Something that can write itself as an item in an RSS feed.
  *
  * @package    idno
  * @subpackage core
@@ -13,9 +13,9 @@ namespace Idno\Common {
     {
 
         /**
-         * Serialise an item into a rss compatible DOMElement.
+         * Writes the item as an RSS-compatible DOM element, ready to be added to a feed.
          *
-         * @param  array $params Optional params
+         * @param  array $params Options the caller wants to pass along; what they mean is up to the implementation
          * @return \DOMElement
          */
         public function rssSerialise(array $params = []);

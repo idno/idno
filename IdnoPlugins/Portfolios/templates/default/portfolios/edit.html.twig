@@ -1,0 +1,30 @@
+{#- The form that makes or changes a portfolio: portfolio, heading, new, name, published, action, cancel, max_name, max_description. -#}
+<div class="idno-portfolio-form-page">
+    <h1 class="idno-portfolios-title">{{ heading }}</h1>
+    <form class="idno-portfolio-form" action="{{ (site_url() ~ action)|http_url }}" method="post">
+        <div class="idno-portfolio-field form-group">
+            <label class="idno-label" for="portfolio-name">{{ t('Name') }}</label>
+            <input class="idno-input" type="text" id="portfolio-name" name="name" required maxlength="{{ max_name }}" value="{{ name }}" placeholder="{{ t('My best reporting') }}"{% if new %} autofocus{% endif %}>
+        </div>
+        <div class="idno-portfolio-field form-group">
+            <label class="idno-label" for="portfolio-description">{{ t('Description') }}</label>
+            <textarea class="idno-textarea" id="portfolio-description" name="description" rows="4" maxlength="{{ max_description }}" placeholder="{{ t('What this collection is and why you chose these pieces (optional)') }}">{{ portfolio.getDescriptionText() }}</textarea>
+        </div>
+        <fieldset class="idno-portfolio-field idno-portfolio-status-field">
+            <legend class="idno-label">{{ t('Who can see it') }}</legend>
+            <label class="idno-portfolio-choice">
+                <input type="radio" name="publish_status" value="draft"{% if not published %} checked{% endif %}>
+                <span><strong>{{ t('Draft') }}</strong> <span class="idno-portfolio-choice-help">{{ t('Only you can see it') }}</span></span>
+            </label>
+            <label class="idno-portfolio-choice">
+                <input type="radio" name="publish_status" value="published"{% if published %} checked{% endif %}>
+                <span><strong>{{ t('Published') }}</strong> <span class="idno-portfolio-choice-help">{{ t('Anyone can see it, and it is listed on your profile') }}</span></span>
+            </label>
+        </fieldset>
+        {{ form_token(action) }}
+        <div class="idno-portfolio-actions">
+            <button type="submit" class="idno-btn idno-btn-primary">{% if new %}{{ t('Create portfolio') }}{% else %}{{ t('Save') }}{% endif %}</button>
+            <a class="idno-btn idno-btn-ghost" href="{{ cancel|http_url }}">{{ t('Cancel') }}</a>
+        </div>
+    </form>
+</div>

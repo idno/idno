@@ -1,129 +1,123 @@
 # Events
 
-After this page you will be able to run your own code when something happens on the site, change what core
-does by answering an event, and trigger events of your own.
+Idno tells plugins what is happening on the site by triggering events: a post is saved, a page starts, the plugins have loaded. A plugin listens to an event to react to it, and some events ask the listener for an answer.
 
-An **event** is a named announcement: "a post was published", "a member signed in", "a page is about to be
-drawn". Code that cares **listens** for the name. The code that announces and the code that listens don't need to
-know about each other, which is how plugins add to core without changing it.
+An event has a name, such as `saved`, and carries data. A listener gets an `Idno\Core\Event`:
 
-## Listen for an event
+* `$event->data()` is the array of data the event was triggered with.
+* `$event->response()` is the answer so far, and `$event->setResponse($value)` sets it. What a listener answers, and whether it should, depends on the event.
+* `$event->keepResponseWhen($rule)` is for the code that triggers an event, to say which answers stay. When the response so far is one the rule accepts, a later `setResponse()` changes nothing, so the first acceptable answer wins.
 
-Add listeners in the `registerEventHooks()` method of [your plugin class](class.md):
+## Listening from Main
 
-```php
-function registerEventHooks()
-{
-    \Idno\Core\Idno::site()->events()->addListener('published', function (\Idno\Core\Event $event) {
-        $data   = $event->data();
-        $object = $data['object'];
+Add a listener in your plugin's `registerEventHooks()` with `addListener($event, $listener, $priority)`:
 
-        // $object is the post that was just published
-    });
-}
-```
-
-`addListener($name, $listener, $priority = 0)` takes the event's name and anything PHP can call. The listener is
-given an `\Idno\Core\Event`.
-
-* `$event->data()` is an array of what the event is about. What is in it depends on the event; most events
-  about an entity put it in `object`.
-* Listeners with a higher `$priority` run first. Listeners with the same priority run in the order they were
-  added.
-
-The [event reference](events-reference.md) lists the events core triggers and the data each one carries.
-
-## Answer an event
-
-Many events ask a question. The code that triggers the event passes a default answer, and uses whatever answer
-is left when the listeners have run. A listener reads the current answer with `$event->response()` and changes it
-with `$event->setResponse()`.
-
-There are three common shapes.
-
-### "May I?"
-
-Some events let a listener stop what is about to happen. `save` and `delete` are triggered before an entity is
-saved or deleted, and the action goes ahead only if the answer is still true:
-
-```php
-\Idno\Core\Idno::site()->events()->addListener('save', function (\Idno\Core\Event $event) {
-    $object = $event->data()['object'];
-
-    if ($object instanceof \IdnoPlugins\Banana\Banana && empty($object->variety)) {
-        $event->setResponse(false);    // This banana is not saved
+    function registerEventHooks()
+    {
+        \Idno\Core\Idno::site()->events()->addListener('saved', function (\Idno\Core\Event $event) {
+            $eventdata = $event->data();
+            $object    = $eventdata['object'];
+            // Do something with $object
+        });
     }
-});
-```
 
-### "Change this for me"
+The function you pass runs later, when the event fires, so it may read the request; what `registerEventHooks()` itself may do is in [Send nothing while registering](class.md#send-nothing-while-registering).
 
-Other events hand you a value and use what you give back. The value is the event's response. This is how the
-Twenty26 theme tells core where the list of drafts is:
+## Listening from a service
 
-```php
-\Idno\Core\Idno::site()->events()->addListener('drafts/url', function (\Idno\Core\Event $event) {
-    $event->setResponse(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'drafts/');
-});
-```
+A method of a class in your plugin's `Service/` folder (or `Http/` or `Console/`) can listen with Symfony's `#[AsEventListener]`. The method takes the `Idno\Core\Event`:
 
-When you add to a value instead of replacing it, start from the current response, so that you keep what earlier
-listeners did:
+    namespace IdnoPlugins\MyPlugin\Service;
 
-```php
-\Idno\Core\Idno::site()->events()->addListener('syndication/services/get', function (\Idno\Core\Event $event) {
-    $services   = $event->response();
-    $services[] = 'bananagram';
-    $event->setResponse($services);
-});
-```
+    use Idno\Core\Event;
+    use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
-### "Just so you know"
+    final class Marker
+    {
+        #[AsEventListener(event: 'saved')]
+        public function mark(Event $event, string $name): void
+        {
+            // ...
+        }
+    }
 
-Events such as `saved`, `published` and `user/logon` tell you that something happened. Their answer is not used.
-Do your work and return.
+The method may take the event's name as a second argument, as above. The service takes what it needs in its constructor, as any service does; see [Services](services.md). Both kinds of listener hear the same events under the same names. A listener declared with the attribute:
 
-## Things to keep in mind
+* is called only while your plugin is enabled
+* gets the event in the queue's worker too, when an event that was queued runs
+* hears the events Idno triggers while it starts, from `plugins/loaded` on, so it can sign a request in on `user/auth/request`
+* can also listen to one of Symfony's own events, such as `kernel.request`. In debug mode the profiler lists it as `PluginListener::__invoke`, the wrapper that checks your plugin is enabled
 
-* **A listener runs inside whatever triggered it.** A slow listener for `saved` makes saving slow for the member
-  who is waiting. Hand slow work, such as a request to another server, to [the queue](queue.md).
-* **An exception in a listener stops the action** that triggered the event, unless that code catches it. Catch
-  what you can handle.
-* **A listener for a general event is called for every entity.** `saved` is triggered for posts, members, files
-  and queue records alike. Check the class of `object` first and return early if it is not yours.
-* **Don't save the entity inside its own `save`, `saved` or `updated` listener** without a guard, or the listener
-  will trigger itself again.
-* **Add listeners in `registerEventHooks()`, not in an entity.** An entity's own `registerEventHooks()` runs every
-  time one is created or loaded, so a listener added there would be added over and over.
+If the method the attribute names does not exist, your plugin is left out as one that could not be loaded, with the reason on the plugins page.
 
-## Trigger your own events
+## Order
 
-Give other plugins a way to extend yours. Use your plugin's name as a prefix so the name cannot clash:
+Listeners run in the order of their priorities. A higher priority runs first, and the default is 0. At the same priority, listeners declared with the attribute run before those added with `addListener()`. Pass the priority as the third argument of `addListener()` and as `priority:` in the attribute.
 
-```php
-$allowed = \Idno\Core\Idno::site()->events()->triggerEvent(
-    'banana/peel',            // The event's name
-    ['object' => $banana],    // Its data
-    true                      // The default answer
-);
+## Events a plugin hears
 
-if ($allowed) {
-    // ...
-}
-```
+These are events a plugin listens to most. The data is what the event carries.
 
-`triggerEvent($name, $data = [], $default = true)` runs the listeners and returns the answer.
+| Event | When | Data |
+|---|---|---|
+| `plugins/loaded` | The enabled plugins have been built | none |
+| `page/ready` | A page begins, before it sends anything. Error pages and HEAD requests have it too | none |
+| `page/head` | A page's headers are built | `page`; for a HEAD request, `page_class` and `arguments` |
+| `publish` | A post is about to be published (before it is saved and syndicated) | `object` |
+| `published` | A post has been published and syndicated | `object` |
+| `save` | A post is about to be stored. A falsy answer cancels the save (see below) | `object` |
+| `saved` | A new post is stored | `object` |
+| `updated` | A stored post is saved again | `object`, `annotations_only`, `was_public` (whether the post was published and readable by everybody before this save: `true`, `false`, or `null` when that is not known) |
+| `delete` | A post is about to be deleted. A falsy answer cancels the delete | `object` |
+| `deleted` | A post is deleted | `object` |
+| `canEdit`, `canRead` | Asked when an entity decides if a member may edit or read it, for a member who is not the owner or an administrator. Answer `true` to allow; the answer so far is `false` | `object`, `user_id`, sometimes `access_group` |
+| `annotation/save` | A comment, like or reply is about to be attached to a post. A falsy answer refuses it | `annotation`, `object` |
+| `entity/draw`, `entity/drawEdit` | A post is drawn, or its form is. Answer with the markup to replace the template's | `object`, `view`, and `feed_view` for `entity/draw` |
+| `entity/slug` | A new post needs a slug. Answer with one | `object` |
+| `site/newuser` | A member registered | `user` |
+| `user/register/validate` | A registration is checked. Answer `false` to refuse it | the submitted fields |
+| `follow`, `unfollow` | A member follows or stops following another | `user`, `following` |
+| `syndication/services/get`, `syndication/accounts/get` | The list of services or accounts a post may be syndicated to is built. Add yours to the answer | `services`, `accounts` |
+| `share/types` | The kinds of post the share page offers are built | `types`; the answer is the list |
+| `email/send` | A mail is about to be sent. Answer with the message to send | `email` |
+| `text/format`, `text/filter` | Text is formatted for display, or filtered | none; the answer is the text |
+| `webservice:headers` | Headers for an outbound request are built | `headers`, `verb` |
+| `plugin/load/<Name>` | The plugin called `<Name>` has just been loaded | none |
+| `user/auth/request` | A request needs to know who is asking. Answer with the `User` you have authenticated, and only for a credential a browser does not send by itself | none |
+| `homepage/types` | The list of content types the home page offers is built | `registered`; the answer is the list |
+| `homepage/replace` | The home page is asked for | `page`, `renderer`; answer with a `Response` |
+| `search/mentions` | The list of members a mention can name is built | `username`; the answer is the list |
+| `webfinger` | A WebFinger answer is built | `object`; the answer holds the links |
+| `indiepub/post/start`, `indiepub/post/success`, `indiepub/post/failure` | A client posts to the Micropub endpoint | the legacy page object as `page` |
 
-The Moderation plugin does this: it triggers `moderation/takedown` when a post is taken down, and the ActivityPub
-plugin listens so that it can tell other servers. Neither plugin needs the other to be installed.
+`homepage/types` and `homepage/replace` are described in [Upgrading](upgrading.md#which-content-types-the-home-page-lists-the-homepagetypes-event). A plugin names its own events as it likes, with a `/` between the parts, and triggers them with `Idno::site()->events()->triggerEvent('myplugin/did-something', $data)`.
 
-## Events and the queue
+## Cancelling an action
 
-An event can also be put in a queue to be triggered later, outside the request, with the same name and data. The
-listener is written the same way. See [Background work](queue.md).
+`save`, `delete`, `annotation/save` and `user/register/validate` ask for permission. The answer starts as `true`, and if a listener sets any falsy answer the action does not happen: `save()` returns `false`, and the form that asked is drawn again. A listener that refuses should say why with `Idno::site()->session()->addErrorMessage()`, as the person otherwise sees nothing. `canEdit` and `canRead` work the other way: for a member who is not the owner and not an administrator the answer starts `false`, and a listener sets `true` to let that member through.
 
-## Where next
+## Events that were renamed
 
-* [Event reference](events-reference.md)
-* [Background work: the queue and cron](queue.md)
-* [Extending templates](../templating/extending.md), the other way plugins add to core.
+An event that was renamed answers to both names, for both kinds of listener, and a listener of the earlier name hears the event under its name now. The earlier names are deprecated. Today the list is `pubsubhubbub/ping`, which is `websub/ping`. Use the new name.
+
+## Events that run later
+
+Work that should not hold up a page goes on the queue as an event. `enqueue()` takes the queue's name, the event's name, its data and the member it runs as:
+
+    \Idno\Core\Idno::site()->queue()->enqueue('default', 'activitypub/deliver', [
+        // the data the listener needs
+    ]);
+
+The queue's worker triggers the event by name, so both kinds of listener hear it. The member is the signed-in one unless you pass another member's record id (`$member->getID()`), or `false` for nobody. Put in the data only what the listener needs to find its work again, such as a member's record id: the data is stored. Never queue a public id (`getUUID()`) as the member: it names nobody, and the event runs as no one. The ActivityPub plugin listens in `Main`:
+
+    \Idno\Core\Idno::site()->events()->addListener('activitypub/deliver', function (\Idno\Core\Event $event) {
+        $data = $event->data();
+        // ...
+        Delivery::deliver($user, $data['activity'], $data['inbox']);
+    });
+
+Run the worker with `php bin/console service-event-queue`.
+
+## An event cannot redirect
+
+An event does not end the request. `Event::forward()` is gone, and with it the way a listener sent a `Location` header and ended the request from inside an event. To send someone elsewhere, return a redirect from your controller, or from a `homepage/replace` listener with `$renderer->redirect()`.

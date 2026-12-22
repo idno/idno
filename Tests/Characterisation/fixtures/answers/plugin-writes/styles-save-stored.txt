@@ -1,0 +1,8 @@
+status 200
+content-type: application/json
+
+{
+    "styles": {
+        "css": "body { color: #445566; }\nalert(1)"
+    }
+}

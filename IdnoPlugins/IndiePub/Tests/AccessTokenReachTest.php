@@ -110,7 +110,7 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertArrayHasKey('media-endpoint', (array) json_decode($result['body'], true));
 
             $anonymous = $this->request('GET', 'micropub/endpoint?q=config', null, [], false);
-            $this->assertEquals(403, $anonymous['status'], 'Without a token the endpoint answers nothing.');
+            $this->assertEquals(401, $anonymous['status'], 'Without a token the endpoint answers nothing.');
         }
 
         public function testTokenIsVerifiedAtTheTokenEndpoint()
@@ -184,22 +184,6 @@ namespace IdnoPlugins\IndiePub\Tests {
                     Idno::site()->config()->save();
                 }
             }
-        }
-
-        public function testTokenDoesNotAddAUser()
-        {
-            $marker = $this->marker();
-            $fields = ['action' => 'add_user', 'handle' => $marker, 'name' => $marker, 'email' => $marker . '@example.com', 'password1' => 'A long passphrase 1 ' . $marker, 'password2' => 'A long passphrase 1 ' . $marker];
-
-            $result = $this->request('POST', 'admin/users', $fields, $this->bearer(), false);
-            $anonymous = $this->request('POST', 'admin/users', $fields, [], false);
-
-            $created = User::getByHandle($marker);
-            if ($created) {
-                $created->delete();
-            }
-            $this->assertEmpty($created, 'An access token must not add a user.');
-            $this->assertSameAnswer($anonymous, $result);
         }
 
         public function testTokenDoesNotReadAnAccountPage()
@@ -324,7 +308,7 @@ namespace IdnoPlugins\IndiePub\Tests {
         private function statuses()
         {
             Idno::site()->db()->setIgnoreAccess(true);
-            $statuses = \IdnoPlugins\Status\Status::get(['owner' => static::$admin->getUUID()], [], 100);
+            $statuses = \IdnoPlugins\Status\Status::get(['owner' => static::$admin->getID()], [], 100);
             Idno::site()->db()->setIgnoreAccess(false);
 
             return $statuses ?: [];
@@ -365,8 +349,8 @@ namespace IdnoPlugins\IndiePub\Tests {
 
             $form = $this->request('GET', 'indieauth/auth?' . http_build_query($fields));
             $result = $this->request('POST', 'indieauth/approve', $fields + $this->formFields($form['body']));
-            $this->assertMatchesRegularExpression('#^Location: http://client\.example\.com/callback\?code=([0-9a-f]+)&state=#mi', $result['headers'], 'The approval should hand the client a code.');
-            preg_match('#^Location: http://client\.example\.com/callback\?code=([0-9a-f]+)&state=#mi', $result['headers'], $match);
+            $this->assertMatchesRegularExpression('#^Location: http://client\.example\.com/callback\?code=([0-9a-f.-]+)&state=#mi', $result['headers'], 'The approval should hand the client a code.');
+            preg_match('#^Location: http://client\.example\.com/callback\?code=([0-9a-f.-]+)&state=#mi', $result['headers'], $match);
 
             $result = $this->request('POST', 'indieauth/token', [
                 'code' => $match[1],

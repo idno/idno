@@ -4,14 +4,22 @@
 namespace Idno\Core {
 
     /**
-     * Register translation strings for a specific language, based on a massive array of values.
+     * Translations for one language held in a PHP array. Extend it, pass the language to the constructor and return the
+     * English text => translated text pairs from `getStrings()`.
      *
-     * This is the simplest way to register translations, using an associative array of "key" => "value"
+     * This is the simplest way to register translations, but the array is built on every lookup, so for more than a few
+     * strings use `GetTextTranslation` and a catalogue file.
      */
     abstract class ArrayKeyTranslation
         extends Translation
     {
 
+        /**
+         * The translation of $key, or null when `getStrings()` has none for it.
+         *
+         * @param  string $key
+         * @return string|null
+         */
         public function getString($key)
         {
             $keys = $this->getStrings();
@@ -24,6 +32,8 @@ namespace Idno\Core {
 
         /**
          * Return all of the strings.
+         *
+         * @return array<string, string> English text => translated text
          */
         abstract public function getStrings();
 

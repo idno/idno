@@ -1,0 +1,171 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: photo\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-18 19:10+0000\n"
+"Language: ja_JP\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:13
+msgid "Photo"
+msgstr "写真"
+
+#: ./ContentType.php:14
+msgid "Photos"
+msgstr "写真"
+
+#: ./ContentType.php:24
+msgid "Upload a photo"
+msgstr "写真をアップロード"
+
+#: ./ContentType.php:27
+msgid "Edit photo details"
+msgstr "写真の詳細を編集"
+
+#: ./ContentType.php:35
+msgid "Image post"
+msgstr "画像の投稿"
+
+#: ./Photo.php:31
+msgid "Untitled"
+msgstr "無題"
+
+#: ./Photo.php:336
+#, php-format
+msgid "\"%s\" is not an image this site can show, so nothing was saved. A photo can be %s."
+msgstr "「%s」は、このサイトで表示できる画像ではないため、何も保存されませんでした。写真に使えるのは%sです。"
+
+#: ./Photo.php:342
+msgid "This image seems to contain malicious code, so it can't be uploaded."
+msgstr "この画像には悪意のあるコードが含まれているようなので、アップロードできません。"
+
+#: ./Photo.php:352
+msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
+msgstr "写真の投稿には写真が必要ですが、届かなかったため、何も保存されませんでした。写真を選んで、もう一度お試しください。"
+
+#: ./Photo.php:422
+#, php-format
+msgid "This site could not store \"%s\", so nothing was saved. Please try again."
+msgstr "このサイトは「%s」を保存できなかったため、何も保存されませんでした。もう一度お試しください。"
+
+#: ./templates/classic/entity/Photo.tpl.php:41
+#, php-format
+msgid "%d more..."
+msgid_plural "%d more..."
+msgstr[0] "ほか%d件…"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:22
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "New photo"
+msgstr "新しい写真"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:24
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "Edit photo"
+msgstr "写真を編集"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:46
+#: ./templates/default/entity/Photo/edit.html.twig:53
+msgid "Title"
+msgstr "タイトル"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:50
+#: ./templates/default/entity/Photo/edit.html.twig:57
+msgid "Give it a title"
+msgstr "タイトルを入力"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:61
+#: ./templates/default/entity/Photo/edit.html.twig:69
+msgid "Describe your photo"
+msgstr "写真の説明を入力"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:62
+#: ./templates/default/entity/Photo/edit.html.twig:70
+msgid "Description"
+msgstr "説明"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:77
+#: ./templates/default/entity/Photo/edit.html.twig:92
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: ./templates/classic/entity/Photo/edit.tpl.php:78
+#: ./templates/default/entity/Photo/edit.html.twig:86
+msgid "Publish"
+msgstr "投稿する"
+
+#: ./templates/default/entity/Photo.html.twig:13
+#, php-format
+msgid "%d picture"
+msgid_plural "%d pictures"
+msgstr[0] "%d 枚の画像"
+
+#: ./templates/default/entity/Photo.html.twig:28
+msgid "Previous picture"
+msgstr "前の画像"
+
+#: ./templates/default/entity/Photo.html.twig:29
+msgid "Next picture"
+msgstr "次の画像"
+
+#: ./templates/default/entity/Photo.html.twig:30
+#: ./templates/default/entity/Photo.html.twig:31
+#, php-format
+msgid "Picture %d of %d"
+msgstr "画像 %d / %d"
+
+#: ./templates/default/entity/Photo/edit.html.twig:9
+msgid "Draft"
+msgstr "下書き"
+
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:21
+#, php-format
+msgid "Picture %d"
+msgstr "画像 %d"
+
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:41
+#, php-format
+msgid "Alt text for picture %d"
+msgstr "画像 %d の代替テキスト"
+
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:24
+#, php-format
+msgid "Remove picture %d"
+msgstr "画像 %d を取り除く"
+
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#: ./templates/default/entity/Photo/edit.html.twig:42
+msgid "Describe this picture for people who cannot see it"
+msgstr "この画像を見ることができない人のために説明してください"
+
+#: ./templates/default/entity/Photo/edit.html.twig:16
+#, php-format
+msgid "You can add %d picture at a time."
+msgid_plural "You can add up to %d pictures at a time."
+msgstr[0] "一度に追加できる画像は %d 枚までです。"
+
+#: ./templates/default/entity/Photo/edit.html.twig:25
+msgid "Are you sure you want to permanently delete this?"
+msgstr "本当に完全に削除しますか？"
+
+#: ./templates/default/entity/Photo/edit.html.twig:33
+msgid "Add photos"
+msgstr "写真を追加"
+
+#: ./templates/default/entity/Photo/edit.html.twig:46
+msgid "A photo post needs a photo. Choose one before you publish."
+msgstr "写真の投稿には写真が必要です。公開する前に写真を選んでください。"
+
+#: ./templates/default/entity/Photo/edit.html.twig:89
+msgid "Save as draft"
+msgstr "下書きとして保存"
+

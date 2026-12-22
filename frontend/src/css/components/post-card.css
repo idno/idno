@@ -1,0 +1,527 @@
+@layer components {
+  .idno-entry {
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-subtle);
+    padding: var(--spacing-card);
+    margin-bottom: var(--spacing-gap);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* A card that says there is nothing here yet */
+  .idno-empty-state {
+    text-align: center;
+    padding: 2rem;
+  }
+
+  /* One line of the drafts list: title and dates on the left, Edit on the right */
+  .idno-draft-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .idno-entry-header {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-gap);
+    margin-bottom: var(--spacing-gap);
+  }
+
+  .idno-entry-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+  }
+
+  .idno-entry-author {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-text-strong);
+    text-decoration: none;
+  }
+
+  .idno-entry-author:hover {
+    text-decoration: underline;
+  }
+
+  .idno-entry-footer-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+    margin-top: var(--spacing-section);
+    padding-top: var(--spacing-gap);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .idno-entry-footer-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin-left: auto;
+  }
+
+  .idno-entry-lock-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+    display: inline;
+    vertical-align: middle;
+  }
+
+  .idno-entry-title {
+    font-size: var(--font-size-title);
+    font-weight: 700;
+    color: var(--color-text-strong);
+    line-height: 1.3;
+    margin-bottom: var(--spacing-gap);
+  }
+
+  .idno-entry-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .idno-entry-title a:hover {
+    text-decoration: underline;
+  }
+
+  /* "Replied to ...", above a post that answers another */
+  .idno-entry-replied {
+    margin-bottom: var(--spacing-gap);
+  }
+
+  .idno-entry-replied-icon {
+    display: inline;
+    width: 0.875rem;
+    height: 0.875rem;
+    vertical-align: middle;
+  }
+
+  /* The icon before the title of a like, a repost or a bookmark: a shape cut out of the text colour, so the post's markup holds no drawing */
+  .idno-bookmark-icon {
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    vertical-align: -0.05em;
+    background: var(--color-text-secondary);
+    mask: var(--idno-bookmark-shape) center / contain no-repeat;
+  }
+
+  .idno-bookmark-icon-like {
+    --idno-bookmark-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z'/%3E%3C/svg%3E");
+  }
+
+  .idno-bookmark-icon-repost {
+    --idno-bookmark-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2 9 3-3 3 3'/%3E%3Cpath d='M13 18H7a2 2 0 0 1-2-2V6'/%3E%3Cpath d='m22 15-3 3-3-3'/%3E%3Cpath d='M11 6h6a2 2 0 0 1 2 2v10'/%3E%3C/svg%3E");
+  }
+
+  .idno-bookmark-icon-bookmark {
+    --idno-bookmark-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z'/%3E%3C/svg%3E");
+  }
+
+  /* The browser's own player of an audio or video post */
+  .idno-media-player {
+    display: block;
+    width: 100%;
+  }
+
+  /* The address of a check-in, under its title */
+  .idno-checkin-address {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.375rem;
+    margin: 0 0 var(--spacing-gap);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+  }
+
+  .idno-checkin-address-icon {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.15em;
+  }
+
+  .idno-entry-body {
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+    line-height: 1.6;
+  }
+
+  .idno-entry-body img {
+    max-width: 100%;
+    border-radius: var(--radius-sm);
+    margin: var(--spacing-gap) 0;
+  }
+
+  /* Embedded players in the text of a post: never wider than the post, and the video sites' players as wide as it at 16:9 */
+  .idno-entry iframe {
+    max-width: 100%;
+  }
+
+  .idno-entry-body iframe[src*="youtube"],
+  .idno-entry-body iframe[src*="youtu.be"],
+  .idno-entry-body iframe[src*="vimeo.com"],
+  .idno-entry-body iframe[src*="bitchute.com"],
+  .idno-entry-body iframe[src*="archive.org"] {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin-top: var(--spacing-gap);
+    border: 0;
+    border-radius: var(--radius-sm);
+  }
+
+  /* The Video plugin's player fills its own frame */
+  .idno-entry-body .idno-video-player iframe {
+    height: 100%;
+    margin-top: 0;
+    aspect-ratio: auto;
+  }
+
+  /* A row of pictures to move through one at a time (a photo post with several): every picture has the same square frame and is shown whole in it */
+  .idno-carousel {
+    position: relative;
+    margin: var(--spacing-gap) 0;
+  }
+
+  .idno-carousel-track {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    border-radius: var(--radius-sm);
+    background: var(--color-border-subtle);
+  }
+
+  .idno-carousel-track:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .idno-carousel.is-enhanced .idno-carousel-track {
+    scrollbar-width: none;
+  }
+
+  .idno-carousel.is-enhanced .idno-carousel-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .idno-carousel-track > .idno-photo-view {
+    flex: 0 0 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 80vh;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+
+  .idno-carousel-track > .idno-photo-view a {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .idno-carousel-track > .idno-photo-view img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: contain;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .idno-carousel-button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2.25rem;
+    height: 2.25rem;
+    border: none;
+    border-radius: var(--radius-full);
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--color-text-strong);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .idno-carousel-button[hidden] {
+    display: none;
+  }
+
+  .idno-carousel-button:hover {
+    background: #ffffff;
+  }
+
+  .idno-carousel-button:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .idno-carousel-previous {
+    left: 0.5rem;
+  }
+
+  .idno-carousel-next {
+    right: 0.5rem;
+  }
+
+  /* One dot for each picture, the current one in the primary color */
+  .idno-carousel-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 1.5rem;
+    margin-top: 0.125rem;
+  }
+
+  .idno-carousel-dots[hidden],
+  .idno-carousel-dot[hidden] {
+    display: none;
+  }
+
+  /* A dot is a button: the dot itself is drawn inside a larger area to press */
+  .idno-carousel-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.125rem;
+    height: 1.5rem;
+    padding: 0;
+    border: none;
+    background: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+  }
+
+  .idno-carousel-dot::before {
+    content: "";
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: var(--radius-full);
+    background: var(--color-text-muted);
+    opacity: 0.55;
+    transition: transform 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .idno-carousel-dot:hover::before {
+    opacity: 0.9;
+  }
+
+  .idno-carousel-dot:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
+  .idno-carousel-dot.is-current::before {
+    background: var(--color-primary);
+    opacity: 1;
+  }
+
+  .idno-carousel-dot.is-small::before {
+    transform: scale(0.75);
+  }
+
+  .idno-carousel-dot.is-smaller::before {
+    transform: scale(0.5);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .idno-carousel-dot::before {
+      transition: none;
+    }
+  }
+
+  /* Prose typography for entry body */
+  .idno-entry-body p {
+    margin-bottom: 1em;
+  }
+
+  .idno-entry-body p:empty {
+    display: none;
+  }
+
+  .idno-entry-body a {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--color-link) 30%, transparent);
+    text-underline-offset: 2px;
+  }
+
+  .idno-entry-body a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .idno-entry-body .idno-entry-title a,
+  .idno-entry-body .idno-entry-subtitle a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .idno-entry-body .idno-entry-title a:hover,
+  .idno-entry-body .idno-entry-subtitle a:hover {
+    text-decoration: underline;
+  }
+
+  .idno-entry-body ul {
+    list-style: disc;
+    padding-left: 1.5em;
+    margin-bottom: 1em;
+  }
+
+  .idno-entry-body ol {
+    list-style: decimal;
+    padding-left: 1.5em;
+    margin-bottom: 1em;
+  }
+
+  .idno-entry-body li {
+    margin-bottom: 0.25em;
+  }
+
+  .idno-entry-body strong,
+  .idno-entry-body b {
+    font-weight: 700;
+    color: var(--color-text-strong);
+  }
+
+  .idno-entry-body em,
+  .idno-entry-body i {
+    font-style: italic;
+  }
+
+  .idno-entry-body blockquote {
+    border-left: 2px solid var(--color-border);
+    padding-left: 1em;
+    font-style: italic;
+    color: var(--color-text-secondary);
+    margin-bottom: 1em;
+  }
+
+  .idno-entry-body code {
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 0.25rem;
+    padding: 0.125em 0.375em;
+    font-size: 0.875em;
+  }
+
+  .idno-entry-body pre {
+    background: rgba(0, 0, 0, 0.05);
+    padding: 1em;
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+    margin-bottom: 1em;
+  }
+
+  .idno-entry-body pre code {
+    background: transparent;
+    padding: 0;
+  }
+
+  .idno-entry-body h1 {
+    font-size: 1.625rem;
+    font-weight: 700;
+    color: var(--color-text-strong);
+    line-height: 1.3;
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+  }
+
+  .idno-entry-body h2 {
+    font-size: 1.375rem;
+    font-weight: 700;
+    color: var(--color-text-strong);
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+  }
+
+  .idno-entry-body h3 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--color-text-strong);
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+  }
+
+  .idno-entry-body h4 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--color-text-strong);
+    margin-top: 1.5em;
+    margin-bottom: 0.5em;
+  }
+
+  .idno-entry-footer {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .idno-entry-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-sm);
+  }
+
+  .idno-entry-action a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .idno-entry-action:hover {
+    color: var(--color-text-strong);
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  .idno-entry-action svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .idno-entry-permalink {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-size: var(--font-size-sm);
+  }
+
+  .idno-entry-permalink:hover {
+    text-decoration: underline;
+  }
+
+  /* A plain list of links inside a card (the list of static pages). */
+  .idno-page-list h2 {
+    margin-top: 1.25rem;
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .idno-page-list ul {
+    margin-top: 0.5rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .idno-page-list li {
+    margin: 0.25rem 0;
+  }
+}

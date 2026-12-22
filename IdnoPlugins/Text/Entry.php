@@ -2,11 +2,23 @@
 
 namespace IdnoPlugins\Text {
 
-    use Idno\Core\Autosave;
 
+    /**
+     * A long-form post: an article with a title and a body.
+     *
+     * The stored fields that matter are `title`, `short_description` (the subtitle), `body` (the text of
+     * the article), `tags`, `inreplyto` (an address, or a list of addresses, the article replies to, only
+     * http and https ones) and `syndicatedto` (the addresses the pages it replies to say they copy to).
+     *
+     * It is marked up as an `h-entry`. Other servers get it as an article.
+     */
+    #[\Idno\Storage\Attribute\AsEntity('article')]
     class Entry extends \Idno\Common\Entity implements \Idno\Common\JSONLDSerialisable
     {
 
+        /**
+         * The title, or an empty string when the post has none.
+         */
         function getTitle()
         {
             if (empty($this->title)) return '';
@@ -14,18 +26,18 @@ namespace IdnoPlugins\Text {
             return $this->title;
         }
 
+        /**
+         * The body as HTML for feeds and other sites, with an empty `u-in-reply-to` link for each address the post replies to.
+         */
         function getDescription()
         {
             $body = $this->body;
             if (!empty($this->inreplyto)) {
-                $anchor = '<a href="';
-                $anchor_class = '" class="u-in-reply-to"></a>';
-                if (is_array($this->inreplyto)) {
-                    foreach ($this->inreplyto as $inreplyto) {
-                        $body = $anchor . $inreplyto . $anchor_class . $body;
+                // This is HTML that feeds and other sites are given: an address is printed only if it is an http or https one, and escaped
+                foreach ((array) $this->inreplyto as $inreplyto) {
+                    if (($address = \Idno\Core\UrlValidator::httpUrl($inreplyto)) !== '') {
+                        $body = '<a href="' . htmlspecialchars($address) . '" class="u-in-reply-to"></a>' . $body;
                     }
-                } else {
-                    $body = $anchor . $this->inreplyto . $anchor_class . $body;
                 }
             }
             return $body;
@@ -35,6 +47,9 @@ namespace IdnoPlugins\Text {
             return '';
         }
 
+        /**
+         * The address of the post: an address set on it, its canonical one, or `/entry/<id>/<title>` on this site.
+         */
         function getURL()
         {
 
@@ -56,14 +71,17 @@ namespace IdnoPlugins\Text {
         }
 
         /**
-         * Entry objects have type 'article'
-         * @return 'article'
+         * A long-form post is an `article` in the activity stream.
+         * @return string
          */
         function getActivityStreamsObjectType()
         {
             return 'article';
         }
 
+        /**
+         * Marks the feed item as an entry, with the addresses it replies to when it has any.
+         */
         function getMetadataForFeed()
         {
             $meta = array('type' => 'entry');
@@ -74,14 +92,18 @@ namespace IdnoPlugins\Text {
         }
 
         /**
-         * Retrieve icon
-         * @return mixed|string
+         * The first picture in the post's body, or the default icon when there is none.
+         * @return string
          */
         function getIcon()
         {
             $doc = new \DOMDocument();
             if (!empty($this->getDescription())) {
+                // The description is text a member typed: markup that does not parse is no icon, never a warning
+                $previous = libxml_use_internal_errors(true);
                 $doc->loadHTML($this->getDescription());
+                libxml_clear_errors();
+                libxml_use_internal_errors($previous);
                 if ($doc) {
                     $xpath = new \DOMXPath($doc);
                     $src   = $xpath->evaluate("string(//img/@src)");
@@ -93,6 +115,14 @@ namespace IdnoPlugins\Text {
             return parent::getIcon();
         }
 
+        /**
+         * Reads the post from the request and saves it.
+         *
+         * Returns true when it was saved or published, and false, with an error message for the member,
+         * when the body is empty. The addresses it replies to are kept only when they are http or https
+         * ones, and the pages they name are asked where they are copied to. A public post is announced to
+         * the sites it links to by webmention.
+         */
         function saveDataFromInput()
         {
 
@@ -101,20 +131,35 @@ namespace IdnoPlugins\Text {
             } else {
                 $new = false;
             }
-            $body = \Idno\Core\Idno::site()->currentPage()->getInput('body');
+            $body = \Idno\Core\Idno::site()->currentPage()->getTextInput('body');
+            // The words typed are in the post even when it cannot be saved (an article with no body), so the form drawn again shows them
+            $this->title = \Idno\Core\Idno::site()->currentPage()->getTextInput('title');
+            $this->short_description = \Idno\Core\Idno::site()->currentPage()->getTextInput('subtitle');
+            $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
+            // One address, or the list the form posts: only text is kept, so a field sent as something else is empty
+            if (is_array($inreplyto)) {
+                $inreplyto = array_values(array_filter($inreplyto, function ($v) {
+                    return is_string($v) && trim($v) !== '';
+                }));
+            } elseif (!is_string($inreplyto)) {
+                $inreplyto = '';
+            }
+            // Only an http or https address is kept: the address is printed into the post and another site is asked about it
+            $inreplyto = is_array($inreplyto)
+                ? array_values(array_filter(array_map([\Idno\Core\UrlValidator::class, 'httpUrl'], $inreplyto), fn ($v) => $v !== ''))
+                : \Idno\Core\UrlValidator::httpUrl($inreplyto);
+            $this->inreplyto = $inreplyto;
+            $this->tags  = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
+            $access      = \Idno\Core\Idno::site()->currentPage()->getInput('access');
+            $this->setAccessFromRequest($access);
+            if ($time = \Idno\Core\Idno::site()->currentPage()->getTextInput('created')) {
+                if ($time = strtotime($time)) {
+                    $this->created = $time;
+                }
+            }
             if (!empty($body)) {
 
                 $this->body  = $body;
-                $this->title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
-                $this->short_description = \Idno\Core\Idno::site()->currentPage()->getInput('subtitle');
-
-                $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
-                if (is_array($inreplyto)) {
-                    $inreplyto = array_values(array_filter($inreplyto, function ($v) {
-                        return !empty(trim($v));
-                    }));
-                }
-                $this->inreplyto = $inreplyto;
 
                 // TODO fetch syndicated reply targets asynchronously (or maybe on-demand, when syndicating?)
                 if (!empty($inreplyto)) {
@@ -125,31 +170,19 @@ namespace IdnoPlugins\Text {
                     } else {
                         $this->syndicatedto = \Idno\Core\Webmention::addSyndicatedReplyTargets($inreplyto);
                     }
+                    // What the other page says it was syndicated to is its own claim: only http and https addresses are kept
+                    $this->syndicatedto = array_values(array_filter(array_map([\Idno\Core\UrlValidator::class, 'httpUrl'], (array) $this->syndicatedto), fn ($v) => $v !== ''));
                 }
 
-                $this->tags  = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
-                $access      = \Idno\Core\Idno::site()->currentPage()->getInput('access');
-                $this->setAccess($access);
-
-                $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
-
-                if ($time = \Idno\Core\Idno::site()->currentPage()->getInput('created')) {
-                    if ($time = strtotime($time)) {
-                        $this->created = $time;
-                    }
-                }
+                $publish_status = \Idno\Core\Idno::site()->currentPage()->getTextInput('publish_status', 'published');
 
                 if ($publish_status === 'draft') {
                     if ($this->saveAsDraft()) {
-                        (new Autosave())->clearContext('entry');
                         return true;
                     }
                 } else {
                     $this->setPublishStatus('published');
                     if ($this->publish($new)) {
-
-                        $autosave = new Autosave();
-                        $autosave->clearContext('entry');
 
                         if ($this->getAccess() == 'PUBLIC') {
                             \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getTitle() . ' ' . $this->getDescription()));
@@ -166,6 +199,9 @@ namespace IdnoPlugins\Text {
 
         }
 
+        /**
+         * Tells the sites this post linked to that it is gone, when it announced mentions.
+         */
         function deleteData()
         {
             if ($this->announcesMentions()) {
@@ -173,6 +209,9 @@ namespace IdnoPlugins\Text {
             }
         }
 
+        /**
+         * The post as a schema.org `BlogPosting`.
+         */
         public function jsonLDSerialise(array $params = array())
         {
             $json = [

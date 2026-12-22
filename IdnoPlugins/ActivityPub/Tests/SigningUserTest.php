@@ -1,115 +1,43 @@
 <?php
 
-namespace IdnoPlugins\ActivityPub\Tests {
+declare(strict_types=1);
 
-    use Idno\Core\Idno;
-    use Idno\Entities\User;
-    use IdnoPlugins\ActivityPub\RemoteActor;
+namespace IdnoPlugins\ActivityPub\Tests;
 
+use Tests\Support\PrivateSiteTestCase;
+
+/**
+ * Whose key signs the site's own requests for another server's actor when nobody is signed in (a delivery to an inbox, the queue). A server that
+ * checks the signer fetches the signer's actor, so it has to be an actor this site still serves: a banned member's actor answers 410, the request
+ * is refused, and then follows and replies are dropped for every member of the site. A site of the test's own.
+ */
+final class SigningUserTest extends PrivateSiteTestCase
+{
     /**
-     * Whose key signs the site's own requests for another server's actor, when nobody is
-     * signed in (a delivery to an inbox, the queue). Servers that check the signer (Mastodon's
-     * secure mode, GoToSocial) fetch the signer's actor, so it must be an actor this site
-     * still serves: one whose address answers 410 gets every such request refused, and then
-     * follows and replies are dropped for every member of the site.
+     * Catches the signer being a banned member when the newest fifty members are all banned: the search looked only at the newest fifty, then
+     * took the first of them.
      */
-    class SigningUserTest extends \Tests\BrowserTestCase
+    public function testNoBannedMemberSignsEvenWhenTheNewestFiftyAreAllBanned(): void
     {
+        $this->registerUser('alice');
+        $this->addUser('bob');
 
-        private static $server;
-        private $proxy;
-
-        public static function setUpBeforeClass(): void
-        {
-            parent::setUpBeforeClass();
-            static::$server = \Tests\LocalHttpServer::start();
+        $signer = $this->runInSite(<<<'PHP'
+        for ($i = 0; $i < 51; $i++) {
+            $user = new \Idno\Entities\User();
+            $user->handle = 'banned' . $i;
+            $user->email = 'banned' . $i . '@example.com';
+            $user->created = time() + 86400 + $i;
+            $user->banned = time();
+            $user->save(true);
         }
+        $method = new \ReflectionMethod(\IdnoPlugins\ActivityPub\RemoteActor::class, 'getSigningUser');
+        $method->setAccessible(true);
+        $signer = $method->invoke(null);
 
-        public static function tearDownAfterClass(): void
-        {
-            static::$server->stop();
-            parent::tearDownAfterClass();
-        }
+        return $signer ? $signer->getHandle() : null;
+        PHP);
 
-        public function setUp(): void
-        {
-            if (!Idno::site()->plugins()->get('ActivityPub')) {
-                $this->markTestSkipped('The ActivityPub plugin is not enabled.');
-            }
-            static::$server->reset();
-            $this->proxy = Idno::site()->config()->proxy_string ?? null;
-            Idno::site()->config()->proxy_string = static::$server->proxy();
-        }
-
-        public function tearDown(): void
-        {
-            Idno::site()->config()->proxy_string = $this->proxy;
-        }
-
-        /**
-         * A member who joined after everybody else, which is who was picked to sign
-         */
-        private static function newest($prefix, $days = 1)
-        {
-            $member = static::member($prefix);
-            $member->created = time() + $days * 86400;
-            $member->save(true);
-
-            return $member;
-        }
-
-        /**
-         * The account whose key signed the one request the local server got
-         */
-        private function signer()
-        {
-            $signers = static::$server->signers();
-            $this->assertCount(1, $signers);
-            $this->assertNotSame('', $signers[0], 'The request is signed.');
-            $prefix = Idno::site()->config()->getDisplayURL() . 'actor/';
-            $this->assertStringStartsWith($prefix, $signers[0]);
-
-            return User::getByHandle(substr(strstr($signers[0], '#', true), strlen($prefix)));
-        }
-
-        /**
-         * While the newest account was being deleted, its key signed the site's requests, and
-         * servers that fetch the signer were answered 410.
-         */
-        public function testAnAccountThatIsBeingDeletedDoesNotSignTheSitesRequests()
-        {
-            static::member('signopen');
-            $closed = static::newest('signclosed');
-            $this->swapUser(null);
-            $this->assertTrue(static::fresh($closed)->close());
-
-            $this->assertIsArray(RemoteActor::fetch('http://203.0.113.10/actor'));
-
-            $signer = $this->signer();
-            $this->assertInstanceOf(User::class, $signer);
-            $this->assertNotSame($closed->getUUID(), $signer->getUUID());
-            $this->assertFalse($signer->isClosed(), 'The signer is an account whose actor is still served.');
-        }
-
-        /**
-         * A banned member's actor answers 410 as well, so their key must not sign either.
-         */
-        public function testABannedMemberDoesNotSignTheSitesRequests()
-        {
-            static::member('signkept');
-            $banned = static::newest('signbanned', 2);
-            $banned->banned = time();
-            $banned->save(true);
-            $this->swapUser(null);
-
-            $this->assertIsArray(RemoteActor::fetch('http://203.0.113.10/actor'));
-
-            $signer = $this->signer();
-            $this->assertInstanceOf(User::class, $signer);
-            $this->assertNotSame($banned->getUUID(), $signer->getUUID());
-            $this->assertFalse($signer->isBanned(), 'The signer is an account whose actor is still served.');
-        }
-
+        $this->assertContains($signer, ['alice', 'bob'], 'The signer is a member whose actor is still served.');
     }
-
 }

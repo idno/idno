@@ -1,0 +1,7 @@
+{% if message %}{% set type = message.message_type|default('alert-info') %}{% if type == 'alert-danger' %}{% set kind = 'danger' %}{% elseif type == 'alert-success' %}{% set kind = 'success' %}{% elseif type == 'alert-warning' %}{% set kind = 'warning' %}{% else %}{% set kind = 'info' %}{% endif %}
+<div class="idno-message idno-message-{{ kind }}"
+     x-data="{ show: true }" x-show="show" x-cloak>
+    <span class="idno-message-text">{{ message.message|raw }}</span>
+    <button type="button" x-on:click="show = false" class="idno-message-close" aria-label="{{ t('Dismiss') }}">&times;</button>
+</div>
+{% endif %}

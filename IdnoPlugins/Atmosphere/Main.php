@@ -4,73 +4,38 @@ namespace IdnoPlugins\Atmosphere;
 
 use Idno\Common\Plugin;
 use Idno\Entities\User;
+use IdnoPlugins\Atmosphere\Service\EntitySync;
 
 /**
- * Atmosphere plugin for Idno (it was called StandardSiteSync until it wrote more than
- * standard.site documents).
+ * Atmosphere: saves what members publish to their own account on the AT Protocol network.
  *
- * Writes a member's posts to their own AT Protocol PDS: OAuth authentication,
- * automatic sync of new, edited and deleted posts, and one-click backfill of all
- * existing posts.
+ * Articles and other posts are written as standard.site documents; status updates, videos, audio and photos as records of Idno's own lexicons (and, for a
+ * member who asks, as Bluesky posts). A member's connection is made with OAuth; new, edited and deleted posts are followed automatically (through the
+ * queue, by `Service\EntitySync`), and one click sends the posts that were already there.
  *
- * Site admins enable the feature site-wide; each user connects their own
- * PDS account and manages sync from their account settings.
+ * Site admins enable the feature site-wide; each user connects their own PDS account and manages sync from their account settings.
  */
 class Main extends Plugin
 {
-    /** @var array Entity IDs currently being synced (re-entrancy guard) */
-    private static $syncingEntities = [];
-
+    /**
+     * Loads the plugin's translations from its `languages/` folder.
+     */
     public function registerTranslations()
     {
+        \Idno\Core\Idno::site()->language()->register(
+            new \Idno\Core\GetTextTranslation(
+                'atmosphere',
+                dirname(__FILE__) . '/languages/'
+            )
+        );
     }
 
+    /**
+     * Adds the plugin's menu entries and the `<head>` link to post pages. Its pages (the admin settings, the member's connection and its OAuth return, the
+     * client metadata and the publication address) are its controllers' routes, in `Http/`.
+     */
     public function registerPages()
     {
-        // Admin settings (site-wide enable/disable)
-        \Idno\Core\Idno::site()->routes()->addRoute(
-            '/admin/atmosphere/?',
-            '\IdnoPlugins\Atmosphere\Pages\Admin'
-        );
-
-        // User account settings (per-user PDS connection)
-        \Idno\Core\Idno::site()->routes()->addRoute(
-            '/account/settings/atmosphere/?',
-            '\IdnoPlugins\Atmosphere\Pages\UserSettings'
-        );
-
-        // OAuth callback (per-user)
-        \Idno\Core\Idno::site()->routes()->addRoute(
-            '/account/settings/atmosphere/callback/?',
-            '\IdnoPlugins\Atmosphere\Pages\OAuthCallback'
-        );
-
-        // Disconnect (per-user)
-        \Idno\Core\Idno::site()->routes()->addRoute(
-            '/account/settings/atmosphere/disconnect/?',
-            '\IdnoPlugins\Atmosphere\Pages\Disconnect'
-        );
-
-        // Backfill (per-user)
-        \Idno\Core\Idno::site()->routes()->addRoute(
-            '/account/settings/atmosphere/backfill/?',
-            '\IdnoPlugins\Atmosphere\Pages\Backfill'
-        );
-
-        // Client metadata endpoint (public, required by AT Protocol OAuth)
-        \Idno\Core\Idno::site()->routes()->addRoute(
-            '/atmosphere/client-metadata\\.json',
-            '\IdnoPlugins\Atmosphere\Pages\ClientMetadata',
-            true
-        );
-
-        // .well-known/site.standard.publication endpoint (public)
-        \Idno\Core\Idno::site()->routes()->addRoute(
-            '/.well-known/site\\.standard\\.publication',
-            '\IdnoPlugins\Atmosphere\Pages\WellKnownPublication',
-            true
-        );
-
         // Admin menu item
         \Idno\Core\Idno::site()->template()->extendTemplate(
             'admin/menu/items',
@@ -90,16 +55,34 @@ class Main extends Plugin
         );
     }
 
+    /**
+     * Listens to the site's events to sync.
+     *
+     * A post that is saved or changed is queued to be written to the member's account, or taken away from
+     * it when it is no longer public and published. A deleted post is queued for removal, and a deleted
+     * account logs how many records could not be removed. The queue events `atmosphere/sync`,
+     * `atmosphere/unsync`, `atmosphere/delete` and `atmosphere/backfill` do the writing, and one more event
+     * retries removals the member's server refused. An import syncs nothing.
+     */
     public function registerEventHooks()
     {
         $events = \Idno\Core\Idno::site()->events();
 
-        // A post was saved for the first time, or changed: write it to the PDS, or take
-        // it away from there when it is no longer public and published (via the queue)
+        // A post was saved for the first time, or changed: write it to the PDS, or take it away from there when it is no longer public and published
+        // (via the queue)
         $saved = function (\Idno\Core\Event $event) {
+            // An import brings in history, not news: nothing it imports is synced
+            if (\Idno\Core\Idno::announcementsSuppressed()) {
+                return;
+            }
             $object = $event->data()['object'] ?? null;
-            if ($action = self::actionFor($object)) {
+            if ($action = self::sync()->actionFor($object)) {
                 \Idno\Core\Idno::site()->queue()->enqueue('default', 'atmosphere/' . $action, ['object' => $object]);
+                // What the post gives will change with no save (a protected place is told after a day): it is written again then. The queued
+                // job reads the post afresh, so one deleted or hidden meanwhile is not written.
+                if ($action === 'sync' && ($at = self::sync()->changesAt($object)) !== null) {
+                    \Idno\Core\Idno::site()->queue()->enqueueLater('atmosphere/sync', ['object' => $object], $at - time() + 60);
+                }
             }
         };
         $events->addListener('saved', $saved);
@@ -112,49 +95,51 @@ class Main extends Plugin
 
         // A post is being deleted: delete its record (via the queue)
         $events->addListener('delete', function (\Idno\Core\Event $event) {
-            $object = $event->data()['object'] ?? null;
-            // The posts of an account that is being deleted are not taken off its PDS one by
-            // one: the PDS is the member's own, and the connection goes with the account
-            if (\Idno\Core\AccountContent::removalInProgress()) {
+            // The account itself goes: what is still waiting to come off its PDS can no longer be tried, so the count is logged (nothing else)
+            $account = $event->data()['object'] ?? null;
+            if ($account instanceof User && ($waiting = Service\PendingRemovals::count($account)) > 0) {
+                \Idno\Core\Idno::site()->logging()->warning('Atmosphere: an account was deleted with ' . $waiting . ' record(s) still waiting to be removed from its PDS');
+            }
+            // The posts of an account that is being deleted are not taken off its PDS one by one: the PDS is the member's own, and the connection
+            // goes with the account
+            if (\Idno\Core\Idno::announcementsSuppressed()) {
                 return;
             }
-            if (self::isContent($object) && self::isEnabled() && (self::shouldSync($object) || self::hasRemoteRecord($object)) && self::sessionFor($object)) {
+            $object = $event->data()['object'] ?? null;
+            if (self::sync()->shouldRemoveDeleted($object)) {
                 \Idno\Core\Idno::site()->queue()->enqueue('default', 'atmosphere/delete', ['object' => $object]);
             }
         });
 
         // Queued: backfill one post
         $events->addListener('atmosphere/backfill', function (\Idno\Core\Event $event) {
-            $data = $event->data();
-            if (empty($data['entity_id'])) {
+            $id = $event->data()['entity_id'] ?? null;
+            if (!is_string($id) || $id === '') {
                 \Idno\Core\Idno::site()->logging()->warning('Atmosphere: Backfill event missing entity_id');
+
                 return;
             }
-            $entity = \Idno\Common\Entity::getByID($data['entity_id']);
-            if (!$entity) {
-                \Idno\Core\Idno::site()->logging()->warning('Atmosphere: Entity not found for backfill: ' . $data['entity_id']);
-                return;
-            }
-            if (self::isEnabled() && self::shouldSync($entity)) {
-                self::syncEntity($entity, true);
-            }
+            self::sync()->handleBackfill($id);
         });
 
-        // Queued: write one post
-        $events->addListener('atmosphere/sync', function (\Idno\Core\Event $event) {
-            $object = $event->data()['object'] ?? null;
-            if (!($object instanceof \Idno\Common\Entity)) {
-                \Idno\Core\Idno::site()->logging()->warning('Atmosphere: Sync event missing valid object');
-                return;
-            }
-            self::syncQueued($object);
-        });
+        // Queued: write one post, or take one away that is no longer public and published
+        foreach (['atmosphere/sync', 'atmosphere/unsync'] as $name) {
+            $events->addListener($name, function (\Idno\Core\Event $event) {
+                $object = $event->data()['object'] ?? null;
+                if (!($object instanceof \Idno\Common\Entity)) {
+                    \Idno\Core\Idno::site()->logging()->warning('Atmosphere: Sync event missing valid object');
 
-        // Queued: take one post away that is no longer public and published
-        $events->addListener('atmosphere/unsync', function (\Idno\Core\Event $event) {
-            $object = $event->data()['object'] ?? null;
-            if ($object instanceof \Idno\Common\Entity) {
-                self::syncQueued($object);
+                    return;
+                }
+                self::sync()->handleQueued($object);
+            });
+        }
+
+        // Queued: try again to remove records from a member's account that it would not take away
+        $events->addListener(Service\PendingRemovals::RETRY_EVENT, function (\Idno\Core\Event $event) {
+            $id = $event->data()['member_id'] ?? null;
+            if (is_string($id) && $id !== '' && self::sync()->enabled()) {
+                \Idno\Core\Idno::container()->get(Service\PendingRemovals::class)->retryFor($id, self::sync()->liveCheck());
             }
         });
 
@@ -163,337 +148,46 @@ class Main extends Plugin
             $object = $event->data()['object'] ?? null;
             if (!($object instanceof \Idno\Common\Entity)) {
                 \Idno\Core\Idno::site()->logging()->warning('Atmosphere: Delete event missing valid object');
+
                 return;
             }
-            self::removeEntity($object, false);
+            self::sync()->remove($object, false);
         });
     }
 
-    /**
-     * What saving an entity asks of this plugin.
-     *
-     * @param  mixed $object The entity that was saved
-     * @return string|null "sync" (write it to the owner's PDS), "unsync" (it has a record there and is
-     *                     no longer public and published: take it away) or null (nothing)
-     */
-    public static function actionFor($object): ?string
+    private static function sync(): EntitySync
     {
-        if (!self::isContent($object) || !self::isEnabled()) {
-            return null;
-        }
-        // Writing a post saves its record's address on the entity, which is not a change to write
-        if (in_array($object->getID(), self::$syncingEntities)) {
-            return null;
-        }
-        if (!self::sessionFor($object)) {
-            return null;
-        }
-        if (self::shouldSync($object)) {
-            return 'sync';
-        }
-
-        return self::hasRemoteRecord($object) ? 'unsync' : null;
+        return \Idno\Core\Idno::container()->get(EntitySync::class);
     }
 
     /**
-     * Whether an object is a post: an entity with a content type.
-     *
-     * @param  mixed $object
-     * @return bool
-     */
-    private static function isContent($object): bool
-    {
-        if (!($object instanceof \Idno\Common\Entity) || $object instanceof User || $object instanceof \Idno\Entities\AsynchronousQueuedEvent) {
-            return false;
-        }
-        $type = $object->getActivityStreamsObjectType();
-
-        return !empty($type) && $type !== 'entity';
-    }
-
-    /**
-     * Whether an administrator has turned syncing on for the site.
+     * Whether an administrator has turned syncing on for the site. A site that turned it on when the plugin was called StandardSiteSync
+     * (the setting `standardsitesync_enabled`) still has it on until it is saved again under the new name.
      */
     public static function isEnabled(): bool
     {
         $config = \Idno\Core\Idno::site()->config();
-
-        // A site that turned syncing on when the plugin was called StandardSiteSync still has it on
         $enabled = $config->atmosphere_enabled;
 
         return !empty($enabled !== null ? $enabled : $config->standardsitesync_enabled);
     }
 
     /**
-     * Whether a post may be on the PDS: only one that is public and published, on a site
-     * that is public. A draft, a private post, a post for members only or any post of a
-     * private site (the "walled_garden" setting) is never written there.
+     * What a failure means for the member: that their connection is no longer accepted and they must connect again ("expired"), or that one
+     * attempt failed ("failed"). The detail is the HTTP status of the PDS's answer and the name of its error when there was one, and nothing else the
+     * server said.
      *
-     * @param  mixed $object
-     * @return bool
-     */
-    public static function shouldSync($object): bool
-    {
-        if (!self::isContent($object)) {
-            return false;
-        }
-        if (!$object->isPublic()) {
-            return false;
-        }
-        // Nothing posted on a private site is public, whatever the post's own access says
-        if (!\Idno\Core\Idno::site()->config()->isPublicSite()) {
-            return false;
-        }
-
-        return $object->getPublishStatus() === 'published';
-    }
-
-    /**
-     * Whether a record has been written to a PDS for an entity (a post or a document).
-     *
-     * @param  mixed $object
-     * @return bool
-     */
-    public static function hasRemoteRecord($object): bool
-    {
-        return $object instanceof \Idno\Common\Entity
-            && (FeedSync::hasRecord($object) || PostSync::hasRecord($object) || EpisodeSync::hasRecord($object) || !empty($object->standardsitesync_uri));
-    }
-
-    /**
-     * The owner of an entity, when they have connected an account.
-     *
-     * @return User|null
-     */
-    private static function sessionFor(\Idno\Common\Entity $entity): ?User
-    {
-        $user = $entity->getOwner();
-
-        return ($user instanceof User && !empty(self::getATProtoSessionForUser($user))) ? $user : null;
-    }
-
-    /**
-     * Handle a queued write. The queue may run long after the post was saved, and with a
-     * copy of it made then, so the post is read again: one that has been deleted or
-     * hidden since is not written, and one that is no longer public is taken away.
-     */
-    private static function syncQueued(\Idno\Common\Entity $object): void
-    {
-        if (!self::isEnabled()) {
-            return;
-        }
-        $entity = \Idno\Common\Entity::getByID($object->getID());
-        if (!$entity) {
-            // Deleted since, or hidden from whoever runs the queue. A post that was to be taken
-            // away still is, from the copy the queue was handed; nothing is ever written from it.
-            if (!self::shouldSync($object)) {
-                self::removeEntity($object, false);
-            }
-
-            return;
-        }
-        $changed = self::shouldSync($entity) ? self::syncEntity($entity) : self::removeEntity($entity, true);
-
-        // The request that saved the post may save its own copy again: keep that copy in step
-        if ($changed && $entity !== $object) {
-            foreach (array_merge(FeedSync::FIELDS, PostSync::FIELDS, EpisodeSync::FIELDS, ['standardsitesync_uri', 'posse']) as $field) {
-                $object->$field = $entity->$field;
-            }
-        }
-    }
-
-    /**
-     * Write a single entity to its owner's PDS: a status update, a video or an audio
-     * post as a record of Idno's own lexicons (see FeedRecord), an audio post as a podcast
-     * episode too (see EpisodeRecord), and, for a member who has asked for it, each of them
-     * as a Bluesky post (see PostRecord); anything else as a standard.site document.
-     * Nothing that goes wrong is passed on: it is logged, without what the server
-     * answered and without any token, and noted for the member's settings page.
-     *
-     * @param  \Idno\Common\Entity $entity       A public, published post
-     * @param  bool                $skipExisting If true, leave a post alone that already has its record
-     * @return bool Whether the entity was changed and saved
-     */
-    public static function syncEntity(\Idno\Common\Entity $entity, bool $skipExisting = false): bool
-    {
-        $entityId = $entity->getID();
-        $user = self::sessionFor($entity);
-        if (!$user) {
-            return false;
-        }
-
-        try {
-            $client = new ATProtoClient(self::getATProtoSessionForUser($user));
-
-            if (PostSync::handles($entity)) {
-                $bluesky = self::postsToBluesky($user);
-                $audio = EpisodeSync::handles($entity);
-                if (
-                    $skipExisting && FeedSync::hasRecord($entity)
-                    && (!$audio || EpisodeSync::hasRecord($entity))
-                    && (!$bluesky || PostSync::hasRecord($entity))
-                ) {
-                    return false;
-                }
-                $changes = [PostSync::CREATED, PostSync::UPDATED, PostSync::GONE];
-                $changed = false;
-
-                // Only for a member who asked for it: a Bluesky post, which their followers there see
-                if ($bluesky && in_array((new PostSync($client))->sync($entity), $changes, true)) {
-                    $changed = true;
-                }
-
-                // The record of the post itself, in Idno's own lexicons, which Bluesky does not show
-                $outcome = (new FeedSync($client))->sync($entity);
-                $changed = $changed || in_array($outcome, $changes, true);
-
-                // An audio post is also an episode of the member's podcast series
-                if ($audio && in_array((new EpisodeSync($client))->sync($entity, $user), $changes, true)) {
-                    $changed = true;
-                }
-
-                // Earlier versions wrote these posts as standard.site documents: that record is replaced
-                if ($outcome !== PostSync::SKIPPED && !empty($entity->standardsitesync_uri)) {
-                    $client->deleteDocument($entity);
-                    $entity->standardsitesync_uri = null;
-                    $changed = true;
-                }
-                self::saveAfterSuccess($user, $client);
-                if ($changed) {
-                    self::saveQuietly($entity);
-                }
-                \Idno\Core\Idno::site()->logging()->debug('Atmosphere: Post for entity ' . $entityId . ': ' . $outcome);
-
-                return $changed;
-            }
-
-            if ($skipExisting && $client->documentExists($entity)) {
-                \Idno\Core\Idno::site()->logging()->debug('Atmosphere: Skipping already-synced entity ' . $entityId);
-                self::saveAfterSuccess($user, $client);
-
-                return false;
-            }
-
-            $result = $client->putDocument($entity);
-            self::saveAfterSuccess($user, $client);
-
-            // Store the AT-URI on the entity so we can emit a <link> tag.
-            $changed = false;
-            if (!empty($result['uri']) && ($entity->standardsitesync_uri ?? null) !== $result['uri']) {
-                $entity->standardsitesync_uri = $result['uri'];
-                self::saveQuietly($entity);
-                $changed = true;
-            }
-            \Idno\Core\Idno::site()->logging()->debug('Atmosphere: Synced entity ' . $entityId . ' -> ' . ($result['uri'] ?? 'unknown'));
-
-            return $changed;
-        } catch (\Exception $e) {
-            self::logFailure('Error syncing entity ' . $entityId, $e, $user, $client ?? null);
-
-            return false;
-        }
-    }
-
-    /**
-     * Delete the record of an entity from its owner's PDS.
-     *
-     * @param  \Idno\Common\Entity $entity
-     * @param  bool                $save Whether the entity still exists and is to be saved without its record
-     * @return bool Whether the entity was changed (and saved, if asked)
-     */
-    public static function removeEntity(\Idno\Common\Entity $entity, bool $save): bool
-    {
-        $user = self::sessionFor($entity);
-        if (!$user || (PostSync::handles($entity) && !self::hasRemoteRecord($entity))) {
-            return false;
-        }
-
-        try {
-            $client = new ATProtoClient(self::getATProtoSessionForUser($user));
-
-            $changed = PostSync::handles($entity) && (new PostSync($client))->remove($entity);
-            if ((new FeedSync($client))->remove($entity)) {
-                $changed = true;
-            }
-            if ((new EpisodeSync($client))->remove($entity)) {
-                $changed = true;
-            }
-            if (!PostSync::handles($entity) || !empty($entity->standardsitesync_uri)) {
-                $client->deleteDocument($entity);
-                if (!empty($entity->standardsitesync_uri)) {
-                    $entity->standardsitesync_uri = null;
-                    $changed = true;
-                }
-            }
-            self::saveAfterSuccess($user, $client);
-            if ($changed && $save) {
-                self::saveQuietly($entity);
-            }
-            \Idno\Core\Idno::site()->logging()->debug('Atmosphere: Deleted record for entity ' . $entity->getID());
-
-            return $changed;
-        } catch (\Exception $e) {
-            self::logFailure('Error deleting record for entity ' . $entity->getID(), $e, $user, $client ?? null);
-
-            return false;
-        }
-    }
-
-    /**
-     * Save an entity without that save being taken for a change to the post.
-     */
-    private static function saveQuietly(\Idno\Common\Entity $entity): void
-    {
-        $entityId = $entity->getID();
-        self::$syncingEntities[] = $entityId;
-        try {
-            $entity->save(true);
-        } finally {
-            self::$syncingEntities = array_diff(self::$syncingEntities, [$entityId]);
-        }
-    }
-
-    /**
-     * Log a failure. A refusal by the server is logged as its status and the name of the
-     * error (XrpcException); anything else as its message, which this plugin wrote.
-     */
-    private static function logFailure(string $what, \Exception $e, User $user, ?ATProtoClient $client): void
-    {
-        \Idno\Core\Idno::site()->logging()->error('Atmosphere: ' . $what . ': ' . $e->getMessage());
-
-        try {
-            // Tell the member on their settings page, and keep what the client learned
-            // (a refreshed token, a new nonce)
-            $user->standardsitesync_failure = self::describeFailure($e) + ['at' => time()];
-            if ($client) {
-                self::saveATProtoSessionForUser(
-                    $user,
-                    $client->getSession()
-                );
-            } else {
-                $user->save();
-            }
-        } catch (\Exception $ignored) {
-            // Nothing more can be done here
-        }
-    }
-
-    /**
-     * What a failure means for the member: that their connection is no longer accepted
-     * and they must connect again ("expired"), or that one attempt failed ("failed").
-     * The detail is the HTTP status and the name of the error, never the server's answer.
-     *
-     * @param  \Exception $e
+     * @param  \Throwable $e
      * @return array 'kind' ("expired" or "failed") and 'detail'
      */
-    public static function describeFailure(\Exception $e): array
+    public static function describeFailure(\Throwable $e): array
     {
         $detail = '';
         $expired = in_array($e->getMessage(), ['No refresh token available', 'Not authenticated with AT Protocol PDS'], true);
 
         if ($e instanceof XrpcException) {
             $detail = trim($e->getStatus() . ' ' . $e->getErrorName());
-            $expired = strpos($e->getMessage(), 'Token refresh failed') === 0
+            $expired = str_starts_with($e->getMessage(), 'Token refresh failed')
                 || $e->getStatus() === 401
                 || in_array(strtolower($e->getErrorName()), ['invalid_grant', 'invalid_token', 'invalidtoken', 'expiredtoken', 'authmissing'], true);
         }
@@ -504,7 +198,7 @@ class Main extends Plugin
     /**
      * The last failure to write to a member's PDS, if nothing has been written since.
      *
-     * @return array|null 'kind' ("expired" or "failed"), 'detail' and 'at' (when, seconds since the UNIX epoch)
+     * @return array|null 'kind' ("expired" or "failed"), 'detail' (text) and 'at' (when, seconds since the UNIX epoch)
      */
     public static function getSyncFailure(User $user): ?array
     {
@@ -515,27 +209,114 @@ class Main extends Plugin
 
         return [
             'kind'   => $failure['kind'],
-            'detail' => is_string($failure['detail'] ?? null) ? $failure['detail'] : '',
+            'detail' => is_string($failure['detail'] ?? null) ? substr($failure['detail'], 0, 200) : '',
             'at'     => (int) ($failure['at'] ?? 0),
         ];
     }
 
     /**
-     * Keep the session after something was written (or deleted) on the PDS; an earlier
-     * failure is over.
+     * Keep the session after something was written (or deleted) on the PDS; an earlier failure is over.
      */
-    private static function saveAfterSuccess(User $user, ATProtoClient $client): void
+    public static function saveAfterSuccess(User $user, ATProtoClient $client): void
     {
-        $user->standardsitesync_failure = null;
-        self::saveATProtoSessionForUser(
-            $user,
-            $client->getSession()
-        );
+        self::keepSession($user, $client, null);
     }
 
     /**
-     * Whether a member has asked for their status updates, videos and audio to be posted
-     * to Bluesky as well. Nobody has unless they turned it on in their settings.
+     * Keep what a sync learned (a refreshed token, a new nonce, the member's series record, the publication record as written) and whether the last write failed.
+     *
+     * A sync can run for a long time, and the member may have disconnected, or been banned, while it did. So the member is read again, and only these
+     * fields are written onto what is stored now, and only while the member is still connected to the same account: a disconnect is never undone by a
+     * sync that began before it, and nothing else of the member's record is written back. The tokens are written only if this client refreshed them or
+     * the stored ones are still the ones it started with: another job may have refreshed them meanwhile, and an older refresh token written back would
+     * end the connection.
+     *
+     * @param array|null    $failure The failure to note, or null when the write succeeded (the earlier failure is cleared)
+     * @param \Closure|null $edit    Called with the member as stored now, to change what else of the plugin's own the caller keeps on them (the list of removals still to do)
+     */
+    public static function keepSession(User $worked, ?ATProtoClient $client, ?array $failure, ?\Closure $edit = null): void
+    {
+        $fresh = self::storedMember($worked);
+        if ($fresh === null) {
+            return;
+        }
+        $stored = self::getATProtoSessionForUser($fresh);
+        $mine = $client !== null ? $client->getSession() : $stored;
+        if (empty($stored['access_token']) || empty($stored['did']) || ($mine['did'] ?? null) !== $stored['did']) {
+            return;
+        }
+        if ($client === null || $client->hasRefreshed() || self::sameTokens($stored, $client->startedWith())) {
+            $fresh->standardsitesync_session = $mine;
+        }
+        $fresh->standardsitesync_failure = $failure;
+        foreach (['uri', 'cid', 'hash'] as $field) {
+            $fresh->{'standardsitesync_series_' . $field} = $worked->{'standardsitesync_series_' . $field};
+        }
+        $fresh->standardsitesync_publication_hash = $worked->standardsitesync_publication_hash;
+        if ($edit !== null) {
+            $edit($fresh);
+        }
+        $fresh->save(true);
+    }
+
+    /**
+     * Whether a stored session holds the tokens a client started with.
+     *
+     * @param array $session
+     * @param array $tokens  'access_token' and 'refresh_token'
+     */
+    private static function sameTokens(array $session, array $tokens): bool
+    {
+        return ($session['refresh_token'] ?? null) === $tokens['refresh_token'] && ($session['access_token'] ?? null) === $tokens['access_token'];
+    }
+
+    /**
+     * The member as stored now, by record id (the queue's retry of a removal knows nobody else).
+     */
+    public static function storedMemberById(string $id): ?User
+    {
+        $db = \Idno\Core\Idno::site()->db();
+        $before = $db->setIgnoreAccess(true);
+        try {
+            $fresh = User::getByID($id);
+        } finally {
+            $db->setIgnoreAccess($before);
+        }
+
+        return $fresh instanceof User ? $fresh : null;
+    }
+
+    /**
+     * The member as stored now, whoever may see them (a sync acts for a member who may have been closed since).
+     */
+    public static function storedMember(User $user): ?User
+    {
+        $db = \Idno\Core\Idno::site()->db();
+        $before = $db->setIgnoreAccess(true);
+        try {
+            $fresh = User::getByID((string) $user->getID());
+        } finally {
+            $db->setIgnoreAccess($before);
+        }
+
+        return $fresh instanceof User ? $fresh : null;
+    }
+
+    /**
+     * A session message with a value that is not fixed text in it. Session messages are printed as markup, so a value from a
+     * remote server, the request or an exception is escaped, and so is the text around it (a translator's string).
+     *
+     * @param string $format    fixed text with one %s
+     * @param string $untrusted the value for it
+     */
+    public static function sessionMessage(string $format, string $untrusted): string
+    {
+        return str_replace('%s', htmlspecialchars($untrusted, ENT_QUOTES), htmlspecialchars($format, ENT_QUOTES));
+    }
+
+    /**
+     * Whether a member has asked for their status updates, videos, audio and photos to be posted to Bluesky as well. Nobody has unless they turned it on in
+     * their settings.
      */
     public static function postsToBluesky(User $user): bool
     {
@@ -560,6 +341,27 @@ class Main extends Plugin
     }
 
     /**
+     * Put a connection on a member, or end it ($session is empty), onto the member as stored now and nothing else of them: the request that holds
+     * the member may have been slow, and the member may have been banned or closed since it read them. A banned or closed member is not connected.
+     *
+     * @return bool Whether the member was saved
+     */
+    public static function storeConnection(User $member, array $session): bool
+    {
+        $fresh = self::storedMember($member);
+        if ($fresh === null || $fresh->isBanned() || $fresh->isClosed()) {
+            return false;
+        }
+        $fresh->standardsitesync_session = $session;
+        $fresh->standardsitesync_failure = null;
+        if ($session === []) {
+            $fresh->standardsitesync_pending_removals = null;
+        }
+
+        return (bool) $fresh->save(true);
+    }
+
+    /**
      * Check if a user has an active AT Protocol connection.
      */
     public static function isUserConnected(User $user): bool
@@ -568,6 +370,9 @@ class Main extends Plugin
         return !empty($session['access_token']) && !empty($session['did']);
     }
 
+    /**
+     * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+     */
     function getAdminIcon()
     {
         return 'refresh-cw';

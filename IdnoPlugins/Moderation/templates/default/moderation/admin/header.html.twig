@@ -1,0 +1,17 @@
+{#- The heading and tabs of every moderation page: `tab` (the open one), `open_count`, `banned_count`. -#}
+{%- set base = site_url() ~ 'admin/moderation/' -%}
+{%- set tabs = [
+    {key: 'unresolved', label: t('Unresolved'), url: base, count: open_count|default(0)},
+    {key: 'resolved', label: t('Resolved'), url: base ~ '?tab=resolved', count: 0},
+    {key: 'banned', label: t('Banned members'), url: base ~ '?tab=banned', count: banned_count|default(0)},
+    {key: 'log', label: t('Activity log'), url: base ~ '?tab=log', count: 0},
+    {key: 'settings', label: t('Settings'), url: base ~ 'settings', count: 0},
+] -%}
+<div class="mod-header">
+    <h1 class="idno-admin-page-title mod-title">{{ t('Moderation') }}</h1>
+    <nav class="mod-tabs" aria-label="{{ t('Moderation sections') }}">
+        {%- for item in tabs %}
+        <a class="mod-tab{% if tab|default('') == item.key %} mod-tab-active{% endif %}" href="{{ item.url }}"{% if tab|default('') == item.key %} aria-current="page"{% endif %}>{{ item.label }}{% if item.count %}<span class="mod-count">{{ item.count }}</span>{% endif %}</a>
+        {%- endfor %}
+    </nav>
+</div>

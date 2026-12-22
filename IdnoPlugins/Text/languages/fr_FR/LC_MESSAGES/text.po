@@ -1,0 +1,111 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: text\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-16 09:09+0000\n"
+"Language: fr_FR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./ContentType.php:13
+msgid "Post"
+msgstr "Article"
+
+#: ./ContentType.php:14
+msgid "Posts"
+msgstr "Articles"
+
+#: ./ContentType.php:25
+msgid "Write a post"
+msgstr "Écrire une publication"
+
+#: ./ContentType.php:28
+#: ./templates/classic/entity/Entry/edit.tpl.php:58
+#: ./templates/default/entity/Entry/edit.html.twig:11
+msgid "Edit post"
+msgstr "Modifier l’article"
+
+#: ./ContentType.php:36
+msgid "Long-form post"
+msgstr "Article"
+
+#: ./Entry.php:195
+msgid "Add some text before saving your post."
+msgstr "Ajoutez du texte avant d’enregistrer votre publication."
+
+#: ./templates/classic/entity/Entry.tpl.php:39
+#, php-format
+msgid "%d min read"
+msgid_plural "%d min read"
+msgstr[0] "%d min de lecture"
+msgstr[1] "%d min de lecture"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:52
+#: ./templates/default/entity/Entry/edit.html.twig:9
+msgid "New post"
+msgstr "Nouvel article"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:66
+#: ./templates/default/entity/Entry/edit.html.twig:19
+msgid "Title"
+msgstr "Titre"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:67
+#: ./templates/default/entity/Entry/edit.html.twig:20
+msgid "Give it a title"
+msgstr "Donnez-lui un titre"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:71
+#: ./templates/default/entity/Entry/edit.html.twig:24
+msgid "Subtitle"
+msgstr "Sous-titre"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:72
+#: ./templates/default/entity/Entry/edit.html.twig:25
+msgid "Add a short tagline (optional)"
+msgstr "Ajoutez un court slogan (facultatif)"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:106
+#: ./templates/classic/entity/Entry/edit.tpl.php:118
+#: ./templates/classic/entity/Entry/edit.tpl.php:167
+msgid "Paste the link you're replying to"
+msgstr "Collez le lien auquel vous répondez"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:106
+#: ./templates/classic/entity/Entry/edit.tpl.php:122
+#: ./templates/classic/entity/Entry/edit.tpl.php:170
+msgid "Remove link"
+msgstr "Supprimer le lien"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:107
+#: ./templates/default/entity/Entry/edit.html.twig:56
+msgid "Reply to a site"
+msgstr "Répondre à un site"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:141
+#: ./templates/default/entity/Entry/edit.html.twig:82
+msgid "Cancel"
+msgstr "Annuler"
+
+#: ./templates/classic/entity/Entry/edit.tpl.php:142
+#: ./templates/default/entity/Entry/edit.html.twig:76
+msgid "Publish"
+msgstr "Publier"
+
+#: ./templates/default/entity/Entry/edit.html.twig:13
+msgid "Draft"
+msgstr "Brouillon"
+
+#: ./templates/default/entity/Entry/edit.html.twig:60
+msgid "Add the URL that you're replying to"
+msgstr "Ajoutez l’URL à laquelle vous répondez"
+
+#: ./templates/default/entity/Entry/edit.html.twig:79
+msgid "Save as draft"
+msgstr "Enregistrer comme brouillon"
+

@@ -5,6 +5,8 @@ addresses, and delete accounts safely.
 
 Everything here happens on the Users page: open `/admin/users/` ("Users" in the menu).
 
+![The Users page with the member list, search box and the form for inviting people](../img/screens/admin-users.png)
+
 ## Finding a member
 
 Under "Manage site users" the page says how many accounts the site has and lists them. Type in the search box
@@ -13,18 +15,19 @@ Under "Manage site users" the page says how many accounts the site has and lists
 Each row shows the member's name, username and email address, when they joined, when they last posted, and their role:
 
 - **Administrator**: can use the administration pages.
-- **Member** ("Standard member" in the default look): an ordinary account.
+- **Member**: an ordinary account.
 - **Remote member**: a person on another site that a member of yours follows. They have no account here and cannot
   sign in.
 - **Being deleted**: an account that has been closed and is on its way out (see
   [Deleting an account](#deleting-an-account)).
 
-The buttons on a row act on that member. You never get them on your own row.
+The buttons on a row act on that member. You never get them on your own row. When the [Moderation](moderation.md)
+plugin is on, a row also has a **Moderation record** link, where you can ban the member.
 
 ## Administrators
 
 - **Make admin** gives a member full control of the site.
-- **Remove admin** (in the default look, **Remove rights**) makes an administrator an ordinary member again.
+- **Remove admin** makes an administrator an ordinary member again.
 
 Idno will not let you take away your own rights here, and it will not let anyone take away the rights of the last
 administrator who can still sign in. If you try, the page tells you why and changes nothing. To step down, ask
@@ -55,8 +58,7 @@ you have blocked, and text that doesn't look like an email address.
 
 ### How long an invitation lasts
 
-An invitation works for 14 days. To change that for your site, set `invitation_lifetime_days` in `config.ini`, for
-example:
+An invitation works for 14 days. To change that for your site, set `invitation_lifetime_days` in `config.ini` (or `IDNO_INVITATION_LIFETIME_DAYS` in the environment), for example:
 
     invitation_lifetime_days = 30
 
@@ -66,8 +68,8 @@ make it yours.
 
 ### Invitations waiting to be accepted
 
-Invitations that have not been used are listed under "Invitations waiting to be accepted" (in the default look,
-"Invitations"). Each one shows the address, the role, who invited them, when the email went out, and when the
+
+Invitations that have not been used are listed under "Invitations waiting to be accepted". Each one shows the address, the role, who invited them, when the email went out, and when the
 invitation expires, or "Expired". The invitation's link is in a box you can copy from (with a **Copy link** button in
 browsers that allow it).
 
@@ -91,7 +93,7 @@ Under "Block email addresses", enter one or more addresses and press **Block ema
 with a blocked address, and it is never sent an invitation.
 
 You can also block a member from their row with **Block**. Their address is added to the blocked list, they are
-signed out, and they can no longer sign in or post. **Unblock** (in the default look, **Clear**) lets them back in.
+signed out, and they can no longer sign in or post. **Unblock** lets them back in.
 
 Blocked addresses are listed under "Blocked email addresses", each with **Remove block**.
 
@@ -113,8 +115,7 @@ removed right now. If the removal stopped before it finished (for example becaus
 kind of thing it was, and the site's log says more.
 
 Some things are not removed, because they belong to the site rather than the member: for example the static pages
-they wrote and the invitations they sent. Comments the member left on other people's posts stay, as part of those
-posts.
+they wrote and the invitations they sent.
 
 The same safeguards apply as for administrator rights: you cannot delete your own account here, nor the last
 administrator who can sign in.
@@ -122,11 +123,11 @@ administrator who can sign in.
 ### Usernames of deleted accounts
 
 When an account is deleted, its username is kept back, so that whoever registers it next is not mistaken for the
-person who had it, here or on other servers that knew them. Kept-back usernames are listed under "Usernames of deleted
-accounts", with the date each account was deleted.
+person who had it, here or on other servers that knew them. Kept-back usernames are listed under "Usernames kept
+back", with the date each account was deleted.
 
 Press **Release** to let a username be registered again. The next person to register it gets the address the deleted
-member had.
+member had, so other sites that knew the old member will think the new one is them.
 
 ## Where next
 

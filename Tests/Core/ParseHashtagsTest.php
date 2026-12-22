@@ -27,7 +27,7 @@ class ParseHashtagsTest extends \Tests\IdnoTestCase
     public function tearDown(): void
     {
         Idno::site()->template()->setTemplateType($this->previousTemplateType);
-        Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Pages\Homepage());
+        Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Legacy\BarePage());
         foreach ($this->toDelete as $entity) {
             $entity->delete();
         }
@@ -122,7 +122,8 @@ class ParseHashtagsTest extends \Tests\IdnoTestCase
 
     public function testHashtagsAreNotLinkedInsideAttributes()
     {
-        $html = '<p><a href="#top" title="#nope">#no</a> #yes <span style="color: #ff0000">x</span> #123 #abcdef</p>';
+        // (This branch never links inside an existing <a>, so #yes stands outside it: see Parsing::mapText().)
+        $html = '<p><a href="#top" title="#nope">top</a> #yes <span style="color: #ff0000">x</span> #123 #abcdef</p>';
         $out = Idno::site()->template()->parseHashtags($html);
 
         $this->assertStringContainsString('href="#top"', $out);
@@ -138,8 +139,6 @@ class ParseHashtagsTest extends \Tests\IdnoTestCase
      */
     public function testSavedPostRendersInertInBothLooks()
     {
-        \Idno\Core\Bonita\Main::additionalPath(Idno::site()->config()->path . '/Themes/Twenty26');
-
         $input = '<a href="https://example.com/" title="x&quot; onmouseover=&quot;alert(1)&quot; y">link</a> '
                . '<a href="https://example.com/" title="p&#34;onfocus=&#34;alert(2)">two</a> #tag';
         $photo = new Photo();
@@ -149,7 +148,7 @@ class ParseHashtagsTest extends \Tests\IdnoTestCase
         $this->toDelete[] = $photo;
         $saved = Photo::getByID($photo->getID());
 
-        foreach (['default', 'modern'] as $look) {
+        foreach (['default', 'rss'] as $look) {
             $t = Idno::site()->template();
             $t->setTemplateType($look);
             $html = $t->__(['object' => $saved])->draw('entity/Photo');

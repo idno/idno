@@ -1,0 +1,71 @@
+{#- A mail of the Moderation plugin (Service\Notices): `kind` (received, reviewed, content-removed, restored, banned, ban-lifted, new-report), `type` (post, comment or
+    profile), `who` (the name on what was reported), `excerpt` (what it said), `contact`, `category`, `reason`, `urgent`, `description` (the reporter's words, for the
+    administrators' mail only), `action_taken`, `link` (the reported thing on the site) and `case_path`. Written with the parts of templates/email/parts, which escape
+    everything a person typed. The plain-text twin is templates/email-text/moderation/mail. -#}
+{%- set site = mail_site_name() -%}
+{%- set name = who|default('')|mail_one_line ?: t('someone') -%}
+{%- set what = type == 'comment' ? t('a comment by %s', [name]) : (type == 'profile' ? t('the profile of %s', [name]) : t('a post by %s', [name])) -%}
+{%- set comment = type == 'comment' -%}
+{%- set appeal = contact ? t('If you think this is a mistake, you can write to %s.', [contact]) : t("If you think this is a mistake, you can contact the site's administrators.") -%}
+{%- set toReporter = t('You got this email because you reported something on %s.', [site]) -%}
+{%- set toMember = t('You got this email because it is about your account on %s.', [site]) -%}
+{%- if kind == 'received' -%}
+{%- do mail_describe({subject: t('We received your report to %s', [site]), preheader: t('You reported %s on %s.', [what, site]), reason: toReporter}) -%}
+{{ idno_include('parts/heading', {text: t('Thanks for your report')}) }}
+{{ idno_include('parts/paragraph', {text: t('You reported %s on %s.', [what, site])}) }}
+{{ idno_include('parts/paragraph', {text: t("A moderator will review it. We'll email you when it has been looked at.")}) }}
+{{ idno_include('parts/paragraph', {text: t("We won't share your name with the person you reported.")}) }}
+{%- elseif kind == 'reviewed' -%}
+{%- do mail_describe({subject: t('Your report to %s has been reviewed', [site]), preheader: t('You reported %s on %s.', [what, site]), reason: toReporter}) -%}
+{{ idno_include('parts/heading', {text: t('Your report has been reviewed')}) }}
+{{ idno_include('parts/paragraph', {text: t('You reported %s on %s.', [what, site])}) }}
+{{ idno_include('parts/paragraph', {text: action_taken ? t('Our moderators reviewed it and have taken action.') : t("Our moderators reviewed it and didn't find that it breaks this site's rules, so no action was taken.")}) }}
+{{ idno_include('parts/paragraph', {text: t('Thank you for helping to keep %s safe.', [site])}) }}
+{%- elseif kind == 'content-removed' -%}
+{%- set removed = comment ? t('The moderators of %s have removed a comment of yours.', [site]) : t('The moderators of %s have removed a post of yours. You can still see it when you are signed in; nobody else can.', [site]) -%}
+{%- do mail_describe({subject: comment ? t('Your comment on %s was removed', [site]) : t('Your post on %s was removed', [site]), preheader: removed, reason: toMember}) -%}
+{{ idno_include('parts/heading', {text: comment ? t('Your comment was removed') : t('Your post was removed')}) }}
+{{ idno_include('parts/paragraph', {text: removed}) }}
+{% if category %}
+{{ idno_include('parts/paragraph', {text: t('Reason: %s.', [category])}) }}
+{% endif %}
+{{ idno_include('parts/quote', {text: excerpt}) }}
+{{ idno_include('parts/paragraph', {text: appeal}) }}
+{%- elseif kind == 'restored' -%}
+{%- set restored = comment ? t('The moderators of %s have put back a comment of yours that had been removed.', [site]) : t('The moderators of %s have put back a post of yours that had been removed.', [site]) -%}
+{%- do mail_describe({subject: comment ? t('Your comment on %s was restored', [site]) : t('Your post on %s was restored', [site]), preheader: restored, reason: toMember}) -%}
+{{ idno_include('parts/heading', {text: comment ? t('Your comment was restored') : t('Your post was restored')}) }}
+{{ idno_include('parts/paragraph', {text: restored}) }}
+{{ idno_include('parts/quote', {text: excerpt}) }}
+{% if link %}
+{{ idno_include('parts/button', {label: t('See it'), url: link}) }}
+{% endif %}
+{%- elseif kind == 'banned' -%}
+{%- set banned = t('The moderators of %s have banned your account. You can no longer sign in or post.', [site]) -%}
+{%- do mail_describe({subject: t('Your account on %s has been banned', [site]), preheader: banned, reason: toMember}) -%}
+{{ idno_include('parts/heading', {text: t('Your account has been banned')}) }}
+{{ idno_include('parts/paragraph', {text: banned}) }}
+{% if category %}
+{{ idno_include('parts/paragraph', {text: t('Reason: %s.', [category])}) }}
+{% endif %}
+{{ idno_include('parts/paragraph', {text: appeal}) }}
+{%- elseif kind == 'ban-lifted' -%}
+{%- set lifted = t('The moderators of %s have lifted the ban on your account. You can sign in again.', [site]) -%}
+{%- do mail_describe({subject: t('Your account on %s is no longer banned', [site]), preheader: lifted, reason: toMember}) -%}
+{{ idno_include('parts/heading', {text: t('Your ban has been lifted')}) }}
+{{ idno_include('parts/paragraph', {text: lifted}) }}
+{{ idno_include('parts/button', {label: t('Sign in'), url: mail_url() ~ 'session/login'}) }}
+{%- elseif kind == 'new-report' -%}
+{%- set reported = t('A member reported %s.', [what]) -%}
+{%- do mail_describe({subject: urgent ? t('Urgent: new report on %s: %s', [site, reason]) : t('New report on %s: %s', [site, reason]), preheader: reported, reason: t('You got this email because you are an administrator of %s. The moderation settings say whether administrators are emailed about new reports.', [site])}) -%}
+{{ idno_include('parts/heading', {text: urgent ? t('An urgent report needs review') : t('A new report needs review')}) }}
+{{ idno_include('parts/paragraph', {text: reported}) }}
+{{ idno_include('parts/paragraph', {text: t('Reason: %s.', [reason])}) }}
+{% if description %}
+{{ idno_include('parts/paragraph', {text: t('What they told us:')}) }}
+{{ idno_include('parts/quote', {text: description}) }}
+{% endif %}
+{% if case_path %}
+{{ idno_include('parts/button', {label: t('Open in the moderation queue'), url: mail_url() ~ case_path}) }}
+{% endif %}
+{%- endif -%}

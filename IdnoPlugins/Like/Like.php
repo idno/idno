@@ -2,9 +2,27 @@
 
 namespace IdnoPlugins\Like {
 
+    use IdnoPlugins\Like\Service\PageTitles;
+
+    /**
+     * A bookmark: a saved link to a page, with its title and a note of your own. The same class holds likes and reposts.
+     *
+     * The stored fields that matter are `body` (the address of the page, always an http or https one),
+     * `pageTitle` (the page's title, fetched when the member leaves it empty), `description` (the
+     * member's note, as HTML), `tags`, and one of `bookmarkof`, `likeof` or `repostof` (the same address,
+     * which says what kind of link it is; a post with none of them is a bookmark). When the address
+     * belongs to a post on this site, `object_context_id` holds that post's record id.
+     *
+     * Other servers get it as a note with the member's note and a link named by the page title. It is
+     * not written to AT Protocol.
+     */
+    #[\Idno\Storage\Attribute\AsEntity('like')]
     class Like extends \Idno\Common\Entity
     {
 
+        /**
+         * The title of the page, or the stored address when the page has no title.
+         */
         function getTitle()
         {
             if (!empty($this->pageTitle)) {
@@ -13,6 +31,9 @@ namespace IdnoPlugins\Like {
             return strip_tags($this->body);
         }
 
+        /**
+         * The address followed by the member's note, as the post's text.
+         */
         function getDescription()
         {
             $body = $this->body;
@@ -22,6 +43,9 @@ namespace IdnoPlugins\Like {
             return $body;
         }
 
+        /**
+         * The address of the post: an address set on it, its canonical one, or `/bookmark/<id>/<title>` on this site.
+         */
         function getURL()
         {
             // If we have a URL override, use it
@@ -49,6 +73,46 @@ namespace IdnoPlugins\Like {
         }
 
         /**
+         * A bookmark is written to the member's AT Protocol account as a bookmark of the shared community lexicon
+         * (`community.lexicon.bookmarks.bookmark`): the address and the tags. A like or a repost is not written there: those records point at a
+         * record, and a web page is not one.
+         */
+        function asAtProtoSource(array $source): ?array
+        {
+            $address = \Idno\Core\UrlValidator::httpUrl(is_string($this->body) ? trim($this->body) : '');
+            if ($address === '' || !empty($this->likeof) || !empty($this->repostof)) {
+                return null;
+            }
+            $record = ['subject' => $address, 'createdAt' => (string) $source['created_at']];
+            if (!empty($source['tags'])) {
+                $record['tags'] = array_values((array) $source['tags']);
+            }
+
+            return ['kind' => 'record', 'collection' => 'community.lexicon.bookmarks.bookmark', 'record' => $record] + $source;
+        }
+
+        /**
+         * A bookmark, like or repost goes to other servers as what the member wrote about it and a link to the page, named by the page's title.
+         */
+        function asActivityPubObject(array $object): ?array
+        {
+            $content = '';
+            if (!empty($this->description)) {
+                // The description is rich text, stored as HTML (it is not cleaned when saved): it is used as HTML here, and made safe with the rest of the
+                // content before it leaves the site (ActivityBuilder::buildObject())
+                $content .= preg_replace('/\R+/', '', \Idno\Core\Idno::site()->template()->autop((string) $this->description));
+            }
+            $address = \Idno\Core\UrlValidator::httpUrl((string) $this->body);
+            if ($address !== '') {
+                $name = !empty($this->pageTitle) ? (string) $this->pageTitle : $address;
+                $content .= '<p><a href="' . htmlspecialchars($address, ENT_QUOTES) . '">' . htmlspecialchars($name, ENT_QUOTES) . '</a></p>';
+            }
+            $object['content'] = $content;
+
+            return $object;
+        }
+
+        /**
          * Given a URL, returns the page title.
          * @param $Url
          * @return mixed
@@ -56,12 +120,7 @@ namespace IdnoPlugins\Like {
         function getTitleFromURL($Url)
         {
             $str = \Idno\Core\Webservice::safeFileGetContents($Url);
-            if (strlen($str) > 0) {
-                if ($result = preg_match("#<title>(.*?)</title>#siu", $str, $title)) {
-                    return html_entity_decode($title[1], ENT_QUOTES | ENT_XML1, 'UTF-8');
-                }
-            }
-            return '';
+            return is_string($str) ? PageTitles::fromHtml($str) : '';
         }
 
         /**
@@ -96,23 +155,19 @@ namespace IdnoPlugins\Like {
         protected function findObjectByUrl($url)
         {
 
-            if (\Idno\Common\Entity::isLocalUUID($url)) {
-                if ($object = \Idno\Common\Entity::getByUUID($url))
-                    return $object;
-
-                if ($object = \Idno\Common\Entity::getByShortURL($url))
-                    return $object;
-
-                // TODO: More complete get by url scheme
-
-            }
-
-            return false;
+            // (the permalink, the /view/ address, the short link or the published id of a post of this site)
+            return \Idno\Common\Entity::getByURL($url);
         }
 
         /**
-         * Saves changes to this object based on user input
-         * @return true|false
+         * Reads the bookmark from the request and saves it.
+         *
+         * Returns true when it was saved or published. It returns false, with an error message for the
+         * member, when there is no address, when the address is not an http or https one, or when no title
+         * was given and none could be fetched from the page. A public bookmark is announced to the page's
+         * site by webmention.
+         *
+         * @return bool
          */
         function saveDataFromInput()
         {
@@ -122,20 +177,30 @@ namespace IdnoPlugins\Like {
             } else {
                 $new = false;
             }
-            $body = \Idno\Core\Idno::site()->currentPage()->getInput('body');
-            $description = \Idno\Core\Idno::site()->currentPage()->getInput('description');
+            $body = \Idno\Core\Idno::site()->currentPage()->getTextInput('body');
+            $description = \Idno\Core\Idno::site()->currentPage()->getTextInput('description');
             $tags = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
-            $title = \Idno\Core\Idno::site()->currentPage()->getInput('title');
+            $title = \Idno\Core\Idno::site()->currentPage()->getTextInput('title');
             $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
-            $bookmarkof = \Idno\Core\Idno::site()->currentPage()->getInput('bookmark-of');
-            $likeof = \Idno\Core\Idno::site()->currentPage()->getInput('like-of');
-            $repostof = \Idno\Core\Idno::site()->currentPage()->getInput('repost-of');
+            $bookmarkof = \Idno\Core\Idno::site()->currentPage()->getTextInput('bookmark-of');
+            $likeof = \Idno\Core\Idno::site()->currentPage()->getTextInput('like-of');
+            $repostof = \Idno\Core\Idno::site()->currentPage()->getTextInput('repost-of');
 
-            if ($time = \Idno\Core\Idno::site()->currentPage()->getInput('created')) {
+            if ($time = \Idno\Core\Idno::site()->currentPage()->getTextInput('created')) {
                 if ($time = strtotime($time)) {
                     $this->created = $time;
                 }
             }
+
+            // What the member typed is in the post even when it cannot be saved (not an address), so the form drawn again shows it
+            $this->description = $description;
+            $this->tags = $tags;
+            $this->setAccessFromRequest($access);
+            if (!empty($title)) {
+                $this->pageTitle = $title;
+            }
+            // (the address is kept only when it is an http or https one: a refused post never holds anything else)
+            $this->body = \Idno\Core\UrlValidator::httpUrl($body);
 
             // The address is printed as a link, so only an http or https one is accepted
             // (FILTER_VALIDATE_URL, below, also accepts "javascript://...")
@@ -177,13 +242,13 @@ namespace IdnoPlugins\Like {
 
                     // Attempt to find if this is a local object
                     if ($context = $this->findObjectByUrl($this->body)) {
-                        $this->object_context_uuid = $context->getUUID();
-                        \Idno\Core\Idno::site()->logging()->debug("Object context for {$this->body} found as {$this->object_context_uuid}");
+                        $this->object_context_id = $context->getID();
+                        \Idno\Core\Idno::site()->logging()->debug("Object context for {$this->body} found as {$this->object_context_id}");
                     }
 
-                    $this->setAccess($access);
+                    $this->setAccessFromRequest($access);
 
-                    $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
+                    $publish_status = \Idno\Core\Idno::site()->currentPage()->getTextInput('publish_status', 'published');
 
                     if ($publish_status === 'draft') {
                         if ($this->saveAsDraft()) {
@@ -210,6 +275,22 @@ namespace IdnoPlugins\Like {
 
         }
 
+        /**
+         * A like, a repost or a bookmark of the page whose address it holds.
+         */
+        function responseProperties(): array
+        {
+            $address = \Idno\Core\UrlValidator::httpUrl($this->body);
+            if ($address === '') {
+                return [];
+            }
+
+            return [!empty($this->likeof) ? 'like-of' : (!empty($this->repostof) ? 'repost-of' : 'bookmark-of') => [$address]];
+        }
+
+        /**
+         * Tells the page this bookmark linked to that it is gone, when it announced mentions.
+         */
         function deleteData()
         {
             if ($this->announcesMentions()) {

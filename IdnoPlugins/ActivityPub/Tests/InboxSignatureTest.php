@@ -8,22 +8,32 @@ namespace IdnoPlugins\ActivityPub\Tests {
      * A delivery as the inbox receives it: the handler reads the key id from the signature,
      * fetches the sender's actor document for its public key, and checks the signature with it.
      */
-    class InboxSignatureTest extends \Tests\OutboundHttpTestCase
+    class InboxSignatureTest extends \Tests\IdnoTestCase
     {
+        use ServesTestActor;
+        use InboxRequests;
 
         const PATH = '/inbox';
         const HOST = 'idno.example';
 
-        private static $privateKey;
-        private static $actor;
+        private static $publicKey;
 
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
-            $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
-            openssl_pkey_export($key, self::$privateKey);
-            // The local server answers this address with an actor document that carries the key
-            self::$actor = 'http://203.0.113.10/actor?key=' . rtrim(strtr(base64_encode(openssl_pkey_get_details($key)['key']), '+/', '-_'), '=');
+            self::$publicKey = self::makeActorKey();
+        }
+
+        protected function setUp(): void
+        {
+            parent::setUp();
+            $this->serveActor(self::$publicKey);
+        }
+
+        protected function tearDown(): void
+        {
+            $this->stopServingActor();
+            parent::tearDown();
         }
 
         private function activity($type = 'Accept')
@@ -59,42 +69,38 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         public function testDeliverySignedOverTheFourHeadersIsAccepted()
         {
-            $this->useLocalServerAsProxy();
             $body = $this->activity();
 
-            $result = ActivityHandler::handle($body, $this->delivery($body, ['(request-target)', 'host', 'date', 'digest']), 'POST', self::PATH);
+            $result = ActivityHandler::handle(self::inboxRequest('POST', self::PATH, $this->delivery($body, ['(request-target)', 'host', 'date', 'digest']), $body));
 
             $this->assertEquals(200, $result['status']);
         }
 
         public function testDeliveryWhoseSignatureLeavesOutTheDigestIsRefused()
         {
-            $this->useLocalServerAsProxy();
             $body = $this->activity();
 
-            $result = ActivityHandler::handle($body, $this->delivery($body, ['(request-target)', 'host', 'date']), 'POST', self::PATH);
+            $result = ActivityHandler::handle(self::inboxRequest('POST', self::PATH, $this->delivery($body, ['(request-target)', 'host', 'date']), $body));
 
             $this->assertEquals(401, $result['status']);
         }
 
         public function testDeliveryWithAnotherBodyIsRefused()
         {
-            $this->useLocalServerAsProxy();
             $body = $this->activity();
             $headers = $this->delivery($body, ['(request-target)', 'host', 'date', 'digest']);
 
-            $result = ActivityHandler::handle($this->activity('Reject'), $headers, 'POST', self::PATH);
+            $result = ActivityHandler::handle(self::inboxRequest('POST', self::PATH, $headers, $this->activity('Reject')));
 
             $this->assertEquals(401, $result['status']);
         }
 
         public function testDeliveryWithAnOldDateIsRefused()
         {
-            $this->useLocalServerAsProxy();
             $body = $this->activity();
             $headers = $this->delivery($body, ['(request-target)', 'host', 'date', 'digest'], 86400);
 
-            $result = ActivityHandler::handle($body, $headers, 'POST', self::PATH);
+            $result = ActivityHandler::handle(self::inboxRequest('POST', self::PATH, $headers, $body));
 
             $this->assertEquals(401, $result['status']);
         }

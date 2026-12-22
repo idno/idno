@@ -1,0 +1,105 @@
+{{ idno_include('entity/edit/delete') }}<script>
+    /* The edit form this footer follows: a second click on a submit button does not send the post twice (the guard is lifted
+       after 10 seconds and when the page is shown again), and an empty required rich-text field takes the cursor and says it is required. The field is
+       checked here and not with the `required` attribute, because the browser cannot focus the hidden textarea behind the editor
+       and reports an error instead of a message. Buttons are not disabled: a disabled submit button would not send its own
+       value (publish_status). Without JavaScript the server refuses a post with no body. */
+    (function () {
+        var script = document.currentScript;
+        var form = null;
+        for (var node = script ? script.previousElementSibling : null; node; node = node.previousElementSibling) {
+            if (node.tagName === 'FORM') {
+                form = node;
+                break;
+            }
+        }
+        if (!form && script) {
+            form = script.closest('form');
+        }
+        if (!form) {
+            return;
+        }
+
+        var timer = null;
+
+        function busy(on) {
+            clearTimeout(timer);
+            if (on) {
+                form.setAttribute('data-saving', 'true');
+                timer = setTimeout(function () {
+                    busy(false);
+                }, 10000);
+            } else {
+                form.removeAttribute('data-saving');
+            }
+            var spinner = document.getElementById('submit-spinner'); // drawn after this script
+            if (spinner) {
+                spinner.hidden = !on;
+            }
+            form.querySelectorAll('.btn-cancel').forEach(function (cancel) {
+                cancel.style.display = on ? 'none' : '';
+            });
+        }
+
+        function isEmpty(html) {
+            if (/<(img|hr|iframe|video|audio)\b/i.test(html)) {
+                return false;
+            }
+            return html.replace(/<[^>]*>/g, '').replace(/&nbsp;|\s/g, '') === '';
+        }
+
+        // Says, beside the field, why nothing was sent (textContent: the text is the site's own, but never read as markup)
+        function complain(field, editable, on) {
+            var box = field.parentElement ? field.parentElement.querySelector('[data-required-error]') : null;
+            if (box) {
+                box.textContent = on ? (field.getAttribute('data-required-message') || '') : '';
+            }
+            if (editable) {
+                if (on) {
+                    editable.setAttribute('aria-invalid', 'true');
+                    if (box && box.id) {
+                        editable.setAttribute('aria-describedby', box.id);
+                    }
+                } else {
+                    editable.removeAttribute('aria-invalid');
+                    editable.removeAttribute('aria-describedby');
+                }
+            }
+        }
+
+        // The message goes as soon as the person starts writing
+        form.addEventListener('input', function (event) {
+            var holder = event.target && event.target.closest ? event.target.closest('.idno-editor') : null;
+            var field = holder ? holder.querySelector('textarea[data-required]') : null;
+            if (field) {
+                complain(field, holder.querySelector('[contenteditable="true"]'), false);
+            }
+        });
+
+        form.addEventListener('submit', function (event) {
+            if (form.hasAttribute('data-saving')) {
+                event.preventDefault();
+                return;
+            }
+            var fields = form.querySelectorAll('textarea[data-required]');
+            for (var i = 0; i < fields.length; i++) {
+                if (isEmpty(fields[i].value)) {
+                    event.preventDefault();
+                    var editable = fields[i].parentElement ? fields[i].parentElement.querySelector('[contenteditable="true"]') : null;
+                    complain(fields[i], editable, true);
+                    if (editable) {
+                        editable.focus();
+                    }
+                    return;
+                }
+            }
+            busy(true);
+        });
+
+        // Back/forward restores the page as it was left: not a form that is still sending.
+        window.addEventListener('pageshow', function () {
+            busy(false);
+        });
+    })();
+</script>
+{{ idno_include('entity/edit/spinner', {id: 'submit-spinner'}) }}

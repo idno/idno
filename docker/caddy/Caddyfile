@@ -5,15 +5,19 @@
 	# our root is in /srv
 	root * /app
 
-	# Never serve, or run, the site's configuration, the stored uploads (Idno serves them, after
-	# checking who may see them), tests, docs, the command-line installer, PHP files of installed
-	# libraries, the command-line scripts or git metadata, in any letter case. The same rules as
-	# .htaccess; this must stay before php_fastcgi and file_server.
-	@denied path_regexp denied (?i)^/+((configuration|uploads|tests|docs|warmup/cli|\.git|\.github)(/|$)|vendor/.*\.php$|(idno|known)\.php$)
-	respond @denied 404
+	# Never serve or run the cache, kernel configuration, command-line scripts, tests, docs,
+	# site configuration, uploads or git metadata (the same rules as .htaccess; see
+	# docs/install/upgrade.md). Case-insensitive.
+	@denied path_regexp denied (?i)^/((var|config|bin|tests|docs|data|frontend|warmup/cli|configuration|uploads|\.git|\.github)(/|$)|(idno|known)\.php(/|$)|vendor/.*\.php$)
+	respond @denied 403
+
+	# A database file, its write-ahead log and shared memory, the upgrade's lock file, and configuration, dependency and backup
+	# files (the same as .htaccess), wherever they are.
+	@denied_files path_regexp denied_files (?i)(\.(sqlite|sqlite-wal|sqlite-shm|upgrade\.lock|ini|yml|bak|dist|known)|/(composer\.(json|lock)|package\.json|Gruntfile\.js))$
+	respond @denied_files 403
 
         # Rewrites
-        rewrite /js/canary.js /js/known.min.js
+        rewrite /js/canary.js /js/idno-2026.min.js
         @css path_regexp css ^/css/[0-9]+/(.*)$
         rewrite @css /css/{re.css.1}
         @js path_regexp js ^/js/[0-9]+/(.*)$

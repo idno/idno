@@ -50,8 +50,8 @@ class EndpointTest extends \Tests\IdnoTestCase
         $source = $source_entity->getURL();
 
         // Get the page handler for the target URL
-        $page = Idno::site()->routes()->getRoute($target);
-        $this->assertNotFalse($page, 'Should find a route for the target URL.');
+        $found = Idno::container()->get(\Idno\Http\Webmention\WebmentionTargets::class)->resolve($target);
+        $this->assertNotNull($found, 'Should find the page of the target URL.');
 
         // Simulate source content: an h-entry reply pointing at the target
         $user_url = $this->user()->getDisplayURL();
@@ -70,8 +70,8 @@ EOD;
         $sourceResp = ['response' => 200, 'content' => $sourceContent];
         $sourceMf2 = (new \Mf2\Parser($sourceContent, $source))->parse();
 
-        $page->setPermalink();
-        $result = $page->webmentionContent($source, $target, $sourceResp, $sourceMf2);
+        $result = Idno::container()->get(\Idno\Http\Controller\PermalinkController::class)
+            ->receiveWebmention($found->route, $found->arguments, new \Idno\Http\Webmention\ReceivedWebmention($source, $target, $sourceResp, $sourceMf2));
 
         $this->assertTrue($result, 'Same-site cross-post webmention should be accepted.');
 
@@ -86,8 +86,53 @@ EOD;
     }
 
     /**
-     * Test that the self-webmention path check correctly detects
-     * a page trying to webmention itself.
+     * The endpoint as the site builds it, with the real resolver and the real check of what is this site's own address: the permalink's receiver says whether the target names a post (a
+     * self-mention is refused before the source is looked at).
+     */
+    private function endpoint(): \Idno\Http\Webmention\WebmentionEndpoint
+    {
+        $translation = new class implements \Idno\Templating\TemplateTranslation {
+            /** The English rule, the count alone when no values are given. */
+            public function plural(string $singular, string $plural, int $count, array $subs = []): string
+            {
+                return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
+            }
+
+            public function locale(): string
+            {
+                return 'en_US';
+            }
+
+            public function translate(string $text, array $subs = []): string
+            {
+                return $text;
+            }
+        };
+
+        return new \Idno\Http\Webmention\WebmentionEndpoint(
+            Idno::container()->get(\Idno\Http\Webmention\WebmentionTargets::class),
+            Idno::container()->get(\Idno\Http\Webmention\WebmentionSources::class),
+            new \Symfony\Component\DependencyInjection\ServiceLocator(['Idno\\Pages\\Entity\\View' => static fn () => Idno::container()->get(\Idno\Http\Controller\PermalinkController::class)]),
+            Idno::container()->get(\Idno\Http\Page\PageRenderer::class),
+            $translation
+        );
+    }
+
+    /**
+     * What the endpoint answers to a mention: the status and the error it names.
+     *
+     * @return array{int, string}
+     */
+    private function answerTo(string $source, string $target): array
+    {
+        $request = \Symfony\Component\HttpFoundation\Request::create('/webmention/', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/x-www-form-urlencoded'], http_build_query(['source' => $source, 'target' => $target]));
+        $response = $this->endpoint()->receive(new \Idno\Http\Page\PageContext($request, new \Idno\Http\Page\SitePage('Idno\Pages\Webmentions\Endpoint', methods: ['GET', 'POST'], formTokenReplacedBy: 'a test')));
+
+        return [$response->getStatusCode(), (string) (json_decode((string) $response->getContent(), true)['error'] ?? '')];
+    }
+
+    /**
+     * Test that a page of this site cannot mention itself: the source is the target's own address, spelled with a trailing slash.
      */
     function testSelfWebmentionDetected()
     {
@@ -99,52 +144,55 @@ EOD;
         $this->toDelete[] = $entity;
         $url = $entity->getURL();
 
-        $source_path = parse_url($url, PHP_URL_PATH);
-        $target_path = parse_url($url, PHP_URL_PATH);
-
-        $this->assertTrue(
-            $source_path && $target_path && rtrim($source_path, '/') === rtrim($target_path, '/'),
-            'A post URL compared to itself should be detected as a self-webmention.'
-        );
+        $this->assertSame([400, 'target_not_supported'], $this->answerTo($url . '/', $url));
     }
 
     /**
-     * Test that the self-webmention check handles trailing slashes.
+     * Test that the self-webmention check handles trailing slashes, in either direction.
      */
     function testSelfWebmentionTrailingSlash()
     {
-        $url_no_slash = 'http://example.com/2024/my-post';
-        $url_with_slash = 'http://example.com/2024/my-post/';
+        $entity = new GenericDataItem();
+        $entity->setDatatype('webmention-test');
+        $entity->setOwner($this->user());
+        $entity->title = "Post that mentions itself with a slash";
+        $entity->publish();
+        $this->toDelete[] = $entity;
+        $url = $entity->getURL();
 
-        $source_path = parse_url($url_no_slash, PHP_URL_PATH);
-        $target_path = parse_url($url_with_slash, PHP_URL_PATH);
-
-        $this->assertTrue(
-            $source_path && $target_path && rtrim($source_path, '/') === rtrim($target_path, '/'),
-            'Self-webmention check should match URLs regardless of trailing slash.'
-        );
+        $this->assertSame([400, 'target_not_supported'], $this->answerTo($url, $url . '/'));
+        $this->assertSame([400, 'target_not_supported'], $this->answerTo($url . '/', $url));
     }
 
     /**
-     * Test that different same-site posts are not falsely flagged
-     * as self-webmentions.
+     * Test that different same-site posts are not falsely flagged as self-webmentions: the answer is the next check's (this site's own address is
+     * one the site will not fetch from), never the self-mention's.
      */
     function testDifferentPostsPassSelfCheck()
     {
-        $source = Idno::site()->config()->getURL() . '2024/reply-post';
-        $target = Idno::site()->config()->getURL() . '2024/original-post';
+        $entity = new GenericDataItem();
+        $entity->setDatatype('webmention-test');
+        $entity->setOwner($this->user());
+        $entity->title = "Original post for the self check";
+        $entity->publish();
+        $this->toDelete[] = $entity;
+        $base = Idno::site()->config()->getURL();
 
-        $source_path = parse_url($source, PHP_URL_PATH);
-        $target_path = parse_url($target, PHP_URL_PATH);
-
-        $this->assertFalse(
-            rtrim($source_path, '/') === rtrim($target_path, '/'),
-            'Different posts should not be detected as self-webmentions.'
-        );
+        $this->assertSame([400, 'source_not_allowed'], $this->answerTo($base . '2024/reply-post', $entity->getURL()));
     }
 
     /**
-     * Test that Entity/View::webmentionContent rejects a self-webmention
+     * Test that a target that names no post is refused as one that is not there, whatever the source.
+     */
+    function testATargetThatNamesNoPostIsNotFound()
+    {
+        $base = Idno::site()->config()->getURL();
+
+        $this->assertSame([400, 'target_not_found'], $this->answerTo($base . '2024/reply-post', $base . '2024/original-post'));
+    }
+
+    /**
+     * Test that the permalink's receiver ignores a self-webmention
      * where source equals target.
      */
     function testWebmentionContentRejectsSelfMention()
@@ -157,8 +205,8 @@ EOD;
         $this->toDelete[] = $entity;
         $url = $entity->getURL();
 
-        $page = Idno::site()->routes()->getRoute($url);
-        $this->assertNotFalse($page, 'Should find a route for the entity URL.');
+        $found = Idno::container()->get(\Idno\Http\Webmention\WebmentionTargets::class)->resolve($url);
+        $this->assertNotNull($found, 'Should find the page of the entity URL.');
 
         $sourceContent = <<<EOD
 <!DOCTYPE html>
@@ -174,9 +222,9 @@ EOD;
         $sourceResp = ['response' => 200, 'content' => $sourceContent];
         $sourceMf2 = (new \Mf2\Parser($sourceContent, $url))->parse();
 
-        $page->setPermalink();
-        // webmentionContent checks $source != $target, so this should be a no-op
-        $result = $page->webmentionContent($url, $url, $sourceResp, $sourceMf2);
+        // the permalink's receiver checks $source != $target, so this should be a no-op
+        $result = Idno::container()->get(\Idno\Http\Controller\PermalinkController::class)
+            ->receiveWebmention($found->route, $found->arguments, new \Idno\Http\Webmention\ReceivedWebmention($url, $url, $sourceResp, $sourceMf2));
 
         // It returns true (accepted) but does NOT create an annotation
         $this->assertTrue($result, 'webmentionContent should return true even for self-mention (no-op).');

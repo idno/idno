@@ -1,129 +1,123 @@
 # ActivityPub for plugin authors
 
-After this page you will know what the ActivityPub plugin does with your plugin's posts, how to make them look
-right on other servers, and how to keep things that are not posts from being federated.
+This page says what the bundled ActivityPub plugin does with the posts of a content type of your own: when it sends them to the Fediverse, what it sends, how the delivery runs, and how to check the result.
 
-**ActivityPub** is the protocol behind Mastodon and the rest of the Fediverse. With the bundled ActivityPub
-plugin enabled, each member of an Idno site is an account that people on other servers can follow, and the
-member's public posts are delivered to those followers.
+**ActivityPub** is the protocol Mastodon and the rest of the Fediverse speak. With the ActivityPub plugin enabled, each member is an account that people on other servers can follow, and the member's public posts are delivered to those followers.
 
-You don't call the ActivityPub plugin from your plugin. It listens for entities being saved and does the rest.
-What you control is what it finds when it looks at your entity.
+You do not call the plugin, and your plugin should not name its classes, because it may be switched off. It listens to the `saved`, `updated` and `delete` events (see [Events](events.md)) and looks at your entity when they fire. What you control is what it finds there.
 
-## What gets federated
+## When a post is sent
 
-When any entity is saved, the plugin sends it to the owner's followers if **all** of these are true:
+The plugin sends a post when all of these are true:
 
-* the site is public
-* the entity is public (`isPublic()`)
-* its publish status is `published`
-* its `getActivityStreamsObjectType()` returns a real kind, not an empty value and not `entity`
-* its owner is a member who is not banned and whose account is not being deleted
+* The site is public.
+* `getActivityStreamsObjectType()` returns a real kind. The base `Entity` answers `entity`, and an empty answer means the same, so a record of your own that does not override the method is never sent.
+* The post is public (`isPublic()`), and its publish status is `published` or empty.
+* Its owner is a member who is not banned and whose account is not being deleted.
+* Your `asActivityPubObject()` does not return `null` or throw (see below).
 
-The first save sends a `Create`. Every later save sends an `Update`. Deleting sends a `Delete`.
+What followers' servers are then told:
 
-Two things follow from this.
+| What happens to the post | What is sent |
+|---|---|
+| A new public, published post is saved | `Create` |
+| A post that was public and published, and still is, is saved again | `Update` |
+| A like, reply or webmention is added to it | Nothing: the activity does not carry them |
+| A draft is saved | Nothing |
+| A draft or a private post becomes public and published at a later save | `Create`: it is new to followers' servers |
+| A post that was public and published is saved as private, or as a draft | `Delete`, so followers' servers take their copy away |
+| A published post is deleted | `Delete` |
+| A draft is deleted | Nothing: no server ever had it |
+| A post is imported, or removed with its account | Nothing. When an account is deleted, followers get one `Delete` of the account |
 
-**A content type is federated without any code.** Give your entity a kind (`note`, `article`...), publish it,
-and followers receive it.
+A moderator's takedown sends a `Delete`, and restoring the post sends a `Create`. A plugin that hides posts in its own way can trigger the events the Moderation plugin does, `moderation/takedown` and `moderation/restore`, with the post as `object`. ActivityPub then sends the `Delete` or the `Create` for a public post that had been published.
 
-**An entity that is not a post must say so.** `Entity::getActivityStreamsObjectType()` returns `entity` unless
-you override it, and `entity` is never federated. That is the right default for records of your own. But if you
-override the method on something that is not meant for the public (a private record, a log entry), return
-`false`:
+## What a post looks like
 
-```php
-function getActivityStreamsObjectType()
-{
-    return false; // Not content: never federated, never in a feed
-}
-```
-
-!!! note "Every save is a delivery"
-    Because each save of a published post sends an `Update` to every follower's server, don't save a post more
-    often than you need to. Change all the fields you are going to change, then save once.
-
-## What other servers receive
-
-The plugin builds one ActivityPub object for a post, in one place (`ActivityBuilder::buildObject()`), from what
-your entity returns:
+The plugin builds one object for a post, in `ActivityBuilder::buildObject()`. Deliveries, the member's outbox and the post's own address all use it, so a server that fetches the post reads what a server that was sent it read.
 
 | Part of the object | Comes from |
 |---|---|
-| `type` | Your kind: `article` becomes `Article`, `event` becomes `Event`, everything else becomes `Note` |
-| `id` | `getUUID()` |
+| `type` | `Article` when the kind is `article`, otherwise `Note` |
+| `id` | `publicId()` |
 | `url` | `getURL()` |
 | `name` (articles only) | `getPublicTitle()` |
-| `content` | `getFormattedContent()`; for the kind `image`, `getPublicTitle()` |
-| `published`, `updated` | The entity's `created` and `updated` times |
-| `tag` | The hashtags in `getDescription()` |
-| `attachment` | The entity's attached files (`getFormattedAttachments()`) |
-| `inReplyTo` | `getReplyToURLs()`, when `isReply()` is true |
-| `location` | `publicLocation()`, when it is precise |
+| `content` | `getFormattedContent()`: the `body`, with links and hashtags made, and paragraphs for the kind `note` |
+| `published`, `updated` | `created` and `updated`; `updated` only when later than `created` |
+| `tag` | The hashtags in `getDescription()` and in `tags` |
+| `attachment` | `getFormattedAttachments()`: the images in the body |
+| `inReplyTo` | The first of `getReplyToURLs()`, when `isReply()` is true |
+| `location` | `publicLocation()`, only when the position is precise |
 
-So, to look right on Mastodon and friends:
+A type with a different shape overrides `asActivityPubObject(array $object): ?array`, which gets this object and returns it changed. [How your content type appears on the fediverse](index.md#how-your-content-type-appears-on-the-fediverse) lists what you may and may not change. Three things to know beyond that page:
 
-* **Make `getFormattedContent()` return good HTML.** The version in `Entity` takes the `body` property, links the
-  addresses and hashtags in it, and for the kind `note` turns line breaks into paragraphs. If your entity keeps
-  its text somewhere else, or needs more than one field to make sense (a quotation and its source, say),
-  override it and return the HTML you want followers to read.
-* **Attach files** with `attachFile()` and they travel with the post. See [Files and uploads](files.md).
-* **Return what a visitor may see.** Other servers are never signed in. The plugin already uses
-  `getPublicTitle()` and `publicLocation()`; make sure your `getFormattedContent()` does not include anything
-  that is hidden from visitors on the site.
+* **Attached files do not travel by themselves.** `attachFile()` keeps a file on your post, but only images written into the body are in `attachment`. Photo and Media add their own files in `asActivityPubObject()`. This is Photo's way, cut down:
 
-The same object is what a server gets when it fetches the post's address and asks for ActivityPub, so there is
-nothing else to keep in step.
+        function asActivityPubObject(array $object): ?array
+        {
+            $files = [];
+            foreach ($this->getAttachments(false) as $attachment) {
+                if (empty($attachment['url'])) {
+                    continue;
+                }
+                $files[] = [
+                    'type'      => 'Image',
+                    'mediaType' => (string) ($attachment['mime-type'] ?? 'image/jpeg'),
+                    'url'       => $attachment['url'],
+                ];
+            }
+            if ($files !== []) {
+                $object['attachment'] = $files;
+            }
 
-## Reacting to what the plugin does
+            return $object;
+        }
 
-Moderation is the one place where another plugin talks to ActivityPub, and it does so through events, so that
-neither plugin needs the other:
+* **Send what a visitor may read.** Other servers are never signed in. Use `getPublicTitle()` and `publicLocation()` rather than the stored title and location, as Check-in does.
+* **To keep a type out of the Fediverse**, return `null` from `asActivityPubObject()`, as StaticPages does. The post still has a kind, so it can be syndicated. Returning `false` from `getActivityStreamsObjectType()` takes the type out of both, which suits a record that is not content, as the Moderation plugin's records do.
 
-| Event | Meaning | What ActivityPub does |
-|---|---|---|
-| `moderation/takedown` | A post was taken down | Sends a `Delete` to followers |
-| `moderation/restore` | A post was put back | Sends a `Create` to followers |
+## A private site
 
-Both carry the post in `object`. If your plugin hides and restores posts in some way of its own, trigger these
-events and other servers will follow.
+A private site federates nothing. It has no actor, inbox or outbox, and every ActivityPub address answers "not found". Each request and each delivery asks again, so making the site public or private takes effect at once. A delivery queued while the site was public is refused when it runs on a private one, and posts made while it was private are not sent when it is public again. [Private sites](../../admin/private-sites.md) lists what stops.
+
+## How delivery uses the queue
+
+For each follower inbox (a shared inbox counts once for each server) the plugin queues the event `activitypub/deliver`, with `user_id`, `activity` and `inbox`. The worker signs the activity with the member's key and posts it through the remote client ([Making outbound HTTP requests](http.md)). The activity is built when the post is saved, so followers receive the post as it was at that save.
+
+Without the asynchronous queue, the queue runs each event at once, inside the request of the member who saved. The plugin logs a warning that says so. `Main::deliversInBackground()` tells you which case a site is in. A delivery that fails is logged and not tried again. See [Events that run later](events.md#events-that-run-later) and [Running background services](../../install/advanced.md).
 
 ## If your plugin tells other servers things itself
 
-A plugin that sends posts, or word of them, anywhere else must keep the same promises the ActivityPub plugin
-does:
+Keep the same promises the plugin keeps:
 
-* **Nothing leaves a private site.** Check `\Idno\Core\Idno::site()->config()->isPublicSite()` first.
-* **Only public, published posts.**
-* **Stay quiet while an account is being deleted.** Check `\Idno\Core\AccountContent::removalInProgress()` in any
-  listener that announces a deleted post. To announce once that an account is gone, listen for `account/closed`.
-* **Use the queue** for the requests, so that a slow server elsewhere does not slow down the member who is
-  posting. See [Background work](queue.md).
+* Send nothing from a private site: check `\Idno\Core\Idno::site()->config()->isPublicSite()`.
+* Send only public, published posts.
+* Do nothing while `\Idno\Core\Idno::announcementsSuppressed()` is true. It is true during an import and while an account is removed, and a listener that announces a deletion must stay quiet then.
+* Do slow work through the queue.
 
-## Deliveries and the queue
+## What the plugin does not do
 
-The ActivityPub plugin is built for the asynchronous queue: every delivery is an event in the queue. It federates
-without it too, because the default queue runs each event at once: every delivery is then made inside the request
-that caused it, and `Delivery::deliverToFollowers()` logs a warning that says so. `Main::deliversInBackground()`
-tells you which of the two a site is doing. A site that uses the plugin should enable the queue and keep its worker
-running. See [the event queue](../../install/advanced.md).
+* **It does not store or show anything inbound but follows.** The inbox takes a `Follow` (accepted at once), the `Undo` of a follow, the deletion of a remote account, and a request to quote a public post. A like, a boost, a reply or any other activity is answered with 202 and thrown away, so a reply from Mastodon never appears under the post.
+* **It does not follow anyone.** The actor's following count is 0.
+* **It has no event for changing an activity.** `asActivityPubObject()` is the extension point.
+* **It does not send your files.** Add them in `asActivityPubObject()`, as above.
 
-## Reading the plugin
+## Checking your type's output
 
-If you want to work on the plugin itself, start with these files in `IdnoPlugins/ActivityPub/`:
+1. On a public site with the plugin enabled, publish a public post of your type.
+2. Ask for its address as ActivityPub. This is the object followers get:
 
-| File | What it does |
-|---|---|
-| `Main.php` | Registers the addresses and listens for saves, updates and deletions |
-| `ActivityBuilder.php` | Builds everything that is sent: posts, actors, activities |
-| `Delivery.php` | Signs activities and sends them to followers' inboxes through the queue |
-| `ActivityHandler.php` | Handles what other servers send: follows, undos, deletes, quote requests |
-| `HTTPSignature.php` | Signs outgoing requests and verifies incoming ones |
+        curl -H 'Accept: application/activity+json' https://example.com/recipe/1a2b3c/flatbread
 
-Its tests, in `IdnoPlugins/ActivityPub/Tests/`, describe the behaviour other servers rely on.
+    A 406 with an `error` means the page is not given to other servers: the post is not public, or its type answered `null`. A 403, 404 or 410 means the post is gone, or the one asking may not read it: `curl` is not signed in, so a draft is refused this way.
+3. To see deliveries, run `php bin/console service-event-queue --once`. It prints a line for each event it takes, `activitypub/deliver` for each inbox, so a post with no followers queues none.
+4. In a test, `ActivityBuilder::buildObject($post)` returns the array, or `null`. `IdnoPlugins/ActivityPub/Tests/PostObjectTest.php` builds posts of a type of its own.
 
 ## Where next
 
+* [How your content type appears on the fediverse](index.md#how-your-content-type-appears-on-the-fediverse)
 * [Syndication and webmentions](syndication.md)
-* [Background work: the queue and cron](queue.md)
-* [Content types](content-types.md)
+* [Events](events.md)
+* [AT Protocol for plugin authors](atmosphere.md)
+* [Your own records on AT Protocol](atproto.md)
+* [Federation](../../admin/federation.md)

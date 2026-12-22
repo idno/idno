@@ -1,4 +1,5 @@
-FROM php:8.3.36-fpm-alpine
+# Idno requires PHP 8.4 (composer.json, index.php)
+FROM php:8.4-fpm-alpine
 
 LABEL maintainer="Jim Winstead <jimw@trainedmonkey.com>"
 
@@ -8,6 +9,7 @@ RUN apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/testing \
         gettext-dev \
         gifsicle \
         git \
+        icu-dev \
         jpegoptim \
         libjpeg-turbo-dev \
         libpng-dev \
@@ -26,6 +28,7 @@ RUN apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/testing \
       && docker-php-ext-install \
           gd \
           gettext \
+          intl \
           mysqli \
           opcache \
           pdo \
@@ -40,7 +43,6 @@ ENV PHP_OPCACHE_ENABLE=1 \
 
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY docker/php/* "$PHP_INI_DIR/conf.d"
-COPY docker/php-fpm/* /usr/local/etc/php-fpm.d
 
 RUN curl -sS https://getcomposer.org/installer | php \
         && mv composer.phar /usr/local/bin/ \

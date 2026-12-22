@@ -14,7 +14,7 @@ menu, with a count of the reports waiting for you.
 Every post, comment and profile has a "More" menu. For a member who is signed in, that menu offers:
 
 - **Report post**, and **Report** *name* for the person who wrote it, on someone else's post;
-- **Report comment** on a comment;
+- **Report comment** on a comment someone else wrote;
 - **Report** *name* on someone's profile.
 
 Nobody can report themselves or anything they posted, and visitors who are not signed in can't report anything.
@@ -47,6 +47,8 @@ says only whether the moderators took action. It never says what was done, or by
 
 Open `/admin/moderation/` ("Moderation" in the menu). The queue has these tabs:
 
+![The moderation queue with its Unresolved, Resolved, Banned members, Activity log and Settings tabs and an open report](../img/screens/admin-moderation-queue.png)
+
 - **Unresolved**: reports waiting for a decision. Reports about child safety, violence or threats, and self-harm are
   marked urgent and listed first.
 - **Resolved**: reports that have been dismissed or acted on, with what was decided.
@@ -64,7 +66,14 @@ All reports about the same post, comment or person are gathered into one case wh
 - **Moderator notes**: notes administrators leave each other with **Add note**. Only administrators see them.
 - **History**: what has happened to the case so far.
 
-You never see a case about yourself, unless you are the site's only administrator.
+!!! note "Reports about an administrator need a second administrator"
+    You never see a report about yourself, whether you are the person reported or the author of the post or comment
+    that was reported. It is not listed or counted for you and you are not emailed about it. This keeps the promise
+    made to everyone who reports: the person they reported is never told who reported them.
+
+    The other administrators see the report as usual. If you are the site's only administrator, nobody does: the
+    report stays unresolved until another administrator joins the site. A site that wants reports about its
+    administrators reviewed needs at least two administrators. You can [invite another one](users.md) at any time.
 
 ## Acting on a report
 
@@ -84,8 +93,10 @@ You never see a case about yourself, unless you are the site's only administrato
   form you can:
 
     - **Also remove this post** (or comment), which is ticked for you;
-    - **Also hide everything they have posted**, so that their profile and posts disappear for everyone but
-      moderators until the ban is lifted;
+    - **Also hide everything they have posted**, so that their profile, posts, portfolios, and the comments and likes
+      they left on other people's posts disappear for everyone but administrators until the ban is lifted (nothing is
+      deleted: lifting the ban brings it all back). Other servers are not sent a deletion for each post, so a copy they
+      already received may stay there;
     - write a **Reason**, which only moderators see;
     - choose whether to **Email them to say their account was banned, with the reason category**.
 
@@ -117,8 +128,12 @@ A member's moderation record lists every report about them or anything they post
 you ban them or lift their ban directly. Open it from:
 
 - the "More" menu on their profile (**Moderation record**, shown to other administrators);
-- the **Moderation** link on their row of the [Users page](users.md);
+- the **Moderation record** link on their row of the [Users page](users.md);
 - the **About** part of any case about them.
+
+## Exports
+
+The full archive of your site includes the moderation records: the reports, the names of those who made them and what they wrote, the notes and the log. The archive an administrator downloads leaves out the cases about that administrator, the reports on them and their log lines, as no page of the plugin shows them either; the other administrators' archives have them. Keep an archive private, as you would the database itself.
 
 ## Settings
 

@@ -1,0 +1,15 @@
+{#- The "More" menu of a post, a comment or a profile: a button with three dots that opens a short list. "Copy link" is always in it, so the menu is never empty and is drawn for everyone. Without the script (js/idno-2026.min.js) it is a <details> element and "Copy link" is a plain link to the address. Plugins add items through the extension point of the template that draws this one (content/menu/items, entity/annotations/menu/items, entity/User/menu/items): an item is a link or a button with the class "idno-more-item" and role "menuitem".
+    label       what the menu is for, read out by screen readers ("More options for ...")
+    copy_url    the address "Copy link" copies
+    menu_items  the markup of the items that follow "Copy link" (not "items": that is the list of posts of a feed page) -#}
+{% set copy = (copy_url ?? '')|http_url %}
+<details class="idno-more" data-idno-more-menu>
+    <summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="{{ label }}" title="{{ t('More') }}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+    </summary>
+    <div class="idno-more-list" role="menu" aria-label="{{ label }}">
+        {% if copy != '' %}<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="{{ t('Link copied') }}" href="{{ copy }}">{{ t('Copy link') }}</a>{% endif %}
+        {{ menu_items ?? '' }}
+    </div>
+    <span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>

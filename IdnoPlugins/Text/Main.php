@@ -2,17 +2,29 @@
 
 namespace IdnoPlugins\Text {
 
+    /**
+     * Adds long-form posts to a site: an article with a title, a subtitle and a body, which may reply to a page on another site.
+     *
+     * Posts are served under `/entry/`.
+     */
     class Main extends \Idno\Common\Plugin
     {
 
+        /**
+         * Adds the routes to write, edit, delete and view posts.
+         */
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->addRoute('/entry/edit/?', '\IdnoPlugins\Text\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/entry/edit/:id/?', '\IdnoPlugins\Text\Pages\Edit');
-            \Idno\Core\Idno::site()->routes()->addRoute('/entry/delete/:id/?', '\IdnoPlugins\Text\Pages\Delete');
-            \Idno\Core\Idno::site()->routes()->addRoute('/entry/:id/.*', '\Idno\Pages\Entity\View');
+            $routes = \Idno\Core\Idno::site()->routes();
+            $routes->addContentEditRoute('/entry/edit/?', ContentType::class);
+            $routes->addContentEditRoute('/entry/edit/:id/?', ContentType::class);
+            $routes->addContentDeleteRoute('/entry/delete/:id/?', ContentType::class);
+            $routes->addRoute('/entry/:id/.*', '\Idno\Pages\Entity\View');
         }
 
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
 
@@ -23,6 +35,9 @@ namespace IdnoPlugins\Text {
             );
         }
 
+        /**
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         */
         function getAdminIcon()
         {
             return 'newspaper';

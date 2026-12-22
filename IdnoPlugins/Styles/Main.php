@@ -2,14 +2,20 @@
 
 namespace IdnoPlugins\Styles {
 
+    /**
+     * Lets an administrator add their own CSS to every page of the site.
+     *
+     * The CSS is edited on an admin page and stored with the site's settings. It is served as one cached
+     * stylesheet at `/styles/site`, and linked from the end of every page's `<head>` so that it comes after
+     * the theme's own styles. Nothing is linked while there is no CSS.
+     */
     class Main extends \Idno\Common\Plugin
     {
+        /**
+         * Adds the plugin to the admin menu, and links the stylesheet from the page head when there is CSS. The admin page and the stylesheet are its controllers' routes.
+         */
         function registerPages()
         {
-            \Idno\Core\Idno::site()->routes()->addRoute('admin/styles/?', 'IdnoPlugins\Styles\Pages\Admin');
-            \Idno\Core\Idno::site()->routes()->addRoute('styles/site/?', 'IdnoPlugins\Styles\Pages\Styles\Site', true);
-            //\Idno\Core\Idno::site()->routes()->addRoute('settings/styles/?', 'IdnoPlugins\Styles\Pages\Settings');
-
             \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'styles/admin/menu');
             //\Idno\Core\Idno::site()->template()->extendTemplate('settings/menu/items', 'styles/settings/menu');
 
@@ -18,6 +24,9 @@ namespace IdnoPlugins\Styles {
             }
         }
 
+        /**
+         * Loads the plugin's translations from its `languages/` folder.
+         */
         function registerTranslations()
         {
 
@@ -28,6 +37,9 @@ namespace IdnoPlugins\Styles {
             );
         }
 
+        /**
+         * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         */
         function getAdminIcon()
         {
             return 'palette';

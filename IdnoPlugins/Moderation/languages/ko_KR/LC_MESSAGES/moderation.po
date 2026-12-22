@@ -1,0 +1,1266 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: moderation\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"Language: ko_KR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/MemberController.php:73
+#: ./Http/QueueController.php:130
+#: ./templates/default/moderation/admin/header.html.twig:11
+#: ./templates/default/moderation/admin/menu.html.twig:5
+msgid "Moderation"
+msgstr "운영 관리"
+
+#: ./Http/MemberController.php:105
+msgid "That isn't something you can do here."
+msgstr "여기서는 할 수 없는 작업입니다."
+
+#: ./Http/ReportController.php:75
+msgid "A moderator will review it, and we'll email you when it has been looked at."
+msgstr "운영자가 검토하며, 검토가 끝나면 이메일로 알려 드립니다."
+
+#: ./Http/ReportController.php:100
+#: ./Service/Reporting.php:50
+msgid "You can't report yourself or something you posted."
+msgstr "자기 자신이나 본인이 게시한 것은 신고할 수 없습니다."
+
+#: ./Http/ReportController.php:102
+msgid "This person"
+msgstr "이 사람"
+
+#: ./Http/ReportController.php:104
+msgid "Report this comment"
+msgstr "이 댓글 신고"
+
+#: ./Http/ReportController.php:105
+#: ./Service/ModerationTwigExtension.php:74
+#: ./Service/ModerationTwigExtension.php:119
+#, php-format
+msgid "Report %s"
+msgstr "%s 신고"
+
+#: ./Http/ReportController.php:106
+msgid "Report this post"
+msgstr "이 게시물 신고"
+
+#: ./Http/SettingsController.php:56
+#: ./templates/default/moderation/admin/settings.html.twig:3
+msgid "These settings are fixed by the site's configuration."
+msgstr "이 설정은 사이트 구성에서 고정되어 있습니다."
+
+#: ./Http/SettingsController.php:58
+msgid "That doesn't look like an email address."
+msgstr "이메일 주소처럼 보이지 않습니다."
+
+#: ./Http/SettingsController.php:61
+msgid "Your moderation settings were saved."
+msgstr "운영 관리 설정을 저장했습니다."
+
+#: ./Http/SettingsController.php:68
+msgid "Moderation settings"
+msgstr "운영 관리 설정"
+
+#: ./Service/Bans.php:38
+#: ./Service/Bans.php:81
+msgid "That member doesn't exist any more."
+msgstr "해당 회원은 더 이상 존재하지 않습니다."
+
+#: ./Service/Bans.php:51
+msgid "That member is already banned."
+msgstr "해당 회원은 이미 차단되어 있습니다."
+
+#: ./Service/Bans.php:56
+msgid "You can't ban yourself."
+msgstr "자기 자신을 차단할 수 없습니다."
+
+#: ./Service/Bans.php:59
+msgid "The last administrator can't be banned."
+msgstr "마지막 관리자는 차단할 수 없습니다."
+
+#: ./Service/Bans.php:69
+#, php-format
+msgid "%s has been banned."
+msgstr "%s 님이 차단되었습니다."
+
+#: ./Service/Bans.php:85
+msgid "That member isn't banned."
+msgstr "해당 회원은 차단되어 있지 않습니다."
+
+#: ./Service/Bans.php:95
+#, php-format
+msgid "%s's ban has been lifted."
+msgstr "%s 님의 차단이 해제되었습니다."
+
+#: ./Service/CaseViews.php:73
+#: ./Service/CaseViews.php:217
+#: ./templates/email-text/moderation/mail.txt.twig:3
+#: ./templates/email/moderation/mail.html.twig:6
+msgid "someone"
+msgstr "누군가"
+
+#: ./Service/CaseViews.php:110
+#: ./templates/default/moderation/admin/header.html.twig:4
+#: ./templates/default/moderation/admin/member.html.twig:61
+msgid "Unresolved"
+msgstr "미해결"
+
+#: ./Service/CaseViews.php:110
+#: ./Service/CaseViews.php:112
+#: ./templates/default/moderation/admin/header.html.twig:5
+msgid "Resolved"
+msgstr "해결됨"
+
+#: ./Service/CaseViews.php:175
+msgid "Already gone"
+msgstr "이미 삭제됨"
+
+#: ./Service/CaseViews.php:176
+#: ./Service/CaseViews.php:177
+msgid "Posts hidden"
+msgstr "게시물 숨김"
+
+#: ./Service/CaseViews.php:220
+#, php-format
+msgid "Comment by %s"
+msgstr "%s 님의 댓글"
+
+#: ./Service/CaseViews.php:221
+#, php-format
+msgid "Profile: %s"
+msgstr "프로필: %s"
+
+#: ./Service/CaseViews.php:222
+#, php-format
+msgid "Post by %s"
+msgstr "%s 님의 게시물"
+
+#: ./Service/Decisions.php:51
+msgid "You can't act on a report."
+msgstr "신고를 처리할 수 없습니다."
+
+#: ./Service/Decisions.php:56
+msgid "That report doesn't exist any more."
+msgstr "해당 신고는 더 이상 존재하지 않습니다."
+
+#: ./Service/Decisions.php:59
+msgid "You can't act on a report about yourself."
+msgstr "본인에 관한 신고는 처리할 수 없습니다."
+
+#: ./Service/Decisions.php:65
+msgid "Please write a note first."
+msgstr "먼저 메모를 작성해 주세요."
+
+#: ./Service/Decisions.php:74
+msgid "Your note was added."
+msgstr "메모를 추가했습니다."
+
+#: ./Service/Decisions.php:78
+#: ./Service/Decisions.php:89
+#: ./Service/Decisions.php:110
+#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:173
+#: ./Service/Decisions.php:191
+#: ./Service/Decisions.php:208
+#: ./Service/Decisions.php:224
+msgid "Another moderator has already handled this report, or it has changed. Have another look before you act."
+msgstr "다른 운영자가 이미 이 신고를 처리했거나 내용이 바뀌었습니다. 조치하기 전에 다시 확인해 주세요."
+
+#: ./Service/Decisions.php:86
+#: ./Service/Decisions.php:98
+#: ./Service/Decisions.php:122
+msgid "This report is already resolved."
+msgstr "이 신고는 이미 해결되었습니다."
+
+#: ./Service/Decisions.php:94
+msgid "The report was dismissed."
+msgstr "신고가 기각되었습니다."
+
+#: ./Service/Decisions.php:101
+msgid "A profile can't be removed. You can ban the member instead."
+msgstr "프로필은 삭제할 수 없습니다. 대신 회원을 차단할 수 있습니다."
+
+#: ./Service/Decisions.php:118
+msgid "The content was removed."
+msgstr "콘텐츠가 삭제되었습니다."
+
+#: ./Service/Decisions.php:118
+msgid "The content was already gone. The report is resolved."
+msgstr "콘텐츠가 이미 없었습니다. 신고는 해결되었습니다."
+
+#: ./Service/Decisions.php:126
+msgid "There is no member of this site to ban here."
+msgstr "여기에는 차단할 이 사이트의 회원이 없습니다."
+
+#: ./Service/Decisions.php:163
+msgid "Only a dismissed report can be reopened."
+msgstr "기각된 신고만 다시 열 수 있습니다."
+
+#: ./Service/Decisions.php:166
+msgid "There is a newer open report about the same thing. Handle that one instead."
+msgstr "같은 건에 대해 더 최근의 열린 신고가 있습니다. 대신 그 신고를 처리하세요."
+
+#: ./Service/Decisions.php:177
+msgid "The report is back in the unresolved queue."
+msgstr "신고가 미해결 대기열로 돌아갔습니다."
+
+#: ./Service/Decisions.php:181
+msgid "There is nothing to restore here."
+msgstr "여기에는 복원할 것이 없습니다."
+
+#: ./Service/Decisions.php:184
+msgid "The content couldn't be restored: its post no longer exists."
+msgstr "콘텐츠를 복원할 수 없었습니다. 원래 게시물이 더 이상 존재하지 않습니다."
+
+#: ./Service/Decisions.php:196
+msgid "The content was restored."
+msgstr "콘텐츠가 복원되었습니다."
+
+#: ./Service/Decisions.php:200
+msgid "There is nothing to delete here."
+msgstr "여기에는 삭제할 것이 없습니다."
+
+#: ./Service/Decisions.php:203
+msgid "The post couldn't be deleted."
+msgstr "게시물을 삭제할 수 없었습니다."
+
+#: ./Service/Decisions.php:212
+msgid "The content was deleted permanently."
+msgstr "콘텐츠가 영구 삭제되었습니다."
+
+#: ./Service/Decisions.php:217
+msgid "There is no ban to lift here."
+msgstr "여기에는 해제할 차단이 없습니다."
+
+#: ./Service/Decisions.php:230
+msgid "That isn't something you can do with a report."
+msgstr "신고에는 할 수 없는 작업입니다."
+
+#: ./Service/ModerationTwigExtension.php:67
+#: ./Service/ModerationTwigExtension.php:95
+msgid "View in moderation queue"
+msgstr "운영 대기열에서 보기"
+
+#: ./Service/ModerationTwigExtension.php:71
+msgid "Report post"
+msgstr "게시물 신고"
+
+#: ./Service/ModerationTwigExtension.php:100
+msgid "Report comment"
+msgstr "댓글 신고"
+
+#: ./Service/ModerationTwigExtension.php:117
+#: ./templates/default/moderation/admin/_case.html.twig:74
+#: ./templates/default/moderation/admin/useraction.html.twig:2
+msgid "Moderation record"
+msgstr "운영 기록"
+
+#: ./Service/Reasons.php:34
+msgid "Spam"
+msgstr "스팸"
+
+#: ./Service/Reasons.php:34
+msgid "Ads, scams, repeated or misleading links"
+msgstr "광고, 사기, 반복되거나 오해를 부르는 링크"
+
+#: ./Service/Reasons.php:35
+msgid "Harassment or bullying"
+msgstr "괴롭힘 또는 따돌림"
+
+#: ./Service/Reasons.php:35
+msgid "Targeting, insults, pile-ons"
+msgstr "표적으로 삼기, 모욕, 집단 공격"
+
+#: ./Service/Reasons.php:36
+msgid "Hate speech"
+msgstr "혐오 발언"
+
+#: ./Service/Reasons.php:36
+msgid "Attacks on people for who they are"
+msgstr "사람을 그 정체성을 이유로 공격하는 내용"
+
+#: ./Service/Reasons.php:37
+msgid "Violence or threats"
+msgstr "폭력 또는 위협"
+
+#: ./Service/Reasons.php:37
+msgid "Threats, incitement, graphic violence"
+msgstr "위협, 선동, 잔혹한 폭력"
+
+#: ./Service/Reasons.php:38
+msgid "Sexual content or nudity"
+msgstr "성적 콘텐츠 또는 노출"
+
+#: ./Service/Reasons.php:38
+msgid "Explicit or unwanted sexual material"
+msgstr "노골적이거나 원치 않는 성적 콘텐츠"
+
+#: ./Service/Reasons.php:39
+msgid "Child safety"
+msgstr "아동 안전"
+
+#: ./Service/Reasons.php:39
+msgid "Anything that puts a child at risk"
+msgstr "아동을 위험에 빠뜨리는 모든 것"
+
+#: ./Service/Reasons.php:40
+msgid "Self-harm or suicide"
+msgstr "자해 또는 자살"
+
+#: ./Service/Reasons.php:40
+msgid "Someone may be in danger, or it is encouraged"
+msgstr "누군가 위험에 처했거나 이를 부추기고 있을 수 있음"
+
+#: ./Service/Reasons.php:41
+msgid "Impersonation"
+msgstr "사칭"
+
+#: ./Service/Reasons.php:41
+msgid "Pretending to be someone else"
+msgstr "다른 사람인 척하기"
+
+#: ./Service/Reasons.php:42
+msgid "Privacy or personal information"
+msgstr "개인정보 또는 사생활"
+
+#: ./Service/Reasons.php:42
+msgid "Private details shared without consent"
+msgstr "동의 없이 공유된 사적인 정보"
+
+#: ./Service/Reasons.php:43
+msgid "False or misleading information"
+msgstr "거짓이거나 오해를 부르는 정보"
+
+#: ./Service/Reasons.php:43
+msgid "Claims that are untrue and could cause harm"
+msgstr "해를 끼칠 수 있는 거짓 주장"
+
+#: ./Service/Reasons.php:44
+msgid "Copyright or trademark"
+msgstr "저작권 또는 상표"
+
+#: ./Service/Reasons.php:44
+msgid "Someone's work used without permission"
+msgstr "다른 사람의 저작물이 허락 없이 사용됨"
+
+#: ./Service/Reasons.php:45
+msgid "Something else"
+msgstr "기타"
+
+#: ./Service/Reasons.php:45
+msgid "Tell the moderators in your own words"
+msgstr "운영자에게 직접 설명해 주세요"
+
+#: ./Service/Reasons.php:83
+msgid "Dismissed"
+msgstr "기각됨"
+
+#: ./Service/Reasons.php:84
+msgid "Content removed"
+msgstr "콘텐츠 삭제됨"
+
+#: ./Service/Reasons.php:85
+#: ./templates/default/moderation/admin/_case.html.twig:42
+msgid "Deleted permanently"
+msgstr "영구 삭제됨"
+
+#: ./Service/Reasons.php:86
+msgid "Content restored"
+msgstr "콘텐츠 복원됨"
+
+#: ./Service/Reasons.php:87
+msgid "Member banned"
+msgstr "회원 차단됨"
+
+#: ./Service/Reasons.php:88
+msgid "Ban lifted"
+msgstr "차단 해제됨"
+
+#: ./Service/Reporting.php:42
+msgid "Please choose a reason for your report."
+msgstr "신고 사유를 선택해 주세요."
+
+#: ./Service/Reporting.php:46
+msgid "We couldn't find what you're reporting. It may have been removed already."
+msgstr "신고하려는 대상을 찾을 수 없습니다. 이미 삭제되었을 수 있습니다."
+
+#: ./Service/Reporting.php:70
+msgid "You've sent a lot of reports in the last hour. Please try again later."
+msgstr "지난 1시간 동안 신고를 많이 보내셨습니다. 나중에 다시 시도해 주세요."
+
+#: ./Service/Reporting.php:73
+msgid "You've already reported this. A moderator will review it."
+msgstr "이미 신고하셨습니다. 운영자가 검토합니다."
+
+#: ./Service/Reporting.php:150
+msgid "Thanks. We've got your report."
+msgstr "감사합니다. 신고를 접수했습니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:2
+msgid "comment"
+msgstr "댓글"
+
+#: ./templates/default/moderation/admin/_case.html.twig:2
+msgid "post"
+msgstr "게시물"
+
+#: ./templates/default/moderation/admin/_case.html.twig:15
+#, php-format
+msgid "First reported %s"
+msgstr "최초 신고: %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:23
+#, php-format
+msgid "%s by %s on %s."
+msgstr "%s (담당: %s, 날짜: %s)."
+
+#: ./templates/default/moderation/admin/_case.html.twig:23
+msgid "a moderator"
+msgstr "운영자"
+
+#: ./templates/default/moderation/admin/_case.html.twig:24
+msgid "Only moderators see who acted."
+msgstr "누가 조치했는지는 운영자만 볼 수 있습니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:28
+msgid "What was reported"
+msgstr "신고된 내용"
+
+#: ./templates/default/moderation/admin/_case.html.twig:36
+msgid "No text. Open the post to see what it holds."
+msgstr "본문이 없습니다. 게시물을 열어 내용을 확인하세요."
+
+#: ./templates/default/moderation/admin/_case.html.twig:38
+msgid "Saved copy from when it was first reported."
+msgstr "처음 신고되었을 때의 저장 사본입니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:39
+msgid "It no longer exists on the site."
+msgstr "사이트에 더 이상 존재하지 않습니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:40
+msgid "It has been edited since."
+msgstr "이후에 수정되었습니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:41
+msgid "Open the profile"
+msgstr "프로필 열기"
+
+#: ./templates/default/moderation/admin/_case.html.twig:41
+msgid "Open it on the site"
+msgstr "사이트에서 열기"
+
+#: ./templates/default/moderation/admin/_case.html.twig:43
+msgid "Removed"
+msgstr "삭제됨"
+
+#: ./templates/default/moderation/admin/_case.html.twig:49
+#, php-format
+msgid "Reports (%d)"
+msgstr "신고 (%d)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:55
+msgid "(account deleted)"
+msgstr "(삭제된 계정)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:56
+#: ./templates/default/moderation/admin/member.html.twig:12
+#, php-format
+msgid "Reports filed: %d · dismissed: %d"
+msgstr "접수된 신고: %d건 · 기각: %d건"
+
+#: ./templates/default/moderation/admin/_case.html.twig:62
+msgid "No context given."
+msgstr "설명이 없습니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:71
+#, php-format
+msgid "About %s"
+msgstr "%s 정보"
+
+#: ./templates/default/moderation/admin/_case.html.twig:74
+#: ./templates/default/moderation/admin/member.html.twig:8
+#, php-format
+msgid "Member since %s"
+msgstr "%s부터 회원"
+
+#: ./templates/default/moderation/admin/_case.html.twig:75
+#, php-format
+msgid "Reported before: %d · Content removed: %d"
+msgstr "이전 신고: %d건 · 삭제된 콘텐츠: %d건"
+
+#: ./templates/default/moderation/admin/_case.html.twig:76
+#: ./templates/default/moderation/admin/member.html.twig:10
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Banned"
+msgstr "차단됨"
+
+#: ./templates/default/moderation/admin/_case.html.twig:76
+#, php-format
+msgid "since %s"
+msgstr "%s 이후"
+
+#: ./templates/default/moderation/admin/_case.html.twig:77
+#: ./templates/default/moderation/admin/member.html.twig:11
+msgid "Administrator"
+msgstr "관리자"
+
+#: ./templates/default/moderation/admin/_case.html.twig:78
+msgid "This account no longer exists."
+msgstr "이 계정은 더 이상 존재하지 않습니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:79
+msgid "Not a member of this site: the comment came from another site, so there is no account to ban."
+msgstr "이 사이트의 회원이 아닙니다. 댓글이 다른 사이트에서 온 것이라 차단할 계정이 없습니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:82
+msgid "Moderator notes"
+msgstr "운영자 메모"
+
+#: ./templates/default/moderation/admin/_case.html.twig:82
+msgid "(private)"
+msgstr "(비공개)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:91
+#: ./templates/default/moderation/admin/_case.html.twig:92
+msgid "Add a note for other moderators"
+msgstr "다른 운영자를 위한 메모 추가"
+
+#: ./templates/default/moderation/admin/_case.html.twig:94
+msgid "Add note"
+msgstr "메모 추가"
+
+#: ./templates/default/moderation/admin/_case.html.twig:100
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Actions"
+msgstr "작업"
+
+#: ./templates/default/moderation/admin/_case.html.twig:102
+msgid "Dismiss"
+msgstr "기각"
+
+#: ./templates/default/moderation/admin/_case.html.twig:104
+#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:140
+#: ./templates/default/moderation/admin/member.html.twig:22
+#: ./templates/default/moderation/admin/queue.html.twig:66
+#: ./templates/default/moderation/report.html.twig:10
+msgid "Close"
+msgstr "닫기"
+
+#: ./templates/default/moderation/admin/_case.html.twig:104
+#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:140
+#: ./templates/default/moderation/admin/member.html.twig:22
+#: ./templates/default/moderation/admin/queue.html.twig:66
+#: ./templates/default/moderation/report.html.twig:11
+#: ./templates/default/moderation/report.html.twig:61
+msgid "Cancel"
+msgstr "취소"
+
+#: ./templates/default/moderation/admin/_case.html.twig:105
+#, php-format
+msgid "Remove this %s?"
+msgstr "이 %s을(를) 삭제할까요?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:106
+#, php-format
+msgid "It will be hidden from everyone except its author and moderators, and deleted from other servers that received it. %s gets an email with the reason. You can restore it later, but other servers may not show it again."
+msgstr "작성자와 운영자를 제외한 모두에게 숨겨지고, 이를 받은 다른 서버에서도 삭제됩니다. %s 님에게 사유가 담긴 이메일이 갑니다. 나중에 복원할 수 있지만 다른 서버에서는 다시 표시되지 않을 수 있습니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:106
+#, php-format
+msgid "It will disappear from the post. %s gets an email with the reason if they are a member here. You can restore it later."
+msgstr "게시물에서 사라집니다. 여기 회원이라면 %s 님에게 사유가 담긴 이메일이 갑니다. 나중에 복원할 수 있습니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:107
+#: ./templates/default/moderation/admin/_case.html.twig:108
+#, php-format
+msgid "Remove %s"
+msgstr "이 %s 삭제"
+
+#: ./templates/default/moderation/admin/_case.html.twig:113
+#: ./templates/default/moderation/admin/member.html.twig:33
+#, php-format
+msgid "Ban %s…"
+msgstr "%s 차단…"
+
+#: ./templates/default/moderation/admin/_case.html.twig:115
+#: ./templates/default/moderation/admin/member.html.twig:35
+#, php-format
+msgid "Ban %s?"
+msgstr "%s 님을 차단할까요?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:116
+#: ./templates/default/moderation/admin/member.html.twig:36
+#, php-format
+msgid "%s will be signed out everywhere right away and will not be able to sign in or post. Their API key and connected apps stop working, and their profile stops being served to other servers."
+msgstr "%s 님은 모든 기기에서 즉시 로그아웃되며 로그인이나 게시를 할 수 없게 됩니다. API 키와 연결된 앱도 작동하지 않고, 프로필은 다른 서버에 제공되지 않습니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:117
+#, php-format
+msgid "Also remove this %s"
+msgstr "이 %s도 삭제"
+
+#: ./templates/default/moderation/admin/_case.html.twig:118
+#: ./templates/default/moderation/admin/member.html.twig:37
+msgid "Also hide everything they have posted"
+msgstr "이 회원이 게시한 모든 것도 숨기기"
+
+#: ./templates/default/moderation/admin/_case.html.twig:118
+#: ./templates/default/moderation/admin/member.html.twig:37
+msgid "Their profile and posts disappear for everyone but moderators. Lifting the ban brings them back."
+msgstr "프로필과 게시물이 운영자를 제외한 모두에게서 사라집니다. 차단을 해제하면 돌아옵니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/member.html.twig:38
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Reason"
+msgstr "사유"
+
+#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/member.html.twig:38
+msgid "(only moderators see this)"
+msgstr "(운영자에게만 보입니다)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:121
+msgid "Email them to say their account was banned, with the reason category"
+msgstr "계정이 차단되었음을 사유 분류와 함께 이메일로 알리기"
+
+#: ./templates/default/moderation/admin/_case.html.twig:123
+#: ./templates/default/moderation/admin/member.html.twig:43
+#, php-format
+msgid "Ban %s"
+msgstr "%s 차단"
+
+#: ./templates/default/moderation/admin/_case.html.twig:127
+msgid "Reporters get an email saying their report was reviewed, without your name and without the details."
+msgstr "신고자는 신고가 검토되었다는 이메일을 받습니다. 회원님의 이름과 세부 내용은 포함되지 않습니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:129
+msgid "Reopen"
+msgstr "다시 열기"
+
+#: ./templates/default/moderation/admin/_case.html.twig:131
+#, php-format
+msgid "Restore %s"
+msgstr "이 %s 복원"
+
+#: ./templates/default/moderation/admin/_case.html.twig:133
+#, php-format
+msgid "Delete this %s permanently?"
+msgstr "이 %s을(를) 영구 삭제할까요?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:134
+msgid "It will be gone for good and can't be restored. The saved copy stays with this report."
+msgstr "영구적으로 사라지며 복원할 수 없습니다. 저장된 사본은 이 신고에 남습니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:135
+#: ./templates/default/moderation/admin/_case.html.twig:136
+msgid "Delete permanently"
+msgstr "영구 삭제"
+
+#: ./templates/default/moderation/admin/_case.html.twig:141
+#: ./templates/default/moderation/admin/member.html.twig:23
+#: ./templates/default/moderation/admin/queue.html.twig:67
+#, php-format
+msgid "Lift the ban on %s?"
+msgstr "%s 님의 차단을 해제할까요?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:142
+#: ./templates/default/moderation/admin/member.html.twig:24
+#: ./templates/default/moderation/admin/queue.html.twig:68
+msgid "They will be able to sign in and post again, and any posts the ban hid will come back. They get an email saying so."
+msgstr "다시 로그인하고 게시할 수 있으며 차단으로 숨겨진 게시물이 돌아옵니다. 이를 알리는 이메일이 갑니다."
+
+#: ./templates/default/moderation/admin/_case.html.twig:143
+#: ./templates/default/moderation/admin/_case.html.twig:144
+#: ./templates/default/moderation/admin/member.html.twig:25
+#: ./templates/default/moderation/admin/member.html.twig:28
+#: ./templates/default/moderation/admin/queue.html.twig:69
+#: ./templates/default/moderation/admin/queue.html.twig:73
+msgid "Lift ban"
+msgstr "차단 해제"
+
+#: ./templates/default/moderation/admin/_case.html.twig:150
+#: ./templates/default/moderation/admin/member.html.twig:69
+msgid "History"
+msgstr "이력"
+
+#: ./templates/default/moderation/admin/header.html.twig:6
+msgid "Banned members"
+msgstr "차단된 회원"
+
+#: ./templates/default/moderation/admin/header.html.twig:7
+msgid "Activity log"
+msgstr "활동 기록"
+
+#: ./templates/default/moderation/admin/header.html.twig:8
+msgid "Settings"
+msgstr "설정"
+
+#: ./templates/default/moderation/admin/header.html.twig:12
+msgid "Moderation sections"
+msgstr "운영 관리 항목"
+
+#: ./templates/default/moderation/admin/log.html.twig:4
+msgid "Someone"
+msgstr "누군가"
+
+#: ./templates/default/moderation/admin/log.html.twig:8
+#, php-format
+msgid "%s reported this"
+msgstr "%s 님이 이것을 신고했습니다"
+
+#: ./templates/default/moderation/admin/log.html.twig:9
+#, php-format
+msgid "%s dismissed the report"
+msgstr "%s 님이 신고를 기각했습니다"
+
+#: ./templates/default/moderation/admin/log.html.twig:10
+#, php-format
+msgid "%s removed the content"
+msgstr "%s 님이 콘텐츠를 삭제했습니다"
+
+#: ./templates/default/moderation/admin/log.html.twig:11
+#, php-format
+msgid "%s banned the member"
+msgstr "%s 님이 회원을 차단했습니다"
+
+#: ./templates/default/moderation/admin/log.html.twig:12
+#, php-format
+msgid "%s reopened the report"
+msgstr "%s 님이 신고를 다시 열었습니다"
+
+#: ./templates/default/moderation/admin/log.html.twig:13
+#, php-format
+msgid "%s restored the content"
+msgstr "%s 님이 콘텐츠를 복원했습니다"
+
+#: ./templates/default/moderation/admin/log.html.twig:14
+#, php-format
+msgid "%s deleted the content permanently"
+msgstr "%s 님이 콘텐츠를 영구 삭제했습니다"
+
+#: ./templates/default/moderation/admin/log.html.twig:15
+#, php-format
+msgid "%s lifted the ban"
+msgstr "%s 님이 차단을 해제했습니다"
+
+#: ./templates/default/moderation/admin/log.html.twig:16
+#, php-format
+msgid "%s added a note"
+msgstr "%s 님이 메모를 추가했습니다"
+
+#: ./templates/default/moderation/admin/log.html.twig:20
+msgid "View report"
+msgstr "신고 보기"
+
+#: ./templates/default/moderation/admin/member.html.twig:8
+msgid "Profile"
+msgstr "프로필"
+
+#: ./templates/default/moderation/admin/member.html.twig:19
+#, php-format
+msgid "Banned on %s"
+msgstr "차단일: %s"
+
+#: ./templates/default/moderation/admin/member.html.twig:19
+#: ./templates/default/moderation/admin/queue.html.twig:63
+#, php-format
+msgid "by %s"
+msgstr "%s 작성"
+
+#: ./templates/default/moderation/admin/member.html.twig:20
+#: ./templates/default/moderation/admin/queue.html.twig:64
+msgid "No reason recorded"
+msgstr "기록된 사유 없음"
+
+#: ./templates/default/moderation/admin/member.html.twig:21
+msgid "Their profile and posts are hidden."
+msgstr "프로필과 게시물이 숨겨집니다."
+
+#: ./templates/default/moderation/admin/member.html.twig:40
+msgid "Email them to say their account was banned"
+msgstr "계정이 차단되었음을 이메일로 알리기"
+
+#: ./templates/default/moderation/admin/member.html.twig:48
+#, php-format
+msgid "Reports about %s (%d)"
+msgstr "%s 관련 신고 (%d)"
+
+#: ./templates/default/moderation/admin/member.html.twig:50
+msgid "No reports."
+msgstr "신고가 없습니다."
+
+#: ./templates/default/moderation/admin/member.html.twig:50
+msgid "Nobody has reported this member or anything they posted."
+msgstr "이 회원이나 이 회원의 게시물을 신고한 사람이 없습니다."
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "What"
+msgstr "내용"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Reasons"
+msgstr "사유 목록"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Reported"
+msgstr "신고됨"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Outcome"
+msgstr "결과"
+
+#: ./templates/default/moderation/admin/menu.html.twig:5
+#, php-format
+msgid "%d report waiting"
+msgid_plural "%d reports waiting"
+msgstr[0] "대기 중인 신고 %d건"
+
+#: ./templates/default/moderation/admin/pager.html.twig:3
+msgid "Pages"
+msgstr "페이지"
+
+#: ./templates/default/moderation/admin/pager.html.twig:4
+msgid "Newer"
+msgstr "최신"
+
+#: ./templates/default/moderation/admin/pager.html.twig:5
+#, php-format
+msgid "%d–%d of %d"
+msgstr "%d–%d / %d"
+
+#: ./templates/default/moderation/admin/pager.html.twig:6
+msgid "Older"
+msgstr "이전"
+
+#: ./templates/default/moderation/admin/queue.html.twig:7
+#: ./templates/default/moderation/admin/queue.html.twig:38
+msgid "Unresolved reports"
+msgstr "미해결 신고"
+
+#: ./templates/default/moderation/admin/queue.html.twig:7
+#: ./templates/default/moderation/admin/queue.html.twig:38
+msgid "Resolved reports"
+msgstr "해결된 신고"
+
+#: ./templates/default/moderation/admin/queue.html.twig:10
+msgid "Nothing waiting."
+msgstr "대기 중인 것이 없습니다."
+
+#: ./templates/default/moderation/admin/queue.html.twig:10
+msgid "New reports from members will show up here."
+msgstr "회원의 새 신고가 여기에 표시됩니다."
+
+#: ./templates/default/moderation/admin/queue.html.twig:11
+msgid "Nothing resolved yet."
+msgstr "아직 해결된 것이 없습니다."
+
+#: ./templates/default/moderation/admin/queue.html.twig:11
+msgid "Reports you dismiss or act on move here."
+msgstr "기각하거나 조치한 신고는 여기로 이동합니다."
+
+#: ./templates/default/moderation/admin/queue.html.twig:25
+#, php-format
+msgid "%d report"
+msgid_plural "%d reports"
+msgstr[0] "신고 %d건"
+
+#: ./templates/default/moderation/admin/queue.html.twig:41
+msgid "Choose a report"
+msgstr "신고를 선택하세요"
+
+#: ./templates/default/moderation/admin/queue.html.twig:41
+msgid "Pick one from the list to see what was reported and decide what to do."
+msgstr "목록에서 하나를 선택하면 신고 내용을 보고 조치를 결정할 수 있습니다."
+
+#: ./templates/default/moderation/admin/queue.html.twig:49
+msgid "Nobody is banned."
+msgstr "차단된 사람이 없습니다."
+
+#: ./templates/default/moderation/admin/queue.html.twig:49
+msgid "Members you ban will be listed here, and you can lift a ban at any time."
+msgstr "차단한 회원이 여기에 표시되며 언제든 차단을 해제할 수 있습니다."
+
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Member"
+msgstr "회원"
+
+#: ./templates/default/moderation/admin/queue.html.twig:60
+msgid "posts hidden"
+msgstr "게시물 숨김"
+
+#: ./templates/default/moderation/admin/queue.html.twig:89
+msgid "Nothing has happened yet."
+msgstr "아직 아무 일도 없었습니다."
+
+#: ./templates/default/moderation/admin/queue.html.twig:89
+msgid "Every report and every moderator action is recorded here. Only administrators can see it."
+msgstr "모든 신고와 운영자 조치가 여기에 기록됩니다. 관리자만 볼 수 있습니다."
+
+#: ./templates/default/moderation/admin/settings.html.twig:4
+msgid "Contact address for appeals"
+msgstr "이의 제기 연락처"
+
+#: ./templates/default/moderation/admin/settings.html.twig:5
+msgid "A member whose post was removed, or who was banned, is told they can write to this address."
+msgstr "게시물이 삭제되었거나 차단된 회원에게는 이 주소로 문의할 수 있다고 안내됩니다."
+
+#: ./templates/default/moderation/admin/settings.html.twig:6
+#, php-format
+msgid "Left empty, it is %s."
+msgstr "비워 두면 %s입니다."
+
+#: ./templates/default/moderation/admin/settings.html.twig:7
+msgid "No address is set, and the site has no sending address either: the mails will not name one."
+msgstr "주소가 설정되어 있지 않고 사이트에도 발신 주소가 없어서 이메일에 주소가 표시되지 않습니다."
+
+#: ./templates/default/moderation/admin/settings.html.twig:9
+msgid "Email administrators about each new report"
+msgstr "새 신고가 있을 때마다 관리자에게 이메일 보내기"
+
+#: ./templates/default/moderation/admin/settings.html.twig:9
+msgid "Reports about child safety, threats or self-harm are marked urgent in the subject."
+msgstr "아동 안전, 위협, 자해 관련 신고는 제목에 긴급으로 표시됩니다."
+
+#: ./templates/default/moderation/admin/settings.html.twig:11
+msgid "Save settings"
+msgstr "설정 저장"
+
+#: ./templates/default/moderation/admin/settings.html.twig:14
+msgid "What this cannot do for you"
+msgstr "이것으로는 할 수 없는 일"
+
+#: ./templates/default/moderation/admin/settings.html.twig:15
+msgid "Some reports carry legal duties for whoever runs the site: above all anything involving the safety of a child, and in many places credible threats, copyright notices and requests about personal data. Removing a post or banning a member here does not report anything to anyone, and deleting content permanently can destroy evidence you are required to keep. If you are unsure, take the content down (which keeps it) and get advice before deleting."
+msgstr "일부 신고는 사이트 운영자에게 법적 의무를 발생시킵니다. 특히 아동 안전과 관련된 모든 것, 그리고 많은 지역에서 신빙성 있는 위협, 저작권 통지, 개인정보 관련 요청이 그렇습니다. 여기서 게시물을 삭제하거나 회원을 차단해도 누구에게도 신고되지 않으며, 콘텐츠를 영구 삭제하면 보관해야 하는 증거가 사라질 수 있습니다. 확실하지 않다면 콘텐츠를 내리고(보관됩니다) 삭제하기 전에 조언을 구하세요."
+
+#: ./templates/default/moderation/report.html.twig:5
+msgid "Thanks. We've got it."
+msgstr "감사합니다. 접수했습니다."
+
+#: ./templates/default/moderation/report.html.twig:6
+msgid "A moderator will review your report. We'll email you when it has been looked at. We won't share your name with the person you reported."
+msgstr "운영자가 신고를 검토합니다. 검토가 끝나면 이메일로 알려 드립니다. 신고 대상자에게는 회원님의 이름을 알리지 않습니다."
+
+#: ./templates/default/moderation/report.html.twig:7
+msgid "If someone is in immediate danger, contact your local emergency services."
+msgstr "누군가 즉각적인 위험에 처해 있다면 지역 응급 서비스에 연락하세요."
+
+#: ./templates/default/moderation/report.html.twig:8
+msgid "Done"
+msgstr "완료"
+
+#: ./templates/default/moderation/report.html.twig:9
+#: ./templates/default/moderation/report.html.twig:66
+msgid "Back"
+msgstr "뒤로"
+
+#: ./templates/default/moderation/report.html.twig:12
+msgid "Something went wrong and your report wasn't sent. Please try again."
+msgstr "문제가 발생하여 신고가 전송되지 않았습니다. 다시 시도해 주세요."
+
+#: ./templates/default/moderation/report.html.twig:22
+msgid "Step 1 of 2"
+msgstr "1/2단계"
+
+#: ./templates/default/moderation/report.html.twig:22
+msgid "What's going on?"
+msgstr "무슨 일인가요?"
+
+#: ./templates/default/moderation/report.html.twig:36
+msgid "Step 2 of 2"
+msgstr "2/2단계"
+
+#: ./templates/default/moderation/report.html.twig:36
+msgid "Add context"
+msgstr "상황 설명 추가"
+
+#: ./templates/default/moderation/report.html.twig:43
+msgid "Anything the moderators should know?"
+msgstr "운영자가 알아야 할 내용이 있나요?"
+
+#: ./templates/default/moderation/report.html.twig:43
+msgid "(optional)"
+msgstr "(선택 사항)"
+
+#: ./templates/default/moderation/report.html.twig:46
+msgid "What happened, and where to look."
+msgstr "무슨 일이 있었고 어디를 봐야 하는지."
+
+#: ./templates/default/moderation/report.html.twig:50
+msgid "Your report goes to this site's moderators."
+msgstr "신고는 이 사이트의 운영자에게 전달됩니다."
+
+#: ./templates/default/moderation/report.html.twig:51
+#, php-format
+msgid "%s won't be told who reported them."
+msgstr "%s 님에게는 누가 신고했는지 알려지지 않습니다."
+
+#: ./templates/default/moderation/report.html.twig:62
+msgid "Send report"
+msgstr "신고 보내기"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "a comment by %s"
+msgstr "%s 님의 댓글"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "the profile of %s"
+msgstr "%s 님의 프로필"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "a post by %s"
+msgstr "%s 님의 게시물"
+
+#: ./templates/email-text/moderation/mail.txt.twig:6
+#: ./templates/email/moderation/mail.html.twig:9
+#, php-format
+msgid "If you think this is a mistake, you can write to %s."
+msgstr "잘못이라고 생각되면 %s(으)로 문의할 수 있습니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:6
+#: ./templates/email/moderation/mail.html.twig:9
+msgid "If you think this is a mistake, you can contact the site's administrators."
+msgstr "잘못이라고 생각되면 사이트 관리자에게 문의할 수 있습니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:7
+#: ./templates/email/moderation/mail.html.twig:10
+#, php-format
+msgid "You got this email because you reported something on %s."
+msgstr "이 이메일은 회원님이 %s에서 무언가를 신고했기 때문에 보내드립니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:8
+#: ./templates/email/moderation/mail.html.twig:11
+#, php-format
+msgid "You got this email because it is about your account on %s."
+msgstr "이 이메일은 %s의 회원님 계정에 관한 것이어서 보내드립니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:10
+#: ./templates/email/moderation/mail.html.twig:14
+msgid "Thanks for your report"
+msgstr "신고해 주셔서 감사합니다"
+
+#: ./templates/email-text/moderation/mail.txt.twig:11
+#: ./templates/email-text/moderation/mail.txt.twig:16
+#: ./templates/email/moderation/mail.html.twig:13
+#: ./templates/email/moderation/mail.html.twig:15
+#: ./templates/email/moderation/mail.html.twig:19
+#: ./templates/email/moderation/mail.html.twig:21
+#, php-format
+msgid "You reported %s on %s."
+msgstr "%s에서 %s을(를) 신고하셨습니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:12
+#: ./templates/email/moderation/mail.html.twig:16
+msgid "A moderator will review it. We'll email you when it has been looked at."
+msgstr "운영자가 검토합니다. 검토가 끝나면 이메일로 알려 드립니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:13
+#: ./templates/email/moderation/mail.html.twig:17
+msgid "We won't share your name with the person you reported."
+msgstr "신고 대상자에게는 회원님의 이름을 알리지 않습니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:15
+#: ./templates/email/moderation/mail.html.twig:20
+msgid "Your report has been reviewed"
+msgstr "신고 검토가 끝났습니다"
+
+#: ./templates/email-text/moderation/mail.txt.twig:17
+#: ./templates/email/moderation/mail.html.twig:22
+msgid "Our moderators reviewed it and have taken action."
+msgstr "운영자가 검토하여 조치했습니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:17
+#: ./templates/email/moderation/mail.html.twig:22
+msgid "Our moderators reviewed it and didn't find that it breaks this site's rules, so no action was taken."
+msgstr "운영자가 검토했지만 이 사이트의 규칙을 위반하지 않는다고 판단하여 조치하지 않았습니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:18
+#: ./templates/email/moderation/mail.html.twig:23
+#, php-format
+msgid "Thank you for helping to keep %s safe."
+msgstr "%s의 안전을 지켜 주셔서 감사합니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:20
+#: ./templates/email/moderation/mail.html.twig:25
+#, php-format
+msgid "The moderators of %s have removed a comment of yours."
+msgstr "%s의 운영자가 회원님의 댓글을 삭제했습니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:20
+#: ./templates/email/moderation/mail.html.twig:25
+#, php-format
+msgid "The moderators of %s have removed a post of yours. You can still see it when you are signed in; nobody else can."
+msgstr "%s의 운영자가 회원님의 게시물을 삭제했습니다. 로그인하면 계속 볼 수 있지만 다른 사람은 볼 수 없습니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:21
+#: ./templates/email/moderation/mail.html.twig:27
+msgid "Your comment was removed"
+msgstr "댓글이 삭제되었습니다"
+
+#: ./templates/email-text/moderation/mail.txt.twig:21
+#: ./templates/email/moderation/mail.html.twig:27
+msgid "Your post was removed"
+msgstr "게시물이 삭제되었습니다"
+
+#: ./templates/email-text/moderation/mail.txt.twig:24
+#: ./templates/email-text/moderation/mail.txt.twig:41
+#: ./templates/email-text/moderation/mail.txt.twig:53
+#: ./templates/email/moderation/mail.html.twig:30
+#: ./templates/email/moderation/mail.html.twig:49
+#: ./templates/email/moderation/mail.html.twig:63
+#, php-format
+msgid "Reason: %s."
+msgstr "사유: %s."
+
+#: ./templates/email-text/moderation/mail.txt.twig:29
+#: ./templates/email/moderation/mail.html.twig:35
+#, php-format
+msgid "The moderators of %s have put back a comment of yours that had been removed."
+msgstr "%s의 운영자가 삭제되었던 회원님의 댓글을 복원했습니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:29
+#: ./templates/email/moderation/mail.html.twig:35
+#, php-format
+msgid "The moderators of %s have put back a post of yours that had been removed."
+msgstr "%s의 운영자가 삭제되었던 회원님의 게시물을 복원했습니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:30
+#: ./templates/email/moderation/mail.html.twig:37
+msgid "Your comment was restored"
+msgstr "댓글이 복원되었습니다"
+
+#: ./templates/email-text/moderation/mail.txt.twig:30
+#: ./templates/email/moderation/mail.html.twig:37
+msgid "Your post was restored"
+msgstr "게시물이 복원되었습니다"
+
+#: ./templates/email-text/moderation/mail.txt.twig:34
+#: ./templates/email/moderation/mail.html.twig:41
+msgid "See it"
+msgstr "보기"
+
+#: ./templates/email-text/moderation/mail.txt.twig:37
+#: ./templates/email/moderation/mail.html.twig:44
+#, php-format
+msgid "The moderators of %s have banned your account. You can no longer sign in or post."
+msgstr "%s의 운영자가 회원님의 계정을 차단했습니다. 더 이상 로그인하거나 게시할 수 없습니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:38
+#: ./templates/email/moderation/mail.html.twig:46
+msgid "Your account has been banned"
+msgstr "계정이 차단되었습니다"
+
+#: ./templates/email-text/moderation/mail.txt.twig:45
+#: ./templates/email/moderation/mail.html.twig:53
+#, php-format
+msgid "The moderators of %s have lifted the ban on your account. You can sign in again."
+msgstr "%s의 운영자가 회원님의 계정 차단을 해제했습니다. 다시 로그인할 수 있습니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:46
+#: ./templates/email/moderation/mail.html.twig:55
+msgid "Your ban has been lifted"
+msgstr "차단이 해제되었습니다"
+
+#: ./templates/email-text/moderation/mail.txt.twig:48
+#: ./templates/email/moderation/mail.html.twig:57
+msgid "Sign in"
+msgstr "로그인"
+
+#: ./templates/email-text/moderation/mail.txt.twig:50
+#: ./templates/email/moderation/mail.html.twig:59
+#, php-format
+msgid "A member reported %s."
+msgstr "회원이 %s을(를) 신고했습니다."
+
+#: ./templates/email-text/moderation/mail.txt.twig:51
+#: ./templates/email/moderation/mail.html.twig:61
+msgid "An urgent report needs review"
+msgstr "긴급 신고를 검토해야 합니다"
+
+#: ./templates/email-text/moderation/mail.txt.twig:51
+#: ./templates/email/moderation/mail.html.twig:61
+msgid "A new report needs review"
+msgstr "새 신고를 검토해야 합니다"
+
+#: ./templates/email-text/moderation/mail.txt.twig:55
+#: ./templates/email/moderation/mail.html.twig:65
+msgid "What they told us:"
+msgstr "전해 준 내용:"
+
+#: ./templates/email-text/moderation/mail.txt.twig:59
+#: ./templates/email/moderation/mail.html.twig:69
+msgid "Open in the moderation queue"
+msgstr "운영 대기열에서 열기"
+
+#: ./templates/email/moderation/mail.html.twig:13
+#, php-format
+msgid "We received your report to %s"
+msgstr "%s에 대한 신고를 접수했습니다"
+
+#: ./templates/email/moderation/mail.html.twig:19
+#, php-format
+msgid "Your report to %s has been reviewed"
+msgstr "%s에 대한 신고 검토가 끝났습니다"
+
+#: ./templates/email/moderation/mail.html.twig:26
+#, php-format
+msgid "Your comment on %s was removed"
+msgstr "%s의 댓글이 삭제되었습니다"
+
+#: ./templates/email/moderation/mail.html.twig:26
+#, php-format
+msgid "Your post on %s was removed"
+msgstr "%s의 게시물이 삭제되었습니다"
+
+#: ./templates/email/moderation/mail.html.twig:36
+#, php-format
+msgid "Your comment on %s was restored"
+msgstr "%s의 댓글이 복원되었습니다"
+
+#: ./templates/email/moderation/mail.html.twig:36
+#, php-format
+msgid "Your post on %s was restored"
+msgstr "%s의 게시물이 복원되었습니다"
+
+#: ./templates/email/moderation/mail.html.twig:45
+#, php-format
+msgid "Your account on %s has been banned"
+msgstr "%s의 계정이 차단되었습니다"
+
+#: ./templates/email/moderation/mail.html.twig:54
+#, php-format
+msgid "Your account on %s is no longer banned"
+msgstr "%s의 계정이 더 이상 차단되어 있지 않습니다"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "Urgent: new report on %s: %s"
+msgstr "긴급: %s의 새 신고: %s"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "New report on %s: %s"
+msgstr "%s의 새 신고: %s"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "You got this email because you are an administrator of %s. The moderation settings say whether administrators are emailed about new reports."
+msgstr "이 이메일은 회원님이 %s의 관리자이기 때문에 보내드립니다. 새 신고를 관리자에게 이메일로 알릴지는 운영 관리 설정에서 정합니다."
+

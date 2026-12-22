@@ -1,0 +1,301 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: atmosphere\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-18 06:52+0000\n"
+"Language: ms_MY\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/AccountController.php:74
+#: ./Http/AdminController.php:59
+#: ./templates/classic/atmosphere/account/menu.tpl.php:5
+#: ./templates/classic/atmosphere/account/settings.tpl.php:5
+#: ./templates/classic/atmosphere/admin/menu.tpl.php:5
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:5
+#: ./templates/default/atmosphere/account/menu.html.twig:4
+#: ./templates/default/atmosphere/account/settings.html.twig:1
+#: ./templates/default/atmosphere/admin/menu.html.twig:4
+#: ./templates/default/atmosphere/admin/settings.html.twig:1
+msgid "Atmosphere"
+msgstr "Atmosphere"
+
+#: ./Http/AccountController.php:100
+#: ./Http/AccountController.php:244
+#: ./templates/classic/atmosphere/account/settings.tpl.php:23
+#: ./templates/default/atmosphere/account/settings.html.twig:16
+msgid "Syncing is not currently available. A site administrator needs to enable it before you can connect."
+msgstr "Penyegerakan belum tersedia sekarang. Pentadbir tapak perlu mendayakannya sebelum anda boleh menyambung."
+
+#: ./Http/AccountController.php:105
+msgid "Please enter your AT Protocol handle."
+msgstr "Sila masukkan handle AT Protocol anda."
+
+#: ./Http/AccountController.php:111
+msgid "That is not a valid AT Protocol handle. A handle looks like yourname.bsky.social."
+msgstr "Itu bukan pemegang AT Protocol yang sah. Pemegang kelihatan seperti namaanda.bsky.social."
+
+#: ./Http/AccountController.php:120
+#, php-format
+msgid "Failed to start authentication: %s"
+msgstr "Gagal memulakan pengesahihan: %s"
+
+#: ./Http/AccountController.php:144
+msgid "Your choice has been saved."
+msgstr "Pilihan anda telah disimpan."
+
+#: ./Http/AccountController.php:165
+msgid "Your server did not approve the connection."
+msgstr "Pelayan anda tidak meluluskan sambungan itu."
+
+#: ./Http/AccountController.php:167
+#: ./Http/AccountController.php:192
+msgid "Invalid authentication state. Please try again."
+msgstr "Keadaan pengesahihan tidak sah. Sila cuba lagi."
+
+#: ./Http/AccountController.php:175
+msgid "No authorization code received."
+msgstr "Tiada kod kebenaran diterima."
+
+#: ./Http/AccountController.php:184
+#, php-format
+msgid "Authentication failed: %s"
+msgstr "Pengesahihan gagal: %s"
+
+#: ./Http/AccountController.php:190
+msgid "Authentication session expired. Please try again."
+msgstr "Sesi pengesahihan telah tamat tempoh. Sila cuba lagi."
+
+#: ./Http/AccountController.php:194
+#, php-format
+msgid "Successfully connected to your AT Protocol account (%s)."
+msgstr "Berjaya disambungkan ke akaun AT Protocol anda (%s)."
+
+#: ./Http/AccountController.php:213
+msgid "Disconnected from your AT Protocol account."
+msgstr "Sambungan ke akaun AT Protocol anda telah diputuskan."
+
+#: ./Http/AccountController.php:216
+#, php-format
+msgid "%d record could not be removed from your account before it was disconnected. It stays there until you remove it from your own account."
+msgid_plural "%d records could not be removed from your account before it was disconnected. They stay there until you remove them from your own account."
+msgstr[0] "%d rekod tidak dapat dibuang daripada akaun anda sebelum ia diputuskan. Rekod itu kekal di sana sehingga anda membuangnya daripada akaun anda sendiri."
+
+#: ./Http/AccountController.php:241
+msgid "This site is private, so its posts are not synced to a PDS."
+msgstr "Tapak ini peribadi, jadi siarannya tidak disegerakkan ke PDS."
+
+#: ./Http/AccountController.php:247
+msgid "Not connected to an AT Protocol account."
+msgstr "Tidak disambungkan ke akaun AT Protocol."
+
+#: ./Http/AccountController.php:250
+#, php-format
+msgid "Failed to create publication record: %s"
+msgstr "Gagal mencipta rekod penerbitan: %s"
+
+#: ./Http/AccountController.php:253
+msgid "No content found to backfill."
+msgstr "Tiada kandungan ditemui untuk disegerakkan."
+
+#: ./Http/AccountController.php:257
+#, php-format
+msgid "Backfill started: %d post queued for sync to your account. It will be processed in the background."
+msgid_plural "Backfill started: %d posts queued for sync to your account. They will be processed in the background."
+msgstr[0] "Penyegerakan dimulakan: %d siaran dimasukkan ke dalam baris gilir untuk disegerakkan ke akaun anda. Ia akan diproses di latar belakang."
+
+#: ./Http/AccountController.php:264
+#, php-format
+msgid "Backfill complete: %d post processed."
+msgid_plural "Backfill complete: %d posts processed."
+msgstr[0] "Penyegerakan selesai: %d siaran diproses."
+
+#: ./Http/AdminController.php:46
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:17
+#: ./templates/default/atmosphere/admin/settings.html.twig:10
+msgid "This setting is fixed by the site's configuration."
+msgstr "Tetapan ini ditetapkan oleh konfigurasi tapak."
+
+#: ./Http/AdminController.php:51
+msgid "Syncing to the Atmosphere is on for this site. Members can now connect their accounts from their account settings."
+msgstr "Penyegerakan ke Atmosphere dihidupkan untuk tapak ini. Ahli kini boleh menyambungkan akaun mereka daripada tetapan akaun mereka."
+
+#: ./Http/AdminController.php:52
+msgid "Syncing to the Atmosphere is off."
+msgstr "Penyegerakan ke Atmosphere dimatikan."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:9
+#: ./templates/default/atmosphere/account/settings.html.twig:3
+msgid "Save what you publish here to your own account on the Atmosphere, the network of apps built on the AT Protocol (Bluesky is the best known). When you connect your account, your articles will also appear on apps like <a href=\"https://leaflet.pub\">Leaflet</a>, <a href=\"https://frontpage.fyi\">Frontpage</a>, and other readers that support <a href=\"https://standard.site\">standard.site</a>."
+msgstr "Simpan apa yang anda terbitkan di sini ke akaun anda sendiri di Atmosphere, rangkaian aplikasi yang dibina di atas AT Protocol (Bluesky yang paling dikenali). Apabila anda menyambungkan akaun anda, artikel anda juga akan muncul dalam aplikasi seperti <a href=\"https://leaflet.pub\">Leaflet</a>, <a href=\"https://frontpage.fyi\">Frontpage</a> dan pembaca lain yang menyokong <a href=\"https://standard.site\">standard.site</a>."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:12
+#: ./templates/default/atmosphere/account/settings.html.twig:6
+msgid "Your content stays on your site &mdash; syncing just makes it discoverable in more places."
+msgstr "Kandungan anda kekal di tapak anda &mdash; penyegerakan hanya menjadikannya lebih mudah ditemui di lebih banyak tempat."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:15
+#: ./templates/default/atmosphere/account/settings.html.twig:10
+msgid "Status updates, videos, audio and photos are saved to your account too, as records of their own. They don't appear in Bluesky unless you ask for that below. When you edit or delete a post here, its record is changed or deleted too. Only posts that are public and published are shared: drafts and private posts never are."
+msgstr "Kemas kini status, video, audio dan foto juga disimpan dalam akaun anda, masing-masing sebagai rekod tersendiri. Ia tidak muncul di Bluesky kecuali anda memintanya di bawah. Apabila anda menyunting atau memadam siaran di sini, rekodnya turut diubah atau dipadam. Hanya siaran yang awam dan telah diterbitkan dikongsi: draf dan siaran peribadi tidak pernah dikongsi."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:32
+#: ./templates/default/atmosphere/account/settings.html.twig:23
+msgid "Your connection has expired"
+msgstr "Sambungan anda telah tamat tempoh"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:33
+#: ./templates/default/atmosphere/account/settings.html.twig:24
+msgid "This site can no longer save your posts to your account, so nothing you publish is being synced. Disconnect below, then connect again. Afterwards, “Sync all my posts” will send what was missed."
+msgstr "Tapak ini tidak lagi dapat menyimpan siaran anda ke akaun anda, jadi tiada apa yang anda terbitkan sedang disegerakkan. Putuskan sambungan di bawah, kemudian sambung semula. Selepas itu, “Segerakkan semua siaran saya” akan menghantar apa yang terlepas."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:35
+#: ./templates/default/atmosphere/account/settings.html.twig:26
+msgid "You're connected!"
+msgstr "Anda telah disambungkan!"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:37
+#: ./templates/default/atmosphere/account/settings.html.twig:27
+msgid "New posts you publish will automatically be synced. You don't need to do anything else."
+msgstr "Siaran baharu yang anda terbitkan akan disegerakkan secara automatik. Anda tidak perlu berbuat apa-apa lagi."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:40
+#: ./templates/default/atmosphere/account/settings.html.twig:29
+#, php-format
+msgid "The last attempt to save a post to your account failed, on %s. It will be tried again the next time that post is saved. If this keeps happening, disconnect and connect again."
+msgstr "Percubaan terakhir untuk menyimpan siaran ke akaun anda gagal, pada %s. Ia akan dicuba lagi apabila siaran itu disimpan seterusnya. Jika ini terus berlaku, putuskan sambungan dan sambung semula."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:44
+#: ./templates/default/atmosphere/account/settings.html.twig:33
+#, php-format
+msgid "What the server answered: %s"
+msgstr "Jawapan pelayan: %s"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:48
+#: ./templates/classic/atmosphere/account/settings.tpl.php:48
+#: ./templates/default/atmosphere/account/settings.html.twig:37
+msgid "Show technical details"
+msgstr "Tunjukkan butiran teknikal"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:48
+msgid "Hide technical details"
+msgstr "Sembunyikan butiran teknikal"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:51
+msgid "Your identity"
+msgstr "Identiti anda"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:53
+msgid "Server"
+msgstr "Pelayan"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:59
+#: ./templates/default/atmosphere/account/settings.html.twig:53
+msgid "Are you sure you want to disconnect? Your posts will stop syncing."
+msgstr "Adakah anda pasti mahu memutuskan sambungan? Siaran anda akan berhenti disegerakkan."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:60
+#: ./templates/default/atmosphere/account/settings.html.twig:54
+msgid "Disconnect"
+msgstr "Putuskan sambungan"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:67
+#: ./templates/default/atmosphere/account/settings.html.twig:60
+msgid "Bluesky"
+msgstr "Bluesky"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:74
+#: ./templates/default/atmosphere/account/settings.html.twig:67
+msgid "Also post my status updates, videos, audio and photos to Bluesky"
+msgstr "Siarkan juga kemas kini status, video, audio dan foto saya ke Bluesky"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:77
+#: ./templates/default/atmosphere/account/settings.html.twig:69
+msgid "Your followers on Bluesky will see each one as a post, with a link back here where one is needed. If you turn this off, nothing more is posted there; posts already there stay until you delete them here or there."
+msgstr "Pengikut anda di Bluesky akan melihat setiap satu sebagai siaran, dengan pautan kembali ke sini jika perlu. Jika anda mematikannya, tiada lagi yang disiarkan di sana; siaran yang sudah ada kekal sehingga anda memadamnya di sini atau di sana."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:78
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:36
+#: ./templates/default/atmosphere/account/settings.html.twig:71
+#: ./templates/default/atmosphere/admin/settings.html.twig:24
+msgid "Save"
+msgstr "Simpan"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:84
+#: ./templates/default/atmosphere/account/settings.html.twig:76
+msgid "Sync older posts"
+msgstr "Segerakkan siaran lama"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:86
+#: ./templates/default/atmosphere/account/settings.html.twig:77
+msgid "Already have posts on this site? You can sync them all at once. Posts that have already been synced will be skipped, so it's safe to run this more than once."
+msgstr "Sudah ada siaran di tapak ini? Anda boleh menyegerakkan kesemuanya sekali gus. Siaran yang sudah disegerakkan akan dilangkau, jadi selamat untuk dijalankan lebih daripada sekali."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:91
+#: ./templates/default/atmosphere/account/settings.html.twig:82
+msgid "This will sync all your existing posts. Continue?"
+msgstr "Ini akan menyegerakkan semua siaran anda yang sedia ada. Teruskan?"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:92
+#: ./templates/default/atmosphere/account/settings.html.twig:83
+msgid "Sync all my posts"
+msgstr "Segerakkan semua siaran saya"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:101
+#: ./templates/default/atmosphere/account/settings.html.twig:91
+msgid "Get started"
+msgstr "Bermula"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:103
+#: ./templates/default/atmosphere/account/settings.html.twig:92
+msgid "To start syncing, enter the handle for your AT Protocol account (this is usually your Bluesky handle, like <strong>yourname.bsky.social</strong>). You'll be taken to your server to approve the connection, then brought back here."
+msgstr "Untuk mula menyegerakkan, masukkan handle akaun AT Protocol anda (biasanya handle Bluesky anda, seperti <strong>yourname.bsky.social</strong>). Anda akan dibawa ke pelayan anda untuk meluluskan sambungan, kemudian dibawa kembali ke sini."
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:110
+#: ./templates/default/atmosphere/account/settings.html.twig:99
+msgid "Your handle"
+msgstr "Handle anda"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:117
+#: ./templates/default/atmosphere/account/settings.html.twig:102
+msgid "Connect"
+msgstr "Sambung"
+
+#: ./templates/classic/atmosphere/account/settings.tpl.php:122
+#: ./templates/default/atmosphere/account/settings.html.twig:104
+msgid "Don't have one? You can create a free account at <a href=\"https://bsky.app\">bsky.app</a> or any AT Protocol provider."
+msgstr "Belum ada? Anda boleh mencipta akaun percuma di <a href=\"https://bsky.app\">bsky.app</a> atau mana-mana penyedia AT Protocol."
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:8
+#: ./templates/default/atmosphere/admin/settings.html.twig:3
+msgid "Lets members save what they publish here to their own account on the Atmosphere, the network of apps built on the AT Protocol (Bluesky is the best known). Articles become <a href=\"https://standard.site\">standard.site</a> documents, which apps like Leaflet and Frontpage read."
+msgstr "Membolehkan ahli menyimpan apa yang mereka terbitkan di sini ke akaun mereka sendiri di Atmosphere, rangkaian aplikasi yang dibina di atas AT Protocol (Bluesky yang paling dikenali). Artikel menjadi dokumen <a href=\"https://standard.site\">standard.site</a>, yang dibaca oleh aplikasi seperti Leaflet dan Frontpage."
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:12
+#: ./templates/default/atmosphere/admin/settings.html.twig:7
+msgid "Site-wide setting"
+msgstr "Tetapan seluruh tapak"
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:14
+#: ./templates/default/atmosphere/admin/settings.html.twig:8
+msgid "Turn syncing to the Atmosphere on or off for this site. When it is on, members can connect their own AT Protocol accounts from their account settings."
+msgstr "Hidupkan atau matikan penyegerakan ke Atmosphere untuk tapak ini. Apabila dihidupkan, ahli boleh menyambungkan akaun AT Protocol mereka sendiri daripada tetapan akaun mereka."
+
+#: ./templates/classic/atmosphere/admin/settings.tpl.php:32
+#: ./templates/default/atmosphere/admin/settings.html.twig:19
+msgid "Sync members' posts to the Atmosphere"
+msgstr "Segerakkan siaran ahli ke Atmosphere"
+
+#: ./templates/default/atmosphere/account/settings.html.twig:40
+msgid "Your identity:"
+msgstr "Identiti anda:"
+
+#: ./templates/default/atmosphere/account/settings.html.twig:44
+msgid "Server:"
+msgstr "Pelayan:"
+

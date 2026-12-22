@@ -1,105 +1,63 @@
 <?php
 
-namespace IdnoPlugins\Media\Tests {
+declare(strict_types=1);
 
-    use Idno\Core\Idno;
-    use IdnoPlugins\Media\Media;
+namespace IdnoPlugins\Media\Tests;
 
-    /**
-     * An audio or video file that PHP did not keep ends the save with a message in plain
-     * words (the limit, not the name of a php.ini directive), for a new post and for an
-     * existing one whose file was being replaced.
-     */
-    class MediaUploadErrorTest extends \Tests\IdnoTestCase
+use Tests\Support\PostsFiles;
+use Tests\Support\PrivateSiteTestCase;
+
+/**
+ * An audio or video file the server refused (here, anything over 1 KB) is reported and saves nothing, for a new post and for an existing
+ * one whose file was being replaced: before, the post's other changes were saved and the file was silently dropped.
+ */
+final class MediaUploadErrorTest extends PrivateSiteTestCase
+{
+    use PostsFiles;
+
+    private string $cookie = '';
+
+    protected function siteIni(): array
     {
-
-        private $previousUser;
-        private $previousPage;
-        private $previousFiles;
-        private $toDelete = [];
-
-        public function setUp(): void
-        {
-            $this->previousUser = $this->swapUser($this->user());
-            $this->previousPage = Idno::site()->currentPage();
-            $this->previousFiles = $_FILES;
-            Idno::site()->session()->getAndFlushMessages();
-
-            $page = new \IdnoPlugins\Media\Pages\Edit();
-            $page->setInput('title', 'A recording');
-            $page->setInput('body', 'Text');
-            $page->setInput('access', 'PUBLIC');
-            Idno::site()->setCurrentPage($page);
-        }
-
-        public function tearDown(): void
-        {
-            $_FILES = $this->previousFiles;
-            foreach ($this->toDelete as $entity) {
-                $entity->delete();
-            }
-            $this->toDelete = [];
-            Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Pages\Homepage());
-            Idno::site()->session()->getAndFlushMessages();
-            $this->swapUser($this->previousUser);
-        }
-
-        private function messages(): string
-        {
-            $text = '';
-            foreach (Idno::site()->session()->getAndFlushMessages() as $message) {
-                $text .= html_entity_decode($message['message'], ENT_QUOTES, 'UTF-8') . "\n";
-            }
-
-            return $text;
-        }
-
-        private function refused(int $code): array
-        {
-            return ['media' => ['name' => 'talk.mp3', 'type' => '', 'tmp_name' => '', 'error' => $code, 'size' => 0]];
-        }
-
-        public function testANewPostWhoseFileWasRefusedIsNotSaved()
-        {
-            foreach ([UPLOAD_ERR_INI_SIZE => 'is too large', UPLOAD_ERR_PARTIAL => 'did not finish uploading'] as $code => $reason) {
-                $_FILES = $this->refused($code);
-                $media = new Media();
-
-                $this->assertFalse($media->saveDataFromInput());
-                $this->assertEmpty($media->_id, 'No post was saved.');
-                $messages = $this->messages();
-                $this->assertStringContainsString('"talk.mp3" ' . $reason, $messages);
-                $this->assertStringNotContainsString('php.ini', $messages);
-                $this->assertStringNotContainsString('directive', $messages);
-            }
-        }
-
-        public function testANewPostWithNoFileIsNotSaved()
-        {
-            foreach ([[], $this->refused(UPLOAD_ERR_NO_FILE)] as $files) {
-                $_FILES = $files;
-                $media = new Media();
-
-                $this->assertFalse($media->saveDataFromInput());
-                $this->assertEmpty($media->_id);
-                $this->assertStringContainsString('needs a file', $this->messages());
-            }
-        }
-
-        public function testAReplacementThatWasRefusedIsReported()
-        {
-            $media = new Media();
-            $media->title = 'An earlier recording';
-            $media->setAccess('PUBLIC');
-            $this->assertNotEmpty($media->save(true));
-            $this->toDelete[] = $media;
-
-            // Before, this saved the new title and said nothing about the file
-            $_FILES = $this->refused(UPLOAD_ERR_INI_SIZE);
-            $this->assertFalse($media->saveDataFromInput());
-            $this->assertStringContainsString('"talk.mp3" is too large', $this->messages());
-            $this->assertSame('An earlier recording', Media::getByID($media->getID())->title, 'Nothing was saved.');
-        }
+        return ['upload_max_filesize' => '1K'];
     }
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->cookie = $this->registerUser('ada');
+    }
+
+    private function bigFile(): array
+    {
+        return ['name' => 'talk.mp3', 'type' => 'audio/mpeg', 'content' => str_repeat('x', 4096)];
+    }
+
+    public function testARefusedFileIsReportedNotDropped(): void
+    {
+        $response = $this->postFiles($this->cookie, 'media/edit', ['title' => 'Too big', 'body' => 'Words I typed'], ['media' => $this->bigFile()]);
+
+        // the form is drawn again with what was typed and the reason
+        $this->assertSame(400, $response->status, $this->serverLog());
+        $this->assertSame(0, (int) $this->runInSite('return count(\IdnoPlugins\Media\Media::get([], [], 50) ?: []);'), 'no post was made');
+        $this->assertStringContainsString('idno-message', $response->body, 'the member is told why');
+        $this->assertStringContainsString('value="Too big"', $response->body, 'and what was typed is still in the form');
+        $this->assertStringContainsString('Words I typed', $response->body, 'the words too');
+        $files = 0;
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->uploadDirectory(), \FilesystemIterator::SKIP_DOTS)) as $file) {
+            $files += str_ends_with($file->getFilename(), '.file') ? 1 : 0;
+        }
+        $this->assertSame(0, $files, 'no file was left behind, so sending the form again does not leave two');
+    }
+
+    public function testAReplacementFileThatWasRefusedChangesNothing(): void
+    {
+        $id = $this->runInSite('$m = new \IdnoPlugins\Media\Media(); $m->title = "Earlier recording"; $m->setAccess("PUBLIC"); $m->save(true); return $m->getID();');
+
+        $response = $this->postFiles($this->cookie, 'media/edit/' . $id, ['title' => 'Renamed'], ['media' => $this->bigFile()]);
+
+        $this->assertSame(400, $response->status, $this->serverLog());
+        $this->assertSame('Earlier recording', $this->runInSite('return \IdnoPlugins\Media\Media::getByID(' . $this->literal($id) . ')->title;'), 'the other changes were not saved');
+        $this->assertStringContainsString('idno-message', $response->body);
+    }
 }

@@ -2,9 +2,22 @@
 
 namespace IdnoPlugins\Event {
 
+    /**
+     * An RSVP: a reply to an event that says whether the author is going.
+     *
+     * The stored fields that matter are `rsvp` (`yes`, `no` or `maybe`), `inreplyto` (the address of the
+     * event, which may be on another site), and `body` (an optional note, as sanitized HTML). It is
+     * marked up as an `h-entry` that is an `u-in-reply-to` the event and carries a `p-rsvp`.
+     *
+     * Other servers get it as a note that starts with the answer. It is not written to AT Protocol.
+     */
+    #[\Idno\Storage\Attribute\AsEntity('rsvp')]
     class RSVP extends \Idno\Common\Entity
     {
 
+        /**
+         * The answer and the note, such as "Yes: See you there", or an empty string when there is no note.
+         */
         function getTitle()
         {
             if (!empty($this->body)) {
@@ -13,6 +26,9 @@ namespace IdnoPlugins\Event {
             return '';
         }
 
+        /**
+         * The RSVP as HTML for feeds and other sites: the note, wrapped in a `p-rsvp` element with a link to the event as `u-in-reply-to`.
+         */
         function getDescription()
         {
             // This is HTML that feeds and other sites are given. The text, the answer and
@@ -50,6 +66,9 @@ namespace IdnoPlugins\Event {
             return $urls;
         }
 
+        /**
+         * The address of the RSVP: an address set on it, its canonical one, or `/rsvp/<id>/` on this site.
+         */
         function getURL()
         {
             // If we have a URL override, use it
@@ -68,8 +87,8 @@ namespace IdnoPlugins\Event {
         }
 
         /**
-         * Event objects have type 'article'
-         * @return 'article'
+         * An RSVP is an `rsvp` in the activity stream.
+         * @return string
          */
         function getActivityStreamsObjectType()
         {
@@ -77,7 +96,41 @@ namespace IdnoPlugins\Event {
         }
 
         /**
-         * Event objects show up as h-event in a Microformats stream
+         * An RSVP is written to the member's AT Protocol account as an RSVP of the shared community lexicon (`community.lexicon.calendar.rsvp`): the
+         * answer, pointing at the record of the event. That record is found for an event of this site; an RSVP to an event elsewhere, or with an
+         * answer the lexicon has no word for, is not written.
+         */
+        function asAtProtoSource(array $source): ?array
+        {
+            $status = ['yes' => 'going', 'maybe' => 'interested', 'no' => 'notgoing'][strtolower(trim((string) $this->rsvp))] ?? null;
+            $event = $this->getEventURLs()[0] ?? null;
+            if ($status === null || $event === null || !\Idno\Core\Webmention::isOwnAddress($event)) {
+                return null;
+            }
+
+            return [
+                'kind'       => 'record',
+                'collection' => 'community.lexicon.calendar.rsvp',
+                'record'     => ['status' => 'community.lexicon.calendar.rsvp#' . $status],
+                'refs'       => ['subject' => $event],
+            ] + $source;
+        }
+
+        /**
+         * An RSVP goes to other servers as a note that says the answer and then what the member wrote, in reply to the event.
+         */
+        function asActivityPubObject(array $object): ?array
+        {
+            $language = \Idno\Core\Idno::site()->language();
+            $answers  = ['yes' => $language->_('Yes:'), 'no' => $language->_('No:'), 'maybe' => $language->_('Maybe:')];
+            $answer   = $answers[strtolower((string) $this->rsvp)] ?? $language->_('RSVP:');
+            $object['content'] = '<p><strong>' . htmlspecialchars($answer, ENT_QUOTES) . '</strong></p>' . (string) ($object['content'] ?? '');
+
+            return $object;
+        }
+
+        /**
+         * An RSVP is an `h-entry` in microformats (a reply), not an `h-event`.
          * @return string
          */
         function getMicroformats2ObjectType()
@@ -85,6 +138,9 @@ namespace IdnoPlugins\Event {
             return 'h-entry';
         }
 
+        /**
+         * The answer and the event it answers, as feed items carry them.
+         */
         function getMetadataForFeed()
         {
             return array(
@@ -94,6 +150,13 @@ namespace IdnoPlugins\Event {
             );
         }
 
+        /**
+         * Reads the RSVP from the request and saves it.
+         *
+         * Returns true when it was published, and false, with an error message for the member, when no
+         * answer was chosen. Any answer other than yes or maybe is stored as no. A public RSVP is announced
+         * to the event's site by webmention.
+         */
         function saveDataFromInput()
         {
 
@@ -102,22 +165,26 @@ namespace IdnoPlugins\Event {
             } else {
                 $new = false;
             }
-            $body = \Idno\Core\Idno::site()->currentPage()->getInput('body');
-            $rsvp = \Idno\Core\Idno::site()->currentPage()->getInput('rsvp');
+            $body = \Idno\Core\Idno::site()->currentPage()->getTextInput('body');
+            $rsvp = \Idno\Core\Idno::site()->currentPage()->getTextInput('rsvp');
             $access = \Idno\Core\Idno::site()->currentPage()->getInput('access');
+            // What the member chose and typed is in the post even when it cannot be saved (no answer), so the form drawn again shows it
+            $this->body = \Idno\Core\Idno::site()->template()->sanitize_html((string) $body);
+            // The address of the event is printed as a link: only an http or https one is kept
+            $this->inreplyto = \Idno\Core\UrlValidator::httpUrl(\Idno\Core\Idno::site()->currentPage()->getTextInput('inreplyto'));
+            $this->setAccessFromRequest($access);
             if (!empty($rsvp)) {
-                $this->body = \Idno\Core\Idno::site()->template()->sanitize_html((string) $body);
                 $rsvp = strtolower($rsvp);
                 if ($rsvp != 'yes' && $rsvp != 'maybe') {
                     $rsvp = 'no';
                 }
                 $this->rsvp = $rsvp;
-                // The address of the event is printed as a link: only an http or https one is kept
-                $this->inreplyto = \Idno\Core\UrlValidator::httpUrl(\Idno\Core\Idno::site()->currentPage()->getInput('inreplyto'));
-                $this->setAccess($access);
                 if ($this->publish($new)) {
                     if ($access == 'PUBLIC') {
                         \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+                    } else {
+                        // an answer that is not public is still listed on an event of this site that has the same readers; no other site is told
+                        \Idno\Core\Webmention::recordLocalResponses($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
                     }
                     \Idno\Core\Idno::site()->session()->addMessage(\Idno\Core\Idno::site()->language()->_('Your RSVP was saved.'));
                     return true;
@@ -129,10 +196,23 @@ namespace IdnoPlugins\Event {
 
         }
 
+        /**
+         * An RSVP is an answer to its event.
+         */
+        function responseProperties(): array
+        {
+            return ['in-reply-to' => $this->getEventURLs(), 'rsvp' => [(string) $this->rsvp]];
+        }
+
+        /**
+         * Tells the site of the event that this RSVP is gone, when it announced mentions.
+         */
         function deleteData()
         {
             if ($this->announcesMentions()) {
                 \Idno\Core\Webmention::queueMentions($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
+            } else {
+                \Idno\Core\Webmention::recordLocalResponses($this->getURL(), \Idno\Core\Idno::site()->template()->parseURLs($this->getDescription()));
             }
         }
 

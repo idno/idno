@@ -1,139 +1,94 @@
 # Set up a development site
 
-After this page you will have Idno running on your own machine, with a place to put your plugin and a way to run
-the tests.
+This page gets Idno running on your own computer, with a place for your plugin code and a way to run the tests and the console. It needs nothing but PHP and Composer.
 
 ## What you need
 
-* PHP 8.3 or later, with the extensions listed in the [system requirements](../install/requirements.md)
+* PHP 8.4 or later, with the extensions listed in the [system requirements](../install/requirements.md)
 * [Composer](https://getcomposer.org/), which installs the PHP libraries Idno uses
-* MySQL
 * Git
-* Node.js and npm, only if you are going to change Idno's own JavaScript or CSS (see [Building JavaScript and CSS](build.md))
+* Docker, only if you want to run the tests against MySQL. Idno works on SQLite, which needs no database server
+* Node.js and npm, only if you will change Idno's own JavaScript or CSS (see [Building JavaScript and CSS](build.md))
 
-## Get the code
+## The quickest way to a running site
 
-```bash
-git clone https://github.com/idno/idno.git
-cd idno
-composer install
-```
+1. Get the code and its libraries:
 
-`composer install` creates the `vendor/` folder. Idno will not start without it.
+        git clone https://github.com/idno/idno.git
+        cd idno
+        composer install
 
-Development happens on the `dev` branch, which is what you get when you clone.
+    `composer install` creates the `vendor/` folder. Idno does not start without it.
 
-## Create a database
+2. Install a site. This writes `configuration/config.ini`, creates an SQLite database in `data/idno.sqlite` and creates your administrator account. It asks you for each answer:
 
-Create an empty database and a user that can use it. For example, in the MySQL client:
+        composer console -- idno:install
 
-```sql
-CREATE DATABASE idno_dev CHARACTER SET utf8mb4;
-CREATE USER 'idno'@'localhost' IDENTIFIED BY 'choose-a-password';
-GRANT ALL ON idno_dev.* TO 'idno'@'localhost';
-```
+    When it asks for the site's address, answer `http://127.0.0.1:8080/`. A local address needs no certificate: Idno accepts `http://` for `localhost`, `127.0.0.1` and names ending in `.localhost` or `.test`, and asks for HTTPS anywhere else. Every option, and how to run it with no questions, is on [Command line installation](../install/cliinstaller.md).
 
-You don't need to create any tables. The installer does that.
+    Use `composer console --` for every console command, not `php bin/console`. The script runs PHP without deprecation notices, which the libraries in `vendor/` would otherwise print, and which turn into errors once `pedantic_mode` is on (see below).
 
-## Serve the site
+3. Serve the site with PHP's built-in web server, using the router script that the test rig uses:
 
-Any web server that Idno supports will do; see the [installation instructions](../install/instructions.md) if you
-already use Apache or nginx.
+        APP_DEBUG=1 PHP_CLI_SERVER_WORKERS=4 php -d error_reporting='E_ALL & ~E_DEPRECATED & ~E_STRICT' -S 127.0.0.1:8080 Tests/rig/router.php
 
-For development, PHP's built-in web server is enough. Idno includes a small router script for it, the same one the
-automated tests use:
+    `Tests/rig/router.php` serves real files as they are and hands every other address to `index.php`, while refusing the folders that must never be served, such as `configuration/` and `data/`. `PHP_CLI_SERVER_WORKERS=4` lets the server answer several requests at once, which matters because a site sometimes sends a request to itself, and with one worker that request waits forever.
 
-```bash
-PHP_CLI_SERVER_WORKERS=8 php -S localhost:8080 -t . Tests/build/router.php
-```
+    The built-in server is for development only. Do not use it for a real site.
 
-`PHP_CLI_SERVER_WORKERS` lets the server answer several requests at once. The automated tests are run this way
-too.
+4. Open `http://127.0.0.1:8080/` and sign in. Use the address you gave the installer: it is written to the configuration as the site's address, and links are built from it.
 
-!!! warning "For development only"
-    The built-in server and `Tests/build/router.php` are for development and testing. Don't use them for a real site.
-
-## Run the installer
-
-Open `http://localhost:8080/` in a browser. A site that has no configuration file sends you to the installer. It asks
-for:
-
-* a name for the site
-* the database server, name, user and password
-* a folder for uploaded files. The `Uploads` folder inside your checkout is fine for development.
-
-The installer creates the tables and writes `configuration/config.ini`. Then it takes you to a page where you
-register the first account. **The first account is the site's administrator.**
+The site is now running from your checkout. A change to a PHP file takes effect on the next request, and Idno rebuilds its compiled container by itself when the code it scans changes. If you ever suspect a stale cache, deleting everything inside `var/cache/` is always safe.
 
 ## Turn on the developer settings
 
-Open `configuration/config.ini` and add:
+Add these lines to `configuration/config.ini`:
 
-```ini
-debug = true
-pedantic_mode = true
-loglevel = 4
-```
+    debug = true
+    pedantic_mode = true
+    loglevel = 4
 
-* `debug` shows the message and stack trace of an error on the error page. Never set it on a public site.
-* `pedantic_mode` turns every PHP warning and notice into an exception, so you see problems while you write the
-  code instead of later.
-* `loglevel = 4` adds debugging output to the log. Idno writes its log through PHP's error log, so look wherever
-  your PHP sends errors. With the built-in server, that is the terminal you started it in.
+* `debug` makes error pages show the message and stack trace of an error. Never set it on a public site.
+* `pedantic_mode` turns every PHP warning and notice that PHP reports into an exception, so problems show up while you write the code. Deprecation notices are not reported, because the command in step 3 turns them off. If you run PHP without that option, a deprecation from a library becomes an exception.
+* `loglevel` is how much Idno logs: 0 nothing, 1 errors, 2 errors and warnings, 3 adds notices and information, 4 adds debugging messages. The default logs everything. Idno writes its log to PHP's error log, which for the built-in server is the terminal it runs in. See [Logs and diagnostics](../install/debugging.md).
 
-All settings are listed in the [configuration reference](../install/config.md).
+The `APP_DEBUG=1` in the server command is a different setting. It puts the Symfony kernel under Idno in debug mode: the routes are checked against their source files on every request, and a page that sets a cache header itself, instead of through `PageContext`, throws an error where you see it instead of logging a warning. `APP_ENV` defaults to `prod`, and you do not need to set it for development. The test rig sets `APP_ENV=test`, which adds test-only routes and stops the site from reaching any server but its own, so do not use it for a site you want to try federation or syndication on.
+
+The [configuration reference](../install/config.md) describes every setting.
 
 ## Where your code goes
 
-* A plugin is a folder in `IdnoPlugins/`. Create `IdnoPlugins/YourPlugin/` and you are ready for
-  [your first plugin](plugins/first-plugin.md).
-* A theme is a folder in `Themes/`. See [Themes](themes/index.md).
+Put a plugin in its own folder under `IdnoPlugins/`, such as `IdnoPlugins/Recipe/`. Git ignores every folder in `IdnoPlugins/` that Idno does not ship, so your plugin does not appear in `git status` and cannot be committed to Idno by accident. Keep it in its own repository, or somewhere else on disk and use `external_plugin_path` (see [How a plugin is laid out](plugins/index.md#where-idno-finds-plugins)).
 
-The repository's `.gitignore` leaves out every folder in `IdnoPlugins/` except the bundled plugins, so your own
-plugin can be a Git repository of its own inside the checkout.
-
-Turn plugins on and off at **Site configuration > Plugins** (`/admin/plugins/`).
+A theme goes in `Themes/`. A new plugin is off until an administrator enables it on the plugins page of the administration panel. Start with [Your first plugin](plugins/first-plugin.md).
 
 ## Run the tests
 
-The test suite talks to a real database and makes HTTP requests to a running site, so it needs the site you just
-set up. It creates and deletes accounts and posts, so **run it against a development database, never a real site**.
+The quick tier needs no site and no database. It is for code that uses nothing but PHP:
 
-```bash
-# Tell the tests where the site is, if it is not http://localhost on port 80
-export IDNO_DOMAIN=localhost
-export IDNO_PORT=8080
+    composer test:unit
 
-# Everything
-vendor/bin/phpunit
+The rest of the suite needs a running copy of the site, because some tests make real requests to it. The test rig provides one, with its own database, on `http://127.0.0.1:8089/`:
 
-# One plugin, or one file
-vendor/bin/phpunit IdnoPlugins/Status/Tests/
-vendor/bin/phpunit Tests/Core/UrlValidatorTest.php
-```
+    composer test:up
+    composer test -- Tests/Kernel
+    composer test:down
 
-Check the code style the same way the project does:
+`composer test:up` starts the rig on SQLite. `composer test -- Tests/Kernel` runs one directory or file; without the path it runs everything, which takes about half an hour. `composer test:down` stops the server and deletes the rig's database and uploads from your system's temporary folder. `composer test:up:mysql` starts the same rig on MySQL 8 in Docker instead, which you need when your change touches SQL, search or the database schema.
 
-```bash
-vendor/bin/phpcs -n
-```
+The rig is not a development site. It deletes its data, it runs in the test environment, and it writes its own `configuration/config.ini`. Because of that last point it will not start while `configuration/config.ini` is one you made: it refuses rather than replace it. Run the rig in a second checkout (`git worktree add ../idno-tests` and `composer install` there), or move your own file aside while you test. Do not use ports 8089 or, for MySQL, 33306 for anything else.
 
-[Running the tests](testing.md) has the details, and [Testing a plugin](plugins/testing.md) shows how to write
-tests of your own.
+[Running the tests](testing.md) describes the tiers, the rig and writing a test in full.
 
-## The command line tool
+## Run console commands
 
-`idno.php` in the root of the checkout runs Idno's console commands. List them with:
-
-```bash
-php idno.php list
-```
-
-When a command needs to know which site it is working for, set `IDNO_DOMAIN` (and `IDNO_PORT` if the site is not on
-port 80) first, as for the tests. See [Console commands](plugins/console.md).
+`composer console -- list` shows every command, and `composer console -- idno:upgrade --help` shows one command's options. Idno's own commands start with `idno:`. Symfony's commands are there too, and two are useful when you are learning the code: `debug:router` lists the routes, and `debug:event-dispatcher` lists the listeners of an event. A console command stops after 300 seconds when it is run through Composer, so start a long-running one, such as the queue worker `service-event-queue`, with `php bin/console` instead (see [Running background services](../install/advanced.md)).
 
 ## Where next
 
 * [A tour of the codebase](tour.md)
-* [The life of a request](request-lifecycle.md)
 * [Your first plugin](plugins/first-plugin.md)
+* [Running the tests](testing.md)
+* [Building JavaScript and CSS](build.md)
+* [Command line installation](../install/cliinstaller.md)
+* [Configuration reference](../install/config.md)

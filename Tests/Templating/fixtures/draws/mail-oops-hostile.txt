@@ -1,0 +1,17 @@
+An error occurred on example.org
+================================
+
+Exception <b>x</b>
+
+<script>x()</script>
+
+Signed-in member: a&b
+Browser: <a href=//evil>x</a>
+Query string: a=<i>&b="x"
+Referrer: https://evil.example/"><b>
+
+-- 
+You got this email because this address is set to be told about errors
+on Fixture Site (the oops_notify setting).
+Fixture Site
+{site}/

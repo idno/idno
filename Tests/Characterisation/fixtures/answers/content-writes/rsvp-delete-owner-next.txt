@@ -1,0 +1,724 @@
+status 200
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <not the length of the body>
+content-type: text/html;charset=UTF-8
+expires: <past>
+last-modified: Wed, 01 Apr 2026 13:03:00 GMT
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://hub.example/>; rel="hub"
+link: <{site}/>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<title class="p-name">Fixture Site</title>
+<main class="idno-main">
+<div class="idno-feed h-feed">
+<div id="page-messages">
+<div class="idno-message idno-message-info"
+     x-data="{ show: true }" x-show="show" x-cloak>
+<span class="idno-message-text">Yes: Bob will come to a changed party. was deleted.</span>
+<button type="button" x-on:click="show = false" class="idno-message-close" aria-label="Dismiss">&times;</button>
+</div>
+</div>
+<a name="pagecontent"></a>
+<article class="idno-entry h-entry idno-rsvp"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-meta idno-entry-replied">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-entry-replied-icon"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+Replied to
+<a href="https://example.org/event/9" rel="in-reply-to" class="u-in-reply-to">example.org</a>
+</div>
+<div class="idno-entry-body">
+<div class="idno-rsvp-post p-name e-content entry-content">
+<data class="p-rsvp idno-rsvp-answer idno-rsvp-answer-yes" value="yes">Going</data>
+<span class="idno-rsvp-text">Bob will come to a scripted party.</span></div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:rsvp-create-signed}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T13:03:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-2}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:rsvp-create-signed}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:rsvp-create-signed}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<details class="idno-more" data-idno-more-menu>
+<summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options for this post by Bob Member" title="More">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</summary>
+<div class="idno-more-list" role="menu" aria-label="More options for this post by Bob Member">
+<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:rsvp-create-signed}">Copy link</a>
+<a class="idno-more-item" role="menuitem" href="{site}/rsvp/edit/{post-id:rsvp-create-signed}">Edit</a>
+<a data-form-id="{form-3}"  class="idno-more-item idno-more-item-danger"   href="{site}/rsvp/delete/{post-id:rsvp-create-signed}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-3}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:rsvp-create-signed}">Add to portfolio</a>
+</div>
+<span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-entry idno-rsvp"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-meta idno-entry-replied">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-entry-replied-icon"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+Replied to
+<a href="https://example.org/event/9" rel="in-reply-to" class="u-in-reply-to">example.org</a>
+</div>
+<div class="idno-entry-body">
+<div class="idno-rsvp-post p-name e-content entry-content">
+<data class="p-rsvp idno-rsvp-answer idno-rsvp-answer-yes" value="yes">Going</data>
+<span class="idno-rsvp-text">Bob will come to a first party.</span></div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:rsvp-create}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:59:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-4}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-4}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:rsvp-create}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:rsvp-create}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<details class="idno-more" data-idno-more-menu>
+<summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options for this post by Bob Member" title="More">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</summary>
+<div class="idno-more-list" role="menu" aria-label="More options for this post by Bob Member">
+<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:rsvp-create}">Copy link</a>
+<a class="idno-more-item" role="menuitem" href="{site}/rsvp/edit/{post-id:rsvp-create}">Edit</a>
+<a data-form-id="{form-5}"  class="idno-more-item idno-more-item-danger"   href="{site}/rsvp/delete/{post-id:rsvp-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-5}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:rsvp-create}">Add to portfolio</a>
+</div>
+<span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-event idno-events"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<div class="idno-event">
+<div class="idno-event-head">
+<div class="idno-event-date" aria-hidden="true">
+<span class="idno-event-month">Jun</span>
+<span class="idno-event-day">1</span>
+</div>
+<div class="idno-event-heading">
+<h2 class="idno-entry-title p-name">
+<a href="{post-address:event-create-signed}"
+                   class="u-url">Bob plans a scripted party</a>
+</h2>
+</div>
+</div>
+<ul class="idno-event-facts">
+<li class="idno-event-fact">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+<div>
+<span class="idno-event-when">
+<time class="dt-start"
+                          datetime="2026-06-01T18:00:00+00:00">Monday, 1st June 2026 · 6:00 PM</time>
+–
+<time class="dt-end"
+                          datetime="2026-06-01T20:00:00+00:00">8:00 PM</time>
+<abbr class="idno-event-zone" title="UTC">UTC</abbr>
+</span>
+<span class="idno-event-local" data-event-local data-start="2026-06-01T18:00:00+00:00" data-end="2026-06-01T20:00:00+00:00" data-label="%s in your time zone" hidden></span>
+</div>
+</li>
+<li class="idno-event-fact">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+<div>
+<span class="p-location">Bob&#039;s house</span>
+</div>
+</li>
+</ul>
+</div>
+<div class="idno-entry-body e-content">
+<p>A party.</p>
+</div>
+<div class="idno-event-actions">
+<details class="idno-more idno-event-calendar">
+<summary class="idno-btn">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/></svg>
+Add to calendar
+</summary>
+<div class="idno-more-list">
+<a class="idno-more-item" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Bob%20plans%20a%20scripted%20party&amp;dates=20260601T180000Z%2F20260601T200000Z&amp;details={site}%2F2026%2F{post-slug:event-create-signed}&amp;location=Bob%27s%20house" target="_blank" rel="noopener nofollow">Google Calendar</a>
+<a class="idno-more-item" href="{site}/calendar/event/{post-id:event-create-signed}.ics" rel="nofollow">Apple Calendar</a>
+<a class="idno-more-item" href="https://outlook.live.com/calendar/0/action/compose?rru=addevent&amp;subject=Bob%20plans%20a%20scripted%20party&amp;startdt=2026-06-01T18%3A00%3A00Z&amp;enddt=2026-06-01T20%3A00%3A00Z&amp;body={site}%2F2026%2F{post-slug:event-create-signed}&amp;location=Bob%27s%20house" target="_blank" rel="noopener nofollow">Outlook.com</a>
+<a class="idno-more-item" href="https://outlook.office.com/calendar/0/action/compose?rru=addevent&amp;subject=Bob%20plans%20a%20scripted%20party&amp;startdt=2026-06-01T18%3A00%3A00Z&amp;enddt=2026-06-01T20%3A00%3A00Z&amp;body={site}%2F2026%2F{post-slug:event-create-signed}&amp;location=Bob%27s%20house" target="_blank" rel="noopener nofollow">Microsoft 365</a>
+<a class="idno-more-item" href="https://calendar.yahoo.com/?v=60&amp;title=Bob%20plans%20a%20scripted%20party&amp;st=20260601T180000Z&amp;et=20260601T200000Z&amp;desc={site}%2F2026%2F{post-slug:event-create-signed}&amp;in_loc=Bob%27s%20house" target="_blank" rel="noopener nofollow">Yahoo Calendar</a>
+<div class="idno-more-separator"></div>
+<a class="idno-more-item" href="{site}/calendar/event/{post-id:event-create-signed}.ics" download rel="nofollow">Download calendar file</a>
+</div>
+</details>
+</div>
+<script src="{site}/IdnoPlugins/Event/event.js" defer></script>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:event-create-signed}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:57:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-6}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-6}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:event-create-signed}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:event-create-signed}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<details class="idno-more" data-idno-more-menu>
+<summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options for this post by Bob Member" title="More">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</summary>
+<div class="idno-more-list" role="menu" aria-label="More options for this post by Bob Member">
+<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:event-create-signed}">Copy link</a>
+<a class="idno-more-item" role="menuitem" href="{site}/event/edit/{post-id:event-create-signed}">Edit</a>
+<a data-form-id="{form-7}"  class="idno-more-item idno-more-item-danger"   href="{site}/event/delete/{post-id:event-create-signed}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-7}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:event-create-signed}">Add to portfolio</a>
+</div>
+<span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-event idno-events"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<div class="idno-event">
+<div class="idno-event-head">
+<div class="idno-event-date" aria-hidden="true">
+<span class="idno-event-month">Jun</span>
+<span class="idno-event-day">1</span>
+</div>
+<div class="idno-event-heading">
+<h2 class="idno-entry-title p-name">
+<a href="{post-address:event-create}"
+                   class="u-url">Bob plans a first party</a>
+</h2>
+</div>
+</div>
+<ul class="idno-event-facts">
+<li class="idno-event-fact">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+<div>
+<span class="idno-event-when">
+<time class="dt-start"
+                          datetime="2026-06-01T18:00:00+00:00">Monday, 1st June 2026 · 6:00 PM</time>
+–
+<time class="dt-end"
+                          datetime="2026-06-01T20:00:00+00:00">8:00 PM</time>
+<abbr class="idno-event-zone" title="UTC">UTC</abbr>
+</span>
+<span class="idno-event-local" data-event-local data-start="2026-06-01T18:00:00+00:00" data-end="2026-06-01T20:00:00+00:00" data-label="%s in your time zone" hidden></span>
+</div>
+</li>
+<li class="idno-event-fact">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+<div>
+<span class="p-location">Bob&#039;s house</span>
+</div>
+</li>
+</ul>
+</div>
+<div class="idno-entry-body e-content">
+<p>A party.</p>
+</div>
+<div class="idno-event-actions">
+<details class="idno-more idno-event-calendar">
+<summary class="idno-btn">
+<svg aria-hidden="true" class="idno-event-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/></svg>
+Add to calendar
+</summary>
+<div class="idno-more-list">
+<a class="idno-more-item" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Bob%20plans%20a%20first%20party&amp;dates=20260601T180000Z%2F20260601T200000Z&amp;details={site}%2F2026%2F{post-slug:event-create}&amp;location=Bob%27s%20house" target="_blank" rel="noopener nofollow">Google Calendar</a>
+<a class="idno-more-item" href="{site}/calendar/event/{post-id:event-create}.ics" rel="nofollow">Apple Calendar</a>
+<a class="idno-more-item" href="https://outlook.live.com/calendar/0/action/compose?rru=addevent&amp;subject=Bob%20plans%20a%20first%20party&amp;startdt=2026-06-01T18%3A00%3A00Z&amp;enddt=2026-06-01T20%3A00%3A00Z&amp;body={site}%2F2026%2F{post-slug:event-create}&amp;location=Bob%27s%20house" target="_blank" rel="noopener nofollow">Outlook.com</a>
+<a class="idno-more-item" href="https://outlook.office.com/calendar/0/action/compose?rru=addevent&amp;subject=Bob%20plans%20a%20first%20party&amp;startdt=2026-06-01T18%3A00%3A00Z&amp;enddt=2026-06-01T20%3A00%3A00Z&amp;body={site}%2F2026%2F{post-slug:event-create}&amp;location=Bob%27s%20house" target="_blank" rel="noopener nofollow">Microsoft 365</a>
+<a class="idno-more-item" href="https://calendar.yahoo.com/?v=60&amp;title=Bob%20plans%20a%20first%20party&amp;st=20260601T180000Z&amp;et=20260601T200000Z&amp;desc={site}%2F2026%2F{post-slug:event-create}&amp;in_loc=Bob%27s%20house" target="_blank" rel="noopener nofollow">Yahoo Calendar</a>
+<div class="idno-more-separator"></div>
+<a class="idno-more-item" href="{site}/calendar/event/{post-id:event-create}.ics" download rel="nofollow">Download calendar file</a>
+</div>
+</details>
+</div>
+<script src="{site}/IdnoPlugins/Event/event.js" defer></script>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:event-create}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:52:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-8}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-8}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:event-create}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:event-create}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<details class="idno-more" data-idno-more-menu>
+<summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options for this post by Bob Member" title="More">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</summary>
+<div class="idno-more-list" role="menu" aria-label="More options for this post by Bob Member">
+<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:event-create}">Copy link</a>
+<a class="idno-more-item" role="menuitem" href="{site}/event/edit/{post-id:event-create}">Edit</a>
+<a data-form-id="{form-9}"  class="idno-more-item idno-more-item-danger"   href="{site}/event/delete/{post-id:event-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-9}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:event-create}">Add to portfolio</a>
+</div>
+<span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-entry idno-locations"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<div>
+<h2 class="idno-entry-title p-name">
+<a href="{post-address:checkin-create-signed}">Checked into The Scripted Cafe</a>
+</h2>
+<span class="p-location u-checkin h-card">
+<data class="p-name" value="The Scripted Cafe"></data>
+<data class="p-latitude" value="51.5033"></data>
+<data class="p-longitude" value="-0.1195"></data>
+</span>
+<div class="idno-checkin-map" id="map_{post-id:checkin-create-signed}" data-latitude="51.5033" data-longitude="-0.1195" data-checkin-map data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png" data-credit="© %s contributors" data-leaflet-css="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.min.css" data-leaflet-js="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.js"></div>
+<script src="{site}/IdnoPlugins/Checkin/checkin-map.js"></script>
+<div class="idno-entry-body e-content entry-content">
+<p>Coffee.</p>
+</div>
+</div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:checkin-create-signed}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:50:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-10}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-10}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:checkin-create-signed}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:checkin-create-signed}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<details class="idno-more" data-idno-more-menu>
+<summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options for this post by Bob Member" title="More">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</summary>
+<div class="idno-more-list" role="menu" aria-label="More options for this post by Bob Member">
+<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:checkin-create-signed}">Copy link</a>
+<a class="idno-more-item" role="menuitem" href="{site}/checkin/edit/{post-id:checkin-create-signed}">Edit</a>
+<a data-form-id="{form-11}"  class="idno-more-item idno-more-item-danger"   href="{site}/checkin/delete/{post-id:checkin-create-signed}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-11}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:checkin-create-signed}">Add to portfolio</a>
+</div>
+<span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-entry idno-locations"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<div>
+<h2 class="idno-entry-title p-name">
+<a href="{post-address:checkin-create}">Checked into The First Cafe</a>
+</h2>
+<span class="p-location u-checkin h-card">
+<data class="p-name" value="The First Cafe"></data>
+<data class="p-latitude" value="51.5033"></data>
+<data class="p-longitude" value="-0.1195"></data>
+</span>
+<div class="idno-checkin-map" id="map_{post-id:checkin-create}" data-latitude="51.5033" data-longitude="-0.1195" data-checkin-map data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png" data-credit="© %s contributors" data-leaflet-css="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.min.css" data-leaflet-js="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.js"></div>
+<script src="{site}/IdnoPlugins/Checkin/checkin-map.js"></script>
+<div class="idno-entry-body e-content entry-content">
+<p>Coffee.</p>
+</div>
+</div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:checkin-create}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:45:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-12}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-12}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:checkin-create}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:checkin-create}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<details class="idno-more" data-idno-more-menu>
+<summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options for this post by Bob Member" title="More">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</summary>
+<div class="idno-more-list" role="menu" aria-label="More options for this post by Bob Member">
+<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:checkin-create}">Copy link</a>
+<a class="idno-more-item" role="menuitem" href="{site}/checkin/edit/{post-id:checkin-create}">Edit</a>
+<a data-form-id="{form-13}"  class="idno-more-item idno-more-item-danger"   href="{site}/checkin/delete/{post-id:checkin-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-13}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:checkin-create}">Add to portfolio</a>
+</div>
+<span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-entry idno-bookmarkedpages"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<div class="idno-bookmark">
+<h2 class="idno-entry-title"><span class="idno-bookmark-icon idno-bookmark-icon-bookmark" aria-hidden="true"></span>
+<a href="https://example.org/bob-scripted-find" class="u-bookmark-of p-name"
+                target="_blank">Bob finds a scripted page</a>
+</h2>
+<div class="idno-entry-body e-content">
+<p>Worth reading.</p>
+</div></div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:like-create-signed}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:43:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-14}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-14}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:like-create-signed}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:like-create-signed}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<details class="idno-more" data-idno-more-menu>
+<summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options for this post by Bob Member" title="More">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</summary>
+<div class="idno-more-list" role="menu" aria-label="More options for this post by Bob Member">
+<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:like-create-signed}">Copy link</a>
+<a class="idno-more-item" role="menuitem" href="{site}/like/edit/{post-id:like-create-signed}">Edit</a>
+<a data-form-id="{form-15}"  class="idno-more-item idno-more-item-danger"   href="{site}/like/delete/{post-id:like-create-signed}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-15}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:like-create-signed}">Add to portfolio</a>
+</div>
+<span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-entry idno-bookmarkedpages"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<div class="idno-bookmark">
+<h2 class="idno-entry-title"><span class="idno-bookmark-icon idno-bookmark-icon-bookmark" aria-hidden="true"></span>
+<a href="https://example.org/bob-first-find" class="u-bookmark-of p-name"
+                target="_blank">Bob finds a first page</a>
+</h2>
+<div class="idno-entry-body e-content">
+<p>Worth reading.</p>
+</div></div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:like-create}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:38:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-16}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-16}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:like-create}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:like-create}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<details class="idno-more" data-idno-more-menu>
+<summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options for this post by Bob Member" title="More">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</summary>
+<div class="idno-more-list" role="menu" aria-label="More options for this post by Bob Member">
+<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:like-create}">Copy link</a>
+<a class="idno-more-item" role="menuitem" href="{site}/like/edit/{post-id:like-create}">Edit</a>
+<a data-form-id="{form-17}"  class="idno-more-item idno-more-item-danger"   href="{site}/like/delete/{post-id:like-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-17}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:like-create}">Add to portfolio</a>
+</div>
+<span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-entry idno-audio"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<h2 class="idno-entry-title p-name">
+<a href="{post-address:media-create-signed}">Bob records a scripted sound</a>
+</h2>
+<p>
+<audio class="u-audio idno-media-player" controls preload="none" src="{site}/file/{file-1:media-create-signed}/sound.mp3">
+Sorry, your browser does not support the audio tag.
+</audio>
+</p>
+<div class="idno-entry-body e-content entry-content">
+<p>Bob talks.</p>
+</div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:media-create-signed}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:36:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-18}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-18}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:media-create-signed}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:media-create-signed}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<details class="idno-more" data-idno-more-menu>
+<summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options for this post by Bob Member" title="More">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</summary>
+<div class="idno-more-list" role="menu" aria-label="More options for this post by Bob Member">
+<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:media-create-signed}">Copy link</a>
+<a class="idno-more-item" role="menuitem" href="{site}/media/edit/{post-id:media-create-signed}">Edit</a>
+<a data-form-id="{form-19}"  class="idno-more-item idno-more-item-danger"   href="{site}/media/delete/{post-id:media-create-signed}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-19}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:media-create-signed}">Add to portfolio</a>
+</div>
+<span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<article class="idno-entry h-entry idno-audio"
+            >
+<div class="idno-entry-header p-author h-card">
+<a href="{site}/profile/bob" class="u-url">
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+                         alt="Bob Member" />
+</a>
+<div>
+<a href="{site}/profile/bob" class="idno-entry-author p-name u-url">
+Bob Member
+</a>
+</div>
+</div>
+<div class="idno-entry-body">
+<h2 class="idno-entry-title p-name">
+<a href="{post-address:media-create}">Bob records a first sound</a>
+</h2>
+<p>
+<audio class="u-audio idno-media-player" controls preload="none" src="{site}/file/{file-1:media-create}/sound.mp3">
+Sorry, your browser does not support the audio tag.
+</audio>
+</p>
+<div class="idno-entry-body e-content entry-content">
+<p>Bob talks.</p>
+</div>
+</div>
+<footer class="idno-entry-footer">
+<div class="idno-entry-footer-bar">
+<a class="u-url idno-entry-permalink" href="{post-address:media-create}" rel="permalink"><time class="dt-published"
+                      datetime="2026-04-01T12:32:00+00:00">01 April 2026</time></a>
+<span class="idno-entry-footer-right">
+<span class="idno-entry-action">
+<a data-form-id="{form-20}"  class="idno-action-toggle"   href="{site}/annotation/post" onclick="var f = document.getElementById('{form-20}'); if (f) { f.submit(); } return false; "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></a>
+<a href="{post-address:media-create}#comments">0</a>
+</span>
+<span class="idno-entry-action">
+<a href="{post-address:media-create}#comments">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+0
+</a>
+</span>
+<details class="idno-more" data-idno-more-menu>
+<summary class="idno-more-button" role="button" aria-haspopup="menu" aria-expanded="false" aria-label="More options for this post by Bob Member" title="More">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+</summary>
+<div class="idno-more-list" role="menu" aria-label="More options for this post by Bob Member">
+<a class="idno-more-item" role="menuitem" data-idno-copy-link data-copied-text="Link copied" href="{post-address:media-create}">Copy link</a>
+<a class="idno-more-item" role="menuitem" href="{site}/media/edit/{post-id:media-create}">Edit</a>
+<a data-form-id="{form-21}"  class="idno-more-item idno-more-item-danger"   href="{site}/media/delete/{post-id:media-create}" onclick="if (confirm('Are you sure you want to permanently delete this entry?')) { var f = document.getElementById('{form-21}'); if (f) { f.submit(); } return false; } else { return false; } ">Delete</a>
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{site}/portfolio/pick?object={post-id:media-create}">Add to portfolio</a>
+</div>
+<span class="idno-more-status" role="status" aria-live="polite"></span>
+</details>
+</span>
+</div>
+<div class="idno-entry-extra">
+</div>
+</footer>
+</article>
+<nav class="idno-pagination " data-count="40" data-limit="10" data-offset="0" data-control-id="" data-source-url="">
+<ul>
+<li class="newer pagination-disabled">
+<a href="{site}/?offset=0" rel="next">
+<span>&laquo; Newer</span>
+</a>
+</li>
+<li class="older ">
+<a href="{site}/?offset=10" rel="prev">
+<span>Older &raquo;</span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+</main>

@@ -1,0 +1,28 @@
+<div class="mod-header">
+<h1 class="idno-admin-page-title mod-title">Moderation</h1>
+<nav class="mod-tabs" aria-label="Moderation sections">
+<a class="mod-tab" href="{site}/admin/moderation/">Unresolved</a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=resolved">Resolved</a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=banned">Banned members</a>
+<a class="mod-tab" href="{site}/admin/moderation/?tab=log">Activity log</a>
+<a class="mod-tab mod-tab-active" href="{site}/admin/moderation/settings" aria-current="page">Settings</a>
+</nav>
+</div>
+<form class="mod-card mod-settings" method="post" action="https://example.com/admin/moderation/settings">
+<label class="mod-label" for="moderation_contact_email">Contact address for appeals</label>
+<p class="mod-muted" id="mod-contact-help">A member whose post was removed, or who was banned, is told they can write to this address.
+        Left empty, it is site@example.com.
+</p>
+<input id="moderation_contact_email" class="mod-input" type="email" name="moderation_contact_email" value="" aria-describedby="mod-contact-help">
+<label class="mod-check"><input type="checkbox" name="moderation_notify_admins" value="1" checked>
+<span><strong>Email administrators about each new report</strong><small>Reports about child safety, threats or self-harm are marked urgent in the subject.</small></span></label>
+<span class="known-security-token" hidden id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="https://example.com/admin/moderation/settings" />
+<button type="submit" class="mod-btn mod-btn-primary">Save settings</button>
+</form>
+<div class="mod-card">
+<h3 class="mod-card-title">What this cannot do for you</h3>
+<p>Some reports carry legal duties for whoever runs the site: above all anything involving the safety of a child, and in many places credible threats, copyright notices and requests about personal data. Removing a post or banning a member here does not report anything to anyone, and deleting content permanently can destroy evidence you are required to keep. If you are unsure, take the content down (which keeps it) and get advice before deleting.</p>
+</div>

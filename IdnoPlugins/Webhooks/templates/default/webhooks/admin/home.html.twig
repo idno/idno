@@ -1,0 +1,60 @@
+<h1 class="idno-admin-page-title">{{ t('Webhooks') }}</h1>
+<p class="idno-admin-description">
+    {{ t('Webhooks let you syndicate content to external applications very simply. The content of your post is sent to an external URL. Services like Slack, Wufoo, and Mailchimp all use Webhooks.') -}}
+</p>
+
+<div class="idno-admin-card">
+    <h2 class="idno-admin-card-title">{{ t('About webhooks') }}</h2>
+    <p>{{ t('When content is syndicated via Webhooks, the external URL is sent the following data:') }}</p>
+    <ul class="idno-compact-list">
+        {% for field, meaning in {'text': t('the text of the update'), 'username': t('the username of the account holder'), 'icon_url': t("the URL of the user's icon"), 'content_type': t('the type of content being sent')} %}
+        {% set name %}<strong>{{ field }}</strong>{% endset %}
+        <li>{{ t_html('%1$s: %2$s', [name, meaning]) }}</li>
+        {% endfor %}
+    </ul>
+</div>
+
+{# A row for each webhook with a title or an address, and always at least one row. #}
+{% set existing = [] %}
+{% for webhook in webhooks %}
+    {% if webhook.title or webhook.url %}
+        {% set existing = existing|merge([{title: webhook.title ?? '', url: webhook.url ?? ''}]) %}
+    {% endif %}
+{% endfor %}
+{% if not existing %}{% set existing = [{title: '', url: ''}] %}{% endif %}
+
+<div class="idno-admin-card" x-data="{ webhooks: {{ existing|json_encode }} }">
+    <h2 class="idno-admin-card-title">{{ t('Your webhooks') }}</h2>
+
+    <form action="" method="post">
+        <template x-for="(wh, index) in webhooks" :key="index">
+            <div class="idno-inline-form-row idno-webhook-row">
+                <div class="idno-grow">
+                    <input type="text" :name="'titles[]'" x-model="wh.title"
+                           placeholder="{{ t('Name of this webhook') }}"
+                           class="idno-input">
+                </div>
+                <div class="idno-grow-2">
+                    <input type="text" :name="'webhooks[]'" x-model="wh.url"
+                           placeholder="{{ t('Webhook URL') }}"
+                           class="idno-input">
+                </div>
+                <button type="button" @click="webhooks.splice(index, 1)" class="idno-btn idno-btn-remove"
+                        x-show="webhooks.length > 1">
+                    ✕
+                </button>
+            </div>
+        </template>
+
+        <p class="idno-space-top-sm">
+            <a href="#" @click.prevent="webhooks.push({title:'', url:''})" class="idno-admin-note">
+                + {{ t('Add another webhook') }}
+            </a>
+        </p>
+
+        <div class="idno-form-actions idno-section-top">
+            {{ form_token('/admin/webhooks/') }}
+            <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save webhooks') }}</button>
+        </div>
+    </form>
+</div>

@@ -2,9 +2,11 @@
 
 namespace Idno\Files {
 
-    /*
-     * Class FileSystem
-     * Represents a file system capable of storing files
+    /**
+     * A place that can store files and hand them back, such as the local disk or an S3-compatible service. Each
+     * kind of file store has its own subclass; the site talks to the one it is configured with through this
+     * interface.
+     *
      * @package Idno\Files
      */
 
@@ -12,30 +14,30 @@ namespace Idno\Files {
     {
 
         /**
-         * Find a file.
+         * Looks a stored file up by the id the store gave it.
          *
-         * @param  $_id
-         * @return mixed
+         * @param  mixed $_id
+         * @return mixed A Idno\Files\File, or a false value when there is no such file
          */
         abstract function findOne($_id);
 
         /**
-         * Store the file at $file_path with $metadata and $options
+         * Stores the file that is at a path on disk, along with its metadata.
          *
-         * @param  $file_path
-         * @param  $metadata
-         * @param  $options
-         * @return id of file
+         * @param  string $file_path The file to store
+         * @param  array  $metadata  What to record about it (name, content type and so on)
+         * @param  array  $options   Store-specific options
+         * @return mixed The id the store gave the file
          */
         abstract function storeFile($file_path, $metadata, $options = []);
 
         /**
-         * Store file from contents already loaded.
+         * Stores a file whose contents are already in memory, along with its metadata.
          *
-         * @param  $contents
-         * @param  $metadata
-         * @param  $options
-         * @return id of file
+         * @param  string $content  The file's bytes
+         * @param  array  $metadata What to record about it (name, content type and so on)
+         * @param  array  $options  Store-specific options
+         * @return mixed The id the store gave the file
          */
         abstract function storeContent($content, $metadata, $options = []);
 
@@ -54,10 +56,12 @@ namespace Idno\Files {
         }
 
         /**
-         * Get a translated error message for PHP Upload errors.
+         * Turns the code PHP gives a failed upload (one of the `UPLOAD_ERR_*` values) into a sentence in the site's
+         * language.
          *
-         * @param int $code
-         * @see   http://php.net/manual/en/features.file-upload.errors.php
+         * @param  int|string $code The upload error code
+         * @return string The message
+         * @see    https://www.php.net/manual/en/features.file-upload.errors.php
          */
         public static function getUploadErrorCodeMessage($code)
         {

@@ -1,456 +1,339 @@
 <?php
 
-namespace IdnoPlugins\Moderation\Tests {
+declare(strict_types=1);
 
-    use Idno\Common\Entity;
-    use Idno\Core\Idno;
-    use IdnoPlugins\Moderation\Entities\ModerationCase;
-    use IdnoPlugins\Moderation\Moderation;
+namespace IdnoPlugins\Moderation\Tests;
 
-    /**
-     * What each action of an administrator does, over HTTP as the people it affects see it.
-     */
-    class ActionsTest extends ModerationTestCase
+/**
+ * What an administrator does with a case: dismiss, remove, restore, ban, lift the ban, delete, reopen and note, and what the core says happened.
+ */
+final class ActionsTest extends ModerationSiteTestCase
+{
+    /** A reported post of Alice's by Bob, and the administrator: returns [post id, case id]. */
+    private function reportedPost(string $body = 'A post that gets reported'): array
     {
-
-        private static $author;
-        private static $admin;
-        private static $reporters = [];
-
-        public function setUp(): void
-        {
-            parent::setUp();
-            if (!static::$author) {
-                static::$author = static::member('actauthor');
-                static::$admin = static::member('actadmin', true);
-            }
-        }
-
-        public static function tearDownAfterClass(): void
-        {
-            parent::tearDownAfterClass();
-            static::$author = static::$admin = null;
-            static::$reporters = [];
-        }
-
-        /**
-         * A member to report with (a new one every few reports, to stay under the hourly limit)
-         */
-        private function reporter()
-        {
-            static $used = 0;
-            if ($used++ % 8 === 0) {
-                static::$reporters[] = static::member('actreporter');
-            }
-
-            return end(static::$reporters);
-        }
-
-        private function reportedPost($text = null, $author = null)
-        {
-            $marker = static::marker();
-            $entry = $this->post($author ?? static::$author, $text ?? ('Zebra one two three four five six seven eight nine ten eleven twelve ' . $marker));
-            $case = $this->report($this->reporter(), 'post', $entry, 'harassment')['case'];
-            $this->assertNotEmpty($case);
-
-            return [$entry, $case, $marker];
-        }
-
-        /**
-         * Press a button on the case page as an administrator, the way the browser does
-         */
-        private function press($case, $action, array $fields = [], $as = null)
-        {
-            $path = '/admin/moderation/case/' . ((string) $case->getID());
-
-            return $this->submit($path . '/action', ['action' => $action, 'revision' => static::freshCase($case)->revision] + $fields, $as ?? static::$admin, $path);
-        }
-
-        private function stored($entity)
-        {
-            return Moderation::unrestricted(
-                function () use ($entity) {
-                    return Entity::getByUUID($entity->getUUID(), false);
-                }
-            );
-        }
-
-        // -----------------------------------------------------------------
-        // Dismiss and reopen
-        // -----------------------------------------------------------------
-
-        public function testDismissResolvesAndReopenBringsItBack()
-        {
-            [$entry, $case] = $this->reportedPost();
-
-            $result = $this->press($case, 'dismiss');
-
-            $this->assertEquals(302, $result['status']);
-            $fresh = static::freshCase($case);
-            $this->assertEquals(ModerationCase::RESOLVED, $fresh->status);
-            $this->assertEquals('dismissed', $fresh->outcome);
-            $this->assertEquals(static::$admin->getUUID(), $fresh->resolved_by);
-            $this->assertEqualsWithDelta(time(), $fresh->resolved_at, 10);
-            $this->assertEquals(200, $this->get($entry->getDisplayURL())['status'], 'A dismissal leaves the post alone.');
-
-            $this->press($case, 'reopen');
-            $fresh = static::freshCase($case);
-            $this->assertEquals(ModerationCase::OPEN, $fresh->status);
-            $this->assertEquals('', $fresh->outcome);
-
-            $actions = array_map(
-                function ($entry) {
-                    return $entry->action;
-                }, Moderation::logEntries(['case_id' => ((string) $case->getID())])
-            );
-            $this->assertEquals(['reopen', 'dismiss', 'report'], $actions, 'Every action is in the log.');
-            $this->assertEquals(static::$admin->getUUID(), Moderation::logEntries(['case_id' => ((string) $case->getID())])[0]->actor_uuid);
-        }
-
-        public function testOnlyADismissedCaseCanBeReopened()
-        {
-            [, $case] = $this->reportedPost();
-            $this->press($case, 'remove');
-
-            $this->press($case, 'reopen');
-
-            $this->assertEquals(ModerationCase::RESOLVED, static::freshCase($case)->status);
-        }
-
-        // -----------------------------------------------------------------
-        // Remove, restore, delete
-        // -----------------------------------------------------------------
-
-        public function testRemovedPostIsHiddenAndCanBeRestored()
-        {
-            [$entry, $case, $marker] = $this->reportedPost();
-            $other = static::member('actother');
-            $url = $entry->getDisplayURL();
-
-            $this->press($case, 'remove');
-
-            $fresh = static::freshCase($case);
-            $this->assertEquals('removed', $fresh->outcome);
-            $this->assertTrue($fresh->content_removed);
-            $this->assertEquals('removed', $this->stored($entry)->getPublishStatus());
-            foreach ([null, $other] as $viewer) {
-                $this->assertContains($this->get($url, $viewer)['status'], [403, 404, 410], 'A removed post must not be served to visitors or other members.');
-                foreach (['/', static::$author->getDisplayURL(), '/?_t=rss', $url . '?_t=json'] as $page) {
-                    $this->assertStringNotContainsString($marker, $this->get($page, $viewer)['body'], "A removed post must not be shown on $page.");
-                }
-            }
-            $mine = $this->get($url, static::$author);
-            $this->assertEquals(200, $mine['status']);
-            $this->assertStringContainsString('Removed by the moderators', $mine['body']);
-            $this->assertStringNotContainsString('moderation/report', $mine['body']);
-
-            $this->press($case, 'restore');
-
-            $fresh = static::freshCase($case);
-            $this->assertEquals('restored', $fresh->outcome);
-            $this->assertEmpty($fresh->content_removed);
-            $this->assertEquals('published', $this->stored($entry)->getPublishStatus());
-            $restored = $this->get($url);
-            $this->assertEquals(200, $restored['status']);
-            $this->assertStringContainsString($marker, $restored['body']);
-        }
-
-        public function testRemovedPostCanBeDeletedPermanentlyAndTheCopyStays()
-        {
-            [$entry, $case, $marker] = $this->reportedPost();
-            $this->press($case, 'remove');
-
-            $this->press($case, 'delete');
-
-            $this->assertEmpty($this->stored($entry), 'The post should be gone for good.');
-            $fresh = static::freshCase($case);
-            $this->assertTrue($fresh->content_deleted);
-            $this->assertStringContainsString($marker, $fresh->snapshot['text'], 'The case keeps its copy of what was reported.');
-            $page = $this->get('/admin/moderation/case/' . ((string) $case->getID()), static::$admin);
-            $this->assertEquals(200, $page['status']);
-            $this->assertStringContainsString($marker, $page['body']);
-
-            $this->press($case, 'restore');
-            $this->assertEmpty($this->stored($entry), 'What was deleted cannot be restored.');
-        }
-
-        public function testRemovingAPostThatIsAlreadyGoneResolvesTheCase()
-        {
-            [$entry, $case] = $this->reportedPost();
-            $old = $this->swapUser(static::$author);
-            $entry->delete();
-            $this->swapUser($old);
-            \IdnoPlugins\Moderation\Mailer::$capture = [];
-
-            $result = $this->act($case, static::$admin, 'remove');
-
-            $this->assertTrue($result['ok']);
-            $this->assertStringContainsString('already gone', $result['message']);
-            $this->assertEquals(ModerationCase::RESOLVED, static::freshCase($case)->status);
-            $this->assertEmpty($this->mails('content-removed'));
-            $this->assertEquals(200, $this->get('/admin/moderation/case/' . ((string) $case->getID()), static::$admin)['status']);
-        }
-
-        public function testRemovedCommentIsGoneAndComesBackWhereItWas()
-        {
-            $entry = $this->post(static::$author);
-            $marker = static::marker();
-            $commenter = static::member('actcommenter');
-            $local = $this->comment($entry, $commenter, 'Remark ' . $marker);
-            $case = $this->report($this->reporter(), 'comment', $entry, 'hate', '', basename($local))['case'];
-            $url = $entry->getDisplayURL();
-            $this->assertStringContainsString($marker, $this->get($url)['body']);
-
-            $this->press($case, 'remove');
-
-            $this->assertStringNotContainsString($marker, $this->get($url)['body'], 'A removed comment must not be shown.');
-            $this->assertStringNotContainsString($marker, $this->get($url . '?_t=json')['body']);
-            $this->assertEquals(200, $this->get($url)['status'], 'The post itself stays.');
-            $this->assertEmpty($this->stored($entry)->getAnnotation($local));
-
-            $this->press($case, 'restore');
-
-            $this->assertStringContainsString($marker, $this->get($url)['body']);
-            $this->assertNotEmpty($this->stored($entry)->getAnnotation($local), 'The comment is back under the address it had.');
-        }
-
-        // -----------------------------------------------------------------
-        // Ban
-        // -----------------------------------------------------------------
-
-        public function testBanEndsTheSessionAndLiftingItRestoresAccess()
-        {
-            $target = static::member('acttarget');
-            [$entry, $case, $marker] = $this->reportedPost(null, $target);
-            $this->assertEquals(200, $this->get('/account/settings/', $target)['status'], 'Control: the member is signed in.');
-
-            $this->press($case, 'ban', ['ban_reason' => 'Because ' . $marker, 'notify' => '1']);
-
-            $stored = static::fresh($target);
-            $this->assertTrue($stored->isBanned());
-            $this->assertEquals(static::$admin->getUUID(), $stored->getBan()['by']);
-            $this->assertStringContainsString($marker, $stored->getBan()['reason']);
-            $this->assertNotEquals(200, $this->get('/account/settings/', $target)['status'], 'A ban ends the session at once.');
-            $fresh = static::freshCase($case);
-            $this->assertEquals('banned', $fresh->outcome);
-            $this->assertTrue($fresh->banned_here);
-            $this->assertEquals(200, $this->get($entry->getDisplayURL())['status'], 'A ban alone leaves the posts up.');
-            $this->assertEquals(200, $this->get($target->getDisplayURL())['status']);
-            foreach ([$target->getDisplayURL(), $target->getDisplayURL() . '?_t=json'] as $page) {
-                $this->assertStringNotContainsString($marker, str_replace($entry->body, '', $this->get($page)['body']), 'The reason for a ban is for administrators only.');
-            }
-
-            $banned = $this->get('/admin/moderation/?tab=banned', static::$admin);
-            $this->assertStringContainsString($target->getHandle(), $banned['body']);
-            $this->assertStringContainsString('Because ' . $marker, $banned['body']);
-
-            $this->press($case, 'unban');
-
-            $this->assertFalse(static::fresh($target)->isBanned());
-            $this->assertEquals('ban_lifted', static::freshCase($case)->outcome);
-            $this->logIn($target);
-            $this->assertEquals(200, $this->get('/account/settings/', $target)['status']);
-        }
-
-        public function testBanCanRemoveTheReportedPostToo()
-        {
-            $target = static::member('acttarget');
-            [$entry, $case] = $this->reportedPost(null, $target);
-
-            $this->press($case, 'ban', ['remove_content' => '1']);
-
-            $this->assertTrue(static::fresh($target)->isBanned());
-            $this->assertEquals('removed', $this->stored($entry)->getPublishStatus());
-            $this->assertNotEquals(200, $this->get($entry->getDisplayURL())['status']);
-
-            // Lifting the ban does not bring back a post that was removed for itself
-            $this->press($case, 'unban');
-            $this->assertEquals('removed', $this->stored($entry)->getPublishStatus());
-        }
-
-        public function testBanWithEverythingHiddenAndItsUndo()
-        {
-            $target = static::member('acttarget');
-            $marker = static::marker();
-            $first = $this->post($target, 'Zebra one two three four five six seven eight nine ten eleven twelve first' . $marker);
-            $second = $this->post($target, 'Zebra one two three four five six seven eight nine ten eleven twelve second' . $marker);
-            $old = $this->swapUser($target);
-            $draft = new \IdnoPlugins\Status\Status();
-            $draft->body = 'Draft ' . $marker;
-            $draft->saveAsDraft();
-            static::$cleanup[] = $draft;
-            $this->swapUser($old);
-            $removed = $this->post($target, 'Zebra removed' . $marker);
-            $removedCase = $this->report($this->reporter(), 'post', $removed)['case'];
-            $this->act($removedCase, static::$admin, 'remove');
-            $case = $this->report($this->reporter(), 'profile', $target, 'spam')['case'];
-
-            $this->press($case, 'ban', ['hide_all' => '1']);
-
-            $this->assertTrue(static::fresh($target)->isHiddenByBan());
-            $this->assertTrue(static::freshCase($case)->hid_all);
-            foreach ([$first, $second] as $entry) {
-                $this->assertEquals('hidden', $this->stored($entry)->getPublishStatus());
-                $this->assertNotEquals(200, $this->get($entry->getDisplayURL())['status']);
-            }
-            $this->assertEquals(404, $this->get($target->getDisplayURL())['status'], 'The profile of a member banned with everything hidden is not served.');
-            $this->assertEquals(404, $this->get($target->getDisplayURL() . '?_t=json')['status']);
-            foreach (['/', '/?_t=rss', '/?_t=json'] as $page) {
-                $this->assertStringNotContainsString($marker, $this->get($page)['body']);
-            }
-            $this->assertEquals(200, $this->get($target->getDisplayURL(), static::$admin)['status'], 'Administrators still see the profile.');
-
-            $this->press($case, 'unban');
-
-            foreach ([$first, $second] as $entry) {
-                $this->assertEquals('published', $this->stored($entry)->getPublishStatus());
-                $this->assertEquals(200, $this->get($entry->getDisplayURL())['status']);
-            }
-            $this->assertEquals('draft', $this->stored($draft)->getPublishStatus(), 'A draft stays a draft.');
-            $this->assertEquals('removed', $this->stored($removed)->getPublishStatus(), 'A post removed for itself stays removed.');
-            $this->assertEquals(200, $this->get($target->getDisplayURL())['status']);
-        }
-
-        public function testBanWithRemoveStillRemovesWhenTheMemberIsAlreadyBanned()
-        {
-            $target = static::member('acttarget');
-            [, $first] = $this->reportedPost(null, $target);
-            [$second, $secondCase] = $this->reportedPost(null, $target);
-            $this->assertTrue($this->act($first, static::$admin, 'ban')['ok']);
-
-            $this->assertTrue($this->act($secondCase, static::$admin, 'ban', ['remove_content' => true])['ok']);
-
-            $this->assertEquals('removed', $this->stored($second)->getPublishStatus(), 'The post must be removed even though its author was banned already.');
-            $this->assertTrue(static::freshCase($secondCase)->content_removed);
-        }
-
-        public function testRestoringAPostOfAMemberWhoseContentIsHiddenKeepsItHidden()
-        {
-            $target = static::member('acttarget');
-            [$entry, $case] = $this->reportedPost(null, $target);
-            $this->assertTrue($this->act($case, static::$admin, 'ban', ['remove_content' => true, 'hide_all' => true])['ok']);
-
-            $this->assertTrue($this->act($case, static::$admin, 'restore')['ok']);
-
-            $this->assertEquals('hidden', $this->stored($entry)->getPublishStatus(), 'The post goes back to being hidden with the rest, not public.');
-            $this->assertNotEquals(200, $this->get($entry->getDisplayURL())['status']);
-
-            $this->assertTrue($this->act($case, static::$admin, 'unban')['ok']);
-            $this->assertEquals('published', $this->stored($entry)->getPublishStatus(), 'Lifting the ban brings it back.');
-        }
-
-        public function testThereIsNobodyToBanForACommentFromAnotherSite()
-        {
-            $entry = $this->post(static::$author);
-            $stored = $this->stored($entry);
-            $stored->addAnnotation('reply', 'Remote Person', 'https://elsewhere.example/', '', 'From far away ' . static::marker(), 'https://elsewhere.example/post/1', null, '', [], false);
-            $stored = $this->stored($entry);
-            $local = array_key_last($stored->getAnnotations('reply'));
-            $case = $this->report($this->reporter(), 'comment', $entry, 'spam', '', basename($local))['case'];
-            $this->assertNotEmpty($case);
-            $this->assertEquals('', $case->subject_uuid);
-            $this->assertEquals('Remote Person', $case->subject_name);
-
-            $this->assertFalse($this->act($case, static::$admin, 'ban')['ok']);
-            $this->assertTrue($this->act($case, static::$admin, 'remove')['ok']);
-            $this->assertEmpty($this->stored($entry)->getAnnotation($local));
-        }
-
-        public function testMemberRecordPageBansAndLiftsWithoutAReport()
-        {
-            $target = static::member('acttarget');
-            $path = '/admin/moderation/member/' . ((string) $target->getID());
-
-            $this->assertEquals(200, $this->get($path, static::$admin)['status']);
-            $this->submit($path, ['action' => 'ban', 'ban_reason' => 'Direct'], static::$admin);
-            $this->assertTrue(static::fresh($target)->isBanned());
-
-            $this->submit($path, ['action' => 'unban'], static::$admin);
-            $this->assertFalse(static::fresh($target)->isBanned());
-        }
-
-        public function testAnAdministratorCannotBanThemselfFromTheirRecordPage()
-        {
-            $path = '/admin/moderation/member/' . ((string) static::$admin->getID());
-
-            $this->request('POST', $path, ['action' => 'ban'] + $this->formFields($this->get('/admin/moderation/settings', static::$admin)['body']), static::$admin);
-
-            $this->assertFalse(static::fresh(static::$admin)->isBanned());
-            $this->assertNotEmpty(static::fresh(static::$admin)->admin);
-        }
-
-        // -----------------------------------------------------------------
-        // Two administrators, and administrators as subjects
-        // -----------------------------------------------------------------
-
-        public function testAnActionOnAStaleRevisionIsRefused()
-        {
-            [$entry, $case] = $this->reportedPost();
-            $seen = static::freshCase($case)->revision;
-            $second = static::member('actadmintwo', true);
-
-            // The first administrator dismisses; the second, still looking at the old page, removes
-            $this->assertTrue($this->act($case, static::$admin, 'dismiss')['ok']);
-            $old = $this->swapUser($second);
-            $result = Moderation::act(static::freshCase($case), $second, 'remove', ['revision' => $seen]);
-            $this->swapUser($old);
-
-            $this->assertFalse($result['ok']);
-            $this->assertEquals(409, $result['code']);
-            $this->assertEquals('dismissed', static::freshCase($case)->outcome);
-            $this->assertEquals('published', $this->stored($entry)->getPublishStatus(), 'The second action must not have happened.');
-
-            // And over HTTP, with the revision the page showed before
-            $path = '/admin/moderation/case/' . ((string) $case->getID());
-            $this->submit($path . '/action', ['action' => 'remove', 'revision' => $seen], $second, $path);
-            $this->assertEquals('published', $this->stored($entry)->getPublishStatus());
-        }
-
-        public function testAnAdministratorCannotSeeOrActOnACaseAboutThemself()
-        {
-            $second = static::member('actadmintwo', true);
-            [$entry, $case] = $this->reportedPost(null, $second);
-
-            $this->assertEquals(404, $this->get('/admin/moderation/case/' . ((string) $case->getID()), $second)['status']);
-            $this->assertStringNotContainsString(((string) $case->getID()), $this->get('/admin/moderation/', $second)['body']);
-            $this->assertStringNotContainsString(((string) $case->getID()), $this->get('/admin/moderation/?tab=log', $second)['body']);
-            $this->assertEquals(404, $this->get('/admin/moderation/member/' . ((string) $second->getID()), $second)['status']);
-            $path = '/admin/moderation/case/' . ((string) $case->getID());
-            $this->request('POST', $path . '/action', ['action' => 'dismiss', 'revision' => static::freshCase($case)->revision] + $this->formFields($this->get('/admin/moderation/settings', $second)['body']), $second);
-            $this->assertEquals(ModerationCase::OPEN, static::freshCase($case)->status, 'An administrator must not dismiss a report about themself.');
-            $this->assertFalse($this->act($case, $second, 'dismiss')['ok']);
-
-            $this->assertEquals(200, $this->get($path, static::$admin)['status'], 'Another administrator handles it.');
-            $this->assertStringContainsString(((string) $case->getID()), $this->get('/admin/moderation/', static::$admin)['body']);
-        }
-
-        public function testActionsNeedAFormToken()
-        {
-            [$entry, $case] = $this->reportedPost();
-            $path = '/admin/moderation/case/' . ((string) $case->getID()) . '/action';
-
-            $this->request('POST', $path, ['action' => 'remove', 'revision' => static::freshCase($case)->revision], static::$admin);
-
-            $this->assertEquals(ModerationCase::OPEN, static::freshCase($case)->status);
-            $this->assertEquals('published', $this->stored($entry)->getPublishStatus());
-        }
-
-        public function testNotesAreKeptAndDoNotResolve()
-        {
-            [, $case] = $this->reportedPost();
-            $marker = static::marker();
-
-            $this->press($case, 'note', ['note' => 'Seen this before <b>' . $marker . '</b>']);
-
-            $fresh = static::freshCase($case);
-            $this->assertEquals(ModerationCase::OPEN, $fresh->status);
-            $this->assertCount(1, $fresh->notes);
-            $this->assertEquals('Seen this before ' . $marker, $fresh->notes[0]['text']);
-            $this->assertStringContainsString($marker, $this->get('/admin/moderation/case/' . ((string) $case->getID()), static::$admin)['body']);
-            // A note does not get in the way of the next action
-            $this->press($case, 'dismiss');
-            $this->assertEquals('dismissed', static::freshCase($case)->outcome);
-        }
+        $this->member('admin1', true);
+        $this->member('alice');
+        $this->member('bob');
+        $post = $this->post('alice', $body);
+        $this->report('bob', 'post', $post, 'harassment', 'Please look');
+
+        return [$post, (string) $this->openCase('post', $post)];
     }
 
+    /** The administrator's action on a case, with the form token of the case page and the revision the page showed. @param array<string, string> $fields */
+    private function act(string $caseId, string $action, array $fields = [], ?string $revision = null, string $as = 'admin1'): \Tests\Characterisation\SiteResponse
+    {
+        $revision ??= (string) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($caseId) . ')->revision;');
+
+        return $this->submit($as, 'admin/moderation/case/' . $caseId, 'admin/moderation/case/' . $caseId . '/action', ['action' => $action, 'revision' => $revision] + $fields);
+    }
+
+    /** What the service answers when an administrator acts on a case (for an administrator the pages show no form to). @return array{ok: bool, code: int} */
+    private function actAs(string $handle, string $caseId, string $action): array
+    {
+        return (array) $this->inPlugin(
+            '$k = $c(\\IdnoPlugins\\Moderation\\Service\\Records::class)->load(' . $this->literal($caseId) . ');'
+            . ' $r = $c(\\IdnoPlugins\\Moderation\\Service\\Decisions::class)->act($k, \\Idno\\Entities\\User::getByHandle(' . $this->literal($handle) . '), ' . $this->literal($action) . ', ["revision" => $k->revision]);'
+            . ' return ["ok" => $r["ok"], "code" => $r["code"]];'
+        );
+    }
+
+    private function case(string $caseId): array
+    {
+        return (array) $this->inPlugin('$k = $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($caseId) . '); return ["status" => $k->status, "outcome" => $k->outcome, "removed" => (bool) $k->content_removed, "notes" => $k->notes, "revision" => $k->revision];');
+    }
+
+    private function postStatus(string $postId): string
+    {
+        return (string) $this->inPlugin('return \Idno\Common\Entity::getByID(' . $this->literal($postId) . ')->getModerationStatus();');
+    }
+
+    // Catches: an administrator's action overwriting a decision another administrator made while it ran (the removal, the ban and the mails take time),
+    // and losing the note that was added meanwhile.
+    public function testADecisionMadeWhileAnActionRunsIsNotOverwritten(): void
+    {
+        [$post, $case] = $this->reportedPost('A post two administrators decide');
+        $result = (array) $this->inPlugin(
+            '$id = ' . $this->literal($case) . '; $records = $c(\\IdnoPlugins\\Moderation\\Service\\Records::class);'
+            . ' $k = $records->load($id); $admin = \\Idno\\Entities\\User::getByHandle("admin1"); $seen = $k->revision;'
+            . ' \\Idno\\Core\\Idno::site()->events()->addListener("moderation/takedown", function () use ($id) {'
+            . '   $db = \\Idno\\Core\\Idno::site()->db(); $row = $db->getRecord($id);'
+            . '   $row["status"] = "resolved"; $row["outcome"] = "dismissed"; $row["revision"] = (int) $row["revision"] + 1;'
+            . '   $row["notes"] = [["time" => time(), "by" => "other", "by_name" => "Other", "text" => "Added by the other administrator"]];'
+            . '   $db->saveRecord("entities", $row); });'
+            . ' $r = $c(\\IdnoPlugins\\Moderation\\Service\\Decisions::class)->act($k, $admin, "remove", ["revision" => $seen]);'
+            . ' \\Idno\\Common\\Entity::clearEntityCache();'
+            . ' $after = $records->load($id);'
+            . ' return ["ok" => $r["ok"], "outcome" => $after->outcome, "notes" => count((array) $after->notes)];'
+        );
+
+        $this->assertFalse($result['ok'], 'the second decision is refused');
+        $this->assertSame('dismissed', $result['outcome'], 'the first decision stands');
+        $this->assertSame(1, $result['notes'], 'the note added meanwhile is kept');
+        $this->assertNotSame('removed', $this->postStatus($post), 'the post the refused action took down is put back');
+    }
+
+    // Catches: "hide everything" that stopped part way being impossible to finish (asking again only said "already banned"), or finishing it mailing
+    // the member again or lifting the ban.
+    public function testAskingAgainToHideEverythingFinishesAnInterruptedBanWithoutAMail(): void
+    {
+        [$post, $case] = $this->reportedPost('A post an interrupted ban left public');
+        $this->act($case, 'ban', ['ban_reason' => 'Harassing members', 'hide_all' => '1', 'notify' => '1']);
+        $this->assertSame('hidden', $this->postStatus($post));
+        // The hiding stopped before this post
+        $this->inPlugin('$p = \\Idno\\Common\\Entity::getByID(' . $this->literal($post) . '); $p->unmoderate(); $p->save(true); return true;');
+        $this->assertSame('', $this->postStatus($post));
+        $this->mail();
+
+        $result = (array) $this->inPlugin(
+            '$b = $c(\\IdnoPlugins\\Moderation\\Service\\Bans::class); $m = \\Idno\\Entities\\User::getByHandle("alice");'
+            . ' $r = $b->ban($m, \\Idno\\Entities\\User::getByHandle("admin1"), ["hide_all" => true, "notify" => true]);'
+            . ' return ["ok" => $r["ok"], "already" => !empty($r["already"]), "banned" => \\Idno\\Entities\\User::getByHandle("alice")->isBanned()];'
+        );
+
+        $this->assertTrue($result['ok']);
+        $this->assertTrue($result['already']);
+        $this->assertTrue($result['banned'], 'the ban is still in force');
+        $this->assertSame('hidden', $this->postStatus($post), 'the post that was left public is hidden now');
+        $this->assertSame([], $this->mail(), 'no second mail');
+    }
+
+    // Catches: remove not hiding the post, or restore not bringing it back as it was (and back to being published).
+    public function testRemovingAPostHidesItAndRestoringPutsItBack(): void
+    {
+        [$post, $case] = $this->reportedPost();
+        $permalink = (string) $this->inPlugin('return \Idno\Common\Entity::getByID(' . $this->literal($post) . ')->getDisplayURL();');
+
+        $this->assertSame(302, $this->act($case, 'remove')->status);
+        $this->assertSame('removed', $this->postStatus($post));
+        $this->assertSame(['status' => 'resolved', 'outcome' => 'removed'], array_intersect_key($this->case($case), ['status' => 1, 'outcome' => 1]));
+        $this->assertSame(410, $this->site()->request('GET', substr($permalink, strlen($this->baseUrl())), ['Cookie' => $this->cookie('bob')])->status, 'other members no longer see it');
+
+        $this->assertSame(302, $this->act($case, 'restore')->status);
+        $this->assertSame('', $this->postStatus($post));
+        $this->assertSame(200, $this->site()->request('GET', substr($permalink, strlen($this->baseUrl())), ['Cookie' => $this->cookie('bob')])->status);
+        $this->assertSame('restored', $this->case($case)['outcome']);
+    }
+
+    // Catches: a removed comment lost for good, or put back under a new place, so a restore does not undo the removal.
+    public function testRemovingACommentKeepsItAndRestoringPutsItBackWhereItWas(): void
+    {
+        $this->member('admin1', true);
+        $this->member('alice');
+        $this->member('bob');
+        $this->member('carol');
+        $post = $this->post('alice', 'A post with a bad comment');
+        $comment = $this->comment($post, 'carol', 'The bad comment');
+        $this->report('bob', 'comment', $post, 'harassment', '', $comment);
+        $case = (string) $this->openCase('comment', $post, $comment);
+        $has = fn (): bool => (bool) $this->inPlugin('return (bool) \Idno\Common\Entity::getByID(' . $this->literal($post) . ')->getAnnotation(' . $this->literal($comment) . ');');
+
+        $this->act($case, 'remove');
+        $this->assertFalse($has(), 'the comment is gone from the post');
+        $this->act($case, 'restore');
+        $this->assertTrue($has(), 'the comment is back under the id it had');
+    }
+
+    // Catches: dismiss changing the content, and a dismissed report that cannot be reopened.
+    public function testDismissLeavesThePostAloneAndTheReportCanBeReopened(): void
+    {
+        [$post, $case] = $this->reportedPost();
+
+        $this->act($case, 'dismiss');
+        $this->assertSame('', $this->postStatus($post));
+        $this->assertSame('dismissed', $this->case($case)['outcome']);
+        $this->assertNull($this->openCase('post', $post));
+
+        $this->act($case, 'reopen');
+        $this->assertSame('open', $this->case($case)['status']);
+        $this->assertSame($case, $this->openCase('post', $post));
+    }
+
+    // Catches: ban not banning (the core's rule), unban not lifting it, and a ban that does not also hide posts when asked.
+    public function testBanAndUnbanDoWhatTheCoreSays(): void
+    {
+        [$post, $case] = $this->reportedPost();
+        $alice = $this->idOf('alice');
+        $banned = fn (): bool => (bool) $this->inPlugin('return \Idno\Entities\User::getByID(' . $this->literal($alice) . ')->isBanned();');
+
+        $this->act($case, 'ban', ['ban_reason' => 'Harassing members', 'hide_all' => '1', 'remove_content' => '1']);
+        $this->assertTrue($banned());
+        $this->assertSame('removed', $this->postStatus($post), 'the reported post was taken down with the ban');
+        $by = $this->inPlugin('return \Idno\Entities\User::getByID(' . $this->literal($alice) . ')->getBan()["by"];');
+        $this->assertSame($this->idOf('admin1'), $by, 'the ban names the administrator by record id');
+
+        $this->act($case, 'unban');
+        $this->assertFalse($banned());
+    }
+
+    // Catches: an administrator banning themself or the last administrator through the plugin, which would lock the site.
+    public function testTheOnlyAdministratorCannotBeBanned(): void
+    {
+        $this->member('admin1', true);
+        $this->member('bob');
+        $this->report('bob', 'profile', $this->idOf('admin1'), 'spam');
+        $case = (string) $this->openCase('profile', $this->idOf('admin1'));
+        $this->assertFalse($this->actAs('admin1', $case, 'ban')['ok']);
+        $this->assertFalse((bool) $this->inPlugin('return \Idno\Entities\User::getByID(' . $this->literal($this->idOf('admin1')) . ')->isBanned();'));
+    }
+
+    // Catches: an action done on a case the administrator had not seen as it now is (another moderator got there first).
+    public function testAnActionOnAStaleRevisionIsRefusedAndChangesNothing(): void
+    {
+        [$post, $case] = $this->reportedPost();
+        $this->act($case, 'dismiss');
+        $this->act($case, 'reopen');
+
+        $this->act($case, 'remove', [], '0');
+        $this->assertSame('', $this->postStatus($post));
+        $this->assertSame('open', $this->case($case)['status']);
+    }
+
+    // Catches: an administrator action done without the form token (a request forged from another site).
+    public function testAnActionWithoutTheFormTokenIsRefused(): void
+    {
+        [$post, $case] = $this->reportedPost();
+        $response = $this->site()->request('POST', 'admin/moderation/case/' . $case . '/action', ['Cookie' => $this->cookie('admin1')], ['action' => 'remove', 'revision' => '1']);
+        $this->assertGreaterThanOrEqual(300, $response->status);
+        $this->assertSame('', $this->postStatus($post));
+        $this->assertSame('open', $this->case($case)['status']);
+    }
+
+    // Catches: notes lost, or a note changing the revision so that another moderator's open page is refused for nothing.
+    public function testANoteIsKeptWithoutChangingTheRevision(): void
+    {
+        [, $case] = $this->reportedPost();
+        $before = $this->case($case)['revision'];
+        $this->act($case, 'note', ['note' => 'Spoke to the member']);
+        $after = $this->case($case);
+        $this->assertSame('Spoke to the member', $after['notes'][0]['text']);
+        $this->assertSame($this->idOf('admin1'), $after['notes'][0]['by'], 'the note names its author by record id');
+        $this->assertSame($before, $after['revision']);
+    }
+
+    // Catches: permanent delete not deleting, and being offered for a case that has not been resolved.
+    public function testDeletingPermanentlyNeedsAnEarlierRemovalAndRemovesThePost(): void
+    {
+        [$post, $case] = $this->reportedPost();
+        $this->act($case, 'delete');
+        $this->assertSame('open', $this->case($case)['status'], 'nothing is deleted from an open report');
+
+        $this->act($case, 'remove');
+        $this->act($case, 'delete');
+        $this->assertFalse((bool) $this->inPlugin('return (bool) \Idno\Common\Entity::getByID(' . $this->literal($post) . ');'));
+        $shown = (array) $this->inPlugin('$k = $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($case) . '); $v = $c(\IdnoPlugins\Moderation\Service\CaseViews::class); return ["list" => $v->item($k)["outcome"], "removal" => $c(\IdnoPlugins\Moderation\Service\Reasons::class)->outcomes()["removed"]];');
+        $this->assertNotSame($shown['removal'], $shown['list'], 'the lists no longer say the content was only removed once it was deleted permanently');
+        $this->assertSame('removed', $this->case($case)['outcome'], 'the stored outcome is still what restoring reads');
+    }
+
+    // Catches: an administrator seeing, counting or acting on a case about themself (as the member reported or as the author of the post reported), on any page or
+    // template type, when another administrator is there to handle it; the other administrator must still see it.
+    public function testAnAdministratorNeverSeesOrHandlesACaseAboutThemself(): void
+    {
+        $this->member('admin1', true);
+        $this->member('admin2', true);
+        $this->member('bob');
+        $post = $this->post('admin1', 'A post by the reported administrator');
+        $this->report('bob', 'profile', $this->idOf('admin1'), 'spam');
+        $this->report('bob', 'post', $post, 'spam');
+        $profileCase = (string) $this->openCase('profile', $this->idOf('admin1'));
+        $postCase = (string) $this->openCase('post', $post);
+
+        foreach ([$profileCase, $postCase] as $case) {
+            foreach (['', '?_t=json', '?_t=jsonp&callback=x'] as $suffix) {
+                $this->assertSame(404, $this->site()->request('GET', 'admin/moderation/case/' . $case . $suffix, ['Cookie' => $this->cookie('admin1')])->status, 'the case page' . $suffix);
+            }
+            $this->assertSame(404, $this->site()->request('GET', 'admin/moderation/case/' . $case, ['Cookie' => $this->cookie('admin1'), 'X-Requested-With' => 'XMLHttpRequest'])->status);
+            $this->assertSame(200, $this->site()->request('GET', 'admin/moderation/case/' . $case, ['Cookie' => $this->cookie('admin2')])->status, 'another administrator sees it');
+        }
+        $this->assertSame(404, $this->site()->request('GET', 'admin/moderation/member/' . $this->idOf('admin1'), ['Cookie' => $this->cookie('admin1')])->status, 'their own record');
+
+        $this->assertSame(403, $this->actAs('admin1', $postCase, 'remove')['code']);
+        $this->assertSame('', $this->postStatus($post), 'the reported administrator could not take their own post down either');
+        $this->assertSame('open', $this->case($postCase)['status']);
+
+        foreach (['admin/moderation/', 'admin/moderation/?tab=resolved', 'admin/moderation/?tab=log', 'admin/moderation/?_t=json'] as $path) {
+            $body = $this->site()->request('GET', $path, ['Cookie' => $this->cookie('admin1')])->body;
+            $this->assertStringNotContainsString('A post by the reported administrator', $body, $path);
+            $this->assertStringNotContainsString($profileCase, $body, $path);
+        }
+        $count = fn (string $handle): int => (int) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Records::class)->countOpen(\Idno\Entities\User::getByHandle(' . $this->literal($handle) . '));');
+        $this->assertSame(0, $count('admin1'), 'not counted for them');
+        $this->assertSame(2, $count('admin2'));
+        $this->assertStringContainsString('A post by the reported administrator', $this->site()->request('GET', 'admin/moderation/', ['Cookie' => $this->cookie('admin2')])->body);
+    }
+
+    // Catches: the only administrator being shown who reported them (the report form promises the person reported is never told), or being mailed about it:
+    // such a case stays unhandled until another administrator is there.
+    public function testTheOnlyAdministratorDoesNotSeeACaseAboutThemselfAndIsNotMailedAboutIt(): void
+    {
+        $this->member('admin1', true);
+        $this->member('bob');
+        $this->mail();
+        $this->report('bob', 'profile', $this->idOf('admin1'), 'harassment', 'Words of the reporter');
+        $case = (string) $this->openCase('profile', $this->idOf('admin1'));
+        $this->assertNotSame('', $case);
+
+        $this->assertSame(404, $this->site()->request('GET', 'admin/moderation/case/' . $case, ['Cookie' => $this->cookie('admin1')])->status);
+        $queue = $this->site()->request('GET', 'admin/moderation/', ['Cookie' => $this->cookie('admin1')]);
+        $this->assertStringNotContainsString('Words of the reporter', $queue->body);
+        $this->assertSame(0, (int) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Records::class)->countOpen(\Idno\Entities\User::getByHandle("admin1"));'));
+        $this->assertSame(403, $this->actAs('admin1', $case, 'ban')['code']);
+        $this->assertSame('open', $this->case($case)['status'], 'nothing was done to it');
+        $this->assertFalse((bool) $this->inPlugin('return \Idno\Entities\User::getByHandle("admin1")->isBanned();'));
+        $toAdmin = array_filter($this->mail(), fn (array $m): bool => ($m['to'][0]['address'] ?? '') === 'admin1@example.com');
+        $this->assertSame([], array_values($toAdmin), 'the reported administrator is not mailed the report');
+    }
+
+    // Catches: the member record page not banning or lifting a ban (it works without any report), and an administrator banning themself from their own record.
+    public function testTheMemberRecordPageBansAndLiftsWithoutAReportButNotForTheAdministratorThemself(): void
+    {
+        $this->member('admin1', true);
+        $this->member('alice');
+        $alice = $this->idOf('alice');
+        $page = 'admin/moderation/member/' . $alice;
+        $banned = fn (string $handle): bool => (bool) $this->inPlugin('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->isBanned();');
+
+        $this->assertSame(302, $this->submit('admin1', $page, $page, ['action' => 'ban', 'ban_reason' => 'Spamming'])->status);
+        $this->assertTrue($banned('alice'));
+        $this->assertSame(302, $this->submit('admin1', $page, $page, ['action' => 'unban'])->status);
+        $this->assertFalse($banned('alice'));
+
+        $own = 'admin/moderation/member/' . $this->idOf('admin1');
+        $this->assertSame(404, $this->site()->request('GET', $own, ['Cookie' => $this->cookie('admin1')])->status, 'an administrator has no record page of their own');
+        $token = self::formToken($this->site()->request('GET', $page, ['Cookie' => $this->cookie('admin1')])->body, $page);
+        $this->site()->request('POST', $own, ['Cookie' => $this->cookie('admin1')], $token + ['action' => 'ban']);
+        $this->assertFalse($banned('admin1'), 'nobody bans themself from their own record');
+    }
+
+    // Catches: the queue putting an urgent report (child safety, violence, self-harm) behind older ordinary ones.
+    public function testUrgentCasesComeFirstThenTheOldest(): void
+    {
+        $this->member('admin1', true);
+        $this->member('alice');
+        $this->member('bob');
+        $first = $this->post('alice', 'First ordinary post');
+        $second = $this->post('alice', 'Second urgent post');
+        $this->report('bob', 'post', $first, 'spam');
+        $this->report('bob', 'post', $second, 'violence');
+
+        $body = $this->site()->request('GET', 'admin/moderation/', ['Cookie' => $this->cookie('admin1')])->body;
+        $this->assertGreaterThan(0, strpos($body, 'Second urgent post'));
+        $this->assertLessThan(strpos($body, 'First ordinary post'), strpos($body, 'Second urgent post'), 'the urgent one is listed first');
+    }
+
+    // Catches: a new report of something already dealt with being added to the old, closed case, so that no administrator is ever shown it.
+    public function testANewReportAfterTheCaseWasResolvedOpensANewCase(): void
+    {
+        [$post, $case] = $this->reportedPost();
+        $this->member('carol');
+        $this->act($case, 'dismiss');
+        $this->assertNull($this->openCase('post', $post));
+
+        $this->assertSame(200, $this->report('carol', 'post', $post, 'harassment')->status);
+        $new = $this->openCase('post', $post);
+        $this->assertNotNull($new);
+        $this->assertNotSame($case, $new);
+    }
 }

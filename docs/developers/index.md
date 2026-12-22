@@ -1,57 +1,53 @@
 # Idno for Developers
 
-This section shows you how to extend Idno with plugins, templates and themes, and how to find your way around the
-code. You don't need to know the whole codebase to start: a working plugin is two small files.
+This section is for people who want to extend, theme, translate or contribute to Idno. It assumes you know PHP and does not assume you know Idno's code. It is a work in progress, and we welcome contributions: see [the open source community](../community/index.md) for how to get involved.
 
-If you are new, read the first three pages in order, then build [your first plugin](plugins/first-plugin.md).
-After that, use the rest as a reference.
+## Where to start
 
-## Start here
+| You want to | Start here |
+|---|---|
+| Get a site running on your computer | [Set up a development site](setup.md) |
+| Find your way around the code | [A tour of the codebase](tour.md) |
+| Write your first plugin | [Your first plugin](plugins/first-plugin.md) |
+| Change how a site looks | [Themes](themes/index.md), then [Templates](templating/index.md) |
+| Translate Idno or a plugin | [Translating Idno](languages/index.md) |
+| Bring a 1.x plugin or theme to 2.0 | [Upgrading a plugin or theme](plugins/upgrading.md) |
+| Fix a bug or add a feature to Idno itself | [Contributing](#contributing-to-idno) below |
 
-1. [Set up a development site](setup.md): get Idno running on your machine and run the tests.
-2. [A tour of the codebase](tour.md): what lives where, and how to look things up.
-3. [The life of a request](request-lifecycle.md): what happens between a browser asking for a page and Idno answering.
+## Plugins
 
-## Writing plugins
-
-A plugin is a folder in `IdnoPlugins/` that adds pages, kinds of post, settings or behaviour.
-
-* [Your first plugin](plugins/first-plugin.md): a step-by-step tutorial.
-* [How a plugin is laid out](plugins/index.md): files, `plugin.ini`, namespaces.
-* [The plugin class](plugins/class.md): the methods Idno calls when it loads your plugin.
-* [Pages and routes](plugins/pages.md): answer a URL.
-* [Forms and tokens](plugins/forms.md): take input safely.
-* [Entities: storing and finding data](plugins/entities.md)
-* [Content types: a new kind of post](plugins/content-types.md)
-* [Events](plugins/events.md): react to what happens on the site, and the [event reference](plugins/events-reference.md).
-* [Access control](plugins/access.md): who may read and change what.
-* [Files and uploads](plugins/files.md)
-* [Settings and admin pages](plugins/settings.md)
-* [Syndication and webmentions](plugins/syndication.md)
-* [ActivityPub for plugin authors](plugins/activitypub.md)
-* [Background work: the queue and cron](plugins/queue.md)
+* [Your first plugin](plugins/first-plugin.md): a recipe content type from nothing, step by step
+* [How a plugin is laid out](plugins/index.md): folders, `plugin.ini`, where Idno finds a plugin, turning it on
+* [The plugin class](plugins/class.md): `Main` and what it registers
+* [Pages and routes](plugins/pages.md): controllers, routes, permissions, an administration settings page
+* [Forms and tokens](plugins/forms.md)
+* [Services](plugins/services.md): what your classes can ask Idno for
+* [Events](plugins/events.md): what happens on the site, and how to listen
 * [Console commands](plugins/console.md)
+* [Storing and finding data](plugins/data.md) and [Indexed fields](plugins/indexed-fields.md)
+* [Settings and admin pages](plugins/settings.md)
+* [Files and uploads](plugins/files.md)
 * [Sending email](plugins/email.md)
-* [Security checklist](plugins/security.md)
-* [Testing a plugin](plugins/testing.md)
+* [Permissions and escaping](plugins/security.md)
+* [AT Protocol for plugin authors](plugins/atmosphere.md)
+* [Your own records on AT Protocol](plugins/atproto.md)
+* [ActivityPub for plugin authors](plugins/activitypub.md)
+* [Syndication and webmentions](plugins/syndication.md)
+* [Outbound HTTP requests](plugins/http.md)
 * [The API and Micropub](plugins/api.md)
-* [Changes for plugin and theme authors](plugins/changes.md): what to update when you move to a new version.
+* [Upgrading a plugin or theme to Idno 2.0](plugins/upgrading.md)
 
-## Templates and themes
+## Templates, themes and translation
 
-* [Templates](templating/index.md): how Idno draws things.
-* [Template types and feeds](templating/types.md): the same page as HTML, JSON, RSS and more.
-* [Extending templates](templating/extending.md): add to a page without replacing it, and the places built for that.
-* [Themes](themes/index.md): change how a site looks.
-* [The modern look (Twenty26)](themes/modern.md): templates for the Tailwind-based theme.
-* [Translating Idno](languages/index.md)
+* [Templates](templating/index.md) and [extending them](templating/extending.md)
+* [Themes](themes/index.md)
+* [Translating Idno](languages/index.md) and [reviewing a translation](languages/reviewing.md)
 
-## Contributing to Idno itself
+## Contributing to Idno
 
 * [Building JavaScript and CSS](build.md)
-* [Running the tests](testing.md)
+* [Running the tests](testing.md), including [testing a plugin](testing.md#testing-a-plugin)
 * [Coding standards](standards.md)
 * [Commit messages](commit-messages.md)
 * [Submitting a pull request](pull-requests.md)
-
-Questions are welcome: see [the open source community](../community/index.md) for where to ask.
+* [The release checklist](release-checklist.md)

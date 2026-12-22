@@ -2,60 +2,48 @@
 
 namespace IdnoPlugins\Status {
 
+    /**
+     * A status update: a short post of text, which may be a reply to a page on another site.
+     *
+     * The stored fields that matter are `body` (the text, kept as typed and escaped where it is drawn),
+     * `inreplyto` (one address or a list of addresses this post replies to, only http and https ones),
+     * `syndicatedto` (the addresses the pages it replies to say they copy to, found when the post is
+     * saved), and `tags`.
+     *
+     * Other servers get it as a note. It is written to AT Protocol as text with its reply addresses.
+     */
+    #[\Idno\Storage\Attribute\AsEntity('status')]
     class Status extends \Idno\Common\Entity
     {
 
         /**
-         * Create an appropriate status class.
-         * Returns an appropriate new class, either a Status or a Reply, depending on whether it is in reply to something.
-         * @return Status|Reply
+         * The first few words of the text, followed by "..." when there is more, or "Status update" when the text is empty.
          */
-        public static function factory()
-        {
-            $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
-            $body      = \Idno\Core\Idno::site()->currentPage()->getInput('body');
-
-            // A reply names at least one address. The built-in look's form always sends its "Reply to a
-            // site" field, empty when the member leaves it alone, so a list of blanks is no reply.
-            foreach ((array) $inreplyto as $address) {
-                if (is_string($address) && trim($address) !== '') {
-                    return new Reply();
-                }
-            }
-
-            // An empty or missing body is an ordinary new status
-            if (is_string($body) && substr($body, 0, 1) == '@') {
-                return new Reply();
-            }
-
-            return new Status();
-        }
-
         function getTitle()
         {
             $title = trim($this->getShortDescription(7));
             if (empty($title)) {
-                $title = \Idno\Core\Idno::site()->language('Status update');
+                $title = \Idno\Core\Idno::site()->language()->_('Status update');
             } else if ($title != trim($this->getShortDescription())) $title .= ' ...';
 
             return $title;
         }
 
+        /**
+         * The post as HTML for feeds and other sites: the text, with an empty `u-in-reply-to` link for each address it replies to or that those pages copy to.
+         */
         function getDescription()
         {
+            // This is HTML that feeds and other sites are given: an address is printed only if it is an http or https one, and escaped
             $body = $this->body;
-            if (!empty($this->inreplyto)) {
-                if (is_array($this->inreplyto)) {
-                    foreach ($this->inreplyto as $inreplyto) {
-                        $body = '<a href="' . $inreplyto . '" class="u-in-reply-to"></a>' . $body;
-                    }
-                } else {
-                    $body = '<a href="' . $this->inreplyto . '" class="u-in-reply-to"></a>' . $body;
+            foreach ((array) $this->inreplyto as $inreplyto) {
+                if (($address = \Idno\Core\UrlValidator::httpUrl($inreplyto)) !== '') {
+                    $body = '<a href="' . htmlspecialchars($address) . '" class="u-in-reply-to"></a>' . $body;
                 }
             }
-            if (!empty($this->syndicatedto)) {
-                foreach ($this->syndicatedto as $syndicated) {
-                    $body = '<a href="' . $syndicated . '" class="u-in-reply-to"></a>' . $body;
+            foreach ((array) $this->syndicatedto as $syndicated) {
+                if (($address = \Idno\Core\UrlValidator::httpUrl($syndicated)) !== '') {
+                    $body = '<a href="' . htmlspecialchars($address) . '" class="u-in-reply-to"></a>' . $body;
                 }
             }
 
@@ -63,14 +51,29 @@ namespace IdnoPlugins\Status {
         }
 
         /**
-         * Status objects have type 'note'
-         * @return 'note'
+         * A status update is a `note` in the activity stream.
+         * @return string
          */
         function getActivityStreamsObjectType()
         {
             return 'note';
         }
 
+        /**
+         * A status update is written to the member's AT Protocol account as its text, with the addresses it replies to.
+         */
+        function asAtProtoSource(array $source): ?array
+        {
+            $source['kind']     = 'status';
+            $source['text']     = is_string($this->body) ? $this->body : '';
+            $source['reply_to'] = array_values((array) $this->inreplyto);
+
+            return $source;
+        }
+
+        /**
+         * Marks the feed item as a status, or as a reply (with the addresses) when it has any.
+         */
         function getMetadataForFeed()
         {
             $meta = array('type' => 'status');
@@ -82,8 +85,14 @@ namespace IdnoPlugins\Status {
         }
 
         /**
-         * Saves changes to this object based on user input
-         * @return true|false
+         * Reads the post from the request and saves it.
+         *
+         * Returns true when it was saved or published, and false, with an error message for the member,
+         * when the text is empty. The addresses it replies to are kept only when they are http or https
+         * ones, and the pages they name are asked where they are copied to. A public post is announced to
+         * those pages by webmention.
+         *
+         * @return bool
          */
         function saveDataFromInput()
         {
@@ -93,30 +102,41 @@ namespace IdnoPlugins\Status {
             } else {
                 $new = false;
             }
-            $body      = \Idno\Core\Idno::site()->currentPage()->getInput('body');
+            $body      = \Idno\Core\Idno::site()->currentPage()->getTextInput('body');
             $inreplyto = \Idno\Core\Idno::site()->currentPage()->getInput('inreplyto');
+            // One address, or the list the form posts: only text is kept, so a field sent as something else is empty
             if (is_array($inreplyto)) {
                 $inreplyto = array_values(array_filter($inreplyto, function ($v) {
-                    return !empty(trim($v));
+                    return is_string($v) && trim($v) !== '';
                 }));
+            } elseif (!is_string($inreplyto)) {
+                $inreplyto = '';
             }
+            // Only an http or https address is kept: the address is printed into the post and another site is asked about it
+            $inreplyto = is_array($inreplyto)
+                ? array_values(array_filter(array_map([\Idno\Core\UrlValidator::class, 'httpUrl'], $inreplyto), fn ($v) => $v !== ''))
+                : \Idno\Core\UrlValidator::httpUrl($inreplyto);
             $tags      = \Idno\Core\Tags::clean(\Idno\Core\Idno::site()->currentPage()->getInput('tags'));
             $access    = \Idno\Core\Idno::site()->currentPage()->getInput('access');
 
-            if ($time = \Idno\Core\Idno::site()->currentPage()->getInput('created')) {
+            if ($time = \Idno\Core\Idno::site()->currentPage()->getTextInput('created')) {
                 if ($time = strtotime($time)) {
                     $this->created = $time;
                 }
             }
 
+            // What the member chose and typed is in the post even when it cannot be saved (no words), so the form drawn again shows it
+            $this->tags = $tags;
+            $this->setAccessFromRequest($access);
+            if (!empty($inreplyto)) {
+                $this->inreplyto = $inreplyto;
+            }
+
             if (!empty($body) || ('0' === $body)) {
                 $this->body      = $body;
-                $this->tags      = $tags;
 
                 // TODO fetch syndicated reply targets asynchronously (or maybe on-demand, when syndicating?)
                 if (!empty($inreplyto)) {
-
-                    $this->inreplyto = $inreplyto;
 
                     if (is_array($inreplyto)) {
                         foreach ($inreplyto as $inreplytourl) {
@@ -127,10 +147,11 @@ namespace IdnoPlugins\Status {
                     } else {
                         $this->syndicatedto = \Idno\Core\Webmention::addSyndicatedReplyTargets($inreplyto);
                     }
+                    // What the other page says it was syndicated to is its own claim: only http and https addresses are kept
+                    $this->syndicatedto = array_values(array_filter(array_map([\Idno\Core\UrlValidator::class, 'httpUrl'], (array) $this->syndicatedto), fn ($v) => $v !== ''));
                 }
-                $this->setAccess($access);
 
-                $publish_status = \Idno\Core\Idno::site()->currentPage()->getInput('publish_status', 'published');
+                $publish_status = \Idno\Core\Idno::site()->currentPage()->getTextInput('publish_status', 'published');
 
                 if ($publish_status === 'draft') {
                     if ($this->saveAsDraft()) {
@@ -148,13 +169,16 @@ namespace IdnoPlugins\Status {
                     }
                 }
             } else {
-                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language('You can\'t save an empty status update.'));
+                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('You can\'t save an empty status update.'));
             }
 
             return false;
 
         }
 
+        /**
+         * Tells the sites this post linked to that it is gone, when it announced mentions.
+         */
         function deleteData()
         {
             if ($this->announcesMentions()) {

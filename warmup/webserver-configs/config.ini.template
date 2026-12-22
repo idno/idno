@@ -4,12 +4,24 @@
 # Built: %datetime%
 #
 
-database = %database%
-dbname = %dbname%
-dbuser = %dbuser%
-dbpass = %dbpass%
-dbhost = %dbhost%
-%dbport_setting%
-filesystem = %filesystem%
-uploadpath = %uploadpath%
+database = '%database%'
+dbname = '%dbname%'
+dbpass = '%dbpass%'
+dbuser = '%dbuser%'
+dbhost = '%dbhost%'
+dbport = '%dbport%'
 
+filesystem = '%filesystem%'
+uploadpath = '%uploadpath%'
+file_path_host = '%file_path_host%'
+
+; Files in S3 or an S3-compatible service (boot settings only: set them here or in the environment, never in the
+; site's settings). Set uploadpath to s3://<bucket>/<prefix>/ and, for a service other than AWS, the address:
+; aws_region = 'us-east-1'
+; aws_key = ''
+; aws_secret = ''
+; aws_endpoint = 'https://objects.example.com'
+; aws_path_style = true
+; aws_acl = 'none'
+
+url = '%url%'

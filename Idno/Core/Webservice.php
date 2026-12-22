@@ -9,206 +9,207 @@
 
 namespace Idno\Core {
 
+    use Idno\Http\Client\BoundedBody;
+    use Idno\Http\Client\HttpClientFactory;
+    use Symfony\Component\Mime\Part\DataPart;
+    use Symfony\Component\Mime\Part\Multipart\FormDataPart;
+    use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
+    use Symfony\Contracts\HttpClient\HttpClientInterface;
+    use Symfony\Contracts\HttpClient\ResponseInterface;
+
+    /**
+     * The static HTTP client for talking to other servers: get(), post(), put(), delete() and head().
+     * It sends its requests through the site's Symfony HttpClient
+     * services (`idno.http_client`; `idno.http_client.remote` for safeSend()), fetched from the
+     * container at each call, and keeps the old API and result array. New code injects
+     * HttpClientInterface instead of calling it.
+     *
+     * Every method that sends returns the same array: `response` (the HTTP status, or 0 when
+     * nothing came back), `header` (the raw header block), `content` (the body), `effective_url`
+     * (the address after redirects) and `error` (empty on success). A failed request is a result
+     * with an `error`, never an exception. Bodies are cut off at the download limit
+     * (`webservice_max_download`, 10 MB by default), and the result says so in `error`.
+     *
+     * When the address came from someone else (a webmention source, a fediverse actor, a feed a
+     * member typed), use safeSend() or safeFileGetContents(), which refuse private network
+     * addresses. The plain methods are for addresses the site's own administrator chose.
+     */
     class Webservice extends \Idno\Common\Component
     {
 
+        /** @var string The last request sent, rebuilt for debugging, with credential headers redacted. */
         public static $lastRequest = '';
+
+        /** @var string The body of the last response. */
         public static $lastResponse = '';
 
-        /**
-         * How many redirects a request follows before it gives up
-         */
-        const MAX_REDIRECTS = 5;
+        /** The redirects followed for one request; a further one is a failure. */
+        const MAX_REDIRECTS = HttpClientFactory::MAX_REDIRECTS;
+
+        /** The default for `webservice_max_download`: 10 MB. */
+        const DEFAULT_MAX_DOWNLOAD = 10 * 1024 * 1024;
+
+        /** Headers whose value never reaches getLastRequest(). */
+        const SECRET_HEADERS = ['authorization', 'proxy-authorization', 'cookie', 'signature'];
+
+        private static ?HttpClientInterface $client = null;
+        private static ?HttpClientInterface $remoteClient = null;
 
         /**
-         * Send a web services POST request to a specified URI endpoint
+         * Replace the HTTP clients (a test's, for instance); null restores the container's.
+         *
+         * @param HttpClientInterface|null $client The client send() uses
+         * @param HttpClientInterface|null $remote The client safeSend() uses
+         */
+        public static function useClient(?HttpClientInterface $client, ?HttpClientInterface $remote = null): void
+        {
+            self::$client       = $client;
+            self::$remoteClient = $client === null ? null : $remote;
+        }
+
+        /**
+         * Send a web services POST request to a specified URI endpoint. An array of parameters is sent as a
+         * form (multipart when a value is a WebserviceFile, url-encoded otherwise), a string as the raw body.
          *
          * @param  string $endpoint The URI to send the POST request to
          * @param  mixed  $params   Optionally, an array of parameters to send (keys are the parameter names), or the raw body text (depending on Content-Type)
-         * @param  array  $headers  Optionally, an array of headers to send with the request (keys are the header names)
-         * @return array
+         * @param  array  $headers  Optionally, an array of headers to send with the request: 'Name: value' lines, or Name => value
+         * @return array The result: `response` (the HTTP status, or 0 when nothing came back), `header` (the raw
+         *               header block), `content` (the body), `effective_url` (the address after redirects) and
+         *               `error` (empty on success, otherwise why the request failed).
          */
-        static function post($endpoint, $params = null, array $headers = null)
+        static function post($endpoint, $params = null, ?array $headers = null)
         {
             return self::send('post', $endpoint, $params, $headers);
         }
 
         /**
-         * Send a web services request to a specified endpoint
+         * Send a web services request to a specified endpoint. For GET and HEAD the parameters go in the
+         * query string. Redirects are followed (up to MAX_REDIRECTS), and a plugin can add headers to
+         * every request by answering the `webservice:headers` event.
          *
-         * @param  string $verb     The verb to send the request with; one of POST, GET, DELETE, PUT
+         * @param  string $verb     The verb to send the request with; one of POST, GET, DELETE, PUT, HEAD
          * @param  string $endpoint The URI to send the request to
          * @param  mixed  $params   Optionally, an array of parameters to send (keys are the parameter names), or the raw body text (depending on Content-Type)
-         * @param  array  $headers  Optionally, an array of headers to send with the request (keys are the header names)
-         * @param  array  $options  Optionally, any of:
-         *                          'follow_redirects' => false: don't follow redirects; 'redirect_url' in the result says where the response pointed
-         *                          'protocols' => a bitmask of CURLPROTO_* constants: the only protocols the request, and any redirect, may use
-         *                          'resolve' => a list of IP addresses: connect to these instead of looking up the endpoint's host name
-         * @return array
+         * @param  array  $headers  Optionally, an array of headers to send with the request: 'Name: value' lines, or Name => value
+         * @return array The result: `response` (the HTTP status, or 0 when nothing came back), `header` (the raw
+         *               header block), `content` (the body), `effective_url` (the address after redirects) and
+         *               `error` (empty on success, otherwise why the request failed).
          */
-        static function send($verb, $endpoint, $params = null, array $headers = null, array $options = [])
+        static function send($verb, $endpoint, $params = null, ?array $headers = null)
         {
+            return self::dispatch(false, $verb, $endpoint, $params, $headers);
+        }
 
-            $curl_handle = curl_init();
-            // prevent curl from interpreting values starting with '@' as a filename.
-            if (defined('CURLOPT_SAFE_UPLOAD')) {
-                curl_setopt($curl_handle, CURLOPT_SAFE_UPLOAD, true);
-            }
+        /**
+         * Exactly send(), for a URL a remote party supplied (a webmention source, an actor, a feed):
+         * it uses the client that refuses every request, and every redirect, whose host resolves to a
+         * loopback, private, link-local or reserved address. A refused request comes back as a failed
+         * result (`response` 0, with an `error`), not an exception.
+         *
+         * @param  string $verb     The verb to send the request with; one of POST, GET, DELETE, PUT, HEAD
+         * @param  string $endpoint The URI to send the request to
+         * @param  mixed  $params   Optionally, an array of parameters to send, or the raw body text
+         * @param  array  $headers  Optionally, an array of headers to send with the request
+         * @return array The same result array as send().
+         */
+        public static function safeSend($verb, $endpoint, $params = null, ?array $headers = null): array
+        {
+            return self::dispatch(true, $verb, $endpoint, $params, $headers);
+        }
 
-            switch (strtolower($verb)) {
+        /**
+         * Exactly safeSend(), except that a redirect is not followed: the answer that is a redirect (301, 302, 303, 307 or 308 with a
+         * Location) is the failed result, with that status and a non-empty `error`. For a request whose body must reach the address it
+         * was sent to and no other, a secret in it (a WebSub subscription's `hub.secret`) above all: a 307 or 308 would send the same body
+         * again to whatever address the answer names, over plain http if it says so.
+         *
+         * @param  string $verb     The verb to send the request with; one of POST, GET, DELETE, PUT, HEAD
+         * @param  string $endpoint The URI to send the request to
+         * @param  mixed  $params   Optionally, an array of parameters to send, or the raw body text
+         * @param  array  $headers  Optionally, an array of headers to send with the request
+         * @return array The same result array as send().
+         */
+        public static function safeSendWithoutRedirects($verb, $endpoint, $params = null, ?array $headers = null): array
+        {
+            return self::dispatch(true, $verb, $endpoint, $params, $headers, false);
+        }
+
+        /**
+         * The result of a request that failed or was refused: nothing arrived to give back.
+         *
+         * @return array{header: string, content: string, response: int, effective_url: string, error: string}
+         */
+        private static function failure(int $status, string $url, string $error): array
+        {
+            return [
+                'header'        => '',
+                'content'       => '',
+                'response'      => $status,
+                'effective_url' => $url,
+                'error'         => $error,
+            ];
+        }
+
+        /**
+         * Make the request, following redirects one request at a time, and return the result array.
+         * It never throws for a transport failure: that is a result with response 0 and the failure's
+         * message in `error`.
+         */
+        private static function dispatch(bool $remote, $verb, $endpoint, $params, ?array $headers, bool $followRedirects = true): array
+        {
+            $kind     = strtolower((string)$verb);
+            $endpoint = (string)$endpoint;
+
+            // What goes in the query, and what in the body.
+            $method  = 'GET';
+            $payload = null;
+            $hasBody = false;
+            switch ($kind) {
                 case 'post':
-
-                    // Check for WebserviceFile and convert to CURL Parameters
-                    if (!empty($params) && is_array($params)) {
-                        foreach ($params as $k => $v) {
-
-                            if ($v instanceof \Idno\Core\WebserviceFile) {
-
-                                try {
-                                    $params[$k] = $v->getCurlParameters();
-                                } catch (\Exception $ex) {
-                                    \Idno\Core\Idno::site()->logging()->error("Error sending $verb to $endpoint", ['error' => $ex]);
-                                }
-                            }
-                        }
-                    }
-
-                    curl_setopt($curl_handle, CURLOPT_POST, 1);
-                    curl_setopt($curl_handle, CURLOPT_POSTFIELDS, $params);
-                    curl_setopt($curl_handle, CURLOPT_HTTPHEADER, array("Content-type: multipart/form-data"));
-                    $headers[] = 'Expect:';
+                    $method  = 'POST';
+                    $hasBody = true;
                     break;
                 case 'put':
-                    curl_setopt($curl_handle, CURLOPT_CUSTOMREQUEST, 'PUT'); // Override request type
-                    curl_setopt($curl_handle, CURLOPT_POSTFIELDS, $params);
-                    curl_setopt($curl_handle, CURLOPT_HTTPHEADER, array("Content-type: multipart/form-data"));
+                    $method  = 'PUT';
+                    $hasBody = true;
                     break;
-
                 case 'delete':
-                    curl_setopt($curl_handle, CURLOPT_CUSTOMREQUEST, 'DELETE'); // Override request type
-                    curl_setopt($curl_handle, CURLOPT_POSTFIELDS, $params);
-                    curl_setopt($curl_handle, CURLOPT_HTTPHEADER, array("Content-type: multipart/form-data"));
-                case 'head':
-                    if ($verb == 'head') {
-                        curl_setopt($curl_handle, CURLOPT_NOBODY, true);
-                    }
-                case 'get':
-                default:
-                    $req = "";
-                    if ($params && is_array($params)) {
-                        $req = http_build_query($params);
-                    }
-                    if ($params && !is_array($params)) {
-                        $req = $params;
-                    }
-
-                    if (!empty($req)) {
-                        if (strpos($endpoint, '?') !== false) {
-                            $endpoint .= '&' . $req;
-                        } else {
-                            $endpoint .= '?' . $req;
-                        }
-                    }
+                    $method = 'DELETE';
                     break;
+                case 'head':
+                    $method = 'HEAD';
+                    break;
+            }
+            if ($hasBody) {
+                $payload = $params;
+            } else {
+                $req = '';
+                if ($params && is_array($params)) {
+                    $req = http_build_query($params);
+                }
+                if ($params && !is_array($params)) {
+                    $req = (string)$params;
+                }
+                if (!empty($req)) {
+                    $endpoint .= (strpos($endpoint, '?') !== false ? '&' : '?') . $req;
+                }
+                if ($method === 'DELETE') {
+                    $payload = $params; // The parameters are also the body
+                    $hasBody = true;
+                }
             }
 
             // Check HSTS - if so, rewrite the endpoint to use HTTPS
             if (static::isHSTS($endpoint)) {
-                $endpoint = str_replace('http://', 'https://', $endpoint);
-                \Idno\Core\Idno::site()->logging()->debug("HSTS Found, so endpoint call is now going to $endpoint");
+                // Only the URL's own scheme: an http:// inside the path or the query string is data
+                $endpoint = preg_replace('#^http://#i', 'https://', $endpoint, 1);
+                \Idno\Core\Idno::site()->logging()->debug("HSTS Found, so endpoint call is now going to " . self::loggableUrl($endpoint));
             }
 
-            curl_setopt($curl_handle, CURLOPT_URL, $endpoint);
-            curl_setopt($curl_handle, CURLOPT_CONNECTTIMEOUT, 5);
-            curl_setopt($curl_handle, CURLOPT_AUTOREFERER, true);
-            curl_setopt($curl_handle, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($curl_handle, CURLOPT_USERAGENT, "Idno https://idno.co");
-            curl_setopt($curl_handle, CURLOPT_RETURNTRANSFER, 1);
-            curl_setopt($curl_handle, CURLINFO_HEADER_OUT, 1);
-            curl_setopt($curl_handle, CURLOPT_HEADER, 1);
-            curl_setopt($curl_handle, CURLOPT_NOPROGRESS, 0);
-
-            if (isset($options['protocols'])) {
-                curl_setopt($curl_handle, CURLOPT_PROTOCOLS, $options['protocols']);
-                curl_setopt($curl_handle, CURLOPT_REDIR_PROTOCOLS, $options['protocols']);
-            }
-
-            // Connect to the given addresses, whatever the host name resolves to by now (an IP address needs no lookup)
-            $host = trim((string) parse_url($endpoint, PHP_URL_HOST), '[]');
-            if (!empty($options['resolve']) && !filter_var($host, FILTER_VALIDATE_IP)) {
-                $port = parse_url($endpoint, PHP_URL_PORT);
-                if (!$port) {
-                    $port = (strtolower((string) parse_url($endpoint, PHP_URL_SCHEME)) == 'https') ? 443 : 80;
-                }
-                $addresses = [];
-                foreach ($options['resolve'] as $address) {
-                    $addresses[] = (strpos($address, ':') !== false) ? '[' . $address . ']' : $address;
-                }
-                curl_setopt($curl_handle, CURLOPT_RESOLVE, [$host . ':' . $port . ':' . implode(',', $addresses)]);
-            }
-
-            // Allow unsafe ssl verify
-            if (!empty(\Idno\Core\Idno::site()->config()->disable_ssl_verify)) {
-                curl_setopt($curl_handle, CURLOPT_SSL_VERIFYPEER, 0);
-                curl_setopt($curl_handle, CURLOPT_SSL_VERIFYHOST, 0);
-            } else {
-                curl_setopt($curl_handle, CURLOPT_SSL_VERIFYPEER, 1);
-                curl_setopt($curl_handle, CURLOPT_SSL_VERIFYHOST, 2);
-            }
-
-            // If we're calling this function as a logged in user, then we need to store cookies in a cookiejar
-            if ($user = \Idno\Core\Idno::site()->session()->currentUser()) {
-                // Save cookie to user specific cookie jar, using some level of obfuscation
-                curl_setopt($curl_handle, CURLOPT_COOKIEJAR, \Idno\Core\Idno::site()->config()->cookie_jar . md5($user->getUUID() . \Idno\Core\Idno::site()->config()->site_secret));
-            }
-
-            // Set a maximum file size for downloads (ht: https://www.reddit.com/r/PHP/comments/641uud/is_there_any_easy_way_to_limit_curl_via_php_so_it/)
-            $sizeLimit = 1024 * 1024 * 10; // Default 10 MB
+            $sizeLimit = self::DEFAULT_MAX_DOWNLOAD;
             if (!empty(\Idno\Core\Idno::site()->config()->webservice_max_download)) {
-                $sizeLimit = \Idno\Core\Idno::site()->config()->webservice_max_download;
-            }
-
-            curl_setopt(
-                $curl_handle, CURLOPT_PROGRESSFUNCTION, function ($curl_handle, $totalBytes, $receivedBytes) use ($sizeLimit) {
-                    if ($totalBytes > $sizeLimit) {
-                        return 1; // return non-zero value to abort transfer
-                    }
-                }
-            );
-
-            // Proxy connection string provided
-            if (!empty(\Idno\Core\Idno::site()->config()->proxy_string)) {
-                curl_setopt($curl_handle, CURLOPT_PROXY, \Idno\Core\Idno::site()->config()->proxy_string);
-
-                // If proxy type not specified by command string (as some settings can't be), allow for proxy type to be passed.
-                if (!empty(\Idno\Core\Idno::site()->config()->proxy_type)) {
-                    $type = 0;
-                    switch (\Idno\Core\Idno::site()->config()->proxy_type) {
-
-                        case 'socks4':
-                        case 'CURLPROXY_SOCKS4':
-                            $type = CURLPROXY_SOCKS4;
-                            break;
-
-                        case 'socks5':
-                        case 'CURLPROXY_SOCKS5':
-                            $type = CURLPROXY_SOCKS5;
-                            break;
-
-                        case 'socks5-hostname':
-                        case 'CURLPROXY_SOCKS5_HOSTNAME':
-                            $type = 7;
-                            break; // Use proxy to resolve DNS, but this isn't defined in current versions of curl
-
-                        case 'http':
-                        case 'CURLPROXY_HTTP' :
-                        default :
-                            $type = CURLPROXY_HTTP;
-                            break;
-                    }
-
-                    curl_setopt($curl_handle, CURLOPT_PROXYTYPE, $type);
-                }
+                $sizeLimit = (int)\Idno\Core\Idno::site()->config()->webservice_max_download;
             }
 
             // Allow plugins and other services to extend headers, allowing for plugable authentication methods on calls
@@ -219,181 +220,424 @@ namespace Idno\Core {
                 }
                 $headers = array_merge($headers, $new_headers);
             }
+            $noHeaders = empty($headers);
 
-            if (!empty($headers) && is_array($headers)) {
-                curl_setopt($curl_handle, CURLOPT_HTTPHEADER, $headers);
+            // The headers as lines; a Content-Type among them is the caller's own.
+            $lines       = [];
+            $callerType  = null;
+            foreach (self::headerPairs($headers) as [$name, $value]) {
+                if (strtolower($name) === 'content-type') {
+                    $callerType = $value;
+                } else {
+                    $lines[] = $name . ': ' . $value;
+                }
             }
 
-            $maxredirect = (($options['follow_redirects'] ?? true) === false) ? 0 : null;
-            $buffer      = self::webservice_exec($curl_handle, $maxredirect);
-            $http_status = curl_getinfo($curl_handle, CURLINFO_HTTP_CODE);
+            // The body, and the Content-Type that goes with it. With none of its own, a POST is
+            // form-encoded; a PUT or DELETE claims a bare multipart/form-data when the request had no
+            // headers at all, and is form-encoded otherwise.
+            $body = null;
+            $sentType = $callerType;
+            $keptType = $callerType;
+            if ($hasBody) {
+                if ($callerType === null && $method !== 'POST' && $noHeaders) {
+                    $callerType = $keptType = 'multipart/form-data';
+                }
+                $fallbackType = $callerType ?? 'application/x-www-form-urlencoded';
+                try {
+                    if (is_array($payload) && !empty($payload)) {
+                        $form     = new FormDataPart(self::formFields($payload));
+                        $body     = $form->bodyToString();
+                        $boundary = $form->getPreparedHeaders()->get('Content-Type')->getBodyAsString();
+                        // A multipart Content-Type of the caller's gets the body's boundary; any other is theirs.
+                        $sentType = ($callerType === null || stripos($callerType, 'multipart/') === 0) ? $boundary : $callerType;
+                    } else {
+                        if (is_array($payload)) {
+                            $payload = null;
+                        }
+                        $body     = ($payload === null || $payload === false) ? null : (string)$payload;
+                        $sentType = $fallbackType;
+                    }
+                } catch (\Throwable $e) {
+                    $message = "The request could not be built: " . $e->getMessage();
+                    self::logFailure($endpoint, get_class($e));
+                    self::$lastRequest  = '';
+                    self::$lastResponse = '';
 
-            // Get HTTP Header / body
-            $header_size = curl_getinfo($curl_handle, CURLINFO_HEADER_SIZE);
-            $header      = substr($buffer, 0, $header_size);
-            $content     = substr($buffer, $header_size);
-
-            if ($error = curl_error($curl_handle)) {
-                \Idno\Core\Idno::site()->logging()->error('error send Webservice request', ['error' => $error]);
+                    return self::failure(0, $endpoint, $message);
+                }
             }
 
-            // See if we have a HSTS header and store
-            static::checkForHSTSHeader($endpoint, $header);
+            $url       = $endpoint;
+            $redirects = 0;
+            $blocks    = [];
+            try {
+                $client = self::client($remote);
+                while (true) {
+                    $requestLines = $lines;
+                    if ($sentType !== null) {
+                        $requestLines[] = 'Content-Type: ' . $sentType;
+                    }
+                    $options = ['max_redirects' => 0, 'headers' => $requestLines];
+                    if ($body !== null) {
+                        $options['body'] = $body;
+                    }
 
-            self::$lastRequest  = curl_getinfo($curl_handle, CURLINFO_HEADER_OUT);
+                    self::$lastRequest = self::describeRequest($method, $url, $requestLines, $body);
+                    $response          = $client->request($method, self::wireUrl($url), $options);
+                    $status            = $response->getStatusCode();
+                    $responseHeaders   = $response->getHeaders(false);
+
+                    $declared = $responseHeaders['content-length'][0] ?? null;
+                    if ($method !== 'HEAD' && $declared !== null && ctype_digit(trim($declared)) && (int)$declared > $sizeLimit) {
+                        $response->cancel();
+                        $error = "The response is larger than the download limit of $sizeLimit bytes (webservice_max_download).";
+                        self::logFailure($url, $error);
+                        self::$lastResponse = '';
+
+                        return self::failure($status, $url, $error);
+                    }
+
+                    $blocks[] = self::headerBlock($response, $status);
+
+                    $location = in_array($status, [301, 302, 303, 307, 308], true) ? ($responseHeaders['location'][0] ?? '') : '';
+                    if ($location === '') {
+                        break;
+                    }
+
+                    $response->cancel();
+                    if (!$followRedirects) {
+                        $error = 'The answer is a redirect, which this request does not follow.';
+                        self::logFailure($url, $error);
+                        self::$lastResponse = '';
+
+                        return self::failure($status, $url, $error);
+                    }
+                    if ($redirects >= self::MAX_REDIRECTS) {
+                        $error = 'Maximum (' . self::MAX_REDIRECTS . ') redirects followed.';
+                        self::logFailure($url, $error);
+                        self::$lastResponse = '';
+
+                        return self::failure($status, $url, $error);
+                    }
+                    ++$redirects;
+
+                    $next = self::resolveRedirect($url, $location);
+                    if (!preg_match('#^https?://#i', $next)) {
+                        $error = 'The redirect leads to a URL that is not http or https.';
+                        self::logFailure($url, $error);
+                        self::$lastResponse = '';
+
+                        return self::failure($status, $url, $error);
+                    }
+
+                    // What the next request sends: 301, 302 and 303 turn a POST into a GET and send
+                    // no body (a PUT or DELETE keeps its method and the caller's own Content-Type);
+                    // 307 and 308 send the same again.
+                    if ($status !== 307 && $status !== 308) {
+                        if ($method === 'POST') {
+                            $method = 'GET';
+                        }
+                        $body     = null;
+                        $sentType = $keptType;
+                    }
+                    if (self::origin($next) !== self::origin($url)) {
+                        $lines = array_values(array_filter($lines, static function (string $line): bool {
+                            return !in_array(strtolower(trim(explode(':', $line, 2)[0])), ['authorization', 'cookie', 'signature', 'x-idno-service-signature', 'dpop'], true);
+                        }));
+                    }
+                    $url = $next;
+                }
+
+                $content = '';
+                $cut     = false;
+                if ($method !== 'HEAD') {
+                    $content = BoundedBody::read($client, $response, $sizeLimit + 1);
+                    if (strlen($content) > $sizeLimit) {
+                        $content = substr($content, 0, $sizeLimit);
+                        $cut     = true;
+                    }
+                }
+            } catch (ExceptionInterface | \InvalidArgumentException $e) {
+                $error = $e->getMessage() !== '' ? $e->getMessage() : get_class($e);
+                self::logFailure($url, get_class($e));
+                self::$lastResponse = '';
+
+                return self::failure(0, $url, $error);
+            }
+
+            $header = implode('', $blocks);
+            $error  = '';
+            if ($cut) {
+                $error = "The response was cut off at the download limit of $sizeLimit bytes (webservice_max_download).";
+                self::logFailure($url, $error);
+            }
+
+            // HSTS state comes from the final response only, and speaks for the host that sent it
+            static::checkForHSTSHeader($url, (string) end($blocks));
+
             self::$lastResponse = $content;
 
-            $effective_url = curl_getinfo($curl_handle, CURLINFO_EFFECTIVE_URL);
-            $redirect_url  = curl_getinfo($curl_handle, CURLINFO_REDIRECT_URL);
-
-            curl_close($curl_handle);
-
             return [
-                'header' => $header,
-                'content' => $content,
-                'response' => $http_status,
-                'effective_url' => $effective_url,
-                'redirect_url' => $redirect_url,
-                'error' => $error,
+                'header'        => $header,
+                'content'       => $content,
+                'response'      => $status,
+                'effective_url' => $url,
+                'error'         => $error,
             ];
         }
 
         /**
-         * Send a web services request to a URL that was supplied by a remote party: a webmention
-         * source, an ActivityPub actor or inbox, a file to download, and so on.
-         *
-         * Works like send(), except that the URL must pass \Idno\Core\UrlValidator (HTTP or
-         * HTTPS, and a host that is not on this machine or its private network), and so must
-         * every URL the request is redirected to: redirects are followed here, one at a time,
-         * and each is checked before it is requested. The connection is made to the addresses
-         * that were checked.
-         *
-         * If a URL is refused, or there are more than MAX_REDIRECTS redirects, nothing more is
-         * requested and the result has 'response' => 0, empty 'content' and a message in 'error'.
-         *
-         * @param  string $verb     The verb to send the request with; one of POST, GET, DELETE, PUT, HEAD
-         * @param  string $endpoint The URI to send the request to
-         * @param  mixed  $params   Optionally, an array of parameters to send (keys are the parameter names), or the raw body text (depending on Content-Type)
-         * @param  array  $headers  Optionally, an array of headers to send with the request (keys are the header names)
-         * @return array
+         * The HTTP client for a request: the replacement given to useClient(), else the container's,
+         * fetched now (never kept: the container may rebuild it).
          */
-        static function safeSend($verb, $endpoint, $params = null, ?array $headers = null)
+        private static function client(bool $remote): HttpClientInterface
         {
-            $verb = strtolower($verb);
+            if ($remote) {
+                return self::$remoteClient ?? \Idno\Core\Idno::container()->get('idno.http_client.remote');
+            }
 
-            for ($redirects = 0; true; $redirects++) {
+            return self::$client ?? \Idno\Core\Idno::container()->get('idno.http_client');
+        }
 
-                $addresses = static::resolveSafeUrl($endpoint);
-                if (empty($addresses)) {
-                    return self::refused($endpoint, 'The URL is not allowed');
+        /**
+         * The caller's headers as [name, value] pairs, in order. A string key is a header name
+         * ('Content-Type' => 'x'); an integer key is a full line ('Name: value'). A line with no colon,
+         * and a header with no value ('Expect:', which curl used to read as "remove this header"), are
+         * not sent.
+         *
+         * @return list<array{string, string}>
+         */
+        private static function headerPairs($headers): array
+        {
+            $pairs = [];
+            if (empty($headers) || !is_array($headers)) {
+                return $pairs;
+            }
+            foreach ($headers as $key => $value) {
+                if (is_int($key)) {
+                    if (!is_string($value) || strpos($value, ':') === false) {
+                        continue;
+                    }
+                    [$name, $value] = explode(':', $value, 2);
+                    $values         = [$value];
+                } else {
+                    $name   = (string)$key;
+                    $values = is_array($value) ? $value : [$value];
                 }
-
-                $result = self::send(
-                    $verb, $endpoint, $params, $headers, [
-                        'follow_redirects' => false,
-                        'protocols' => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-                        'resolve' => $addresses,
-                    ]
-                );
-
-                if (!in_array($result['response'], [301, 302, 303, 307, 308]) || empty($result['redirect_url'])) {
-                    return $result;
-                }
-                if ($redirects >= self::MAX_REDIRECTS) {
-                    return self::refused($endpoint, 'Too many redirects');
-                }
-
-                // Repeat the request at the new address the way curl does when it follows a redirect
-                // itself: a GET or HEAD stays as it is; anything else is sent again as it was after
-                // a 307 or 308, and a POST becomes a GET after a 301, 302 or 303.
-                $endpoint = $result['redirect_url'];
-                if ($verb == 'get' || $verb == 'head') {
-                    $params = null; // They were part of the first address
-                } else if ($result['response'] == 303 || ($verb == 'post' && $result['response'] < 303)) {
-                    $verb = 'get';
-                    $params = null;
+                $name = trim($name);
+                foreach ($values as $one) {
+                    if (!is_scalar($one) && !($one instanceof \Stringable)) {
+                        continue;
+                    }
+                    $one = trim((string)$one);
+                    if ($name !== '' && $one !== '') {
+                        $pairs[] = [$name, $one];
+                    }
                 }
             }
+
+            return $pairs;
         }
 
         /**
-         * The IP addresses to connect to for a URL that safeSend() is about to request, or an
-         * empty array if the URL must not be requested.
+         * The fields of a multipart body: text for a scalar, a part for a WebserviceFile, nested
+         * arrays kept (name[key]).
          *
-         * @param  string $url
-         * @return string[]
+         * @return array<array-key, mixed>
          */
-        protected static function resolveSafeUrl($url)
+        private static function formFields(array $params): array
         {
-            return \Idno\Core\UrlValidator::safeAddresses($url);
+            $fields = [];
+            foreach ($params as $key => $value) {
+                if ($value instanceof \Idno\Core\WebserviceFile) {
+                    $fields[$key] = $value->getDataPart();
+                } elseif ($value instanceof DataPart) {
+                    $fields[$key] = $value;
+                } elseif (is_array($value)) {
+                    $fields[$key] = self::formFields($value);
+                } elseif (is_bool($value)) {
+                    $fields[$key] = $value ? '1' : '';
+                } elseif ($value === null || is_scalar($value) || $value instanceof \Stringable) {
+                    $fields[$key] = (string)$value;
+                }
+            }
+
+            return $fields;
         }
 
         /**
-         * The result of a safeSend() request that was not made
-         *
-         * @param  string $endpoint
-         * @param  string $error
-         * @return array
+         * The status line and headers of a response, as it sent them, ending with a blank line.
          */
-        private static function refused($endpoint, $error)
+        private static function headerBlock(ResponseInterface $response, int $status): string
         {
-            \Idno\Core\Idno::site()->logging()->warning('Webservice: ' . $error . ', not requesting ' . $endpoint);
-
-            return [
-                'header' => '',
-                'content' => '',
-                'response' => 0,
-                'effective_url' => $endpoint,
-                'redirect_url' => '',
-                'error' => $error,
-            ];
-        }
-
-        /**
-         * Wrapper for curl_exec
-         *
-         * @param  $ch
-         * @param  null $maxredirect
-         * @return bool|mixed
-         */
-        static function webservice_exec($ch, &$maxredirect = null)
-        {
-
-            $mr           = $maxredirect === null ? 5 : intval($maxredirect);
-            $open_basedir = ini_get('open_basedir');
-
-            if (empty($open_basedir)
-                && !filter_var(ini_get('safe_mode'), FILTER_VALIDATE_BOOLEAN)
-            ) {
-
-                curl_setopt($ch, CURLOPT_FOLLOWLOCATION, $mr > 0);
-                curl_setopt($ch, CURLOPT_MAXREDIRS, $mr);
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-
+            $raw   = array_map(static fn($line): string => rtrim((string)$line, "\r\n"), (array)$response->getInfo('response_headers'));
+            $start = null;
+            foreach ($raw as $index => $line) {
+                if (preg_match('#^HTTP/\d#', $line)) {
+                    $start = $index;
+                }
+            }
+            if ($start !== null) {
+                $lines = array_slice($raw, $start);
             } else {
-
-                curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
-
+                $reason = \Symfony\Component\HttpFoundation\Response::$statusTexts[$status] ?? '';
+                $lines  = array_merge([rtrim("HTTP/1.1 $status $reason")], $raw);
             }
 
-            try {
-                return curl_exec($ch);
-            } catch (\Exception $e) {
-                \Idno\Core\Idno::site()->logging()->error('error sending Webservice request', ['error' => $e]);
-
-                return false;
-            }
+            return implode("\r\n", $lines) . "\r\n\r\n";
         }
 
         /**
-         * Send a web services HEAD request to a specified URI endpoint
+         * The URL as it goes to the HTTP client: every byte outside ASCII after the authority (the path, the query
+         * and the fragment) percent-encoded. A caller may give an address with its path as typed (`/2026/привет`),
+         * and the client reads the URL with parse_url(), which replaces some of those bytes (0x80 to 0x9f, among
+         * them) with an underscore: another address is requested. Encoding them says exactly what was meant; an
+         * address that is already encoded is unchanged. The scheme and the authority (user information, host and
+         * port) are left byte for byte, so the client turns an internationalised host into its punycode form
+         * itself. A string with no `scheme://authority` is encoded whole.
+         */
+        private static function wireUrl(string $url): string
+        {
+            $encode = static fn (string $part): string => (string)preg_replace_callback('/[\x80-\xff]/', static fn (array $byte): string => sprintf('%%%02X', ord($byte[0])), $part);
+
+            if (preg_match('~^([A-Za-z][A-Za-z0-9+.-]*://[^/?#]*)(.*)$~s', $url, $parts) !== 1) {
+                return $encode($url);
+            }
+
+            return $parts[1] . $encode($parts[2]);
+        }
+
+        /**
+         * The request line and headers Idno sent, rebuilt for getLastRequest(). The value of a
+         * credential header is never in it.
+         *
+         * @param list<string> $lines
+         */
+        private static function describeRequest(string $method, string $url, array $lines, ?string $body): string
+        {
+            $parts  = parse_url($url) ?: [];
+            $target = ($parts['path'] ?? '/') . (isset($parts['query']) ? '?' . $parts['query'] : '');
+            $host   = ($parts['host'] ?? '') . (isset($parts['port']) ? ':' . $parts['port'] : '');
+
+            $text = "$method $target HTTP/1.1\r\nHost: $host\r\nUser-Agent: " . HttpClientFactory::USER_AGENT . "\r\n";
+            foreach ($lines as $line) {
+                [$name, $value] = array_map('trim', explode(':', $line, 2)) + [1 => ''];
+                if (strtolower($name) === 'user-agent') {
+                    $text = preg_replace('/User-Agent: [^\r]*\r\n/', '', $text, 1);
+                }
+                $text .= $name . ': ' . (in_array(strtolower($name), self::SECRET_HEADERS, true) ? '[redacted]' : $value) . "\r\n";
+            }
+            if ($body !== null) {
+                $text .= 'Content-Length: ' . strlen($body) . "\r\n";
+            }
+
+            return $text . "\r\n";
+        }
+
+        /**
+         * One error line for a failed request: a fixed reason (or the class of the exception, never its
+         * message, which can quote the address with its query and credentials) and the URL as scheme,
+         * host and path only. Never a header or a body.
+         */
+        private static function logFailure(string $url, string $reason): void
+        {
+            \Idno\Core\Idno::site()->logging()->error('Webservice request failed: ' . $reason . ': ' . self::loggableUrl($url));
+        }
+
+        /**
+         * The URL reduced to scheme, host and path (no port, query, fragment or credentials), control
+         * characters replaced, at most 200 bytes; '[unparseable address]' when it has no scheme and host.
+         */
+        private static function loggableUrl(string $url): string
+        {
+            $parts = parse_url(trim($url));
+            if (!is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
+                return '[unparseable address]';
+            }
+            $text = $parts['scheme'] . '://' . $parts['host'] . ($parts['path'] ?? '');
+
+            return substr((string)preg_replace('/[^\x21-\x7E]/', '?', $text), 0, 200);
+        }
+
+        /**
+         * "scheme://host:port" of a URL, lower case, the port by default for the scheme.
+         */
+        private static function origin(string $url): string
+        {
+            $parts  = parse_url($url) ?: [];
+            $scheme = strtolower($parts['scheme'] ?? '');
+
+            return $scheme . '://' . strtolower($parts['host'] ?? '') . ':' . ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+        }
+
+        /**
+         * The URL a Location header points to, from the URL that answered with it.
+         */
+        private static function resolveRedirect(string $base, string $location): string
+        {
+            $location = trim($location);
+            if (($hash = strpos($location, '#')) !== false) {
+                $location = substr($location, 0, $hash);
+            }
+            if (preg_match('#^[a-z][a-z0-9+.-]*:#i', $location)) {
+                return $location;
+            }
+
+            $parts     = parse_url($base) ?: [];
+            $scheme    = $parts['scheme'] ?? 'http';
+            $authority = ($parts['host'] ?? '') . (isset($parts['port']) ? ':' . $parts['port'] : '');
+            if (strpos($location, '//') === 0) {
+                return $scheme . ':' . $location;
+            }
+
+            $basePath = $parts['path'] ?? '/';
+            $query    = '';
+            if (($mark = strpos($location, '?')) !== false) {
+                $query    = substr($location, $mark);
+                $location = substr($location, 0, $mark);
+            } elseif ($location === '') {
+                $query = isset($parts['query']) ? '?' . $parts['query'] : '';
+            }
+
+            if ($location === '') {
+                $path = $basePath;
+            } elseif ($location[0] === '/') {
+                $path = $location;
+            } else {
+                $path = substr($basePath, 0, (int)strrpos($basePath, '/') + 1) . $location;
+            }
+
+            $segments = [];
+            foreach (explode('/', $path) as $segment) {
+                if ($segment === '..') {
+                    if (count($segments) > 1) {
+                        array_pop($segments);
+                    }
+                } elseif ($segment !== '.') {
+                    $segments[] = $segment;
+                }
+            }
+            $last = basename($path);
+            $path = implode('/', $segments);
+            if ($last === '.' || $last === '..') {
+                $path .= '/';
+            }
+
+            return $scheme . '://' . $authority . ($path === '' ? '/' : $path) . $query;
+        }
+
+        /**
+         * Send a web services HEAD request to a specified URI endpoint. The result has headers and no content.
          *
          * @param  string $endpoint The URI to send the HEAD request to
          * @param  array  $params   Optionally, an array of parameters to send (keys are the parameter names)
-         * @param  array  $headers  Optionally, an array of headers to send with the request (keys are the header names)
-         * @return array
+         * @param  array  $headers  Optionally, an array of headers to send with the request: 'Name: value' lines, or Name => value
+         * @return array The result: `response` (the HTTP status, or 0 when nothing came back), `header` (the raw
+         *               header block), `content` (the body), `effective_url` (the address after redirects) and
+         *               `error` (empty on success, otherwise why the request failed).
          */
-        static function head($endpoint, array $params = null, array $headers = null)
+        static function head($endpoint, ?array $params = null, ?array $headers = null)
         {
             return self::send('head', $endpoint, $params, $headers);
         }
@@ -403,10 +647,12 @@ namespace Idno\Core {
          *
          * @param  string $endpoint The URI to send the PUT request to
          * @param  mixed  $params   Optionally, an array of parameters to send (keys are the parameter names), or the raw body text (depending on Content-Type)
-         * @param  array  $headers  Optionally, an array of headers to send with the request (keys are the header names)
-         * @return array
+         * @param  array  $headers  Optionally, an array of headers to send with the request: 'Name: value' lines, or Name => value
+         * @return array The result: `response` (the HTTP status, or 0 when nothing came back), `header` (the raw
+         *               header block), `content` (the body), `effective_url` (the address after redirects) and
+         *               `error` (empty on success, otherwise why the request failed).
          */
-        static function put($endpoint, $params = null, array $headers = null)
+        static function put($endpoint, $params = null, ?array $headers = null)
         {
             return self::send('put', $endpoint, $params, $headers);
         }
@@ -415,20 +661,24 @@ namespace Idno\Core {
          * Send a web services DELETE request to a specified URI endpoint
          *
          * @param  string $endpoint The URI to send the DELETE request to
-         * @param  array  $params   Optionally, an array of parameters to send (keys are the parameter names)
-         * @param  array  $headers  Optionally, an array of headers to send with the request (keys are the header names)
-         * @return array
+         * @param  array  $params   Optionally, an array of parameters to send (keys are the parameter names). They go in the query and in the body.
+         * @param  array  $headers  Optionally, an array of headers to send with the request: 'Name: value' lines, or Name => value
+         * @return array The result: `response` (the HTTP status, or 0 when nothing came back), `header` (the raw
+         *               header block), `content` (the body), `effective_url` (the address after redirects) and
+         *               `error` (empty on success, otherwise why the request failed).
          */
-        static function delete($endpoint, array $params = null, array $headers = null)
+        static function delete($endpoint, ?array $params = null, ?array $headers = null)
         {
             return self::send('delete', $endpoint, $params, $headers);
         }
 
         /**
          * Replacement for file_get_contents for retrieving remote files.
-         * Essentially a wrapper for self::get()
+         * Essentially a wrapper for self::get(). Use safeFileGetContents() for an address someone
+         * else supplied.
          *
-         * @param type $url
+         * @param  string $url
+         * @return string|false The body, or false when the request failed.
          */
         static function file_get_contents($url)
         {
@@ -442,17 +692,17 @@ namespace Idno\Core {
         }
 
         /**
-         * Like file_get_contents(), for an address that somebody else supplied: it is fetched
-         * with safeSend(), so it and every redirect must be a public address.
+         * Exactly file_get_contents(), for a URL a remote party supplied or a member typed: the request
+         * goes through the client that refuses private networks on every redirect (see safeSend()).
          *
          * @param  string $url
-         * @return string|false The page, or false if it was refused or could not be fetched
+         * @return string|false The body, or false when the request failed or was refused
          */
-        static function safeFileGetContents($url)
+        public static function safeFileGetContents($url)
         {
             $result = self::safeSend('get', $url);
 
-            if (!empty($result['response']) && empty($result['error'])) {
+            if (!empty($result) && ($result['error'] == "")) {
                 return $result['content'];
             }
 
@@ -461,49 +711,38 @@ namespace Idno\Core {
 
         /**
          * Identical to Webservice::file_get_contents(), except that this function returns the full context - headers and all.
+         * Redirects are followed by send(); a request that fails (too many redirects included) is its
+         * failed result, never an exception.
          *
-         * @param type $url
+         * @param  string $url
+         * @return array The same result array as send().
          */
         static function file_get_contents_ex($url)
         {
-            $result = self::get($url);
-
-            // Checking for redirects (HTTP codes 301 and 302)
-            $redirect_count = 0;
-            while (($result['response'] == 302) || ($result['response'] == 301)) {
-                $redirect_count += 1;
-                if ($redirect_count >= 3) {
-                    // We have followed 3 redirections already…
-                    // This may be a redirect loop so we'd better drop it already.
-                    return false;
-                }
-                // The redirection URL is the "location" field of the header
-                $headers = http_parse_headers($result['header']);
-                $headers = array_change_key_case($headers, CASE_LOWER); // Ensure standardised header array keys
-                $result  = self::get($headers["location"]);
-            }
-
-            return $result;
+            return self::get($url);
         }
 
         /**
          * Send a web services GET request to a specified URI endpoint
          *
          * @param  string $endpoint The URI to send the GET request to
-         * @param  array  $params   Optionally, an array of parameters to send (keys are the parameter names)
-         * @param  array  $headers  Optionally, an array of headers to send with the request (keys are the header names)
-         * @return array
+         * @param  array  $params   Optionally, an array of parameters to add to the query string (keys are the parameter names)
+         * @param  array  $headers  Optionally, an array of headers to send with the request: 'Name: value' lines, or Name => value
+         * @return array The result: `response` (the HTTP status, or 0 when nothing came back), `header` (the raw
+         *               header block), `content` (the body), `effective_url` (the address after redirects) and
+         *               `error` (empty on success, otherwise why the request failed).
          */
-        static function get($endpoint, array $params = null, array $headers = null)
+        static function get($endpoint, ?array $params = null, ?array $headers = null)
         {
             return self::send('get', $endpoint, $params, $headers);
         }
 
         /**
-         * Take a URL, check for a schema and add one if necessary
+         * Take a URL, check for a schema and add one if necessary: `example.com/page` becomes
+         * `http://example.com/page`. A value that already holds a colon or `//` is returned as it is.
          *
-         * @param  $url
-         * @return string|bool
+         * @param  string $url
+         * @return string|false False for an empty value.
          */
         static function sanitizeURL($url)
         {
@@ -521,8 +760,8 @@ namespace Idno\Core {
         /**
          * Takes a query array and flattens it for use in a POST request (etc)
          *
-         * @param  $params
-         * @return string
+         * @param  array|string $params
+         * @return string The query string for a non-empty array, or the value as given for anything else.
          */
         static function flattenArrayToQuery($params)
         {
@@ -534,7 +773,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves the last HTTP request sent by the service client
+         * Retrieves the last HTTP request sent by the service client: the request line and the headers
+         * Idno sent, rebuilt (not a byte-exact copy of the wire). The value of an Authorization,
+         * Proxy-Authorization, Cookie or Signature header is replaced by [redacted].
          *
          * @return string
          */
@@ -544,7 +785,7 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieves the last HTTP response sent to the service client
+         * Retrieves the body of the last HTTP response the service client received
          *
          * @return string
          */
@@ -554,10 +795,12 @@ namespace Idno\Core {
         }
 
         /**
-         * Converts an "@" formatted file string into a CurlFile
+         * Converts an "@" formatted file string (`@/path/file.jpg;filename=a.jpg;type=image/jpeg`)
+         * into a CurlFile.
          *
-         * @param  type $fileuploadstring
-         * @return CURLFile|false
+         * @param  string $fileuploadstring
+         * @return \CURLFile|false False when the string does not start with "@" or the file does not exist.
+         * @throws \Idno\Exceptions\ConfigurationException When PHP has no CURLFile class.
          */
         static function fileToCurlFile($fileuploadstring)
         {
@@ -601,8 +844,9 @@ namespace Idno\Core {
         /**
          * Wrapper function to encode a value for use in web services.
          * This way if we change the algorithm, there's no need to change the whole codebase.
+         * Today it is URL-safe base64 (see base64UrlEncode()).
          *
-         * @param  $string
+         * @param  string $string
          * @return string
          */
         static function encodeValue($string)
@@ -613,8 +857,9 @@ namespace Idno\Core {
         /**
          * Wrapper function to decode a value for use in web services.
          * This way if we change the algorithm, there's no need to change the whole codebase.
+         * The reverse of encodeValue().
          *
-         * @param  $string
+         * @param  string $string
          * @return string
          */
         static function decodeValue($string)
@@ -623,9 +868,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Utility method to produce URL safe base64 encoding.
+         * Utility method to produce URL safe base64 encoding: `+`, `/` and `=` become `-`, `_` and `,`.
+         * Note the padding character is a comma, not the `=` or omission other URL-safe base64 uses, so
+         * the output is read back only by base64UrlDecode().
          *
-         * @param  type $string
+         * @param  string $string
          * @return string
          */
         static function base64UrlEncode($string)
@@ -634,9 +881,9 @@ namespace Idno\Core {
         }
 
         /**
-         * Utility method to decode URL safe base64 encoding.
+         * Utility method to decode URL safe base64 encoding made by base64UrlEncode().
          *
-         * @param  type $string
+         * @param  string $string
          * @return string
          */
         static function base64UrlDecode($string)
@@ -645,18 +892,39 @@ namespace Idno\Core {
         }
 
         /**
-         * Check whether a given url has valid HSTS stored for it
+         * The key HSTS state is kept under: the URL's host in lower case; null when there is no host, or it
+         * is an IP address (IPv4, or IPv6 in brackets), which HSTS never applies to (RFC 6797, 8.1).
+         */
+        private static function hstsHost($url): ?string
+        {
+            $host = parse_url((string) $url, PHP_URL_HOST);
+            if (!is_string($host) || $host === '') {
+                return null;
+            }
+            $host = strtolower($host);
+            if (filter_var(trim($host, '[]'), FILTER_VALIDATE_IP) !== false) {
+                return null;
+            }
+
+            return $host;
+        }
+
+        /**
+         * Check whether a given url has valid HSTS stored for it: whether the host sent a
+         * Strict-Transport-Security header over https recently enough that its max-age has not run out.
+         * send() rewrites such an address to https before it asks. An IP address never has HSTS.
          *
-         * @todo  Handle includeSubDomains
-         * @param type $url
+         * @todo   Handle includeSubDomains
+         * @param  string $url
+         * @return bool
          */
         public static function isHSTS($url)
         {
 
             // Get the domain
-            $domain = parse_url($url, PHP_URL_HOST);
+            $domain = static::hstsHost($url);
 
-            if (empty($domain)) {
+            if ($domain === null) {
                 return false;
             }
 
@@ -666,20 +934,27 @@ namespace Idno\Core {
 
                 if ($status = $cache->load($domain)) {
 
-                    if ($status = unserialize($status)) {
+                    $stored = is_string($status) ? unserialize($status, ['allowed_classes' => false]) : false;
+                    if (!is_array($stored) || !isset($stored['stored_ts'], $stored['max-age'])) {
+                        // Not an entry this code wrote: forget it
+                        $cache->delete($domain);
 
-                        \Idno\Core\Idno::site()->logging()->debug("$domain has previously had HSTS");
-
-                        $return = true;
-
-                        // Check max-age
-                        if (time() > ($status['stored_ts'] + $status['max-age'])) {
-                            \Idno\Core\Idno::site()->logging()->debug("HSTS header has expired");
-                            $return = false;
-                        }
-
-                        return $return;
+                        return false;
                     }
+
+                    $status = $stored;
+
+                    \Idno\Core\Idno::site()->logging()->debug("$domain has previously had HSTS");
+
+                    $return = true;
+
+                    // Check max-age
+                    if (time() > ($status['stored_ts'] + $status['max-age'])) {
+                        \Idno\Core\Idno::site()->logging()->debug("HSTS header has expired");
+                        $return = false;
+                    }
+
+                    return $return;
 
                 }
 
@@ -690,26 +965,28 @@ namespace Idno\Core {
 
         /**
          * Parse out HSTS headers, and if a url has HSTS headers, that status is cached.
+         * Only the header block of the final response of a request counts, and only when its URL is https
+         * (RFC 6797, 8.1: a header received over plain http is ignored); the state is recorded for that
+         * URL's host. A header with no valid max-age is ignored; max-age=0 removes the host's entry.
          *
          * @param string       $url     The endpoint url
-         * @param string|array $headers
+         * @param string|array $headers The response's header block, as lines or as one string
          */
         public static function checkForHSTSHeader($url, $headers)
         {
 
             \Idno\Core\Idno::site()->logging()->debug("Checking for HSTS headers");
 
+            if (strtolower((string) parse_url((string) $url, PHP_URL_SCHEME)) !== 'https') {
+                return;
+            }
+
             if (!is_array($headers)) {
                 $headers = explode("\n", $headers);
             }
 
-            if (static::isHSTS($url)) {
-                \Idno\Core\Idno::site()->logging()->debug("Valid HSTS found, no need to store");
-                return; // Valid HSTS already availible, no need to parse headers
-            }
-
             $status = null;
-            \Idno\Core\Idno::site()->logging()->debug("Valid HSTS found, no need to store", $headers);
+            \Idno\Core\Idno::site()->logging()->debug("Checking " . count($headers) . " response header lines for HSTS");
             // Parse out
             if (!empty($headers)) {
                 foreach ($headers as $line) {
@@ -718,10 +995,11 @@ namespace Idno\Core {
 
                         \Idno\Core\Idno::site()->logging()->debug("HSTS headers found in response");
 
-                        $max_age = 0;
-                        if (preg_match('/max-age=([0-9]+)/', $line, $matches)) {
-                            $max_age = (int)$matches[1];
+                        // Without a max-age (or with one that is not a number) the header is invalid: ignored
+                        if (!preg_match('/max-age\s*=\s*"?([0-9]+)"?/i', $line, $matches)) {
+                            continue;
                         }
+                        $max_age = (int)$matches[1];
 
                         $includesubdomains = false;
                         if (stripos($line, 'includeSubDomains')!==false) {
@@ -740,17 +1018,33 @@ namespace Idno\Core {
                 }
             }
 
-            // Cache status
-            if (!empty($status)) {
-
-                $cache = \Idno\Core\Idno::site()->cache();
-
-                if (!empty($cache)) {
-                    \Idno\Core\Idno::site()->logging()->debug("Caching result for " . parse_url($url, PHP_URL_HOST));
-
-                    $cache->store(parse_url($url, PHP_URL_HOST), serialize($status));
-                }
+            if (empty($status)) {
+                return;
             }
+
+            $host  = static::hstsHost($url);
+            $cache = \Idno\Core\Idno::site()->cache();
+
+            if ($host === null || empty($cache)) {
+                return;
+            }
+
+            // A max-age of 0 tells the client to forget the host (RFC 6797, 6.1.1)
+            if ($status['max-age'] <= 0) {
+                \Idno\Core\Idno::site()->logging()->debug("HSTS max-age is 0, forgetting $host");
+                $cache->delete($host);
+                return;
+            }
+
+            if (static::isHSTS($url)) {
+                \Idno\Core\Idno::site()->logging()->debug("Valid HSTS found, no need to store");
+                return; // Valid HSTS already availible, no need to store it again
+            }
+
+            \Idno\Core\Idno::site()->logging()->debug("Caching result for $host");
+
+            // The entry lives in the cache for its max-age (at most a year); isHSTS() also checks it when reading
+            $cache->store($host, serialize($status), min($status['max-age'], 31536000));
         }
     }
 

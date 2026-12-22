@@ -1,0 +1,35 @@
+<div class="idno-portfolio-form-page">
+<h1 class="idno-portfolios-title">New portfolio</h1>
+<form class="idno-portfolio-form" action="{site}/portfolio/edit" method="post">
+<div class="idno-portfolio-field form-group">
+<label class="idno-label" for="portfolio-name">Name</label>
+<input class="idno-input" type="text" id="portfolio-name" name="name" required maxlength="100" value="" placeholder="My best reporting" autofocus>
+</div>
+<div class="idno-portfolio-field form-group">
+<label class="idno-label" for="portfolio-description">Description</label>
+<textarea class="idno-textarea" id="portfolio-description" name="description" rows="4" maxlength="2000" placeholder="What this collection is and why you chose these pieces (optional)">A description
+on two lines</textarea>
+</div>
+<fieldset class="idno-portfolio-field idno-portfolio-status-field">
+<legend class="idno-label">Who can see it</legend>
+<label class="idno-portfolio-choice">
+<input type="radio" name="publish_status" value="draft" checked>
+<span><strong>Draft</strong>
+<span class="idno-portfolio-choice-help">Only you can see it</span></span>
+</label>
+<label class="idno-portfolio-choice">
+<input type="radio" name="publish_status" value="published">
+<span><strong>Published</strong>
+<span class="idno-portfolio-choice-help">Anyone can see it, and it is listed on your profile</span></span>
+</label>
+</fieldset>
+<span class="known-security-token" hidden id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="portfolio/edit" />
+<div class="idno-portfolio-actions">
+<button type="submit" class="idno-btn idno-btn-primary">Create portfolio</button>
+<a class="idno-btn idno-btn-ghost" href="https://example.com/profile/ada/portfolios">Cancel</a>
+</div>
+</form>
+</div>

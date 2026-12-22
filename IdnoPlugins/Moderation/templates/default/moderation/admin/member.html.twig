@@ -1,0 +1,72 @@
+{#- A member's moderation record: reports about them, what was done, their own use of reporting, and ban and lift ban. Administrators only. -#}
+{{ idno_include('moderation/admin/header', {tab: 'member', open_count: open_count, banned_count: banned_count}) }}
+<div class="mod-wide mod-member-page">
+    <div class="mod-card mod-member-head">
+        {% if icon %}<img class="mod-avatar mod-avatar-lg" src="{{ icon|http_url }}" alt="">{% endif %}
+        <div>
+            <h2 class="mod-case-title">{{ name }}</h2>
+            <p class="mod-muted">@{{ handle }} · {{ t('Member since %s', [since|local_date('j M Y')]) }}{% if profile %} · <a href="{{ profile|http_url }}">{{ t('Profile') }}</a>{% endif %}</p>
+            <p>
+                {% if banned %}<span class="mod-pill mod-pill-urgent">{{ t('Banned') }}</span>{% endif %}
+                {% if is_admin %}<span class="mod-pill">{{ t('Administrator') }}</span>{% endif %}
+                <span class="mod-muted">{{ t('Reports filed: %d · dismissed: %d', [record.filed, record.dismissed]) }}</span>
+            </p>
+        </div>
+    </div>
+
+    {% if banned %}
+    <div class="mod-card">
+        <h3 class="mod-card-title">{{ t('Banned on %s', [ban.time|local_date('j M Y, H:i')]) }}{% if ban.by %} {{ t('by %s', [ban.by]) }}{% endif %}</h3>
+        <p>{% if ban.reason %}{{ ban.reason|nl2br }}{% else %}<span class="mod-muted">{{ t('No reason recorded') }}</span>{% endif %}</p>
+        {% if hidden %}<p class="mod-muted">{{ t('Their profile and posts are hidden.') }}</p>{% endif %}
+        <form method="post" action="{{ url|http_url }}" data-close-label="{{ t('Close') }}" data-cancel-label="{{ t('Cancel') }}"
+              data-mod-confirm-title="{{ t('Lift the ban on %s?', [name]) }}"
+              data-mod-confirm-text="{{ t('They will be able to sign in and post again, and any posts the ban hid will come back. They get an email saying so.') }}"
+              data-mod-confirm-button="{{ t('Lift ban') }}" data-mod-confirm-plain>
+            <input type="hidden" name="action" value="unban">
+            {{ form_token(url) }}
+            <button type="submit" class="mod-btn">{{ t('Lift ban') }}</button>
+        </form>
+    </div>
+    {% elseif not is_self %}
+    <details class="mod-ban">
+        <summary class="mod-btn mod-btn-danger">{{ t('Ban %s…', [name]) }}</summary>
+        <form method="post" action="{{ url|http_url }}" class="mod-card mod-ban-form">
+            <h3>{{ t('Ban %s?', [name]) }}</h3>
+            <p>{{ t('%s will be signed out everywhere right away and will not be able to sign in or post. Their API key and connected apps stop working, and their profile stops being served to other servers.', [name]) }}</p>
+            <label class="mod-check"><input type="checkbox" name="hide_all" value="1"> <span><strong>{{ t('Also hide everything they have posted') }}</strong><small>{{ t('Their profile and posts disappear for everyone but moderators. Lifting the ban brings them back.') }}</small></span></label>
+            <label class="mod-label" for="mod-ban-reason">{{ t('Reason') }} <span class="mod-muted">{{ t('(only moderators see this)') }}</span></label>
+            <textarea id="mod-ban-reason" class="mod-textarea" name="ban_reason" rows="2" maxlength="2000"></textarea>
+            <label class="mod-check"><input type="checkbox" name="notify" value="1" checked> <span>{{ t('Email them to say their account was banned') }}</span></label>
+            <input type="hidden" name="action" value="ban">
+            {{ form_token(url) }}
+            <div class="mod-ban-buttons"><button type="submit" class="mod-btn mod-btn-danger">{{ t('Ban %s', [name]) }}</button></div>
+        </form>
+    </details>
+    {% endif %}
+
+    <h3 class="mod-section">{{ t('Reports about %s (%d)', [name, cases|length]) }}</h3>
+    {% if cases is empty %}
+    <div class="mod-empty"><strong>{{ t('No reports.') }}</strong><span>{{ t('Nobody has reported this member or anything they posted.') }}</span></div>
+    {% else %}
+    <div class="mod-card mod-table-card">
+        <table class="mod-table">
+            <thead><tr><th scope="col">{{ t('What') }}</th><th scope="col">{{ t('Reasons') }}</th><th scope="col">{{ t('Reported') }}</th><th scope="col">{{ t('Outcome') }}</th></tr></thead>
+            <tbody>
+            {%- for item in cases %}
+                <tr>
+                    <td><a href="{{ item.url|http_url }}"><strong>{{ item.title }}</strong></a>{% if item.excerpt %}<small>{{ item.excerpt }}</small>{% endif %}</td>
+                    <td>{% for pill in item.reasons %}<span class="mod-pill{% if pill.urgent %} mod-pill-urgent{% endif %}">{{ pill.label }}</span> {% endfor %}</td>
+                    <td>{{ item.when|local_date('j M Y') }}</td>
+                    <td>{{ item.open ? t('Unresolved') : item.outcome }}</td>
+                </tr>
+            {%- endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    {% if log is not empty %}
+    <h3 class="mod-section">{{ t('History') }}</h3>
+    <div class="mod-card">{{ idno_include('moderation/admin/log', {entries: log}) }}</div>
+    {% endif %}
+</div>

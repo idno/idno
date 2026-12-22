@@ -1,0 +1,22 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "%d star"
+msgid_plural "%d stars"
+msgstr[0] "%d étoile"
+msgstr[1] "%d étoiles"
+
+msgid "%2$s has %1$d star"
+msgid_plural "%2$s has %1$d stars"
+msgstr[0] "%2$s a %1$d étoile"
+msgstr[1] "%2$s a %1$d étoiles"
+
+msgid "Misfit %s"
+msgstr "Raté %s %s"
+
+msgid "%d misfit %s"
+msgid_plural "%d misfits %s"
+msgstr[0] "%d raté %s %s"
+msgstr[1] "%d ratés %s %s"

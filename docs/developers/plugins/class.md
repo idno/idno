@@ -1,152 +1,144 @@
 # The plugin class
 
-After this page you will know which methods of your plugin's main class Idno calls, in what order, and what
-belongs in each.
-
 ## Name, namespace and inheritance
 
-The main class must be called `Main`, live in the namespace `IdnoPlugins\PluginName`, and extend
-`\Idno\Common\Plugin`. For a plugin called Banana, in `IdnoPlugins/Banana/Main.php`:
+The main plugin class must be called `Main`, sit in the `IdnoPlugins\PluginName` namespace, where `PluginName` is the name of your plugin, and extend `\Idno\Common\Plugin`.
 
-```php
-<?php
+A plugin called Banana has this `IdnoPlugins/Banana/Main.php`:
 
-namespace IdnoPlugins\Banana {
+     namespace IdnoPlugins\Banana {
+        class Main extends \Idno\Common\Plugin {
+        }
+     }
 
-    class Main extends \Idno\Common\Plugin
+That is all a working plugin needs. A plugin that only adds or replaces templates can stop here.
+
+Idno creates `Main` when the plugin is enabled, and keeps it for the request. The container does not build it, so its constructor takes no arguments, and `Main` reaches Idno through `\Idno\Core\Idno::site()`, which is allowed here and in the other classes the container does not build (your entities and content types). The examples on this page do so. A few services are also public, and `Main` can ask the container for them: `Idno\Config\SiteSettings`, `Idno\Http\Page\PageRenderer`, `Idno\Templating\TemplateHelpers` and the two HTTP clients.
+
+    \Idno\Core\Idno::container()->get(\Idno\Config\SiteSettings::class)
+
+Other services, such as `SessionMessages`, `TemplateTranslation` and the logger, are private: a class the container builds takes them in its constructor.
+
+Your controllers, services and commands are built by the container and take what they need in their constructors. See [Services](services.md).
+
+## What the constructor does
+
+The constructor calls these methods in order. Override the ones you need.
+
+* `registerLibraries()` includes the plugin's own `vendor/autoload.php`, if it has one.
+* `init()` registers your `ContentType` and adds the plugin's folder to the places Idno looks for templates. If you override it, call `parent::init()`.
+* `registerEventHooks()` registers your event listeners.
+* `registerPages()` registers your addresses and your template extensions.
+* `registerTranslations()` registers your translations.
+
+## registerPages()
+
+This is where a plugin tells the site about its pages and extends templates. Pages are controllers in your `Http/` folder, and Idno finds their routes by itself. What `registerPages()` adds is the rest: a content type's post page and its forms, and template extensions. This is the whole `registerPages()` of the Like plugin, a content type with a form, a delete and a controller of its own:
+
+    function registerPages()
     {
+        $routes = \Idno\Core\Idno::site()->routes();
+        $routes->addContentEditRoute('/like/edit/?', ContentType::class);
+        $routes->addContentEditRoute('/like/edit/:id/?', ContentType::class);
+        $routes->addContentDeleteRoute('/like/delete/:id/?', ContentType::class);
+        $routes->addRoute('/bookmark/:id/.*', '\Idno\Pages\Entity\View');
     }
 
-}
-```
+Each line does one job:
 
-That is a complete plugin. If all you want is to replace or add some templates, you need nothing more.
+* `addContentEditRoute()` and `addContentDeleteRoute()` serve the content type's form and delete with the site's own pages. The pattern is the address, and `ContentType::class` is your content type. The form draws your entity's `entity/<YourEntityClass>/edit` template. See [A content type's form and delete](pages.md#a-content-types-form-and-delete).
+* `addRoute('/bookmark/:id/.*', '\Idno\Pages\Entity\View')` is the post's own page. A content type gets the page that shows one of its posts from this line: the pattern is the address your entity's `getURL()` makes (the Like entity makes `bookmark/<id>/<title>`), and `Idno\Pages\Entity\View` is the site's permalink page, which draws the post, answers its `.md` form, takes webmentions and deletes it. Without the line your posts have no page. `:id` is the post's id. `Entity\View` is no page class of its own: it names the site's permalink page, and this is the one use of `addRoute()` that is not deprecated.
 
-## The methods Idno calls
+A settings or account page of yours needs a link in the menu, which a template extension adds. The Webhooks plugin puts its page in the administration menu:
 
-When an enabled plugin is loaded, on every request, Idno creates your `Main` object. Its constructor calls five
-methods in this order. Each does nothing unless you override it (except where noted).
+    \Idno\Core\Idno::site()->template()->extendTemplate('admin/menu/items', 'webhooks/admin/menu');
 
-### 1. registerLibraries()
+`webhooks/admin/menu` is the template `IdnoPlugins/Webhooks/templates/default/webhooks/admin/menu.html.twig`, which holds the link:
 
-For autoloaders. The version in `\Idno\Common\Plugin` includes `vendor/autoload.php` from your plugin's folder if
-the file exists, so a plugin with its own Composer packages needs no code here.
+    <a href="{{ site_url() }}admin/webhooks/"
+       class="idno-admin-nav-item{% if path_matches('/admin/webhooks/') %} active{% endif %}">
+        {{ idno_include('shell/icon', {icon: 'webhook'}) }}
+        <span>{{ t('Webhooks') }}</span>
+    </a>
 
-### 2. init()
+`admin/menu/items` is the administration menu. A page for each member goes in `account/menu/items`, as the IndiePub plugin does with `extendTemplate('account/menu/items', 'account/menu/items/indiepub')`. Other [template extensions](../templating/extending.md) work the same way. The Styles plugin adds a link to its style sheet to the page head, and only when it has style sheet text to link to:
 
-For any other setting up. The version in `\Idno\Common\Plugin` does two things you want to keep: it registers your
-content type, and it adds your plugin's folder to the places templates are looked for. So if you override it,
-call the parent:
+    if (!empty(\Idno\Core\Idno::site()->config()->styles['css'])) {
+        \Idno\Core\Idno::site()->template()->extendTemplate('shell/head/final', 'styles/shell/head');
+    }
 
-```php
-function init()
-{
-    parent::init();
-    // Your own set-up
-}
-```
+## registerEventHooks()
 
-### 3. registerEventHooks()
+Add your event listeners here. For example, to run code whenever a post is saved:
 
-For your event listeners. For example, to run some code whenever an entity is saved for the first time:
+    function registerEventHooks()
+    {
+        \Idno\Core\Idno::site()->events()->addListener('saved', function (\Idno\Core\Event $event) {
+            $eventdata = $event->data();
+            $object    = $eventdata['object'];
+            // Do something with $object
+        });
+    }
 
-```php
-function registerEventHooks()
-{
-    \Idno\Core\Idno::site()->events()->addListener('saved', function (\Idno\Core\Event $event) {
-        $eventdata = $event->data();
-        $object    = $eventdata['object'];
-        // Do something with $object
-    });
-}
-```
+A listener can also be a method of a service marked `#[AsEventListener]`. See [Events](events.md).
 
-See [Events](events.md).
+## registerTranslations()
 
-### 4. registerPages()
+Register the plugin's translations here, as every bundled plugin does:
 
-For your routes. This is how the Status plugin registers its pages:
-
-```php
-function registerPages()
-{
-    \Idno\Core\Idno::site()->routes()->addRoute('/status/edit/?', '\IdnoPlugins\Status\Pages\Edit');
-    \Idno\Core\Idno::site()->routes()->addRoute('/status/edit/:id/?', '\IdnoPlugins\Status\Pages\Edit');
-    \Idno\Core\Idno::site()->routes()->addRoute('/status/delete/:id/?', '\IdnoPlugins\Status\Pages\Delete');
-}
-```
-
-(It also registers `/reply/...` routes for replies.) See [Pages and routes](pages.md).
-
-By convention this is also where plugins [extend templates](../templating/extending.md). The Checkin plugin adds
-its map scripts to the page header like this:
-
-```php
-\Idno\Core\Idno::site()->template()->extendTemplate('shell/head', 'checkin/head');
-```
-
-### 5. registerTranslations()
-
-For your translations. The Status plugin's:
-
-```php
-function registerTranslations()
-{
-    \Idno\Core\Idno::site()->language()->register(
-        new \Idno\Core\GetTextTranslation(
-            'status', dirname(__FILE__) . '/languages/'
-        )
-    );
-}
-```
+    function registerTranslations()
+    {
+        \Idno\Core\Idno::site()->language()->register(
+            new \Idno\Core\GetTextTranslation(
+                'like', dirname(__FILE__) . '/languages/'
+            )
+        );
+    }
 
 See [Translating Idno](../languages/index.md).
 
-## Other methods you can override
+## init() and registerLibraries()
 
-### registerContentTypes()
+`registerLibraries()` is the place to register any autoloaders. `init()` is for any other set-up your plugin needs.
 
-Called by `init()`. It registers the class `IdnoPlugins\PluginName\ContentType`, if there is one. Override it
-only when your plugin has more than one content type, as the Status plugin does for replies:
+## Other methods
 
-```php
-function registerContentTypes()
-{
-    parent::registerContentTypes();
+* `getAdminIcon()` returns the name of the [Lucide](https://lucide.dev/icons/) icon the plugin shows in the administration menu. The default is `box`.
+* `getVersion()` returns the `version` from your `plugin.ini`, and `getManifest()` returns all of it.
 
-    \Idno\Common\ContentType::register($this->getNamespace() . '\\RepliesContentType');
-}
-```
+## Send nothing while registering
 
-See [Content types](content-types.md).
+Idno builds `Main` on every request, in the command line and in the queue worker too, and at that moment no page is being answered. While `init()`, `registerPages()`, `registerEventHooks()`, `registerTranslations()` and `registerContentTypes()` run, your plugin must not:
 
-### getFileUsage($user = false)
+* send a header, or print anything
+* read the request (`$_SERVER`, `$_GET`, `$_POST`, `$_COOKIE`)
+* read the session or the current member (`$_SESSION`, `Idno::site()->session()`)
 
-Returns the number of bytes of uploaded files your plugin is responsible for, for the whole site or for one
-member. The Photo and Media plugins implement it. Return `0`, the default, if your plugin stores no files.
+If what you register depends on a member or on the request, register it for everyone and decide when it runs. The code of a function you pass to `addListener()` runs later, when its event fires, so it may read the request and the member. Reading the site's configuration while you register is fine.
 
-## Helpful methods you inherit
+For example, the IndiePub plugin tells clients where its endpoints are with `Link` headers. It does not send them while it registers. It adds a listener that sends them as each page begins. A listener may call `header()`, because it runs while a page is being answered; a controller may not, and sets headers on its `Response`.
 
-| Method | Returns |
-|---|---|
-| `getNamespace()` | The plugin's namespace, such as `IdnoPlugins\Banana` |
-| `getManifest()` | The contents of `plugin.ini`, as an array |
-| `getVersion()` | The `version` from `plugin.ini` |
-
-To reach another plugin's main object, ask for it by name. You get `false` if it is not enabled:
-
-```php
-$status = \Idno\Core\Idno::site()->plugins()->get('Status');
-```
-
-## Keep loading cheap
-
-Everything in these methods runs on every request to the site, including requests for pages your plugin has
-nothing to do with. Register routes, listeners and template extensions here, and leave real work (database
-queries, requests to other servers) to the page or listener that needs it.
-
-## Where next
-
-* [Pages and routes](pages.md)
-* [Events](events.md)
-* [Content types](content-types.md)
+    function registerEventHooks()
+    {
+        \Idno\Core\Idno::site()->events()->addListener(
+            'page/ready', function (\Idno\Core\Event $event) {
+                if (headers_sent()) {
+                    // Output has begun (a page built on the command line, as a test does): a header can no longer be added
+                    return;
+                }
+                $url   = \Idno\Core\Idno::site()->config()->getURL();
+                $sent  = array_map('strtolower', headers_list());
+                $links = [
+                    '<' . $url . 'indieauth/auth>; rel="authorization_endpoint"',
+                    '<' . $url . 'indieauth/token>; rel="token_endpoint"',
+                    '<' . $url . 'micropub/endpoint>; rel="micropub"',
+                ];
+                foreach ($links as $link) {
+                    // A page that is built twice (a PATCH is) says page/ready twice: each line goes out once
+                    if (!in_array(strtolower('Link: ' . $link), $sent, true)) {
+                        header('Link: ' . $link, false);
+                    }
+                }
+            }
+        );
+    }

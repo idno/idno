@@ -3,13 +3,24 @@
     <testsuites>
         <testsuite name="Idno Basic Unit Tests">
             <directory>./Tests/</directory>
+            <exclude>./Tests/Characterisation/</exclude>
+        </testsuite>
+        <testsuite name="Characterisation">
+            <directory>./Tests/Characterisation/</directory>
         </testsuite>
 	<testsuite name="Plugins">
 	    <directory>./IdnoPlugins/*/Tests/</directory>
     	</testsuite>
     </testsuites>
+    <extensions>
+        <extension class="Tests\Support\MemoryGuard"/>
+    </extensions>
+    <listeners>
+        <listener class="Tests\Support\MemoryGuardListener"/>
+    </listeners>
     <php>
         <ini name="display_errors" value="On" />
         <ini name="display_startup_errors" value="On" />
+        <ini name="memory_limit" value="512M" />
     </php>
 </phpunit>

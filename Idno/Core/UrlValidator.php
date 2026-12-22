@@ -3,7 +3,11 @@
 namespace Idno\Core;
 
 /**
- * Validates URLs to prevent Server-Side Request Forgery (SSRF).
+ * Checks addresses before the site prints them or fetches them.
+ *
+ * Two jobs. To prevent Server-Side Request Forgery (SSRF), isSafeUrl() and safeAddresses() say
+ * whether an address may be fetched. To keep a `javascript:` address out of a link, httpUrl(),
+ * linkUrl() and hubUrl() say whether an address may be printed. Every method is static.
  *
  * A URL that was supplied by a remote party (webmention sources, ActivityPub
  * actors, Micropub media URLs, etc) must pass isSafeUrl() before it is fetched,
@@ -27,12 +31,17 @@ class UrlValidator
      *   ["<>`]              a double quote, an angle bracket, a backtick
      *   [\x00-\x20\x7f]     white space and control characters
      */
+    private const RELATIVE_URL_PATTERN = <<<'PATTERN'
+~^(?![a-zA-Z][a-zA-Z0-9+.\-]*:)(?!//)[^"<>\\\x00-\x20\x7f]*$~D
+PATTERN;
+
     private const HTTP_URL_PATTERN = <<<'PATTERN'
 ~^(?:https?:)?//(?![/\\])[^"<>`\x00-\x20\x7f]+$~iD
 PATTERN;
 
     /**
-     * Check whether a URL is safe for server-side fetching.
+     * Check whether a URL is safe for server-side fetching. This looks the host up in DNS,
+     * so it can be slow, and it logs a warning with the reason when it refuses.
      * Blocks non-HTTP schemes, embedded credentials, and any host that is,
      * or resolves to, a loopback, private, link-local or reserved address.
      *
@@ -79,8 +88,53 @@ PATTERN;
     }
 
     /**
+     * The address of a WebSub hub, which is written into a `Link` header and into the head of every page and feed, and asked by the server when a post is
+     * published. Accepted: an http(s) address as httpUrl() accepts it, written with its scheme (not "//host"), with no white space around it and nothing in it
+     * that a header's `<...>` or an attribute could not hold (white space, a control character, `<`, `>`, `"` or a backtick), of at most
+     * `HUB_MAX_LENGTH` bytes. Refused: user information (`https://user:password@hub/` would be printed to every visitor), and any other value. A private
+     * or local address (`http://127.0.0.1:8000/`, `https://192.168.1.10/`) IS accepted, on purpose: the hub is an address the administrator configured, and
+     * the site's own client pings it; only an address a remote party supplied goes through the remote client.
+     *
+     * @param mixed $url The address
+     * @return string The address, or ''
+     */
+    public static function hubUrl($url): string
+    {
+        $checked = self::httpUrl($url);
+
+        return $checked !== ''
+            && $checked === $url
+            && strlen($checked) <= self::HUB_MAX_LENGTH
+            && preg_match('~^https?://~i', $checked) === 1
+            && preg_match('~^https?://[^/?#]*@~i', $checked) !== 1 ? $checked : '';
+    }
+
+    /** The longest hub address accepted, in bytes. */
+    public const HUB_MAX_LENGTH = 2000;
+
+    /**
+     * The address of an action link: an http(s) address as httpUrl() accepts it, or one relative to the site (no scheme, not
+     * "//", none of the characters that end an attribute or start a tag, no backslash); '' for any other. The one rule of
+     * `forms/link` (both looks) and of the `action_link()` Twig function.
+     *
+     * @param mixed $url The address
+     * @return string The address, or ''
+     */
+    public static function linkUrl($url): string
+    {
+        $checked = self::httpUrl($url);
+        if ($checked !== '' || !is_string($url)) {
+            return $checked;
+        }
+
+        return preg_match(self::RELATIVE_URL_PATTERN, $url) === 1 ? $url : '';
+    }
+
+    /**
      * The IP addresses that the host of a URL resolves to, if the URL is safe for
-     * server-side fetching (see isSafeUrl()).
+     * server-side fetching (see isSafeUrl()). A caller that connects to one of these
+     * addresses, instead of looking the name up again, cannot be moved to a private
+     * address between the check and the fetch.
      *
      * @param mixed $url The URL to validate
      * @return string[] The addresses, or an empty array if the URL is not safe to fetch
@@ -136,7 +190,8 @@ PATTERN;
 
     /**
      * Is this IP address publicly routable? (ie not loopback, private,
-     * link-local or otherwise reserved)
+     * link-local, carrier-grade NAT or otherwise reserved). An IPv4 address written inside
+     * an IPv6 one (`::ffff:127.0.0.1`) is judged as the IPv4 address.
      *
      * @param string $ip IPv4 or IPv6 address
      * @return bool
@@ -178,7 +233,8 @@ PATTERN;
     }
 
     /**
-     * Resolve a URL host to every IP address it points at.
+     * Resolve a URL host to every IP address it points at, IPv4 and IPv6. A literal address
+     * is returned as it is. An empty array means the name did not resolve.
      *
      * @param string $host Hostname, IPv4 literal or bracketed IPv6 literal
      * @return string[]
@@ -213,6 +269,8 @@ PATTERN;
     }
 
     /**
+     * Logs why an address was refused.
+     *
      * @param string $reason
      * @param string $url
      * @return void

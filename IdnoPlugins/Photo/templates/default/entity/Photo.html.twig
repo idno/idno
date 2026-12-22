@@ -1,0 +1,35 @@
+{% set attachments = object.getAttachments() %}{% set num_pics = attachments|length %}{% set many_pics = num_pics > 1 %}{# a feed lists the pictures: a reader has neither the styles nor the script #}{% set carousel = many_pics and not feed_view %}{% set on_permalink = is_permalink_for(object) %}{# a post listed on a permalink page (the profile) is in a stream, not on its own page #}{% set stream_page = is_stream_page() or (is_permalink() and not on_permalink) %}{% set rel = on_permalink ? 'rel="in-reply-to"' : '' %}{% set post_tags = entity_value(object, 'tags') %}{% set tags_html = post_tags ? idno_include('forms/output/tags', {tags: post_tags}) : '' %}{% set photo_title = object.getTitle()|striptags %}
+{% if not feed_view and object.getTitle() and object.getTitle() != 'Untitled' %}
+    <h2 class="idno-entry-title p-name"><a
+                href="{{ object.getDisplayURL() }}">{{ photo_title }}</a>
+    </h2>
+{% endif %}
+
+<div class="idno-entry-body e-content entry-content {% if many_pics %}multiple-images{% endif %}"
+     data-num-pics="{{ num_pics }}">
+{#- Several pictures are one row to move through: it scrolls sideways, a picture at a time, with nothing but its styles; the look's script adds the
+       buttons and a row of dots, one for each picture (a dot is a button that goes to its picture), and tells a screen reader which picture is shown. `data-carousel-label` is that sentence, written for picture 8 of 9 (the script puts the real numbers in their place, wherever a language puts them). -#}
+{%- if carousel %}
+    <div class="idno-carousel" data-carousel><div class="idno-carousel-track" data-carousel-track tabindex="0" role="group" aria-label="{{ t_plural('%d picture', '%d pictures', num_pics) }}">{% endif %}
+
+
+    {% for attachment in attachments %}{% set mainsrc = attachment.url %}{% set filename = attachment.filename ?? '' %}{% set thumbs = entity_value(object, 'thumbs_large') %}{% if thumbs and thumbs[filename] %}{% set src = object.thumbnailUrl('large', filename) %}{% elseif entity_value(object, 'thumbnail_large') %}{% set src = entity_value(object, 'thumbnail_large') %}{% elseif entity_value(object, 'thumbnail') %}{% set src = entity_value(object, 'thumbnail') %}{% else %}{% set src = mainsrc %}{% endif %}{# Patch to correct certain broken URLs #}{% for broken in ['https:///', 'http:///'] %}{% if src starts with broken %}{% set src = site_url() ~ (src|slice(broken|length)) %}{% endif %}{% if mainsrc starts with broken %}{% set mainsrc = site_url() ~ (mainsrc|slice(broken|length)) %}{% endif %}{% endfor %}{% set src = src|attachment_url %}{% set mainsrc = mainsrc|attachment_url %}
+            <div class="idno-photo-view">
+                <a href="{{ on_permalink ? (mainsrc|display_url|http_url) : object.getDisplayURL() }}"
+                   data-gallery="{{ photo_title }}"
+                   data-original-img="{{ mainsrc|display_url|http_url }}"
+                   data-title="{{ photo_title }}"
+                   data-footer="{{ entity_value(object, 'body')|striptags }}"><img
+                loading="lazy"
+                            src="{{ src|display_url|http_url }}" class="u-photo"
+                            alt="{{ object.altFor(attachment) ?: photo_title }}"/></a>
+            </div>
+            {% endfor %}{% if carousel %}</div>
+        <button type="button" class="idno-carousel-button idno-carousel-previous" data-carousel-previous aria-label="{{ t('Previous picture') }}" hidden><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button type="button" class="idno-carousel-button idno-carousel-next" data-carousel-next aria-label="{{ t('Next picture') }}" hidden><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <div class="idno-carousel-dots" data-carousel-dots hidden>{% for attachment in attachments %}<button type="button" class="idno-carousel-dot" aria-label="{{ t('Picture %d of %d', [loop.index, num_pics]) }}"></button>{% endfor %}</div>
+        <p class="idno-carousel-count idno-visually-hidden" data-carousel-count data-carousel-label="{{ t('Picture %d of %d', [8, 9]) }}" aria-live="polite" hidden></p>
+    </div>{% endif %}
+    {{ entity_value(object, 'body')|sanitize_html|parse_urls(rel)|parse_hashtags|autop }}{{ tags_html }}
+
+</div>

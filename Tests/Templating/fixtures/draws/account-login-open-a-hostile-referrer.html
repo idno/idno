@@ -1,0 +1,39 @@
+<div class="idno-login">
+<div class="idno-editor idno-login-card">
+<h4 class="idno-editor-heading">
+Welcome back!
+</h4>
+<form action="{site}/session/login" method="post">
+<div class="idno-form-field">
+<input type="text" name="email" autofocus
+                       class="idno-input idno-input-start"
+                       placeholder="Your email address or username">
+</div>
+<div class="idno-form-field">
+<input type="password" name="password"
+                       class="idno-input idno-input-start"
+                       placeholder="Password">
+</div>
+<!-- Captcha control -->
+<div class="idno-form-field">
+<button type="submit" class="idno-btn idno-btn-primary idno-btn-block">
+Sign in
+</button>
+<input type="hidden" name="fwd" value="https://example.org/&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;">
+</div>
+<span class="known-security-token" hidden id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/session/login" />
+</form>
+<div class="idno-login-links">
+<a href="{site}/account/password">
+Forgot your password?
+</a>
+<span class="idno-login-links-sep">&middot;</span>
+<a href="{site}/account/register">
+Register
+</a>
+</div>
+</div>
+</div>

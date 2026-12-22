@@ -10,6 +10,8 @@ namespace Tests\Pages {
 
         function testHomepageLoads()
         {
+            $this->admin(); // a site with no user answers its home page 503: make sure there is one
+
             // Get the rendered homepage
             $contents = file_get_contents(\Idno\Core\Idno::site()->config()->getDisplayURL());
 
@@ -34,9 +36,7 @@ EOD;
             $sourceMf2 = (new \Mf2\Parser($sourceContent, $source))->parse();
             $sourceResp = ['response' => 200, 'content' => $sourceContent];
 
-            $homepage = new \Idno\Pages\Homepage();
-
-            return $homepage->webmentionContent($source, $target, $sourceResp, $sourceMf2);
+            return Idno::container()->get(\Idno\Http\Controller\Home\HomePages::class)->receiveWebmention('idno_home', [], new \Idno\Http\Webmention\ReceivedWebmention($source, $target, $sourceResp, $sourceMf2));
         }
 
 

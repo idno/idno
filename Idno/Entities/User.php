@@ -1,7 +1,22 @@
 <?php
 
     /**
-     * User representation
+     * A member of the site: their account, profile, sign-in details and the settings that belong to them.
+     *
+     * A user is an Entity, so it is saved, found and read like any other record, and its own record id is what
+     * other records store as their owner, their access setting or an access group member. A user is its own
+     * owner and is always public. Its address is `profile/<handle>` on the site, and its ActivityPub actor
+     * address is `actor/<handle>`.
+     *
+     *     $user = \Idno\Entities\User::getByHandle('alice');
+     *     if ($user && $user->checkPassword($typedPassword)) {
+     *         echo $user->getURL();   // https://example.com/profile/alice
+     *     }
+     *
+     * Passwords are never stored: setPassword() keeps a hash, checkPassword() compares against it. A
+     * member can be banned (see ban()), and an account can be closed while it is being deleted
+     * (see isClosed()); neither can sign in. Administrators have the `admin` flag, and the admin check
+     * answers no for a request made with an API key.
      *
      * @package    idno
      * @subpackage core
@@ -12,15 +27,32 @@ namespace Idno\Entities {
     use Idno\Common\Entity;
     use Idno\Core\Email;
 
+    #[\Idno\Storage\Attribute\AsEntity('user')]
+    #[\Idno\Storage\Attribute\IndexedField('handle')]
+    #[\Idno\Storage\Attribute\IndexedField('email')]
     class User extends \Idno\Common\Entity
         implements \Idno\Common\JSONLDSerialisable
     {
 
         /**
-         * Overloading the constructor for users to make it explicit that
-         * they don't have owners
+         * Whether this object changed the password's hash (setPassword(), setPasswordHash(), the upgrade of a hash in checkPassword())
+         * since it was loaded or last saved: only then does a save write the hash. Not stored (a PHP property, not an attribute).
+         *
+         * @var bool
          */
+        private $passwordHashChanged = false;
 
+        /**
+         * Whether this object changed the password itself (setPassword()), and so the marker that the user's sessions are
+         * bound to: only then does a save write the marker.
+         *
+         * @var bool
+         */
+        private $passwordMarkerChanged = false;
+
+        /**
+         * Builds an empty user. Unlike other entities, a user has no owner, even when someone is signed in.
+         */
         function __construct()
         {
 
@@ -30,7 +62,9 @@ namespace Idno\Entities {
         }
 
         /**
-         * Register user-related events
+         * Registers the listeners users need: the WebFinger links for a member, the removal of a closed account
+         * and the clean-up of follow lists that the queue's worker runs, and the refresh of the session when
+         * the signed-in member is saved. It runs once when the site starts.
          */
         static function registerEvents()
         {
@@ -77,21 +111,48 @@ namespace Idno\Entities {
                 }
             );
 
-            // The removal of a closed account's content and then of the account, run by the
-            // queue worker (delete() with the asynchronous queue). It queues itself again
-            // only when the run removed something.
+            // The removal of a closed account's content and of the account, run by the worker (User::delete() with the asynchronous queue)
             \Idno\Core\Idno::site()->events()->addListener(
                 self::REMOVE_EVENT, function (\Idno\Core\Event $event) {
-                    $uuid = $event->data()['uuid'] ?? '';
-                    $user = is_string($uuid) && $uuid !== '' ? User::getByUUID($uuid, false) : false;
+                    $data = $event->data();
+                    // The account is named by its record id
+                    $id   = $data['account_id'] ?? null;
+                    $user = false;
+                    if (is_string($id) && $id !== '') {
+                        $found = User::getByID($id);
+                        $user  = $found instanceof User ? $found : false;
+                    }
                     if (!$user instanceof User || !$user->isClosed()) {
-                        return; // gone already, or not closed: a message naming an account that is in use deletes nothing
+                        return; // gone already, or never closed: a message for the account of nobody, or of an account that is in use, deletes nothing
                     }
                     $outcome = $user->removeAccount(self::CONTENT_BATCH, self::removalSeconds());
                     if ($outcome === 'time') {
-                        \Idno\Core\Idno::site()->queue()->enqueue('default', self::REMOVE_EVENT, ['uuid' => $uuid], false);
+                        \Idno\Core\Idno::site()->queue()->enqueue('default', self::REMOVE_EVENT, ['account_id' => (string) $user->getID()], false);
                     } else if ($outcome === 'refused') {
-                        \Idno\Core\Idno::site()->logging()->warning('The removal of an account stopped: something it owns could not be removed (the log says what). "Continue deleting" on the Users page carries on.');
+                        \Idno\Core\Idno::site()->logging()->warning('The removal of an account stopped: nothing more could be removed (a record was refused or could not be read; the log says which). Deleting the account again on the Users page carries on.');
+                    }
+                }
+            );
+
+            // The clean-up of other members' follow lists after an account is gone (User::forgetFromFollowLists()): pages by place, a page that fails
+            // raises, so the queue tries it again, and a long one goes on as a new event from where it got to
+            \Idno\Core\Idno::site()->events()->addListener(
+                self::FORGET_EVENT, function (\Idno\Core\Event $event) {
+                    $data   = $event->data();
+                    $id     = $data['account_id'] ?? null;
+                    $after  = $data['after'] ?? null;
+                    if (!is_string($id) || $id === '') {
+                        return;
+                    }
+                    if (\Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', $id) !== null) {
+                        return; // the account is still there: a stray or repeated message changes no one's list
+                    }
+                    if ($after !== null && !(is_array($after) && is_int($after['created'] ?? null) && is_string($after['id'] ?? null))) {
+                        $after = null; // (a cursor that is none starts again: every step is safe to repeat)
+                    }
+                    $next = self::forgetFromFollowLists($id, self::CONTENT_BATCH, self::removalSeconds() ?? 20.0, $after);
+                    if ($next !== null) {
+                        \Idno\Core\Idno::site()->queue()->enqueue('default', self::FORGET_EVENT, ['account_id' => $id, 'after' => $next], false);
                     }
                 }
             );
@@ -105,7 +166,7 @@ namespace Idno\Entities {
 
                     if ($user instanceof User) {
                         if ($currentUser = \Idno\Core\Idno::site()->session()->currentUser()) {
-                            if ($user->getUUID() == $currentUser->getUUID()) {
+                            if ($user->getID() == $currentUser->getID()) {
                                 \Idno\Core\Idno::site()->session()->refreshSessionUser($user);
                             }
                         }
@@ -117,7 +178,8 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve the URI to this user's avatar icon image
+         * Retrieve the URI to this user's avatar icon image: one a plugin supplies through the `icon` event, the
+         * member's stored picture, or else a default drawn from the member's name
          * (if none has been saved, a default is returned)
          *
          * @return string
@@ -139,10 +201,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve the Icon object to this user's avatar icon image
-         * (if none has been saved, a default is returned)
+         * Retrieve the avatar as an ActivityPub `Image` object: `url`, `type` and `mediaType`
+         * (the type is false when the picture is not a file this site stores)
          *
-         * @return object
+         * @return array
          */
         function getIconObject()
         {
@@ -156,7 +218,7 @@ namespace Idno\Entities {
         /**
          * Return the user's current timezone.
          *
-         * @return type
+         * @return string|null A timezone name such as `America/Los_Angeles`; null when the member has not set one
          */
         function getTimezone()
         {
@@ -174,9 +236,9 @@ namespace Idno\Entities {
         }
 
         /**
-         * A friendly alias for SetTitle.
+         * A friendly alias for setTitle().
          *
-         * @param $name
+         * @param string $name
          */
         function setName($name)
         {
@@ -184,7 +246,8 @@ namespace Idno\Entities {
         }
 
         /**
-         * Get the profile URL for this user
+         * Get the profile URL for this user: the address stored for a remote member, otherwise
+         * `profile/<handle>` on this site
          *
          * @return string
          */
@@ -198,7 +261,8 @@ namespace Idno\Entities {
         }
 
         /**
-         * Get the ActivityPub actor ID for this user
+         * Get the ActivityPub actor ID for this user: `actor/<handle>` on this site, even when the profile
+         * address is something else
          *
          * @return string
          */
@@ -210,7 +274,8 @@ namespace Idno\Entities {
         }
 
         /**
-         * Get the IndieAuth identity URL for this user
+         * Get the IndieAuth identity URL for this user: the site's home address on a single-user site,
+         * otherwise the member's profile address
          *
          * @return string
          */
@@ -234,9 +299,9 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve's this user's handle
+         * Retrieves this user's handle, the short lower-case name in their profile address
          *
-         * @return string
+         * @return string|null Null for a user who has none yet
          */
 
         function getHandle()
@@ -245,9 +310,9 @@ namespace Idno\Entities {
         }
 
         /**
-         * Get endpoints for sharedInbox
+         * The ActivityPub `endpoints` object for this user: the site's shared inbox
          *
-         * @return string
+         * @return array
          */
 
         function getActivityPubEndpoints()
@@ -269,11 +334,11 @@ namespace Idno\Entities {
          * Retrieves user by email address
          *
          * @param  string $email
-         * @return User|false Depending on success
+         * @return User|false False when the address is empty or no one has it
          */
         static function getByEmail($email)
         {
-            if (!static::isLookupValue($email)) {
+            if (!is_string($email) || $email === '') {
                 return false;
             }
             if ($result = \Idno\Core\Idno::site()->db()->getObjects(get_called_class(), array('email' => $email), null, 1)) {
@@ -285,20 +350,30 @@ namespace Idno\Entities {
             return false;
         }
 
+        /**
+         * A user is its own owner.
+         *
+         * @return User
+         */
         function getOwner()
         {
             return $this;
         }
 
+        /**
+         * A user is its own owner, so this is its own record id.
+         *
+         * @return string|null
+         */
         function getOwnerID()
         {
-            return $this->getUUID();
+            return $this->getID();
         }
 
         /**
-         * Retrieve a text description of this user
+         * Retrieve a text description of this user: the description from their profile
          *
-         * @return string
+         * @return string Empty when they have not written one
          */
         function getDescription()
         {
@@ -310,7 +385,8 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve a one-line text description of this user
+         * Retrieve a one-line text description of this user: their tagline, else the short description, else the
+         * profile description, with markup removed and cut to $words words (` ...` is added when it was cut)
          *
          * @param  int $words
          * @return string
@@ -340,10 +416,11 @@ namespace Idno\Entities {
         }
 
         /**
-         * Sets this user's username handle (and balks if someone's already using it)
+         * Sets this user's username handle: lower-cased, letters and digits only. A handle that is empty,
+         * has other characters, is in use, or is reserved by the site is not set.
          *
          * @param  string $handle
-         * @return true|false True or false depending on success
+         * @return bool Always false, whether or not the handle was set: check getHandle() to see whether it took
          */
 
         function setHandle($handle)
@@ -363,11 +440,11 @@ namespace Idno\Entities {
          * Retrieves user by handle
          *
          * @param  string $handle
-         * @return User|false Depending on success
+         * @return User|false False when the handle is empty or no one has it
          */
         static function getByHandle($handle)
         {
-            if (!static::isLookupValue($handle)) {
+            if (!is_string($handle) || $handle === '') {
                 return false;
             }
             if ($result = \Idno\Core\Idno::site()->db()->getObjects(get_called_class(), array('handle' => $handle), null, 1)) {
@@ -380,14 +457,15 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve a user by their profile URL.
+         * Retrieve a user by their profile URL: the address stored for a remote member, or a profile, actor or
+         * public-id address of this site that names a local member.
          *
          * @param  string $url
-         * @return User|false
+         * @return User|false False when the address is empty, another site's and not a stored one, or names no member
          */
         static function getByProfileURL($url)
         {
-            if (!static::isLookupValue($url)) {
+            if (!is_string($url) || $url === '') {
                 return false;
             }
             // If user explicitly has a profile url set (generally this means it's a RemoteUser class
@@ -396,9 +474,14 @@ namespace Idno\Entities {
                     return $row;
                 }
             }
-            // Ok, now try and see if we can get the local profile
-            if (preg_match("~" . \Idno\Core\Idno::site()->config()->url . 'profile/([A-Za-z0-9]+)?~', $url, $matches)) {
-                return \Idno\Entities\User::getByHandle($matches[1]);
+            // Ok, now try and see if we can get the local profile: the member whose profile address (or actor address, or published id) it is
+            $resolver = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class);
+            $named = $resolver->isLocalAddress($url) ? $resolver->resolve($url) : null; // another site's address costs no lookup
+            if ($named !== null && $named->kind === \Idno\Identity\ResolvedRecord::ENTITY) {
+                $user = \Idno\Common\Entity::getByID($named->id);
+                if ($user instanceof \Idno\Entities\User && !($user instanceof \Idno\Entities\RemoteUser)) {
+                    return $user;
+                }
             }
 
             // Can't find
@@ -406,15 +489,15 @@ namespace Idno\Entities {
         }
 
         /**
-         * Returns this user's unique key for use with the API, and generates a new one if they don't
-         * have one yet
+         * Returns this user's unique key for use with the API, and generates a new one (and saves it) if they
+         * don't have one yet
          *
-         * @return string
+         * @return string Empty for a closed account, which has none and is not given one
          */
         function getAPIkey()
         {
             if ($this->isClosed()) {
-                return ''; // A closed account has no key, and is given none
+                return ''; // a closed account has no key, and none is made for it
             }
             if (!empty($this->apikey)) {
                 return $this->apikey;
@@ -424,7 +507,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Generate a semi-random API key for this user, and then return it
+         * Generate a new random API key for this user, save it, and return it. The old key stops working.
          *
          * @return string
          */
@@ -440,9 +523,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Returns this user's PublicKey object for an ActivityPub actor Profile
+         * Returns this user's public key as the `publicKey` part of an ActivityPub actor: `id`, `owner` and
+         * `publicKeyPem`. A key pair is made first if the member has none.
          *
-         * @return object
+         * @return array
          */
         function getPublicKey()
         {
@@ -490,10 +574,12 @@ namespace Idno\Entities {
         }
 
         /**
-         * Generate a (ActivityPub) Key Pair for this user
-         * Props to wordpress-activitypub
+         * Generate a new RSA key pair for this user, which signs what the site sends as them over ActivityPub, and
+         * save it. This replaces any pair the member has, so other servers that cached the old public key will
+         * refuse their posts until they fetch the new one. Props to wordpress-activitypub.
          *
-         * @return string
+         * @return array|null Null when the key pair was made and saved; an array of two nulls, with nothing saved, when
+         *                    the keys could not be made
          */
         function generateKeyPair()
         {
@@ -529,7 +615,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Is this user an admin?
+         * Is this user an admin? Always false for a request signed with an API key, whoever the member is.
          *
          * @return bool
          */
@@ -546,7 +632,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Set this user's site administrator status
+         * Set this user's site administrator status. The change is kept in memory until the user is saved.
          *
          * @param bool $admin
          */
@@ -560,132 +646,16 @@ namespace Idno\Entities {
         }
 
         /**
-         * Has this member been banned from the site? A banned member cannot sign in: Session
-         * refuses them wherever it refuses a blocked email address, which ends their browser
-         * sessions on the next request and stops their API key and access tokens.
-         *
-         * @return bool
-         */
-        function isBanned()
-        {
-            return !empty($this->banned);
-        }
-
-        /**
-         * Ban this member. The caller saves the member.
-         *
-         * Nobody can ban themselves, and the last administrator who is not banned cannot be
-         * banned. Banning an administrator takes the administrator right away; lifting the
-         * ban does not give it back.
-         *
-         * @param  string $reason       Why, for the administrators. Never shown to anyone else.
-         * @param  string $by_uuid      The UUID of the administrator who is banning
-         * @param  bool   $hide_profile Whether the member's profile is hidden too (see isHiddenByBan())
-         * @return bool False (and nothing changed) if this member must not be banned
-         */
-        function ban($reason, $by_uuid, $hide_profile = false)
-        {
-            if (!$this->canBeBannedBy($by_uuid)) {
-                return false;
-            }
-
-            $this->banned = time();
-            $this->ban_reason = trim(strip_tags((string) $reason));
-            $this->banned_by = (string) $by_uuid;
-            $this->ban_hides_profile = (bool) $hide_profile;
-            $this->setAdmin(false);
-
-            return true;
-        }
-
-        /**
-         * May this member be banned by a given administrator? Nobody can ban themselves, and
-         * the last administrator who is not banned cannot be banned.
-         *
-         * @param  string $by_uuid The UUID of the administrator who would ban
-         * @return bool
-         */
-        function canBeBannedBy($by_uuid)
-        {
-            if ((string) $by_uuid === (string) $this->getUUID()) {
-                return false;
-            }
-            if (!empty($this->admin) && !$this->isBanned() && !$this->isClosed() && static::countUnbannedAdmins() <= 1) {
-                return false;
-            }
-
-            return true;
-        }
-
-        /**
-         * May a given administrator take this member's administration rights away, or delete
-         * this member's account? Never their own, and never those of the last administrator
-         * who can sign in: a site always keeps somebody who can administer it.
-         *
-         * @param  string $by_uuid The UUID of the administrator who asks
-         * @return bool
-         */
-        function canBeDemotedOrDeletedBy($by_uuid)
-        {
-            if ((string) $by_uuid === (string) $this->getUUID()) {
-                return false;
-            }
-            // An account that is closed passed this check when it was closed: carrying on
-            // with its deletion is always allowed
-            if ($this->isClosed()) {
-                return true;
-            }
-
-            return $this->canBeBannedBy($by_uuid);
-        }
-
-        /**
-         * Lift this member's ban. The caller saves the member.
-         */
-        function unban()
-        {
-            $this->banned = false;
-            $this->ban_reason = '';
-            $this->banned_by = '';
-            $this->ban_hides_profile = false;
-        }
-
-        /**
-         * Is this member banned in a way that hides their profile from everyone but the
-         * administrators? The profile page then answers as if there were no such member.
-         *
-         * @return bool
-         */
-        function isHiddenByBan()
-        {
-            return $this->isBanned() && !empty($this->ban_hides_profile);
-        }
-
-        /**
-         * When, why and by whom this member was banned. For administrators' pages only.
-         *
-         * @return array|null 'time', 'reason' and 'by' (a UUID), or null if the member is not banned
-         */
-        function getBan()
-        {
-            if (!$this->isBanned()) {
-                return null;
-            }
-
-            return ['time' => (int) $this->banned, 'reason' => (string) $this->ban_reason, 'by' => (string) $this->banned_by];
-        }
-
-        /**
-         * How many administrators the site has who can sign in: not banned, and their account
-         * not closed (being deleted)
+         * How many administrators the site has. The one place the count is made: administrators who cannot sign in
+         * (an account that is being deleted, see isClosed(), or that is banned) are not counted.
          *
          * @return int
          */
-        static function countUnbannedAdmins()
+        static function countAdministrators()
         {
             $count = 0;
             foreach (static::get(['admin' => true], [], 10000) ?: [] as $user) {
-                if (!empty($user->admin) && !$user->isBanned() && !$user->isClosed()) {
+                if (!empty($user->admin) && !$user->isClosed() && !$user->isBanned()) {
                     $count++;
                 }
             }
@@ -696,10 +666,11 @@ namespace Idno\Entities {
         /**
          * Can a specified user (either an explicitly specified user ID
          * or the currently logged-in user if this is left blank) edit
-         * this user?
+         * this user? Everything Entity::canEdit() requires still applies; then a member can edit themselves, and
+         * the `canEdit/user` event can allow anyone else.
          *
-         * @param  string $user_id
-         * @return true|false
+         * @param  string $user_id A member's record id; empty for the signed-in member
+         * @return bool
          */
 
         function canEdit($user_id = '')
@@ -710,10 +681,10 @@ namespace Idno\Entities {
             }
 
             if (empty($user_id)) {
-                $user_id = \Idno\Core\Idno::site()->session()->currentUserUUID();
+                $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
             }
 
-            if ($user_id == $this->getUUID()) {
+            if ($this->refersTo($user_id)) {
                 return true;
             }
 
@@ -722,7 +693,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve the URL required to edit this user
+         * Retrieve the URL required to edit this user's profile
          *
          * @return string
          */
@@ -733,15 +704,27 @@ namespace Idno\Entities {
 
         /**
          * Sets the built-in password property to a safe hash (if the
-         * password is acceptable)
+         * password is acceptable). This counts as changing the password, so every session of this member that
+         * is open stops being accepted once the user is saved. Nothing is saved here.
          *
          * @param  string $password
-         * @return true|false
+         * @return bool False for an empty password, or one the hasher refuses (empty once trimmed, or too long)
          */
         function setPassword($password)
         {
             if (!empty($password)) {
-                $this->password = \password_hash($password, PASSWORD_BCRYPT);
+                try {
+                    $this->password = self::passwords()->hash((string)$password);
+                    $this->passwordHashChanged = true;
+                    // A real change of the password: the marker that the sessions of the user are bound to
+                    // (see Session::passwordFingerprint()). The replacement of a hash of the same password by a new one
+                    // (checkPassword()) leaves it alone.
+                    $this->password_generation = bin2hex(random_bytes(16));
+                    $this->passwordMarkerChanged = true;
+                } catch (\InvalidArgumentException $e) {
+                    // Empty once trimmed, or longer than the hasher accepts
+                    return false;
+                }
 
                 return true;
             }
@@ -750,21 +733,80 @@ namespace Idno\Entities {
         }
 
         /**
-         * Verifies that the supplied password matches this user's password
+         * Stores a ready-made hash of the user's password (an import, a migration): the password is not changed, so no marker
+         * is written and no session of the user ends. A save writes it, as it writes the hash setPassword() makes.
+         *
+         * @param  string $hash A hash made by the same scheme as setPassword() (see Passwords)
+         * @return bool Always true
+         */
+        function setPasswordHash($hash)
+        {
+            $this->password = (string)$hash;
+            $this->passwordHashChanged = true;
+
+            return true;
+        }
+
+        /**
+         * Whether this object has changed the user's password and not yet saved it: a save of it is the change of the password
+         * (the session that makes it takes the new fingerprint).
+         *
+         * @return bool
+         */
+        function hasUnsavedPasswordChange()
+        {
+            return $this->passwordMarkerChanged;
+        }
+
+        /**
+         * Verifies that the supplied password matches this user's password. A hash that is not as
+         * a new one would be (another cost, or one PHP made by cutting a long password) is replaced
+         * by a new one, and saved, when the password is right; a failure to store it never fails the check.
          *
          * @param  string $password
-         * @return true|false
+         * @return bool False for an empty password or a wrong one
          */
         function checkPassword($password)
         {
             if (empty(trim($password))) {
                 return false;
             }
-            return \password_verify($password, $this->password);
+            $current = (string)$this->password;
+            $result  = self::passwords()->verifyAndRehash($current, (string)$password);
+            if ($result === null) {
+                return false;
+            }
+            if ($result !== $current) {
+                try {
+                    $this->password = $result;
+                    $this->passwordHashChanged = true;
+                    $this->save(true);
+                } catch (\Throwable $e) {
+                    \error_log('Idno: could not store a password hash that was upgraded: ' . get_class($e));
+                }
+            }
+
+            return true;
         }
 
         /**
-         * Check that a new password is strong.
+         * The password service: the container's, or one built directly where there is no container
+         *
+         * @return \Idno\Security\Passwords
+         */
+        private static function passwords()
+        {
+            try {
+                return \Idno\Core\Idno::container()->get(\Idno\Security\Passwords::class);
+            } catch (\Throwable $e) {
+                return new \Idno\Security\Passwords();
+            }
+        }
+
+        /**
+         * Check that a new password is strong enough to accept. The default rule is at least `Passwords::MIN_LENGTH` characters;
+         * a listener of `user/password/checkstrength` can change the answer. A password longer than the hasher
+         * can store is always refused.
          *
          * @param  string $password
          * @return bool
@@ -775,8 +817,13 @@ namespace Idno\Entities {
             $default = false;
 
             // Default "base" password validation
-            if (strlen($password) >= 7) {
+            if (strlen($password) >= \Idno\Security\Passwords::MIN_LENGTH) {
                 $default = true;
+            }
+
+            // One the hasher cannot store is no password at all, whatever a listener says: it would be reported as changed and never saved
+            if (strlen((string) $password) > \Idno\Security\Passwords::MAX_BYTES) {
+                return false;
             }
 
             return \Idno\Core\Idno::site()->events()->triggerEvent(
@@ -788,15 +835,15 @@ namespace Idno\Entities {
         }
 
         /**
-         * Retrieve the current password recovery code - if it's less than three hours old
+         * What the site keeps of the current password recovery code - if it's less than three hours old
+         *
+         * This is the SHA-256 of the code (see hashPasswordRecoveryCode()), never the code that was mailed: a copy of the database must not hold a link
+         * that resets a password. Ask passwordRecoveryCodeMatches() whether a code is the right one.
          *
          * @return string|false
          */
         function getPasswordRecoveryCode()
         {
-            if ($this->isClosed()) {
-                return false;
-            }
             if ($code = $this->password_recovery_code) {
                 if ($this->password_recovery_code_time > (time() - (3600 * 3))) {
                     return $code;
@@ -807,16 +854,44 @@ namespace Idno\Entities {
         }
 
         /**
-         * Add a password recovery code to the user
+         * What is stored of a recovery code. The code is 128 random bits, so a fast hash is as strong as a slow one would be.
          *
-         * @return string The new recovery code, suitable for sending in an email
+         * @param  string $code
+         * @return string
+         */
+        static function hashPasswordRecoveryCode($code)
+        {
+            return hash('sha256', (string)$code);
+        }
+
+        /**
+         * Is this the user's current recovery code (made less than three hours ago, and not used)?
+         *
+         * @param  mixed $code What was typed or sent
+         * @return bool
+         */
+        function passwordRecoveryCodeMatches($code)
+        {
+            if (!is_string($code) || $code === '') {
+                return false;
+            }
+            $stored = $this->getPasswordRecoveryCode();
+
+            return is_string($stored) && hash_equals($stored, static::hashPasswordRecoveryCode($code));
+        }
+
+        /**
+         * Add a password recovery code to the user, replacing any earlier one. It is good for three hours. The
+         * user is not saved.
+         *
+         * @return string The new recovery code, suitable for sending in an email (only its hash is stored)
          */
         function addPasswordRecoveryCode()
         {
             $token = new \Idno\Core\TokenProvider();
 
             $auth_code                         = bin2hex($token->generateToken(16));
-            $this->password_recovery_code      = $auth_code;
+            $this->password_recovery_code      = static::hashPasswordRecoveryCode($auth_code);
             $this->password_recovery_code_time = time();
 
             return $auth_code;
@@ -824,6 +899,7 @@ namespace Idno\Entities {
 
         /**
          * Clears this user's password recovery code (eg if they log in and don't need it anymore).
+         * The user is not saved.
          */
         function clearPasswordRecoveryCode()
         {
@@ -831,11 +907,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Does this user have everything he or she needs to be a fully-fledged
-         * Idno member? This method checks to make sure the minimum number of
-         * fields are filled in.
+         * Does this user have everything they need to be a fully-fledged
+         * Idno member? This method checks that a handle and a name are filled in.
          *
-         * @return true|false
+         * @return bool
          */
 
         function isComplete()
@@ -850,35 +925,36 @@ namespace Idno\Entities {
         }
 
         /**
-         * Count the number of posts this user has made
+         * Count the number of posts this user has made, across all the registered content types
          *
          * @return int
          */
         function countPosts()
         {
             $types = \Idno\Common\ContentType::getRegisteredClasses();
-            return \Idno\Common\Entity::countFromX($types, array('owner' => $this->getUUID()));
+            return \Idno\Common\Entity::countFromX($types, array('owner' => $this->getID()));
         }
 
         /**
-         * Given a user entity (or a UUID), marks them as being followed by this user.
-         * Remember to save this user entity.
+         * Marks a user as being followed by this user, adds them to this user's "People I follow..."
+         * access group, and fires the `follow` event. Remember to save this user entity.
          *
-         * @param  \Idno\Entities\User|string $user
-         * @return bool
+         * @param  \Idno\Entities\User $user The member to follow; anything else, such as an id, follows no one
+         * @return bool False when the argument is not a user or is already followed
          */
         function addFollowing($user)
         {
             if ($user instanceof \Idno\Entities\User) {
-                $users = $this->getFollowingUUIDs();
-                if (!in_array($user->getUUID(), $users, true)) {
-                    $users[$user->getUUID()] = array('name' => $user->getTitle(), 'icon' => $user->getIcon(), 'url' => $user->getURL());
-                    $this->following         = $users;
+                if (!$this->isFollowing($user)) {
+                    // A person is followed under their record id
+                    $users                          = $this->getFollowingArray();
+                    $users[(string) $user->getID()] = array('name' => $user->getTitle(), 'icon' => $user->getIcon(), 'url' => $user->getURL());
+                    $this->following                = $users;
 
                     // Create/modify ACL for following user
                     $acl = \Idno\Entities\AccessGroup::getOne(
                         array(
-                        'owner'             => $this->getUUID(),
+                        'owner'             => $this->getID(),
                         'access_group_type' => 'FOLLOWING'
                         )
                     );
@@ -889,7 +965,7 @@ namespace Idno\Entities {
                         $acl->access_group_type = 'FOLLOWING';
                     }
 
-                    $acl->addMember($user->getUUID());
+                    $acl->addMember($user->getID());
                     $acl->save(true);
 
                     \Idno\Core\Idno::site()->events()->triggerEvent('follow', array('user' => $this, 'following' => $user));
@@ -902,57 +978,114 @@ namespace Idno\Entities {
         }
 
         /**
-         * Get a list of user UUIDs that this user marks as following
+         * Get a list of the record ids of the people this user marks as following (one whose record is gone is left out)
          *
-         * @return array|null
+         * @return string[]
+         */
+        function getFollowingIDs()
+        {
+            $ids = [];
+            foreach (array_keys($this->getFollowingArray()) as $key) {
+                $key = (string) $key;
+                if ($key === '') {
+                    continue;
+                }
+                if (!is_array(\Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', $key))) {
+                    // (a person whose record is gone is no one to follow)
+                    $key = '';
+                }
+                if ($key !== '' && !in_array($key, $ids, true)) {
+                    $ids[] = $key;
+                }
+            }
+
+            return $ids;
+        }
+
+        /// Whether the deprecation line of getFollowingUUIDs() was logged in this process
+        private static $followingDeprecationLogged = false;
+
+        /**
+         * Get a list of the public ids of the users that this user marks as following
+         *
+         * @deprecated Use getFollowingIDs(): the people followed are named by their record ids.
+         * @return string[]
          */
         function getFollowingUUIDs()
         {
-            if (!empty($this->following)) {
-                return array_keys($this->following);
-            } else {
-                return array();
+            if (!self::$followingDeprecationLogged) {
+                self::$followingDeprecationLogged = true;
+                \Idno\Core\Idno::site()->logging()->warning('Deprecated: User::getFollowingUUIDs() is deprecated; use User::getFollowingIDs(), which gives record ids.');
             }
+            $uuids = [];
+            foreach (array_keys($this->getFollowingArray()) as $key) {
+                $key = (string) $key;
+                if ($key !== '' && !str_contains($key, '/')) {
+                    $record = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', $key);
+                    $key    = is_array($record) && is_string($record['uuid'] ?? null) ? $record['uuid'] : '';
+                }
+                if ($key !== '' && !in_array($key, $uuids, true)) {
+                    $uuids[] = $key;
+                }
+            }
+
+            return $uuids;
         }
 
         /**
-         * Returns a list of users that this user marks as following, where the UUID is the array key, and
+         * Returns a list of users that this user marks as following, where the record id is the array key, and
          * the array is of the form ['name' => 'Name', 'url' => 'Profile URL', 'icon' => 'Icon URI']
          *
-         * @return array|null
+         * @return array Empty when this user follows no one
          */
         function getFollowingArray()
         {
-            if (!empty($this->following)) {
-                return $this->following;
-            } else {
+            if (empty($this->following) || !is_array($this->following)) {
                 return array();
             }
+            // A 1.x list holds the people it added first as VALUES under number keys, `[0 => id, id => details]`; the upgrade keeps that shape with ids. Read it as
+            // `[id => details]` (a value that is no record id, such as an address, is no one); the next save writes the keyed shape
+            $people = array();
+            foreach ($this->following as $key => $item) {
+                if (!is_int($key) || is_array($item)) {
+                    // (a key PHP made a number, a record id of plain digits, still holds details)
+                    $people[$key] = $item;
+                } elseif (is_string($item) && $item !== '' && !str_contains($item, '/')) {
+                    if (!array_key_exists($item, $this->following)) {
+                        $people[$item] = array();
+                    }
+                } else {
+                    // an entry that is still a reference nobody converted: it follows no one, and is kept as it was
+                    $people[$key] = $item;
+                }
+            }
+
+            return $people;
         }
 
         /**
-         * Given a user entity (or a UUID), removes them from this user's followed list.
-         * Remember to save this user entity.
+         * Removes a user from this user's followed list and from their "People I follow..." access group, and
+         * fires the `unfollow` event. Remember to save this user entity.
          *
-         * @param  \Idno\Entities\User|string $user
-         * @return bool
+         * @param  \Idno\Entities\User $user The member to stop following
+         * @return bool False when the argument is not a user (an id is not accepted)
          */
         function removeFollowing($user)
         {
             if ($user instanceof \Idno\Entities\User) {
-                $users = $this->getFollowingUUIDs();
-                unset($users[$user->getUUID()]);
+                $users = $this->getFollowingArray();
+                unset($users[(string) $user->getID()]);
                 $this->following = $users;
 
                 $acl = \Idno\Entities\AccessGroup::getOne(
                     array(
-                    'owner'             => $this->getUUID(),
+                    'owner'             => $this->getID(),
                     'access_group_type' => 'FOLLOWING'
                     )
                 );
 
                 if (!empty($acl)) {
-                    $acl->removeMember($user->getUUID());
+                    $acl->removeMember($user->getID());
                     $acl->save(true);
                 }
 
@@ -982,65 +1115,23 @@ namespace Idno\Entities {
         }
 
         /**
-         * Is the given user a followed by this user?
+         * Does this user follow the given user?
          *
-         * @param  \Idno\Entities\User|string $user
+         * @param  \Idno\Entities\User $user Anything but a user answers false
          * @return bool
          */
         function isFollowing($user)
         {
             if ($user instanceof \Idno\Entities\User) {
-                if (in_array($user->getUUID(), $this->getFollowingUUIDs())) {
-                    return true;
-                }
+                return array_key_exists((string) $user->getID(), $this->getFollowingArray());
             }
 
             return false;
         }
 
         /**
-         * Array of access groups that this user can *read* entities
-         * from
-         *
-         * @return array
-         */
-
-        function getReadAccessGroups()
-        {
-            return $this->getXAccessGroups('read');
-        }
-
-        /**
-         * Get an array of access groups that this user has arbitrary permissions for
-         *
-         * @param  string $permission The type of permission
-         * @return array
-         */
-        function getXAccessGroups($permission)
-        {
-            $return = array('PUBLIC', 'SITE', $this->getUUID());
-            if ($groups = \Idno\Core\Idno::site()->db()->getObjects('Idno\\Entities\\AccessGroup', array('members.' . $permission => $this->getUUID()), null, PHP_INT_MAX, 0)) {
-                $return = array_merge($return, $groups);
-            }
-
-            return \Idno\Core\Idno::site()->events()->triggerEvent("permission:$permission:entities", ['user' => $this], $return);
-        }
-
-        /**
-         * Array of access groups that this user can *write* entities
-         * to
-         *
-         * @return array
-         */
-
-        function getWriteAccessGroups()
-        {
-            return $this->getXAccessGroups('write');
-        }
-
-        /**
          * Array of access group IDs that this user can *read* entities
-         * from
+         * from: `PUBLIC`, `SITE`, their own record id, and every access group that lists them as a reader
          *
          * @return array
          */
@@ -1051,25 +1142,28 @@ namespace Idno\Entities {
         }
 
         /**
-         * Get an array of access group IDs that this user has an arbitrary permission for
+         * Get an array of access group IDs that this user has an arbitrary permission for. Plugins can change
+         * the list through the `permission:<permission>:ids` event.
          *
-         * @param  string $permission Permission type
+         * @param  string $permission Permission type, such as `read` or `write`
          * @return array
          */
         function getXAccessGroupIDs($permission)
         {
-            $return = array('PUBLIC', 'SITE', $this->getUUID());
+            $return = array('PUBLIC', 'SITE', $this->getID());
             if ($groups = \Idno\Core\Idno::site()->db()->getRecords(
-                array('uuid' => true),
+                array('_id' => true),
                 array(
                     'entity_subtype'         => 'Idno\\Entities\\AccessGroup',
-                    $permission => $this->getUUID()),
+                    $permission => $this->getID()),
                 PHP_INT_MAX,
                 0
             )
             ) {
                 foreach ($groups as $group) {
-                    $return[] = $group['uuid'];
+                    if (!empty($group['_id']) && is_string($group['_id'])) {
+                        $return[] = $group['_id'];
+                    }
                 }
             }
 
@@ -1078,9 +1172,9 @@ namespace Idno\Entities {
 
         /**
          * Array of access group IDs that this user can *write* entities
-         * to
+         * to: `PUBLIC`, `SITE`, their own record id, and every access group that lists them as a writer
          *
-         * @return type
+         * @return array
          */
 
         function getWriteAccessGroupIDs()
@@ -1089,9 +1183,11 @@ namespace Idno\Entities {
         }
 
         /**
-         * Does this user have the given permission.
+         * Does this user have the given permission? These are named permissions that plugins grant, kept on
+         * the member; they are not the same as being an administrator.
          *
          * @param string $permission
+         * @return bool
          */
         function hasPermission($permission)
         {
@@ -1110,9 +1206,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Grant access to a specific permission.
+         * Grant access to a specific permission, and save the user.
          *
          * @param string $permission
+         * @return string|false The result of the save: false when it was refused
          */
         function grantPermission($permission)
         {
@@ -1130,9 +1227,10 @@ namespace Idno\Entities {
         }
 
         /**
-         * Revoke a given permission.
+         * Revoke a given permission, and save the user. A permission the user does not have changes nothing, but the user is still saved.
          *
-         * @param type $permission
+         * @param string $permission
+         * @return string|false The result of the save: false when it was refused
          */
         function revokePermission($permission)
         {
@@ -1154,12 +1252,11 @@ namespace Idno\Entities {
         /**
          * Users are activity streams objects of type "person".
          *
-         * @return string
+         * @return string|false False for a user that has not been saved
          */
         function getActivityStreamsObjectType()
         {
-            $uuid = $this->getUUID();
-            if (!empty($uuid)) {
+            if (!empty($this->getID())) {
                 return 'person';
             }
 
@@ -1167,7 +1264,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Return the total size of all files owned by this user
+         * Return the total size of all files owned by this user. It is not implemented and always answers 0.
          *
          * @return int
          */
@@ -1184,7 +1281,7 @@ namespace Idno\Entities {
          * Flag this user for "Restricted Processing" as defined under the GDPR
          *
          * @see   https://techblog.bozho.net/gdpr-practical-guide-developers/
-         * @param type $restrict
+         * @param bool $restrict
          */
         public function setRestrictedProcessing($restrict = true)
         {
@@ -1226,10 +1323,11 @@ namespace Idno\Entities {
         }
 
         /**
-         * Save form input
+         * Saves what the profile form sent: the profile fields, the name and a new picture. A picture that
+         * is too large or is not a JPEG, PNG or GIF is refused with an error message to the signed-in member, and
+         * the rest is still saved.
          *
-         * @param  \Idno\Common\Page $page
-         * @return bool|\Idno\Common\false|\Idno\Common\true|\Idno\Core\false|\Idno\Core\MongoID|null
+         * @return string|false False when the signed-in member may not edit this user; otherwise the result of the save
          */
         function saveDataFromInput()
         {
@@ -1245,23 +1343,22 @@ namespace Idno\Entities {
             if ($name = \Idno\Core\Idno::site()->currentPage()->getInput('name')) {
                 $this->setName($name);
             }
-            if (!empty($_FILES['avatar'])) {
-                $avatar_error = isset($_FILES['avatar']['error']) ? intval($_FILES['avatar']['error']) : UPLOAD_ERR_OK;
-                if ($avatar_error !== UPLOAD_ERR_OK && $avatar_error !== UPLOAD_ERR_NO_FILE) {
-                    // PHP refused the picture (too large, cut short): the rest of the profile is
-                    // saved, and the member is told why the picture did not change
-                    \Idno\Core\Idno::site()->session()->addErrorMessage(
-                        \Idno\Core\Upload::errorMessage($avatar_error, (string) ($_FILES['avatar']['name'] ?? ''))
-                        . ' ' . \Idno\Core\Idno::site()->language()->_('Your picture was not changed.')
-                    );
-                } else if ($avatar_error === UPLOAD_ERR_OK && !empty($_FILES['avatar']['tmp_name']) && !in_array($_FILES['avatar']['type'], array('image/png', 'image/jpg', 'image/jpeg', 'image/gif'))) {
-                    \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->_('Your picture was not changed: a profile picture can be JPEG, PNG or GIF.'));
-                }
-                if ($avatar_error === UPLOAD_ERR_OK && !empty($_FILES['avatar']['tmp_name']) && in_array($_FILES['avatar']['type'], array('image/png', 'image/jpg', 'image/jpeg', 'image/gif'))) {
-                    if (getimagesize($_FILES['avatar']['tmp_name'])) {
-                        if ($icon = \Idno\Entities\File::createThumbnailFromFile($_FILES['avatar']['tmp_name'], $_FILES['avatar']['name'], 300, true)) {
+            $avatar = \Idno\Core\Idno::site()->currentPage()->uploads('avatar')[0] ?? null;
+            if ($avatar !== null && !$avatar->received()) {
+                // PHP refused the picture (too large, cut short): the rest of the profile is saved, and the member is told why the picture
+                // did not change
+                \Idno\Core\Idno::site()->session()->addErrorMessage(
+                    \Idno\Core\Upload::messageFor($avatar->state, $avatar->name, $avatar->error) . ' ' . \Idno\Core\Idno::site()->language()->esc_('Your picture was not changed.')
+                );
+            } else if ($avatar !== null && !in_array($avatar->type, array('image/png', 'image/jpg', 'image/jpeg', 'image/gif'))) {
+                \Idno\Core\Idno::site()->session()->addErrorMessage(\Idno\Core\Idno::site()->language()->esc_('Your picture was not changed: a profile picture can be JPEG, PNG or GIF.'));
+            }
+            if ($avatar !== null && $avatar->received()) {
+                if (in_array($avatar->type, array('image/png', 'image/jpg', 'image/jpeg', 'image/gif'))) {
+                    if (getimagesize($avatar->path)) {
+                        if ($icon = \Idno\Entities\File::createThumbnailFromFile($avatar->path, $avatar->name, 300, true)) {
                             $this->icon = (string)$icon;
-                        } else if ($icon = \Idno\Entities\File::createFromFile($_FILES['avatar']['tmp_name'], $_FILES['avatar']['name'])) {
+                        } else if ($icon = \Idno\Entities\File::createFromFile($avatar->path, $avatar->name)) {
                             $this->icon = (string)$icon;
                         }
                     }
@@ -1272,34 +1369,75 @@ namespace Idno\Entities {
 
         }
 
+        /// ban() or unban() changed this object and it was not saved since: the only way a save writes the ban it holds over the stored one
+        private $banChangedNotSaved = false;
+
         /**
-         * Wrapper for Entity::save()
-         * @return false|\Idno\Core\id
+         * Saves this user. Unlike other entities, it does not check canEdit() unless you pass false.
+         *
+         * A password hash, a password change marker, or a ban that this object did not itself change is
+         * taken from the stored record, so a copy loaded before another request changed them cannot write the
+         * old values back. Otherwise it is Entity::save().
+         *
+         * @param bool $overrideAccess True (the default) skips the check that the signed-in member may edit this user
+         * @return string|false The record id, or false when nothing was saved
          */
         function save($overrideAccess = true)
         {
-            return parent::save($overrideAccess);
+            // Entity::save() writes the whole document, so an object loaded before another request changed the password (an
+            // profile or settings form) would write the OLD hash and marker back. The hash and the marker are written only
+            // when THIS object changed them; otherwise an existing user takes both from the stored record, just before it is
+            // written (one read for each save of a user, never for a request). A new user has no stored record.
+            $stored = null;
+            if (!empty($this->_id) && !($this->passwordHashChanged && $this->passwordMarkerChanged)) {
+                $stored = \Idno\Core\Idno::site()->db()->getRecord($this->_id);
+                if (is_array($stored)) {
+                    if (!$this->passwordHashChanged) {
+                        $this->password = $stored['password'] ?? null;
+                    }
+                    if (!$this->passwordMarkerChanged) {
+                        $this->password_generation = $stored['password_generation'] ?? null;
+                    }
+                }
+            }
+            // The same for a ban: a copy of this member read before an administrator banned them must not lift the ban (nor give back the administrator
+            // right it took) when it is saved. A stored ban wins unless ban() or unban() changed this object.
+            if (!empty($this->_id) && !$this->banChangedNotSaved) {
+                $stored = $stored ?? \Idno\Core\Idno::site()->db()->getRecord($this->_id);
+                if (is_array($stored) && !empty($stored['banned'])) {
+                    foreach (['banned', 'ban_reason', 'banned_by', 'ban_hides_profile'] as $field) {
+                        $this->$field = $stored[$field] ?? null;
+                    }
+                    $this->admin = !empty($stored['admin']);
+                }
+            }
+            $result = parent::save($overrideAccess);
+            if ($result) {
+                $this->banChangedNotSaved    = false;
+                $this->passwordHashChanged   = false;
+                $this->passwordMarkerChanged = false;
+            }
+
+            return $result;
         }
 
-        /// How many of an account's records are looked up at a time while it is removed
+        /// How many of an account's entities are looked up and deleted at a time
         const CONTENT_BATCH = 100;
 
-        /// The event the queue worker runs to remove a closed account: its data is the `uuid`
+        /// The event the worker runs to remove a closed account: its data is the `account_id`
         const REMOVE_EVENT = 'account/remove';
 
-        /// The collections whose records an account owns
+        /// The event that takes a removed account out of other members' lists of the people they follow
+        const FORGET_EVENT = 'account/forget';
+
+        /// The collections whose records an account owns (the site's own `site` collection is the site's, not a member's)
         const CONTENT_COLLECTIONS = ['entities', 'reader'];
 
-        /// What the last deleteContent() could not remove: 'classes' (class => count), 'at' and 'reason'; empty when it left nothing
-        private $removalReport = [];
-
         /**
-         * Is this account closed? A closed account is being deleted, or its deletion stopped
-         * before it was done. THE one question that decides whether an account may sign in
-         * or act: Session refuses a closed account wherever it refuses a banned one (a
-         * password, a browser session, a signed request, an access token, a queued event run
-         * as it), it has no API key and is sent no password reset, it does not count as an
-         * administrator, and its profile and posts are shown to administrators only.
+         * Whether this account is closed: it is being deleted, or the deletion stopped before it was done. THE one question that decides whether an account
+         * may sign in or act: a closed account cannot log on (a password, a session, a signed request, a bearer token, a queued event run as it), has no
+         * API key, and its profile and posts answer as missing to everyone but an administrator. It is the first stored step of delete(), made before
+         * anything is removed.
          *
          * @return bool
          */
@@ -1309,109 +1447,259 @@ namespace Idno\Entities {
         }
 
         /**
-         * Is the account with this UUID closed? Asked of the set of closed accounts
-         * (\Idno\Core\AccountRegistry), which costs no lookup of the account.
+         * Whether this member is banned (the stored `banned` is set: by ban() here, or by Idno 1.x). A banned member cannot sign in, and no session, API key
+         * or token of theirs is accepted, from the very next request (`Session` refuses them wherever it refuses a closed account); nothing is delivered in their
+         * name to other servers, and their actor is gone. What they published stays where it was unless it is taken down (`Entity::moderate()`).
          *
-         * @param  mixed $uuid
          * @return bool
          */
-        static function uuidIsClosed($uuid)
+        function isBanned()
         {
-            return \Idno\Core\AccountRegistry::isClosed($uuid);
+            return !empty($this->banned);
         }
 
         /**
-         * Close this account: the first step of deleting it, made before anything is
-         * removed, in one save. The account is marked, its password becomes the hash of a
-         * value nobody knows (a login to it costs what a wrong password costs and gets the
-         * same answer), and its API key, password recovery code and IndieAuth codes and
-         * tokens are removed. Its sessions end at their next request, because Session
-         * refuses it. The mark that keeps its posts out of every listing
-         * (AccountRegistry::markClosed()) is saved first, and in one transaction with the
-         * account where the database has them: a failure of either closes nothing. Then
-         * the event account/closed is triggered once (the ActivityPub plugin tells followers'
-         * servers that the actor is gone); a listener that fails does not undo the closing.
+         * Ban this member. The caller saves the member. Every rule is checked here, so no page, route or plugin can skip one (canBeBannedBy()).
          *
-         * Closing a closed account changes nothing and is true. The username and the email
-         * address stay taken until the account is deleted.
+         * Banning an administrator takes the administrator right away; lifting the ban does not give it back.
          *
-         * @return bool Is the account closed?
+         * @param  string $reason       Why, for the administrators. Never shown to anyone else.
+         * @param  string $by_id        The record id of the administrator who is banning
+         * @param  bool   $hide_profile Whether the member's profile is hidden too (see isHiddenByBan())
+         * @return bool False (and nothing changed) if this member must not be banned by that administrator
          */
-        function close()
+        function ban($reason, $by_id, $hide_profile = false)
         {
-            $uuid = (string) $this->getUUID();
-            $logging = \Idno\Core\Idno::site()->logging();
-            if ($uuid === '' || empty($this->_id)) {
+            if (!$this->canBeBannedBy($by_id)) {
                 return false;
             }
-            if ($this->isClosed()) {
-                // The mark is asserted again: whatever happened to it, the posts are not listed
-                try {
-                    \Idno\Core\AccountRegistry::markClosed($uuid);
-                } catch (\Throwable $e) {
-                    $logging->error('The mark of a closed account could not be put back: ' . get_class($e));
-                }
-
-                return true;
-            }
-            $fields = ['account_closed', 'password', 'apikey', 'indieauth_codes', 'indieauth_tokens', 'password_recovery_code'];
-            $previous = [];
-            foreach ($fields as $field) {
-                $previous[$field] = $this->$field;
-            }
-            try {
-                $closed = \Idno\Core\Idno::site()->db()->transaction(
-                    function () use ($uuid) {
-                        \Idno\Core\AccountRegistry::markClosed($uuid);
-                        $this->account_closed = time();
-                        $this->password = \password_hash(bin2hex(random_bytes(24)), PASSWORD_BCRYPT);
-                        $this->apikey = '';
-                        $this->indieauth_codes = [];
-                        $this->indieauth_tokens = [];
-                        $this->clearPasswordRecoveryCode();
-
-                        return $this->save(true) ? true : false;
-                    }
-                );
-            } catch (\Throwable $e) {
-                $logging->error('An account could not be closed: ' . get_class($e));
-                $closed = false;
-            }
-            if (!$closed) {
-                foreach ($previous as $field => $value) {
-                    $this->$field = $value;
-                }
-                try {
-                    \Idno\Core\AccountRegistry::unmarkClosed($uuid); // (where the two saves were not one transaction)
-                } catch (\Throwable $e) {
-                    $logging->error('The mark of an account that was not closed could not be removed: ' . get_class($e));
-                }
-
+            // The rule is asked of the stored member too, read just now: a ban another request saved since this member was loaded is seen (the window
+            // between this read and the caller's save remains: two administrators acting at once can both be told yes)
+            $stored = static::getByID((string) $this->getID());
+            if ($stored instanceof User && $stored !== $this && !$stored->canBeBannedBy($by_id)) {
                 return false;
             }
-            \Idno\Core\AccountRegistry::forget();
-            try {
-                \Idno\Core\Idno::site()->events()->triggerEvent('account/closed', ['object' => $this]);
-            } catch (\Throwable $e) {
-                $logging->error('A listener of account/closed failed: ' . get_class($e));
+
+            $this->banChangedNotSaved = true;
+            $this->banned = time();
+            $this->ban_reason = trim(mb_substr(strip_tags((string) $reason), 0, 2000));
+            $this->banned_by = (string) $by_id;
+            $this->ban_hides_profile = (bool) $hide_profile;
+            $this->setAdmin(false);
+
+            return true;
+        }
+
+        /**
+         * May this member be banned by the member with a given record id? Only by an administrator who can act (not banned, not being deleted); nobody can
+         * ban themselves, and the last administrator who can sign in cannot be banned (a site always keeps somebody who can administer it). A member of no
+         * kind a ban means anything for (a member of another site) is never banned.
+         *
+         * @param  string $by_id The record id of the administrator who would ban
+         * @return bool
+         */
+        function canBeBannedBy($by_id)
+        {
+            if (!is_string($by_id) || $by_id === '' || $this instanceof RemoteUser || $this->refersTo($by_id)) {
+                return false;
+            }
+            $by = static::getByID($by_id);
+            if (!$by instanceof User || $by instanceof RemoteUser || empty($by->admin) || $by->isBanned() || $by->isClosed()) {
+                return false;
+            }
+            if (!empty($this->admin) && !$this->isBanned() && !$this->isClosed() && static::countUnbannedAdmins() <= 1) {
+                return false;
             }
 
             return true;
         }
 
         /**
-         * A closed account's profile is for administrators alone.
+         * Lift this member's ban. The caller saves the member. An administrator's right, taken when the ban was made, is not given back.
+         */
+        function unban()
+        {
+            $this->banChangedNotSaved = true;
+            $this->banned = false;
+            $this->ban_reason = '';
+            $this->banned_by = '';
+            $this->ban_hides_profile = false;
+        }
+
+        /**
+         * Makes a ban that is in force hide the member's profile and everything they made (what "hide everything" asks for). Nothing else of the ban
+         * changes. The caller saves the member.
          *
-         * @param  string $user_id
-         * @return true|false
+         * @return bool False when the member is not banned
+         */
+        function hideByBan()
+        {
+            if (!$this->isBanned()) {
+                return false;
+            }
+            $this->banChangedNotSaved = true;
+            $this->ban_hides_profile = true;
+
+            return true;
+        }
+
+        /**
+         * Is this member banned in a way that hides their profile from everyone but the administrators? The profile page then answers as if there were no
+         * such member.
+         *
+         * @return bool
+         */
+        function isHiddenByBan()
+        {
+            return $this->isBanned() && !empty($this->ban_hides_profile);
+        }
+
+        /**
+         * When, why and by whom this member was banned. For administrators' pages only.
+         *
+         * @return array|null 'time', 'reason' and 'by' (the record id of the administrator), or null if the member is not banned
+         */
+        function getBan()
+        {
+            if (!$this->isBanned()) {
+                return null;
+            }
+
+            return ['time' => (int) $this->banned, 'reason' => (string) $this->ban_reason, 'by' => (string) $this->banned_by];
+        }
+
+        /**
+         * How many administrators the site has who can sign in: not banned, and their account not being deleted (the one place the count is made).
+         *
+         * @return int
+         */
+        static function countUnbannedAdmins()
+        {
+            return static::countAdministrators();
+        }
+
+        /**
+         * Whether the account with this record id is closed: the stored set of closed accounts (AccountRegistry), read with the settings, so it costs no statement and
+         * does not depend on the cache.
+         *
+         * @param  string $id
+         * @return bool
+         */
+        static function isClosedId($id)
+        {
+            return is_string($id) && \Idno\Core\AccountRegistry::isClosedId($id);
+        }
+
+        /// Whether the deprecation line of uuidIsClosed() was logged in this process
+        private static $closedDeprecationLogged = false;
+
+        /**
+         * Whether the account with this public id (or record id) is closed.
+         *
+         * @deprecated Use User::isClosedId() with the account's record id.
+         * @param  mixed $uuid A record id, or a public id (an address)
+         * @return bool False for anything that names no account
+         */
+        static function uuidIsClosed($uuid)
+        {
+            if (!self::$closedDeprecationLogged) {
+                self::$closedDeprecationLogged = true;
+                \Idno\Core\Idno::site()->logging()->warning('Deprecated: User::uuidIsClosed() is deprecated; use User::isClosedId() with the account\'s record id.');
+            }
+
+            if (!is_string($uuid) || $uuid === '') {
+                return false;
+            }
+            if (str_contains($uuid, '/')) {
+                // a public id (an address): the record it names, through the resolver
+                $named = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class)->resolve($uuid);
+                $uuid  = $named !== null && $named->kind === \Idno\Identity\ResolvedRecord::ENTITY ? $named->id : '';
+            }
+
+            return self::isClosedId($uuid);
+        }
+
+        /**
+         * Closes the account: the first step of deleting it, made before anything is removed, in one save. It is marked as being deleted, its password
+         * stops working and the marker its sessions are bound to changes (every session of it ends, as at a change of password), its API key, a password
+         * recovery code and every IndieAuth code and token are removed, and the event `account/closed` is triggered once (the ActivityPub plugin tells the followers that the actor
+         * is gone, signing with the key the account still has). Closing a closed account does nothing and is true. The handle and the email address stay
+         * taken until the account is deleted.
+         *
+         * @return bool Whether the account is closed (false: it could not be saved, and nothing was changed)
+         */
+        function close()
+        {
+            $id = (string) $this->getID();
+            if ($this->isClosed()) {
+                // (closed already: the set is asserted again, so that a settings save from a stale copy that took the account out does not leave the posts listed)
+                try {
+                    if (!\Idno\Core\AccountRegistry::isClosedId($id)) {
+                        \Idno\Core\AccountRegistry::markClosed($id);
+                    }
+                } catch (\Throwable $e) {
+                    \Idno\Core\Idno::site()->logging()->error('A closed account could not be put back in the stored set of closed accounts: ' . get_class($e));
+                }
+
+                return true;
+            }
+            // The set that keeps the account's posts out of every listing is written BEFORE the account is marked, and a failure to write it is a failure to close
+            // (nothing is changed): hiding the posts a moment early is harmless, and an account closed with its posts listed is not closed
+            if (\Idno\Core\AccountRegistry::closedIsFull()) {
+                return false;
+            }
+            try {
+                \Idno\Core\AccountRegistry::markClosed($id);
+            } catch (\Throwable $e) {
+                \Idno\Core\Idno::site()->logging()->error('A closed account could not be added to the stored set of closed accounts: ' . get_class($e));
+
+                return false;
+            }
+            $previous = [$this->account_closed, $this->password, $this->password_generation, $this->apikey, $this->indieauth_codes, $this->indieauth_tokens, $this->password_recovery_code];
+            $this->account_closed      = time();
+            $this->password            = self::passwords()->hash(bin2hex(random_bytes(24))); // a real hash of a password nobody knows: a login costs what a wrong password costs
+            $this->passwordHashChanged = true;
+            $this->password_generation = bin2hex(random_bytes(16));
+            $this->passwordMarkerChanged = true;
+            $this->apikey              = '';
+            $this->indieauth_codes     = [];
+            $this->indieauth_tokens    = [];
+            $this->clearPasswordRecoveryCode();
+            if (!$this->save(true)) {
+                [$this->account_closed, $this->password, $this->password_generation, $this->apikey, $this->indieauth_codes, $this->indieauth_tokens, $this->password_recovery_code] = $previous;
+                $this->passwordHashChanged   = false;
+                $this->passwordMarkerChanged = false;
+                try {
+                    \Idno\Core\AccountRegistry::unmarkClosed($id);
+                } catch (\Throwable $e) {
+                    \Idno\Core\Idno::site()->logging()->error('A closed set could not be put back: ' . get_class($e));
+                }
+
+                return false;
+            }
+            try {
+                \Idno\Core\Idno::site()->events()->triggerEvent('account/closed', ['object' => $this]);
+            } catch (\Throwable $e) {
+                // The account is closed whatever a plugin's listener does about it
+                \Idno\Core\Idno::site()->logging()->error('A listener of account/closed failed: ' . get_class($e));
+            }
+
+            return true;
+        }
+
+        /**
+         * A closed account's profile is for administrators alone, and nobody else reads its record.
+         *
+         * @param  string $user_id A member's record id; empty for the signed-in member
+         * @return bool
          */
         function canRead($user_id = '')
         {
             if ($this->isClosed()) {
                 if (empty($user_id)) {
-                    $user_id = \Idno\Core\Idno::site()->session()->currentUserUUID();
+                    $user_id = \Idno\Core\Idno::site()->session()->currentUserId();
                 }
-                $viewer = $user_id ? static::getByUUID($user_id) : false;
+                $viewer = $user_id ? static::getByIdCached($user_id) : false;
 
                 return $viewer instanceof User && $viewer->isAdmin();
             }
@@ -1420,29 +1708,28 @@ namespace Idno\Entities {
         }
 
         /**
-         * Delete this account and everything it owns. A job in two stages: the account is
-         * CLOSED first (close()), then its content is removed entity by entity
-         * (deleteContent()), and the account record last, only when nothing it owns is left.
+         * Delete this account, and everything it owns. Deleting an account is a job in two stages, and the account is closed (close()) before anything
+         * is removed. Then the content goes entity by entity (deleteContent()), and the account record last, only when nothing it owns is left.
          *
-         * With the asynchronous queue the content is removed by the queue worker (the event
-         * account/remove, run as nobody, which queues itself again while it makes progress):
-         * the account is closed here and false is returned. Otherwise the job runs here for
-         * a bounded time (removalSeconds()) and what is left is done after the response
-         * (\Idno\Core\AfterResponse); the Users page's "Continue deleting" calls this again
-         * when that did not finish. From the command line (a console command, a test) the
-         * whole job is done here. Every step can be repeated.
+         * With the asynchronous queue the content is removed by a worker (the event `account/remove`, run as nobody, naming the account by its id; it
+         * queues itself again while it makes progress): the account is closed and false is returned. With the synchronous queue the job runs here for a
+         * bounded time (the setting `account_removal_seconds`, else 60% of PHP's time limit, else half a minute), and what is left is done AFTER THE
+         * RESPONSE, with no time limit (AfterResponse::later()); the Users page's "Continue deleting" is the fallback when that did not finish. From the command line
+         * (a test's tearDown, a console command) it is all done here. Every step is idempotent.
          *
-         * What is removed is not announced one post at a time (AccountContent::whileRemoving());
-         * followers' servers are told once, when the account is closed. Whether the requester
-         * may delete the account is for the page to ask (canBeDemotedOrDeletedBy()).
+         * Per-post announcements are not made (AccountContent::whileRemoving()): the followers are told once, when the account is closed, that the actor is gone.
          *
-         * @return bool Is the account gone?
+         * Nothing is deleted without the same permission checks as other entities: this method does not check canEdit(), so the caller
+         * (the Users page, a console command) must.
+         *
+         * @return bool True only when the account record is gone by the time this returns. False when the removal continues in the background or after the
+         *              response (a message tells the signed-in administrator), or when it could not be closed or finished.
          */
         function delete()
         {
-            $site = \Idno\Core\Idno::site();
+            $site    = \Idno\Core\Idno::site();
             $session = $site->session();
-            $lang = $site->language();
+            $lang    = $site->language();
             if (!$this->isClosed() && \Idno\Core\AccountRegistry::closedIsFull()) {
                 $session->addErrorMessage($lang->_("Too many accounts are being deleted at once. Wait until some of them are gone, then try again."));
 
@@ -1453,8 +1740,8 @@ namespace Idno\Entities {
 
                 return false;
             }
-            if ($site->queue() instanceof \Idno\Core\AsynchronousQueue) {
-                if ($site->queue()->enqueue('default', self::REMOVE_EVENT, ['uuid' => $this->getUUID()], false) === false) {
+            if ($site->queue()->isAsynchronous()) {
+                if ($site->queue()->enqueue('default', self::REMOVE_EVENT, ['account_id' => (string) $this->getID()], false) === false) {
                     $session->addErrorMessage($lang->esc_("%s is closed, but removing the account could not be started. Delete it again to carry on.", [$this->getTitle()]));
                 } else {
                     $session->addMessage($lang->esc_("%s is closed and is being deleted: its content is removed in the background, and the account when nothing of it is left.", [$this->getTitle()]));
@@ -1462,7 +1749,7 @@ namespace Idno\Entities {
 
                 return false;
             }
-            if (PHP_SAPI === 'cli') {
+            if (defined('IDNO_CONSOLE') || in_array(PHP_SAPI, ['cli', 'phpdbg'], true)) {
                 do {
                     $outcome = $this->removeAccount();
                 } while ($outcome === 'time');
@@ -1473,32 +1760,28 @@ namespace Idno\Entities {
                 return true;
             }
             if ($outcome === 'time') {
-                $uuid = (string) $this->getUUID();
-                \Idno\Core\AfterResponse::later(
-                    static function () use ($uuid) {
-                        do {
-                            $user = User::getByUUID($uuid, false);
-                            // (each run that says 'time' has removed something, so this ends)
-                        } while ($user instanceof User && $user->isClosed() && $user->removeAccount(self::CONTENT_BATCH, 25.0) === 'time');
+                $id = (string) $this->getID();
+                \Idno\Core\AfterResponse::later(static function () use ($id): void {
+                    $user = User::getByID($id);
+                    while ($user instanceof User && $user->isClosed() && $user->removeAccount(self::CONTENT_BATCH, 25.0) === 'time') {
+                        // each pass that says 'time' has removed something: this ends
                     }
-                );
-                $session->addMessage($lang->esc_("%s is closed and is being deleted: the rest of its content is being removed now.", [$this->getTitle()]));
+                });
+                $session->addMessage($lang->esc_("%s is closed and is being deleted: the rest of its content is being deleted now.", [$this->getTitle()]));
             } else if ($outcome === 'busy') {
                 $session->addMessage($lang->esc_("%s is being deleted by another job already.", [$this->getTitle()]));
             } else {
-                $session->addErrorMessage($lang->esc_("%s is closed, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again.", [$this->getTitle()]));
+                $session->addErrorMessage($lang->esc_("%s is closed and is being deleted, but something that belongs to it could not be deleted (a plugin may have refused). The list of users says what is left. Delete it again to try again.", [$this->getTitle()]));
             }
 
             return false;
         }
 
         /**
-         * How long one run of the removal works for in a web request or a queue worker: the
-         * setting account_removal_seconds (config.ini only), kept between 0 and 60% of
-         * PHP's time limit (an hour where there is none); null when it is not set, for
-         * deleteContent()'s default.
+         * The time one run of the removal works for: the setting `account_removal_seconds` (in `config.ini` or `IDNO_ACCOUNT_REMOVAL_SECONDS`; no form sets it), kept
+         * between 0 and 60% of PHP's time limit (an hour where there is none); null when it is not set, for deleteContent()'s default.
          *
-         * @return float|null
+         * @return float|null Seconds
          */
         static function removalSeconds()
         {
@@ -1512,99 +1795,343 @@ namespace Idno\Entities {
         }
 
         /**
-         * The job of deleting a closed account, as far as it gets in $seconds: its content
-         * (deleteContent()) and, when nothing is left, the account record, quietly
-         * (AccountContent::whileRemoving()). One job runs at a time: it holds a claim on the
-         * stored account (account_removing_until, account_removing_by) for five minutes,
-         * and a claim that is stale (its job was killed) is taken over.
+         * The job of deleting a closed account, as far as it gets in $seconds: its content (deleteContent()) and, when nothing is left, the account
+         * record, quietly (AccountContent::whileRemoving()). One job runs at a time: it holds a claim on the stored state (`account_removing_until`, `account_removing_by`) for
+         * a few minutes, and a claim that is stale (a job that was killed) is taken over.
          *
-         * When the account is gone its username is reserved and it leaves the set of closed
-         * accounts (\Idno\Core\AccountRegistry). When it is not, what remains and why is
-         * stored on it (account_removal), for the Users page to say.
+         * When the account is gone its handle is reserved (AccountRegistry) and it leaves the stored set of closed accounts. When it is not, what remains and why is
+         * stored on it (`account_removal`), for the list of users to say.
          *
          * @param  int        $batch
          * @param  float|null $seconds see deleteContent()
-         * @return string 'removed' (the account is gone), 'time' (some of it was removed and
-         *                there is more: call again), 'refused' (something remains that could
-         *                not be removed, and this call removed nothing: stop), 'busy'
-         *                (another job holds the claim) or 'open' (the account is not closed:
-         *                nothing is removed from an account that is in use)
+         * @return string 'removed' (the account is gone), 'time' (some of it was removed and there is more: call again), 'refused' (something remains that could not be
+         *                removed, and this call removed nothing: stop, and look at what is stored) or 'busy' (another job holds the claim)
          */
         function removeAccount($batch = self::CONTENT_BATCH, $seconds = null)
         {
-            if (!$this->isClosed()) {
-                return 'open';
-            }
-            $uuid = (string) $this->getUUID();
-            $handle = (string) $this->handle;
-            \Idno\Core\AccountRegistry::markClosed($uuid); // (asserted again by every run)
-
             $token = bin2hex(random_bytes(8));
-            $stored = static::getByUUID($uuid, false);
-            if ($stored instanceof User && (int) $stored->account_removing_until > time() && (string) $stored->account_removing_by !== '') {
+            if (!\Idno\Core\AccountRegistry::isClosedId((string) $this->getID())) {
+                \Idno\Core\AccountRegistry::markClosed((string) $this->getID()); // (asserted again by every run: see close())
+            }
+            $fresh = static::getByID((string) $this->getID());
+            if ($fresh instanceof User && (int) $fresh->account_removing_until > time() && (string) $fresh->account_removing_by !== '') {
                 return 'busy';
             }
             $this->account_removing_until = time() + 300;
-            $this->account_removing_by = $token;
+            $this->account_removing_by    = $token;
             $this->save(true);
-            $stored = static::getByUUID($uuid, false);
-            if (!$stored instanceof User || (string) $stored->account_removing_by !== $token) {
+            $check = static::getByID((string) $this->getID());
+            if (!$check instanceof User || (string) $check->account_removing_by !== $token) {
                 return 'busy'; // another job took the claim in the same moment
             }
-
+            $id      = (string) $this->getID();
+            $handle  = (string) $this->handle;
             $removed = false;
             try {
                 $outcome = \Idno\Core\AccountContent::whileRemoving(
-                    function () use ($batch, $seconds) {
+                    function () use ($batch, $seconds, $id) {
                         $result = $this->deleteContent($batch, $seconds);
                         if ($result !== 'done') {
                             return $result;
                         }
+                        $this->removeReferences();
+                        if (!parent::delete()) {
+                            return 'refused';
+                        }
+                        $this->forgetInFollowLists($id);
 
-                        return parent::delete() ? 'removed' : 'refused';
+                        return 'removed';
                     }
                 );
                 $removed = $outcome === 'removed';
 
                 return $outcome;
             } finally {
-                $logging = \Idno\Core\Idno::site()->logging();
                 if ($removed) {
-                    // Each on its own: a failure of one does not lose the other, or turn a deletion that worked into an error
+                    // Each on its own: a failure of one never loses the other or turns a deletion that worked into an error (a stale entry of the closed set is
+                    // dropped by the next write of the set)
                     if ($handle !== '') {
                         try {
-                            \Idno\Core\AccountRegistry::reserveHandle($handle, $uuid); // (first: a process that stops between the two leaves the username kept back)
+                            \Idno\Core\AccountRegistry::reserveHandle($handle, $id); // (first: a process that stops before this leaves the handle kept back)
                         } catch (\Throwable $e) {
-                            $logging->warning('The username of a deleted account could not be reserved: ' . get_class($e));
+                            \Idno\Core\Idno::site()->logging()->warning('The handle of a deleted account could not be reserved: ' . get_class($e));
                         }
                     }
                     try {
-                        \Idno\Core\AccountRegistry::unmarkClosed($uuid);
+                        \Idno\Core\AccountRegistry::unmarkClosed($id);
                     } catch (\Throwable $e) {
-                        $logging->warning('The mark of a deleted account could not be removed: ' . get_class($e));
+                        \Idno\Core\Idno::site()->logging()->warning('A deleted account could not be taken out of the stored set of closed accounts: ' . get_class($e));
                     }
                 } else {
                     $this->account_removing_until = 0;
-                    $this->account_removing_by = '';
-                    $this->account_removal = $this->removalReport ?: false;
+                    $this->account_removing_by    = '';
+                    $this->account_removal        = $this->removalReport ?: false;
                     $this->save(true);
                 }
             }
         }
 
+        /// What the last deleteContent() left: ['classes' => [class => count], 'at' => time, 'reason' => string]; empty when it left nothing
+        private $removalReport = [];
+
         /**
-         * The avatar is a stored file of the account, and goes with it.
+         * Takes out of the rest of the site what only pointed at this account and belongs to nobody else, once its content is gone: its place in the access groups other members made (the groups of the
+         * people they follow included) and the invitations it sent; its entry in the lists of the people other members follow is a job of its own, after the record
+         * is gone (forgetInFollowLists()). Another member's posts are never touched: a like or reply this member left on one stays on it under the name it was made with (an annotation
+         * lives inside the post it is on, which is the other member's, and finding them would mean reading every post). Every step is idempotent, and one
+         * that fails is logged and left for nobody else to depend on: the account is still removed (a name in a list that names no one is read as nobody).
+         */
+        private function removeReferences()
+        {
+            $site   = \Idno\Core\Idno::site();
+            $db     = $site->db();
+            $before = $db->getIgnoreAccess();
+            $db->setIgnoreAccess(true);
+            try {
+                $id    = (string) $this->getID();
+                $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+                foreach (['access groups' => 'removeFromAccessGroups', 'invitations' => 'removeInvitations'] as $what => $step) {
+                    try {
+                        $this->$step($store, $id);
+                    } catch (\Throwable $e) {
+                        $site->logging()->warning('Account removal could not clear the ' . $what . ' that name the account: ' . get_class($e));
+                    }
+                }
+            } finally {
+                $db->setIgnoreAccess($before);
+            }
+        }
+
+        /// Records are read this many at a time when what names a removed account is looked for
+        const REFERENCE_BATCH = 100;
+
+        /**
+         * Takes a removed account out of the read, write and admin lists of every access group that has it, saving each group. A group that
+         * cannot be changed is passed over.
+         */
+        private function removeFromAccessGroups(\Idno\Storage\RecordStore $store, $id)
+        {
+            foreach (['read', 'write', 'admin'] as $right) {
+                $criteria = \Idno\Storage\Criteria::fromLegacyArray(['entity_subtype' => AccessGroup::class, $right => $id]);
+                $skip     = 0;
+                while ($records = $store->find('entities', $criteria, self::REFERENCE_BATCH, $skip)) {
+                    foreach ($records as $record) {
+                        $group = AccessGroup::getByID((string) ($record['_id'] ?? ''));
+                        if ($group instanceof AccessGroup && $group->removeMember($id, $right) && $group->save(true)) {
+                            continue;
+                        }
+                        $skip++; // (one that cannot be changed is passed over, so that the walk ends)
+                    }
+                }
+            }
+        }
+
+        /**
+         * Starts the clean-up of other members' follow lists, once the account is gone. It is a job of its own and not a part of the removal, so that a site with
+         * many members never makes the removal wait for it: with the asynchronous queue it is the event `account/forget` (a worker, which tries it again when a
+         * page fails); otherwise it is done at once from the command line, and after the response from a page. Where nothing can retry it (the synchronous queue),
+         * a failure is logged, and the entry it could not remove names no one (a person whose record is gone is no one to follow).
+         */
+        private function forgetInFollowLists($id)
+        {
+            $site = \Idno\Core\Idno::site();
+            if ($site->queue()->isAsynchronous()) {
+                if ($site->queue()->enqueue('default', self::FORGET_EVENT, ['account_id' => $id], false) === false) {
+                    $site->logging()->warning('The clean-up of the follow lists of a deleted account could not be queued.');
+                }
+
+                return;
+            }
+            // After a web response the whole clean-up has a time limit; on the command line it has none
+            $limit = defined('IDNO_CONSOLE') || in_array(PHP_SAPI, ['cli', 'phpdbg'], true) ? null : self::INLINE_FORGET_SECONDS;
+            $work  = static function () use ($id, $limit) {
+                try {
+                    self::forgetFromFollowListsWithin($id, self::CONTENT_BATCH, $limit);
+                } catch (\Throwable $e) {
+                    \Idno\Core\Idno::site()->logging()->warning('The follow lists of a deleted account could not all be cleaned: ' . get_class($e));
+                }
+            };
+            if (defined('IDNO_CONSOLE') || in_array(PHP_SAPI, ['cli', 'phpdbg'], true)) {
+                $work();
+            } else {
+                \Idno\Core\AfterResponse::later($work);
+            }
+        }
+
+        /// The most time the clean-up of follow lists takes after a web response
+        const INLINE_FORGET_SECONDS = 20.0;
+
+        /**
+         * Cleans every member's follow list of the account without a queue to retry, page after page: one member who cannot be saved does not stop the rest,
+         * and what could not be done is logged once at the end, as is a stop because the time was up.
+         *
+         * @param  string     $id      the record id of the account that is gone
+         * @param  int        $batch   members read at a time
+         * @param  float|null $seconds the total time to work for, null for no limit
+         * @return string 'done', 'failed' (some lists could not be saved) or 'time' (the time was up first)
+         */
+        public static function forgetFromFollowListsWithin($id, $batch, $seconds): string
+        {
+            $deadline = $seconds === null ? null : microtime(true) + $seconds;
+            $after    = null;
+            $failed   = 0;
+            do {
+                $left  = $deadline === null ? 25.0 : max(0.0, $deadline - microtime(true));
+                $after = self::forgetFromFollowLists($id, $batch, $left, $after, $failed);
+                if ($after !== null && $deadline !== null && microtime(true) >= $deadline) {
+                    \Idno\Core\Idno::site()->logging()->warning('The clean-up of the follow lists of a deleted account stopped when its time was up; the entries left name no one.');
+
+                    return 'time';
+                }
+            } while ($after !== null);
+            if ($failed > 0) {
+                \Idno\Core\Idno::site()->logging()->warning('The follow lists of ' . $failed . ' members could not be saved while a deleted account was taken out of them.');
+
+                return 'failed';
+            }
+
+            return 'done';
+        }
+
+        /**
+         * Takes the account out of the lists of the people other members follow, one page of members at a time, newest first by `created` and then `_id`, the place
+         * being a member and not a count (a member who goes or arrives meanwhile moves nobody past it). Safe to run twice. A member whose list cannot be saved does
+         * not stop the members after them: when the call has read what it was to, it raises a RuntimeException (so that whoever runs it tries again), or, when a
+         * count is passed in $failed, adds the number of members to it and raises nothing.
+         *
+         * @param  string                                     $id      the record id of the account that is gone
+         * @param  int                                        $batch   members read at a time
+         * @param  float                                      $seconds the time to work for: when it is up the place reached is returned
+         * @param  array{created: int, id: string}|null       $after   the place the last call reached, null to start
+         * @param  int|null                                   $failed  counts the members whose list could not be saved, instead of raising
+         * @return array{created: int, id: string}|null the place to go on from, or null when every member has been read
+         */
+        public static function forgetFromFollowLists($id, $batch, $seconds, $after = null, &$failed = null)
+        {
+            $store    = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+            $deadline = microtime(true) + $seconds;
+            $db       = \Idno\Core\Idno::site()->db();
+            $before   = $db->getIgnoreAccess();
+            $db->setIgnoreAccess(true);
+            $count    = 0;
+            try {
+                $place = \Idno\Core\AccountContent::whileRemoving(
+                    static function () use ($store, $id, $batch, $deadline, $after, &$count) {
+                        $batch = max(1, (int) $batch);
+                        for (;;) {
+                            $records = self::membersAfter($store, $after, $batch);
+                            if ($records === []) {
+                                return null;
+                            }
+                            $started = $after;
+                            foreach ($records as $record) {
+                                // (a record without a usable `created` counts as the oldest, so that the place only ever moves on)
+                                try {
+                                    $created = \Idno\Storage\RecordIndex::created($record, 0);
+                                } catch (\InvalidArgumentException $e) {
+                                    $created = 0;
+                                }
+                                $after = ['created' => $created, 'id' => (string) ($record['_id'] ?? '')];
+                                $following = $record['following'] ?? null;
+                                // (a list written by 1.x holds some of the people as values, under number keys)
+                                if (!is_array($following) || (!array_key_exists($id, $following) && !in_array($id, $following, true))) {
+                                    continue;
+                                }
+                                $member = User::getByID((string) $record['_id']);
+                                if (!$member instanceof User) {
+                                    continue;
+                                }
+                                $people = $member->getFollowingArray();
+                                unset($people[$id]);
+                                $member->following = $people;
+                                if (!$member->save(true)) {
+                                    $count++;
+                                }
+                            }
+                            if ($started !== null && ($after['created'] > $started['created'] || ($after['created'] === $started['created'] && strcmp($after['id'], $started['id']) >= 0))) {
+                                return null; // the place did not move on (a store that orders otherwise than this walk): it ends
+                            }
+                            if (microtime(true) >= $deadline) {
+                                return $after;
+                            }
+                        }
+                    }
+                );
+            } finally {
+                $db->setIgnoreAccess($before);
+            }
+            if ($failed !== null) {
+                $failed += $count;
+            } else if ($count > 0) {
+                throw new \RuntimeException('A follow list could not be saved.');
+            }
+
+            return $place;
+        }
+
+        /**
+         * The next page of member records after the place given, by `created` (newest first) and then `_id`; the first page when there is none.
+         *
+         * @return list<array<string, mixed>>
+         */
+        private static function membersAfter(\Idno\Storage\RecordStore $store, $after, $batch)
+        {
+            $subtype = ['entity_subtype' => User::class];
+            if ($after === null) {
+                return array_values($store->find('entities', \Idno\Storage\Criteria::fromLegacyArray($subtype), $batch, 0));
+            }
+            $zone = date_default_timezone_get();
+            // A `created` operand is a date read in PHP's time zone: UTC, which has no hour that happens twice
+            date_default_timezone_set('UTC');
+            try {
+                $time = gmdate('Y-m-d H:i:s', $after['created']);
+                $page = array_values($store->find('entities', \Idno\Storage\Criteria::fromLegacyArray($subtype + ['created' => $time, '_id' => ['$lt' => $after['id']]]), $batch, 0));
+                if (count($page) < $batch) {
+                    $older = $store->find('entities', \Idno\Storage\Criteria::fromLegacyArray($subtype + ['created' => ['$lt' => $time]]), $batch - count($page), 0);
+                    $page  = array_merge($page, array_values($older));
+                }
+
+                return $page;
+            } finally {
+                date_default_timezone_set($zone);
+            }
+        }
+
+        /**
+         * Deletes the invitations a removed account owns or sent.
+         */
+        private function removeInvitations(\Idno\Storage\RecordStore $store, $id)
+        {
+            foreach (['owner', 'invited_by'] as $field) {
+                $criteria = \Idno\Storage\Criteria::fromLegacyArray(['entity_subtype' => Invitation::class, $field => $id]);
+                $skip     = 0;
+                while ($records = $store->find('entities', $criteria, self::REFERENCE_BATCH, $skip)) {
+                    foreach ($records as $record) {
+                        $invitation = Invitation::getByID((string) ($record['_id'] ?? ''));
+                        $invitation instanceof Invitation && $invitation->delete();
+                        if ($store->findById('entities', (string) ($record['_id'] ?? '')) !== null) {
+                            $skip++;
+                        }
+                    }
+                }
+            }
+        }
+
+        /**
+         * The avatar is a stored file of the account, and goes with it. Entity::delete() calls this once the record is gone.
+         *
+         * @return bool Always true
          */
         function deleteData()
         {
             $id = strtok((string) $this->icon, '/');
-            if (is_string($id) && preg_match('/^[A-Za-z0-9]{8,64}$/', $id)) {
+            if (is_string($id) && preg_match('/^[a-f0-9]{24}(?:[a-f0-9]{8})?$/i', $id)) {
                 try {
                     if ($file = \Idno\Entities\File::getByID($id)) {
                         $file->delete();
                     }
                 } catch (\Throwable $e) {
-                    \Idno\Core\Idno::site()->logging()->warning('The avatar of a deleted account could not be deleted: ' . get_class($e));
+                    \Idno\Core\Idno::site()->logging()->warning('Could not delete the avatar of a deleted account: ' . get_class($e));
                 }
             }
 
@@ -1612,108 +2139,95 @@ namespace Idno\Entities {
         }
 
         /**
-         * Delete what this account owns, one entity at a time, until it is all gone or the
-         * time is up. What it owns is every RAW RECORD of the entity collections whose owner
-         * is the account (read as records, so one whose class is gone or cannot be built is
-         * found too), except what belongs to the site (\Idno\Core\AccountContent). An
-         * entity that can be built is deleted through its own delete(), so its hooks run and
-         * its files go; one that cannot is removed as a record. PROGRESS IS RECORDS GONE:
-         * after each delete the record is read again by its id, and one that is still there
-         * (a listener refused, a delete() that left it) is refused and not tried again in
-         * this call. The time is checked after each entity, and at least one is done for
-         * each call.
+         * Delete what this account owns, one entity at a time, until it is all gone or the time is up. What it owns is every RAW RECORD of the entity
+         * collections whose owner is the account, found through the record store (so a record whose class no longer exists, or whose class cannot be built, is
+         * found and counted too), except the site's own content (AccountContent). An entity that can be built is deleted through its own delete(), so its
+         * hooks run and its files go; one that cannot is removed as a record, with the files its document names. PROGRESS IS ROWS GONE: after each delete the
+         * record is read again by its id, and one that is still there (a delete() that said yes and left it, a listener that refused) is refused and not tried
+         * again in this call. The time is checked after each entity, and at least one is done for each call.
          *
-         * 'done' is said only when a COUNT of what the account still owns equals what was
-         * walked past and kept on purpose. A database that cannot be read is not "nothing
-         * left": it ends the call.
+         * 'done' is said only when a COUNT of what the account still owns equals what was walked past and kept on purpose, so the account is removed only when
+         * nothing of it is left. A store that cannot be read is not "nothing left": it ends the call.
          *
-         * What was refused is logged, one line for each class with the count and a few ids
-         * (never content), and kept for the Users page.
+         * A refusal is traced: one log line for each class with the count and a few ids (never content), and `$removalReport` for the list of users.
          *
          * @param  int        $batch   How many records to look up at a time
-         * @param  float|null $seconds The time to work for (null: 60% of PHP's time limit, or half a minute where there is none)
-         * @return string 'done'; 'time' (records were removed and there is more, or the time
-         *                is up: call again); 'refused' (records remain that cannot be removed,
-         *                or the database could not be read, and nothing was removed: stop)
+         * @param  float|null $seconds The time to work for (null: well inside PHP's time limit for a request, or half a minute where there is none)
+         * @return string 'done'; 'time' (rows were removed and there is more, or the time is up: call again); 'refused' (rows remain that cannot be removed, or the store
+         *                could not be read, and nothing was removed: stop)
          */
         function deleteContent($batch = self::CONTENT_BATCH, $seconds = null)
         {
-            $batch = max(1, (int) $batch);
-            $limit = (int) ini_get('max_execution_time');
-            $seconds = $seconds ?? ($limit > 0 ? $limit * 0.6 : 30.0);
+            $batch    = max(1, (int) $batch);
+            $limit    = (int) ini_get('max_execution_time');
+            $seconds  = $seconds ?? ($limit > 0 ? $limit * 0.6 : 30.0);
             $deadline = microtime(true) + $seconds;
-            $uuid = (string) $this->getUUID();
-            $db = \Idno\Core\Idno::site()->db();
-            $logging = \Idno\Core\Idno::site()->logging();
-            $before = $db->getIgnoreAccess();
-            $abort = ignore_user_abort(true); // the entity the request is in the middle of is finished, with its files
+            $id       = (string) $this->getID();
+            $db       = \Idno\Core\Idno::site()->db();
+            $store    = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
+            $criteria = \Idno\Storage\Criteria::fromLegacyArray(['owner' => $id]);
+            $before   = $db->getIgnoreAccess();
+            $abort    = ignore_user_abort(true); // the entity the request is in the middle of is finished, with its files
             $db->setIgnoreAccess(true);
             $this->removalReport = [];
             try {
-                $kept = 0;
-                $removed = 0;
-                $refused = [];
+                $kept     = 0;
+                $removed  = 0;
+                $refused  = [];
                 $unreadable = false;
-                $timeUp = false;
-                $owned = -1;
+                $timeUp   = false;
                 try {
                     foreach (self::CONTENT_COLLECTIONS as $collection) {
-                        $offset = 0; // the records that stay where they are: the next batch begins after them
-                        while (!$timeUp && ($records = $db->getRecords([], ['owner' => $uuid], $batch, $offset, $collection))) {
+                        $offset = 0; // the records of the collection that stay where they are: the next batch begins after them
+                        while (!$timeUp && ($records = $store->find($collection, $criteria, $batch, $offset))) {
                             foreach ($records as $record) {
                                 if ($removed > 0 && microtime(true) >= $deadline) {
                                     $timeUp = true;
                                     break;
                                 }
-                                $id = (string) ($record['_id'] ?? '');
-                                if (($record['uuid'] ?? '') === $uuid || \Idno\Core\AccountContent::keeps($record)) {
+                                if (($record['_id'] ?? '') === $id || \Idno\Core\AccountContent::keeps($record)) {
                                     $kept++;
                                     $offset++;
                                     continue;
                                 }
                                 $this->removeOwnedRecord($record, $collection);
-                                if ($id !== '' && !$db->getRecord($id, $collection)) {
+                                if ($store->findById($collection, (string) ($record['_id'] ?? '')) === null) {
                                     $removed++;
                                 } else {
                                     $offset++;
                                     $class = (string) ($record['entity_subtype'] ?? '');
-                                    $refused[$class === '' ? '(no class)' : $class][] = $id;
+                                    $refused[$class === '' ? '(no class)' : $class][] = (string) ($record['_id'] ?? '');
                                 }
                             }
                         }
                     }
                     $owned = 0;
                     foreach (self::CONTENT_COLLECTIONS as $collection) {
-                        $count = $db->countRecords(['owner' => $uuid], $collection);
-                        if (!is_int($count)) {
-                            throw new \Idno\Exceptions\TechnicalException('The records of the ' . $collection . ' collection could not be counted.');
-                        }
-                        $owned += $count;
+                        $owned += $store->count($collection, $criteria);
                     }
                 } catch (\Throwable $e) {
                     $unreadable = true;
                     $owned = -1;
-                    $logging->error('Account removal could not read what the account owns: ' . get_class($e));
+                    \Idno\Core\Idno::site()->logging()->error('Account removal could not read what the account owns: ' . get_class($e));
                 }
-                if ($refused) {
+                if ($refused !== []) {
                     $this->removalReport = ['classes' => array_map('count', $refused), 'at' => time(), 'reason' => 'refused'];
                     foreach ($refused as $class => $ids) {
-                        $ids = array_map(
-                            function ($id) {
-                                return preg_replace('/[^A-Za-z0-9-]/', '', (string) $id);
-                            }, array_slice($ids, 0, 3)
-                        );
-                        $logging->warning('Account removal: ' . count($refused[$class]) . ' record(s) of ' . preg_replace('/[\x00-\x1f\x7f]+/', ' ', substr($class, 0, 200)) . ' could not be removed (ids ' . implode(', ', $ids) . '): a plugin\'s listener may have refused, or the class\'s delete() leaves the record');
+                        \Idno\Core\Idno::site()->logging()->warning('Account removal: ' . count($ids) . ' record(s) of ' . preg_replace('/[\x00-\x1f\x7f]+/', ' ', substr($class, 0, 200)) . ' could not be removed (ids ' . implode(', ', array_slice(array_map(static fn ($id) => preg_replace('/[^A-Za-z0-9-]/', '', $id), $ids), 0, 3)) . '): a plugin\'s listener may have refused, or the class\'s delete() leaves the record');
                     }
                 } else if ($unreadable) {
                     $this->removalReport = ['classes' => [], 'at' => time(), 'reason' => 'unreadable'];
                 }
-                if ($timeUp || ($removed > 0 && ($refused || $unreadable))) {
+                if ($removed > 0 && ($timeUp || $refused !== [] || $unreadable)) {
                     return 'time';
                 }
-                if ($refused || $unreadable) {
+                if ($timeUp) {
+                    return 'time';
+                }
+                if ($refused !== [] || $unreadable) {
                     return 'refused';
                 }
+
                 if ($owned === $kept) {
                     return 'done';
                 }
@@ -1725,35 +2239,33 @@ namespace Idno\Entities {
                 return 'refused';
             } finally {
                 $db->setIgnoreAccess($before);
-                ignore_user_abort((bool) $abort);
+                ignore_user_abort($abort);
             }
         }
 
         /**
-         * Removes one record the account owns. An entity that can be built is deleted
-         * through its own delete(); a record that cannot is removed as a record, with the
-         * files its document names. Whether it is gone is for the caller to read.
+         * Removes one record the account owns. An entity that can be built is deleted through its own delete(); a record that cannot be built is removed as a
+         * record, and the files its document names go with it. Whether it is gone is for the caller to read from the store.
          *
          * @param array  $record
          * @param string $collection
          */
         private function removeOwnedRecord(array $record, $collection)
         {
-            $db = \Idno\Core\Idno::site()->db();
-            $logging = \Idno\Core\Idno::site()->logging();
+            $db     = \Idno\Core\Idno::site()->db();
             $entity = false;
             if ($collection === 'entities') {
                 try {
                     $entity = $db->rowToEntity($record);
                 } catch (\Throwable $e) {
-                    $logging->warning('A record of a deleted account could not be loaded as an entity and is removed as a record: ' . get_class($e));
+                    \Idno\Core\Idno::site()->logging()->warning('A record of a deleted account could not be loaded as an entity and is removed as a record: ' . get_class($e));
                 }
             }
             if ($entity instanceof Entity) {
                 try {
                     $entity->delete();
                 } catch (\Throwable $e) {
-                    $logging->error('Deleting an entity of an account failed: ' . get_class($e));
+                    \Idno\Core\Idno::site()->logging()->error('Deleting an entity of an account failed: ' . get_class($e));
                 }
 
                 return;
@@ -1763,26 +2275,60 @@ namespace Idno\Entities {
             }
             foreach ((array) ($record['attachments'] ?? []) as $attachment) {
                 $id = is_array($attachment) ? (string) ($attachment['_id'] ?? '') : '';
-                try {
-                    if ($id !== '' && ($file = \Idno\Entities\File::getByID($id))) {
-                        $file->delete();
-                    }
-                } catch (\Throwable $e) {
-                    $logging->warning('A file of a deleted account could not be deleted: ' . get_class($e));
+                if ($id !== '' && ($file = \Idno\Entities\File::getByID($id))) {
+                    $file->delete();
                 }
             }
         }
 
+        /**
+         * Tells the administrator who asked, in the session's messages, why this account was not deleted or demoted (see whyNotRemovableBy()).
+         *
+         * @param string $why 'self' or 'last'
+         */
+        function explainWhyNotRemovable($why)
+        {
+            $session  = \Idno\Core\Idno::site()->session();
+            $language = \Idno\Core\Idno::site()->language();
+            if ($why === 'self') {
+                $session->addErrorMessage($language->_("You can't take away your own administration rights or delete your own account here. Another administrator can."));
+            } else {
+                $session->addErrorMessage($language->esc_("%s is the only administrator, so nothing was changed.", [$this->getTitle()]));
+            }
+        }
+
+        /**
+         * Why an administrator may not delete this account or take its rights away: 'self' (their own), 'last' (the last administrator), or ''
+         * when they may.
+         *
+         * @param  string $by_id The record id of the administrator who asks
+         * @return string
+         */
+        function whyNotRemovableBy($by_id)
+        {
+            if ($this->refersTo($by_id)) {
+                return 'self';
+            }
+            // (an account that is closed was let through when it was closed: carrying on with its deletion is always allowed)
+            if (!$this->isClosed() && !empty($this->admin) && static::countAdministrators() <= 1) {
+                return 'last';
+            }
+
+            return '';
+        }
+
+        /**
+         * The member as the JSON a page or the API prints: what an entity prints, without `updated` and `published`, and with the picture
+         * (`image`) and the address of their profile elsewhere (`sameAs`) when they have listed one. It never includes the email address or the password.
+         *
+         * @return array
+         */
         public function jsonSerialize(): mixed
         {
             $data          = parent::jsonSerialize();
 
             unset($data['updated']);
             unset($data['published']);
-            unset($data['banned'], $data['ban_reason'], $data['banned_by'], $data['ban_hides_profile']);
-            unset($data['account_closed'], $data['account_removing_until'], $data['account_removing_by'], $data['account_removal']);
-            // The account email is private: it is never part of what is drawn for anybody
-            unset($data['email']);
 
             $data['image'] = array('url' => $this->getIcon());
             if (!empty($this->profile['url'])) {
@@ -1793,10 +2339,11 @@ namespace Idno\Entities {
         }
 
         /**
-         * The member as a schema.org Person, which is printed in the head of their profile and
-         * of their posts for every visitor. The account email is private and is never part of
-         * it (nor of jsonSerialize()): an address the member wants to show is one of the links
-         * of their profile, which are in sameAs.
+         * The member as schema.org structured data, which every page of the member and of their posts publishes: it holds the member's name and never the account's email address,
+         * which is private (an address the member lists on their profile is a link there).
+         *
+         * @param array $params Not used
+         * @return array A schema.org `Person`
          */
         public function jsonLDSerialise(array $params = array())
         {

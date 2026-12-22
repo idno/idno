@@ -4,6 +4,7 @@ namespace IdnoPlugins\ActivityPub;
 
 use Idno\Core\Webservice;
 use Idno\Entities\User;
+use Idno\Http\Page\LogText;
 
 /**
  * Fetches and parses remote ActivityPub actor profiles.
@@ -29,14 +30,14 @@ class RemoteActor
      */
     public static function fetch(string $actorUri, ?User $asUser = null)
     {
-        $document = self::fetchDocument($actorUri, $asUser);
+        $document = self::fetchJson($actorUri, $asUser);
         if (!$document) {
             return false;
         }
 
         if (!self::isDocumentOf($document, $actorUri)) {
             \Idno\Core\Idno::site()->logging()->warning(
-                'ActivityPub: The document at ' . $actorUri . ' names another actor, ' . $document['data']['id']
+                'ActivityPub: The document at ' . LogText::clean($actorUri) . ' names another actor, ' . LogText::clean($document['data']['id'])
             );
             return false;
         }
@@ -60,10 +61,6 @@ class RemoteActor
         return self::withoutFragment($one) === self::withoutFragment($other);
     }
 
-    /**
-     * @param string $address
-     * @return string
-     */
     private static function withoutFragment(string $address): string
     {
         return (string) preg_replace('/#.*$/s', '', $address);
@@ -72,7 +69,7 @@ class RemoteActor
     /**
      * Whether a fetched document is the one that belongs at the address it was asked for at
      *
-     * @param array  $document What fetchDocument() returned
+     * @param array  $document What fetchJson() returned
      * @param string $address  The address that was asked for
      * @return bool
      */
@@ -90,16 +87,15 @@ class RemoteActor
      * @return array|false 'data' (the document, which has an `id` that is a text) and 'address'
      *                     (where the request ended after redirects), or false on failure
      */
-    private static function fetchDocument(string $uri, ?User $asUser = null)
+    private static function fetchJson(string $uri, ?User $asUser = null)
     {
-        $actorUri = $uri;
-        if (empty($actorUri) || !filter_var($actorUri, FILTER_VALIDATE_URL)) {
-            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Invalid actor URI: ' . $actorUri);
+        if ($uri === '' || !filter_var($uri, FILTER_VALIDATE_URL)) {
+            \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Invalid actor URI: ' . LogText::clean($uri));
             return false;
         }
 
         // SSRF protection: block requests to private/reserved IP ranges
-        if (!\Idno\Core\UrlValidator::isSafeUrl($actorUri)) {
+        if (!\Idno\Core\UrlValidator::isSafeUrl($uri)) {
             return false;
         }
 
@@ -116,7 +112,7 @@ class RemoteActor
             // Use a signed GET when we have a user with keys (required for authorized fetch)
             if ($asUser && $asUser->getPrivateKey()) {
                 $keyId = $asUser->getPublicKey()['id'];
-                $signedHeaders = HTTPSignature::signGet($asUser->getPrivateKey(), $keyId, $actorUri);
+                $signedHeaders = HTTPSignature::signGet($asUser->getPrivateKey(), $keyId, $uri);
                 // signGet includes its own Accept header; replace it with our more comprehensive one
                 $signedHeaders = array_filter($signedHeaders, function ($h) {
                     return stripos($h, 'Accept:') !== 0;
@@ -124,26 +120,25 @@ class RemoteActor
                 $headers = array_merge($signedHeaders, $headers);
             }
 
-            // safeSend() also checks every address the actor URI redirects to
-            $response = Webservice::safeSend('get', $actorUri, null, $headers);
+            $response = self::fetchDocument($uri, $headers);
 
             if (empty($response['content']) || $response['response'] < 200 || $response['response'] >= 300) {
-                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Failed to fetch actor ' . $actorUri . ' (HTTP ' . ($response['response'] ?? 'unknown') . ')');
+                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Failed to fetch actor ' . LogText::clean($uri) . ' (HTTP ' . (int) ($response['response'] ?? 0) . ')');
                 return false;
             }
 
             $data = json_decode($response['content'], true);
-            if (empty($data) || !is_array($data) || empty($data['id']) || !is_string($data['id'])) {
-                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Invalid actor document from ' . $actorUri);
+            if (!is_array($data) || empty($data['id']) || !is_string($data['id'])) {
+                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Invalid actor document from ' . LogText::clean($uri));
                 return false;
             }
 
             $address = $response['effective_url'] ?? '';
 
-            return ['data' => $data, 'address' => is_string($address) && $address !== '' ? $address : $actorUri];
+            return ['data' => $data, 'address' => is_string($address) && $address !== '' ? $address : $uri];
 
         } catch (\Exception $e) {
-            \Idno\Core\Idno::site()->logging()->error('ActivityPub: Exception fetching actor ' . $actorUri . ': ' . $e->getMessage());
+            \Idno\Core\Idno::site()->logging()->error('ActivityPub: Exception fetching actor ' . LogText::clean($uri) . ': ' . LogText::clean($e->getMessage()));
             return false;
         }
     }
@@ -197,18 +192,16 @@ class RemoteActor
     }
 
     /**
-     * Fetch the public key for a remote actor given a key ID.
-     * The key ID is typically in the format "actorUri#main-key".
+     * Fetch a remote actor document, or the document that holds a key. The URL came from a remote
+     * party, so the request is made by the client that refuses private networks on every redirect.
      *
-     * @param string    $keyId  The public key ID from the Signature header
-     * @param User|null $asUser Optional local user whose key signs the request
-     * @return string|false PEM-encoded public key, or false on failure
+     * @param string   $url     The document's URL
+     * @param string[] $headers Request headers, as 'Name: value' lines
+     * @return array The Webservice result
      */
-    public static function fetchPublicKey(string $keyId, ?User $asUser = null)
+    public static function fetchDocument(string $url, array $headers): array
     {
-        $key = self::fetchKey($keyId, $asUser);
-
-        return $key ? $key['publicKeyPem'] : false;
+        return Webservice::safeSend('get', $url, null, $headers);
     }
 
     /**
@@ -216,21 +209,22 @@ class RemoteActor
      *
      * The key ID is fetched without its fragment. Most servers name a key
      * "actorUri#main-key", so that is the actor's own document, and the key in it is the
-     * actor's. Some (GoToSocial) give a key an address of its own, whose document names
-     * the actor. What such a document says is not taken on trust: the actor it names is
-     * fetched at its own address, and must publish a key with exactly this ID. Either way
+     * actor's. Some give a key an address of its own (GoToSocial: actorUri/main-key), or name
+     * it with a slash the actor's address lacks (BookWyrm: actorUri/#main-key), and the document
+     * there names the actor. What such a document says is not taken on trust: the actor it names
+     * is fetched at its own address, and must publish a key with exactly this ID. Either way
      * the key that is returned was read from the document at the actor's own address.
      *
      * @param string    $keyId  The public key ID from the Signature header
      * @param User|null $asUser Optional local user whose key signs the request
-     * @return array|false 'actor' (the `id` of the actor that publishes the key) and
-     *                     'publicKeyPem', or false on failure
+     * @return array|false 'actor' (the `id` of the actor that publishes the key), 'publicKeyPem'
+     *                     and 'document' (that actor's document, as fetch() describes it), or false
      */
     public static function fetchKey(string $keyId, ?User $asUser = null)
     {
         $address = self::withoutFragment($keyId);
 
-        $document = self::fetchDocument($address, $asUser);
+        $document = self::fetchJson($address, $asUser);
         if (!$document) {
             return false;
         }
@@ -238,15 +232,15 @@ class RemoteActor
 
         if (self::isDocumentOf($document, $address) && !empty($data['publicKey'])) {
             // The actor's own document
-            $actor = $data['id'];
+            $actorData = self::describe($data);
             $publicKey = $data['publicKey'];
 
             // The actor may have rotated keys: a key with another ID is still the actor's
             // if the document says the actor owns it.
             if (is_array($publicKey) && !empty($publicKey['id']) && $publicKey['id'] !== $keyId
-                && (empty($publicKey['owner']) || $publicKey['owner'] !== $actor)
+                && (empty($publicKey['owner']) || $publicKey['owner'] !== $actorData['id'])
             ) {
-                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Key owner mismatch for ' . $keyId);
+                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: Key owner mismatch for ' . LogText::clean($keyId));
                 return false;
             }
         } else {
@@ -255,14 +249,15 @@ class RemoteActor
             if (!is_string($owner) || self::isSameAddress($owner, $address)) {
                 return false;
             }
-            $ownerData = self::fetch($owner, $asUser);
-            if (!$ownerData) {
+            $actorData = self::fetch($owner, $asUser);
+            if (!$actorData) {
                 return false;
             }
-            $actor = $ownerData['id'];
-            $publicKey = $ownerData['publicKey'];
+            $publicKey = $actorData['publicKey'];
             if (!is_array($publicKey) || ($publicKey['id'] ?? null) !== $keyId) {
-                \Idno\Core\Idno::site()->logging()->warning('ActivityPub: ' . $actor . ' does not publish the key ' . $keyId);
+                \Idno\Core\Idno::site()->logging()->warning(
+                    'ActivityPub: ' . LogText::clean($actorData['id']) . ' does not publish the key ' . LogText::clean($keyId)
+                );
                 return false;
             }
         }
@@ -271,15 +266,11 @@ class RemoteActor
             return false;
         }
 
-        return ['actor' => $actor, 'publicKeyPem' => $publicKey['publicKeyPem']];
+        return ['actor' => $actorData['id'], 'publicKeyPem' => $publicKey['publicKeyPem'], 'document' => $actorData];
     }
 
     /**
-     * Get a local user whose key signs outbound requests that are made for the site.
-     *
-     * A server that checks the signer fetches the signer's actor, so this is only ever a
-     * member whose actor this site still serves: never one who is banned, or whose account
-     * is closed (being deleted), whose actor answers 410.
+     * Get a local user whose key signs outbound requests that are made for the site: never one who is banned, or whose account is closed.
      *
      * @return User|null
      */
@@ -290,9 +281,13 @@ class RemoteActor
             return \Idno\Core\Idno::site()->session()->currentUser();
         }
 
-        // Fall back to the first member who has an actor and keys
+        // Fall back to the newest member who has an actor and keys: the actor of a closed account answers 410, so a server could not get the
+        // key a fetch signed with it names, and a banned member must not speak for the site. Every page of members is looked through, as many accounts as there are may be closed or banned.
         $offset = 0;
         while ($users = User::get([], [], 50, $offset)) {
+            if (!is_array($users)) {
+                break;
+            }
             foreach ($users as $user) {
                 if (!($user instanceof User) || $user->isBanned() || $user->isClosed()) {
                     continue;

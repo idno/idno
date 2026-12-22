@@ -83,7 +83,9 @@ namespace Idno\Core {
          * when that is a technical one and the site is not in debug mode, only that something
          * went wrong.
          *
-         * The text is not HTML: escape it before printing it in a page.
+         * The text is not HTML: escape it before printing it in a page. An exception with an empty
+         * message gets the same generic text, and a busy-database exception always gets its own
+         * translated one.
          *
          * @param  \Throwable $exception
          * @return string
@@ -91,6 +93,11 @@ namespace Idno\Core {
         public static function forVisitor(\Throwable $exception)
         {
             $message = $exception->getMessage();
+
+            // The exception's own message is English, for the log: the visitor reads it in the page's language
+            if ($exception instanceof \Idno\Exceptions\DatabaseBusyException) {
+                return \Idno\Core\Idno::site()->language()->_('The database was busy.');
+            }
 
             if ($message !== '') {
                 if (!empty(\Idno\Core\Idno::site()->config()->debug) || !self::isTechnical($exception)) {

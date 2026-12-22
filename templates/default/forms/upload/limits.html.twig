@@ -1,0 +1,161 @@
+{#
+ What an upload form accepts, stated in the form, and a check in the browser before anything is sent. Draw it inside the form, by the
+ file input. The server decides (Idno\Core\Upload); the script only saves the member a wait.
+   kinds:    the kinds of file accepted, as a list of names (default: the kinds of picture the site shows)
+   several:  true when the form takes more than one file
+   required: when not empty, the form must carry a file, and this is said when it does not
+   preview:  true when the form has picture fields (forms/input/image-file): the script that shows the chosen picture is drawn here, once
+#}
+{% set limits = upload_limits(several ?? false) %}
+{% set names = kinds ?? limits.image_kinds %}
+{% set kinds_text = names|length > 1 ? t('%s or %s', [names|slice(0, -1)|join(', '), names|last]) : (names|first) %}
+{% set message_file = limits.max_file ? t('"%s" is %s, and this site accepts files of up to %s. Please choose a smaller file.', ['{name}', '{size}', limits.file_size]) : '' %}
+{% set message_total = limits.max_total ? t('Together these files are %s, and this site accepts %s at once. Please choose smaller files, or fewer of them.', ['{size}', limits.total_size]) : '' %}
+<p class="idno-form-help idno-upload-limits" data-upload-limits data-max-file="{{ limits.max_file }}" data-max-total="{{ limits.max_total }}" data-message-file="{{ message_file }}" data-message-total="{{ message_total }}"{% if required ?? '' %} data-message-required="{{ required }}"{% endif %}>{{ kinds_text }}. {{ limits.text }}</p>
+<p class="idno-form-error" data-upload-error role="alert" hidden></p>
+<script>
+    (function () {
+        if (window.idnoUploadLimits) {
+            return;
+        }
+        window.idnoUploadLimits = true;
+
+        function size(bytes) {
+            var units = ['bytes', 'KB', 'MB', 'GB'], unit = 0;
+            while (bytes >= 1024 && unit < units.length - 1) {
+                bytes /= 1024;
+                unit++;
+            }
+            return (unit ? Math.round(bytes * 10) / 10 : bytes) + ' ' + units[unit];
+        }
+
+        function limitsOf(form) {
+            return form ? form.querySelector('[data-upload-limits]') : null;
+        }
+
+        function number(limits, name) {
+            return parseInt(limits.getAttribute(name), 10) || 0;
+        }
+
+        // textContent, so a file name is never read as markup
+        function say(form, text) {
+            var box = form.querySelector('[data-upload-error]');
+            if (!box) {
+                return;
+            }
+            box.textContent = text || '';
+            box.hidden = !text;
+            if (text && box.scrollIntoView) {
+                box.scrollIntoView({block: 'center'});
+            }
+        }
+
+        function refuse(event) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }
+
+        // A file larger than the server keeps is refused as soon as it is chosen
+        document.addEventListener('change', function (event) {
+            var input = event.target;
+            if (!input || input.type !== 'file' || !input.form) {
+                return;
+            }
+            var limits = limitsOf(input.form);
+            if (!limits) {
+                return;
+            }
+            var max = number(limits, 'data-max-file');
+            var files = input.files || [];
+            for (var i = 0; i < files.length; i++) {
+                if (max && files[i].size > max) {
+                    say(input.form, limits.getAttribute('data-message-file').replace('{name}', function () { return files[i].name; }).replace('{size}', function () { return size(files[i].size); }));
+                    input.value = '';
+                    // The event goes on, so that whatever shows the chosen file (the picture preview) sees there is none now
+                    return;
+                }
+            }
+            say(input.form, '');
+        }, true);
+
+        // Nothing is sent that the server would throw away, or that has no file when one is needed
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            var limits = limitsOf(form);
+            if (!limits) {
+                return;
+            }
+            var total = 0, count = 0;
+            form.querySelectorAll('input[type=file]').forEach(function (input) {
+                for (var i = 0; input.files && i < input.files.length; i++) {
+                    total += input.files[i].size;
+                    count++;
+                }
+            });
+            var max = number(limits, 'data-max-total');
+            // The rest of the form travels in the same request: leave room for it
+            if (max && count && total + 65536 > max) {
+                refuse(event);
+                say(form, limits.getAttribute('data-message-total').replace('{size}', size(total)));
+            } else if (!count && limits.hasAttribute('data-message-required')) {
+                refuse(event);
+                say(form, limits.getAttribute('data-message-required'));
+            } else {
+                say(form, '');
+            }
+        }, true);
+    })();
+</script>
+{% if preview ?? false %}
+<script data-image-preview>
+    // A preview of the picture chosen in each picture field of the page (forms/input/image-file), before anything is posted.
+    (function () {
+        if (window.idnoImagePreview) {
+            return;
+        }
+        window.idnoImagePreview = true;
+
+        document.addEventListener('change', function (event) {
+            var input = event.target;
+            if (!input || input.type !== 'file') {
+                return;
+            }
+            var holder = input.closest('.image-file-input');
+            var preview = holder ? holder.querySelector('img.preview') : null;
+            if (!preview) {
+                return;
+            }
+            var label = holder.querySelector('.photo-filename');
+            if (label && !label.hasAttribute('data-firsttext')) {
+                label.setAttribute('data-firsttext', label.textContent);
+            }
+            // The picture chosen before is let go of
+            if (preview.dataset.objectUrl) {
+                URL.revokeObjectURL(preview.dataset.objectUrl);
+                delete preview.dataset.objectUrl;
+            }
+            preview.hidden = true;
+            preview.removeAttribute('src');
+            preview.alt = '';
+            var file = input.files && input.files[0];
+            // Only a picture is shown; the file's name is set as a property, so it is never read as markup
+            if (!file || file.type.indexOf('image/') !== 0) {
+                // a field that holds no picture now (none chosen, or a file that is no picture) says what it said before one was chosen
+                if (label) {
+                    label.textContent = label.getAttribute('data-firsttext');
+                }
+                return;
+            }
+            var url = URL.createObjectURL(file);
+            preview.dataset.objectUrl = url;
+            preview.src = url;
+            preview.alt = file.name;
+            preview.hidden = false;
+            if (label && label.getAttribute('data-nexttext')) {
+                label.textContent = label.getAttribute('data-nexttext');
+            }
+        });
+    })();
+</script>
+{% endif %}
+{% do forget_variables(['kinds', 'several', 'required', 'preview']) %}

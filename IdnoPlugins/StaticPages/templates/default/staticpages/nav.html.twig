@@ -1,0 +1,18 @@
+{#- The static pages in the site menu (shell/nav/items): "Pages" leads to the list of pages, when there is one the viewer may read; "Posts" leads to the stream when a static page has taken its place as the home page. Each item starts on a line of its own, whatever the item before it left. -#}
+{%- set now = static_pages_nav_current() -%}
+{%- if static_pages_home_is_page() %}{{ "\n" }}
+<li>
+    <a href="{{ site_url() }}content/all/" class="idno-nav-item{% if now == 'posts' %} active{% endif %}"{% if now == 'posts' %} aria-current="page"{% endif %}>
+        <svg aria-hidden="true" class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></svg>
+        <span class="idno-nav-label">{{ t('Posts') }}</span>
+    </a>
+</li>
+{%- endif %}
+{%- if static_pages_any() %}{{ "\n" }}
+<li>
+    <a href="{{ site_url() }}pages/" class="idno-nav-item{% if now == 'pages' %} active{% endif %}"{% if now == 'pages' %} aria-current="page"{% endif %}>
+        <svg aria-hidden="true" class="idno-nav-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+        <span class="idno-nav-label">{{ t('Pages') }}</span>
+    </a>
+</li>
+{%- endif %}

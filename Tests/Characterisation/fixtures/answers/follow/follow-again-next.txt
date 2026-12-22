@@ -1,0 +1,36 @@
+status 200
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+content-length: <the length of the body>
+content-type: text/html;charset=UTF-8
+expires: <past>
+link: <{site}/indieauth/auth>; rel="authorization_endpoint"
+link: <{site}/indieauth/token>; rel="token_endpoint"
+link: <{site}/micropub/endpoint>; rel="micropub"
+link: <{site}/webmention/>; rel="http://webmention.org/"
+link: <{site}/webmention/>; rel="webmention"
+link: <https://hub.example/>; rel="hub"
+link: <{site}/account/settings/following/>; rel="self"
+pragma: no-cache
+vary: Accept
+x-clacks-overhead: GNU Terry Pratchett
+x-powered-by: https://idno.co
+
+<title>Fixture Site — Account</title>
+<main class="idno-account-main">
+<div class="idno-account-content">
+<div id="page-messages">
+<div class="idno-message idno-message-danger"
+     x-data="{ show: true }" x-show="show" x-cloak>
+<span class="idno-message-text">You&#039;re already following Remote Friend</span>
+<button type="button" x-on:click="show = false" class="idno-message-close" aria-label="Dismiss">&times;</button>
+</div>
+</div>
+<h1 class="idno-admin-page-title">Following...</h1>
+<div class="idno-admin-card">
+<p>Manage your subscriptions here. These users can also be given access to private content you produce on your site.</p>
+<p>Use this bookmarklet to make it easy to add new friends.</p>
+<p class="idno-bookmarklet"><a href="javascript:(function(){location.href='{site}\/account/settings/following/bookmarklet?u='+encodeURIComponent(location.href);})();" class="idno-btn idno-btn-ghost bookmarklet">Add as friend...</a></p>
+</div>
+</div>
+</main>

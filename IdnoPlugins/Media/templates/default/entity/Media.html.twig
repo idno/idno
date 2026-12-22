@@ -1,0 +1,27 @@
+{% set rel = is_permalink_for(object) ? 'rel="in-reply-to"' : '' %}{% set post_tags = entity_value(object, 'tags') %}{% set tags_html = post_tags ? idno_include('forms/output/tags', {tags: post_tags}) : '' %}
+{% if not feed_view %}
+        <h2 class="idno-entry-title p-name">
+             <a href="{{ object.getDisplayURL() }}">{{ object.getTitle()|striptags }}</a>
+        </h2>
+{% endif %}
+{# The browser's own player: the file is the attachment's address, through the site's file route. #}
+{% if not feed_view %}{% set attachments = object.getAttachments() %}{% if attachments %}{% if ((entity_value(object, 'media_type') ?? '')|slice(0, 5)) == 'video' %}
+                <p>
+                    <video class="u-video idno-media-player" controls preload="none">
+                    {% for attachment in attachments %}{% if attachment.url|http_url %}
+                            <source src="{{ attachment.url|http_url }}" type="{{ attachment['mime-type'] ?? '' }}">
+                    {% endif %}{% endfor %}
+
+                        {{ t('Your browser doesn\'t support embedded video.') }}
+                    </video>
+                </p>
+{% else %}{% for attachment in attachments %}{% if attachment.url|http_url %}
+                <p>
+                    <audio class="u-audio idno-media-player" controls preload="none" src="{{ attachment.url|http_url }}">
+                        {{ t('Sorry, your browser does not support the audio tag.') }}
+                    </audio>
+                </p>
+{% endif %}{% endfor %}{% endif %}{% endif %}{% endif %}
+<div class="idno-entry-body e-content entry-content">
+{{ entity_value(object, 'body')|sanitize_html|parse_urls(rel)|parse_hashtags|autop }}{{ tags_html }}
+</div>

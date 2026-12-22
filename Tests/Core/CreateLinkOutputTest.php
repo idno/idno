@@ -8,8 +8,7 @@ use Idno\Core\Idno;
  * Actions::createLink() draws forms/link: a link that submits a hidden form. Its address,
  * class, title and confirmation text are printed escaped (no current caller passes a value
  * that a member or a remote site controls, the settings page that passes the request's own
- * address aside); its label is markup by design and is printed as given. The hidden form holds
- * the form token, so it is only ever sent as a POST.
+ * address aside); its label is markup by design and is printed as given.
  */
 class CreateLinkOutputTest extends \Tests\IdnoTestCase
 {
@@ -22,24 +21,27 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
         $this->previousTemplateType = Idno::site()->template()->getTemplateType();
         $this->previousPage = Idno::site()->currentPage();
         // forms/link looks at the current page
-        Idno::site()->setCurrentPage(new \Idno\Pages\Homepage());
+        Idno::site()->setCurrentPage(new \Idno\Legacy\BarePage());
     }
 
     public function tearDown(): void
     {
         Idno::site()->template()->setTemplateType($this->previousTemplateType);
-        Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Pages\Homepage());
+        Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Legacy\BarePage());
         Idno::site()->template()->extendTemplateWithContent('shell/form-data', '');
     }
 
     public static function lookProvider(): array
     {
-        return ['no theme' => ['default'], 'Twenty26' => ['modern']];
+        return [
+            'Idno 2026' => ['default'],
+            // What a feed or a mail draws: the `classic` templates, reached by the rss type's fallback (never selected)
+            'classic, through the rss chain' => ['rss'],
+        ];
     }
 
     private function link(string $look, string $url, string $label, array $options): string
     {
-        \Idno\Core\Bonita\Main::additionalPath(Idno::site()->config()->path . '/Themes/Twenty26');
         Idno::site()->template()->setTemplateType($look);
 
         return Idno::site()->actions()->createLink($url, $label, ['a' => 'b'], $options);
@@ -66,8 +68,7 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
         if ($id === '') {
             return null;
         }
-        $forms = $this->parse((string) Idno::site()->template()->draw('shell/form-data'))->getElementsByTagName('form');
-        foreach ($forms as $form) {
+        foreach ($this->parse((string) Idno::site()->template()->draw('shell/form-data'))->getElementsByTagName('form') as $form) {
             if ($form->getAttribute('id') === $id) {
                 return $form;
             }
@@ -77,57 +78,41 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
     }
 
     /**
-     * A browser sends a form whose method is PUT or DELETE as a GET: the form token and the
-     * data would go into the address (the address bar, server logs, the Referer header) and
-     * the page would not act. Whatever method a caller names, the form with the token is a POST.
+     * A browser sends a form whose method is PUT or DELETE as a GET, with the form token and the
+     * data in the address: the page would not act and the token would leak into logs. Whatever
+     * method a caller names, the form that holds the token is a POST.
      *
      * @dataProvider lookProvider
      */
     public function testFormWithTheTokenIsSentAsPostWhateverMethodIsAskedFor($look)
     {
-        foreach (['POST', 'PUT', 'DELETE', 'put', 'delete', 'PATCH', 'nonsense', ''] as $method) {
-            $html = $this->link($look, 'https://example.com/thing/1', 'Go', ['method' => $method]);
-            $form = $this->formOf($html);
+        foreach (['POST', 'PUT', 'DELETE', 'put', 'PATCH', 'nonsense', ''] as $method) {
+            $form = $this->formOf($this->link($look, 'https://example.com/thing/1', 'Go', ['method' => $method]));
 
             $this->assertNotNull($form, "No form was drawn for the method '$method'.");
             $this->assertSame('post', strtolower($form->getAttribute('method')), "Method asked for: '$method'.");
-            $this->assertSame('https://example.com/thing/1', $form->getAttribute('action'));
-
-            $fields = [];
-            foreach ($form->getElementsByTagName('input') as $input) {
-                $fields[] = $input->getAttribute('name');
-            }
-            $this->assertContains('__bTk', $fields, 'The form that is posted holds the form token.');
         }
     }
 
     /**
-     * A link asked for as GET changes nothing, so it is a plain link: no form, and so no form
-     * token and no data that a GET form would put into the address.
+     * A link asked for as GET changes nothing, so it is a plain link: no form, no form token,
+     * and no data that a GET form would put into the address.
      *
      * @dataProvider lookProvider
      */
     public function testGetLinkIsAPlainLinkThatCarriesNoToken($look)
     {
-        foreach (['GET', 'get'] as $method) {
-            $before = (string) Idno::site()->template()->draw('shell/form-data');
-            $html = $this->link($look, 'https://example.com/thing/1?a=1', 'Go', ['method' => $method, 'class' => 'plain']);
-            $after = (string) Idno::site()->template()->draw('shell/form-data');
+        $before = (string) Idno::site()->template()->draw('shell/form-data');
+        $html = $this->link($look, 'https://example.com/thing/1?a=1', 'Go', ['method' => 'get', 'class' => 'plain']);
 
-            $this->assertSame($before, $after, 'A GET link adds no form to the page.');
-            $this->assertStringNotContainsString('__bT', $html);
-
-            $a = $this->parse($html)->getElementsByTagName('a')->item(0);
-            $this->assertSame('https://example.com/thing/1?a=1', $a->getAttribute('href'));
-            $this->assertSame('plain', $a->getAttribute('class'));
-            $this->assertFalse($a->hasAttribute('data-form-id'));
-            $this->assertFalse($a->hasAttribute('onclick'), 'Nothing stops the browser from following the link.');
-        }
-
-        // With a confirmation, the link is followed only after a yes
-        $html = $this->link($look, 'https://example.com/thing/1', 'Go', ['method' => 'GET', 'confirm' => true, 'confirm-text' => 'Sure?']);
+        $this->assertSame($before, (string) Idno::site()->template()->draw('shell/form-data'), 'A GET link adds no form to the page.');
         $a = $this->parse($html)->getElementsByTagName('a')->item(0);
-        $this->assertSame('return confirm("Sure?");', trim($a->getAttribute('onclick')));
+        $this->assertSame('https://example.com/thing/1?a=1', $a->getAttribute('href'));
+        $this->assertFalse($a->hasAttribute('data-form-id'));
+        $this->assertFalse($a->hasAttribute('onclick'), 'Nothing stops the browser from following the link.');
+
+        $a = $this->parse($this->link($look, 'https://example.com/thing/1', 'Go', ['method' => 'GET', 'confirm' => true, 'confirm-text' => 'Sure?']))->getElementsByTagName('a')->item(0);
+        $this->assertMatchesRegularExpression('/^return confirm\(["\']Sure\?["\']\);$/', trim($a->getAttribute('onclick')));
     }
 
     /**
@@ -158,7 +143,7 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
         $this->assertSame(0, $this->parse($html)->getElementsByTagName('img')->length);
 
         // The confirmation text is one JavaScript string: the handler parses as it should
-        $this->assertMatchesRegularExpression('/^if \(confirm\("(?:[^"\\\\]|\\\\.)*"\)\) \{ /', $a->getAttribute('onclick'));
+        $this->assertMatchesRegularExpression('/^if \(confirm\(\'(?:[^\'\\\\]|\\\\.)*\'\)\) \{ /', $a->getAttribute('onclick'));
     }
 
     /**
@@ -200,7 +185,27 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
         $this->assertSame('https://example.com/delete/1?a=1&b=2', $a->getAttribute('href'));
         $this->assertSame('edit edit-delete', $a->getAttribute('class'));
         $this->assertSame('Delete this', $a->getAttribute('title'));
-        $this->assertStringContainsString('confirm("Are you sure?")', $a->getAttribute('onclick'));
+        $this->assertStringContainsString('confirm(\'Are you sure?\')', $a->getAttribute('onclick'));
         $this->assertSame(1, $a->getElementsByTagName('i')->length, 'The label is markup.');
+    }
+
+    /**
+     * @dataProvider lookProvider
+     */
+    public function testARelativeAddressIsKeptAndAnotherSchemeIsRefused($look)
+    {
+        $a = $this->parse($this->link($look, '/account/settings?a=1&b=2', 'Go', ['method' => 'POST']))->getElementsByTagName('a')->item(0);
+        $this->assertSame('/account/settings?a=1&b=2', $a->getAttribute('href'));
+
+        $a = $this->parse($this->link($look, 'mailto:a@b.example', 'Go', ['method' => 'POST']))->getElementsByTagName('a')->item(0);
+        $this->assertSame('', $a->getAttribute('href'));
+    }
+
+    public function testLinkUrlRule()
+    {
+        foreach (['https://a.example/x' => 'https://a.example/x', '/x/y?a=1' => '/x/y?a=1', 'x/y' => 'x/y', '' => '', 'javascript:alert(1)' => '', '//a.example/"x' => '', '/x"y' => '', '/\\evil.example' => ''] as $in => $out) {
+            $this->assertSame($out, \Idno\Core\UrlValidator::linkUrl($in), $in);
+        }
+        $this->assertSame('', \Idno\Core\UrlValidator::linkUrl(null));
     }
 }

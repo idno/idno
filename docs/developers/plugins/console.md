@@ -1,143 +1,75 @@
 # Console commands
 
-After this page you will be able to add a command to Idno's command line tool, for jobs that are better run
-from a terminal or a scheduler than from a web page: imports, exports, clean-ups, long-running services.
+A plugin can add commands to `bin/console`, the command line Idno ships with. A command is a Symfony console command with the `#[AsCommand]` attribute, in your plugin's `Console/` folder.
 
-## The command line tool
+## A command
 
-`idno.php`, in the root of the installation, is Idno's console. It starts Idno the same way a web request does
-(configuration, database, plugins) and then runs a command.
+The bundled Example plugin shows the shape of a command. `ConsolePlugins/Example/Console/ExampleCommand.php` says back the text it is given:
 
-```bash
-php idno.php list                  # Every command
-php idno.php help export           # What one command takes
-php idno.php example "Hello"       # Run one
-```
+    namespace ConsolePlugins\Example\Console;
 
-The tool does not know which site it is working for the way a web request does. If the site uses per-domain
-configuration, or the command needs the site's address, set `IDNO_DOMAIN` first (and `IDNO_PORT` if the site is
-not on port 80):
+    use Idno\Console\CommandTranslator;
+    use Symfony\Component\Console\Attribute\AsCommand;
+    use Symfony\Component\Console\Command\Command;
+    use Symfony\Component\Console\Input\InputArgument;
+    use Symfony\Component\Console\Input\InputInterface;
+    use Symfony\Component\Console\Output\OutputInterface;
 
-```bash
-IDNO_DOMAIN='example.com' php idno.php export
-```
-
-Run commands as the user the web server runs as, so that files they create can be read by the site.
-
-The console is built on [Symfony Console](https://symfony.com/doc/current/components/console.html), so
-arguments, options and output work as they do there.
-
-## The bundled commands
-
-| Command | What it does |
-|---|---|
-| `service-event-queue` | Runs the [asynchronous event queue](queue.md) worker |
-| `service-cron` | Triggers the `cron/minute`, `cron/hourly` and `cron/daily` events while it runs |
-| `export` | Exports posts to JSON |
-| `ghost-export` | Exports posts in Ghost's format |
-| `build-lang` | Collects translatable text into `.pot` files. See [Translating Idno](../languages/index.md). |
-| `example` | Prints back what you give it. A starting point for your own. |
-
-## Writing a command
-
-A command is a class that extends `\Idno\Common\ConsolePlugin` and implements four methods. This is the bundled
-example, `ConsolePlugins/Example/Main.php`, without its translations:
-
-```php
-<?php
-
-namespace ConsolePlugins\Example {
-
-    class Main extends \Idno\Common\ConsolePlugin
+    #[AsCommand(name: 'example')]
+    final class ExampleCommand extends Command
     {
-        public function getCommand()
+        public function __construct(private readonly CommandTranslator $translator)
         {
-            return 'example';
+            parent::__construct();
         }
 
-        public function getDescription()
+        protected function configure(): void
         {
-            return 'Example plugin to show how to use the console plugin interface';
+            $this->translator->register('example', dirname(__DIR__) . '/languages/');
+            $this
+                ->setDescription($this->translator->translate('Example plugin to show how to use the console plugin interface'))
+                ->addArgument('echo', InputArgument::REQUIRED, $this->translator->translate('Text to echo'));
         }
 
-        public function getParameters()
+        protected function execute(InputInterface $input, OutputInterface $output): int
         {
-            return [
-                new \Symfony\Component\Console\Input\InputArgument(
-                    'echo',
-                    \Symfony\Component\Console\Input\InputArgument::REQUIRED,
-                    'Text to echo'
-                ),
-            ];
-        }
+            $output->writeln($this->translator->translate('You said... %s', [(string) $input->getArgument('echo')]));
 
-        public function execute(
-            \Symfony\Component\Console\Input\InputInterface $input,
-            \Symfony\Component\Console\Output\OutputInterface $output
-        ) {
-            $output->writeln('You said... ' . $input->getArgument('echo'));
+            return Command::SUCCESS;
         }
     }
 
-}
-```
+A command of your plugin has the same shape, in `IdnoPlugins/<YourPlugin>/Console/` and the namespace `IdnoPlugins\<YourPlugin>\Console`. It extends `Command`, or it has an `__invoke()` method. It takes what it needs in its constructor, like any [service](services.md), and returns an exit code, `Command::SUCCESS` when it worked.
 
-| Method | Returns |
-|---|---|
-| `getCommand()` | The name typed on the command line |
-| `getDescription()` | One line for `php idno.php list` |
-| `getParameters()` | An array of Symfony `InputArgument` and `InputOption` objects; an empty array if the command takes none |
-| `execute($input, $output)` | Does the work. Return `0` or nothing for success, another number for failure. |
+`php bin/console list` offers a command of your plugin, and `php bin/console <name>` runs it. Run them from the folder Idno is installed in.
 
-An option is declared the same way as an argument. The queue worker's `--once` flag, for example:
+## Which commands are offered
 
-```php
-new \Symfony\Component\Console\Input\InputOption(
-    'once', null, \Symfony\Component\Console\Input\InputOption::VALUE_NONE,
-    'Process one batch of pending events and exit'
-),
-```
+Idno offers a plugin's command only while the plugin is enabled. If the plugin is disabled, or has been left out because its code does not load, the command answers as one that does not exist. The same happens while the site's database is being created or upgraded.
 
-and read with `$input->getOption('once')`.
+A command cannot take the name of a command Idno already has. If two plugins offer one name, the plugin that is enabled has it (the first by name, if both are), and neither is left out for it.
 
-## Where the class goes
+A class with `#[AsCommand]` that is not a command, or whose name is not valid (a command name is words separated by single colons), leaves your plugin out, with the reason on the plugins page. The site keeps working.
 
-There are three places `idno.php` looks:
+## Text, translations and the site
 
-| Place | Class | Use it for |
-|---|---|---|
-| `ConsolePlugins/Banana/Main.php` | `ConsolePlugins\Banana\Main` | A command that stands on its own |
-| `IdnoPlugins/Banana/ConsoleMain.php` | `IdnoPlugins\Banana\ConsoleMain` | One command that belongs to a plugin |
-| `IdnoPlugins/Banana/Console/Ripen.php` | `IdnoPlugins\Banana\Console\Ripen` | Several commands that belong to a plugin, one class each |
+A command can be built when the console only lists the commands, and at that time the site is not running: Idno has not loaded its settings or its translations, and the database may need upgrading. Two things follow.
 
-For a plugin, the second and third keep everything in the plugin's own folder, which is easier to install.
+* Do not ask for Idno's older services in a command's constructor. Ask for a closure and call it when the command runs; see [Services](services.md#needing-idnos-older-application-later).
+* Translate with `Idno\Console\CommandTranslator`, as the example does. `register($domain, $directory)` adds your plugin's translations, and `translate($text, $substitutions)` returns the text in the site's language, or as written when the site is not running.
 
-A command inside `IdnoPlugins/Banana/` is offered whether or not the Banana plugin is enabled on the site. If
-your command needs the plugin, check at the top of `execute()`:
+The `export`, `ghost-export`, `build-lang` and `idno:identifiers:convert-field` commands need the site's database, and refuse to run while it needs creating or upgrading. A plugin's commands need no such check: they are not offered at all while the database needs creating or upgrading, as the plugin is not running then.
 
-```php
-if (!\Idno\Core\Idno::site()->plugins()->get('Banana')) {
-    $output->writeln('<error>The Banana plugin is not enabled.</error>');
+## Commands for plugin authors
 
-    return 1;
-}
-```
+`idno:identifiers:convert-field <class> <field>` converts the references your plugin stored in one field of its own records (public ids and addresses of members or posts) to record ids, in batches, safely to run again, with `--dry-run` to see first. It needs the site's database, so it refuses to run while the database needs creating or upgrading. [Upgrading](upgrading.md#converting-the-references-your-plugin-stored) says how to use it.
 
-## Things that differ from a web request
+## Commands that ship with Idno
 
-* **Nobody is signed in.** Finders return only what a visitor could see. To work on everything, switch the
-  access rules off for the duration; see [Working for the system](access.md#working-for-the-system). Save with
-  `save(true)`.
-* **There is no current page** and no request, so don't read input with `getInput()`. Use the command's
-  arguments and options.
-* **No time limit, but memory is still finite.** Go through large sets of entities in batches, using the
-  `$limit` and `$offset` of the finders.
-* **Addresses** built with `getDisplayURL()` are only right if `IDNO_DOMAIN` was set.
-* **A long-running command** should call `\Idno\Core\Idno::site()->db()->reconnectIfNeeded()` now and then, as
-  the queue worker does, because a database connection that sits idle can be closed by the server.
+Four commands are ordinary always-on commands, each in `ConsolePlugins/<Name>/Console/`: `build-lang`, `example`, `export` and `ghost-export`. Idno scans only these four folders in `ConsolePlugins/`. A command of your own that is not part of a plugin is not found there: put it in a plugin, in that plugin's `Console/` folder.
 
-## Where next
+## Old-style console plugins
 
-* [Background work: the queue and cron](queue.md)
-* [Running the services](../../install/advanced.md)
-* [Access control](access.md)
+A class that extends `\Idno\Common\ConsolePlugin` still works, and is deprecated. Idno finds one in `ConsolePlugins/<Name>/Main.php`, in `ConsolePlugins/<Name>.php`, or in an enabled plugin as `ConsoleMain.php` or a file in its `Console/` folder. Idno checks that a class is a `ConsolePlugin` before it builds it, and does not treat a class that has `#[AsCommand]`, or extends `Command`, as an old-style plugin.
+
+To move one over, make the class a command as above: `getCommand()` is the name, `getDescription()` the description, `getParameters()` the arguments (add them in `configure()`), and `execute()` the body, which must return an exit code (`Command::SUCCESS`).

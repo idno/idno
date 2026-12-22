@@ -1,316 +1,289 @@
-# Your first plugin
+# Your first plugin: a recipe post
 
-In this tutorial you will build a small plugin called Hello, one step at a time. When you finish, your site will
-have a new page at `/hello` that greets the member who is signed in, lets them save a greeting of their own, adds a
-link to every page's footer, and writes a line to the log whenever something is published.
+This page walks you through a complete plugin that adds a new kind of post, a recipe, to an Idno site. It is for a PHP developer who has not seen Idno's code before. When you finish you have a plugin you can switch on, a form to write a recipe, a page that shows it, and a translated interface.
 
-Along the way you will use the four things every plugin is made of: a page, a template, a form and an event.
+The plugin has six small files. Everything here follows the bundled Text plugin (`IdnoPlugins/Text/`), so you can read that one next to this page.
 
-You need a [development site](../setup.md) to follow along.
+    IdnoPlugins/Recipe/
+        plugin.ini
+        Main.php
+        ContentType.php
+        Recipe.php
+        templates/default/entity/Recipe.html.twig
+        templates/default/entity/Recipe/edit.html.twig
+        templates/default/entity/Recipe/icon.html.twig
 
-## Step 1: Make a plugin that does nothing
+## 1. Describe the plugin
 
-Create a folder called `Hello` in `IdnoPlugins/`. The folder's name is the plugin's name, so mind the capital
-letter.
+`plugin.ini` is what the administration page shows. Save it as `IdnoPlugins/Recipe/plugin.ini`:
 
-Every plugin needs two files. The first, `IdnoPlugins/Hello/plugin.ini`, describes the plugin to the
-administrator:
+    [Plugin description]
+    name = 'Recipes'
+    version = '1.0.0'
+    author = 'Your name'
+    author_email = 'you@example.com'
+    author_url = 'https://example.com'
+    description = 'Publish a recipe.'
 
-```ini
-[Plugin description]
-name = "Hello"
-version = "0.1.0"
-author = "Your name"
-author_email = "you@example.com"
-author_url = "https://example.com/"
-description = "Greets members at /hello."
-```
+## 2. The plugin class
 
-The second, `IdnoPlugins/Hello/Main.php`, is the plugin's main class. It must be called `Main`, live in the
-namespace `IdnoPlugins\Hello`, and extend `\Idno\Common\Plugin`:
+`Main` is built whenever the plugin is enabled. Its `registerPages()` tells Idno which addresses belong to the plugin. Save it as `IdnoPlugins/Recipe/Main.php`:
 
-```php
-<?php
+    <?php
 
-namespace IdnoPlugins\Hello {
+    namespace IdnoPlugins\Recipe {
 
-    class Main extends \Idno\Common\Plugin
-    {
-    }
-
-}
-```
-
-Now sign in as the administrator, open **Site configuration > Plugins** (`/admin/plugins/`), find Hello in the
-list and enable it.
-
-Nothing has changed yet, but Idno is now creating your `Main` class on every request.
-
-## Step 2: Add a page
-
-A page needs two things: a **route**, which says which address it answers, and a **page class**, which says what
-to do.
-
-Register the route in `Main.php`. Idno calls `registerPages()` when it loads your plugin:
-
-```php
-<?php
-
-namespace IdnoPlugins\Hello {
-
-    class Main extends \Idno\Common\Plugin
-    {
-        function registerPages()
+        class Main extends \Idno\Common\Plugin
         {
-            \Idno\Core\Idno::site()->routes()->addRoute('/hello/?', '\IdnoPlugins\Hello\Pages\Hello');
-        }
-    }
 
-}
-```
-
-The pattern `/hello/?` matches `/hello` with or without a slash at the end.
-
-Now write the page class. Its namespace says where the file goes: `\IdnoPlugins\Hello\Pages\Hello` is
-`IdnoPlugins/Hello/Pages/Hello.php`.
-
-```php
-<?php
-
-namespace IdnoPlugins\Hello\Pages {
-
-    class Hello extends \Idno\Common\Page
-    {
-        function getContent()
-        {
-            $this->gatekeeper(); // Members only
-
-            $user = \Idno\Core\Idno::site()->session()->currentUser();
-
-            $t = \Idno\Core\Idno::site()->template();
-            $body = $t->__([
-                'name'     => $user->getName(),
-                'greeting' => $user->hello_greeting,
-            ])->draw('hello/page');
-
-            $t->__(['title' => 'Hello', 'body' => $body])->drawPage();
-        }
-    }
-
-}
-```
-
-`getContent()` answers a GET request. Read it from the top:
-
-* `$this->gatekeeper()` stops anyone who is not signed in. They see the "access denied" page instead.
-* `currentUser()` is the member who is signed in. `hello_greeting` is a property we are making up: an entity
-  can hold any property you give it. It is empty for now.
-* `$t->__([...])` hands variables to the template object, and `draw('hello/page')` draws the template of that
-  name and returns the result as a string.
-* `drawPage()` puts that string, as `body`, into the site's page layout and sends it.
-
-## Step 3: Add the template
-
-A template is a PHP file that prints output. The template `hello/page` goes in your plugin's `templates` folder,
-under `default`, which is the name of the ordinary HTML [template type](../templating/types.md):
-
-`IdnoPlugins/Hello/templates/default/hello/page.tpl.php`
-
-```php
-<?php
-    $greeting = !empty($vars['greeting']) ? $vars['greeting'] : 'Hello';
-?>
-<h1><?php echo htmlspecialchars($greeting) ?>, <?php echo htmlspecialchars($vars['name']) ?>!</h1>
-```
-
-The variables you passed arrive in `$vars`.
-
-Notice `htmlspecialchars()`. Templates escape nothing for you, so **every value that a person typed must be
-escaped where it is printed**. A member's name is such a value.
-
-Open `/hello` on your site. You should see "Hello, " and your name, inside the normal page layout.
-
-!!! note "If you see the "not found" page"
-    Check that the plugin is enabled, that the folder is `IdnoPlugins/Hello/Pages/` with a capital P, and that the
-    class name in `addRoute()` matches the class exactly. If a route names a class that does not exist, Idno skips
-    the route and writes an error to the log.
-
-## Step 4: Take input with a form
-
-Let's let each member choose their greeting. Add a form to the template:
-
-```php
-<?php
-    $greeting = !empty($vars['greeting']) ? $vars['greeting'] : 'Hello';
-?>
-<h1><?php echo htmlspecialchars($greeting) ?>, <?php echo htmlspecialchars($vars['name']) ?>!</h1>
-
-<form action="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL() ?>hello/" method="post">
-    <p>
-        <label>
-            Your greeting
-            <input type="text" name="greeting" maxlength="100"
-                   value="<?php echo htmlspecialchars((string) $vars['greeting']) ?>">
-        </label>
-    </p>
-    <p>
-        <?php echo \Idno\Core\Idno::site()->actions()->signForm('/hello/') ?>
-        <input type="submit" value="Save">
-    </p>
-</form>
-```
-
-Two things to notice:
-
-* `getDisplayURL()` is the address of the site, ending in a slash. Build addresses from it, so that your plugin
-  also works on a site installed in a subfolder.
-* `signForm()` prints hidden fields that hold a **token**. Idno refuses a POST that has no valid token. This
-  protects members from other websites sending forms on their behalf.
-
-A form is sent with POST, so add `postContent()` to the page class, below `getContent()`:
-
-```php
-        function postContent()
-        {
-            $this->gatekeeper();
-
-            $user = \Idno\Core\Idno::site()->session()->currentUser();
-
-            $greeting = trim($this->getTextInput('greeting'));
-            $user->hello_greeting = mb_substr($greeting, 0, 100);
-
-            if ($user->save()) {
-                \Idno\Core\Idno::site()->session()->addMessage('Your greeting was saved.');
-            } else {
-                \Idno\Core\Idno::site()->session()->addErrorMessage('Your greeting could not be saved.');
+            function registerPages()
+            {
+                $routes = \Idno\Core\Idno::site()->routes();
+                $routes->addContentEditRoute('/recipe/edit/?', ContentType::class);
+                $routes->addContentEditRoute('/recipe/edit/:id/?', ContentType::class);
+                $routes->addContentDeleteRoute('/recipe/delete/:id/?', ContentType::class);
+                $routes->addRoute('/recipe/:id/.*', '\Idno\Pages\Entity\View');
             }
 
-            $this->forward(\Idno\Core\Idno::site()->config()->getDisplayURL() . 'hello/');
-        }
-```
+            function registerTranslations()
+            {
+                \Idno\Core\Idno::site()->language()->register(
+                    new \Idno\Core\GetTextTranslation('recipe', dirname(__FILE__) . '/languages/')
+                );
+            }
 
-* By the time `postContent()` runs, Idno has already checked the token.
-* `getTextInput('greeting')` reads the form field as text. Check everything you read: here we trim it and cut it
-  to 100 characters. The `maxlength` in the form is only a hint to the browser.
-* Setting `$user->hello_greeting` and calling `save()` stores the value with the member. No table to create and
-  no column to add.
-* `addMessage()` shows a message on the next page the member sees.
-* `forward()` redirects the browser and ends the request. After a successful POST, always redirect, so that
-  reloading the page does not send the form again.
+            function getAdminIcon()
+            {
+                return 'scroll-text';
+            }
 
-Reload `/hello`, type a greeting, and save. The page comes back with your greeting and the message.
-
-## Step 5: Add to a page you don't own
-
-Your plugin can add to templates that belong to core, without replacing them. This is called **extending** a
-template. Let's put a link to `/hello` in the footer of every page.
-
-Create `IdnoPlugins/Hello/templates/default/hello/footer.tpl.php`:
-
-```php
-<p>
-    <a href="<?php echo \Idno\Core\Idno::site()->config()->getDisplayURL() ?>hello/">Say hello</a>
-</p>
-```
-
-and tell Idno to draw it whenever `shell/footer` is drawn, in `registerPages()`:
-
-```php
-        function registerPages()
-        {
-            \Idno\Core\Idno::site()->routes()->addRoute('/hello/?', '\IdnoPlugins\Hello\Pages\Hello');
-            \Idno\Core\Idno::site()->template()->extendTemplate('shell/footer', 'hello/footer');
-        }
-```
-
-Reload any page. The link is at the foot of the page, just above the footer's own content: an extension is drawn
-ahead of the template it extends.
-
-[Extending templates](../templating/extending.md) lists the places that are made for plugins to add to, such as
-the administration menu and the "More" menu of a post.
-
-## Step 6: React to an event
-
-Idno announces what it does by triggering **events**. Your plugin can listen. Add `registerEventHooks()` to
-`Main.php`:
-
-```php
-        function registerEventHooks()
-        {
-            \Idno\Core\Idno::site()->events()->addListener('published', function (\Idno\Core\Event $event) {
-                $data   = $event->data();
-                $object = $data['object'];
-
-                \Idno\Core\Idno::site()->logging()->info('Hello: published ' . $object->getURL());
-            });
-        }
-```
-
-`published` is triggered whenever a post is published. The event's data holds the post in `object`.
-
-Publish a status update, then look at your log (with PHP's built-in server, the terminal it runs in). You should
-see a line that contains `Hello: published` and the address of your post. If you don't, check that `loglevel` in
-your `config.ini` is at least 3.
-
-The [event reference](events-reference.md) lists the events you can listen for.
-
-## The finished plugin
-
-```
-IdnoPlugins/Hello/
-    plugin.ini
-    Main.php
-    Pages/
-        Hello.php
-    templates/
-        default/
-            hello/
-                page.tpl.php
-                footer.tpl.php
-```
-
-`Main.php` in full:
-
-```php
-<?php
-
-namespace IdnoPlugins\Hello {
-
-    class Main extends \Idno\Common\Plugin
-    {
-        function registerPages()
-        {
-            \Idno\Core\Idno::site()->routes()->addRoute('/hello/?', '\IdnoPlugins\Hello\Pages\Hello');
-            \Idno\Core\Idno::site()->template()->extendTemplate('shell/footer', 'hello/footer');
         }
 
-        function registerEventHooks()
-        {
-            \Idno\Core\Idno::site()->events()->addListener('published', function (\Idno\Core\Event $event) {
-                $data   = $event->data();
-                $object = $data['object'];
-
-                \Idno\Core\Idno::site()->logging()->info('Hello: published ' . $object->getURL());
-            });
-        }
     }
 
-}
-```
+* `addContentEditRoute()` serves the form to write or edit a recipe, and takes what the form sends. `addContentDeleteRoute()` deletes one. Both take the content type class, which they use to find your entity and your form.
+* `addRoute('/recipe/:id/.*', '\Idno\Pages\Entity\View')` is the address of a single recipe: `:id` is the post's id. Idno's own page class shows it, so you write no page for it.
+* `getAdminIcon()` is the name of an icon for the plugin's entry in the administration page, and `getIconName()` in the content type is the same for the create menu. Idno draws a fixed set of [Lucide](https://lucide.dev) icons (for example `newspaper`, `message-square`, `image`, `calendar`, `bookmark`, `scroll-text`); a name it does not know is drawn as `file-text`.
+* A plugin written in this style uses a braced `namespace` block, as the bundled plugins do. New classes you add in `Http/` or `Service/` use the plain `namespace IdnoPlugins\Recipe\Http;` form and `declare(strict_types=1);`; see [Pages](pages.md) and [Services](services.md).
 
-## Make it ready for other people
+[The plugin class](class.md) lists everything else `Main` can do.
 
-Before you share a plugin:
+## 3. The content type
 
-* **Make the text translatable.** Wrap every piece of text in the translation function, for example
-  `\Idno\Core\Idno::site()->language()->_('Your greeting was saved.')`. See
-  [Translating Idno](../languages/index.md).
-* **Read the [security checklist](security.md).** It is short, and most of it is what you did above: check who is
-  asking, check what they sent, escape what you print.
-* **Write a test or two.** See [Testing a plugin](testing.md).
+A content type tells Idno what to call your posts, which entity class holds them, and how to title the form. Idno finds `ContentType.php` by name and registers it. Save it as `IdnoPlugins/Recipe/ContentType.php`:
 
-## Where next
+    <?php
 
-* [Content types](content-types.md): give members a new kind of post to publish.
-* [Pages and routes](pages.md) and [Forms and tokens](forms.md): everything pages and forms can do.
-* [Entities](entities.md): store data of your own.
+    namespace IdnoPlugins\Recipe {
+
+        class ContentType extends \Idno\Common\ContentType
+        {
+
+            public $title = 'Recipe';
+            public $category_title = 'Recipes';
+            public $entity_class = 'IdnoPlugins\\Recipe\\Recipe';
+            public $indieWebContentType = array('recipe');
+
+            function formTitle(\Idno\Common\Entity $entity)
+            {
+                if (empty($entity->_id)) {
+                    return \Idno\Core\Idno::site()->language()->_('Write a recipe');
+                }
+
+                return \Idno\Core\Idno::site()->language()->_('Edit recipe');
+            }
+
+            function getDescription()
+            {
+                return \Idno\Core\Idno::site()->language()->_('A recipe with ingredients and steps');
+            }
+
+            function getIconName()
+            {
+                return 'scroll-text';
+            }
+
+        }
+
+    }
+
+| Property | What it does |
+|---|---|
+| `$title` | The name of one post, in the "create" menu. |
+| `$category_title` | The name of the list of all posts of the type (the filter on the home page). |
+| `$entity_class` | The class of the posts. |
+| `$indieWebContentType` | The IndieWeb post types this type stands for (`note`, `article`, `reply`, ...). The share page and Micropub use it to find a type for what they are given. A type of your own can name one of its own. |
+
+## 4. The entity
+
+Every recipe is an object of your entity class. It is a PHP object whose properties are stored as it is saved: you set `$this->ingredients = ...` and read it back later, with no schema to write. Save it as `IdnoPlugins/Recipe/Recipe.php`:
+
+    <?php
+
+    namespace IdnoPlugins\Recipe {
+
+        #[\Idno\Storage\Attribute\AsEntity('recipe')]
+        class Recipe extends \Idno\Common\Entity
+        {
+
+            function getTitle()
+            {
+                return empty($this->title) ? '' : $this->title;
+            }
+
+            function getDescription()
+            {
+                return empty($this->body) ? '' : $this->body;
+            }
+
+            function getURL()
+            {
+                if (!empty($this->url)) {
+                    return $this->url;
+                }
+                if (!$this->getSlug() && $this->getID()) {
+                    return \Idno\Core\Idno::site()->config()->url . 'recipe/' . $this->getID() . '/' . $this->getPrettyURLTitle();
+                }
+
+                return parent::getURL();
+            }
+
+            function getActivityStreamsObjectType()
+            {
+                return 'article';
+            }
+
+            function saveDataFromInput()
+            {
+                $page = \Idno\Core\Idno::site()->currentPage();
+
+                // Keep what was typed, so the form drawn again after a refusal shows it
+                $this->title       = $page->getTextInput('title');
+                $this->ingredients = $page->getTextInput('ingredients');
+                $this->body        = $page->getTextInput('body');
+                $this->tags        = \Idno\Core\Tags::clean($page->getInput('tags'));
+                $this->setAccessFromRequest($page->getInput('access'));
+
+                if (empty($this->title) || empty($this->body)) {
+                    \Idno\Core\Idno::site()->session()->addErrorMessage(
+                        \Idno\Core\Idno::site()->language()->_('A recipe needs a title and steps.')
+                    );
+
+                    return false;
+                }
+
+                if ($page->getTextInput('publish_status', 'published') === 'draft') {
+                    return $this->saveAsDraft();
+                }
+
+                $this->setPublishStatus('published');
+
+                return $this->publish();
+            }
+
+        }
+
+    }
+
+What each part is for:
+
+* `#[AsEntity('recipe')]` gives the class a short, permanent name that is stored with each post. Without it the class's full PHP name is stored, and moving the class later would orphan the posts. Choose the alias once and keep it. See [Indexed fields](indexed-fields.md) for storing and finding by an attribute.
+* `getTitle()` and `getDescription()` are what feeds, previews and search show.
+* `getURL()` returns the address of the post. When the entity has a slug, the parent class makes the usual permalink.
+* `getActivityStreamsObjectType()` is `article` for a titled post, so the fediverse shows it as an Article rather than a Note. See [How your content type appears on the fediverse](index.md#how-your-content-type-appears-on-the-fediverse) and [How your content type is written to AT Protocol](index.md#how-your-content-type-is-written-to-at-protocol) to send more.
+* `saveDataFromInput()` is called with the form's input when someone submits. Read request values through `currentPage()` (`getTextInput()` for text, `getInput()` for anything else). Return `true` when the post was saved and `false` to draw the form again; `addErrorMessage()` is what the person sees.
+* `publish()` saves, queues syndication and fires the `published` event. `saveAsDraft()` saves without any of that. The post's owner is set to the signed-in member when it is first saved.
+
+Idno has already checked that the visitor may write before it calls `saveDataFromInput()`, and `save()` itself refuses a member who may not edit the entity (`canEdit()`). You do not write that check for a form; see [Permissions and escaping](security.md).
+
+## 5. The form
+
+The form is a template. Idno looks for `entity/Recipe/edit` for a `Recipe` entity, so save this as `IdnoPlugins/Recipe/templates/default/entity/Recipe/edit.html.twig`:
+
+    {{ idno_include('entity/edit/header') -}}
+    <form action="{{ object.getURL() }}" method="post">
+        <div class="idno-editor">
+
+            <h4 class="idno-editor-heading">
+                {% if not entity_value(object, '_id') %}{{ t('New recipe') }}{% else %}{{ t('Edit recipe') }}{% endif %}
+            </h4>
+
+            <div class="idno-form-field">
+                <label class="idno-label" for="title">{{ t('Title') }}</label>
+                {{ idno_include('forms/input/input', {name: 'title', id: 'title', value: entity_value(object, 'title') ?: '', required: true}) }}
+            </div>
+
+            <div class="idno-form-field">
+                <label class="idno-label" for="ingredients">{{ t('Ingredients') }}</label>
+                {{ idno_include('forms/input/longtext', {name: 'ingredients', unique_id: 'ingredients', height: 150, value: entity_value(object, 'ingredients') ?: ''}) }}
+            </div>
+
+            <div class="idno-form-field">
+                <label class="idno-label" for="body">{{ t('Steps') }}</label>
+                {{ idno_include('forms/input/longtext', {name: 'body', unique_id: 'body', value: entity_value(object, 'body') ?: '', required: true}) }}
+            </div>
+
+            {{ idno_include('content/access') }}
+
+            {{ form_token('/recipe/edit') }}
+
+            <div>
+                <button type="submit" class="idno-btn idno-btn-primary" name="publish_status" value="published">{{ t('Publish') }}</button>
+                <button type="submit" class="idno-btn idno-btn-ghost" name="publish_status" value="draft">{{ t('Save as draft') }}</button>
+            </div>
+
+        </div>
+    </form>
+    {{ idno_include('entity/edit/footer') }}
+
+* `object` is the entity being edited: a new, empty one for a new recipe.
+* `entity_value(object, 'title')` reads an attribute for a template and is safe when the entity has none.
+* `{{ ... }}` escapes what it prints, so a title with `<` in it is shown as text. You do not escape by hand, and you do not use `|raw` for a value a person typed.
+* `form_token('/recipe/edit')` is the hidden field that proves the form came from your site. Every form that changes something carries one.
+* `entity/edit/header` and `entity/edit/footer` are the pieces every post form shares (the share tabs, the delete button, and the script that stops a double click sending the post twice). `forms/input/*` are the field templates; the [template reference](../templating/index.md) lists them.
+
+## 6. How a recipe looks
+
+`entity/Recipe.html.twig` draws one recipe on the home page and its own page. Save it as `IdnoPlugins/Recipe/templates/default/entity/Recipe.html.twig`:
+
+    {% if not feed_view %}
+    <h2 class="idno-entry-title p-name"><a href="{{ object.getDisplayURL() }}">{{ object.getTitle() }}</a></h2>
+    {% endif %}
+    <div class="idno-entry-body e-content entry-content">
+        <h3>{{ t('Ingredients') }}</h3>
+        {{ entity_value(object, 'ingredients')|nl2br }}
+        <h3>{{ t('Steps') }}</h3>
+        {{ entity_value(object, 'body')|nl2br }}
+    </div>
+
+The `p-name` and `e-content` classes are [Microformats2](https://microformats.org/wiki/h-entry): they let other sites read your post. Idno wraps the template in the `h-entry` markup. A new public content type includes them.
+
+`|nl2br` turns line breaks into `<br>` and keeps the text escaped. If you let people write HTML, pass it through `|sanitize_html` before printing it (the Text plugin does this in `forms/output/richtext`).
+
+The small icon shown in listings is `entity/Recipe/icon.html.twig`:
+
+    <i class="fa fa-cutlery"></i>
+
+## 7. Translations
+
+Anything a person reads goes through `t()` in Twig and `Idno::site()->language()->_()` in PHP, as above. Add the strings to a `languages/` folder and the plugin is translated. Idno ships nine languages, and the folder holds one catalog for each; [Translating Idno](../languages/index.md) says how to write and check them. Until a catalog has a string, the English text is shown.
+
+## 8. Try it
+
+1. Sign in as an administrator and open the plugins page of the administration panel. Switch **Recipes** on. (A developer's test site can name it in `alwaysplugins[]`; see [How a plugin is laid out](index.md#enabling-a-plugin).)
+2. Open `/recipe/edit/`. Write a recipe and press Publish.
+3. Visit the recipe's address. The recipe is on the home page too.
+
+## Where to go next
+
+| You want to | Read |
+|---|---|
+| Add a page of your own, with a route and a template | [Pages](pages.md) |
+| Add a settings page for administrators | [Pages](pages.md#a-controller) (the Webhooks settings page) and [What #[SitePage] says](pages.md#what-sitepage-says) |
+| Add a command to `bin/console` | [Console commands](console.md) |
+| React to something happening on the site | [Events](events.md) |
+| Store data and find it again | [Storing and finding data](data.md) and [Indexed fields](indexed-fields.md) |
+| Call another site | [Outbound HTTP requests](http.md) |
+| Make a form safe | [Permissions and escaping](security.md) |
+| Test the plugin | [Testing a plugin](../testing.md#testing-a-plugin) |
+| Change how it looks | [Templating](../templating/index.md) and [Themes](../themes/index.md) |

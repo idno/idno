@@ -1,0 +1,1268 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: moderation\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-19 17:42+0000\n"
+"Language: nl_NL\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Idno-Review: machine\n"
+
+#: ./Http/MemberController.php:73
+#: ./Http/QueueController.php:130
+#: ./templates/default/moderation/admin/header.html.twig:11
+#: ./templates/default/moderation/admin/menu.html.twig:5
+msgid "Moderation"
+msgstr "Moderatie"
+
+#: ./Http/MemberController.php:105
+msgid "That isn't something you can do here."
+msgstr "Dat kunt u hier niet doen."
+
+#: ./Http/ReportController.php:75
+msgid "A moderator will review it, and we'll email you when it has been looked at."
+msgstr "Een moderator bekijkt het, en we mailen u zodra het is beoordeeld."
+
+#: ./Http/ReportController.php:100
+#: ./Service/Reporting.php:50
+msgid "You can't report yourself or something you posted."
+msgstr "U kunt uzelf of iets wat u plaatste niet melden."
+
+#: ./Http/ReportController.php:102
+msgid "This person"
+msgstr "Deze persoon"
+
+#: ./Http/ReportController.php:104
+msgid "Report this comment"
+msgstr "Deze reactie melden"
+
+#: ./Http/ReportController.php:105
+#: ./Service/ModerationTwigExtension.php:74
+#: ./Service/ModerationTwigExtension.php:119
+#, php-format
+msgid "Report %s"
+msgstr "%s melden"
+
+#: ./Http/ReportController.php:106
+msgid "Report this post"
+msgstr "Dit bericht melden"
+
+#: ./Http/SettingsController.php:56
+#: ./templates/default/moderation/admin/settings.html.twig:3
+msgid "These settings are fixed by the site's configuration."
+msgstr "Deze instellingen liggen vast in de configuratie van de site."
+
+#: ./Http/SettingsController.php:58
+msgid "That doesn't look like an email address."
+msgstr "Dat lijkt geen e-mailadres."
+
+#: ./Http/SettingsController.php:61
+msgid "Your moderation settings were saved."
+msgstr "Uw moderatie-instellingen zijn opgeslagen."
+
+#: ./Http/SettingsController.php:68
+msgid "Moderation settings"
+msgstr "Moderatie-instellingen"
+
+#: ./Service/Bans.php:38
+#: ./Service/Bans.php:81
+msgid "That member doesn't exist any more."
+msgstr "Dat lid bestaat niet meer."
+
+#: ./Service/Bans.php:51
+msgid "That member is already banned."
+msgstr "Dat lid is al geblokkeerd."
+
+#: ./Service/Bans.php:56
+msgid "You can't ban yourself."
+msgstr "U kunt uzelf niet blokkeren."
+
+#: ./Service/Bans.php:59
+msgid "The last administrator can't be banned."
+msgstr "De laatste beheerder kan niet worden geblokkeerd."
+
+#: ./Service/Bans.php:69
+#, php-format
+msgid "%s has been banned."
+msgstr "%s is geblokkeerd."
+
+#: ./Service/Bans.php:85
+msgid "That member isn't banned."
+msgstr "Dat lid is niet geblokkeerd."
+
+#: ./Service/Bans.php:95
+#, php-format
+msgid "%s's ban has been lifted."
+msgstr "De blokkade van %s is opgeheven."
+
+#: ./Service/CaseViews.php:73
+#: ./Service/CaseViews.php:217
+#: ./templates/email-text/moderation/mail.txt.twig:3
+#: ./templates/email/moderation/mail.html.twig:6
+msgid "someone"
+msgstr "iemand"
+
+#: ./Service/CaseViews.php:110
+#: ./templates/default/moderation/admin/header.html.twig:4
+#: ./templates/default/moderation/admin/member.html.twig:61
+msgid "Unresolved"
+msgstr "Onafgehandeld"
+
+#: ./Service/CaseViews.php:110
+#: ./Service/CaseViews.php:112
+#: ./templates/default/moderation/admin/header.html.twig:5
+msgid "Resolved"
+msgstr "Afgehandeld"
+
+#: ./Service/CaseViews.php:175
+msgid "Already gone"
+msgstr "Al verwijderd"
+
+#: ./Service/CaseViews.php:176
+#: ./Service/CaseViews.php:177
+msgid "Posts hidden"
+msgstr "Berichten verborgen"
+
+#: ./Service/CaseViews.php:220
+#, php-format
+msgid "Comment by %s"
+msgstr "Reactie van %s"
+
+#: ./Service/CaseViews.php:221
+#, php-format
+msgid "Profile: %s"
+msgstr "Profiel: %s"
+
+#: ./Service/CaseViews.php:222
+#, php-format
+msgid "Post by %s"
+msgstr "Bericht van %s"
+
+#: ./Service/Decisions.php:51
+msgid "You can't act on a report."
+msgstr "U kunt een melding niet afhandelen."
+
+#: ./Service/Decisions.php:56
+msgid "That report doesn't exist any more."
+msgstr "Die melding bestaat niet meer."
+
+#: ./Service/Decisions.php:59
+msgid "You can't act on a report about yourself."
+msgstr "U kunt geen melding over uzelf afhandelen."
+
+#: ./Service/Decisions.php:65
+msgid "Please write a note first."
+msgstr "Schrijf eerst een notitie."
+
+#: ./Service/Decisions.php:74
+msgid "Your note was added."
+msgstr "Uw notitie is toegevoegd."
+
+#: ./Service/Decisions.php:78
+#: ./Service/Decisions.php:89
+#: ./Service/Decisions.php:110
+#: ./Service/Decisions.php:155
+#: ./Service/Decisions.php:173
+#: ./Service/Decisions.php:191
+#: ./Service/Decisions.php:208
+#: ./Service/Decisions.php:224
+msgid "Another moderator has already handled this report, or it has changed. Have another look before you act."
+msgstr "Een andere moderator heeft deze melding al afgehandeld, of ze is gewijzigd. Kijk er nog eens naar voordat u iets doet."
+
+#: ./Service/Decisions.php:86
+#: ./Service/Decisions.php:98
+#: ./Service/Decisions.php:122
+msgid "This report is already resolved."
+msgstr "Deze melding is al afgehandeld."
+
+#: ./Service/Decisions.php:94
+msgid "The report was dismissed."
+msgstr "De melding is afgewezen."
+
+#: ./Service/Decisions.php:101
+msgid "A profile can't be removed. You can ban the member instead."
+msgstr "Een profiel kan niet worden verwijderd. U kunt in plaats daarvan het lid blokkeren."
+
+#: ./Service/Decisions.php:118
+msgid "The content was removed."
+msgstr "De inhoud is verwijderd."
+
+#: ./Service/Decisions.php:118
+msgid "The content was already gone. The report is resolved."
+msgstr "De inhoud was al weg. De melding is afgehandeld."
+
+#: ./Service/Decisions.php:126
+msgid "There is no member of this site to ban here."
+msgstr "Hier is geen lid van deze site om te blokkeren."
+
+#: ./Service/Decisions.php:163
+msgid "Only a dismissed report can be reopened."
+msgstr "Alleen een afgewezen melding kan worden heropend."
+
+#: ./Service/Decisions.php:166
+msgid "There is a newer open report about the same thing. Handle that one instead."
+msgstr "Er is een nieuwere open melding over hetzelfde. Handel die af."
+
+#: ./Service/Decisions.php:177
+msgid "The report is back in the unresolved queue."
+msgstr "De melding staat weer in de wachtrij met onafgehandelde meldingen."
+
+#: ./Service/Decisions.php:181
+msgid "There is nothing to restore here."
+msgstr "Hier is niets om te herstellen."
+
+#: ./Service/Decisions.php:184
+msgid "The content couldn't be restored: its post no longer exists."
+msgstr "De inhoud kon niet worden hersteld: het bijbehorende bericht bestaat niet meer."
+
+#: ./Service/Decisions.php:196
+msgid "The content was restored."
+msgstr "De inhoud is hersteld."
+
+#: ./Service/Decisions.php:200
+msgid "There is nothing to delete here."
+msgstr "Hier is niets om te verwijderen."
+
+#: ./Service/Decisions.php:203
+msgid "The post couldn't be deleted."
+msgstr "Het bericht kon niet worden verwijderd."
+
+#: ./Service/Decisions.php:212
+msgid "The content was deleted permanently."
+msgstr "De inhoud is definitief verwijderd."
+
+#: ./Service/Decisions.php:217
+msgid "There is no ban to lift here."
+msgstr "Hier is geen blokkade om op te heffen."
+
+#: ./Service/Decisions.php:230
+msgid "That isn't something you can do with a report."
+msgstr "Dat kunt u met een melding niet doen."
+
+#: ./Service/ModerationTwigExtension.php:67
+#: ./Service/ModerationTwigExtension.php:95
+msgid "View in moderation queue"
+msgstr "Bekijken in de moderatiewachtrij"
+
+#: ./Service/ModerationTwigExtension.php:71
+msgid "Report post"
+msgstr "Bericht melden"
+
+#: ./Service/ModerationTwigExtension.php:100
+msgid "Report comment"
+msgstr "Reactie melden"
+
+#: ./Service/ModerationTwigExtension.php:117
+#: ./templates/default/moderation/admin/_case.html.twig:74
+#: ./templates/default/moderation/admin/useraction.html.twig:2
+msgid "Moderation record"
+msgstr "Moderatiedossier"
+
+#: ./Service/Reasons.php:34
+msgid "Spam"
+msgstr "Ongewenste reclame"
+
+#: ./Service/Reasons.php:34
+msgid "Ads, scams, repeated or misleading links"
+msgstr "Reclame, oplichting, herhaalde of misleidende links"
+
+#: ./Service/Reasons.php:35
+msgid "Harassment or bullying"
+msgstr "Pesten of intimidatie"
+
+#: ./Service/Reasons.php:35
+msgid "Targeting, insults, pile-ons"
+msgstr "Gericht schelden, beledigen, groepspesten"
+
+#: ./Service/Reasons.php:36
+msgid "Hate speech"
+msgstr "Haatzaaien"
+
+#: ./Service/Reasons.php:36
+msgid "Attacks on people for who they are"
+msgstr "Aanvallen op mensen om wie ze zijn"
+
+#: ./Service/Reasons.php:37
+msgid "Violence or threats"
+msgstr "Geweld of bedreigingen"
+
+#: ./Service/Reasons.php:37
+msgid "Threats, incitement, graphic violence"
+msgstr "Bedreigingen, aanzetten tot geweld, grof geweld"
+
+#: ./Service/Reasons.php:38
+msgid "Sexual content or nudity"
+msgstr "Seksuele inhoud of naaktheid"
+
+#: ./Service/Reasons.php:38
+msgid "Explicit or unwanted sexual material"
+msgstr "Expliciet of ongewenst seksueel materiaal"
+
+#: ./Service/Reasons.php:39
+msgid "Child safety"
+msgstr "Kinderveiligheid"
+
+#: ./Service/Reasons.php:39
+msgid "Anything that puts a child at risk"
+msgstr "Alles wat een kind in gevaar brengt"
+
+#: ./Service/Reasons.php:40
+msgid "Self-harm or suicide"
+msgstr "Zelfbeschadiging of zelfdoding"
+
+#: ./Service/Reasons.php:40
+msgid "Someone may be in danger, or it is encouraged"
+msgstr "Iemand is mogelijk in gevaar, of het wordt aangemoedigd"
+
+#: ./Service/Reasons.php:41
+msgid "Impersonation"
+msgstr "Valse identiteit"
+
+#: ./Service/Reasons.php:41
+msgid "Pretending to be someone else"
+msgstr "Zich voordoen als iemand anders"
+
+#: ./Service/Reasons.php:42
+msgid "Privacy or personal information"
+msgstr "Privacy of persoonlijke gegevens"
+
+#: ./Service/Reasons.php:42
+msgid "Private details shared without consent"
+msgstr "Privégegevens gedeeld zonder toestemming"
+
+#: ./Service/Reasons.php:43
+msgid "False or misleading information"
+msgstr "Onjuiste of misleidende informatie"
+
+#: ./Service/Reasons.php:43
+msgid "Claims that are untrue and could cause harm"
+msgstr "Onwaarheden die schade kunnen veroorzaken"
+
+#: ./Service/Reasons.php:44
+msgid "Copyright or trademark"
+msgstr "Auteursrecht of merkrecht"
+
+#: ./Service/Reasons.php:44
+msgid "Someone's work used without permission"
+msgstr "Werk van iemand anders zonder toestemming gebruikt"
+
+#: ./Service/Reasons.php:45
+msgid "Something else"
+msgstr "Iets anders"
+
+#: ./Service/Reasons.php:45
+msgid "Tell the moderators in your own words"
+msgstr "Vertel het de moderators in uw eigen woorden"
+
+#: ./Service/Reasons.php:83
+msgid "Dismissed"
+msgstr "Afgewezen"
+
+#: ./Service/Reasons.php:84
+msgid "Content removed"
+msgstr "Inhoud verwijderd"
+
+#: ./Service/Reasons.php:85
+#: ./templates/default/moderation/admin/_case.html.twig:42
+msgid "Deleted permanently"
+msgstr "Definitief verwijderd"
+
+#: ./Service/Reasons.php:86
+msgid "Content restored"
+msgstr "Inhoud hersteld"
+
+#: ./Service/Reasons.php:87
+msgid "Member banned"
+msgstr "Lid geblokkeerd"
+
+#: ./Service/Reasons.php:88
+msgid "Ban lifted"
+msgstr "Blokkade opgeheven"
+
+#: ./Service/Reporting.php:42
+msgid "Please choose a reason for your report."
+msgstr "Kies een reden voor uw melding."
+
+#: ./Service/Reporting.php:46
+msgid "We couldn't find what you're reporting. It may have been removed already."
+msgstr "We konden niet vinden wat u meldt. Het is mogelijk al verwijderd."
+
+#: ./Service/Reporting.php:70
+msgid "You've sent a lot of reports in the last hour. Please try again later."
+msgstr "U hebt het afgelopen uur veel meldingen gedaan. Probeer het later opnieuw."
+
+#: ./Service/Reporting.php:73
+msgid "You've already reported this. A moderator will review it."
+msgstr "U hebt dit al gemeld. Een moderator bekijkt het."
+
+#: ./Service/Reporting.php:150
+msgid "Thanks. We've got your report."
+msgstr "Bedankt. We hebben uw melding ontvangen."
+
+#: ./templates/default/moderation/admin/_case.html.twig:2
+msgid "comment"
+msgstr "reactie"
+
+#: ./templates/default/moderation/admin/_case.html.twig:2
+msgid "post"
+msgstr "bericht"
+
+#: ./templates/default/moderation/admin/_case.html.twig:15
+#, php-format
+msgid "First reported %s"
+msgstr "Voor het eerst gemeld op %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:23
+#, php-format
+msgid "%s by %s on %s."
+msgstr "%s door %s op %s."
+
+#: ./templates/default/moderation/admin/_case.html.twig:23
+msgid "a moderator"
+msgstr "een moderator"
+
+#: ./templates/default/moderation/admin/_case.html.twig:24
+msgid "Only moderators see who acted."
+msgstr "Alleen moderators zien wie heeft gehandeld."
+
+#: ./templates/default/moderation/admin/_case.html.twig:28
+msgid "What was reported"
+msgstr "Wat is gemeld"
+
+#: ./templates/default/moderation/admin/_case.html.twig:36
+msgid "No text. Open the post to see what it holds."
+msgstr "Geen tekst. Open het bericht om te zien wat erin staat."
+
+#: ./templates/default/moderation/admin/_case.html.twig:38
+msgid "Saved copy from when it was first reported."
+msgstr "Bewaarde kopie van het moment van de eerste melding."
+
+#: ./templates/default/moderation/admin/_case.html.twig:39
+msgid "It no longer exists on the site."
+msgstr "Het bestaat niet meer op de site."
+
+#: ./templates/default/moderation/admin/_case.html.twig:40
+msgid "It has been edited since."
+msgstr "Het is sindsdien bewerkt."
+
+#: ./templates/default/moderation/admin/_case.html.twig:41
+msgid "Open the profile"
+msgstr "Het profiel openen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:41
+msgid "Open it on the site"
+msgstr "Op de site openen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:43
+msgid "Removed"
+msgstr "Verwijderd"
+
+#: ./templates/default/moderation/admin/_case.html.twig:49
+#, php-format
+msgid "Reports (%d)"
+msgstr "Meldingen (%d)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:55
+msgid "(account deleted)"
+msgstr "(account verwijderd)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:56
+#: ./templates/default/moderation/admin/member.html.twig:12
+#, php-format
+msgid "Reports filed: %d · dismissed: %d"
+msgstr "Meldingen gedaan: %d · afgewezen: %d"
+
+#: ./templates/default/moderation/admin/_case.html.twig:62
+msgid "No context given."
+msgstr "Geen context opgegeven."
+
+#: ./templates/default/moderation/admin/_case.html.twig:71
+#, php-format
+msgid "About %s"
+msgstr "Over %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:74
+#: ./templates/default/moderation/admin/member.html.twig:8
+#, php-format
+msgid "Member since %s"
+msgstr "Lid sinds %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:75
+#, php-format
+msgid "Reported before: %d · Content removed: %d"
+msgstr "Eerder gemeld: %d · Inhoud verwijderd: %d"
+
+#: ./templates/default/moderation/admin/_case.html.twig:76
+#: ./templates/default/moderation/admin/member.html.twig:10
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Banned"
+msgstr "Geblokkeerd"
+
+#: ./templates/default/moderation/admin/_case.html.twig:76
+#, php-format
+msgid "since %s"
+msgstr "sinds %s"
+
+#: ./templates/default/moderation/admin/_case.html.twig:77
+#: ./templates/default/moderation/admin/member.html.twig:11
+msgid "Administrator"
+msgstr "Beheerder"
+
+#: ./templates/default/moderation/admin/_case.html.twig:78
+msgid "This account no longer exists."
+msgstr "Dit account bestaat niet meer."
+
+#: ./templates/default/moderation/admin/_case.html.twig:79
+msgid "Not a member of this site: the comment came from another site, so there is no account to ban."
+msgstr "Geen lid van deze site: de reactie komt van een andere site, dus er is geen account om te blokkeren."
+
+#: ./templates/default/moderation/admin/_case.html.twig:82
+msgid "Moderator notes"
+msgstr "Notities van moderators"
+
+#: ./templates/default/moderation/admin/_case.html.twig:82
+msgid "(private)"
+msgstr "(privé)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:91
+#: ./templates/default/moderation/admin/_case.html.twig:92
+msgid "Add a note for other moderators"
+msgstr "Voeg een notitie voor andere moderators toe"
+
+#: ./templates/default/moderation/admin/_case.html.twig:94
+msgid "Add note"
+msgstr "Notitie toevoegen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:100
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Actions"
+msgstr "Acties"
+
+#: ./templates/default/moderation/admin/_case.html.twig:102
+msgid "Dismiss"
+msgstr "Afwijzen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:104
+#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:140
+#: ./templates/default/moderation/admin/member.html.twig:22
+#: ./templates/default/moderation/admin/queue.html.twig:66
+#: ./templates/default/moderation/report.html.twig:10
+msgid "Close"
+msgstr "Sluiten"
+
+#: ./templates/default/moderation/admin/_case.html.twig:104
+#: ./templates/default/moderation/admin/_case.html.twig:132
+#: ./templates/default/moderation/admin/_case.html.twig:140
+#: ./templates/default/moderation/admin/member.html.twig:22
+#: ./templates/default/moderation/admin/queue.html.twig:66
+#: ./templates/default/moderation/report.html.twig:11
+#: ./templates/default/moderation/report.html.twig:61
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: ./templates/default/moderation/admin/_case.html.twig:105
+#, php-format
+msgid "Remove this %s?"
+msgstr "Deze inhoud (%s) verwijderen?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:106
+#, php-format
+msgid "It will be hidden from everyone except its author and moderators, and deleted from other servers that received it. %s gets an email with the reason. You can restore it later, but other servers may not show it again."
+msgstr "Het wordt verborgen voor iedereen behalve de auteur en de moderators, en verwijderd van andere servers die het ontvingen. %s krijgt een e-mail met de reden. U kunt het later herstellen, maar andere servers tonen het mogelijk niet opnieuw."
+
+#: ./templates/default/moderation/admin/_case.html.twig:106
+#, php-format
+msgid "It will disappear from the post. %s gets an email with the reason if they are a member here. You can restore it later."
+msgstr "Het verdwijnt uit het bericht. %s krijgt een e-mail met de reden als het een lid van deze site is. U kunt het later herstellen."
+
+#: ./templates/default/moderation/admin/_case.html.twig:107
+#: ./templates/default/moderation/admin/_case.html.twig:108
+#, php-format
+msgid "Remove %s"
+msgstr "Deze inhoud (%s) verwijderen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:113
+#: ./templates/default/moderation/admin/member.html.twig:33
+#, php-format
+msgid "Ban %s…"
+msgstr "%s blokkeren…"
+
+#: ./templates/default/moderation/admin/_case.html.twig:115
+#: ./templates/default/moderation/admin/member.html.twig:35
+#, php-format
+msgid "Ban %s?"
+msgstr "%s blokkeren?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:116
+#: ./templates/default/moderation/admin/member.html.twig:36
+#, php-format
+msgid "%s will be signed out everywhere right away and will not be able to sign in or post. Their API key and connected apps stop working, and their profile stops being served to other servers."
+msgstr "%s wordt direct overal uitgelogd en kan niet meer inloggen of plaatsen. De API-sleutel en gekoppelde apps werken niet meer, en het profiel wordt niet meer aan andere servers getoond."
+
+#: ./templates/default/moderation/admin/_case.html.twig:117
+#, php-format
+msgid "Also remove this %s"
+msgstr "Verwijder ook deze inhoud (%s)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:118
+#: ./templates/default/moderation/admin/member.html.twig:37
+msgid "Also hide everything they have posted"
+msgstr "Verberg ook alles wat dit lid heeft geplaatst"
+
+#: ./templates/default/moderation/admin/_case.html.twig:118
+#: ./templates/default/moderation/admin/member.html.twig:37
+msgid "Their profile and posts disappear for everyone but moderators. Lifting the ban brings them back."
+msgstr "Hun profiel en berichten verdwijnen voor iedereen behalve moderators. Bij het opheffen van de blokkade komen ze terug."
+
+#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/member.html.twig:38
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Reason"
+msgstr "Reden"
+
+#: ./templates/default/moderation/admin/_case.html.twig:119
+#: ./templates/default/moderation/admin/member.html.twig:38
+msgid "(only moderators see this)"
+msgstr "(alleen moderators zien dit)"
+
+#: ./templates/default/moderation/admin/_case.html.twig:121
+msgid "Email them to say their account was banned, with the reason category"
+msgstr "Hen mailen dat hun account is geblokkeerd, met de categorie van de reden"
+
+#: ./templates/default/moderation/admin/_case.html.twig:123
+#: ./templates/default/moderation/admin/member.html.twig:43
+#, php-format
+msgid "Ban %s"
+msgstr "%s blokkeren"
+
+#: ./templates/default/moderation/admin/_case.html.twig:127
+msgid "Reporters get an email saying their report was reviewed, without your name and without the details."
+msgstr "Melders krijgen een e-mail dat hun melding is beoordeeld, zonder uw naam en zonder details."
+
+#: ./templates/default/moderation/admin/_case.html.twig:129
+msgid "Reopen"
+msgstr "Heropenen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:131
+#, php-format
+msgid "Restore %s"
+msgstr "Deze inhoud (%s) herstellen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:133
+#, php-format
+msgid "Delete this %s permanently?"
+msgstr "Deze inhoud (%s) definitief verwijderen?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:134
+msgid "It will be gone for good and can't be restored. The saved copy stays with this report."
+msgstr "Het is definitief weg en kan niet worden hersteld. De bewaarde kopie blijft bij deze melding."
+
+#: ./templates/default/moderation/admin/_case.html.twig:135
+#: ./templates/default/moderation/admin/_case.html.twig:136
+msgid "Delete permanently"
+msgstr "Definitief verwijderen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:141
+#: ./templates/default/moderation/admin/member.html.twig:23
+#: ./templates/default/moderation/admin/queue.html.twig:67
+#, php-format
+msgid "Lift the ban on %s?"
+msgstr "De blokkade van %s opheffen?"
+
+#: ./templates/default/moderation/admin/_case.html.twig:142
+#: ./templates/default/moderation/admin/member.html.twig:24
+#: ./templates/default/moderation/admin/queue.html.twig:68
+msgid "They will be able to sign in and post again, and any posts the ban hid will come back. They get an email saying so."
+msgstr "Ze kunnen weer inloggen en plaatsen, en berichten die door de blokkade verborgen waren, komen terug. Ze krijgen daarover een e-mail."
+
+#: ./templates/default/moderation/admin/_case.html.twig:143
+#: ./templates/default/moderation/admin/_case.html.twig:144
+#: ./templates/default/moderation/admin/member.html.twig:25
+#: ./templates/default/moderation/admin/member.html.twig:28
+#: ./templates/default/moderation/admin/queue.html.twig:69
+#: ./templates/default/moderation/admin/queue.html.twig:73
+msgid "Lift ban"
+msgstr "Blokkade opheffen"
+
+#: ./templates/default/moderation/admin/_case.html.twig:150
+#: ./templates/default/moderation/admin/member.html.twig:69
+msgid "History"
+msgstr "Geschiedenis"
+
+#: ./templates/default/moderation/admin/header.html.twig:6
+msgid "Banned members"
+msgstr "Geblokkeerde leden"
+
+#: ./templates/default/moderation/admin/header.html.twig:7
+msgid "Activity log"
+msgstr "Activiteitenlogboek"
+
+#: ./templates/default/moderation/admin/header.html.twig:8
+msgid "Settings"
+msgstr "Instellingen"
+
+#: ./templates/default/moderation/admin/header.html.twig:12
+msgid "Moderation sections"
+msgstr "Onderdelen van moderatie"
+
+#: ./templates/default/moderation/admin/log.html.twig:4
+msgid "Someone"
+msgstr "Iemand"
+
+#: ./templates/default/moderation/admin/log.html.twig:8
+#, php-format
+msgid "%s reported this"
+msgstr "%s heeft dit gemeld"
+
+#: ./templates/default/moderation/admin/log.html.twig:9
+#, php-format
+msgid "%s dismissed the report"
+msgstr "%s heeft de melding afgewezen"
+
+#: ./templates/default/moderation/admin/log.html.twig:10
+#, php-format
+msgid "%s removed the content"
+msgstr "%s heeft de inhoud verwijderd"
+
+#: ./templates/default/moderation/admin/log.html.twig:11
+#, php-format
+msgid "%s banned the member"
+msgstr "%s heeft het lid geblokkeerd"
+
+#: ./templates/default/moderation/admin/log.html.twig:12
+#, php-format
+msgid "%s reopened the report"
+msgstr "%s heeft de melding heropend"
+
+#: ./templates/default/moderation/admin/log.html.twig:13
+#, php-format
+msgid "%s restored the content"
+msgstr "%s heeft de inhoud hersteld"
+
+#: ./templates/default/moderation/admin/log.html.twig:14
+#, php-format
+msgid "%s deleted the content permanently"
+msgstr "%s heeft de inhoud definitief verwijderd"
+
+#: ./templates/default/moderation/admin/log.html.twig:15
+#, php-format
+msgid "%s lifted the ban"
+msgstr "%s heeft de blokkade opgeheven"
+
+#: ./templates/default/moderation/admin/log.html.twig:16
+#, php-format
+msgid "%s added a note"
+msgstr "%s heeft een notitie toegevoegd"
+
+#: ./templates/default/moderation/admin/log.html.twig:20
+msgid "View report"
+msgstr "Melding bekijken"
+
+#: ./templates/default/moderation/admin/member.html.twig:8
+msgid "Profile"
+msgstr "Profiel"
+
+#: ./templates/default/moderation/admin/member.html.twig:19
+#, php-format
+msgid "Banned on %s"
+msgstr "Geblokkeerd op %s"
+
+#: ./templates/default/moderation/admin/member.html.twig:19
+#: ./templates/default/moderation/admin/queue.html.twig:63
+#, php-format
+msgid "by %s"
+msgstr "door %s"
+
+#: ./templates/default/moderation/admin/member.html.twig:20
+#: ./templates/default/moderation/admin/queue.html.twig:64
+msgid "No reason recorded"
+msgstr "Geen reden vastgelegd"
+
+#: ./templates/default/moderation/admin/member.html.twig:21
+msgid "Their profile and posts are hidden."
+msgstr "Hun profiel en berichten zijn verborgen."
+
+#: ./templates/default/moderation/admin/member.html.twig:40
+msgid "Email them to say their account was banned"
+msgstr "Hen mailen dat hun account is geblokkeerd"
+
+#: ./templates/default/moderation/admin/member.html.twig:48
+#, php-format
+msgid "Reports about %s (%d)"
+msgstr "Meldingen over %s (%d)"
+
+#: ./templates/default/moderation/admin/member.html.twig:50
+msgid "No reports."
+msgstr "Geen meldingen."
+
+#: ./templates/default/moderation/admin/member.html.twig:50
+msgid "Nobody has reported this member or anything they posted."
+msgstr "Niemand heeft dit lid of iets wat het heeft geplaatst gemeld."
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "What"
+msgstr "Wat"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Reasons"
+msgstr "Redenen"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Reported"
+msgstr "Gemeld"
+
+#: ./templates/default/moderation/admin/member.html.twig:54
+msgid "Outcome"
+msgstr "Uitkomst"
+
+#: ./templates/default/moderation/admin/menu.html.twig:5
+#, php-format
+msgid "%d report waiting"
+msgid_plural "%d reports waiting"
+msgstr[0] "%d melding wacht"
+msgstr[1] "%d meldingen wachten"
+
+#: ./templates/default/moderation/admin/pager.html.twig:3
+msgid "Pages"
+msgstr "Pagina's"
+
+#: ./templates/default/moderation/admin/pager.html.twig:4
+msgid "Newer"
+msgstr "Nieuwer"
+
+#: ./templates/default/moderation/admin/pager.html.twig:5
+#, php-format
+msgid "%d–%d of %d"
+msgstr "%d–%d van %d"
+
+#: ./templates/default/moderation/admin/pager.html.twig:6
+msgid "Older"
+msgstr "Ouder"
+
+#: ./templates/default/moderation/admin/queue.html.twig:7
+#: ./templates/default/moderation/admin/queue.html.twig:38
+msgid "Unresolved reports"
+msgstr "Onafgehandelde meldingen"
+
+#: ./templates/default/moderation/admin/queue.html.twig:7
+#: ./templates/default/moderation/admin/queue.html.twig:38
+msgid "Resolved reports"
+msgstr "Afgehandelde meldingen"
+
+#: ./templates/default/moderation/admin/queue.html.twig:10
+msgid "Nothing waiting."
+msgstr "Niets wacht."
+
+#: ./templates/default/moderation/admin/queue.html.twig:10
+msgid "New reports from members will show up here."
+msgstr "Nieuwe meldingen van leden verschijnen hier."
+
+#: ./templates/default/moderation/admin/queue.html.twig:11
+msgid "Nothing resolved yet."
+msgstr "Nog niets afgehandeld."
+
+#: ./templates/default/moderation/admin/queue.html.twig:11
+msgid "Reports you dismiss or act on move here."
+msgstr "Meldingen die u afwijst of afhandelt, komen hier."
+
+#: ./templates/default/moderation/admin/queue.html.twig:25
+#, php-format
+msgid "%d report"
+msgid_plural "%d reports"
+msgstr[0] "%d melding"
+msgstr[1] "%d meldingen"
+
+#: ./templates/default/moderation/admin/queue.html.twig:41
+msgid "Choose a report"
+msgstr "Kies een melding"
+
+#: ./templates/default/moderation/admin/queue.html.twig:41
+msgid "Pick one from the list to see what was reported and decide what to do."
+msgstr "Kies er een uit de lijst om te zien wat is gemeld en te beslissen wat er moet gebeuren."
+
+#: ./templates/default/moderation/admin/queue.html.twig:49
+msgid "Nobody is banned."
+msgstr "Niemand is geblokkeerd."
+
+#: ./templates/default/moderation/admin/queue.html.twig:49
+msgid "Members you ban will be listed here, and you can lift a ban at any time."
+msgstr "Leden die u blokkeert, staan hier, en u kunt een blokkade op elk moment opheffen."
+
+#: ./templates/default/moderation/admin/queue.html.twig:53
+msgid "Member"
+msgstr "Lid"
+
+#: ./templates/default/moderation/admin/queue.html.twig:60
+msgid "posts hidden"
+msgstr "berichten verborgen"
+
+#: ./templates/default/moderation/admin/queue.html.twig:89
+msgid "Nothing has happened yet."
+msgstr "Er is nog niets gebeurd."
+
+#: ./templates/default/moderation/admin/queue.html.twig:89
+msgid "Every report and every moderator action is recorded here. Only administrators can see it."
+msgstr "Elke melding en elke moderatieactie wordt hier vastgelegd. Alleen beheerders kunnen het zien."
+
+#: ./templates/default/moderation/admin/settings.html.twig:4
+msgid "Contact address for appeals"
+msgstr "Contactadres voor bezwaren"
+
+#: ./templates/default/moderation/admin/settings.html.twig:5
+msgid "A member whose post was removed, or who was banned, is told they can write to this address."
+msgstr "Een lid van wie een bericht is verwijderd, of dat is geblokkeerd, hoort dat het naar dit adres kan schrijven."
+
+#: ./templates/default/moderation/admin/settings.html.twig:6
+#, php-format
+msgid "Left empty, it is %s."
+msgstr "Leeg gelaten is het %s."
+
+#: ./templates/default/moderation/admin/settings.html.twig:7
+msgid "No address is set, and the site has no sending address either: the mails will not name one."
+msgstr "Er is geen adres ingesteld en de site heeft ook geen afzenderadres: de e-mails noemen er geen."
+
+#: ./templates/default/moderation/admin/settings.html.twig:9
+msgid "Email administrators about each new report"
+msgstr "Beheerders mailen bij elke nieuwe melding"
+
+#: ./templates/default/moderation/admin/settings.html.twig:9
+msgid "Reports about child safety, threats or self-harm are marked urgent in the subject."
+msgstr "Meldingen over kinderveiligheid, bedreigingen of zelfbeschadiging worden in het onderwerp als dringend aangemerkt."
+
+#: ./templates/default/moderation/admin/settings.html.twig:11
+msgid "Save settings"
+msgstr "Instellingen opslaan"
+
+#: ./templates/default/moderation/admin/settings.html.twig:14
+msgid "What this cannot do for you"
+msgstr "Wat dit niet voor u kan doen"
+
+#: ./templates/default/moderation/admin/settings.html.twig:15
+msgid "Some reports carry legal duties for whoever runs the site: above all anything involving the safety of a child, and in many places credible threats, copyright notices and requests about personal data. Removing a post or banning a member here does not report anything to anyone, and deleting content permanently can destroy evidence you are required to keep. If you are unsure, take the content down (which keeps it) and get advice before deleting."
+msgstr "Sommige meldingen brengen wettelijke plichten met zich mee voor wie de site beheert: vooral alles wat de veiligheid van een kind raakt, en op veel plaatsen geloofwaardige bedreigingen, auteursrechtmeldingen en verzoeken over persoonsgegevens. Een bericht verwijderen of een lid hier blokkeren meldt niets aan niemand, en inhoud definitief verwijderen kan bewijs vernietigen dat u moet bewaren. Bij twijfel haalt u de inhoud weg (waarbij ze bewaard blijft) en vraagt u advies voordat u verwijdert."
+
+#: ./templates/default/moderation/report.html.twig:5
+msgid "Thanks. We've got it."
+msgstr "Bedankt. We hebben het ontvangen."
+
+#: ./templates/default/moderation/report.html.twig:6
+msgid "A moderator will review your report. We'll email you when it has been looked at. We won't share your name with the person you reported."
+msgstr "Een moderator bekijkt uw melding. We mailen u zodra het is beoordeeld. We geven uw naam niet door aan de gemelde persoon."
+
+#: ./templates/default/moderation/report.html.twig:7
+msgid "If someone is in immediate danger, contact your local emergency services."
+msgstr "Als iemand in direct gevaar is, neem dan contact op met de hulpdiensten in uw regio."
+
+#: ./templates/default/moderation/report.html.twig:8
+msgid "Done"
+msgstr "Klaar"
+
+#: ./templates/default/moderation/report.html.twig:9
+#: ./templates/default/moderation/report.html.twig:66
+msgid "Back"
+msgstr "Terug"
+
+#: ./templates/default/moderation/report.html.twig:12
+msgid "Something went wrong and your report wasn't sent. Please try again."
+msgstr "Er ging iets mis en uw melding is niet verstuurd. Probeer het opnieuw."
+
+#: ./templates/default/moderation/report.html.twig:22
+msgid "Step 1 of 2"
+msgstr "Stap 1 van 2"
+
+#: ./templates/default/moderation/report.html.twig:22
+msgid "What's going on?"
+msgstr "Wat is er aan de hand?"
+
+#: ./templates/default/moderation/report.html.twig:36
+msgid "Step 2 of 2"
+msgstr "Stap 2 van 2"
+
+#: ./templates/default/moderation/report.html.twig:36
+msgid "Add context"
+msgstr "Voeg context toe"
+
+#: ./templates/default/moderation/report.html.twig:43
+msgid "Anything the moderators should know?"
+msgstr "Is er iets wat de moderators moeten weten?"
+
+#: ./templates/default/moderation/report.html.twig:43
+msgid "(optional)"
+msgstr "(optioneel)"
+
+#: ./templates/default/moderation/report.html.twig:46
+msgid "What happened, and where to look."
+msgstr "Wat er is gebeurd en waar u moet kijken."
+
+#: ./templates/default/moderation/report.html.twig:50
+msgid "Your report goes to this site's moderators."
+msgstr "Uw melding gaat naar de moderators van deze site."
+
+#: ./templates/default/moderation/report.html.twig:51
+#, php-format
+msgid "%s won't be told who reported them."
+msgstr "%s krijgt niet te horen wie het heeft gemeld."
+
+#: ./templates/default/moderation/report.html.twig:62
+msgid "Send report"
+msgstr "Melding versturen"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "a comment by %s"
+msgstr "een reactie van %s"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "the profile of %s"
+msgstr "het profiel van %s"
+
+#: ./templates/email-text/moderation/mail.txt.twig:4
+#: ./templates/email/moderation/mail.html.twig:7
+#, php-format
+msgid "a post by %s"
+msgstr "een bericht van %s"
+
+#: ./templates/email-text/moderation/mail.txt.twig:6
+#: ./templates/email/moderation/mail.html.twig:9
+#, php-format
+msgid "If you think this is a mistake, you can write to %s."
+msgstr "Als u denkt dat dit een vergissing is, kunt u schrijven naar %s."
+
+#: ./templates/email-text/moderation/mail.txt.twig:6
+#: ./templates/email/moderation/mail.html.twig:9
+msgid "If you think this is a mistake, you can contact the site's administrators."
+msgstr "Als u denkt dat dit een vergissing is, kunt u contact opnemen met de beheerders van de site."
+
+#: ./templates/email-text/moderation/mail.txt.twig:7
+#: ./templates/email/moderation/mail.html.twig:10
+#, php-format
+msgid "You got this email because you reported something on %s."
+msgstr "U ontvangt deze e-mail omdat u iets op %s hebt gemeld."
+
+#: ./templates/email-text/moderation/mail.txt.twig:8
+#: ./templates/email/moderation/mail.html.twig:11
+#, php-format
+msgid "You got this email because it is about your account on %s."
+msgstr "U ontvangt deze e-mail omdat het over uw account op %s gaat."
+
+#: ./templates/email-text/moderation/mail.txt.twig:10
+#: ./templates/email/moderation/mail.html.twig:14
+msgid "Thanks for your report"
+msgstr "Bedankt voor uw melding"
+
+#: ./templates/email-text/moderation/mail.txt.twig:11
+#: ./templates/email-text/moderation/mail.txt.twig:16
+#: ./templates/email/moderation/mail.html.twig:13
+#: ./templates/email/moderation/mail.html.twig:15
+#: ./templates/email/moderation/mail.html.twig:19
+#: ./templates/email/moderation/mail.html.twig:21
+#, php-format
+msgid "You reported %s on %s."
+msgstr "U hebt %s gemeld op %s."
+
+#: ./templates/email-text/moderation/mail.txt.twig:12
+#: ./templates/email/moderation/mail.html.twig:16
+msgid "A moderator will review it. We'll email you when it has been looked at."
+msgstr "Een moderator bekijkt het. We mailen u zodra het is beoordeeld."
+
+#: ./templates/email-text/moderation/mail.txt.twig:13
+#: ./templates/email/moderation/mail.html.twig:17
+msgid "We won't share your name with the person you reported."
+msgstr "We geven uw naam niet door aan de persoon die u meldde."
+
+#: ./templates/email-text/moderation/mail.txt.twig:15
+#: ./templates/email/moderation/mail.html.twig:20
+msgid "Your report has been reviewed"
+msgstr "Uw melding is beoordeeld"
+
+#: ./templates/email-text/moderation/mail.txt.twig:17
+#: ./templates/email/moderation/mail.html.twig:22
+msgid "Our moderators reviewed it and have taken action."
+msgstr "Onze moderators hebben het bekeken en actie ondernomen."
+
+#: ./templates/email-text/moderation/mail.txt.twig:17
+#: ./templates/email/moderation/mail.html.twig:22
+msgid "Our moderators reviewed it and didn't find that it breaks this site's rules, so no action was taken."
+msgstr "Onze moderators hebben het bekeken en vonden geen overtreding van de regels van deze site, dus er is niets ondernomen."
+
+#: ./templates/email-text/moderation/mail.txt.twig:18
+#: ./templates/email/moderation/mail.html.twig:23
+#, php-format
+msgid "Thank you for helping to keep %s safe."
+msgstr "Bedankt dat u helpt %s veilig te houden."
+
+#: ./templates/email-text/moderation/mail.txt.twig:20
+#: ./templates/email/moderation/mail.html.twig:25
+#, php-format
+msgid "The moderators of %s have removed a comment of yours."
+msgstr "De moderators van %s hebben een reactie van u verwijderd."
+
+#: ./templates/email-text/moderation/mail.txt.twig:20
+#: ./templates/email/moderation/mail.html.twig:25
+#, php-format
+msgid "The moderators of %s have removed a post of yours. You can still see it when you are signed in; nobody else can."
+msgstr "De moderators van %s hebben een bericht van u verwijderd. U ziet het nog als u bent ingelogd; niemand anders."
+
+#: ./templates/email-text/moderation/mail.txt.twig:21
+#: ./templates/email/moderation/mail.html.twig:27
+msgid "Your comment was removed"
+msgstr "Uw reactie is verwijderd"
+
+#: ./templates/email-text/moderation/mail.txt.twig:21
+#: ./templates/email/moderation/mail.html.twig:27
+msgid "Your post was removed"
+msgstr "Uw bericht is verwijderd"
+
+#: ./templates/email-text/moderation/mail.txt.twig:24
+#: ./templates/email-text/moderation/mail.txt.twig:41
+#: ./templates/email-text/moderation/mail.txt.twig:53
+#: ./templates/email/moderation/mail.html.twig:30
+#: ./templates/email/moderation/mail.html.twig:49
+#: ./templates/email/moderation/mail.html.twig:63
+#, php-format
+msgid "Reason: %s."
+msgstr "Reden: %s."
+
+#: ./templates/email-text/moderation/mail.txt.twig:29
+#: ./templates/email/moderation/mail.html.twig:35
+#, php-format
+msgid "The moderators of %s have put back a comment of yours that had been removed."
+msgstr "De moderators van %s hebben een verwijderde reactie van u hersteld."
+
+#: ./templates/email-text/moderation/mail.txt.twig:29
+#: ./templates/email/moderation/mail.html.twig:35
+#, php-format
+msgid "The moderators of %s have put back a post of yours that had been removed."
+msgstr "De moderators van %s hebben een verwijderd bericht van u hersteld."
+
+#: ./templates/email-text/moderation/mail.txt.twig:30
+#: ./templates/email/moderation/mail.html.twig:37
+msgid "Your comment was restored"
+msgstr "Uw reactie is hersteld"
+
+#: ./templates/email-text/moderation/mail.txt.twig:30
+#: ./templates/email/moderation/mail.html.twig:37
+msgid "Your post was restored"
+msgstr "Uw bericht is hersteld"
+
+#: ./templates/email-text/moderation/mail.txt.twig:34
+#: ./templates/email/moderation/mail.html.twig:41
+msgid "See it"
+msgstr "Bekijken"
+
+#: ./templates/email-text/moderation/mail.txt.twig:37
+#: ./templates/email/moderation/mail.html.twig:44
+#, php-format
+msgid "The moderators of %s have banned your account. You can no longer sign in or post."
+msgstr "De moderators van %s hebben uw account geblokkeerd. U kunt niet meer inloggen of plaatsen."
+
+#: ./templates/email-text/moderation/mail.txt.twig:38
+#: ./templates/email/moderation/mail.html.twig:46
+msgid "Your account has been banned"
+msgstr "Uw account is geblokkeerd"
+
+#: ./templates/email-text/moderation/mail.txt.twig:45
+#: ./templates/email/moderation/mail.html.twig:53
+#, php-format
+msgid "The moderators of %s have lifted the ban on your account. You can sign in again."
+msgstr "De moderators van %s hebben de blokkade van uw account opgeheven. U kunt weer inloggen."
+
+#: ./templates/email-text/moderation/mail.txt.twig:46
+#: ./templates/email/moderation/mail.html.twig:55
+msgid "Your ban has been lifted"
+msgstr "Uw blokkade is opgeheven"
+
+#: ./templates/email-text/moderation/mail.txt.twig:48
+#: ./templates/email/moderation/mail.html.twig:57
+msgid "Sign in"
+msgstr "Inloggen"
+
+#: ./templates/email-text/moderation/mail.txt.twig:50
+#: ./templates/email/moderation/mail.html.twig:59
+#, php-format
+msgid "A member reported %s."
+msgstr "Een lid heeft %s gemeld."
+
+#: ./templates/email-text/moderation/mail.txt.twig:51
+#: ./templates/email/moderation/mail.html.twig:61
+msgid "An urgent report needs review"
+msgstr "Een dringende melding moet worden bekeken"
+
+#: ./templates/email-text/moderation/mail.txt.twig:51
+#: ./templates/email/moderation/mail.html.twig:61
+msgid "A new report needs review"
+msgstr "Een nieuwe melding moet worden bekeken"
+
+#: ./templates/email-text/moderation/mail.txt.twig:55
+#: ./templates/email/moderation/mail.html.twig:65
+msgid "What they told us:"
+msgstr "Wat ze ons vertelden:"
+
+#: ./templates/email-text/moderation/mail.txt.twig:59
+#: ./templates/email/moderation/mail.html.twig:69
+msgid "Open in the moderation queue"
+msgstr "Openen in de moderatiewachtrij"
+
+#: ./templates/email/moderation/mail.html.twig:13
+#, php-format
+msgid "We received your report to %s"
+msgstr "We hebben uw melding op %s ontvangen"
+
+#: ./templates/email/moderation/mail.html.twig:19
+#, php-format
+msgid "Your report to %s has been reviewed"
+msgstr "Uw melding op %s is beoordeeld"
+
+#: ./templates/email/moderation/mail.html.twig:26
+#, php-format
+msgid "Your comment on %s was removed"
+msgstr "Uw reactie op %s is verwijderd"
+
+#: ./templates/email/moderation/mail.html.twig:26
+#, php-format
+msgid "Your post on %s was removed"
+msgstr "Uw bericht op %s is verwijderd"
+
+#: ./templates/email/moderation/mail.html.twig:36
+#, php-format
+msgid "Your comment on %s was restored"
+msgstr "Uw reactie op %s is hersteld"
+
+#: ./templates/email/moderation/mail.html.twig:36
+#, php-format
+msgid "Your post on %s was restored"
+msgstr "Uw bericht op %s is hersteld"
+
+#: ./templates/email/moderation/mail.html.twig:45
+#, php-format
+msgid "Your account on %s has been banned"
+msgstr "Uw account op %s is geblokkeerd"
+
+#: ./templates/email/moderation/mail.html.twig:54
+#, php-format
+msgid "Your account on %s is no longer banned"
+msgstr "Uw account op %s is niet meer geblokkeerd"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "Urgent: new report on %s: %s"
+msgstr "Dringend: nieuwe melding op %s: %s"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "New report on %s: %s"
+msgstr "Nieuwe melding op %s: %s"
+
+#: ./templates/email/moderation/mail.html.twig:60
+#, php-format
+msgid "You got this email because you are an administrator of %s. The moderation settings say whether administrators are emailed about new reports."
+msgstr "U ontvangt deze e-mail omdat u beheerder van %s bent. De moderatie-instellingen bepalen of beheerders over nieuwe meldingen worden gemaild."
+

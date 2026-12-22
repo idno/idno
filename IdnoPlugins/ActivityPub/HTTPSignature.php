@@ -2,6 +2,8 @@
 
 namespace IdnoPlugins\ActivityPub;
 
+use Symfony\Component\HttpFoundation\Request;
+
 /**
  * HTTP Signature utilities for ActivityPub federation.
  * Implements draft-cavage-http-signatures for request signing and verification.
@@ -148,7 +150,7 @@ class HTTPSignature
     const MAX_CLOCK_SKEW = 3600;
 
     /**
-     * Verify an incoming HTTP signature.
+     * Verify the HTTP signature of a request this site received.
      *
      * A signature proves only the headers it covers, so it must cover the method and
      * path, the host and the date, and for a request with a body (anything but GET and
@@ -156,15 +158,22 @@ class HTTPSignature
      * body's. A request that falls short of any of this is refused, whether or not the
      * signature over the rest is valid.
      *
-     * @param string $publicKeyPem PEM-encoded public key of the remote actor
-     * @param array  $headers      Request headers (lowercase keys)
-     * @param string $body         Raw request body
-     * @param string $method       HTTP method
-     * @param string $path         Request path (including query string)
+     * Everything is read from the request exactly as it arrived: the method the client sent
+     * (never one a parameter overrides), the request target as sent (the path with any
+     * subdirectory the site is in, and the query), the headers as sent (the Host header,
+     * never a host a proxy forwarded) and the body.
+     *
+     * @param string  $publicKeyPem PEM-encoded public key of the remote actor
+     * @param Request $request      The request as received
      * @return bool True if signature is valid
      */
-    public static function verify(string $publicKeyPem, array $headers, string $body, string $method, string $path): bool
+    public static function verify(string $publicKeyPem, Request $request): bool
     {
+        $headers = self::headersOf($request);
+        $body = $request->getContent();
+        $method = $request->getRealMethod();
+        $path = $request->getRequestUri();
+
         $logging = \Idno\Core\Idno::site()->logging();
 
         // Parse the Signature header
@@ -293,32 +302,16 @@ class HTTPSignature
     }
 
     /**
-     * Extract request headers into a normalized associative array.
+     * The headers of a request, by lower-case name, each as one string.
      *
-     * @return array Headers with lowercase keys
+     * @param Request $request
+     * @return array<string, string>
      */
-    public static function getRequestHeaders(): array
+    public static function headersOf(Request $request): array
     {
         $headers = [];
-
-        if (function_exists('getallheaders')) {
-            foreach (getallheaders() as $name => $value) {
-                $headers[strtolower($name)] = $value;
-            }
-        } else {
-            // Fallback for servers that don't support getallheaders()
-            foreach ($_SERVER as $key => $value) {
-                if (substr($key, 0, 5) === 'HTTP_') {
-                    $headerName = strtolower(str_replace('_', '-', substr($key, 5)));
-                    $headers[$headerName] = $value;
-                }
-            }
-            if (isset($_SERVER['CONTENT_TYPE'])) {
-                $headers['content-type'] = $_SERVER['CONTENT_TYPE'];
-            }
-            if (isset($_SERVER['CONTENT_LENGTH'])) {
-                $headers['content-length'] = $_SERVER['CONTENT_LENGTH'];
-            }
+        foreach ($request->headers->all() as $name => $values) {
+            $headers[strtolower((string) $name)] = implode(', ', array_map('strval', $values));
         }
 
         return $headers;

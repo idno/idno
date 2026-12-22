@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-site-url="{site}/">
+<head>
+<meta charset="utf-8">
+<title>Fixture Site — Admin</title>
+<link rel="stylesheet" href="{site}/css/idno-2026.min.css">
+<link rel="authorization_endpoint" href="{site}/indieauth/auth">
+<link rel="token_endpoint" href="{site}/indieauth/token">
+<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css">
+<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body class="admin-template">
+<div class="idno-admin-shell">
+<aside class="idno-admin-sidebar">
+<a href="{site}/admin/" class="idno-admin-logo">
+Fixture Site
+</a>
+<nav class="idno-admin-nav">
+<a href="{site}/admin/"
+       class="idno-admin-nav-item active">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+<span>Dashboard</span>
+</a>
+<a href="{site}/admin/themes/"
+       class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="0.5" fill="currentColor"/><circle cx="17.5" cy="10.5" r="0.5" fill="currentColor"/><circle cx="8.5" cy="7.5" r="0.5" fill="currentColor"/><circle cx="6.5" cy="12.5" r="0.5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+<span>Themes</span>
+</a>
+<a href="{site}/admin/plugins/"
+       class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.48-.968-.925a2.501 2.501 0 1 0-3.214 3.214c.446.166.855.497.925.968a.979.979 0 0 1-.276.837l-1.61 1.611a2.404 2.404 0 0 1-1.705.707 2.402 2.402 0 0 1-1.704-.706l-1.568-1.568a1.026 1.026 0 0 0-.877-.29c-.493.074-.84.504-1.02.968a2.5 2.5 0 1 1-3.237-3.237c.464-.18.894-.527.967-1.02a1.026 1.026 0 0 0-.289-.877L2.97 12.85A2.404 2.404 0 0 1 2.264 11.147c0-.617.236-1.234.706-1.704L4.58 7.832a.979.979 0 0 1 .837-.276c.47.07.802.48.968.925a2.501 2.501 0 1 0 3.214-3.214c-.446-.166-.855-.497-.925-.968a.979.979 0 0 1 .276-.837l1.61-1.611a2.404 2.404 0 0 1 1.705-.707c.617 0 1.234.236 1.704.706l1.568 1.568c.23.23.556.338.877.29.493-.074.84-.504 1.02-.968a2.5 2.5 0 1 1 3.237 3.237c-.464.18-.894.527-.967 1.02z"/></svg>
+<span>Plugins</span>
+</a>
+<a href="{site}/admin/users/"
+       class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+<span>Users</span>
+</a>
+<a href="{site}/admin/email/"
+       class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+<span>Email</span>
+</a>
+<a href="{site}/admin/activitypub/"
+   class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+<span>ActivityPub</span>
+</a>
+<a href="{site}/admin/staticpages/"
+   class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+<span>Pages</span>
+</a>
+<a href="{site}/admin/webhooks/"
+   class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16.98h1a2 2 0 0 0 2-1.61l.57-5.07A2 2 0 0 0 19.58 8h-1.15"/><path d="M14 2.2C13.15 2 12.37 2 12 2c-.37 0-1.15 0-2 .2"/><path d="M5.44 8H4.29a2 2 0 0 0-1.99 2.3l.57 5.07A2 2 0 0 0 4.85 17h1"/><path d="M8.62 2.84C7.14 3.56 5.74 4.63 5 6.5"/><path d="M15.38 2.84C16.86 3.56 18.26 4.63 19 6.5"/><circle cx="12" cy="12" r="2"/><path d="M12 14v4"/><path d="M7.34 17.2a4 4 0 0 0 3.33 2.72"/><path d="M13.33 19.92a4 4 0 0 0 3.33-2.72"/></svg>
+<span>Webhooks</span>
+</a>
+<a href="{site}/admin/styles/"
+   class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.37 2.63 14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/><path d="M14.5 17.5 4.5 15"/></svg>
+<span>Custom CSS</span>
+</a>
+<a href="{site}/admin/homepage/"
+   class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+<span>Homepage content</span>
+</a>
+<div class="idno-admin-nav-divider"></div>
+<a href="{site}/admin/statistics/"
+       class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+<span>Statistics</span>
+</a>
+<a href="{site}/admin/import/"
+       class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+<span>Import</span>
+</a>
+<a href="{site}/admin/export/"
+       class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+<span>Export</span>
+</a>
+<a href="{site}/admin/diagnostics/"
+       class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+<span>Diagnostics</span>
+</a>
+<a href="{site}/admin/about/"
+       class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+<span>About</span>
+</a>
+</nav>
+<div class="idno-admin-sidebar-foot">
+<a href="{site}/" class="idno-admin-nav-item">
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+<span>Back to site</span>
+</a>
+</div>
+</aside>
+<main class="idno-admin-main">
+<div class="idno-admin-content">
+<div id="page-messages">
+</div>
+<h1 class="idno-admin-page-title">Site Settings</h1>
+<h1>
+Site configuration</h1>
+<div class="explanation">
+<p>On this page you can change the basic settings for your site, like the site name and the number of posts visible on each page.
+</p>
+</div>
+<form action="{site}/admin/" class="admin" method="post">
+<div class="idno-admin-card">
+<h2 class="idno-admin-card-title">Site Details</h2>
+<div class="idno-form-group">
+<label class="idno-label" for="name">Site name</label>
+<input type="text" id="name" name="title" class="idno-input"
+                       placeholder="Site name"
+                       value="Fixture Site">
+<p class="idno-form-help">Give your site a name!</p>
+</div>
+<div class="idno-form-group">
+<label class="idno-label" for="description">Site summary</label>
+<input type="text" id="description" name="description" class="idno-input"
+                       placeholder="Site description"
+                       value="A social website powered by Idno">
+<p class="idno-form-help">What&#039;s your site about?</p>
+</div>
+<div class="idno-form-group">
+<label class="idno-label" for="language">Site language</label>
+<select id="language" name="language" class="idno-select" aria-describedby="language-review">
+<option value="" selected>Each visitor&#039;s own language</option>
+<option value="en_US" lang="en-US">English</option>
+<option value="sw_KE" lang="sw-KE">Kiswahili</option>
+<option value="es_ES" lang="es-ES">Español</option>
+<option value="fr_FR" lang="fr-FR">Français</option>
+<option value="de_DE" lang="de-DE">Deutsch</option>
+<option value="nl_NL" lang="nl-NL">Nederlands</option>
+<option value="ja_JP" lang="ja-JP">日本語</option>
+<option value="ko_KR" lang="ko-KR">한국어</option>
+<option value="ms_MY" lang="ms-MY">Bahasa Melayu</option>
+<option value="zh_CN" lang="zh-CN">简体中文</option>
+</select>
+<p id="language-review">{the languages not yet reviewed}</p>
+</div>
+<div class="idno-form-group">
+<label class="idno-label" for="homepage-title">Homepage title</label>
+<input type="text" id="homepage-title" name="homepagetitle" class="idno-input"
+                       placeholder="Homepage title"
+                       value="">
+</div>
+<div class="idno-form-group">
+<label class="idno-label" for="items_per_page">Items per page</label>
+<input type="text" id="items_per_page" name="items_per_page" class="idno-input"
+                       placeholder="10"
+                       value="10">
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" id="single_user" name="single_user" value="true"
+                           checked>
+<label for="single_user">Single user site</label>
+</div>
+<p class="idno-form-help">Show profile info on homepage.</p>
+</div>
+</div>
+<div class="idno-admin-card">
+<h2 class="idno-admin-card-title">Registration and privacy</h2>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" name="open_registration" value="true" id="site-open-registration"
+                           checked>
+<label for="site-open-registration">Allow registration</label>
+</div>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" name="walled_garden" value="true" id="site-walled-garden"
+                           >
+<label for="site-walled-garden">Make site private</label>
+</div>
+<p class="idno-form-help">On a private site people join by invitation only, whether or not registration is allowed.</p>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" name="show_privacy" value="true" id="site-show-privacy"
+                           checked>
+<label for="site-show-privacy">Per-post privacy</label>
+</div>
+</div>
+</div>
+<div class="idno-admin-card">
+<h2 class="idno-admin-card-title">Technical Settings</h2>
+<div class="idno-form-group">
+<label class="idno-label" for="hub">WebSub hub</label>
+<input type="url" id="hub" name="hub" class="idno-input"
+                       value="">
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" name="user_avatar_favicons" value="true" id="site-user-avatar-favicons"
+                           checked>
+<label for="site-user-avatar-favicons">Avatar as favicon</label>
+</div>
+</div>
+<div class="idno-form-group">
+<label class="idno-label" for="share_backup_url">Backup share image</label>
+<input type="url" id="share_backup_url" name="share_backup_url" class="idno-input"
+                       placeholder="Backup share image URL"
+                       value="">
+<p class="idno-form-help">Specify the URL of an image to use as your default social share image.</p>
+</div>
+<div class="idno-form-group">
+<div class="idno-checkbox-group">
+<input type="checkbox" name="indieweb_reference" value="true" id="site-indieweb-reference"
+                           >
+<label for="site-indieweb-reference">Include permalinks when syndicating</label>
+</div>
+</div>
+</div>
+<div class="idno-section-top">
+<button type="submit" class="idno-btn idno-btn-primary">Save updates</button>
+</div>
+<span class="known-security-token" hidden id="tid{id}"></span>
+<input type="hidden" name="__bTs" value="{token-time}" />
+<input type="hidden" name="__bTk" value="{token}" />
+<input type="hidden" name="__bTa" value="/admin/" />
+</form>
+<div id="idno-newer-version" class="idno-notice idno-notice-warning" role="status" hidden></div>
+<script>
+        (function () {
+            var notice = document.getElementById('idno-newer-version');
+            if (!notice || !window.fetch) { return; }
+            var newer = 'A\u0020newer\u0020version\u0020of\u0020Idno\u0020is\u0020available\u003A\u0020\u0025s';
+            fetch('{site}\/admin\/version\/', {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+            })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (answer) {
+                if (!answer || answer.newer !== true) { return; }
+                notice.textContent = newer.replace('%s', String(answer.latest));
+                notice.hidden = false;
+            })
+            .catch(function () {});
+        })();
+    </script>
+</div>
+</main>
+</div>
+<script type="module" src="{site}/js/idno-2026.min.js" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>
+<div class="blank-footer">
+</div></body>
+</html>

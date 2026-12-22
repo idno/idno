@@ -1,0 +1,6 @@
+status 200
+content-type: application/json
+
+{
+    "default_feed_content": null
+}

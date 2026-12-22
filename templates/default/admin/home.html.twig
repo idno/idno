@@ -1,0 +1,176 @@
+<h1 class="idno-admin-page-title">{{ t('Site Settings') }}</h1>
+    {{ idno_include('admin/home/description') }}
+
+    <form action="{{ site_url() }}admin/" class="admin" method="post">
+
+        <div class="idno-admin-card">
+            <h2 class="idno-admin-card-title">{{ t('Site Details') }}</h2>
+
+            <div class="idno-form-group">
+                <label class="idno-label" for="name">{{ t('Site name') }}</label>
+                <input type="text" id="name" name="title" class="idno-input"
+                       placeholder="{{ t('Site name') }}"
+                       value="{{ setting('title') }}">
+                <p class="idno-form-help">{{ t('Give your site a name!') }}</p>
+            </div>
+
+            <div class="idno-form-group">
+                <label class="idno-label" for="description">{{ t('Site summary') }}</label>
+                <input type="text" id="description" name="description" class="idno-input"
+                       placeholder="{{ t('Site description') }}"
+                       value="{{ setting('description') }}">
+                <p class="idno-form-help">{{ t("What's your site about?") }}</p>
+            </div>
+
+            <div class="idno-form-group">
+                <label class="idno-label" for="language">{{ t('Site language') }}</label>
+                {% set language_help = [language_fixed ? 'language-fixed' : null, language_unreviewed ? 'language-review' : null, language_dates_missing ? 'language-dates' : null]|filter(id => id is not null) %}
+                <select id="language" name="language" class="idno-select"{% if language_help %} aria-describedby="{{ language_help|join(' ') }}"{% endif %}{% if language_fixed %} disabled{% endif %}>
+                    <option value=""{% if language == '' %} selected{% endif %}>{{ t("Each visitor's own language") }}</option>
+                    {% for choice in languages %}
+                    <option value="{{ choice.locale }}" lang="{{ choice.tag }}"{% if choice.locale == language %} selected{% endif %}>{{ choice.name }}</option>
+                    {% endfor %}
+                </select>
+                {% if language_fixed %}
+                {# translators: the site language is fixed by the configuration file or the environment, so this form cannot change it #}
+                <p class="idno-form-help" id="language-fixed">{{ t("The site language is set in the site's configuration file (config.ini) or environment, which wins over what is saved here. Change it there.") }}</p>
+                {% endif %}
+                {% if language_unreviewed %}
+                {# translators: %s is a list of language names, each written in its own language and joined by the list separator ("Kiswahili, Español"); there may be one or several, so do not make the sentence agree with a number #}
+                <p class="idno-form-help" id="language-review">{{ t('Machine translation, not yet checked by a native speaker: %s.', [language_unreviewed]) }}</p>
+                {% endif %}
+                {% if language_dates_missing %}
+                <p class="idno-form-help" id="language-dates">{{ t("Dates are shown in English: this server's PHP has no intl extension.") }}</p>
+                {% endif %}
+            </div>
+
+            <div class="idno-form-group">
+                <label class="idno-label" for="homepage-title">{{ t('Homepage title') }}</label>
+                <input type="text" id="homepage-title" name="homepagetitle" class="idno-input"
+                       placeholder="{{ t('Homepage title') }}"
+                       value="{{ setting('homepagetitle') }}">
+            </div>
+
+            <div class="idno-form-group">
+                <label class="idno-label" for="items_per_page">{{ t('Items per page') }}</label>
+                <input type="text" id="items_per_page" name="items_per_page" class="idno-input"
+                       placeholder="10"
+                       value="{{ setting('items_per_page') }}">
+            </div>
+
+            <div class="idno-form-group">
+                <div class="idno-checkbox-group">
+                    <input type="checkbox" id="single_user" name="single_user" value="true"
+                           {% if setting('single_user') %}checked{% endif %}>
+                    <label for="single_user">{{ t('Single user site') }}</label>
+                </div>
+                <p class="idno-form-help">{{ t('Show profile info on homepage.') }}</p>
+            </div>
+
+            {{ idno_include('admin/home/settings/details') }}
+        </div>
+
+        <div class="idno-admin-card">
+            <h2 class="idno-admin-card-title">{{ t('Registration and privacy') }}</h2>
+
+            <div class="idno-form-group">
+                <div class="idno-checkbox-group">
+                    <input type="checkbox" name="open_registration" value="true" id="site-open-registration"
+                           {% if setting('open_registration') %}checked{% endif %}>
+                    <label for="site-open-registration">{{ t('Allow registration') }}</label>
+                </div>
+            </div>
+
+            {% if setting('walled_garden') or can_make_site_private() %}
+            <div class="idno-form-group">
+                <div class="idno-checkbox-group">
+                    <input type="checkbox" name="walled_garden" value="true" id="site-walled-garden"
+                           {% if setting('walled_garden') %}checked{% endif %}>
+                    <label for="site-walled-garden">{{ t('Make site private') }}</label>
+                </div>
+                <p class="idno-form-help">{{ t('On a private site people join by invitation only, whether or not registration is allowed.') }}</p>
+            </div>
+            {% endif %}
+
+            {% if setting('show_privacy') or can_make_site_private() %}
+            <div class="idno-form-group">
+                <div class="idno-checkbox-group">
+                    <input type="checkbox" name="show_privacy" value="true" id="site-show-privacy"
+                           {% if setting('show_privacy') %}checked{% endif %}>
+                    <label for="site-show-privacy">{{ t('Per-post privacy') }}</label>
+                </div>
+            </div>
+            {% endif %}
+
+            {{ idno_include('admin/home/settings/privacy') }}
+        </div>
+
+        <div class="idno-admin-card">
+            <h2 class="idno-admin-card-title">{{ t('Technical Settings') }}</h2>
+
+            <div class="idno-form-group">
+                <label class="idno-label" for="hub">{{ t('WebSub hub') }}</label>
+                <input type="url" id="hub" name="hub" class="idno-input"
+                       value="{{ hub_stored ?? setting('hub') }}"{% if hub_refused %} aria-invalid="true" aria-describedby="error-hub"{% endif %}>
+                {% if hub_refused %}
+                <p class="idno-form-error" id="error-hub" role="alert">{{ t('The hub saved for this site is not being used, because it is not a plain web address that starts with http:// or https://. Enter one, or leave this empty for no hub.') }}</p>
+                {% endif %}
+            </div>
+
+            <div class="idno-form-group">
+                <div class="idno-checkbox-group">
+                    <input type="checkbox" name="user_avatar_favicons" value="true" id="site-user-avatar-favicons"
+                           {% if setting('user_avatar_favicons') %}checked{% endif %}>
+                    <label for="site-user-avatar-favicons">{{ t('Avatar as favicon') }}</label>
+                </div>
+            </div>
+
+            <div class="idno-form-group">
+                <label class="idno-label" for="share_backup_url">{{ t('Backup share image') }}</label>
+                <input type="url" id="share_backup_url" name="share_backup_url" class="idno-input"
+                       placeholder="{{ t('Backup share image URL') }}"
+                       value="{{ setting('share_backup_url') }}">
+                <p class="idno-form-help">{{ t('Specify the URL of an image to use as your default social share image.') }}</p>
+            </div>
+
+            <div class="idno-form-group">
+                <div class="idno-checkbox-group">
+                    <input type="checkbox" name="indieweb_reference" value="true" id="site-indieweb-reference"
+                           {% if setting('indieweb_reference') %}checked{% endif %}>
+                    <label for="site-indieweb-reference">{{ t('Include permalinks when syndicating') }}</label>
+                </div>
+            </div>
+
+            {{ idno_include('admin/home/settings/technical') }}
+        </div>
+
+        {{ idno_include('admin/home/settings') }}
+
+        <div class="idno-section-top">
+            <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save updates') }}</button>
+        </div>
+
+        {{ form_token('/admin/') }}
+        {{ idno_include('admin/home/footer/settings') }}
+
+    </form>
+
+    <div id="idno-newer-version" class="idno-notice idno-notice-warning" role="status" hidden></div>
+    <script>
+        (function () {
+            var notice = document.getElementById('idno-newer-version');
+            if (!notice || !window.fetch) { return; }
+            var newer = '{{ t('A newer version of Idno is available: %s', ['%s'])|e('js') }}';
+            fetch('{{ (site_url() ~ 'admin/version/')|e('js') }}', {
+                credentials: 'same-origin',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+            })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (answer) {
+                if (!answer || answer.newer !== true) { return; }
+                notice.textContent = newer.replace('%s', String(answer.latest));
+                notice.hidden = false;
+            })
+            .catch(function () {});
+        })();
+    </script>

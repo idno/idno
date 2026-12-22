@@ -1,14 +1,11 @@
 <?php
 
 /**
- * What the server accepts as an uploaded file, and what to tell a member when an upload
- * failed.
+ * What to tell a person whose upload PHP threw away.
  *
- * PHP drops a file that is larger than upload_max_filesize and leaves only an error code
- * in $_FILES, and drops the whole request (fields and files) when it is larger than
- * post_max_size. Neither is an error as far as PHP is concerned, so every form that takes
- * a file has to look: use errorMessage() for a file's error code, and Page::post() itself
- * answers a request that was dropped whole (requestWasTooLarge()).
+ * A request larger than post_max_size is dropped whole by PHP: its fields, its files and the form token in them. It reaches the
+ * site with an empty $_POST and $_FILES, which looks like a form with no token. Page::post() and the controllers' page lifecycle
+ * ask here first, so the person is told what happened and how large a request may be, instead of "Invalid token.".
  *
  * @package    idno
  * @subpackage core
@@ -16,12 +13,19 @@
 
 namespace Idno\Core {
 
+    /**
+     * Static helpers for file uploads: what the server's PHP settings allow, how to word a limit
+     * for a person, and how to tell that a request was thrown away for being too large.
+     *
+     * Forms use limitsForForm() or limitText() to say how large a file may be, and
+     * messageFor() to explain a file that did not arrive. Sizes are always in bytes unless a
+     * method says it returns text, and 0 means "no limit".
+     */
     class Upload
     {
 
         /**
-         * The kinds of image a browser can show, by MIME type, with the name a member knows
-         * them by.
+         * The kinds of image a browser can show, by media type, with the name a member knows them by.
          */
         const IMAGE_TYPES = [
             'image/jpeg'    => 'JPEG',
@@ -33,12 +37,22 @@ namespace Idno\Core {
         ];
 
         /**
-         * A size written the way php.ini writes one ("2M", "512K", "1G", "8388608") as a
-         * number of bytes. Zero, a negative number and an empty value mean "no limit" and
-         * give 0.
+         * The file extension a stored picture of each kind is given.
+         */
+        const IMAGE_EXTENSIONS = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/gif'  => 'gif',
+            'image/webp' => 'webp',
+            'image/avif' => 'avif',
+        ];
+
+        /**
+         * A size written the way php.ini writes one ("2M", "512K", "1G", "8388608") as a number of bytes. Zero, a negative number
+         * and an empty value mean "no limit" and give 0.
          *
          * @param  string|int|false|null $setting
-         * @return int
+         * @return int Bytes.
          */
         public static function bytes($setting): int
         {
@@ -63,6 +77,8 @@ namespace Idno\Core {
 
         /**
          * The largest request body the server reads, in bytes (post_max_size); 0 for no limit.
+         *
+         * @return int
          */
         public static function maxRequestSize(): int
         {
@@ -70,12 +86,20 @@ namespace Idno\Core {
         }
 
         /**
-         * The largest single file the server keeps, in bytes: upload_max_filesize, or
-         * post_max_size when that is smaller. 0 for no limit.
+         * The largest single file the server keeps, in bytes: upload_max_filesize, or post_max_size when that is smaller (a file
+         * cannot be larger than the request that carries it). 0 for no limit.
          */
         public static function maxFileSize(): int
         {
-            $limits = array_filter([static::bytes(ini_get('upload_max_filesize')), static::maxRequestSize()]);
+            return static::smallerLimit(static::bytes(ini_get('upload_max_filesize')), static::maxRequestSize());
+        }
+
+        /**
+         * The smaller of two limits in bytes, where 0 is no limit.
+         */
+        public static function smallerLimit(int $first, int $second): int
+        {
+            $limits = array_filter([$first, $second]);
 
             return $limits ? (int) min($limits) : 0;
         }
@@ -89,40 +113,8 @@ namespace Idno\Core {
         }
 
         /**
-         * A number of bytes in the units people use: "2 MB", "1.5 MB", "512 KB".
-         */
-        public static function formatSize(int $bytes): string
-        {
-            $units = ['bytes', 'KB', 'MB', 'GB', 'TB'];
-            $size = (float) max(0, $bytes);
-            $unit = 0;
-            while ($size >= 1024 && $unit < count($units) - 1) {
-                $size /= 1024;
-                $unit++;
-            }
-            $text = $unit === 0 ? (string) (int) $size : rtrim(rtrim(number_format($size, 1, '.', ''), '0'), '.');
-
-            return $text . ' ' . $units[$unit];
-        }
-
-        /**
-         * The names of image types as a phrase: "JPEG, PNG, GIF, WebP, AVIF or SVG".
-         *
-         * @param string[]|null $names
-         */
-        public static function typeList(?array $names = null): string
-        {
-            $names = array_values($names ?? static::IMAGE_TYPES);
-            if (count($names) < 2) {
-                return (string) reset($names);
-            }
-            $last = array_pop($names);
-
-            return Idno::site()->language()->esc_('%s or %s', [implode(', ', $names), $last]);
-        }
-
-        /**
-         * The value for the accept attribute of a file input that takes pictures.
+         * The value for the accept attribute of a file input that takes pictures: the media types
+         * of IMAGE_TYPES, comma separated.
          */
         public static function imageAccept(): string
         {
@@ -130,11 +122,11 @@ namespace Idno\Core {
         }
 
         /**
-         * Is this file one of the kinds of image a browser can show? Decided from the
-         * content of the file (and, for SVG, which has no signature, from its name).
+         * Is this file one of the kinds of image a browser can show? Decided from the content of the file (and, for SVG, which has
+         * no signature, from its name).
          *
-         * @param string $path Where the file is now
-         * @param string $name The name it was uploaded with
+         * @param string $path Where the file is on disk. A missing file is not an image.
+         * @param string $name The name the file was uploaded with, used only for SVG.
          */
         public static function isShowableImage(string $path, string $name = ''): bool
         {
@@ -150,76 +142,187 @@ namespace Idno\Core {
         }
 
         /**
-         * The limits as a sentence for a form: "Up to 2 MB per file, 8 MB in all."
-         * Empty when the server sets no limit.
+         * A name for storing an uploaded picture under: 32 random hex characters and the extension of the kind of image the file is
+         * ("jpg", "png", "gif", "webp", "avif", "svg"). Nothing of the name the file was uploaded with is kept: that name can say
+         * who or what is in the picture, it ends up in the picture's public address, and two files often share one. The kind is
+         * decided as isShowableImage() decides it, so a PNG sent as "photo.jpg" is named ".png". A file that is not one of those
+         * kinds gets a name with no extension.
+         *
+         * @param string $path Where the file is on disk.
+         * @param string $name The name the file was uploaded with, used only to tell an SVG.
          */
-        public static function limitText(bool $several = false): string
+        public static function randomImageName(string $path, string $name = ''): string
+        {
+            $random = bin2hex(random_bytes(16));
+            if ($path === '' || !is_file($path)) {
+                return $random;
+            }
+            if (\Idno\Entities\File::isSVG($path, $name)) {
+                return $random . '.svg';
+            }
+            $information = @getimagesize($path);
+            $extension   = is_array($information) ? (static::IMAGE_EXTENSIONS[$information['mime'] ?? ''] ?? '') : '';
+
+            return $extension !== '' ? $random . '.' . $extension : $random;
+        }
+
+        /**
+         * The limits as a sentence for a form, as plain text: "Up to 2 MB per file, 8 MB in all." Empty when the server sets no limit.
+         *
+         * @param bool $several True for a form that takes more than one file, which adds the total for the request.
+         */
+        public static function limitSentence(bool $several = false): string
         {
             $language = Idno::site()->language();
-            $file = static::maxFileSize();
-            $total = static::maxRequestSize();
+            $file     = static::maxFileSize();
+            $total    = static::maxRequestSize();
             if (!$file) {
                 return '';
             }
             if ($several && $total && $total > $file) {
-                return $language->esc_('Up to %s per file, %s in all.', [static::formatSize($file), static::formatSize($total)]);
+                return $language->_('Up to %s per file, %s in all.', [static::formatSize($file), static::formatSize($total)]);
             }
 
-            return $language->esc_('Up to %s.', [static::formatSize($file)]);
+            return $language->_('Up to %s.', [static::formatSize($file)]);
         }
 
         /**
-         * What to tell a member about a file that PHP gave an error code for. Empty for
-         * UPLOAD_ERR_OK and for UPLOAD_ERR_NO_FILE (no file was chosen, which only the
-         * form can judge).
+         * limitSentence(), escaped for markup.
          *
-         * @param int    $code One of PHP's UPLOAD_ERR_ constants
-         * @param string $name The name of the file, if known
+         * @param bool $several See limitSentence().
          */
-        public static function errorMessage($code, string $name = ''): string
+        public static function limitText(bool $several = false): string
+        {
+            return htmlentities(static::limitSentence($several), ENT_QUOTES, 'UTF-8');
+        }
+
+        /**
+         * What a form that takes files shows and checks, as plain values (the template escapes them): the two limits in bytes and in
+         * words, the sentence, and the picture kinds.
+         *
+         * @return array{max_file: int, max_total: int, file_size: string, total_size: string, text: string, image_kinds: list<string>, image_accept: string}
+         */
+        public static function limitsForForm(bool $several = false): array
+        {
+            $file  = static::maxFileSize();
+            $total = static::maxRequestSize();
+
+            return [
+                'max_file'     => $file,
+                'max_total'    => $total,
+                'file_size'    => $file ? static::formatSize($file) : '',
+                'total_size'   => $total ? static::formatSize($total) : '',
+                'text'         => static::limitSentence($several),
+                'image_kinds'  => array_values(static::IMAGE_TYPES),
+                'image_accept' => static::imageAccept(),
+            ];
+        }
+
+        /**
+         * What to tell a member about a file that was not received: the limit for one that was too large, "did not finish" for one cut
+         * short, "could not store" for a fault of the site (logged), "no file arrived" for none. Empty for a file that was received.
+         * The file's name is escaped.
+         *
+         * @param \Idno\Http\Page\UploadState $state What happened to the file.
+         * @param string $name  The name the file was sent with ('' when unknown)
+         * @param int    $error PHP's UPLOAD_ERR_ code, to tell a cut-short upload from a fault of the site
+         * @return string Markup-safe text, in the site's language.
+         */
+        public static function messageFor(\Idno\Http\Page\UploadState $state, string $name, int $error = 0): string
         {
             $language = Idno::site()->language();
-            $code = (int) $code;
-            $file = $name !== '' ? '"' . $name . '"' : $language->_('The file');
+            $file     = $name !== '' ? '"' . $name . '"' : $language->_('The file');
 
-            switch ($code) {
-                case UPLOAD_ERR_OK:
-                case UPLOAD_ERR_NO_FILE:
+            switch ($state) {
+                case \Idno\Http\Page\UploadState::Received:
                     return '';
-                case UPLOAD_ERR_INI_SIZE:
-                case UPLOAD_ERR_FORM_SIZE:
+                case \Idno\Http\Page\UploadState::Missing:
+                    return $language->esc_('No file arrived, so nothing was saved.');
+                case \Idno\Http\Page\UploadState::TooLarge:
                     if ($limit = static::maxFileSize()) {
                         return $language->esc_('%s is too large: this site accepts files of up to %s. Nothing was saved.', [$file, static::formatSize($limit)]);
                     }
 
                     return $language->esc_('%s is larger than this site accepts. Nothing was saved.', [$file]);
-                case UPLOAD_ERR_PARTIAL:
-                    return $language->esc_('%s did not finish uploading. Nothing was saved: please try again.', [$file]);
                 default:
+                    if ($error === UPLOAD_ERR_PARTIAL) {
+                        return $language->esc_('%s did not finish uploading. Nothing was saved: please try again.', [$file]);
+                    }
                     // No temporary folder, a disk that can't be written, an extension: the site's problem
-                    Idno::site()->logging()->error('An upload failed with PHP upload error ' . $code . ' (' . \Idno\Files\FileSystem::getUploadErrorCodeMessage(min(max($code, 0), UPLOAD_ERR_EXTENSION) ?: UPLOAD_ERR_CANT_WRITE) . ')');
+                    Idno::site()->logging()->error('An upload failed with PHP upload error ' . $error);
 
                     return $language->esc_('This site could not store %s. Nothing was saved. The problem is with the site, not with your file: please tell its administrator.', [$file]);
             }
         }
 
         /**
-         * Did PHP throw this request's body away because it was larger than post_max_size?
-         * Then $_POST and $_FILES are both empty, although the browser sent a body.
+         * A number of bytes in the units people use: "2 MB", "1.5 MB", "512 KB". Units are not translated.
          */
-        public static function requestWasTooLarge(): bool
+        public static function formatSize(int $bytes): string
         {
-            if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !empty($_POST) || !empty($_FILES)) {
-                return false;
+            $units = ['bytes', 'KB', 'MB', 'GB', 'TB'];
+            $size  = (float) max(0, $bytes);
+            $unit  = 0;
+            while ($size >= 1024 && $unit < count($units) - 1) {
+                $size /= 1024;
+                $unit++;
             }
-            $limit = static::maxRequestSize();
-            $length = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
+            $text = $unit === 0 ? (string) (int) $size : rtrim(rtrim(number_format($size, 1, '.', ''), '0'), '.');
 
-            return $limit > 0 && $length > $limit;
+            return $text . ' ' . $units[$unit];
         }
 
         /**
-         * What to tell a member whose request was thrown away whole.
+         * Did PHP throw this request's body away because it was larger than post_max_size? That is a POST of a form (multipart or
+         * urlencoded: any other body is never parsed into fields) that holds no field and no file, whose declared Content-Length
+         * is over the limit. A request with no Content-Length (chunked) is not recognised.
+         *
+         * @param string $method        The request's real method
+         * @param bool   $hasFieldsOrFiles Whether $_POST or $_FILES holds anything
+         * @param string $contentType   The request's Content-Type
+         * @param mixed  $length        The declared Content-Length
+         * @param int|null $limit       post_max_size in bytes; null reads it (0 is no limit)
+         */
+        public static function wasDropped(string $method, bool $hasFieldsOrFiles, string $contentType, $length, ?int $limit = null): bool
+        {
+            if (strtoupper($method) !== 'POST' || $hasFieldsOrFiles) {
+                return false;
+            }
+            $type = strtolower(trim($contentType));
+            if (!str_starts_with($type, 'multipart/form-data') && !str_starts_with($type, 'application/x-www-form-urlencoded')) {
+                return false;
+            }
+            $limit ??= static::maxRequestSize();
+
+            return $limit > 0 && is_numeric($length) && (int) $length > $limit;
+        }
+
+        /**
+         * wasDropped() for the request being served, read from the superglobals. For legacy pages,
+         * which have no Request object to ask.
+         */
+        public static function requestWasTooLarge(): bool
+        {
+            return static::wasDropped(
+                (string) ($_SERVER['REQUEST_METHOD'] ?? ''),
+                !empty($_POST) || !empty($_FILES),
+                (string) ($_SERVER['CONTENT_TYPE'] ?? ''),
+                $_SERVER['CONTENT_LENGTH'] ?? null
+            );
+        }
+
+        /**
+         * What a script (a signed API request) is answered, with the status 413, when its body was thrown away whole:
+         * JSON with `error` (`request_too_large`) and a `message`.
+         */
+        public static function requestTooLargeJson(): string
+        {
+            return (string) json_encode(['error' => 'request_too_large', 'message' => static::requestTooLargeMessage()], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+        }
+
+        /**
+         * What to tell a person whose request was thrown away whole: how large a request may be, and to try again
+         * with less. Markup-safe.
          */
         public static function requestTooLargeMessage(): string
         {

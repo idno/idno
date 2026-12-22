@@ -1,0 +1,41 @@
+{#- The likes of a post, as ONE group: a line that says who liked it, which opens the list of everyone. One or two people are named ("Ada liked this post", "Ada and Grace liked this post"); three or more are the first person and a count of the rest ("Ada and 2 more people liked this post"). The group is a <details> element, so it opens with a click or the keyboard, says whether it is open to a screen reader and needs no script. Every like is in the markup whether the list is open or not, each an h-cite marked p-like with its author's h-card, so a Microformats parser reads them all. -#}
+{% if annotations is not empty and annotations is iterable %}{% set likes = annotations|sort((a, b) => a.time < b.time ? -1 : 1) %}{% set total = likes|length %}{% set first = (likes|first).owner_name %}{% set second = total > 1 ? (likes|slice(1, 1)|first).owner_name : '' %}
+    <details class="idno-likes">
+        <summary class="idno-likes-summary">
+            {# The pictures repeat the names of the sentence beside them, so they say nothing to a screen reader. The addresses come from whoever sent the like: only http and https ones are printed #}
+            <span class="idno-likes-faces" aria-hidden="true">{% for like in likes|filter(like => like.owner_image|http_url != '')|slice(0, 3, false) %}<img class="idno-annotation-avatar" src="{{ like.owner_image|http_url }}" alt="" />{% endfor %}</span>
+            <span class="idno-likes-sentence">
+                {%- if total == 1 -%}
+                    {{ t('%s liked this post', [first]) }}
+                {%- elseif total == 2 -%}
+                    {# translators: %1$s and %2$s are the names of the two people who liked the post: "Ada and Grace liked this post" #}
+                    {{ t('%1$s and %2$s liked this post', [first, second]) }}
+                {%- else -%}
+                    {# translators: %1$s is the name of one person who liked the post, %2$d the number of other people who liked it too: "Ada and 3 more people liked this post". Put the name and the number in the order your language needs. #}
+                    {{ t_plural('%1$s and %2$d more person liked this post', '%1$s and %2$d more people liked this post', total - 1, [first, total - 1]) }}
+                {%- endif -%}
+            </span>
+        </summary>
+        <ul class="idno-likes-list">
+{% for locallink, annotation in likes %}{% set permalink = (annotation.permalink ?: locallink)|http_url %}{% set owner_url = annotation.owner_url|http_url %}{% set owner_image = annotation.owner_image|http_url %}
+            <li class="idno-annotation p-like h-cite">
+                {% if owner_image != '' %}
+                <img class="idno-annotation-avatar"
+                     src="{{ owner_image }}"
+                     alt="" />
+                {% endif %}
+                <div class="idno-annotation-content">
+                    {% if owner_url != '' %}<a href="{{ owner_url }}" class="p-author h-card idno-annotation-author" rel="nofollow">{{ annotation.owner_name }}</a>{% else %}<span class="p-author h-card idno-annotation-author">{{ annotation.owner_name }}</span>{% endif %}
+                    <span class="idno-entry-meta">
+                        {# A like whose address is no http or https one is dated and not linked #}
+                        {% if permalink != '' %}{% set when %}<a href="{{ permalink }}" class="u-url" rel="nofollow"><time class="dt-published" datetime="{{ annotation.time|date('c') }}">{{ annotation.time|local_date('M j, Y') }}</time></a>{% endset %}{% set source %}<a href="{{ permalink }}" rel="nofollow">{{ permalink|url_host }}</a>{% endset %}
+                        {# translators: %1$s is a link showing a date, %2$s a link showing the name of the website the post is on: "Jan 5, 2026 on example.org" #}
+                        {{ t_html('%1$s on %2$s', [when, source]) }}{% else %}<time class="dt-published" datetime="{{ annotation.time|date('c') }}">{{ annotation.time|local_date('M j, Y') }}</time>{% endif %}
+                    </span>
+                </div>
+                {% if object.canEditAnnotation(locallink) %}{{ idno_include('content/annotation/edit', {annotation_permalink: locallink}) }}{% endif %}
+            </li>
+{% endfor %}
+        </ul>
+    </details>
+{% endif %}

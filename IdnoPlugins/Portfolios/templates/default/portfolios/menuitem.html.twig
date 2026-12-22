@@ -1,0 +1,5 @@
+{#- "Add to portfolio" in the More menu of a post (content/menu/items): only on the signed-in member's own posts. It leads to the picker, which the plugin's script opens in a dialog. -#}
+{%- set pick = portfolios_pick_url(object ?? null) -%}
+{%- if pick != '' %}
+<a class="idno-more-item" role="menuitem" data-portfolio-pick href="{{ (site_url() ~ pick)|http_url }}">{{ t('Add to portfolio') }}</a>
+{%- endif %}
