@@ -161,7 +161,7 @@ final class LegacyPasswordResetsTest extends PrivateSiteTestCase
             'code' => (bool) $after->getPasswordRecoveryCode(),
             'generation changed' => $before !== $after->password_generation,
             'id' => $resets->accountId($after) === (string) $after->getID(),
-            'strong' => [$resets->passwordIsStrong('abc1234'), $resets->passwordIsStrong('abc123'), $resets->passwordIsStrong('')],
+            'strong' => [$resets->passwordIsStrong('abc1234567'), $resets->passwordIsStrong('abc123456'), $resets->passwordIsStrong('')],
         ];
         PHP);
 
