@@ -15,13 +15,13 @@
     "vite": "^8.3.8"
   },
   "dependencies": {
-    "@tiptap/core": "^3.34.0",
+    "@tiptap/core": "^3.35.3",
     "@tiptap/extension-code-block": "^3.34.0",
-    "@tiptap/extension-image": "^3.34.0",
+    "@tiptap/extension-image": "^3.35.3",
     "@tiptap/extension-link": "^3.34.0",
-    "@tiptap/extension-placeholder": "^3.34.0",
-    "@tiptap/pm": "^3.34.0",
-    "@tiptap/starter-kit": "^3.34.0",
+    "@tiptap/extension-placeholder": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "alpinejs": "^3.17.5",
     "hls.js": "^1.7.4",
     "lucide": "^1.74.0"
