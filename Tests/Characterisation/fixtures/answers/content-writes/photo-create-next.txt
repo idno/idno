@@ -43,13 +43,13 @@ Bob Member
 <div class="idno-entry-body e-content entry-content "
      data-num-pics="1">
 <div class="idno-photo-view">
-<a href="{site}/file/{file-1:photo-create}/pixel.png"
+<a href="{site}/file/{file-1:photo-create}/{file-2:photo-create}.png"
                    data-gallery="Bob takes a first photo"
-                   data-original-img="{site}/file/{file-1:photo-create}/pixel.png"
+                   data-original-img="{site}/file/{file-1:photo-create}/{file-2:photo-create}.png"
                    data-title="Bob takes a first photo"
                    data-footer="A caption."><img
                 loading="lazy"
-                            src="{site}/file/{file-1:photo-create}/pixel.png" class="u-photo"
+                            src="{site}/file/{file-1:photo-create}/{file-2:photo-create}.png" class="u-photo"
                             alt="Bob takes a first photo"/></a>
 </div>
 <p>A caption.</p>

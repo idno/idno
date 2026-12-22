@@ -37,6 +37,17 @@ namespace Idno\Core {
         ];
 
         /**
+         * The file extension a stored picture of each kind is given.
+         */
+        const IMAGE_EXTENSIONS = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/gif'  => 'gif',
+            'image/webp' => 'webp',
+            'image/avif' => 'avif',
+        ];
+
+        /**
          * A size written the way php.ini writes one ("2M", "512K", "1G", "8388608") as a number of bytes. Zero, a negative number
          * and an empty value mean "no limit" and give 0.
          *
@@ -128,6 +139,31 @@ namespace Idno\Core {
             $information = @getimagesize($path);
 
             return is_array($information) && isset($information['mime']) && isset(static::IMAGE_TYPES[$information['mime']]) && $information['mime'] !== 'image/svg+xml';
+        }
+
+        /**
+         * A name for storing an uploaded picture under: 32 random hex characters and the extension of the kind of image the file is
+         * ("jpg", "png", "gif", "webp", "avif", "svg"). Nothing of the name the file was uploaded with is kept: that name can say
+         * who or what is in the picture, it ends up in the picture's public address, and two files often share one. The kind is
+         * decided as isShowableImage() decides it, so a PNG sent as "photo.jpg" is named ".png". A file that is not one of those
+         * kinds gets a name with no extension.
+         *
+         * @param string $path Where the file is on disk.
+         * @param string $name The name the file was uploaded with, used only to tell an SVG.
+         */
+        public static function randomImageName(string $path, string $name = ''): string
+        {
+            $random = bin2hex(random_bytes(16));
+            if ($path === '' || !is_file($path)) {
+                return $random;
+            }
+            if (\Idno\Entities\File::isSVG($path, $name)) {
+                return $random . '.svg';
+            }
+            $information = @getimagesize($path);
+            $extension   = is_array($information) ? (static::IMAGE_EXTENSIONS[$information['mime'] ?? ''] ?? '') : '';
+
+            return $extension !== '' ? $random . '.' . $extension : $random;
         }
 
         /**

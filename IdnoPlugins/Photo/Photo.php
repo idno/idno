@@ -372,7 +372,11 @@ namespace IdnoPlugins\Photo {
                     \Idno\Core\Idno::site()->logging()->info("Because your server doesn't provide EXIF support, Idno can't preserve any rotation information in this image.");
                 }
 
-                if ($photo = \Idno\Entities\File::createFromFile($_file->path, $_file->name, $_file->type, true, true)) {
+                // The picture is stored under a name of the site's own: the name it had on the member's device says things the member
+                // did not choose to publish, and two pictures of one post may share it
+                $filename = \Idno\Core\Upload::randomImageName($_file->path, $_file->name);
+
+                if ($photo = \Idno\Entities\File::createFromFile($_file->path, $filename, $_file->type, true, true)) {
                     $stored[] = (string) $photo->file['_id'];
                     $this->attachFile($photo, true);
                     $alt = self::cleanAlt($newAlts[$position] ?? null);
@@ -386,8 +390,6 @@ namespace IdnoPlugins\Photo {
                     $sizes = \Idno\Core\Idno::site()->events()->dispatch('photo/thumbnail/getsizes', new \Idno\Core\Event(array('sizes' => array('large' => 800, 'medium' => 400, 'small' => 200))));
                     $eventdata = $sizes->data();
                     foreach ($eventdata['sizes'] as $label => $size) {
-
-                        $filename = $_file->name;
 
                         if ($_file->type != 'image/gif') {
                             if ($thumbnail = \Idno\Entities\File::createThumbnailFromFile($_file->path, "{$filename}_{$label}", $size, false)) {

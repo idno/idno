@@ -29,6 +29,11 @@ that field holding exactly the tiles shown, in order (a `DataTransfer`), which i
 plain multiple file field and only stored pictures have alt fields. `PostSync` adds the width and height of each uploaded picture to the Bluesky embed
 (`aspectRatio`), read from the bytes it uploads; a JPEG whose EXIF says it is turned on its side gets none.
 
+**The name a photo is stored under.** `Photo::saveDataFromInput()` stores each picture under `Idno\Core\Upload::randomImageName()`: 32 random hex characters and
+the extension of the kind of image the file is (`Upload::IMAGE_EXTENSIONS`, decided from the bytes as `isShowableImage()` decides; `svg` from the uploaded name). The
+name the file was uploaded with is used only in a message to the member who sent it and is not kept: it would be in the picture's address (`/file/<id>/<name>`), and
+two pictures of one post that shared it would share one entry of `thumbs_<size>`, which is keyed by the stored name. Photos stored before this keep their names.
+
 **A photo post with several pictures is a carousel** (`entity/Photo`: `[data-carousel]` around a `[data-carousel-track]` that holds one `.idno-photo-view` for each
 picture, every picture of the post in a stream too). The styles alone make it a row that scrolls sideways and stops on each picture (scroll snap), so it works with no
 script; the built-in look's `frontend/src/js/modules/carousel.js` adds the previous and next buttons, whole-picture arrow keys, the row of dots (`[data-carousel-dots]`: one `.idno-carousel-dot` button for each picture, drawn by the template and labelled with the
