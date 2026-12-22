@@ -53,7 +53,10 @@ final class FatalErrorPage
                     } catch (\ErrorException $e) {
                     }
 
-                    http_response_code(500);
+                    // (PHP has already answered 500 for a fatal error it does not display, and a newer PHP warns when the status is set again)
+                    if (http_response_code() !== 500) {
+                        http_response_code(500);
+                    }
 
                     if (!empty($_SERVER['SERVER_NAME'])) {
                         $server_name = $_SERVER['SERVER_NAME'];

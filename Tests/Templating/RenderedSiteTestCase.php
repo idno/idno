@@ -300,6 +300,10 @@ abstract class RenderedSiteTestCase extends PrivateSiteTestCase
         ++$this->compared;
         // The attachment host of two cases is a made-up one written with the site's port, which is different in each run
         $body = str_replace('cdn.example:' . parse_url($this->baseUrl(), PHP_URL_PORT), 'cdn.example:{site-port}', $body);
+        // The release and the PHP it runs on are facts of the run, not of the template: the administration panels print both
+        $version = \Idno\Core\Version::version();
+        $build = \Idno\Core\Version::build();
+        $body = str_replace([$version . '+' . $build, $version . ' installed', $build . ' installed', PHP_VERSION . ' installed'], ['{version}+{build}', '{version} installed', '{build} installed', '{php} installed'], $body);
         $this->compareFile('draws/' . $name, dirname(__DIR__) . '/Templating/fixtures/draws/' . $name, PageNormaliser::normalise($body, $this->baseUrl(), $html));
     }
 

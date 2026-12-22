@@ -859,7 +859,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
             $base . 'bbb222' => $make('early', 1773000100, ['permalink' => $base . 'bbb222']),
             'https://example.org/c/' . md5('c') => $make('tied-a', 1773000300, ['title' => 'A <b>title</b>']),
             'https://example.org/d/' . md5('d') => $make('tied-b', 1773000300, ['owner_image' => '', 'permalink' => '']),
-            'https://example.org/e/' . md5('e') => $make('hostile', 1773000400, ['owner_name' => '"><script>x()</script>', 'owner_url' => 'javascript:alert(1)', 'owner_image' => 'data:text/html,x', 'permalink' => 'javascript:alert(2)', 'content' => '<script>x()</script>1 < 2 and "quotes"']),
+            'https://example.org/e/' . md5('e') => $make('hostile', 1773000400, ['owner_name' => '"><script>x()</script>', 'owner_url' => 'javascript:alert(1)', 'owner_image' => 'data:text/html,x', 'permalink' => 'javascript:alert(2)', 'content' => '<script>x()</script>2 > 1 and "quotes"']),
         ];
         foreach (['likes', 'shares', 'mentions', 'replies'] as $name) {
             $out[$name] = $draw('entity/annotations/' . $name, ['annotations' => $list, 'object' => $status]);

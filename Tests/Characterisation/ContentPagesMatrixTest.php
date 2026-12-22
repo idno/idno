@@ -568,7 +568,7 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
         foreach (array_keys(self::addresses()) as $path) {
             $answer = $this->site()->request('GET', $path, ['Host' => 'bad host!']);
             $this->assertSame(400, $answer->status, $path);
-            $this->assertStringNotContainsString('<main', $answer->body, $path . ': no page of the site was drawn');
+            $this->assertStringNotContainsString('idno-main', $answer->body, $path . ': no page of the site was drawn');
         }
     }
 

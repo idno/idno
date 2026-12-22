@@ -24,7 +24,8 @@ namespace Idno\Core\Templating {
 
             $autop = new \mapkyca\autop\MrClayAutoP();
 
-            return $autop->process($html);
+            // <wbr> has no closing tag; some builds of the XML library write one when the paragraphs are put back together
+            return str_replace('</wbr>', '', $autop->process($html));
         }
 
         /**

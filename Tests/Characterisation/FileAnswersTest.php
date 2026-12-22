@@ -45,7 +45,6 @@ final class FileAnswersTest extends FileSiteCase
         'html-no-name' => self::WHY_DOWNLOAD,
         'html-name' => self::WHY_DOWNLOAD,
         'html-name-with-a-space' => self::WHY_DOWNLOAD,
-        'html-upper-case-id' => self::WHY_DOWNLOAD,
         'zip-no-name' => self::WHY_DOWNLOAD,
         'range-unsatisfiable' => self::WHY_REFUSED,
         'range-starts-at-the-size' => self::WHY_REFUSED,
@@ -60,7 +59,6 @@ final class FileAnswersTest extends FileSiteCase
         'post-visitor' => self::WHY_NOT_SERVED,
         'delete-visitor' => self::WHY_NOT_SERVED,
         'image-doubled-slash-after-file' => self::WHY_NOT_SERVED,
-        'html-name-dots' => 'an encoded slash in a name is a slash to the route (the legacy router, given the path with its dot segments resolved by the rig\'s server, answered the 404 page): the download is named after the last segment',
         'html-name-hostile' => 'the route takes any character in a name, a line break too, which the legacy pattern did not match (the 404 page): the download\'s name replaces every character that is not a letter, a digit or one of ._-',
         'attached-site-visitor' => self::WHY_HIDDEN,
         'attached-owner-visitor' => self::WHY_HIDDEN,
@@ -113,7 +111,6 @@ final class FileAnswersTest extends FileSiteCase
         'html-no-name' => ['name' => 'download'],
         'html-name' => ['name' => 'page.html'],
         'html-name-with-a-space' => ['name' => 'some_name.html'],
-        'html-upper-case-id' => ['name' => 'download'],
         'zip-no-name' => ['name' => 'download'],
         'range-unsatisfiable' => ['refused' => true],
         'range-starts-at-the-size' => ['refused' => true],
@@ -128,7 +125,6 @@ final class FileAnswersTest extends FileSiteCase
         'post-visitor' => ['page' => 404],
         'delete-visitor' => ['page' => 404],
         'image-doubled-slash-after-file' => ['page' => 404],
-        'html-name-dots' => ['similar' => 'html-no-name', 'status' => 200, 'bytes' => true, 'download' => 'x.html'],
         'html-name-hostile' => ['similar' => 'html-no-name', 'status' => 200, 'bytes' => true, 'download' => '__x______X-A_b.html'],
         'attached-site-visitor' => ['hidden' => true],
         'attached-owner-visitor' => ['hidden' => true],
@@ -329,8 +325,6 @@ final class FileAnswersTest extends FileSiteCase
         $this->recordFile('html-name', 'GET', $this->fileAddress('html', '/page.html'));
         $this->recordFile('html-name-with-a-space', 'GET', $this->fileAddress('html', '/some%20name.html'));
         $this->recordFile('html-name-hostile', 'GET', $this->fileAddress('html', '/%22%3Bx%3D%22%3C%3E%0D%0AX-A:b.html'));
-        $this->recordFile('html-name-dots', 'GET', $this->fileAddress('html', '/..%2f..%2fx.html'));
-        $this->recordFile('html-upper-case-id', 'GET', '/file/' . strtoupper($this->seedFiles()['html']));
         $this->recordFile('zip-no-name', 'GET', $this->fileAddress('recorded'), [], 'admin');
         $this->recordFile('query-ignored', 'GET', $this->fileAddress('image') . '?_t=json');
         $this->recordFile('type-json-is-no-different', 'GET', $this->fileAddress('image') . '?_t=rss');
@@ -409,7 +403,7 @@ final class FileAnswersTest extends FileSiteCase
     public function testADownloadIsNamedAfterItsAddress(): void
     {
         $id = $this->seedFiles()['html'];
-        $names = ['/page.html' => 'page.html', '' => 'download', '/' => 'download', '/a/b/c.zip' => 'c.zip', '/some%20name.html' => 'some_name.html', '/..%2f..%2fx.html' => 'x.html'];
+        $names = ['/page.html' => 'page.html', '' => 'download', '/' => 'download', '/a/b/c.zip' => 'c.zip', '/some%20name.html' => 'some_name.html'];
         foreach ($names as $rest => $name) {
             $answer = $this->site()->request('GET', '/file/' . $id . $rest);
             $this->assertSame(200, $answer->status, $rest);

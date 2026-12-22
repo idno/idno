@@ -357,7 +357,7 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
   `Tests/Kernel/CascadeTest` and `TwigEngineTest` (the fixture bases' Twig files, one subprocess a case:
   `Tests/Kernel/template_twig.php`, run through `RunsTwigCases`), `TwigTrimTest` and, in the unit tier, `CascadeTwigLoaderTest`,
   `IdnoTwigExtensionTest`, `TemplateLocatorTest` and `EngineCostTest` (what drawing a template must not cost, counted: a path of the file system is asked about once, the
-  loader resolves a name once, a compiled template is drawn without Twig building its extensions); see "Templates" (docs/agents/templates.md).
+  loader resolves a name once, a compiled template is drawn without Twig building its extensions); see "Templates" (docs/agents/templates.md). In a stored draw the release, the build and the PHP version are written `{version}`, `{build}` and `{php}` (the administration panels print them, and they are facts of the run).
 - A test never compares two separately generated timestamps for equality (a time the code under test made against `time()` or `date()` in the test, or two times made at two moments): it asserts against a stored value, an injected clock, or a range, and never sleeps to make two moments differ.
 - Three test suites: `Idno Basic Unit Tests` (`Tests/`), `Characterisation` (`Tests/Characterisation/`), `Plugins`
 - CI (`.github/workflows/tests.yml`, on PHP 8.4 and 8.5 each): `phpcs`; the unit tier as its own job
