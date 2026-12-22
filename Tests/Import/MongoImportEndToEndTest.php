@@ -146,8 +146,13 @@ final class MongoImportEndToEndTest extends TestCase
             $this->assertSame(count($records) + ($collection === 'entities' ? 1 : 0), (int) $this->target->fetchOne('select count(*) from idno_' . $collection));
         }
         $this->assertGreaterThanOrEqual(8, $count, 'the fixture\'s records were all compared');
+        // What the import changes in the settings, as the upgrade of a 1.x site does: the plugin that serves a 1.x plugin's pages is switched on (the
+        // list is stored as a list), and the WebSub hub that no longer exists is not kept
+        $settings = json_decode((string) json_encode(self::plain($this->expected['config'] + ['file_path_host' => self::FILE_HOST])), true);
+        $settings['plugins'] = [...array_values($settings['plugins']), 'LegacyPages'];
+        $settings['hub'] = '';
         $this->assertSame(
-            json_decode((string) json_encode(self::plain($this->expected['config'] + ['file_path_host' => self::FILE_HOST])), true),
+            $settings,
             $store->findLatest('config'),
             'the settings are the configuration the old backend loaded, and the folder the files went into',
         );

@@ -20,6 +20,9 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
   path) gives `db()` the same adapter. A supported production database for a small site on one server
   with a local disk (the default test rig runs on it; the installers can set up an SQLite site).
   See the SQLite bullet under "Kernel and services" (docs/agents/kernel-and-services.md).
+  Known limit: an older SQLite (3.45, which Ubuntu 24.04 ships, is one) cannot name a field whose name holds a double quote in a JSON
+  path, so a search by such a field finds nothing there. No field of core or a bundled plugin has such a name
+  (`RecordStoreContract::expectAQuoteInAFieldNameToBeFound()`).
 - The schema is created by the upgrade (see "The schema gate and the upgrade" (docs/agents/upgrade.md) below): the first
   page load of a new installation, or of a site whose files were replaced, shows the upgrade page,
   whose steps create the tables (and copy a 1.x database); `php bin/console idno:upgrade` does the

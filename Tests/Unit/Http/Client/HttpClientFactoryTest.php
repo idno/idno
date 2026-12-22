@@ -98,10 +98,11 @@ final class HttpClientFactoryTest extends TestCase
      */
     public static function privateAddresses(): iterable
     {
-        yield 'loopback' => ['http://127.0.0.1/'];
-        yield 'private' => ['http://10.0.0.5/'];
-        yield 'link-local' => ['http://169.254.169.254/'];
-        yield 'IPv6 loopback' => ['http://[::1]/'];
+        // (https: a redirect from https to http is one the client may decline to follow at all, which would say nothing of the address)
+        yield 'loopback' => ['https://127.0.0.1/'];
+        yield 'private' => ['https://10.0.0.5/'];
+        yield 'link-local' => ['https://169.254.169.254/'];
+        yield 'IPv6 loopback' => ['https://[::1]/'];
     }
 
     /**

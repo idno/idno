@@ -158,7 +158,7 @@ final class MailpitDeliveryTest extends IdnoTestCase
         $this->assertNotSame('', $test['Text']);
         $this->assertNotSame('', $test['HTML']);
 
-        $alert = $bySubject[Idno::site()->config()->host . ': Oh no'];
+        $alert = $bySubject['Error on ' . parse_url(Idno::site()->config()->getDisplayURL(), PHP_URL_HOST) . ': Oh no'];
         $this->assertSame(['ops@example.net'], array_column($alert['To'], 'Address'));
         $this->assertStringContainsString('Something broke', $alert['Text']);
         $this->assertStringContainsString('Something broke', $alert['HTML']);

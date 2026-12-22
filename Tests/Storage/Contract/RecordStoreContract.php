@@ -79,6 +79,16 @@ abstract class RecordStoreContract extends TestCase
     }
 
     /**
+     * Whether a field whose name holds a double quote can be searched by. Every binding can, but an older SQLite (3.45 is one) cannot name such a
+     * member in a JSON path (it ends the quoted name at the first quote): there the search finds nothing, and the SQLite test overrides this by
+     * asking its database.
+     */
+    protected function expectAQuoteInAFieldNameToBeFound(): bool
+    {
+        return true;
+    }
+
+    /**
      * Whether text compares equal across the case of non-ASCII letters (`ÉTÉ` equals `été`).
      * MySQL, MariaDB and the in-memory store do; SQLite (NOCASE folds ASCII case only) overrides
      * this to false. ASCII case is ignored on every binding.
@@ -1771,6 +1781,10 @@ abstract class RecordStoreContract extends TestCase
         $other = $this->put($this->r(['a' => 'plain']));
 
         foreach ($names as $i => $name) {
+            if (str_contains($name, '"') && !$this->expectAQuoteInAFieldNameToBeFound()) {
+                $this->assertMatches([$name => 'value-' . $i], [], 'a name this database cannot address finds nothing, never another record');
+                continue;
+            }
             $this->assertMatches([$name => 'value-' . $i], [$record], json_encode($name));
             $this->assertMatches([$name => ['$in' => ['value-' . $i]]], [$record], json_encode($name));
             $this->assertMatches([$name => ['$not' => 'other']], [$record], json_encode($name));

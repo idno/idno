@@ -38,6 +38,7 @@ use Tests\Storage\PrivateDatabase;
  *    expectExpansionsToBeEqual (false), expectTrailingSpacesToBeIgnored (false): text compares with
  *    SQLite's NOCASE, which folds the case of ASCII letters only;
  *  - expectTextToSortFoldedToUpperCase (true): `$lt` and `$gt` compare text folded to upper case;
+ *  - expectAQuoteInAFieldNameToBeFound: asked of the database, since an older SQLite cannot name such a field in a JSON path;
  *  - collections: entities, reader and site, the collections of the schema.
  */
 final class JsonSqliteRecordStoreTest extends RecordStoreContract
@@ -57,6 +58,11 @@ final class JsonSqliteRecordStoreTest extends RecordStoreContract
     {
         parent::tearDown();
         PrivateDatabase::drop($this->connection);
+    }
+
+    protected function expectAQuoteInAFieldNameToBeFound(): bool
+    {
+        return $this->connection->fetchOne('select json_extract(?, ?)', ['{"a\\"b":1}', '$."a\\"b"']) !== null;
     }
 
     private function newStore(TypeMap $types): JsonRecordStore
