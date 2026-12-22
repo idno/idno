@@ -73,7 +73,7 @@ final class UserPasswordSaveTest extends PrivateSiteTestCase
             $u = \Idno\Entities\User::getByHandle("ada");
             $ok = $u->checkPassword("the-old-passphrase-1");
             $after = \Idno\Entities\User::getByHandle("ada");
-            return ["ok" => $ok, "marker_kept" => $after->password_generation === $marker, "upgraded" => !(new \Idno\Security\Passwords())->needsRehash((string) $after->password)];
+            return ["ok" => $ok, "marker_kept" => $after->password_generation === $marker, "upgraded" => !\Idno\Core\Idno::container()->get(\Idno\Security\Passwords::class)->needsRehash((string) $after->password)];
         ');
 
         $this->assertSame(['ok' => true, 'marker_kept' => true, 'upgraded' => true], $result);

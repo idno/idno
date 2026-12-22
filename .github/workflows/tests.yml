@@ -63,13 +63,14 @@ jobs:
     # database file, creates the schema (bin/console idno:upgrade) and starts PHP's built-in web
     # server on http://127.0.0.1:8089/; `composer test` runs PHPUnit against it. No service
     # containers and no Docker.
-    name: PHPUnit (PHP ${{ matrix.php }} / sqlite)
+    name: PHPUnit (PHP ${{ matrix.php }} / sqlite, shard ${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
         php: ['8.4', '8.5']
+        shard: [1, 2, 3, 4]
 
     steps:
       - uses: actions/checkout@v4
@@ -93,8 +94,11 @@ jobs:
       - name: Start the test rig (SQLite)
         run: composer test:up
 
+      - name: Choose this shard's tests
+        run: php Tests/rig/shard.php ${{ matrix.shard }} 4 "$RUNNER_TEMP/phpunit-shard.xml"
+
       - name: Run PHPUnit
-        run: composer test
+        run: composer test -- -c "$RUNNER_TEMP/phpunit-shard.xml"
 
       - name: Show web server log on failure
         if: failure()
@@ -242,13 +246,14 @@ jobs:
     # The whole suite on MySQL 8.0, through the local test rig exactly as a developer runs it
     # (`composer test:up:mysql` starts the database in Docker, writes configuration/config.ini, creates
     # the schema and starts the web server on http://127.0.0.1:8089/; `composer test` runs PHPUnit).
-    name: PHPUnit (PHP ${{ matrix.php }} / mysql)
+    name: PHPUnit (PHP ${{ matrix.php }} / mysql, shard ${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4', '8.5']
+        php: ['8.4']
+        shard: [1, 2, 3, 4]
 
     steps:
       - uses: actions/checkout@v4
@@ -272,8 +277,11 @@ jobs:
       - name: Start the test rig (mysql)
         run: composer test:up:mysql
 
+      - name: Choose this shard's tests
+        run: php Tests/rig/shard.php ${{ matrix.shard }} 4 "$RUNNER_TEMP/phpunit-shard.xml"
+
       - name: Run PHPUnit
-        run: composer test
+        run: composer test -- -c "$RUNNER_TEMP/phpunit-shard.xml"
 
       - name: Show web server log on failure
         if: failure()
@@ -285,13 +293,14 @@ jobs:
 
   phpunit-mariadb:
     # The MySQL job on MariaDB 10.6 (the oldest MariaDB the schema supports), line for line.
-    name: PHPUnit (PHP ${{ matrix.php }} / mariadb)
+    name: PHPUnit (PHP ${{ matrix.php }} / mariadb, shard ${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
-        php: ['8.4', '8.5']
+        php: ['8.5']
+        shard: [1, 2, 3, 4]
 
     steps:
       - uses: actions/checkout@v4
@@ -317,8 +326,11 @@ jobs:
         env:
           IDNO_RIG_MYSQL_IMAGE: mariadb:10.6
 
+      - name: Choose this shard's tests
+        run: php Tests/rig/shard.php ${{ matrix.shard }} 4 "$RUNNER_TEMP/phpunit-shard.xml"
+
       - name: Run PHPUnit
-        run: composer test
+        run: composer test -- -c "$RUNNER_TEMP/phpunit-shard.xml"
 
       - name: Show web server log on failure
         if: failure()

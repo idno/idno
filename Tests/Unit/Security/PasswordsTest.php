@@ -24,6 +24,15 @@ final class PasswordsTest extends TestCase
         $this->assertTrue(password_verify('secret-words', $hash), 'the stored hash is of the trimmed password');
     }
 
+    /** A site's new hashes are bcrypt at twelve: only the test environment's configuration asks for less, and a weaker default would weaken every site. */
+    public function testANewHashIsMadeAtTheFullCostUnlessAskedOtherwise(): void
+    {
+        $info = password_get_info((new Passwords())->hash('correct-horse-battery-9'));
+
+        $this->assertSame('2y', $info['algo']);
+        $this->assertSame(12, $info['options']['cost']);
+    }
+
     public function testSpendingAVerificationCostsOneBcryptAtTheSitesCostAndSaysNothing(): void
     {
         $passwords = new Passwords();
