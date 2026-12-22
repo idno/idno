@@ -18,12 +18,6 @@ final class SignInAndOutTest extends SignInSiteCase
 {
     protected const SHARED_SITE = true;
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('SignInAndOutTest records no answer.');
-    }
-
     /** Who a session belongs to, by its cookie: the display name, or null for nobody. */
     private function whoIs(string $cookie): ?string
     {

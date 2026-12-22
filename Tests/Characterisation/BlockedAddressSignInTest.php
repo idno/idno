@@ -10,12 +10,6 @@ namespace Tests\Characterisation;
  */
 final class BlockedAddressSignInTest extends SignInSiteCase
 {
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('BlockedAddressSignInTest records no answer.');
-    }
-
     private function blockBobs(bool $blocked): void
     {
         $code = '$c = \\Idno\\Core\\Idno::site()->config(); ' . ($blocked ? '$c->addBlockedEmail("bob@example.com");' : '$c->blocked_emails = [];') . ' $c->save(); return true;';
