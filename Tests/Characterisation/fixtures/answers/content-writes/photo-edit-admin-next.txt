@@ -54,13 +54,13 @@ Bob Member
                             alt="Bob takes a changed photo"/></a>
 </div>
 <div class="idno-photo-view">
-<a href="{site}/file/{file-1:photo-edit-add-file}/another.png"
+<a href="{site}/file/{file-1:photo-edit-add-file}/{file-2:photo-edit-add-file}.png"
                    data-gallery="Bob takes a changed photo"
-                   data-original-img="{site}/file/{file-1:photo-edit-add-file}/another.png"
+                   data-original-img="{site}/file/{file-1:photo-edit-add-file}/{file-2:photo-edit-add-file}.png"
                    data-title="Bob takes a changed photo"
                    data-footer="A caption."><img
                 loading="lazy"
-                            src="{site}/file/{file-1:photo-edit-add-file}/another.png" class="u-photo"
+                            src="{site}/file/{file-1:photo-edit-add-file}/{file-2:photo-edit-add-file}.png" class="u-photo"
                             alt="Bob takes a changed photo"/></a>
 </div>
 </div>

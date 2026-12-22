@@ -10,6 +10,7 @@ Unreleased
 ----------
 These changes are on the `dev` branch and will be part of the next release.
 
+* A photo is stored under a random name instead of the name it had on your device, so that name is no longer part of the picture's public address, and two photos of one post with the same name each keep their own thumbnail. Photos already on the site keep their addresses.
 * The `.htaccess` that comes with Idno is written for Apache 2.4 (`Require all denied`), so a new site on Apache 2.4 works without `mod_access_compat` or copying a file. Apache 2.2 is no longer supported; `warmup/webserver-configs/htaccess-2.4.dist` is gone, and `htaccess.dist` is the one sample.
 * `IDNO_DATABASE_URL`, `IDNO_UPLOAD_PATH` and the `IDNO_AWS_S3_*` variables work where PHP leaves `$_ENV` empty (its production settings, the Docker image): they are read from the server's environment too.
 * ActivityPub: a post written as a draft and published later reaches followers as a new post (it was sent as an edit of a post their servers had never received, which they ignore). A post that is made private, or taken back to a draft, is deleted from the servers it was sent to.

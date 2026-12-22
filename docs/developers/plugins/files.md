@@ -26,7 +26,7 @@ This controller adds a picture to a post. It follows the order every upload hand
 1. Find the post and check that the member may read and edit it, before anything is stored.
 2. Check that the file arrived. `Idno\Core\Upload::messageFor()` words the refusal for a person, escaped.
 3. Check that it is what you want. `Upload::isShowableImage()` looks at the bytes, not the name, and `File::isFileFreeFromScriptTags()` refuses an image with a script in it.
-4. Store it, attach it, save the post, and take the file back out if the save fails.
+4. Store it, attach it, save the post, and take the file back out if the save fails. The name you store a file under is the last part of its public address. `Upload::randomImageName()` gives a picture a random one with the right extension, as the Photo plugin does, so the name it had on the member's device is not published.
 
 Here is the whole controller:
 
@@ -67,7 +67,7 @@ Here is the whole controller:
                 return $this->back($page);
             }
 
-            $file = File::createFromFile($upload->path, $upload->name, $upload->type, true);
+            $file = File::createFromFile($upload->path, Upload::randomImageName($upload->path, $upload->name), $upload->type, true);
             if (!$file) {
                 $this->messages->addError(htmlspecialchars($this->translation->translate('This site could not store the picture.'), ENT_QUOTES));
 

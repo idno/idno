@@ -616,11 +616,11 @@ Bob Member
 <div class="idno-photo-view">
 <a href="{post-address:photo-create-signed}"
                    data-gallery="Bob takes a scripted photo"
-                   data-original-img="{site}/file/{file-1:photo-create-signed}/pixel.png"
+                   data-original-img="{site}/file/{file-1:photo-create-signed}/{file-2:photo-create-signed}.png"
                    data-title="Bob takes a scripted photo"
                    data-footer="A caption."><img
                 loading="lazy"
-                            src="{site}/file/{file-1:photo-create-signed}/pixel.png" class="u-photo"
+                            src="{site}/file/{file-1:photo-create-signed}/{file-2:photo-create-signed}.png" class="u-photo"
                             alt="Bob takes a scripted photo"/></a>
 </div>
 <p>A caption.</p>
@@ -681,11 +681,11 @@ Bob Member
 <div class="idno-photo-view">
 <a href="{post-address:photo-create}"
                    data-gallery="Bob takes a first photo"
-                   data-original-img="{site}/file/{file-1:photo-create}/pixel.png"
+                   data-original-img="{site}/file/{file-1:photo-create}/{file-2:photo-create}.png"
                    data-title="Bob takes a first photo"
                    data-footer="A caption."><img
                 loading="lazy"
-                            src="{site}/file/{file-1:photo-create}/pixel.png" class="u-photo"
+                            src="{site}/file/{file-1:photo-create}/{file-2:photo-create}.png" class="u-photo"
                             alt="Bob takes a first photo"/></a>
 </div>
 <p>A caption.</p>

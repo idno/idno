@@ -44,23 +44,23 @@ Bob Member
      data-num-pics="2">
 <div class="idno-carousel" data-carousel><div class="idno-carousel-track" data-carousel-track tabindex="0" role="group" aria-label="2 pictures">
 <div class="idno-photo-view">
-<a href="{site}/file/{file-1:photo-create-several}/one.png"
+<a href="{site}/file/{file-1:photo-create-several}/{file-2:photo-create-several}.png"
                    data-gallery="Bob takes a second photo"
-                   data-original-img="{site}/file/{file-1:photo-create-several}/one.png"
+                   data-original-img="{site}/file/{file-1:photo-create-several}/{file-2:photo-create-several}.png"
                    data-title="Bob takes a second photo"
                    data-footer="A caption."><img
                 loading="lazy"
-                            src="{site}/file/{file-1:photo-create-several}/one.png" class="u-photo"
+                            src="{site}/file/{file-1:photo-create-several}/{file-2:photo-create-several}.png" class="u-photo"
                             alt="Bob takes a second photo"/></a>
 </div>
 <div class="idno-photo-view">
-<a href="{site}/file/{file-2:photo-create-several}/two.png"
+<a href="{site}/file/{file-3:photo-create-several}/{file-4:photo-create-several}.png"
                    data-gallery="Bob takes a second photo"
-                   data-original-img="{site}/file/{file-2:photo-create-several}/two.png"
+                   data-original-img="{site}/file/{file-3:photo-create-several}/{file-4:photo-create-several}.png"
                    data-title="Bob takes a second photo"
                    data-footer="A caption."><img
                 loading="lazy"
-                            src="{site}/file/{file-2:photo-create-several}/two.png" class="u-photo"
+                            src="{site}/file/{file-3:photo-create-several}/{file-4:photo-create-several}.png" class="u-photo"
                             alt="Bob takes a second photo"/></a>
 </div>
 </div>
