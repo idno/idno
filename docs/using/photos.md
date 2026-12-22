@@ -27,7 +27,7 @@ Under the row of tiles is a box labeled "Alt text for picture 1", and so on for 
 that picture's box. When you choose new pictures, the box for the first is ready for you to type in.
 
 Alt text is a short description of what the picture shows. Write it as you would say it to someone on the phone:
-"A grey heron standing in shallow water at dawn." The box suggests: "Describe this picture for people who cannot see
+"A gray heron standing in shallow water at dawn." The box suggests: "Describe this picture for people who cannot see
 it." It holds up to 1,500 characters, but a sentence or two is usually enough.
 
 It matters for three reasons:

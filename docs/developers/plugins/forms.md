@@ -16,7 +16,7 @@ Put the token in the form with `form_token()`. This is the Webhooks plugin's for
         <input type="text" name="titles[]" placeholder="{{ t('Name of this webhook') }}" class="idno-input">
         <input type="text" name="webhooks[]" placeholder="{{ t('Webhook URL') }}" class="idno-input">
         {{ form_token('/admin/webhooks/') }}
-        <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save Webhooks') }}</button>
+        <button type="submit" class="idno-btn idno-btn-primary">{{ t('Save webhooks') }}</button>
     </form>
 
 The argument is the form's address. The token is the session's own: one for the whole session, the same in every form, and it changes when the member signs in. It does not expire by time, so `form_token_expiry` in the site configuration is ignored. Never put a token in a log line or an address. A form drawn by an earlier release fails once with "Invalid token."; reloading the page gives a new one.
@@ -38,9 +38,9 @@ A `.tpl.php` template of an older plugin prints the token with `\Idno\Core\Idno:
 
 A link can submit a POST with the token. In Twig, `action_link()` makes one. This is the delete link of a static page:
 
-    {% set delete_label %}<i class="fa fa-trash-o"></i>{{ t('Delete') }}{% endset %}{{ action_link(object.getDeleteURL(), delete_label, [], {'method': 'POST', 'class': 'edit', 'confirm': true, 'confirm-text': t('Are you sure you want to permanently delete this entry?')}) }}
+    {{ action_link(object.getDeleteURL(), t('Delete'), [], {'method': 'POST', 'class': 'idno-btn idno-btn-danger idno-btn-sm edit', 'confirm': true, 'confirm-text': t('Are you sure you want to permanently delete this page?')}) }}
 
-The first argument is the address, the second the label (a `{% set %}` block, so the markup stays markup), the third the fields to send with the request, and the fourth the options:
+The first argument is the address, the second the label (escaped, unless it is markup your template captured with `{% set label %}...{% endset %}`), the third the fields to send with the request, and the fourth the options:
 
 * `class`: a CSS class to apply
 * `title`: a title attribute for the link

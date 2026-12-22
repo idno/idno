@@ -15,9 +15,10 @@ of this page for the new database.
 1. **Check your server.** Idno 2.0 needs PHP 8.4 or later, and MySQL 8.0 or later or MariaDB 10.6
    or later (see [System requirements](requirements.md)). On an older database server the site shows
    a page saying so and changes nothing.
-2. **Check your version.** Upgrade a 1.x site to Idno 1.9, the last 1.x release, and load it once in
-   a browser first, then upgrade to this version. The upgrade can read a site as old as Idno 1.6.4; if
-   yours is older than that, the site tells you and changes nothing.
+2. **Check your version.** Upgrade a 1.x site to Idno 1.99, the last 1.x release, and load it once in
+   a browser first, then upgrade to this version. `version.idno` in your Idno directory says which
+   version you have. The upgrade can read a site as old as Idno 1.6.4; if yours is older than that, the
+   site tells you and changes nothing.
 3. **Back up** the database and your Idno directory (including your upload directory and
    `configuration/config.ini`). The upgrade keeps your old data (see "What happens to your data"), but
    a backup is the only way back from anything else going wrong.
@@ -44,9 +45,19 @@ of this page for the new database.
 
 ## How to upgrade
 
-1. Replace your Idno files with the new release, **except** your upload directory and your
-   `configuration/config.ini` file. (If you use a checkout from GitHub, run `composer install`.)
-2. Load any page of your site in a browser.
+1. Replace your Idno files with the new release, **except** your upload directory, your
+   `configuration/config.ini` file and, on a site that uses SQLite, the `data/` directory, which holds
+   the database. If you copy the new files over the old ones instead of replacing the directory, delete
+   the files this version removed (see "Upgrading by overwriting files leaves removed files behind",
+   below).
+2. Fetch the libraries Idno uses, from your Idno directory (on the server, or on your own computer
+   before you upload the files, `vendor/` included). Idno 2.0 needs libraries a 1.x site does not have:
+
+        composer install
+
+3. If your server runs PHP's opcache with `opcache.validate_timestamps=0`, restart PHP now (see the
+   warning under "Other changes in 2.0").
+4. Load any page of your site in a browser.
 
 While the database is not up to date, every page of the site shows an upgrade page instead of the
 site, to everyone. For a 1.x site it says "Idno is upgrading its database" and shows how far the
@@ -60,16 +71,14 @@ work in short steps and reloads your site by itself when it is done.
   its database." answer until it is done.
 * You need no shell access. If you have one, you can instead run, from your Idno directory:
 
-  ```
-  php bin/console idno:upgrade
-  ```
+        php bin/console idno:upgrade
 
-  It does the whole upgrade in one run, printing what it does, and does nothing when the database is
-  up to date. `php bin/console idno:upgrade --status` shows where the upgrade stands without changing
-  anything. Run it as the user your web server runs as (for example `sudo -u www-data php bin/console
-  idno:upgrade`): it creates cache directories under `var/` (and, on SQLite, a lock file beside the
-  database) that the web server must be able to write to afterwards. If the database cannot be
-  reached, the command prints Idno's database error page and stops, as every command does.
+    It does the whole upgrade in one run, printing what it does, and does nothing when the database is
+    up to date. `php bin/console idno:upgrade --status` shows where the upgrade stands without changing
+    anything. Run it as the user your web server runs as (for example `sudo -u www-data php bin/console
+    idno:upgrade`): it creates cache directories under `var/` (and, on SQLite, a lock file beside the
+    database) that the web server must be able to write to afterwards. If the database cannot be
+    reached, the command prints Idno's database error page and stops, as every command does.
 * If the page says **"The old tables are in use by something else, such as a database backup or an
   old Idno process, so they cannot be renamed yet."**, the copy is done and the upgrade is waiting to
   rename the old tables, which something else is reading or writing (a nightly backup that is still
@@ -121,32 +130,22 @@ seconds ("Idno is setting up its database", "Idno is updating its database").
 * **Posts, groups and follows are tied to each other by record id.** Idno 1.x recorded who owns a post, who may read it and who follows whom by the address of the member or group. The upgrade now writes the record's own id instead, so those links no longer depend on your site's address, and a file stays attached to the post it belongs to. It runs as the last step, after the check, and can be stopped and started again at any time (the upgrade page says "Updating the references between records"); running it a second time changes nothing. The old tables are not touched, and each file keeps the old address it had, so going back to 1.x still works. A member's pending WebSub subscriptions are cleared: they expire after a day anyway.
 * **Your uploaded files have to be where Idno can find them.** The upgrade looks for the files your posts attach in the upload directory (`uploadpath`), in the folder named after your site (the host of `url`, without `www.`). If it finds none of them, it stops with a message and changes nothing in your files. Set `file_path_host = "the-folder-name"` in `configuration/config.ini` (or `IDNO_FILE_PATH_HOST`), check `uploadpath`, and load the page again. When it finds your files in the folder, it stores `file_path_host` as a site setting, so later changes of the address do not lose them. A file that is not there at all is only counted, not an error.
 
-  If your site was moved to another address or server before you upgrade, give it its new `url` and list the old address in `previous_addresses` first, and set `file_path_host` to the name of the folder your files are in (it is named after your old domain). Your posts and your members' profiles still carry the old address, and the upgrade needs both to recognize them. [Moving your site](data_migration.md) has the steps.
+    If your site was moved to another address or server before you upgrade, give it its new `url` and list the old address in `previous_addresses` first, and set `file_path_host` to the name of the folder your files are in (it is named after your old domain). Your posts and your members' profiles still carry the old address, and the upgrade needs both to recognize them. [Moving your site](data_migration.md) has the steps.
 
-  If your site truly has no files in its upload directory (they were lost, or you kept them somewhere else), run `php bin/console idno:upgrade --without-files`. The upgrade then does not stop on a folder that holds none of them: it still marks every file that is in the folder, and it counts the files that are not (`php bin/console idno:upgrade --status` shows the count again). The posts and everything else upgrade as usual. A file that is not marked is served to anyone who has its address, as on 1.x, including the attachments of posts that are not public: so a file you put in the folder later is public until you run `php bin/console idno:upgrade --convert-files`, which marks it with its post and closes it. You can run that as often as you like; it says how many files it marked and how many are still missing.
+    If your site truly has no files in its upload directory (they were lost, or you kept them somewhere else), run `php bin/console idno:upgrade --without-files`. The upgrade then does not stop on a folder that holds none of them: it still marks every file that is in the folder, and it counts the files that are not (`php bin/console idno:upgrade --status` shows the count again). The posts and everything else upgrade as usual. A file that is not marked is served to anyone who has its address, as on 1.x, including the attachments of posts that are not public: so a file you put in the folder later is public until you run `php bin/console idno:upgrade --convert-files`, which marks it with its post and closes it. You can run that as often as you like; it says how many files it marked and how many are still missing.
 
 ## Afterwards
 
-* **Everyone logs in again.** Logged-in sessions are not carried over.
-* **Set the site's `url`.** Links in the mails the site sends (a password reset, an invitation) are built from it as written; without it they use the address of the request that caused the mail. If your site uses the queue it is required: the worker never guesses the site's address: it refuses to start unless `configuration/config.ini` has `url = "https://your.domain/"` (the way to do it: every console command reads it; `IDNO_URL=https://your.domain/` in the environment works too, for each command that needs it). A site made by the installer has no `url` there: the address was worked out from each request. The worker has no request, and the address with its scheme is part of what it signs and sends to other servers, so it must be the address visitors use, `https` for a site served over TLS.
-* **A private site stops federating.** If the site is private (`walled_garden`), its members' followers on other servers stop receiving their posts, the members can no longer be found or followed from other servers (the actor and WebFinger addresses answer 404), and the site no longer pings its hub, sends webmentions or syncs posts to an AT Protocol server. Visitors of a private site also stop getting uploaded files (photos, audio, avatars) from their addresses. Syndication, webhooks and follows that people set up themselves are not changed. The followers are kept, and are sent posts again if you make the site public.
-* **Invitations made before the upgrade read as expired.** An invitation now works once, for 14 days (`invitation_lifetime_days` changes that), and one made before this version counts its 14 days from the day it was made, so an older invitation shows as "Expired" on the Users page and its link is refused until an administrator presses "Send again", which renews it with a new code and mails it.
-* **Deleting an account now deletes what it owns, for good.** Deleting a member on the Users page used to remove the account and leave their posts; it now removes every post, draft, file and the avatar as well, and this cannot be undone (export first if you want a copy). Static pages, access groups and invitations stay. The account is closed at once and the removal can take a while on a large account; the Users page shows what remains. The username is kept back, so nobody can take it, until you release it on the Users page.
-* **The home page content choice is a plugin now.** Idno's home page lists every kind of post. Choosing which types it lists (Admin, Homepage) moved to the bundled "Homepage content" plugin. If your 1.x or MongoDB site had made that choice, the plugin is switched on for you as part of the upgrade (once), and your choice is kept. If you would rather list every type, switch the plugin off under Admin, Plugins: it stays off, and the home page lists everything. If your site never chose, the plugin is off; switch it on under Plugins whenever you like. A site that lists its plugins in `config.ini` (`plugins[]`) must add `HomepageTypes` there, because that list replaces the one stored in the database. A plugin your `config.ini` turns off (`antiplugins`) is never loaded. A site already running a pre-release build of this version is not switched on automatically: enable the plugin under Plugins.
-* **`external_plugin_path` is read from `config.ini` only.** If you stored it in the database, put `external_plugin_path = '/path'` in `configuration/config.ini` (or `IDNO_EXTERNAL_PLUGIN_PATH`); a stored value is ignored.
-* **A `directloadplugins` folder no longer replaces a plugin Idno ships.** If your `config.ini` points `directloadplugins` at your own copy of a bundled plugin under the bundled plugin's name, Idno now loads its own copy. To keep using yours, give it a name of its own (its folder, its namespace and the name in `directloadplugins`), and enable it under that name.
-* **StandardSiteSync is called Atmosphere, and members connect again.** A site that had the StandardSiteSync plugin on has Atmosphere on, with the site-wide switch as the administrator left it, and every post keeps its link to its record. The plugin's addresses changed (`/admin/atmosphere/` and `/account/settings/atmosphere/`), and because the plugin proves who it is with the address of its client metadata, which is new, each member who had connected an account opens **Account settings**, **Atmosphere**, chooses **Disconnect** and connects again; "Sync all my posts" then sends anything saved in between. Posts that were waiting to be synced when you upgraded are not sent: use "Sync all my posts" for them. If your `config.ini` lists `StandardSiteSync` in `antiplugins`, `alwaysplugins` or `plugins`, it means Atmosphere now; a setting you fixed there as `standardsitesync_enabled` still counts and is shown as fixed, and `atmosphere_enabled` is the name to use from now on. Jobs that were queued under the old name are dropped, and an `antiplugins` entry under the old name still keeps the plugin off. Bookmarks, check-ins, events, RSVPs and static pages are no longer written to a member's account; a record an earlier version wrote for one is removed the next time that post is saved.
-* **Moderation records and portfolios come with you.** If your 1.9 site used the Moderation or Portfolios plugin, its reports, cases, log and portfolios are kept. The upgrade keeps the list of plugins your site had on, so a plugin that was on in 1.9 stays on and one that was off stays off (Portfolios is on by default only for a new site): switch Moderation or Portfolios on from the Plugins page of the administration if it was off. Cases made before the upgrade can be reopened, restored or banned like new ones, and a portfolio lists its posts as before. A post that was deleted drops out of its portfolio's page. A report about a comment whose author could not be matched to one member can still be dismissed or removed, but the author cannot be banned from it.
-* **Videos show once the Video plugin is on.** The Video plugin is not on for a new site, and an upgraded site has it on only if it was on in 1.9. Videos that were saved are kept, and are drawn again as soon as you switch it on from the Plugins page.
-* **Two stored settings are read more strictly.** A stored `items_per_page` above 100 is read as 100, and a stored WebSub `hub` that is not a plain `http://` or `https://` address is no longer advertised or pinged; the site settings page now keeps both within those rules.
-* **The old default WebSub hub is cleared.** 1.x filled in `https://withknown.superfeedr.com/` as every site's hub. If your settings still hold exactly that address, the upgrade leaves the hub empty, and the site no longer tells that service about new posts. A hub you chose yourself is kept. To use a hub, set one on the Site settings page.
-* **Apps signing in during the upgrade must ask again.** If someone was approving an IndieAuth sign-in (a Micropub app, say) in the ten minutes before the upgrade, the app's code is no longer recognized: they approve it again. Apps that are already signed in keep working; on a site with many members, the first time such a token is presented after the upgrade Idno indexes the earlier tokens, and an app that presents one while that runs is refused once and works on its next request.
+### What to do
+
+* **Set the site's `url`.** Links in the mails the site sends (a password reset, an invitation) are built from it as written; without it they use the address of the request that caused the mail. If your site uses the queue it is required: the worker never guesses the site's address: it refuses to start unless `configuration/config.ini` has `url = "https://your.domain/"` (the way to do it: every console command reads it; `IDNO_URL=https://your.domain/` in the environment works too, for each command that needs it). A site made by the 1.x installer has no `url` there: the address was worked out from each request. The worker has no request, and the address with its scheme is part of what it signs and sends to other servers, so it must be the address visitors use, `https` for a site served over TLS.
 * **Start your queue worker again**, with the new code (for example
   `php bin/console service-event-queue`; see [The event queue](advanced.md)). The first time the queue worker starts it
   moves any events the old queue left waiting into the new queue (it says so, and says if one could not
   be moved: such a record, including one whose data holds an object of a class that no longer exists, is
   left where it is). It also removes the old queue's completed records (a few hundred each time it
   starts; nothing reads them any more).
+* **Run `php bin/console cache:warmup` after replacing the files,** as the web server's user. It compiles the templates into `var/cache/`; without it each is compiled the first time a page draws it.
 * **Plugin indexes.** Plugins can ask for database indexes on fields they look up often. The upgrade
   page creates Idno's own indexes, not the plugins'. A plugin's indexes are created when you enable
   the plugin on the admin Plugins page, or for every enabled plugin when you run
@@ -182,6 +181,22 @@ seconds ("Idno is setting up its database", "Idno is updating its database").
   `entities`, `entities_metadata` and `entities_search` are all there, an old Idno process did not make
   them (it never creates `entities`); Idno takes it that the 1.x site was restored, and closes the
   site with the message described under "If the upgrade stops".
+* **`external_plugin_path` is read from `config.ini` only.** If you stored it in the database, put `external_plugin_path = '/path'` in `configuration/config.ini` (or `IDNO_EXTERNAL_PLUGIN_PATH`); a stored value is ignored.
+* **A `directloadplugins` folder no longer replaces a plugin Idno ships.** If your `config.ini` points `directloadplugins` at your own copy of a bundled plugin under the bundled plugin's name, Idno now loads its own copy. To keep using yours, give it a name of its own (its folder, its namespace and the name in `directloadplugins`), and enable it under that name.
+
+### What you will find changed
+
+* **Everyone logs in again.** Logged-in sessions are not carried over.
+* **A private site stops federating.** If the site is private (`walled_garden`), its members' followers on other servers stop receiving their posts, the members can no longer be found or followed from other servers (the actor and WebFinger addresses answer 404), and the site no longer pings its hub, sends webmentions or syncs posts to an AT Protocol server. Visitors of a private site also stop getting uploaded files (photos, audio, avatars) from their addresses. Syndication, webhooks and follows that people set up themselves are not changed. The followers are kept, and are sent posts again if you make the site public.
+* **Invitations made before the upgrade read as expired.** An invitation now works once, for 14 days (`invitation_lifetime_days` changes that), and one made before this version counts its 14 days from the day it was made, so an older invitation shows as "Expired" on the Users page and its link is refused until an administrator presses "Send again", which renews it with a new code and mails it.
+* **Deleting an account now deletes what it owns, for good.** Deleting a member on the Users page used to remove the account and leave their posts; it now removes every post, draft, file and the avatar as well, and this cannot be undone (export first if you want a copy). Static pages, access groups and invitations stay. The account is closed at once and the removal can take a while on a large account; the Users page shows what remains. The username is kept back, so nobody can take it, until you release it on the Users page.
+* **The home page content choice is a plugin now.** Idno's home page lists every kind of post. Choosing which types it lists (Admin, Homepage) moved to the bundled "Homepage content" plugin. If your 1.x or MongoDB site had made that choice, the plugin is switched on for you as part of the upgrade (once), and your choice is kept. If you would rather list every type, switch the plugin off under Admin, Plugins: it stays off, and the home page lists everything. If your site never chose, the plugin is off; switch it on under Plugins whenever you like. A site that lists its plugins in `config.ini` (`plugins[]`) must add `HomepageTypes` there, because that list replaces the one stored in the database. A plugin your `config.ini` turns off (`antiplugins`) is never loaded. A site already running a pre-release build of this version is not switched on automatically: enable the plugin under Plugins.
+* **StandardSiteSync is called Atmosphere, and members connect again.** A site that had the StandardSiteSync plugin on has Atmosphere on, with the site-wide switch as the administrator left it, and every post keeps its link to its record. The plugin's addresses changed (`/admin/atmosphere/` and `/account/settings/atmosphere/`), and because the plugin proves who it is with the address of its client metadata, which is new, each member who had connected an account opens **Account settings**, **Atmosphere**, chooses **Disconnect** and connects again; "Sync all my posts" then sends anything saved in between. Posts that were waiting to be synced when you upgraded are not sent: use "Sync all my posts" for them. If your `config.ini` lists `StandardSiteSync` in `antiplugins`, `alwaysplugins` or `plugins`, it means Atmosphere now; a setting you fixed there as `standardsitesync_enabled` still counts and is shown as fixed, and `atmosphere_enabled` is the name to use from now on. Jobs that were queued under the old name are dropped, and an `antiplugins` entry under the old name still keeps the plugin off. Bookmarks, check-ins, events, RSVPs and static pages are no longer written to a member's account; a record an earlier version wrote for one is removed the next time that post is saved.
+* **Moderation records and portfolios come with you.** If your 1.x site used the Moderation or Portfolios plugin, its reports, cases, log and portfolios are kept. The upgrade keeps the list of plugins your site had on, so a plugin that was on in 1.x stays on and one that was off stays off (Portfolios is on by default only for a new site): switch Moderation or Portfolios on from the Plugins page of the administration if it was off. Cases made before the upgrade can be reopened, restored or banned like new ones, and a portfolio lists its posts as before. A post that was deleted drops out of its portfolio's page. A report about a comment whose author could not be matched to one member can still be dismissed or removed, but the author cannot be banned from it.
+* **Videos show once the Video plugin is on.** The Video plugin is not on for a new site, and an upgraded site has it on only if it was on in 1.x. Videos that were saved are kept, and are drawn again as soon as you switch it on from the Plugins page.
+* **Two stored settings are read more strictly.** A stored `items_per_page` above 100 is read as 100, and a stored WebSub `hub` that is not a plain `http://` or `https://` address is no longer advertised or pinged; the site settings page now keeps both within those rules.
+* **The old default WebSub hub is cleared.** 1.x filled in `https://withknown.superfeedr.com/` as every site's hub. If your settings still hold exactly that address, the upgrade leaves the hub empty, and the site no longer tells that service about new posts. A hub you chose yourself is kept. To use a hub, set one on the Site settings page.
+* **Apps signing in during the upgrade must ask again.** If someone was approving an IndieAuth sign-in (a Micropub app, say) in the ten minutes before the upgrade, the app's code is no longer recognized: they approve it again. Apps that are already signed in keep working; on a site with many members, the first time such a token is presented after the upgrade Idno indexes the earlier tokens, and an app that presents one while that runs is refused once and works on its next request.
 
 ## If the upgrade stops
 
@@ -235,7 +250,7 @@ prints them (on a `Detail:` line). After you have dealt with the cause, load the
     * **to keep the upgraded site** (the 1.x tables are an old copy you do not need): remove the 1.x
       tables, or rename them out of the way, then load the page again.
 
-  Until you do, neither the site nor `idno:upgrade --drop-legacy` deletes anything.
+    Until you do, neither the site nor `idno:upgrade --drop-legacy` deletes anything.
 * **"The upgrade renamed this site's 1.x tables legacy_<name> and was checking its copy against them,
   but ... exist under the old names again"** An old Idno process created tables with the old names
   after the upgrade had renamed the originals. The `legacy_` tables are your site's original data:
@@ -352,25 +367,23 @@ needed. Your MongoDB database is only read: nothing in it is changed. The MongoD
    ones with `--source-uri`, `--source-db` and `--upload-path`.
 4. **Run the import**:
 
-   ```
-   php bin/console idno:import:mongo --target=mysql://user@host/newdatabase
-   ```
+        php bin/console idno:import:mongo --target=mysql://user@host/newdatabase
 
-   With a user and no password in the URL, it asks for the password (hidden). You can also put the
-   password in the URL (percent-encode `@`, `:`, `/` and `%` in it), or give the whole URL in the
-   environment variable `IMPORT_TARGET_URL` instead of `--target`. For SQLite:
-   `--target=sqlite:///data/idno.sqlite` (relative to Idno's directory) or
-   `--target=sqlite:////var/lib/idno/idno.sqlite` (absolute). The files go into the upload directory,
-   under the directory named after your site (its `file_path_host`, or its host less `www.`); give
-   another with `--file-host`. The upload directory must be the new site's own: not one that another site is serving from, because the import writes the files and their marks into it. The import never prints the database password.
+    With a user and no password in the URL, it asks for the password (hidden). You can also put the
+    password in the URL (percent-encode `@`, `:`, `/` and `%` in it), or give the whole URL in the
+    environment variable `IMPORT_TARGET_URL` instead of `--target`. For SQLite:
+    `--target=sqlite:///data/idno.sqlite` (relative to Idno's directory) or
+    `--target=sqlite:////var/lib/idno/idno.sqlite` (absolute). The files go into the upload directory,
+    under the directory named after your site (its `file_path_host`, or its host less `www.`); give
+    another with `--file-host`. The upload directory must be the new site's own: not one that another site is serving from, because the import writes the files and their marks into it. The import never prints the database password.
 
-   For an SQLite target, the file's name must end in `.sqlite`, in lower case (the web server
-   configurations refuse to serve that suffix; the import refuses any other name before it connects,
-   and so does the site itself). The import runs as you, so the database file, its directory and the files SQLite
-   and the upgrade create beside it (`-wal`, `-shm` and `.upgrade.lock`) are yours, and the web server
-   cannot write to them: give them to the web server's user (or make them writable for it), for
-   example `chown -R www-data data/`, and run `idno:upgrade` and other console commands on the site as
-   that user. The import prints the same reminder when it finishes.
+    For an SQLite target, the file's name must end in `.sqlite`, in lower case (the web server
+    configurations refuse to serve that suffix; the import refuses any other name before it connects,
+    and so does the site itself). The import runs as you, so the database file, its directory and the files SQLite
+    and the upgrade create beside it (`-wal`, `-shm` and `.upgrade.lock`) are yours, and the web server
+    cannot write to them: give them to the web server's user (or make them writable for it), for
+    example `chown -R www-data data/`, and run `idno:upgrade` and other console commands on the site as
+    that user. The import prints the same reminder when it finishes.
 5. **Only once the command has finished with "The import is complete." (exit status 0), put the
    printed lines in `config.ini`**, in place of the MongoDB settings: `database`, `dbname`,
    `dbhost`, `dbuser`, `dbpass` (where it prints `<the password you gave>`, write the password),
@@ -447,11 +460,11 @@ If no `config.ini` exists in your `configuration` directory (or your installatio
     Idno 2.0 keeps its compiled cache in `var/cache/`, so the web server's user must be able to write to `var/` (or set the `IDNO_CACHE_DIR` environment variable to a directory it can write to). If it cannot, Idno uses a private directory under the system's temporary directory instead, which works but is rebuilt whenever that directory is cleared; if no location is usable, the site shows an error asking you to set `IDNO_CACHE_DIR`. Idno's log messages still go to PHP's error log, as before. The only other thing written under `var/` is `var/sessions/`, where a site whose sessions are PHP files (every SQLite site) keeps them when PHP names no session directory of its own: set `IDNO_SESSION_DIR` (or `session_path` in `config.ini`) to put them elsewhere. A site whose sessions are PHP files and whose PHP names no session directory gets that private directory, so its members are signed out once by the upgrade; set `IDNO_SESSION_DIR` (an absolute path) or `session_path` in `config.ini` to choose the place. If `var/sessions` belongs to another user, the log says so: run `chown -R <web user> var/sessions`.
 
 !!! warning "Block web access to the new and private directories and scripts"
-    These must never be served or run over the web: `var/` (the compiled cache), `config/` (the kernel configuration), `bin/` (the command line), `Tests/`, `docs/`, `frontend/` (the Idno 2026 front-end sources), `data/` (where an SQLite database lives), `configuration/` (the site's settings), `Uploads/` (uploaded files: see "Uploaded files must not be served" below), `warmup/CLI/`, and the command-line scripts `idno.php` and `known.php`; and any file ending in `.sqlite`, `.sqlite-wal`, `.sqlite-shm`, `.upgrade.lock`, `.ini`, `.yml`, `.bak`, `.dist` or `.known`, and `composer.json`, `composer.lock`, `package.json` and `Gruntfile.js`, wherever they are. The command-line scripts also refuse to run under a web server, but do not rely on that alone. The bundled `.htaccess` file and the sample configs in `warmup/webserver-configs/` already deny them, case-insensitively.
+    These must never be served or run over the web: `var/` (the compiled cache), `config/` (the kernel configuration), `bin/` (the command line), `Tests/`, `docs/`, `frontend/` (the Idno 2026 front-end sources), `data/` (where an SQLite database lives), `configuration/` (the site's settings), `Uploads/` (uploaded files: see "Uploaded files must not be served" below), `warmup/CLI/`, the command-line scripts `idno.php` and `known.php`, and any PHP file under `vendor/` (the scripts and style sheets there are still served); and any file ending in `.sqlite`, `.sqlite-wal`, `.sqlite-shm`, `.upgrade.lock`, `.ini`, `.yml`, `.bak`, `.dist` or `.known`, and `composer.json`, `composer.lock`, `package.json` and `Gruntfile.js`, wherever they are. The command-line scripts also refuse to run under a web server, but do not rely on that alone. The bundled `.htaccess` file and the sample configs in `warmup/webserver-configs/` already deny them, case-insensitively.
 
-    * **Your own `.htaccess`**: add `RewriteRule ^(var|config|bin|Tests|docs|data|frontend|configuration|Uploads|warmup/CLI)(/|$) - [F,NC]` and `RewriteRule ^(idno|known)\.php(/|$) - [F,NC]` before the front-controller rewrite, and `<Files>` blocks that deny access to the file endings and names below (as the bundled `.htaccess` does).
-    * **nginx**: before your static-file and `.php` locations, add `location ~* ^/((var|config|bin|tests|docs|data|frontend|configuration|uploads|warmup/cli)(/|$)|(idno|known)\.php(/|$)) { deny all; }` (regex locations are tried in order, so it must come first), `location ~* \.(sqlite|sqlite-wal|sqlite-shm|upgrade\.lock|known)$ { deny all; }`, `location ~* /Gruntfile\.js$ { deny all; }`, `location ~* \.(xml|ini|json|lock|bak|yml|dist)$ { deny all; }` after your static-file location (so a sitemap or feed is still served), plus `location = /idno.php { deny all; }`, `location = /known.php { deny all; }` and `location ^~ /var/ { deny all; }` (and the same `^~` form for `/config/`, `/bin/`, `/Tests/`, `/docs/`, `/data/`, `/configuration/`, `/Uploads/`, `/uploads/`, `/frontend/` and `/warmup/CLI/`). See `warmup/webserver-configs/nginx.conf`.
-    * **Caddy**: `@denied path_regexp denied (?i)^/((var|config|bin|tests|docs|data|frontend|warmup/cli|configuration|uploads|\.git|\.github)(/|$)|(idno|known)\.php(/|$))` followed by `respond @denied 403`, and `@denied_files path_regexp denied_files (?i)(\.(sqlite|sqlite-wal|sqlite-shm|upgrade\.lock|ini|yml|bak|dist|known)|/(composer\.(json|lock)|package\.json|Gruntfile\.js))$` followed by `respond @denied_files 403`. See `docker/caddy/Caddyfile`.
+    * **Your own `.htaccess`**: add `RewriteRule ^(var|config|bin|Tests|docs|data|frontend|configuration|Uploads|warmup/CLI)(/|$) - [F,NC]` `RewriteRule ^(idno|known)\.php(/|$) - [F,NC]` and `RewriteRule ^vendor/.*\.php$ - [F,NC]` before the front-controller rewrite, and `<Files>` blocks that deny access to the file endings and names below (as the bundled `.htaccess` does).
+    * **nginx**: before your static-file and `.php` locations, add `location ~* ^/((var|config|bin|tests|docs|data|frontend|configuration|uploads|warmup/cli)(/|$)|(idno|known)\.php(/|$)) { deny all; }` and `location ~* ^/vendor/.*\.php$ { deny all; }` (regex locations are tried in order, so they must come first), `location ~* \.(sqlite|sqlite-wal|sqlite-shm|upgrade\.lock|known)$ { deny all; }`, `location ~* /Gruntfile\.js$ { deny all; }`, `location ~* \.(xml|ini|json|lock|bak|yml|dist)$ { deny all; }` after your static-file location (so a sitemap or feed is still served), plus `location = /idno.php { deny all; }`, `location = /known.php { deny all; }` and `location ^~ /var/ { deny all; }` (and the same `^~` form for `/config/`, `/bin/`, `/Tests/`, `/docs/`, `/data/`, `/configuration/`, `/Uploads/`, `/uploads/`, `/frontend/` and `/warmup/CLI/`). See `warmup/webserver-configs/nginx.conf`.
+    * **Caddy**: `@denied path_regexp denied (?i)^/((var|config|bin|tests|docs|data|frontend|warmup/cli|configuration|uploads|\.git|\.github)(/|$)|(idno|known)\.php(/|$)|vendor/.*\.php$)` followed by `respond @denied 403`, and `@denied_files path_regexp denied_files (?i)(\.(sqlite|sqlite-wal|sqlite-shm|upgrade\.lock|ini|yml|bak|dist|known)|/(composer\.(json|lock)|package\.json|Gruntfile\.js))$` followed by `respond @denied_files 403`. See `docker/caddy/Caddyfile`.
 
 !!! danger "Uploaded files must not be served"
     Idno serves every uploaded file through its own file page, which applies the access rules of the post it belongs to, keeps the administrators-only files (the site archive, an import waiting to run) to administrators, and never hands out the `.data` file beside it. If the web server hands out the upload folder directly, anyone who has a file's address reads it without any of that. The installer always puts uploads in `Uploads/` inside Idno's folder, which is inside the web server's document root.
@@ -489,8 +502,6 @@ If no `config.ini` exists in your `configuration` directory (or your installatio
 * **The session cookie is `SameSite=Lax`.** A browser no longer sends it with a cross-site POST. The `P3P` header is no longer sent, and `Session::validate()` and its `X-IDNO-DEBUG: Tilt!` header are gone (a subclass override of `validate()` is no longer called).
 * **`session_hash_function` is ignored.** PHP has ignored `session.hash_function` since 7.1; the setting is read and dropped, and no longer has a default.
 * **Micropub `GET` needs a token.** `micropub/endpoint?q=config` and `q=syndicate-to` (the two queries the endpoint has) answer 401 `unauthorized` unless the request carries an access token or an API signature, as a `POST` always has; a logged-in browser's session cookie is not enough. An anonymous `GET` of the endpoint answers 401 `unauthorized` where it answered 403 `forbidden`.
-* **A Micropub delete that is refused is a Micropub error.** `action=delete` of a post that is not there, or one that the token's member did not write (an account's address included), answered with a server error (a 500 page); it is now `400 not_found` or `403 forbidden` as a Micropub client expects.
-* **The delete page of a post that is not there is sent away.** Opening `/status/delete/<id>` (and the like, photo, media, event, RSVP and static page delete pages) for an id that names nothing, or a post the member may not read, was a server error and a mail to the administrators; it is sent back as the other delete pages send a missing post away.
 
 ### A language set in the configuration now applies to every page
 
@@ -523,8 +534,6 @@ Idno 2.0 comes with nine translations (Kiswahili, Español, Français, Deutsch, 
 * **Nothing optimizes the database for you.** The daily `/service/db/optimise` page is gone. On a large site refresh the table statistics now and then (`ANALYZE TABLE` on the `idno_` tables on MySQL and MariaDB, `PRAGMA optimize` on SQLite), and avoid `OPTIMIZE TABLE`, which rebuilds the table and holds up writes.
 * **The full archive export needs the PHP `zip` extension** (`php-zip`, on the web server's PHP and the worker's). Without it the export page says so; the RSS and WXR downloads and the imports do not need it.
 * **A relative SQLite path is relative to Idno's directory:** `dbname = "data/idno.sqlite"` is `<Idno directory>/data/idno.sqlite`, whatever the working directory of the process.
-* **Run `php bin/console cache:warmup` after replacing the files,** as the web server's user. It compiles the templates into `var/cache/`; without it each is compiled the first time a page draws it.
-* **Run `composer install`** if you use a checkout: Idno 2.0 adds dependencies (Symfony Security, CSRF, the rate limiter and the password hasher).
 
 ### Removed in 2.0
 

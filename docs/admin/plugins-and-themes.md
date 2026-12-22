@@ -59,7 +59,7 @@ Whoever runs the server can control plugins from `config.ini`, which wins over t
 : Plugins that are always on. On the Plugins page they say "Always on" and have no Disable button.
 
 `antiplugins[]`
-: Plugins that are never loaded. They are left out of the list on the Plugins page.
+: Plugins that are never loaded. On the Plugins page they say "Turned off" and have no Enable button.
 
 `hiddenplugins[]`
 : Plugins left out of the list on the Plugins page. Whether they are loaded does not change.

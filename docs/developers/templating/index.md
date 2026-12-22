@@ -34,7 +34,7 @@ Two more types are not ones you choose. `classic` holds the entity templates of 
 
 ## Markdown output
 
-Every page can also be fetched as a Markdown document: YAML front matter, then the content. It is meant for tools (language models especially) and people who want the text of a page without the page around it. The idea of Markdown for posts, and the standalone implementation that Idno's behaviour for them follows, are [John Evdemon's](https://github.com/jevdemon/idno-markdown) ([idno/idno#3407](https://github.com/idno/idno/issues/3407)).
+Every page can also be fetched as a Markdown document: YAML front matter, then the content. It is meant for tools (language models especially) and people who want the text of a page without the page around it. The idea of Markdown for posts, and the standalone implementation that Idno's behavior for them follows, are [John Evdemon's](https://github.com/jevdemon/idno-markdown) ([idno/idno#3407](https://github.com/idno/idno/issues/3407)).
 
 **Any page**: add `?_t=markdown`, or the short form `?_t=md`.
 
@@ -192,7 +192,7 @@ Examples:
 
 ## Calling a template
 
-Templates are called by accessing the current site template:
+A controller draws through `PageRenderer`, which draws a template and wraps a page in its shell: see [Pages and routes](../plugins/pages.md). Code outside a controller (a legacy page, an event listener) reaches the site's template object itself, as the rest of this page shows:
 
     $t = \Idno\Core\Idno::site()->template();
 
@@ -213,13 +213,18 @@ Or to echo it directly:
 
     echo $t->draw('foo/bar');
 
-The template object also contains a special function to draw the page. This echoes the `shell` template and then ends the request, and assumes you have (at a bare minimum) set the `title` and `body` variables:
+The template object also contains a special function to draw the page, for a legacy page (a controller never calls it). This echoes the `shell` template and then ends the request, and assumes you have (at a bare minimum) set the `title` and `body` variables:
 
     $t->drawPage();
 
 ## Example
 
-For example, to display a stream of items stored in an array called `$items`, using a template called `example/items` you might call the templating engine as follows:
+For example, to display a stream of items stored in an array called `$items`, using a template called `example/items`, a controller draws it like this:
+
+    $body = $this->renderer->template('example/items', ['items' => $items]);
+    return $this->renderer->page($page, ['title' => 'Stream', 'body' => $body]);
+
+A legacy page does the same with the template object:
 
     $t = \Idno\Core\Idno::site()->template();
     $t->title = 'Stream';

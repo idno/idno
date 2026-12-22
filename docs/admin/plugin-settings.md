@@ -82,7 +82,7 @@ A **webhook** is an address on another service that accepts messages from your s
 them. With the **Webhooks** plugin, your site can send a message to a webhook when a member publishes a post.
 
 Open `/admin/webhooks/` ("Webhooks" in the menu). Under "Your webhooks", enter the **Webhook URL** the other service
-gave you, and a **Name of this webhook** that members will recognise. Use **Add another webhook** for more. Press
+gave you, and a **Name of this webhook** that members will recognize. Use **Add another webhook** for more. Press
 **Save webhooks**. To remove a webhook, empty its address and save.
 
 Once a webhook is saved, members see it as a place to send a post when they write a status update, a text post, a

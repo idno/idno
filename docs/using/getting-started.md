@@ -32,7 +32,7 @@ closed to new members, the link isn't there, and the page says "You need an invi
 
 ## Signing in
 
-Open the site's address and choose **Log in** in the navigation. Type your email address or your username, type your
+Open the site's address and choose **Sign in** in the navigation. Type your email address or your username, type your
 password, and press **Sign in**.
 
 ![The Idno sign-in page with fields for an email address or username and a password](../img/screens/using-sign-in.png)

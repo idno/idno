@@ -12,7 +12,6 @@ says what changed. Video is now a bundled plugin, so you do not need a community
 
 ### Content types
 
-* [Video](https://github.com/cweiske/withknownVideo) – Post videos to your Idno site, by [Christian Weiske][]
 * [Recipe](https://github.com/cleverdevil/Known-Recipes) – Post recipes to your Idno site, by [Jonathan LaCour][]
 * [Review](https://github.com/cleverdevil/Known-Reviews) – Post reviews to your Idno site, by [Jonathan LaCour][]
 * [Food](https://github.com/cleverdevil/Known-Food) – Log your eating and drinking to your Idno site, by [Jonathan LaCour][]
@@ -115,7 +114,6 @@ says what changed. Video is now a bundled plugin, so you do not need a community
 [Yann Sallou]: http://winds.fr/
 [Tino Kremer]: https://tinokremer.nl/
 [Björn Stierand]: https://bjoern.stierand.org/
-[Christian Weiske]: https://cweiske.de/
 [Daniel Goldsmith]: https://ascraeus.org/
 [Arne Govaerts]: https://q4.re
 

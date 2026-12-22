@@ -59,7 +59,7 @@ How you set them depends on the server:
 - The command line and services: set the variable in the shell, or with `Environment=` in a systemd unit.
 
 For the on-or-off settings (`debug`, `walled_garden`, `open_registration`, `single_user` and the like), a variable
-whose whole value is `true`, `on` or `yes` turns the setting on, and `false`, `off`, `no` or `none` turns it off, in
+whose whole value is `true`, `on` or `yes` turns the setting on, and `false`, `off`, `no`, `none` or `null` turns it off, in
 any letter case, as the same words do in `config.ini`. So `IDNO_DEBUG=false` turns debugging off. Any other value is
 text, exactly as you set it, and so is the value of every setting that is not on or off, so a password of `off` stays
 `off`.
@@ -108,7 +108,7 @@ or the environment fixes, and the site settings page does the same for the site'
 
 Some settings describe the server rather than the site, and are never read from the database, whatever is stored
 there: `dbname`, `dbpass`, `dbhost`, `dbstring`, `url`, `uploadpath` (and the object storage settings), `alwaysplugins`,
-`antiplugins`, `prerequisiteplugins`, `session_path`, `sessions_database`, `sessions_storage`, `cookie_jar`,
+`antiplugins`, `prerequisiteplugins`, `session_path`, `sessions_database`, `sessions_storage`,
 `proxy_string`, `proxy_type`, `disable_ssl_verify`, `http_allow_private`, `trusted_proxies`, `previous_addresses`,
 `bypass_fulltext_search`, `external_plugin_path` and `directloadplugins`. Set these in the file or the environment.
 
@@ -122,9 +122,9 @@ Passwords, keys and the like belong in the configuration file or in environment 
 When Idno shows or exports its configuration (the detailed report on the Diagnostics page, and the `config.json` inside
 a full archive, which holds only the settings saved from the administration pages), it replaces the value of every
 setting whose name looks like a secret (it contains `pass`, `secret`, `token`, `key`, `salt`, `credential`, `private`,
-`signature` and some other words), and of `dbstring` and `proxy_string`, with `** REDACTED **`. It also hides the user
-name and password inside any address such as `mysql://user:password@host`. A name that ends in `expiry` or `lifetime`
-is the exception: it says how long a secret lasts, and is shown. If you add a secret of your own to the file, give it a
+`signature`, a user name and some other words), and of `dbstring` and `proxy_string`, with `** REDACTED **`. It also hides the user
+name and password inside any address such as `mysql://user:password@host`. A number under a name that ends in `expiry`, `lifetime`, `timeout` or the like
+is the exception: it says how long something lasts, and is shown. If you add a secret of your own to the file, give it a
 name that contains one of those words.
 
 The Diagnostics report also includes PHP's server variables, which include every environment variable, and the session
@@ -152,7 +152,9 @@ The database port, if it is not the default one. Used by MySQL.
 The database name. This is whatever you have configured your database server to use - for example, "idno". The default is "idno".
 
 On SQLite, `database = 'sqlite'` and `dbname` is the database file: a path relative to the Idno directory
-(`data/idno.sqlite`) or an absolute one, or `:memory:`.
+(`data/idno.sqlite`) or an absolute one, or `:memory:`. A file's name must end in a lower-case `.sqlite`
+(letters, digits, dots, underscores and dashes before it), so that web servers never serve or run it; Idno refuses to
+start with any other name.
 
 **dbuser**<br>
 Your database user.
@@ -184,7 +186,7 @@ supply a file system class, named here. With `filesystem = local` and no `upload
 uploads fail until an `uploadpath` is set.
 
 **uploadpath**<br>
-The full path used by Idno to upload files. This path must be writeable by the web server. A path of the form
+The full path used by Idno to upload files. This path must be writable by the web server. A path of the form
 `s3://<bucket>/<prefix>/` stores files in Amazon S3 or an S3-compatible service (see below and
 [Keeping files in object storage](object_storage.md)); no plugin is needed. The web server must never serve this folder itself: keep it outside
 the document root, or refuse it in the server's configuration (see
@@ -211,7 +213,7 @@ The name of the folder, inside `uploadpath`, that holds this site's files. A sit
 **cachepath**<br>
 Where Idno keeps its cache (today, what it remembers of the HTTPS-only hosts it has talked to). Optional: without it
 the cache is the `pool` directory beside the compiled cache (`var/cache/pool`, or under `IDNO_CACHE_DIR`), and, where that
-cannot be written, the system temporary directory. It is never under `uploadpath`. The directory may be emptied at any
+cannot be written, the system temporary directory. It is never under `uploadpath`. File or environment only. The directory may be emptied at any
 time. The old `cache` setting (a cache class name) is gone: it is ignored, with one warning in the log.
 
 **static_url**<br>
@@ -265,7 +267,7 @@ host's, collected by the host), and where PHP names none Idno keeps the files in
 environment variable `IDNO_SESSION_DIR` when set (an absolute path, outside the document root; a relative one is refused and said in the log), else `var/sessions/` (when `var/` is writable), else a private directory
 under the system's temporary directory. Idno creates it readable by the web server's user only, because a session file's
 name is the session's id (a directory that user owns but others can read is made private), and switches PHP's garbage collection on for it. Only a web request makes it: a script run from the command line (the console, the queue worker, a script that loads `Idno/start.php`) never does. A directory that exists but cannot be used (another owner, a link) is said in one log line an hour (remembered in the site's cache; with the cache disabled, on every request), naming `var/sessions` or `IDNO_SESSION_DIR` and the fix, and the next directory is used. An application server that runs PHP workers on the command line SAPI (RoadRunner, Swoole) is treated as the command line: set `session.save_path` or `session_path` for it. Without the PHP `posix` extension Idno cannot tell who owns a directory, so it makes no directory of its own: PHP's default stands, with one warning. It is read
-from `config.ini` or `config.json`, never from the stored settings.
+from `config.ini`, `config.json` or the environment, never from the stored settings.
 
 **sessions_database**<br>
 Default `true`. Keeps sessions in the database. A SQLite site keeps them in files whatever this says. File or
@@ -300,11 +302,11 @@ it will be impossible to send password recovery emails: `from_email` is the addr
   empty); the password is used only when there is a username, and a username with no password logs in with an
   empty password.
 * `smtp_secure` is one of:
-  * `ssl` - the connection is encrypted from the start (SMTPS, usually port 465);
-  * `tls` - the connection is upgraded with STARTTLS (usually port 587), and mail is not sent if the server will not.
-    This is recommended whenever your server supports it;
-  * empty (or anything else) - the mail is sent without encryption, as it always has been, and the server's
-    certificate is never involved. Your SMTP password is then sent without protection: use `tls` or `ssl`
+    * `ssl` - the connection is encrypted from the start (SMTPS, usually port 465);
+    * `tls` - the connection is upgraded with STARTTLS (usually port 587), and mail is not sent if the server will not.
+      This is recommended whenever your server supports it;
+    * empty (or anything else) - the mail is sent without encryption, as it always has been, and the server's
+      certificate is never involved. Your SMTP password is then sent without protection: use `tls` or `ssl`
     unless the server is on the same machine or a trusted network.
 
 The next mail a web request sends uses the settings as you last saved them; the queue worker (which sends the export and import result mails) reads them when it starts, so restart it after changing them. The admin page that sends a test mail says when it
@@ -392,6 +394,7 @@ Default `14`. How many days an invitation link works for.
 
 **blocked_emails**<br>
 Email addresses that may not register. Set from the Users page.
+
 **account_removal_seconds**<br>
 How long one run of the removal of a deleted account works before it stops and carries on (after the page has answered, or in the next queued message). Not set by default: 60% of PHP's
 `max_execution_time`, or 30 seconds where that has no limit. A value is kept between 0 and that 60% (an hour where there is no limit); 0 removes one record at a time. No form sets it. It can

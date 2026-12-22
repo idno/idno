@@ -20,7 +20,7 @@ site itself (its members, settings and plugins), see [Administering an Idno site
 * [Configuration reference](config.md): every setting in `config.ini` and the environment
 * [Keeping files in object storage](object_storage.md): Amazon S3 and compatible services
 * [Choosing your site's language](site-language.md)
-* [The event queue and periodic execution](advanced.md): the background worker, and running behind a reverse proxy
+* [Running background services](advanced.md): the event queue's worker, and running behind a reverse proxy
 
 ## When something goes wrong
 

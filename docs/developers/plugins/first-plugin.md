@@ -223,7 +223,6 @@ The form is a template. Idno looks for `entity/Recipe/edit` for a `Recipe` entit
                 {{ idno_include('forms/input/longtext', {name: 'body', unique_id: 'body', value: entity_value(object, 'body') ?: '', required: true}) }}
             </div>
 
-            {{ idno_include('entity/tags/input') }}
             {{ idno_include('content/access') }}
 
             {{ form_token('/recipe/edit') }}
@@ -267,7 +266,7 @@ The small icon shown in listings is `entity/Recipe/icon.html.twig`:
 
 ## 7. Translations
 
-Anything a person reads goes through `t()` in Twig and `Idno::site()->language()->_()` in PHP, as above. Add the strings to a `languages/` folder and the plugin is translated. Idno ships nine languages, and the folder holds one catalogue for each; [Translating Idno](../languages/index.md) says how to write and check them. Until a catalogue has a string, the English text is shown.
+Anything a person reads goes through `t()` in Twig and `Idno::site()->language()->_()` in PHP, as above. Add the strings to a `languages/` folder and the plugin is translated. Idno ships nine languages, and the folder holds one catalog for each; [Translating Idno](../languages/index.md) says how to write and check them. Until a catalog has a string, the English text is shown.
 
 ## 8. Try it
 

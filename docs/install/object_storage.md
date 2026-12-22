@@ -47,13 +47,15 @@ Everything is set in `configuration/config.ini` (see the [configuration referenc
 
 | Setting | Environment variable | What it is |
 |---|---|---|
-| `uploadpath` | `IDNO_UPLOAD_PATH` | `s3://<bucket>/<prefix>/`. Anything else is a folder on this server. |
+| `uploadpath` | `IDNO_UPLOADPATH` | `s3://<bucket>/<prefix>/`. Anything else is a folder on this server. |
 | `aws_region` | `IDNO_AWS_REGION` | The bucket's region, such as `eu-west-1`. Set it for AWS: a bucket in another region than the one given is refused. |
 | `aws_key` | `IDNO_AWS_KEY` | The access key. |
 | `aws_secret` | `IDNO_AWS_SECRET` | The secret that goes with it. |
 | `aws_endpoint` | `IDNO_AWS_ENDPOINT` | The address of a service other than AWS: `https://host` or `https://host:port`, with no user name, password or path. Plain `http://` is accepted only for a service on the same machine or network (`localhost` or a private address). |
 | `aws_path_style` | `IDNO_AWS_PATH_STYLE` | `true` puts the bucket in the path (`https://host/bucket/...`) instead of the host name (`https://bucket.host/...`). Services reached by an address that has no wildcard name need it. |
 | `aws_acl` | `IDNO_AWS_ACL` | Leave it out. Idno sends no access-control header, which is right for a new AWS bucket (they have ACLs turned off) and for most other services. If yours insists on one, `private` is the only other value. |
+
+The older environment variables `IDNO_AWS_S3_BUCKET`, `IDNO_AWS_S3_ACCESS_KEY_ID`, `IDNO_AWS_S3_SECRET_ACCESS_KEY`, `IDNO_AWS_S3_REGION` and `IDNO_AWS_S3_PATH_PREFIX`, and the `CLOUDCUBE_*` variables of the Cloudcube add-on, still work for a site that already uses them. A new site should use the settings above.
 
 `aws_key` and `aws_secret` go together: set both or neither. Neither means "use the credentials this server already has", which works only on AWS itself (an instance or container role). A service at another address always needs both.
 
@@ -66,7 +68,7 @@ The installer will not run once `configuration/config.ini` exists, so the storag
         IDNO_AWS_REGION='eu-west-1' IDNO_AWS_KEY='AKIAEXAMPLEEXAMPLE' IDNO_AWS_SECRET='example-secret-do-not-use' \
           php bin/console idno:install --upload-path='s3://example-bucket/idno/' --url=https://example.com/ ...
 
-   (Put the key and secret in the environment as your shell or deployment tool does, rather than typing them on a line that is kept in your shell's history.) For the web installer, set `IDNO_UPLOAD_PATH=s3://example-bucket/idno/`, `IDNO_AWS_REGION`, `IDNO_AWS_KEY` and `IDNO_AWS_SECRET` in the web server's or PHP's environment before you open the installer.
+   (Put the key and secret in the environment as your shell or deployment tool does, rather than typing them on a line that is kept in your shell's history.) For the web installer, set `IDNO_UPLOADPATH=s3://example-bucket/idno/`, `IDNO_AWS_REGION`, `IDNO_AWS_KEY` and `IDNO_AWS_SECRET` in the web server's or PHP's environment before you open the installer.
 2. **The installer tries the bucket before it writes anything**, and stops with the reason if it cannot be used. When it works, it writes `uploadpath = 's3://example-bucket/idno/'` into `config.ini`. It never writes your key or secret, or any other `aws_*` setting.
 3. **Add the settings to `config.ini`** (unless the web server's own environment already holds them, as it does if you set the web installer up that way), so that the site, which runs without the installer's environment, can reach the bucket:
 
@@ -90,7 +92,7 @@ Your service's documentation says which region name to use (some accept anything
 
 The same settings as environment variables, which is how you give them to the installer, and how a site set up that way keeps them:
 
-    IDNO_UPLOAD_PATH=s3://example-bucket/idno/
+    IDNO_UPLOADPATH=s3://example-bucket/idno/
     IDNO_AWS_ENDPOINT=https://objects.example.com
     IDNO_AWS_REGION=auto
     IDNO_AWS_PATH_STYLE=true
@@ -139,7 +141,7 @@ Run it from Idno's folder, as the same user as the web server (for example `sudo
         php bin/console idno:files:move --to=s3://example-bucket/idno/
 
    **It must exit with `0`.** If it does not, fix what it names and run it again, still with the site stopped. Do not go on until a run ends with `0`.
-5. **Switch.** Put these lines in `configuration/config.ini`, as the command prints them at the end (your key and secret stay where they are, if the target is on the same account and service). A site configured with the environment changes `IDNO_UPLOAD_PATH` (and drops the older `IDNO_AWS_S3_*` group) instead:
+5. **Switch.** Put these lines in `configuration/config.ini`, as the command prints them at the end (your key and secret stay where they are, if the target is on the same account and service). A site configured with the environment changes `IDNO_UPLOADPATH` (and drops the older `IDNO_AWS_S3_*` group) instead:
 
         uploadpath = 's3://example-bucket/idno/'
         aws_region = 'eu-west-1'

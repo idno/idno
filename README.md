@@ -44,7 +44,7 @@ without making the person who published wait. Add `event_queue = 'AsynchronousQu
 
     php bin/console service-event-queue
 
-[The event queue and periodic execution](https://docs.idno.co/en/latest/install/advanced/) has the systemd unit, the cron
+[Running background services](https://docs.idno.co/en/latest/install/advanced/) has the systemd unit, the cron
 line, and what to do with events that fail.
 
 More for people who run a site:

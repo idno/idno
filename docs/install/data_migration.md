@@ -49,7 +49,7 @@ If your files were already split between two folders of the upload folder (a sit
 
 ## Moving from Idno 1.x
 
-If your site runs Idno 1.x (a site hosted by `<name>.idno.co`, say), move and upgrade it in two steps: first set up the site on the new hosting from its backup as described in [Upgrading Idno](upgrade.md), then give it its new `url` with the old address in `previous_addresses` **before** you run the upgrade, so the upgrade recognises the old addresses in your posts and your members' profiles. The folder of your files in the backup is named after your old domain: put it inside `Uploads/` as it is, and set `file_path_host` to its name in `config.ini` so the upgrade looks there. If Idno hosted you, a support ticket gets you the files; the monthly backup holds the database.
+If your site runs Idno 1.x (a site hosted by `<name>.idno.co`, say), move and upgrade it in two steps: first set up the site on the new hosting from its backup as described in [Upgrading Idno](upgrade.md), then give it its new `url` with the old address in `previous_addresses` **before** you run the upgrade, so the upgrade recognizes the old addresses in your posts and your members' profiles. The folder of your files in the backup is named after your old domain: put it inside `Uploads/` as it is, and set `file_path_host` to its name in `config.ini` so the upgrade looks there. If Idno hosted you, a support ticket gets you the files; the monthly backup holds the database.
 
 ## The export and import pages
 
