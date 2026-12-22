@@ -21,11 +21,11 @@ msgstr "Niko %s"
 msgid "somewhere nearby"
 msgstr "mahali fulani karibu"
 
-#: ./Checkin.php:354
+#: ./Checkin.php:361
 msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
 msgstr "Mahali kwenye ramani panahitaji latitudo kati ya -90 na 90 na longitudo kati ya -180 na 180, kwa namba za desimali. Unaweza pia kuziacha zote mbili tupu na kuandika jina la mahali."
 
-#: ./Checkin.php:377
+#: ./Checkin.php:384
 msgid "Choose a location before saving your check-in."
 msgstr "Chagua eneo kabla ya kuhifadhi tukio lako la kuwasili."
 

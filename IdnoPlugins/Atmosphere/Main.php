@@ -223,7 +223,7 @@ class Main extends Plugin
     }
 
     /**
-     * Keep what a sync learned (a refreshed token, a new nonce, the member's series record) and whether the last write failed.
+     * Keep what a sync learned (a refreshed token, a new nonce, the member's series record, the publication record as written) and whether the last write failed.
      *
      * A sync can run for a long time, and the member may have disconnected, or been banned, while it did. So the member is read again, and only these
      * fields are written onto what is stored now, and only while the member is still connected to the same account: a disconnect is never undone by a
@@ -252,6 +252,7 @@ class Main extends Plugin
         foreach (['uri', 'cid', 'hash'] as $field) {
             $fresh->{'standardsitesync_series_' . $field} = $worked->{'standardsitesync_series_' . $field};
         }
+        $fresh->standardsitesync_publication_hash = $worked->standardsitesync_publication_hash;
         if ($edit !== null) {
             $edit($fresh);
         }

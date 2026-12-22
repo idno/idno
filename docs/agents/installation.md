@@ -123,7 +123,7 @@ There are three ways in, with one result (a configuration file, the tables, ONE 
   another user in a folder the web server cannot write, costs that lookup on every request: `SetupToken::clear()` says so and the
   listener logs one warning a process naming `rm configuration/setup-pending`; `Tests/Unit/Install/SetupGateListenerTest`); a browser whose cookie matches gets
   "Create your account" at `/_setup/` (any other page is redirected there), and its POST (name,
-  username, email, a password of at least `AdministratorDetails::PASSWORD_LENGTH` (10) characters typed
+  username, email, a password of at least `AdministratorDetails::PASSWORD_LENGTH` (`Passwords::MIN_LENGTH`, 10: the one minimum every form that sets a password uses) characters typed
   twice, the form's own token `SetupToken::fieldFor()`) creates the administrator through
   `Idno\Install\FirstAdministrator` (an interface; `Idno\Legacy\LegacyFirstAdministrator` is the
   adapter: it refuses when an administrator exists, gives the site its name, `from_email` and closed

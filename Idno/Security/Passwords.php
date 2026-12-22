@@ -29,6 +29,9 @@ final class Passwords
     /** The longest password hash() accepts, in bytes; a longer one is refused by it, and by every form that sets a password. */
     public const MAX_BYTES = 4096;
 
+    /** The fewest characters a new password may have, wherever one is chosen: the installer, registration, a reset, the account settings */
+    public const MIN_LENGTH = 10;
+
     /** How many bytes of a password a bcrypt hash made by password_hash() covers. */
     private const BCRYPT_BYTES = 72;
 

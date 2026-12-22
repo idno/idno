@@ -17,7 +17,7 @@ Open it and you see a page titled "Join" followed by the site's name.
 3. Choose a username under **Choose a username**. It becomes part of your profile's address. It can hold letters,
    numbers and underscores, for example `janedoe`, and can be up to 32 characters long.
 4. Choose a password under **Create a password**, then type it again under **Your password again**. It needs at
-   least 7 characters.
+   least 10 characters.
 5. Press **Create account**.
 
 You are signed in straight away. If the link has expired, or has been used or withdrawn, the page says so. An
@@ -54,7 +54,7 @@ people use.
 3. The next page, "Check your inbox", reads the same whether or not an account has that address. It doesn't tell
    anyone which addresses have accounts.
 4. Open the email and follow its link. The link works for three hours.
-5. Choose a new password of at least 7 characters, type it twice, and press **Save new password**.
+5. Choose a new password of at least 10 characters, type it twice, and press **Save new password**.
 6. You land on the sign-in page. Sign in with the new password. Any other place where you were signed in is signed
    out.
 

@@ -11,13 +11,13 @@
             </div>
             <div class="idno-form-field">
                 <label class="idno-label" for="reset-password">{{ t('New password') }}</label>
-                <input type="password" id="reset-password" name="password" class="idno-input" required minlength="7" autofocus
+                <input type="password" id="reset-password" name="password" class="idno-input" required minlength="{{ constant('Idno\\Security\\Passwords::MIN_LENGTH') }}" autofocus
                        autocomplete="new-password" aria-describedby="reset-password-help">
-                <p class="idno-form-help" id="reset-password-help">{{ t('At least 7 characters.') }}</p>
+                <p class="idno-form-help" id="reset-password-help">{{ t('At least %d characters.', [constant('Idno\\Security\\Passwords::MIN_LENGTH')]) }}</p>
             </div>
             <div class="idno-form-field">
                 <label class="idno-label" for="reset-password2">{{ t('Your new password again') }}</label>
-                <input type="password" id="reset-password2" name="password2" class="idno-input" required minlength="7"
+                <input type="password" id="reset-password2" name="password2" class="idno-input" required minlength="{{ constant('Idno\\Security\\Passwords::MIN_LENGTH') }}"
                        autocomplete="new-password">
             </div>
             <div class="idno-gate-actions">

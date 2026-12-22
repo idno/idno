@@ -888,7 +888,31 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
 
         $this->assertSame('sync', $this->sync()->actionFor($article));
         $this->sync()->sync($article);
-        $this->assertSame(['site.standard.document'], array_column($this->sent('com.atproto.repo.putRecord'), 'collection'));
+        $this->assertSame(['site.standard.publication', 'site.standard.document'], array_column($this->sent('com.atproto.repo.putRecord'), 'collection'));
+    }
+
+    /** Catches: a member's articles naming a publication record that was never written to their account, unless they had pressed "Sync all my posts". */
+    public function testTheFirstDocumentWritesThePublicationItNamesAndLaterOnesDoNot(): void
+    {
+        $this->connect();
+        $articles = [];
+        foreach (['One', 'Two'] as $title) {
+            $article = new \IdnoPlugins\Text\Entry();
+            $article->title = $title;
+            $article->body = '<p>Text</p>';
+            $article->setAccess('PUBLIC');
+            $article->setPublishStatus('published');
+            $this->store($article, true);
+            $articles[] = $article;
+        }
+
+        $this->sync()->sync($articles[0]);
+        $this->sync()->sync($this->storedPost((string) $articles[1]->getID()));
+
+        $this->assertSame(
+            ['site.standard.publication', 'site.standard.document', 'site.standard.document'],
+            array_column($this->sent('com.atproto.repo.putRecord'), 'collection')
+        );
     }
 
     /** A like (a type that is not written) that got a document from an earlier version has it taken away the next time it is saved. */

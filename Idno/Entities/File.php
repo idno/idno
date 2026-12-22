@@ -4,9 +4,8 @@
  * Helpers for stored files: saving an upload to the site's file store, making thumbnails, checking that a file is
  * safe to serve, and finding a file again from its id or address.
  *
- * It is not an entity. The bytes and the lookup belong to the file store (Idno\Files\FileSystem); what
- * getByID() returns is an Idno\Files\File. The methods that read properties of `$this` (getMimeType(), getURL(),
- * passThroughBytes()) are left from an earlier design and have nothing to read here.
+ * It is not an entity and is never an object. The bytes and the lookup belong to the file store (Idno\Files\FileSystem); what
+ * getByID() returns is an Idno\Files\File, which is what is read, served and deleted.
  *
  * @package    idno
  * @subpackage core
@@ -142,17 +141,20 @@ namespace Idno\Entities {
                         switch ($photo_information['mime']) {
                             case 'image/jpeg':
                                 imagejpeg($image_copy, $tmp_dir . '/' . $filename . '.jpg', 85);
-                                $thumbnail = \Idno\Entities\File::createFromFile($tmp_dir . '/' . $filename . '.jpg', "thumb_{$max_dimension}.jpg", 'image/jpeg') . '/thumb.jpg';
+                                $stored = \Idno\Entities\File::createFromFile($tmp_dir . '/' . $filename . '.jpg', "thumb_{$max_dimension}.jpg", 'image/jpeg');
+                                $thumbnail = $stored ? $stored . '/thumb.jpg' : false;
                                 @unlink($tmp_dir . '/' . $filename . '.jpg');
                                 break;
                             case 'image/png':
                                 imagepng($image_copy, $tmp_dir . '/' . $filename . '.png');
-                                $thumbnail = \Idno\Entities\File::createFromFile($tmp_dir . '/' . $filename . '.png', "thumb_{$max_dimension}.png", 'image/png') . '/thumb.png';
+                                $stored = \Idno\Entities\File::createFromFile($tmp_dir . '/' . $filename . '.png', "thumb_{$max_dimension}.png", 'image/png');
+                                $thumbnail = $stored ? $stored . '/thumb.png' : false;
                                 @unlink($tmp_dir . '/' . $filename . '.png');
                                 break;
                             case 'image/gif':
                                 imagegif($image_copy, $tmp_dir . '/' . $filename . '.gif');
-                                $thumbnail = \Idno\Entities\File::createFromFile($tmp_dir . '/' . $filename . '.gif', "thumb_{$max_dimension}.gif", 'image/gif') . '/thumb.gif';
+                                $stored = \Idno\Entities\File::createFromFile($tmp_dir . '/' . $filename . '.gif', "thumb_{$max_dimension}.gif", 'image/gif');
+                                $thumbnail = $stored ? $stored . '/thumb.gif' : false;
                                 @unlink($tmp_dir . '/' . $filename . '.gif');
                                 break;
                         }
@@ -187,7 +189,7 @@ namespace Idno\Entities {
         {
             if (file_exists($file_path) && !empty($filename)) {
                 if ($fs = \Idno\Core\Idno::site()->filesystem()) {
-                    $file = new File();
+                    $metadata = [];
 
                     // Get image filesize
                     if (self::isImage($file_path)) {
@@ -265,10 +267,11 @@ namespace Idno\Entities {
                         }
                     }
 
-                    $metadata = array(
+                    // (the width and height measured above stay)
+                    $metadata = [
                         'filename' => $filename,
                         'mime_type' => $mime_type
-                    );
+                    ] + $metadata;
 
                     if ($id = $fs->storeFile($file_path, $metadata, $metadata)) {
                         if (!$return_object) {
@@ -397,59 +400,6 @@ namespace Idno\Entities {
             $named = \Idno\Core\Idno::container()->get(\Idno\Identity\RecordResolver::class)->resolve($url, false);
 
             return $named !== null && $named->kind === \Idno\Identity\ResolvedRecord::FILE ? self::getByID($named->id) : false;
-        }
-
-        /**
-         * The MIME type recorded on the object, or `application/octet-stream` when it has none.
-         *
-         * @return string
-         */
-        function getMimeType()
-        {
-            $mime_type = $this->mime_type;
-            if (!empty($mime_type)) {
-                return $this->mime_type;
-            }
-
-            return 'application/octet-stream';
-        }
-
-        /**
-         * The public address of the file, `<site>/file/<id>/<name>`, or an empty string when the object has no id.
-         *
-         * @return string
-         */
-        function getURL()
-        {
-            if (!empty($this->_id)) {
-                return \Idno\Core\Idno::site()->config()->url . 'file/' . $this->_id . '/' . urlencode($this->filename);
-            }
-
-            return '';
-        }
-
-        /**
-         * The same as delete().
-         */
-        function remove()
-        {
-            return $this->delete();
-        }
-
-        /**
-         * Does nothing: deleting a stored file is not implemented here.
-         */
-        function delete()
-        {
-            // TODO deleting files would be good ...
-        }
-
-        /**
-         * Prints the contents of this file.
-         */
-        function passThroughBytes()
-        {
-            echo $this->getBytes();
         }
 
     }

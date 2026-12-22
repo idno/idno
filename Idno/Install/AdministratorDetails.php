@@ -12,7 +12,7 @@ use Idno\Translation\Message;
  */
 final class AdministratorDetails
 {
-    public const PASSWORD_LENGTH = 10;
+    public const PASSWORD_LENGTH = \Idno\Security\Passwords::MIN_LENGTH;
     public const HANDLE_LENGTH = 32;
 
     public readonly string $name;

@@ -260,6 +260,8 @@ final class EntitySync
             if (!$this->stillWanted((string) $entity->getID(), $client->getDid())()) {
                 return false;
             }
+            // A document names the member's publication, so that record is there first
+            self::ensurePublication($client, $user);
             $result = $client->putDocument($entity);
             Main::saveAfterSuccess($user, $client);
 
@@ -278,6 +280,20 @@ final class EntitySync
 
             return false;
         }
+    }
+
+    /**
+     * Write the member's publication record when this site has not written it to the account, or what it says of the site has changed. What was
+     * written is noted on the member (standardsitesync_publication_hash), which the caller keeps (`Main::keepSession()`).
+     */
+    public static function ensurePublication(ATProtoClient $client, User $user): void
+    {
+        $fingerprint = $client->publicationFingerprint();
+        if ($user->standardsitesync_publication_hash === $fingerprint) {
+            return;
+        }
+        $client->putPublication();
+        $user->standardsitesync_publication_hash = $fingerprint;
     }
 
     private function syncPost(ATProtoClient $client, Entity $entity, User $user, bool $skipExisting): bool

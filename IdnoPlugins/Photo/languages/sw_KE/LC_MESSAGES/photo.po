@@ -49,7 +49,7 @@ msgstr "Picha hii inaonekana kuwa na msimbo hatari, kwa hivyo haiwezi kupakiwa."
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr "Posti ya picha inahitaji picha, na hakuna iliyofika, kwa hiyo hakuna kilichohifadhiwa. Chagua picha kisha ujaribu tena."
 
-#: ./Photo.php:420
+#: ./Photo.php:422
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr "Tovuti hii haikuweza kuhifadhi \"%s\", kwa hiyo hakuna kilichohifadhiwa. Tafadhali jaribu tena."

@@ -49,7 +49,7 @@ msgstr "Cette image semble contenir du code malveillant : elle ne peut pas être
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr "Une publication photo a besoin d’une photo, et aucune n’est arrivée : rien n’a été enregistré. Choisissez une photo et réessayez."
 
-#: ./Photo.php:420
+#: ./Photo.php:422
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr "Ce site n’a pas pu stocker « %s » : rien n’a été enregistré. Veuillez réessayer."

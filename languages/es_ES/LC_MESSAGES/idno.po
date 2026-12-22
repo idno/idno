@@ -22,11 +22,11 @@ msgstr "Nuevo: %s"
 msgid "Edit %s"
 msgstr "Editar: %s"
 
-#: ./Idno/Common/Entity.php:1337
+#: ./Idno/Common/Entity.php:1341
 msgid "There was a problem syndicating."
 msgstr "Hubo un problema al difundir la publicación en otros servicios."
 
-#: ./Idno/Common/Entity.php:1649
+#: ./Idno/Common/Entity.php:1653
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "Este sitio no pudo vincular tus archivos a la publicación, así que no se guardó nada. Inténtalo de nuevo."
 
@@ -260,45 +260,45 @@ msgstr "%s menos"
 msgid "Token was generated using an a cryptographically weak algorithm, this probably means your version of OpenSSL is broken or very old."
 msgstr "El token se generó con un algoritmo criptográficamente débil; probablemente tu versión de OpenSSL esté rota o sea muy antigua."
 
-#: ./Idno/Core/Upload.php:147
+#: ./Idno/Core/Upload.php:183
 #, php-format
 msgid "Up to %s per file, %s in all."
 msgstr "Hasta %s por archivo, %s en total."
 
-#: ./Idno/Core/Upload.php:150
+#: ./Idno/Core/Upload.php:186
 #, php-format
 msgid "Up to %s."
 msgstr "Hasta %s."
 
-#: ./Idno/Core/Upload.php:198
+#: ./Idno/Core/Upload.php:234
 msgid "The file"
 msgstr "El archivo"
 
-#: ./Idno/Core/Upload.php:204
+#: ./Idno/Core/Upload.php:240
 msgid "No file arrived, so nothing was saved."
 msgstr "No llegó ningún archivo, así que no se guardó nada."
 
-#: ./Idno/Core/Upload.php:207
+#: ./Idno/Core/Upload.php:243
 #, php-format
 msgid "%s is too large: this site accepts files of up to %s. Nothing was saved."
 msgstr "%s es demasiado grande: este sitio acepta archivos de hasta %s. No se guardó nada."
 
-#: ./Idno/Core/Upload.php:210
+#: ./Idno/Core/Upload.php:246
 #, php-format
 msgid "%s is larger than this site accepts. Nothing was saved."
 msgstr "%s es más grande de lo que acepta este sitio. No se guardó nada."
 
-#: ./Idno/Core/Upload.php:213
+#: ./Idno/Core/Upload.php:249
 #, php-format
 msgid "%s did not finish uploading. Nothing was saved: please try again."
 msgstr "%s no terminó de subirse. No se guardó nada: inténtalo de nuevo."
 
-#: ./Idno/Core/Upload.php:218
+#: ./Idno/Core/Upload.php:254
 #, php-format
 msgid "This site could not store %s. Nothing was saved. The problem is with the site, not with your file: please tell its administrator."
 msgstr "Este sitio no pudo almacenar %s. No se guardó nada. El problema es del sitio, no de tu archivo: avisa a quien lo administra."
 
-#: ./Idno/Core/Upload.php:294
+#: ./Idno/Core/Upload.php:330
 #, php-format
 msgid "What you sent was larger than this site accepts at once (%s), so none of it arrived and nothing was saved. Please try again with a smaller file, or with fewer files."
 msgstr "Lo que enviaste es más grande de lo que este sitio acepta de una vez (%s), así que no llegó nada y no se guardó nada. Inténtalo de nuevo con un archivo más pequeño o con menos archivos."
@@ -521,64 +521,65 @@ msgstr "El código para restablecer la contraseña no era válido. Caducan a las
 msgid "Reset password"
 msgstr "Restablecer contraseña"
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:92
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:93
 msgid "Please enter a username and email address."
 msgstr "Escribe un nombre de usuario y una dirección de correo electrónico."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:130
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:131
 msgid "The site is busy just now, and your account was not made. Please try again in a moment."
 msgstr "El sitio está ocupado en este momento y no se creó tu cuenta. Inténtalo de nuevo en un momento."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:140
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:141
 msgid "An account can't be created with that email address."
 msgstr "No se puede crear una cuenta con esa dirección de correo electrónico."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:143
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:144
 msgid "Please create a username."
 msgstr "Crea un nombre de usuario."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:146
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:147
 msgid "Your username is too long."
 msgstr "Tu nombre de usuario es demasiado largo."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:149
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:150
 msgid "Usernames can only have letters, numbers and underscores."
 msgstr "Los nombres de usuario solo pueden tener letras, números y guiones bajos."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:152
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:153
 msgid "Unfortunately, someone is already using that username. Please choose another."
 msgstr "Lo sentimos, alguien ya usa ese nombre de usuario. Elige otro."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:155
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:156
 msgid "Hey, it looks like there's already an account with that email address. Did you forget your login?"
 msgstr "Vaya, parece que ya existe una cuenta con esa dirección de correo electrónico. ¿Has olvidado tus datos de acceso?"
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:158
-msgid "Please check that your passwords match and that your password is at least 7 characters long."
-msgstr "Comprueba que tus contraseñas coinciden y que la contraseña tiene al menos 7 caracteres."
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:160
+#, php-format
+msgid "Please check that your passwords match and that your password is at least %d characters long."
+msgstr "Comprueba que tus contraseñas coinciden y que la contraseña tiene al menos %d caracteres."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:162
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:166
 msgid "That doesn't seem like it's a valid email address."
 msgstr "Eso no parece una dirección de correo electrónico válida."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:167
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:171
 msgid "Welcome! Your account is ready, and you are an administrator of this site."
 msgstr "¡Te damos la bienvenida! Tu cuenta está lista y eres quien administra este sitio."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:168
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:172
 msgid "You've registered! You're ready to get started. Why not add a post to say hello?"
 msgstr "¡Ya te has registrado! Todo está listo para empezar. ¿Por qué no publicas algo para saludar?"
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:176
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:180
 msgid "We couldn't register you."
 msgstr "No pudimos registrarte."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:189
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:193
 #, php-format
 msgid "You're already signed in as %s. To create another account, sign out first."
 msgstr "Ya has iniciado sesión como %s. Para crear otra cuenta, cierra la sesión primero."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:254
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:258
 msgid "Create a new account"
 msgstr "Crear una cuenta nueva"
 
@@ -751,7 +752,7 @@ msgstr "Compartir"
 msgid "The %1$s profile for %2$s"
 msgstr "Perfil de %2$s en %1$s"
 
-#: ./Idno/Http/Controller/ExtensionsController.php:67
+#: ./Idno/Http/Controller/ExtensionsController.php:69
 #: ./templates/classic/admin/menu.tpl.php:3
 #: ./templates/classic/admin/plugins.tpl.php:5
 #: ./templates/default/admin/menu.html.twig:15
@@ -759,31 +760,31 @@ msgstr "Perfil de %2$s en %1$s"
 msgid "Plugins"
 msgstr "Complementos"
 
-#: ./Idno/Http/Controller/ExtensionsController.php:152
+#: ./Idno/Http/Controller/ExtensionsController.php:154
 msgid "This plugin is always on in the server's configuration, so it cannot be disabled here."
 msgstr "Este complemento está siempre activado en la configuración del servidor, así que no se puede desactivar aquí."
 
-#: ./Idno/Http/Controller/ExtensionsController.php:155
+#: ./Idno/Http/Controller/ExtensionsController.php:159
 msgid "The plugin was disabled."
 msgstr "Se desactivó el complemento."
 
-#: ./Idno/Http/Controller/ExtensionsController.php:160
+#: ./Idno/Http/Controller/ExtensionsController.php:164
 msgid "This plugin is turned off in the server's configuration, so it cannot be enabled here."
 msgstr "Este complemento está desactivado en la configuración del servidor, así que no se puede activar aquí."
 
-#: ./Idno/Http/Controller/ExtensionsController.php:163
+#: ./Idno/Http/Controller/ExtensionsController.php:167
 msgid "This plugin could not be loaded, so it cannot be enabled. The plugins page says why."
 msgstr "No se pudo cargar este complemento, así que no se puede activar. La página de complementos explica el motivo."
 
-#: ./Idno/Http/Controller/ExtensionsController.php:167
+#: ./Idno/Http/Controller/ExtensionsController.php:173
 msgid "The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged."
 msgstr "Se activó el complemento, pero no se pudieron crear los índices que declara. El sitio funciona sin ellos; el error quedó registrado."
 
-#: ./Idno/Http/Controller/ExtensionsController.php:170
+#: ./Idno/Http/Controller/ExtensionsController.php:176
 msgid "The plugin was enabled."
 msgstr "Se activó el complemento."
 
-#: ./Idno/Http/Controller/ExtensionsController.php:209
+#: ./Idno/Http/Controller/ExtensionsController.php:215
 #: ./templates/classic/admin/menu.tpl.php:4
 #: ./templates/classic/admin/themes.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:10
@@ -791,7 +792,7 @@ msgstr "Se activó el complemento."
 msgid "Themes"
 msgstr "Temas"
 
-#: ./Idno/Http/Controller/ExtensionsController.php:253
+#: ./Idno/Http/Controller/ExtensionsController.php:259
 #: ./templates/default/admin/themes.html.twig:9
 msgid "The theme is set in the server's configuration, so it cannot be changed here."
 msgstr "El tema se define en la configuración del servidor, así que no se puede cambiar aquí."
@@ -3117,8 +3118,9 @@ msgstr "Contraseña nueva"
 
 #: ./templates/default/account/password/reset.html.twig:16
 #: ./templates/default/account/register.html.twig:54
-msgid "At least 7 characters."
-msgstr "Al menos 7 caracteres."
+#, php-format
+msgid "At least %d characters."
+msgstr "Al menos %d caracteres."
 
 #: ./templates/default/account/password/reset.html.twig:19
 msgid "Your new password again"

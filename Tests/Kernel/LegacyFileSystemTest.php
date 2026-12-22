@@ -209,6 +209,22 @@ final class LegacyFileSystemTest extends IdnoTestCase
         $this->assertSame('today.txt', $file->getFilename());
     }
 
+    /** Catches: a picture's size measured at upload and then thrown away, so that nothing can lay the picture out before it has loaded. */
+    public function testAnImageIsStoredWithItsWidthAndHeight(): void
+    {
+        $path = $this->uploads . '/picture.png';
+        imagepng(imagecreatetruecolor(40, 30), $path);
+
+        $file = \Idno\Entities\File::createFromFile($path, 'picture.png', 'image/png', true);
+
+        $this->assertNotFalse($file);
+        try {
+            $this->assertSame(['filename' => 'picture.png', 'mime_type' => 'image/png', 'width' => 40, 'height' => 30], $file->metadata);
+        } finally {
+            $file->delete();
+        }
+    }
+
     public function testTheInternalFilenameIsTheAbsolutePathOnALocalUploadDirectory(): void
     {
         $filesystem = $this->filesystem();

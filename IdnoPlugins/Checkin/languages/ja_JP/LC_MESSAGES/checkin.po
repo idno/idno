@@ -21,11 +21,11 @@ msgstr "%sにチェックイン"
 msgid "somewhere nearby"
 msgstr "近くのどこか"
 
-#: ./Checkin.php:354
+#: ./Checkin.php:361
 msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
 msgstr "位置には、-90から90までの緯度と、-180から180までの経度を、小数で指定する必要があります。両方を空にして、場所だけを指定することもできます。"
 
-#: ./Checkin.php:377
+#: ./Checkin.php:384
 msgid "Choose a location before saving your check-in."
 msgstr "チェックインを保存する前に場所を選んでください。"
 

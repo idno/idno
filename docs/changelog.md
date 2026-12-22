@@ -12,6 +12,11 @@ December 21, 2026
 
 The first release candidate of Idno 2.0. Read [Upgrading Idno](install/upgrade.md) before you move a 1.x site to it.
 
+* A new password needs at least 10 characters wherever one is chosen: registration, a password reset and the account settings now ask for what the installer always did (they accepted 7). Passwords people already have keep working. For plugin authors: the number is `Idno\Security\Passwords::MIN_LENGTH`, and a listener of `user/password/checkstrength` can still change the answer.
+* AT Protocol: the first article written to a member's account also writes the publication record it belongs to, and the record is written again when the site's name, description or address changes. Before, only **Sync all my posts** wrote it.
+* An uploaded picture is stored with its width and height (they were measured and then dropped), and a thumbnail that could not be stored is no thumbnail instead of a broken address.
+* A fatal PHP error on PHP 8.5 shows the site's error page (the page came back empty).
+* Text with a long word in it no longer carries a stray `</wbr>` in its HTML (some systems' XML library wrote one).
 * A photo is stored under a random name instead of the name it had on your device, so that name is no longer part of the picture's public address, and two photos of one post with the same name each keep their own thumbnail. Photos already on the site keep their addresses.
 * The `.htaccess` that comes with Idno is written for Apache 2.4 (`Require all denied`), so a new site on Apache 2.4 works without `mod_access_compat` or copying a file. Apache 2.2 is no longer supported; `warmup/webserver-configs/htaccess-2.4.dist` is gone, and `htaccess.dist` is the one sample.
 * `IDNO_DATABASE_URL`, `IDNO_UPLOAD_PATH` and the `IDNO_AWS_S3_*` variables work where PHP leaves `$_ENV` empty (its production settings, the Docker image): they are read from the server's environment too.

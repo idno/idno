@@ -812,15 +812,7 @@ final class ATProtoClient
      */
     public function putPublication(): array
     {
-        $siteConfig = \Idno\Core\Idno::site()->config();
-
-        $record = [
-            '$type'       => 'site.standard.publication',
-            'url'         => $siteConfig->getDisplayURL(),
-            'name'        => $siteConfig->getTitle(),
-            'description' => $siteConfig->getDescription(),
-            'createdAt'   => date(\DateTime::RFC3339),
-        ];
+        $record = self::publicationValues() + ['createdAt' => date(\DateTime::RFC3339)];
 
         return $this->xrpcPost('com.atproto.repo.putRecord', [
             'repo'       => $this->session['did'],
@@ -828,6 +820,30 @@ final class ATProtoClient
             'rkey'       => 'self',
             'record'     => $record,
         ]);
+    }
+
+    /**
+     * What stands for the publication record as it would be written to this account now: it changes when the site's address, name or description
+     * does, or the account is another one. A caller keeps it to know whether the record has to be written again.
+     */
+    public function publicationFingerprint(): string
+    {
+        return hash('sha256', (string) json_encode([$this->session['did'] ?? null, self::publicationValues()]));
+    }
+
+    /**
+     * @return array<string, mixed> what the publication record says of the site
+     */
+    private static function publicationValues(): array
+    {
+        $siteConfig = \Idno\Core\Idno::site()->config();
+
+        return [
+            '$type'       => 'site.standard.publication',
+            'url'         => $siteConfig->getDisplayURL(),
+            'name'        => $siteConfig->getTitle(),
+            'description' => $siteConfig->getDescription(),
+        ];
     }
 
     /**

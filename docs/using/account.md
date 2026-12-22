@@ -36,7 +36,7 @@ Choose **Settings** in the navigation. The page, "Account Settings", has these f
 | **Your name** | The same name as on your profile. |
 | **Your email address** | Used for account recovery and communications. |
 | **Your current password** | Needed only to change your email address or your password. |
-| **Your new password** | Leave it blank to keep your current one. A new one needs at least 7 characters. |
+| **Your new password** | Leave it blank to keep your current one. A new one needs at least 10 characters. |
 | **Your timezone** | The time zone your event form starts with. |
 
 Press **Save updates**. The page says "Your details were saved." or tells you what it couldn't do, for example that

@@ -804,7 +804,7 @@ namespace Idno\Entities {
         }
 
         /**
-         * Check that a new password is strong enough to accept. The default rule is at least seven characters;
+         * Check that a new password is strong enough to accept. The default rule is at least `Passwords::MIN_LENGTH` characters;
          * a listener of `user/password/checkstrength` can change the answer. A password longer than the hasher
          * can store is always refused.
          *
@@ -817,7 +817,7 @@ namespace Idno\Entities {
             $default = false;
 
             // Default "base" password validation
-            if (strlen($password) >= 7) {
+            if (strlen($password) >= \Idno\Security\Passwords::MIN_LENGTH) {
                 $default = true;
             }
 

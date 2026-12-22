@@ -98,12 +98,12 @@ msgid "Remove this webhook"
 msgstr "이 웹훅 제거"
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:73
-#: ./templates/default/webhooks/admin/home.html.twig:52
+#: ./templates/default/webhooks/admin/home.html.twig:51
 msgid "Add another webhook"
 msgstr "웹훅 추가"
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:77
-#: ./templates/default/webhooks/admin/home.html.twig:58
+#: ./templates/default/webhooks/admin/home.html.twig:57
 msgid "Save webhooks"
 msgstr "웹훅 저장"
 

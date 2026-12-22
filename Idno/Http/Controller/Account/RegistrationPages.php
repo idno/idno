@@ -8,6 +8,7 @@ use Idno\Http\Page\PageContext;
 use Idno\Http\Page\PageRenderer;
 use Idno\Http\Page\SessionMessages;
 use Idno\Http\Page\SiteAddresses;
+use Idno\Security\Passwords;
 use Idno\Templating\TemplateTranslation;
 use Idno\Translation\TranslatedText;
 use Symfony\Component\HttpFoundation\Response;
@@ -155,7 +156,10 @@ final class RegistrationPages
                     $this->error("Hey, it looks like there's already an account with that email address. Did you forget your login?");
                 }
                 if (!$this->registrations->passwordIsStrong($password) || $password !== $password2) {
-                    $this->error('Please check that your passwords match and that your password is at least 7 characters long.');
+                    $this->messages->addError($this->translation->translate(
+                        'Please check that your passwords match and that your password is at least %d characters long.',
+                        [Passwords::MIN_LENGTH]
+                    ));
                 }
             }
         } else {

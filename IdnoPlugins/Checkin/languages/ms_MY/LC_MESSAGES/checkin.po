@@ -21,11 +21,11 @@ msgstr "Daftar masuk di %s"
 msgid "somewhere nearby"
 msgstr "di suatu tempat berdekatan"
 
-#: ./Checkin.php:354
+#: ./Checkin.php:361
 msgid "The position needs a latitude between -90 and 90 and a longitude between -180 and 180, as decimal numbers. You can also leave both empty and give the place."
 msgstr "Kedudukan memerlukan latitud antara -90 dengan 90 dan longitud antara -180 dengan 180, sebagai nombor perpuluhan. Anda juga boleh membiarkan kedua-duanya kosong dan memberikan tempat."
 
-#: ./Checkin.php:377
+#: ./Checkin.php:384
 msgid "Choose a location before saving your check-in."
 msgstr "Pilih lokasi sebelum menyimpan daftar masuk anda."
 

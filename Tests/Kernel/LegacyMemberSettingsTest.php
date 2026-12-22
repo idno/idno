@@ -98,18 +98,18 @@ final class LegacyMemberSettingsTest extends PrivateSiteTestCase
         $this->assertSame(['taken' => false, 'taken in capitals' => false, 'odd' => false, 'empty' => false, 'free' => true], $out);
     }
 
-    /** Catches: the site's password rule (seven characters, the listeners' veto, the limit of what can be stored) not being the one asked. */
+    /** Catches: the site's password rule (a minimum length, the listeners' veto, the limit of what can be stored) not being the one asked. */
     public function testWhetherAPasswordIsStrongEnough(): void
     {
         $out = $this->runInSite(self::SEED . <<<'PHP'
         return [
-            'short' => $settings->passwordIsStrong('abcdef'),
-            'seven' => $settings->passwordIsStrong('abcdefg'),
+            'short' => $settings->passwordIsStrong(str_repeat('a', \Idno\Security\Passwords::MIN_LENGTH - 1)),
+            'long enough' => $settings->passwordIsStrong(str_repeat('a', \Idno\Security\Passwords::MIN_LENGTH)),
             'too long' => $settings->passwordIsStrong(str_repeat('a', 5000)),
         ];
         PHP);
 
-        $this->assertSame(['short' => false, 'seven' => true, 'too long' => false], $out);
+        $this->assertSame(['short' => false, 'long enough' => true, 'too long' => false], $out);
     }
 
     /**

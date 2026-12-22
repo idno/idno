@@ -706,15 +706,15 @@ final class PasswordResetAnswersTest extends SignInSiteCase
             $this->assertTrue($this->signsIn('bob', self::PASSWORD), 'empty passwords change nothing');
 
             $this->arm();
-            $this->post(['answer' => 'reset-post-short'], $path, self::reset(['password' => 'abc123', 'password2' => 'abc123']));
+            $this->post(['answer' => 'reset-post-short'], $path, self::reset(['password' => 'abc123456', 'password2' => 'abc123456']));
             $this->assertTrue($this->signsIn('bob', self::PASSWORD));
 
             $this->arm();
-            $this->post(['answer' => 'reset-post-seven-characters', 'then' => 'reset-post-seven-characters-then'], $path, self::reset(['password' => 'abc1234', 'password2' => 'abc1234']));
-            $this->assertTrue($this->signsIn('bob', 'abc1234'), 'seven characters are strong enough');
+            $this->post(['answer' => 'reset-post-shortest-password', 'then' => 'reset-post-shortest-password-then'], $path, self::reset(['password' => 'abc1234567', 'password2' => 'abc1234567']));
+            $this->assertTrue($this->signsIn('bob', 'abc1234567'), 'the shortest password allowed is strong enough');
 
             $this->arm();
-            $this->post(['answer' => 'reset-post-spaces-only'], $path, self::reset(['password' => '        ', 'password2' => '        ']));
+            $this->post(['answer' => 'reset-post-spaces-only'], $path, self::reset(['password' => '            ', 'password2' => '            ']));
         });
     }
 

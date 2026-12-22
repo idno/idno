@@ -49,7 +49,7 @@ msgstr "Esta imagen parece contener código malicioso, por lo que no se puede su
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr "Una publicación de foto necesita una foto, y no llegó ninguna, así que no se guardó nada. Elige una foto e inténtalo de nuevo."
 
-#: ./Photo.php:420
+#: ./Photo.php:422
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr "Este sitio no pudo almacenar \"%s\", así que no se guardó nada. Inténtalo de nuevo."

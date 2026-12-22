@@ -612,10 +612,10 @@ final class RegistrationAnswersTest extends SignInSiteCase
             $this->refused(['answer' => 'register-post-invalid-email', 'user' => 'register-post-invalid-email-user'], ['email' => 'not-an-address'], false);
             $this->refused(['answer' => 'register-post-empty-email'], ['email' => ''], false);
             $this->refused(['answer' => 'register-post-no-handle-and-no-email'], ['handle' => '', 'email' => ''], false);
-            $this->refused(['answer' => 'register-post-short-password'], ['password' => 'six-pw', 'password2' => 'six-pw'], false);
-            $this->refused(['answer' => 'register-post-seven-character-password', 'then' => 'register-post-seven-character-password-then', 'after' => 'register-post-seven-character-password-after', 'user' => 'register-post-seven-character-password-user', 'admin' => 'register-post-seven-character-password-admin'], ['password' => 'sevenpw', 'password2' => 'sevenpw'], true);
+            $this->refused(['answer' => 'register-post-short-password'], ['password' => 'nine-char', 'password2' => 'nine-char'], false);
+            $this->refused(['answer' => 'register-post-shortest-password', 'then' => 'register-post-shortest-password-then', 'after' => 'register-post-shortest-password-after', 'user' => 'register-post-shortest-password-user', 'admin' => 'register-post-shortest-password-admin'], ['password' => 'ten-chars!', 'password2' => 'ten-chars!'], true);
             $this->refused(['answer' => 'register-post-empty-passwords'], ['password' => '', 'password2' => ''], false);
-            $this->refused(['answer' => 'register-post-blank-passwords'], ['password' => '       ', 'password2' => '       '], false);
+            $this->refused(['answer' => 'register-post-blank-passwords'], ['password' => '            ', 'password2' => '            '], false);
             $this->refused(['answer' => 'register-post-no-second-password'], ['password2' => ''], false);
             $this->refused(['answer' => 'register-post-no-name', 'then' => 'register-post-no-name-then', 'after' => 'register-post-no-name-after', 'user' => 'register-post-no-name-user', 'admin' => 'register-post-no-name-admin'], ['name' => ''], true);
             $this->refused(['answer' => 'register-post-every-fault-at-once'], ['handle' => 'bob/!', 'email' => 'bob@example.com', 'password' => 'x', 'password2' => 'y'], false);
@@ -858,7 +858,7 @@ final class RegistrationAnswersTest extends SignInSiteCase
             $this->assertSame(['user/password/checkstrength'], $this->events(), 'a blocked address');
             $this->register(['password2' => 'another-passphrase-1'] + self::dana());
             $this->assertSame(['user/password/checkstrength'], $this->events(), 'passwords that differ');
-            $this->register(['password' => 'six-pw', 'password2' => 'six-pw'] + self::dana());
+            $this->register(['password' => 'nine-char', 'password2' => 'nine-char'] + self::dana());
             $this->assertSame(['user/password/checkstrength', 'user/password/checkstrength'], $this->events(), 'a short password');
 
             // a listener that finds the password too weak, and one that vetoes the registration

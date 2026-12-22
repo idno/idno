@@ -98,12 +98,12 @@ msgid "Remove this webhook"
 msgstr "Ondoa Webhook hii"
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:73
-#: ./templates/default/webhooks/admin/home.html.twig:52
+#: ./templates/default/webhooks/admin/home.html.twig:51
 msgid "Add another webhook"
 msgstr "Ongeza Webhook nyingine"
 
 #: ./templates/classic/webhooks/admin/home.tpl.php:77
-#: ./templates/default/webhooks/admin/home.html.twig:58
+#: ./templates/default/webhooks/admin/home.html.twig:57
 msgid "Save webhooks"
 msgstr "Hifadhi Webhooks"
 

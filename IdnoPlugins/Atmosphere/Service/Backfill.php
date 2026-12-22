@@ -70,6 +70,7 @@ final class Backfill
         try {
             $client = new ATProtoClient($session);
             $client->putPublication();
+            $user->standardsitesync_publication_hash = $client->publicationFingerprint();
             Main::saveAfterSuccess($user, $client);
         } catch (\Exception $e) {
             $this->failures->record('Failed to create publication for backfill', $e, $user, $client);

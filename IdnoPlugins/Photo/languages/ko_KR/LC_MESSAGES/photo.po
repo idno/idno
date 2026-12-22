@@ -49,7 +49,7 @@ msgstr "이 이미지에 악성 코드가 포함된 것 같아 업로드할 수 
 msgid "A photo post needs a photo, and none arrived, so nothing was saved. Choose a photo and try again."
 msgstr "사진 게시물에는 사진이 필요한데 받은 사진이 없어서 아무것도 저장하지 않았어요. 사진을 선택하고 다시 시도해 주세요."
 
-#: ./Photo.php:420
+#: ./Photo.php:422
 #, php-format
 msgid "This site could not store \"%s\", so nothing was saved. Please try again."
 msgstr "이 사이트에서 \"%s\" 파일을 저장하지 못해서 아무것도 저장하지 않았어요. 다시 시도해 주세요."

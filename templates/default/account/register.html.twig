@@ -49,14 +49,14 @@
 
             <div class="idno-form-field">
                 <label class="idno-label" for="register-password">{{ t('Create a password') }}</label>
-                <input type="password" id="register-password" name="password" class="idno-input" required minlength="7"
+                <input type="password" id="register-password" name="password" class="idno-input" required minlength="{{ constant('Idno\\Security\\Passwords::MIN_LENGTH') }}"
                        autocomplete="new-password" aria-describedby="register-password-help">
-                <p class="idno-form-help" id="register-password-help">{{ t('At least 7 characters.') }}</p>
+                <p class="idno-form-help" id="register-password-help">{{ t('At least %d characters.', [constant('Idno\\Security\\Passwords::MIN_LENGTH')]) }}</p>
             </div>
 
             <div class="idno-form-field">
                 <label class="idno-label" for="register-password2">{{ t('Your password again') }}</label>
-                <input type="password" id="register-password2" name="password2" class="idno-input" required minlength="7" autocomplete="new-password">
+                <input type="password" id="register-password2" name="password2" class="idno-input" required minlength="{{ constant('Idno\\Security\\Passwords::MIN_LENGTH') }}" autocomplete="new-password">
             </div>
 
             {{ idno_include('forms/input/captcha', {action: '/account/register'}) }}

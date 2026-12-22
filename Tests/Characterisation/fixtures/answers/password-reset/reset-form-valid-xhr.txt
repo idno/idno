@@ -130,13 +130,13 @@ Reset Test Site
 </div>
 <div class="idno-form-field">
 <label class="idno-label" for="reset-password">New password</label>
-<input type="password" id="reset-password" name="password" class="idno-input" required minlength="7" autofocus
+<input type="password" id="reset-password" name="password" class="idno-input" required minlength="10" autofocus
                        autocomplete="new-password" aria-describedby="reset-password-help">
-<p class="idno-form-help" id="reset-password-help">At least 7 characters.</p>
+<p class="idno-form-help" id="reset-password-help">At least 10 characters.</p>
 </div>
 <div class="idno-form-field">
 <label class="idno-label" for="reset-password2">Your new password again</label>
-<input type="password" id="reset-password2" name="password2" class="idno-input" required minlength="7"
+<input type="password" id="reset-password2" name="password2" class="idno-input" required minlength="10"
                        autocomplete="new-password">
 </div>
 <div class="idno-gate-actions">

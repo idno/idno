@@ -22,11 +22,11 @@ msgstr "%s baharu"
 msgid "Edit %s"
 msgstr "Sunting %s"
 
-#: ./Idno/Common/Entity.php:1337
+#: ./Idno/Common/Entity.php:1341
 msgid "There was a problem syndicating."
 msgstr "Terdapat masalah semasa menyebarkan ke perkhidmatan lain."
 
-#: ./Idno/Common/Entity.php:1649
+#: ./Idno/Common/Entity.php:1653
 msgid "This site could not tie your files to the post, so nothing was saved. Please try again."
 msgstr "Laman ini tidak dapat memaut fail anda kepada hantaran, jadi tiada apa yang disimpan. Sila cuba lagi."
 
@@ -258,45 +258,45 @@ msgstr "%s ke belakang"
 msgid "Token was generated using an a cryptographically weak algorithm, this probably means your version of OpenSSL is broken or very old."
 msgstr "Token dijana menggunakan algoritma yang lemah dari segi kriptografi, ini mungkin bermakna versi OpenSSL anda rosak atau sangat lama."
 
-#: ./Idno/Core/Upload.php:147
+#: ./Idno/Core/Upload.php:183
 #, php-format
 msgid "Up to %s per file, %s in all."
 msgstr "Sehingga %s setiap fail, %s kesemuanya."
 
-#: ./Idno/Core/Upload.php:150
+#: ./Idno/Core/Upload.php:186
 #, php-format
 msgid "Up to %s."
 msgstr "Sehingga %s."
 
-#: ./Idno/Core/Upload.php:198
+#: ./Idno/Core/Upload.php:234
 msgid "The file"
 msgstr "Fail itu"
 
-#: ./Idno/Core/Upload.php:204
+#: ./Idno/Core/Upload.php:240
 msgid "No file arrived, so nothing was saved."
 msgstr "Tiada fail diterima, jadi tiada apa-apa disimpan."
 
-#: ./Idno/Core/Upload.php:207
+#: ./Idno/Core/Upload.php:243
 #, php-format
 msgid "%s is too large: this site accepts files of up to %s. Nothing was saved."
 msgstr "%s terlalu besar: tapak ini menerima fail sehingga %s. Tiada apa-apa disimpan."
 
-#: ./Idno/Core/Upload.php:210
+#: ./Idno/Core/Upload.php:246
 #, php-format
 msgid "%s is larger than this site accepts. Nothing was saved."
 msgstr "%s lebih besar daripada yang diterima oleh tapak ini. Tiada apa-apa disimpan."
 
-#: ./Idno/Core/Upload.php:213
+#: ./Idno/Core/Upload.php:249
 #, php-format
 msgid "%s did not finish uploading. Nothing was saved: please try again."
 msgstr "%s tidak selesai dimuat naik. Tiada apa-apa disimpan: sila cuba lagi."
 
-#: ./Idno/Core/Upload.php:218
+#: ./Idno/Core/Upload.php:254
 #, php-format
 msgid "This site could not store %s. Nothing was saved. The problem is with the site, not with your file: please tell its administrator."
 msgstr "Tapak ini tidak dapat menyimpan %s. Tiada apa-apa disimpan. Masalahnya ada pada tapak, bukan fail anda: sila maklumkan kepada pentadbirnya."
 
-#: ./Idno/Core/Upload.php:294
+#: ./Idno/Core/Upload.php:330
 #, php-format
 msgid "What you sent was larger than this site accepts at once (%s), so none of it arrived and nothing was saved. Please try again with a smaller file, or with fewer files."
 msgstr "Apa yang anda hantar lebih besar daripada yang diterima oleh tapak ini sekali gus (%s), jadi tiada satu pun yang sampai dan tiada apa-apa disimpan. Sila cuba lagi dengan fail yang lebih kecil, atau lebih sedikit fail."
@@ -519,64 +519,65 @@ msgstr "Kod tetapan semula kata laluan tidak sah. Kod ini tamat tempoh selepas t
 msgid "Reset password"
 msgstr "Tetapkan semula kata laluan"
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:92
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:93
 msgid "Please enter a username and email address."
 msgstr "Sila masukkan nama pengguna dan alamat e-mel."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:130
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:131
 msgid "The site is busy just now, and your account was not made. Please try again in a moment."
 msgstr "Tapak sedang sibuk sekarang, dan akaun anda tidak dibuat. Sila cuba lagi sebentar lagi."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:140
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:141
 msgid "An account can't be created with that email address."
 msgstr "Akaun tidak boleh dibuat dengan alamat e-mel itu."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:143
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:144
 msgid "Please create a username."
 msgstr "Sila buat nama pengguna."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:146
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:147
 msgid "Your username is too long."
 msgstr "Nama pengguna anda terlalu panjang."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:149
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:150
 msgid "Usernames can only have letters, numbers and underscores."
 msgstr "Nama pengguna hanya boleh mengandungi huruf, nombor dan garis bawah."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:152
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:153
 msgid "Unfortunately, someone is already using that username. Please choose another."
 msgstr "Malangnya, seseorang sudah menggunakan nama pengguna itu. Sila pilih yang lain."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:155
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:156
 msgid "Hey, it looks like there's already an account with that email address. Did you forget your login?"
 msgstr "Hei, nampaknya sudah ada akaun dengan alamat e-mel itu. Adakah anda terlupa maklumat log masuk anda?"
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:158
-msgid "Please check that your passwords match and that your password is at least 7 characters long."
-msgstr "Sila semak bahawa kata laluan anda sepadan dan sekurang-kurangnya 7 aksara."
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:160
+#, php-format
+msgid "Please check that your passwords match and that your password is at least %d characters long."
+msgstr "Sila semak bahawa kata laluan anda sepadan dan sekurang-kurangnya %d aksara."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:162
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:166
 msgid "That doesn't seem like it's a valid email address."
 msgstr "Itu nampaknya bukan alamat e-mel yang sah."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:167
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:171
 msgid "Welcome! Your account is ready, and you are an administrator of this site."
 msgstr "Selamat datang! Akaun anda sudah sedia, dan anda ialah pentadbir tapak ini."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:168
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:172
 msgid "You've registered! You're ready to get started. Why not add a post to say hello?"
 msgstr "Anda telah mendaftar! Anda sudah bersedia untuk bermula. Mengapa tidak menambah siaran untuk menyapa?"
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:176
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:180
 msgid "We couldn't register you."
 msgstr "Kami tidak dapat mendaftarkan anda."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:189
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:193
 #, php-format
 msgid "You're already signed in as %s. To create another account, sign out first."
 msgstr "Anda sudah log masuk sebagai %s. Untuk membuat akaun lain, log keluar dahulu."
 
-#: ./Idno/Http/Controller/Account/RegistrationPages.php:254
+#: ./Idno/Http/Controller/Account/RegistrationPages.php:258
 msgid "Create a new account"
 msgstr "Buat akaun baharu"
 
@@ -748,7 +749,7 @@ msgstr "Kongsi"
 msgid "The %1$s profile for %2$s"
 msgstr "Profil %2$s di %1$s"
 
-#: ./Idno/Http/Controller/ExtensionsController.php:67
+#: ./Idno/Http/Controller/ExtensionsController.php:69
 #: ./templates/classic/admin/menu.tpl.php:3
 #: ./templates/classic/admin/plugins.tpl.php:5
 #: ./templates/default/admin/menu.html.twig:15
@@ -756,31 +757,31 @@ msgstr "Profil %2$s di %1$s"
 msgid "Plugins"
 msgstr "Pemalam"
 
-#: ./Idno/Http/Controller/ExtensionsController.php:152
+#: ./Idno/Http/Controller/ExtensionsController.php:154
 msgid "This plugin is always on in the server's configuration, so it cannot be disabled here."
 msgstr "Pemalam ini sentiasa aktif dalam konfigurasi pelayan, jadi ia tidak boleh dinyahaktifkan di sini."
 
-#: ./Idno/Http/Controller/ExtensionsController.php:155
+#: ./Idno/Http/Controller/ExtensionsController.php:159
 msgid "The plugin was disabled."
 msgstr "Pemalam telah dinyahaktifkan."
 
-#: ./Idno/Http/Controller/ExtensionsController.php:160
+#: ./Idno/Http/Controller/ExtensionsController.php:164
 msgid "This plugin is turned off in the server's configuration, so it cannot be enabled here."
 msgstr "Pemalam ini dimatikan dalam konfigurasi pelayan, jadi ia tidak boleh diaktifkan di sini."
 
-#: ./Idno/Http/Controller/ExtensionsController.php:163
+#: ./Idno/Http/Controller/ExtensionsController.php:167
 msgid "This plugin could not be loaded, so it cannot be enabled. The plugins page says why."
 msgstr "Pemalam ini tidak dapat dimuatkan, jadi ia tidak boleh diaktifkan. Halaman pemalam menyatakan sebabnya."
 
-#: ./Idno/Http/Controller/ExtensionsController.php:167
+#: ./Idno/Http/Controller/ExtensionsController.php:173
 msgid "The plugin was enabled, but the indexes it declares could not be created. The site works without them; the error was logged."
 msgstr "Pemalam telah diaktifkan, tetapi indeks yang diisytiharkannya tidak dapat dibuat. Tapak berfungsi tanpanya; ralat telah dilog."
 
-#: ./Idno/Http/Controller/ExtensionsController.php:170
+#: ./Idno/Http/Controller/ExtensionsController.php:176
 msgid "The plugin was enabled."
 msgstr "Pemalam telah diaktifkan."
 
-#: ./Idno/Http/Controller/ExtensionsController.php:209
+#: ./Idno/Http/Controller/ExtensionsController.php:215
 #: ./templates/classic/admin/menu.tpl.php:4
 #: ./templates/classic/admin/themes.tpl.php:4
 #: ./templates/default/admin/menu.html.twig:10
@@ -788,7 +789,7 @@ msgstr "Pemalam telah diaktifkan."
 msgid "Themes"
 msgstr "Tema"
 
-#: ./Idno/Http/Controller/ExtensionsController.php:253
+#: ./Idno/Http/Controller/ExtensionsController.php:259
 #: ./templates/default/admin/themes.html.twig:9
 msgid "The theme is set in the server's configuration, so it cannot be changed here."
 msgstr "Tema ditetapkan dalam konfigurasi pelayan, jadi ia tidak boleh ditukar di sini."
@@ -3107,8 +3108,9 @@ msgstr "Kata laluan baharu"
 
 #: ./templates/default/account/password/reset.html.twig:16
 #: ./templates/default/account/register.html.twig:54
-msgid "At least 7 characters."
-msgstr "Sekurang-kurangnya 7 aksara."
+#, php-format
+msgid "At least %d characters."
+msgstr "Sekurang-kurangnya %d aksara."
 
 #: ./templates/default/account/password/reset.html.twig:19
 msgid "Your new password again"
