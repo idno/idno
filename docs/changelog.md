@@ -6,9 +6,11 @@ The project was called Known from 2014 until version 1.6.4, so older entries des
 Every release since 1.2.2 also has notes, with links to each pull request, on the
 [GitHub releases page](https://github.com/idno/idno/releases).
 
-Unreleased
-----------
-These changes are on the `dev` branch and will be part of the next release.
+2.0.0-rc1
+---------
+December 21, 2026
+
+The first release candidate of Idno 2.0. Read [Upgrading Idno](install/upgrade.md) before you move a 1.x site to it.
 
 * The `.htaccess` that comes with Idno is written for Apache 2.4 (`Require all denied`), so a new site on Apache 2.4 works without `mod_access_compat` or copying a file. Apache 2.2 is no longer supported; `warmup/webserver-configs/htaccess-2.4.dist` is gone, and `htaccess.dist` is the one sample.
 * `IDNO_DATABASE_URL`, `IDNO_UPLOAD_PATH` and the `IDNO_AWS_S3_*` variables work where PHP leaves `$_ENV` empty (its production settings, the Docker image): they are read from the server's environment too.
