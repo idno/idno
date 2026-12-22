@@ -74,9 +74,7 @@ Two more variables are read in a different way:
   `mysql://idno:secret@db.example.com:3306/idno` or `sqlite:///data/idno.sqlite`.
 - `IDNO_UPLOAD_PATH` sets `uploadpath`.
 
-These are read from PHP's `$_ENV`, which PHP only fills when its `variables_order` setting includes `E`. Many PHP
-installations leave it out. If yours does, set `IDNO_DBNAME`, `IDNO_DBUSER` and the others one by one, and use
-`IDNO_UPLOADPATH` instead of `IDNO_UPLOAD_PATH`. The settings for files in object storage have variables of their own;
+The settings for files in object storage have variables of their own;
 see [Keeping files in object storage](object_storage.md).
 
 ### Variables that are not settings

@@ -26,18 +26,11 @@ its data to MySQL, MariaDB or SQLite with `php bin/console idno:import:mongo` (s
 
 Idno is installed at the top of a domain or subdomain, such as `notes.example.com`. The web installer checks for this and will not go on from a folder of a domain.
 
-## Apache 2.4
+## Apache
 
-The `.htaccess` file that comes with Idno is written for Apache 2.2 (it uses `Order` and `Deny from all`). On Apache 2.4
-you have two choices:
+Idno needs Apache 2.4 or later with `mod_rewrite`, and `AllowOverride All` for the folder it is installed in.
 
-* Install and enable [mod_access_compat](http://httpd.apache.org/docs/2.4/mod/mod_access_compat.html), which makes the
-  file work as it is.
-* Or replace `.htaccess` with the Apache 2.4 version, which does the same with `Require all denied`:
-
-        cp warmup/webserver-configs/htaccess-2.4.dist .htaccess
-
-Either way, keep the file: besides sending every address to `index.php`, it stops the web server handing out
+Keep the `.htaccess` file that comes with Idno: besides sending every address to `index.php`, it stops the web server handing out
 `configuration/`, `data/`, `Uploads/` and other folders that must stay private.
 
 ## PHP extensions

@@ -24,7 +24,7 @@ compiled style sheets and scripts are part of the repository, so nothing else ne
 
 1. Upload the Idno folder's contents (see "Getting the files") to the folder your domain or subdomain points at. Idno has to be at the top of a domain or subdomain (`notes.example.com`), not in a folder of one (`example.com/notes`). Make sure the hidden file `.htaccess` is uploaded too.
 2. In your hosting control panel, switch on HTTPS for the domain (often called "SSL" or "Let's Encrypt") and choose PHP 8.4 or later.
-3. Open `https://your-domain/` in your browser and follow the steps. If the first page says a folder cannot be written to, open that folder's permissions in the file manager and allow the owner and the group to write. If every address answers "Internal Server Error" instead, your host probably runs Apache 2.4 without `mod_access_compat`: see [Apache 2.4](requirements.md#apache-24).
+3. Open `https://your-domain/` in your browser and follow the steps. If the first page says a folder cannot be written to, open that folder's permissions in the file manager and allow the owner and the group to write.
 
 You do not need to create a database unless you want to use MySQL or MariaDB: the installer's first choice keeps the site in a file on your server.
 
@@ -107,7 +107,7 @@ Every `config.ini` setting can be an environment variable named `IDNO_` plus the
 For the on-or-off settings (`debug`, `walled_garden`, `open_registration`, `single_user` and the like), a variable whose whole value is `true`, `on` or `yes` turns the setting on, and `false`, `off`, `no` or `none` turns it off, in any letter case, as the same words do in `config.ini`. So `IDNO_DEBUG=false` turns debugging off. Any other value is text, exactly as you set it, and so is the value of every setting that is not on or off (the title, the database name, the site's address, lists, passwords), so a password of `off` stays `off`.
 
 
-`IDNO_DATABASE_URL` (for example `mysql://user:password@host:3306/dbname`, or `sqlite:///data/idno.sqlite`) gives the database in one variable. PHP passes it on only when its `variables_order` setting includes `E`, which many installations leave out; the separate variables above always work (see [the configuration reference](config.md#environment-variables)). A site whose environment names a database is installed: it needs no configuration file, and the web installer is not offered. Create the tables and the administrator as above (`idno:upgrade`, then `idno:admin:create`; the password can come from a file or standard input, see [Command line installation](cliinstaller.md)).
+`IDNO_DATABASE_URL` (for example `mysql://user:password@host:3306/dbname`, or `sqlite:///data/idno.sqlite`) gives the database in one variable. A site whose environment names a database is installed: it needs no configuration file, and the web installer is not offered. Create the tables and the administrator as above (`idno:upgrade`, then `idno:admin:create`; the password can come from a file or standard input, see [Command line installation](cliinstaller.md)).
 
 ### If you're using SQLite
 
