@@ -222,6 +222,8 @@ namespace IdnoPlugins\ActivityPub\Tests {
                 $body = str_replace('"Follow"', '"Follow" ', $body);
             }
             $request = self::inboxRequest('POST', $origin . $prefix . '/inbox', $headers + ['content-type' => 'application/activity+json'], $body, $server);
+            // (the request is answered in this process, as ActivityPub and as a signed request: what it leaves on the site the tests share is put back)
+            $templateType = \Idno\Core\Idno::site()->template()->getTemplateType();
 
             try {
                 $response = \Idno\Core\Idno::container()->get('http_kernel')->handle($request);
@@ -239,6 +241,8 @@ namespace IdnoPlugins\ActivityPub\Tests {
                 }
             } finally {
                 ActivityPubFollower::removeByActor(self::$actor);
+                \Idno\Core\Idno::site()->template()->setTemplateType($templateType);
+                \Idno\Core\Idno::site()->session()->resetStatelessAuthentication();
             }
         }
 

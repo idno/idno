@@ -7,6 +7,8 @@ namespace Tests\Pages {
 
         function testFeedLoadsAndIsValid()
         {
+            // (a site with no administrator yet answers every address with its "being set up" page: the feed is asked of a site that has one)
+            $this->admin();
             $output = [];
             exec("curl -L --silent '".\Idno\Core\Idno::site()->config()->getDisplayURL()."?_t=rss' | xmllint --noout - 2>&1", $output);
 
