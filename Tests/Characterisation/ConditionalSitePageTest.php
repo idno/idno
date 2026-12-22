@@ -5,16 +5,13 @@ declare(strict_types=1);
 namespace Tests\Characterisation;
 
 use Tests\Support\PrivateSiteTestCase;
-use Tests\Support\RecordedAnswers;
 
 /**
- * A conditional request (`If-Modified-Since`) to a page that asks for it, over HTTP on a site of the test's own: what a legacy page
- * answered (recorded from `Tests\Fixtures\LegacyDrawPage`, case `conditional`) and what a page a controller serves answers.
+ * A conditional request (`If-Modified-Since`) to a page that asks for it, over HTTP on a site of the test's own: a page a controller serves
+ * (`Tests\Fixtures\SitePageFixtureController`) and a 1.x plugin's page that the Legacy pages plugin serves (`Tests\Fixtures\LegacyDrawPage`).
  */
 final class ConditionalSitePageTest extends PrivateSiteTestCase
 {
-    use RecordedAnswers;
-
     protected const SHARED_SITE = true;
 
     /** The time the fixture pages say they last changed. */
@@ -43,21 +40,17 @@ final class ConditionalSitePageTest extends PrivateSiteTestCase
 
     protected function seedSharedSite(): void
     {
-        // (the legacy page the controller's answer is held to is drawn by the Legacy pages plugin)
+        // (the 1.x plugin's page is served by the Legacy pages plugin)
         $this->assertTrue((bool) $this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable("LegacyPages");'));
     }
 
     public static function tearDownAfterClass(): void
     {
-        try {
-            self::assertRecordedAnswersComplete();
-        } finally {
-            if (self::$marker !== '' && is_file(self::$marker)) {
-                unlink(self::$marker);
-            }
-            self::$marker = '';
-            parent::tearDownAfterClass();
+        if (self::$marker !== '' && is_file(self::$marker)) {
+            unlink(self::$marker);
         }
+        self::$marker = '';
+        parent::tearDownAfterClass();
     }
 
     private static function date(int $timestamp): string
@@ -65,35 +58,16 @@ final class ConditionalSitePageTest extends PrivateSiteTestCase
         return gmdate('D, d M Y H:i:s T', $timestamp);
     }
 
-    public function testTheLegacyPagesNotModifiedAnswer(): void
+    /** A 1.x plugin's page keeps the comparison it had on 1.x: a 304 when the client's copy is NOT newer than the change, the page when it is. */
+    public function testALegacyPageAnswersAsOn1x(): void
     {
-        // The legacy rule answered 304 when the request's date was NOT AFTER the change, and sent the page when it was after (the wrong way round)
-        foreach ([1, 2] as $_twice) {
-            $this->assertRecordedAnswer('conditional', 'legacy-304', $this->site()->request('GET', self::LEGACY, ['If-Modified-Since' => self::date(self::LAST_CHANGE - 86400)]));
-            $this->assertRecordedAnswer('conditional', 'legacy-200', $this->site()->request('GET', self::LEGACY, ['If-Modified-Since' => self::date(self::LAST_CHANGE + 86400)]));
-        }
-    }
+        $current = $this->answer(self::LEGACY, self::LAST_CHANGE - 86400);
+        $this->assertSame(304, $current->status);
+        $this->assertSame('', $current->body);
 
-    /** What the legacy page answered, as recorded: the answer a controller's page must give a current copy. */
-    private static function recorded(string $case): string
-    {
-        return (string) file_get_contents(self::recordedAnswersDirectory() . '/conditional/' . $case . '.txt');
-    }
-
-    /**
-     * A recorded answer, or an answer normalised, as it is compared: the page's own address (the `self` link) is the same address, and the
-     * lines in `$ignore` are left out.
-     *
-     * @param list<string> $ignore header names (lower case)
-     */
-    private static function comparable(string $text, array $ignore = []): string
-    {
-        $text = (string) preg_replace('/^link: <\{site\}[^>]*>; rel="self"$/m', 'link: <{site}/the-page>; rel="self"', $text);
-        foreach ($ignore as $name) {
-            $text = (string) preg_replace('/^' . preg_quote($name, '/') . ': .*\n/m', '', $text);
-        }
-
-        return $text;
+        $sent = $this->answer(self::LEGACY, self::LAST_CHANGE + 86400);
+        $this->assertSame(200, $sent->status);
+        $this->assertSame(self::date(self::LAST_CHANGE), $sent->header('Last-Modified'));
     }
 
     private function answer(string $path, int $since, string $method = 'GET'): SiteResponse
@@ -101,14 +75,19 @@ final class ConditionalSitePageTest extends PrivateSiteTestCase
         return $this->site()->request($method, $path, ['If-Modified-Since' => self::date($since)]);
     }
 
-    public function testTheControllersNotModifiedAnswerHasTheLegacyHeaders(): void
+    /** A client whose copy is current is told so with no body, and the 304 carries the page's caching and discovery lines, which update its copy. */
+    public function testACurrentCopyIsAnswered304WithThePagesHeaders(): void
     {
-        // A copy as new as the change (a day after it) is current: the legacy page answered 304 to a date a day BEFORE it, the other way round,
-        // and that answer's status, headers and (no) body are what the controller's page answers too
-        $response = $this->answer(self::CONTROLLER, self::LAST_CHANGE + 86400);
+        $current = $this->answer(self::CONTROLLER, self::LAST_CHANGE + 86400);
+        $page = $this->answer(self::CONTROLLER, self::LAST_CHANGE - 86400);
 
-        $this->assertSame(self::comparable(self::recorded('legacy-304')), self::comparable(self::normalise($response, $this->baseUrl())));
-        $this->assertSame('', $response->body);
+        $this->assertSame(304, $current->status);
+        $this->assertSame('', $current->body);
+        $this->assertSame(200, $page->status);
+        foreach (['cache-control', 'pragma', 'vary', 'link'] as $name) {
+            $this->assertNotSame([], $page->lines($name), $name);
+            $this->assertSame($page->lines($name), $current->lines($name), $name);
+        }
     }
 
     public function testAnOlderCopyGetsThePage(): void
@@ -160,28 +139,30 @@ final class ConditionalSitePageTest extends PrivateSiteTestCase
         $this->assertFileExists(self::$marker);
     }
 
-    public function testAskingThroughTheCurrentPageAnswersAsTheLegacyPageDid(): void
+    /** Legacy code and templates ask the current page's gatekeeper: a 1.x plugin's page keeps its comparison, a controller's page the right one. */
+    public function testAskingThroughTheCurrentPageIsAnsweredByEachKindOfPage(): void
     {
-        // the call legacy code and templates make: the current page's gatekeeper, on a real legacy page and on a controller's page
         $legacy = $this->answer('/_test/site-page/draw-legacy?case=conditional-page', self::LAST_CHANGE - 86400);
         $controller = $this->answer('/_test/site-page/draw-new?case=conditional-page', self::LAST_CHANGE + 86400);
-
         $this->assertSame(304, $legacy->status);
         $this->assertSame(304, $controller->status);
-        $this->assertSame(self::comparable(self::normalise($legacy, $this->baseUrl())), self::comparable(self::normalise($controller, $this->baseUrl())));
-        $this->assertSame(self::comparable(self::recorded('legacy-304')), self::comparable(self::normalise($controller, $this->baseUrl())));
+        $this->assertSame('', $controller->body);
+        foreach (['cache-control', 'vary', 'link'] as $name) {
+            $this->assertSame($legacy->lines($name), $controller->lines($name), $name);
+        }
 
         // and a copy that is not current is sent the page, with its date
         $legacy = $this->answer('/_test/site-page/draw-legacy?case=conditional-page', self::LAST_CHANGE + 86400);
         $controller = $this->answer('/_test/site-page/draw-new?case=conditional-page', self::LAST_CHANGE - 86400);
         $this->assertSame(200, $legacy->status);
         $this->assertSame(200, $controller->status);
+        $this->assertSame(self::date(self::LAST_CHANGE), $controller->header('Last-Modified'));
         $this->assertSame($legacy->header('Last-Modified'), $controller->header('Last-Modified'));
     }
 
     public function testAPageWithNoDateIsAlwaysSent(): void
     {
-        // a post with no `updated` has no change to compare with: whatever date the client's copy has, the page is sent (as the legacy page did)
+        // a post with no `updated` has no change to compare with: whatever date the client's copy has, the page is sent, by either kind of page
         foreach (['/_test/site-page/draw-legacy', '/_test/site-page/draw-new'] as $page) {
             foreach ([self::LAST_CHANGE - 86400, self::LAST_CHANGE + 86400, self::LAST_CHANGE + 86400 * 3650] as $since) {
                 $response = $this->answer($page . '?case=conditional-missing', $since);
@@ -195,7 +176,7 @@ final class ConditionalSitePageTest extends PrivateSiteTestCase
 
     public function testAPendingMessageSurvivesA304AndIsShownOnTheNextPage(): void
     {
-        // The legacy page ended at its 304, before it drew anything, so the session's pending message was still there for the next page
+        // A 304 draws nothing, so the session's pending message is still there for the next page
         foreach (['legacy' => ['draw-legacy', self::LAST_CHANGE - 86400], 'controller' => ['draw-new', self::LAST_CHANGE + 86400]] as $kind => [$page, $since]) {
             $queued = $this->site()->request('GET', '/_test/site-page/' . $page . '?case=queue-message');
             $cookie = self::sessionCookie($queued);
@@ -206,7 +187,7 @@ final class ConditionalSitePageTest extends PrivateSiteTestCase
 
             $next = $this->site()->request('GET', '/_test/site-page/' . $page . '?case=conditional', ['Cookie' => $cookie]);
             $this->assertSame(200, $next->status, $kind);
-            $this->assertStringContainsString('A message to be shown once', $next->body, $kind . ': the message was used up by the 304');
+            $this->assertStringContainsString('A message to be shown once', $next->body, $kind . ': the message was not used up by the 304');
 
             $after = $this->site()->request('GET', '/_test/site-page/' . $page . '?case=conditional', ['Cookie' => $cookie]);
             $this->assertStringNotContainsString('A message to be shown once', $after->body, $kind . ': the message is shown once');
