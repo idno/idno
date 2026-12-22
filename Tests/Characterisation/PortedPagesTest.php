@@ -240,7 +240,8 @@ namespace Tests\Characterisation {
                 $response = $this->site()->request('GET', $path, ['Host' => 'bad host!']);
 
                 $this->assertSame(400, $response->status, $path);
-                $this->assertStringNotContainsString('<main', $response->body, $path);
+                // (the site's own page area: the error page of the framework's debug mode has a <main> of its own)
+                $this->assertStringNotContainsString('idno-main', $response->body, $path);
             }
         }
 

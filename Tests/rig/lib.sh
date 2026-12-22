@@ -59,6 +59,7 @@ rig_mode() {
     fi
 }
 
+# (`ps -ww`: the whole command line. Without a terminal some systems cut it at 80 columns, before the router's path.)
 # The pid in .server.pid when it is this rig's web server (a live `php ... -S 127.0.0.1:<port>
 # ... <this rig's router.php>`); nothing otherwise (no pid file, a dead process, or another program).
 rig_server_pid() {
@@ -66,7 +67,7 @@ rig_server_pid() {
     [ -f "$PID_FILE" ] || return 0
     pid="$(cat "$PID_FILE")"
     case "$pid" in ''|*[!0-9]*) return 0 ;; esac
-    command="$(ps -p "$pid" -o command= 2>/dev/null || true)"
+    command="$(ps -ww -p "$pid" -o command= 2>/dev/null || true)"
     case "$command" in
         *php*" -S 127.0.0.1:"*"$RIG_DIR/router.php"*) echo "$pid" ;;
     esac
@@ -77,7 +78,7 @@ rig_server_pid() {
 rig_is_server_process() {
     local command
     case "$1" in ''|*[!0-9]*) return 1 ;; esac
-    command="$(ps -p "$1" -o command= 2>/dev/null || true)"
+    command="$(ps -ww -p "$1" -o command= 2>/dev/null || true)"
     case "$command" in
         *php*" -S 127.0.0.1:"*"$RIG_DIR/router.php"*) return 0 ;;
     esac

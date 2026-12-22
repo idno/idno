@@ -15,7 +15,7 @@ final class UninstalledServerStateTest extends UninstalledSiteTestCase
         $this->startServer();
 
         $port = (string) parse_url($this->base, PHP_URL_PORT);
-        $commands = (string) shell_exec('ps -ax -o command= | grep -F -- ' . escapeshellarg('-S 127.0.0.1:' . $port . ' ') . ' | grep -v grep');
+        $commands = (string) shell_exec('ps -axww -o command= | grep -F -- ' . escapeshellarg('-S 127.0.0.1:' . $port . ' ') . ' | grep -v grep');
         $this->assertStringContainsString('-d session.save_path=' . $this->root . '/sessions ', $commands);
         $this->assertDirectoryExists($this->root . '/sessions');
         $this->assertSame(200, $this->request('/', null, [], ['Accept: text/html'])['status'], $this->serverLog());

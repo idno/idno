@@ -48,7 +48,8 @@ final class SapiGuardTest extends TestCase
             ? 'REQUEST_METHOD=GET GATEWAY_INTERFACE=CGI/1.1 REDIRECT_STATUS=200 SCRIPT_FILENAME=' . escapeshellarg(dirname(__DIR__, 2) . '/' . $script) . ' '
             : '';
         $command = $request . 'IDNO_CACHE_DIR=' . escapeshellarg($this->cacheDir) . ' '
-            . escapeshellarg($binary) . ' -d error_reporting=22527 -d display_errors=1 '
+            // (display_startup_errors off: a warning about the binary's own configuration, such as JIT with a debugger loaded, is not the script's output)
+            . escapeshellarg($binary) . ' -d error_reporting=22527 -d display_errors=1 -d display_startup_errors=0 '
             . escapeshellarg(dirname(__DIR__, 2) . '/' . $script) . ' 2>&1';
         $output = (string) shell_exec($command);
 

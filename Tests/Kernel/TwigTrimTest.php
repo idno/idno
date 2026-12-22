@@ -86,12 +86,14 @@ final class TwigTrimTest extends TestCase
     }
 
     /**
-     * The code the compiled container instantiates, all of its files (a service's factory is in a file of its own).
+     * The code the compiled container instantiates, all of its files (a service's factory is in a file of its own). Read from the kernel's
+     * cache directory, not from where the container's class was loaded: two kernels compiled in the same second have the same class name, and
+     * the class is then the first one's, whose directory an earlier test has removed.
      */
     private function compiledContainer(Kernel $kernel): string
     {
         $source = '';
-        foreach (glob(dirname((string) (new \ReflectionClass($kernel->getContainer()))->getFileName()) . '/*.php') ?: [] as $file) {
+        foreach (glob($kernel->getCacheDir() . '/Container*/*.php') ?: [] as $file) {
             $source .= (string) file_get_contents($file);
         }
 

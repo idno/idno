@@ -221,7 +221,7 @@ final class WebServer
     private function isOurs(int $pid): bool
     {
         $command = [];
-        exec('ps -p ' . $pid . ' -o command= 2>/dev/null', $command);
+        exec('ps -ww -p ' . $pid . ' -o command= 2>/dev/null', $command);
 
         return str_contains(implode(' ', $command), '-S 127.0.0.1:' . $this->port . ' ');
     }

@@ -362,13 +362,12 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
 - Three test suites: `Idno Basic Unit Tests` (`Tests/`), `Characterisation` (`Tests/Characterisation/`), `Plugins`
 - CI (`.github/workflows/tests.yml`, on PHP 8.4 and 8.5 each): `phpcs`; the unit tier as its own job
   (`composer test:unit`, no services); the SQLite job, which uses the rig exactly as a developer does
-  (`composer test:up`, then `composer test`; no service containers, no Docker); and the MySQL,
-  MariaDB 10.6 jobs, which do not use the rig: they copy `Tests/build/config_mysql.ini` to
-  `configuration/config.ini`, create the schema with `php bin/console idno:upgrade` on the fresh, empty database, serve the site at
-  `http://localhost/` with `php -S localhost:80` and `Tests/build/router.php`, and run bare
-  `vendor/bin/phpunit`; and, on PHP 8.4 only, the `mongo-import` job (a `mongo:6` service and the
+  (`composer test:up`, then `composer test`; no service containers, no Docker); and the MySQL 8.0 and
+  MariaDB 10.6 jobs, which use the rig too (`composer test:up:mysql`, with `IDNO_RIG_MYSQL_IMAGE=mariadb:10.6` for MariaDB, then
+  `composer test`): one configuration, one router and one way to run the suite on every database. No job loads a coverage driver
+  (`coverage: none`). And, on PHP 8.4 only, the `mongo-import` job (a `mongo:6` service and the
   SQLite rig: `composer test -- Tests/Import` with `IDNO_TEST_MONGO_URL`, the one test that needs a
-  MongoDB server; then the same on a `mysql:8.0` service, set up as the MySQL job is, each run checked
+  MongoDB server; then the same on a `mysql:8.0` service (`Tests/build/config_mysql.ini` as `configuration/config.ini`, the schema from `idno:upgrade`, bare `vendor/bin/phpunit`), each run checked
   with `Tests/rig/mongo-import-check.php` that the end-to-end test ran), the `mail` job and the `s3` job (`Tests/rig/s3.sh`, the script `composer test:s3` runs; the server is Versity S3 Gateway's POSIX backend, `SERVICE_IMAGE` and `SERVICE_COMMAND` at the top of the script, plus the readiness check in `s3-container.sh`, are all a swap changes; it refuses unsigned requests and accepts both no ACL and `aws_acl=private`: an S3 service container and a PHP container on a network of their own, no host port; `Tests/rig/s3-check.php` fails a run in which `S3ServiceTest` skipped; it covers the store, not a whole site on the bucket: the file page's access check is the same on any store). Tests must not assume a
   particular site URL (use the site's configured URL, e.g. `$this->site()->baseUrl()`), plugin list
   or stored content beyond what both the rig's and CI's configurations provide; derive expectations
