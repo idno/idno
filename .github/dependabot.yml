@@ -1,16 +1,41 @@
 version: 2
 updates:
+# PHP dependencies. composer.lock is not committed, so these PRs change the
+# constraints in composer.json.
 - package-ecosystem: composer
   directory: "/"
   schedule:
-    interval: daily
-    time: "13:00"
+    interval: weekly
   open-pull-requests-limit: 10
+  groups:
+    # One PR for all security fixes, instead of one per advisory.
+    composer-security:
+      applies-to: security-updates
+      patterns:
+      - "*"
+    # Minor and patch updates in one PR. Major updates still arrive as
+    # individual PRs.
+    composer-minor-and-patch:
+      patterns:
+      - "*"
+      update-types:
+      - minor
+      - patch
   ignore:
   - dependency-name: twbs/bootstrap
     versions:
     - ">= 4.a"
     - "< 5"
+  # These major versions need work in the code first; remove the entry when
+  # the upgrade is planned. Security updates are not affected.
+  - dependency-name: phpunit/phpunit
+    update-types:
+    - version-update:semver-major
+  - dependency-name: npm-asset/jquery
+    update-types:
+    - version-update:semver-major
+
+# The Idno 2026 front end (Vite, Tailwind, the editor).
 - package-ecosystem: npm
   directory: "/frontend"
   schedule:
@@ -36,3 +61,43 @@ updates:
       update-types:
       - minor
       - patch
+
+# The Grunt tooling in the root package.json (service worker build, linting).
+- package-ecosystem: npm
+  directory: "/"
+  schedule:
+    interval: weekly
+  open-pull-requests-limit: 5
+  groups:
+    grunt-security:
+      applies-to: security-updates
+      patterns:
+      - "*"
+    grunt-minor-and-patch:
+      patterns:
+      - "*"
+      update-types:
+      - minor
+      - patch
+
+# The actions the CI workflows use.
+- package-ecosystem: github-actions
+  directory: "/"
+  schedule:
+    interval: monthly
+  groups:
+    actions:
+      patterns:
+      - "*"
+
+# Base images: the Docker setup and the test rig.
+- package-ecosystem: docker
+  directories:
+  - "/docker"
+  - "/Tests/rig"
+  schedule:
+    interval: monthly
+- package-ecosystem: docker-compose
+  directory: "/docker"
+  schedule:
+    interval: monthly

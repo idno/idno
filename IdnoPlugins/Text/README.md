@@ -12,7 +12,7 @@ An Idno plugin that allows post status updates with a light-weight _blogging eng
 
 * Checkout repo in the `IdnoPlugins` directory.
 * Make your changes and test them.
-* Update languages file `npm run grunt build-lang`
+* Update languages file `php bin/console build-lang plugin:Text` (run from Idno's root)
 * Update the version number in `composer.json`
 * Beautify your php `
 
