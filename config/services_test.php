@@ -104,6 +104,13 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
             ->autoconfigure();
     }
 
+    // Passwords are hashed at a low bcrypt cost in tests (the site's own, Passwords::COST, takes a fifth of a second for every
+    // user a test makes and every login): a hash at any other cost, the site's own included, is still checked and then upgraded
+    // to this one, as the site upgrades an old hash. Only in the test environment.
+    $container->services()
+        ->get(\Idno\Security\Passwords::class)
+        ->arg('$cost', 5);
+
     // The upgrade step's time budget, shortened by IDNO_TEST_UPGRADE_STEP_SECONDS (unset: the
     // production budget), so that the end-to-end test sees an upgrade take several steps. Only in the
     // test environment; no request can set it.

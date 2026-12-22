@@ -62,7 +62,7 @@ final class PasswordCompatibilityTest extends PrivateSiteTestCase
             $this->assertNotSame($legacyHash, $after, 'the legacy hash is replaced at the first login');
             $info = password_get_info($after);
             $this->assertSame('2y', $info['algo']);
-            $this->assertSame(12, $info['options']['cost'], 'at the cost PHP always used here');
+            $this->assertFalse(\Idno\Core\Idno::container()->get(\Idno\Security\Passwords::class)->needsRehash($after), 'at the cost the site hashes at');
         }
     }
 

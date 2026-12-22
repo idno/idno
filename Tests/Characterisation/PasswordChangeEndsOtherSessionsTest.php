@@ -189,7 +189,7 @@ final class PasswordChangeEndsOtherSessionsTest extends PrivateSiteTestCase
 
     private function addUserWithoutMarker(string $handle): void
     {
-        $hash = (new \Idno\Security\Passwords())->hash(self::PASSWORD);
+        $hash = \Idno\Core\Idno::container()->get(\Idno\Security\Passwords::class)->hash(self::PASSWORD);
         $this->runInSite(
             '$u = new \Idno\Entities\User(); $u->handle = ' . $this->literal($handle) . '; $u->email = ' . $this->literal($handle . '@example.com')
             . '; $u->setTitle("Old"); $u->setPasswordHash(' . $this->literal($hash) . '); $u->save(true); return true;'
@@ -210,7 +210,7 @@ final class PasswordChangeEndsOtherSessionsTest extends PrivateSiteTestCase
     {
         return (bool) $this->runInSite('
             $user = \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ');
-            return (new \Idno\Security\Passwords())->needsRehash((string) $user->password);
+            return \Idno\Core\Idno::container()->get(\Idno\Security\Passwords::class)->needsRehash((string) $user->password);
         ');
     }
 
