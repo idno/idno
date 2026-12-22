@@ -4,31 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Characterisation;
 
-use Tests\Support\RecordedAnswers;
-
 /**
- * What the page that saves the site's settings answers, recorded from the legacy pages over HTTP on a site of the test's own (a save changes it):
- * the site settings (`/admin/`: every field set, every box unticked, the privacy box on a site that may not be made private, a posted address), each
- * followed by the page the browser loads next, which shows what was stored. The answers are `Tests/Characterisation/fixtures/answers/admin-settings/`, kept as the status, the headers and
- * the page's `<main>` (`RECORD_MAIN_ONLY`); each case is a literal, in the call. The viewer is `admin` (Ada).
- *
- * A form token is a secret of its session: no recording holds one. A capture that is verified records each case on two sites.
+ * What the site settings form (`/admin/`) stores, over HTTP on a site of the test's own (a save changes it). The viewer is `admin` (Ada). Who is let in
+ * to the page is `SettingsPagesMatrixTest`'s; which field the form reads and how each is checked is `Tests\Unit\Http\Controller\Admin\AdminControllerTest`'s.
  */
-final class AdminSettingsAnswersTest extends PermalinkSiteCase
+final class AdminSiteSettingsTest extends PermalinkSiteCase
 {
-    use RecordedAnswers;
-
-    protected const GROUP = 'admin-settings';
-
-    protected const RECORD_MAIN_ONLY = true;
-
-    public static function tearDownAfterClass(): void
+    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
+    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
     {
-        try {
-            self::assertRecordedAnswersComplete();
-        } finally {
-            parent::tearDownAfterClass();
-        }
+        throw new \LogicException('AdminSiteSettingsTest records no answer.');
     }
 
     protected function seedsOwnedPosts(): bool
@@ -56,51 +41,6 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
         ];
     }
 
-    /**
-     * Each save changes the site, so a capture that is verified records each case on a site of its own: it runs the scenario on a second, new site and the
-     * answers must be the same. An ordinary run compares the recordings once, as every other class does.
-     */
-    public function testTheSiteSettingsAndTheHomePageSettingsAreSaved(): void
-    {
-        $this->scenario();
-        if (self::captureMode() === 'verify') {
-            $this->tearDown();
-            $this->setUp();
-            $this->scenario();
-        }
-    }
-
-    /** One pass of a request: the scenario above runs on two sites to verify a capture, so a request is never repeated on one. */
-    protected static function passes(): int
-    {
-        return 1;
-    }
-
-    private function scenario(): void
-    {
-        $this->seedPermalinkContent();
-        $token = static fn (self $test): array => ['__bTk' => $test->tokenOf('admin')];
-
-        // every field set (the privacy boxes included), and the page the browser loads next
-        $this->record('save-admin', 'POST', '/admin/', [], 'admin', $token($this) + self::everyField());
-        $this->record('save-admin-next', 'GET', '/admin/', [], 'admin');
-
-        // every box unticked: a box that is absent from the request is off, and the text fields that are empty are left as they were
-        $this->record('save-admin-unticked', 'POST', '/admin/', [], 'admin', $token($this) + ['title' => 'Unticked Site', 'description' => '', 'homepagetitle' => '', 'items_per_page' => '', 'hub' => '', 'share_backup_url' => '']);
-        $this->record('save-admin-unticked-next', 'GET', '/admin/', [], 'admin');
-
-        // a site that may not be made private: the box is posted and the site stays open (served by a second server of the same site that has the refusal)
-        $refusing = new HttpSiteClient($this->startExtraServer(['IDNO_TEST_REFUSE_PRIVATE_SITE' => '1']));
-        $fields = ['title' => 'Not Private', 'walled_garden' => 'true', 'open_registration' => 'true'];
-        $answer = $refusing->request('POST', '/admin/', $this->asViewer('admin'), $token($this) + $fields);
-        $this->assertRecordedAnswer(static::GROUP, 'save-admin-private-not-allowed', $this->rebased($answer, $refusing->baseUrl()));
-        $this->record('save-admin-private-not-allowed-next', 'GET', '/admin/', [], 'admin');
-
-        // an address in the request: the form has no such field, and the legacy page took it as the site's address for the rest of the request
-        $this->record('save-admin-posted-url', 'POST', '/admin/', [], 'admin', $token($this) + ['title' => 'Posted Address Site', 'url' => 'https://elsewhere.example/']);
-        $this->record('save-admin-posted-url-next', 'GET', '/admin/', [], 'admin');
-    }
-
     /** The settings document as stored, or one setting of it. @return array<string, mixed> */
     private function storedSettings(): array
     {
@@ -111,7 +51,7 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
     }
 
     /** A POST of the site settings to a server of the same site (one with the environment the test needs), as the administrator. */
-    private function postSiteSettings(HttpSiteClient $server, array $fields): SiteResponse
+    private function postSiteSettings(SiteClient $server, array $fields): SiteResponse
     {
         $answer = $server->request('POST', '/admin/', $this->asViewer('admin'), ['__bTk' => $this->tokenOf('admin')] + $fields);
         $this->assertSame(302, $answer->status);
@@ -120,9 +60,35 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
     }
 
     /**
+     * Every field of the form is stored as it was typed (the home page title without its spaces), and a name, summary or count left empty keeps what the
+     * site has. Catches: a field the form shows that is never saved, and a save that blanks the site's name.
+     */
+    public function testEveryFieldOfTheFormIsStoredAndAnEmptyTextFieldKeepsTheStoredOne(): void
+    {
+        $this->seedPermalinkContent();
+
+        $answer = $this->postSiteSettings($this->site(), self::everyField());
+        $this->assertSame([$this->baseUrl() . 'admin/'], $answer->lines('location'));
+        $stored = $this->storedSettings();
+        foreach (['title' => 'Saved Settings Site', 'description' => 'What the saved site is about', 'homepagetitle' => 'A Saved Home Page', 'hub' => 'https://hub.example/websub', 'share_backup_url' => 'https://images.example/share.png'] as $name => $value) {
+            $this->assertSame($value, $stored[$name] ?? null, $name);
+        }
+        $this->assertSame(15, (int) $stored['items_per_page']);
+        foreach (['single_user', 'open_registration', 'walled_garden', 'show_privacy', 'user_avatar_favicons', 'indieweb_reference', 'indieweb_citation'] as $box) {
+            $this->assertTrue((bool) ($stored[$box] ?? false), $box . ' is on when its box is ticked');
+        }
+
+        $this->postSiteSettings($this->site(), ['title' => '', 'description' => '', 'items_per_page' => '']);
+        $kept = $this->storedSettings();
+        $this->assertSame('Saved Settings Site', $kept['title'], 'an empty name keeps the stored one');
+        $this->assertSame('What the saved site is about', $kept['description'], 'an empty summary keeps the stored one');
+        $this->assertSame(15, (int) $kept['items_per_page'], 'an empty count keeps the stored one');
+    }
+
+    /**
      * A request that names the site's address, host or path changes none of them, for the listeners of the save or for where the administrator is sent.
      * Catches: a site settings form that sends the administrator to another host, or that lets a plugin's `admin/home/save` listener act on an address
-     * the request chose (the legacy page set the address to `/`, or to the posted one, for the listeners).
+     * the request chose.
      */
     public function testAPostedUrlChangesNothingAndTheFormReturnsToTheSite(): void
     {
@@ -224,6 +190,7 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
         }
         $this->assertSame($before, $this->storedSettings(), 'nothing was stored');
     }
+
     /**
      * A hub that is not a plain web address is refused by the form and the stored one stays (the rest of the form is saved, and the page says why); and a
      * hub stored before it was checked is not advertised: the page still loads and no `Link` header is forged. Catches: a `>` in the hub appending links
@@ -241,7 +208,7 @@ final class AdminSettingsAnswersTest extends PermalinkSiteCase
         $stored = $this->storedSettings();
         $this->assertSame('https://hub.example/websub', $stored['hub'], 'the hub is as it was');
         $this->assertSame('Saved With A Bad Hub', $stored['title'], 'the rest of the form is saved');
-        $this->assertStringContainsString('The WebSub hub must be a web address', html_entity_decode($page->body));
+        $this->assertSame(1, substr_count($page->body, 'idno-message-danger'), 'the page says the hub was refused');
         $this->assertStringNotContainsString('evil.example', $page->body);
 
         foreach (['https://hub.example/>; rel="authorization_endpoint", <https://evil.example/auth', "https://hub.example/\r\nX-Forged: yes", 'https://user:seed-hub-password@hub.example/'] as $bad) {

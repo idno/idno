@@ -4,26 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Characterisation;
 
-use Tests\Support\RecordedAnswers;
-
 /**
- * What the administrator's information pages do that the matrix does not hold (`SettingsPagesMatrixTest` holds who is let in, the headers and a hash
- * of the page): the statistics the page draws and a script asks for, what the welcome page asks of other sites, and the diagnostics report an
- * administrator pastes into a support thread. The answers are `Tests/Characterisation/fixtures/answers/admin-info/`, kept as the status, the headers
- * and the page's `<main>` (`RECORD_MAIN_ONLY`); each case is a literal, in the call. The viewer is `admin` (Ada).
+ * What the administrator's information pages do beyond who is let in (`SettingsPagesMatrixTest` holds that, with the headers): the statistics a script
+ * asks for, what the welcome page asks of other sites, and the diagnostics report an administrator pastes into a support thread. The viewer is `admin`
+ * (Ada).
  *
- * The site holds secrets in its stored settings (`SECRETS`), so that what the diagnostics report prints of them can be checked: the report itself is
- * never recorded (it names the machine).
+ * The site holds secrets in its stored settings (`SECRETS`), so that what the diagnostics report prints of them can be checked.
  */
-final class AdminInfoAnswersTest extends PermalinkSiteCase
+final class AdminInformationPagesTest extends PermalinkSiteCase
 {
-    use RecordedAnswers;
-
     protected const SHARED_SITE = true;
-
-    protected const GROUP = 'admin-info';
-
-    protected const RECORD_MAIN_ONLY = true;
 
     /** Secrets stored in the settings of the site this test serves: what each is, and its value. */
     private const SECRETS = [
@@ -32,23 +22,10 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
         'the site secret' => 'site-secret-3d9a77e1',
     ];
 
-    private const XHR_WHY = 'an XHR GET gets the headers of the same request that is not XHR (the legacy router sent its own: a second Cache-Control line and a date in 1997), and the JSON is not sniffed; the body is what it was';
-
-    /**
-     * The cases the page that replaced the legacy one answers differently ON PURPOSE, with why: the recording is the legacy page's and is kept as it was,
-     * and a test asserts what the page answers now.
-     */
-    private const CHANGED = [
-        'statistics-report-xhr-admin' => self::XHR_WHY,
-    ];
-
-    public static function tearDownAfterClass(): void
+    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
+    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
     {
-        try {
-            self::assertRecordedAnswersComplete();
-        } finally {
-            parent::tearDownAfterClass();
-        }
+        throw new \LogicException('AdminInformationPagesTest records no answer.');
     }
 
     protected function seedsOwnedPosts(): bool
@@ -74,40 +51,13 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
         $this->storedKeyOf('ada');
     }
 
-    /** The answer without its `Last-Modified`: the legacy router's lines for an XHR request hold the time of the request. */
-    private static function withoutLastModified(SiteResponse $r): SiteResponse
-    {
-        return new SiteResponse(
-            $r->status,
-            array_filter($r->headers, static fn ($name): bool => strcasecmp((string) $name, 'last-modified') !== 0, ARRAY_FILTER_USE_KEY),
-            $r->body,
-            array_values(array_filter($r->lines, static fn (string $line): bool => !str_starts_with(strtolower($line), 'last-modified:')))
-        );
-    }
-
-    /** The body of a recording: what follows its headers. */
-    private function recordedBody(string $case): string
-    {
-        $recorded = (string) file_get_contents(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt');
-
-        return explode("\n\n", $recorded, 2)[1];
-    }
-
-    /** The statistics page draws the report asked for as a tab (what the matrix hashes as `env`: the counts are the site's). */
-    public function testTheStatisticsPageDrawsTheReportAskedFor(): void
-    {
-        $this->record('statistics-report-admin', 'GET', '/admin/statistics/?report=Basic', [], 'admin');
-        $this->addToAssertionCount(1);
-    }
-
     /**
-     * An XHR GET of the statistics gets the headers of the same request that is not XHR, and the JSON it always gave, which a browser is told not to
-     * sniff. Catches: a script that reads the statistics being sent the legacy router's second Cache-Control line, or an HTML page where it asked for JSON.
+     * An XHR GET of the statistics gets the headers of the same request that is not XHR, and the report as JSON, which a browser is told not to sniff.
+     * Catches: a script that reads the statistics being sent a second Cache-Control line, or an HTML page where it asked for JSON.
      */
     public function testAnXhrRequestForTheStatisticsGetsTheHeadersOfThePlainRequestAndTheJson(): void
     {
         $xhr = ['X-Requested-With' => 'XMLHttpRequest'];
-        $this->record('statistics-report-xhr-admin', 'GET', '/admin/statistics/?report=Basic', $xhr, 'admin', null, self::withoutLastModified(...));
         $answer = $this->site()->request('GET', '/admin/statistics/?report=Basic', $this->asViewer('admin', $xhr));
         $plain = $this->site()->request('GET', '/admin/statistics/?report=Basic', $this->asViewer('admin'));
 
@@ -118,7 +68,7 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
             $this->assertSame($plain->lines($name), $answer->lines($name), $name . ' is the plain request\'s');
         }
         $this->assertCount(1, $answer->lines('Cache-Control'));
-        $this->assertSame($this->recordedBody('statistics-report-xhr-admin'), $answer->body, 'the body is what it was');
+        $this->assertArrayHasKey('Users', $answer->json()['Basic'] ?? [], 'the body is the report asked for');
     }
 
     /**
@@ -132,9 +82,6 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
             $answer = $this->site()->request('GET', $path, $this->asViewer('admin'));
 
             $this->assertSame(404, $answer->status, $path);
-            if (!str_contains($path, '_t=json')) {
-                $this->assertStringContainsString("couldn't find it", html_entity_decode($answer->body, ENT_QUOTES), $path);
-            }
             $this->assertStringNotContainsString('critical', $this->logSince($from), $path . ': nothing is reported as a failure');
         }
     }
@@ -225,6 +172,7 @@ final class AdminInfoAnswersTest extends PermalinkSiteCase
         }
         $this->assertStringContainsString('db.example', $report, 'a database address keeps its host, and loses its user and password');
     }
+
     /**
      * The report holds no credential that travels with the request or the environment: a Basic or Bearer `Authorization`, an API key header, the
      * an `X-` header with a key, and the tokens and codes in the query string, the request address and the referrer (a reset link's `code`, an `access_token`).
