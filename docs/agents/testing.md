@@ -360,12 +360,20 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
   loader resolves a name once, a compiled template is drawn without Twig building its extensions); see "Templates" (docs/agents/templates.md). In a stored draw the release, the build and the PHP version are written `{version}`, `{build}` and `{php}` (the administration panels print them, and they are facts of the run).
 - A test never compares two separately generated timestamps for equality (a time the code under test made against `time()` or `date()` in the test, or two times made at two moments): it asserts against a stored value, an injected clock, or a range, and never sleeps to make two moments differ.
 - Three test suites: `Idno Basic Unit Tests` (`Tests/`), `Characterisation` (`Tests/Characterisation/`), `Plugins`
-- CI (`.github/workflows/tests.yml`, on PHP 8.4 and 8.5 each): `phpcs`; the unit tier as its own job
-  (`composer test:unit`, no services); the SQLite job, which uses the rig exactly as a developer does
-  (`composer test:up`, then `composer test`; no service containers, no Docker); and the MySQL 8.0 and
-  MariaDB 10.6 jobs, which use the rig too (`composer test:up:mysql`, with `IDNO_RIG_MYSQL_IMAGE=mariadb:10.6` for MariaDB, then
+- CI (`.github/workflows/tests.yml`): `phpcs`; the unit tier as its own job on PHP 8.4 and 8.5
+  (`composer test:unit`, no services); the SQLite job on PHP 8.4 and 8.5, which uses the rig exactly as a developer does
+  (`composer test:up`, then `composer test`; no service containers, no Docker); and the MySQL 8.0 job (PHP 8.4) and the
+  MariaDB 10.6 job (PHP 8.5), which use the rig too (`composer test:up:mysql`, with `IDNO_RIG_MYSQL_IMAGE=mariadb:10.6` for MariaDB, then
   `composer test`): one configuration, one router and one way to run the suite on every database. No job loads a coverage driver
-  (`coverage: none`). And, on PHP 8.4 only, the `mongo-import` job (a `mongo:6` service and the
+  (`coverage: none`). Each of those whole-suite jobs runs as four shards side by side, each with a rig of its own:
+  `php Tests/rig/shard.php <shard> 4 <file>` writes a PHPUnit configuration that lists that shard's test files (every `*Test.php`
+  under `Tests/` and a plugin's `Tests/`, dealt out by weight so the shards take about as long as each other; every file is in exactly
+  one shard, and the same files always give the same shards) and `composer test -- -c <file>` runs it. A test therefore never relies
+  on another test class having run before it. To run one shard locally, do the same two commands against the rig.
+- Passwords are hashed at bcrypt cost 5 in the test environment (`config/services_test.php`; the site's own cost, `Passwords::COST`,
+  is 12 and takes about a fifth of a second for every user a test makes and every login). A test that needs a hasher asks the
+  container for `Idno\Security\Passwords`, never `new Passwords()`, whose hashes the site would upgrade at the next login;
+  `Tests/Unit/Security/PasswordsTest` pins the cost a site hashes at. And, on PHP 8.4 only, the `mongo-import` job (a `mongo:6` service and the
   SQLite rig: `composer test -- Tests/Import` with `IDNO_TEST_MONGO_URL`, the one test that needs a
   MongoDB server; then the same on a `mysql:8.0` service (`Tests/build/config_mysql.ini` as `configuration/config.ini`, the schema from `idno:upgrade`, bare `vendor/bin/phpunit`), each run checked
   with `Tests/rig/mongo-import-check.php` that the end-to-end test ran), the `mail` job and the `s3` job (`Tests/rig/s3.sh`, the script `composer test:s3` runs; the server is Versity S3 Gateway's POSIX backend, `SERVICE_IMAGE` and `SERVICE_COMMAND` at the top of the script, plus the readiness check in `s3-container.sh`, are all a swap changes; it refuses unsigned requests and accepts both no ACL and `aws_acl=private`: an S3 service container and a PHP container on a network of their own, no host port; `Tests/rig/s3-check.php` fails a run in which `S3ServiceTest` skipped; it covers the store, not a whole site on the bucket: the file page's access check is the same on any store). Tests must not assume a

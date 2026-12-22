@@ -6,7 +6,7 @@ Idno has a number of PHP unit tests that can be run in order to check that thing
 
 Unit tests will automatically be run when you submit a pull request on GitHub. You should rectify any errors which are reported, as pull requests with errors will not be merged.
 
-Continuous integration (`.github/workflows/tests.yml`) runs, on PHP 8.4 and 8.5: the coding standard; the dependency-free unit tier (`composer test:unit`) as its own job; the whole suite on SQLite, through the test rig exactly as described below (`composer test:up`, then `composer test`, with no database server and no Docker); and the whole suite on MySQL 8.0 and on MariaDB 10.6, each with its database server as a service; and, on PHP 8.4 only, the MongoDB import's end-to-end test (`Tests/Import`) against a MongoDB server, which is the only test that needs one.
+Continuous integration (`.github/workflows/tests.yml`) runs: the coding standard; the dependency-free unit tier (`composer test:unit`) as its own job, on PHP 8.4 and 8.5; the whole suite on SQLite, on PHP 8.4 and 8.5, through the test rig exactly as described below (`composer test:up`, then `composer test`, with no database server and no Docker); the whole suite on MySQL 8.0 (PHP 8.4) and on MariaDB 10.6 (PHP 8.5); and, on PHP 8.4 only, the MongoDB import's end-to-end test (`Tests/Import`) against a MongoDB server, which is the only test that needs one. Each whole-suite job is split into four shards that run side by side, so a pull request's checks finish in a fraction of the time one long run would take.
 
 ## Running unit tests on your local machine
 
