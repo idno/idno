@@ -93,7 +93,6 @@ Third party libraries are licensed separately.
 ### Idno also contains
 
 * Bootstrap, which is distributed under the Apache 2.0 license. Source: https://github.com/twitter/bootstrap
-* jQuery, which is distributed under the MIT License. Source: https://github.com/jquery/jquery
 * Portions of Symfony, which is distributed under the MIT license.
   * EventDispatcher. Source: https://github.com/symfony/EventDispatcher
   * HttpFoundation. Source: https://github.com/symfony/HttpFoundation
@@ -107,8 +106,6 @@ Third party libraries are licensed separately.
 * Symfony Mailer, which is distributed under the MIT License. Source: https://github.com/symfony/mailer
 * Antwort, an email template which is distributed under the MIT License. Source: https://github.com/internations/antwort
 * Mention.js, a Bootstrap user at-mention library, which is distributed under the MIT License. Source: https://github.com/jakiestfu/Mention.js
-* Bootstrap Toggle, which is distributed under the MIT License. Source: http://www.bootstraptoggle.com/
-* The Paypal Bootstrap Accessibility Plugin, which is distributed under the BSD 3-Clause License. Source: https://github.com/paypal/bootstrap-accessibility-plugin
 * HTMLPurifier, which is distributed under the LGPL License. Source: http://htmlpurifier.org
 * PHP-OGP, distributed under the GPL2 License. Source: https://github.com/mapkyca/php-ogp
 

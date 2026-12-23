@@ -1,7 +1,0 @@
-{
-  "name": "Example",
-  "version": "0.9.9-a",
-  "devDependencies": {
-    "grunt": "^1.4.0"
-  }
-}
