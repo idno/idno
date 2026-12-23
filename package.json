@@ -14,11 +14,11 @@
         "grunt-contrib-jshint": "^3.0.0",
         "grunt-contrib-watch": "^1.1.0",
         "grunt-sass": "^3.1.0",
-        "grunt-stylelint": "^0.16.0",
+        "grunt-stylelint": "^0.22.0",
         "grunt-terser": "^2.0.0",
         "stylelint": "^13.13.1",
         "stylelint-config-sass-guidelines": "^8.0.0",
-        "terser": "5.51.3"
+        "terser": "5.51.4"
     },
     "dependencies": {
         "clean-css-cli": "^5.3.3",
