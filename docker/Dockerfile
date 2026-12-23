@@ -3,23 +3,27 @@ FROM php:8.4-fpm-alpine
 
 LABEL maintainer="Jim Winstead <jimw@trainedmonkey.com>"
 
-RUN apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/testing \
-        freetype-dev \
+# The programs the site runs stay in the image. The headers and compilers the PHP extensions are
+# built with go in one named group, removed once the extensions are built; the libraries those
+# extensions load are then found from the built files and kept.
+RUN apk add --no-cache \
         gettext \
-        gettext-dev \
         gifsicle \
         git \
-        icu-dev \
         jpegoptim \
-        libjpeg-turbo-dev \
-        libpng-dev \
-        libzip-dev \
-        linux-headers \
         optipng \
         pngquant \
         mysql-client \
         tzdata \
         zip \
+      && apk add --no-cache --virtual .build-deps \
+        freetype-dev \
+        gettext-dev \
+        icu-dev \
+        libjpeg-turbo-dev \
+        libpng-dev \
+        libzip-dev \
+        linux-headers \
         zlib-dev \
         ${PHPIZE_DEPS} \
       && pecl install xdebug \
@@ -34,7 +38,12 @@ RUN apk add --no-cache -X http://dl-cdn.alpinelinux.org/alpine/edge/testing \
           pdo \
           pdo_mysql \
           zip \
-      && apk del -dev ${PHPIZE_DEPS}
+      && runtime_deps="$(scanelf --needed --nobanner --format '%n#p' --recursive /usr/local/lib/php/extensions \
+          | tr ',' '\n' | sort -u \
+          | awk 'system("[ -e /usr/local/lib/" $1 " ]") == 0 { next } { print "so:" $1 }')" \
+      && apk add --no-cache --virtual .php-runtime-deps $runtime_deps \
+      && apk del --no-network .build-deps \
+      && rm -rf /tmp/pear
 
 # These defaults are for production usage, other defaults are in
 # conf/php/opcache.ini
