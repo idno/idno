@@ -192,8 +192,8 @@ final class RepairPhotoAttachmentsCommand extends Command
                 ++$failed;
                 continue;
             }
-            $post = $store->findById('entities', $id);
-            $marks->outcome($fileId, $id, is_string($post['uuid'] ?? null) ? $post['uuid'] : null, null, true);
+            // (by the post's id alone, as an upload marks a file)
+            $marks->outcome($fileId, $id);
             ++$repaired;
         }
 
