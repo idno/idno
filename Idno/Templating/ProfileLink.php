@@ -200,6 +200,11 @@ final class ProfileLink
                 $display = str_replace('ethereum:', '', $display);
                 $class = 'p-ethereum';
                 break;
+            case 'nano':
+                $icon = 'fa fa-money';
+                $display = str_replace('nano:', '', $display);
+                $class = 'p-nano';
+                break;
             case 'facetime':
                 $icon = 'fa fa-video';
                 $display = str_replace('facetime:', '', $display);

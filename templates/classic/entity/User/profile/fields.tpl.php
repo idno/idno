@@ -184,6 +184,11 @@ if (!empty($vars['user']->profile['url']) && is_array($vars['user']->profile['ur
                     $url_display = str_replace('ethereum:', '', $url_display);
                     $h_card = 'p-ethereum';
                     break;
+                case 'nano':
+                    $icon = 'fa fa-money';
+                    $url_display = str_replace('nano:', '', $url_display);
+                    $h_card = 'p-nano';
+                    break;
                 case 'facetime' :
                     $icon = 'fa fa-video';
                     $url_display = str_replace('facetime:', '', $url_display);
