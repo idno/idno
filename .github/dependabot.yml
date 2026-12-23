@@ -76,6 +76,12 @@ updates:
       update-types:
       - minor
       - patch
+  ignore:
+  # grunt-babel works with Babel 7 only; remove the entry when it supports a
+  # later one. Security updates are not affected.
+  - dependency-name: "@babel/*"
+    update-types:
+    - version-update:semver-major
 
 # The actions the CI workflows use.
 - package-ecosystem: github-actions

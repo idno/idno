@@ -12,7 +12,6 @@
  * 
  *  - grunt - builds everything
  *  - grunt build-lang - recompiles gettext corpus (make sure you composer install before hand to get the build scripts!)
- *  - grunt build-css - Compile the SASS
  *  - grunt build-js - minify javascript and pass it through babel
  *  - grunt test - lint your js and css
  *  - grunt watch - look for changes and recompile as needed (useful for development)
