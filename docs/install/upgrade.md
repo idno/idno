@@ -432,6 +432,19 @@ of a MySQL or MariaDB target, the file and its `-wal` and `-shm` files for SQLit
 one, and run the import again. Files already copied into the upload directory are checked and kept,
 not copied again; a file that did not copy correctly is not left there.
 
+### Old photos that show no picture
+
+Some sites that ran on MongoDB have older photo posts that show only a small picture, or none. A release in 2017 saved those posts again without
+the link to their picture; the pictures themselves are still among your files. Once the import has finished and the site runs on Idno 2.0, you can
+put the links back:
+
+    php bin/console idno:photos:repair-attachments --dry-run
+    php bin/console idno:photos:repair-attachments
+
+The first line only counts; the second makes the change. Each post gets back the picture that was uploaded just before its first thumbnail, when
+exactly that file is still there and nothing else on the site uses it. A post whose picture cannot be told for certain is left as it is and
+listed, so nothing is guessed. Back up the database first, and run it as often as you like: a post that has its picture is not touched again.
+
 ## Other changes in 2.0
 
 Idno sets PHP's session cache limiter to `nocache` itself, before it starts the session, so every page is sent with `Expires` in the past, `Cache-Control: no-store, no-cache, must-revalidate` and `Pragma: no-cache` whatever your php.ini says. A site that relied on a custom `session.cache_limiter` (`public`, `private` or none) no longer gets it.

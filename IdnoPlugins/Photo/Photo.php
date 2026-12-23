@@ -477,10 +477,11 @@ namespace IdnoPlugins\Photo {
             ];
 
             // A photo post can be without its file (the file was removed, for example)
-            if ($attachments = $this->getAttachments()) {
-                $attachment = $attachments[0];
-
-                $mainsrc = $attachment['url'];
+            // (or with an attachment that names no file: a post an old release emptied, see idno:photos:repair-attachments)
+            $attachments = $this->getAttachments();
+            $attachment = is_array($attachments) ? reset($attachments) : false;
+            if (is_array($attachment) && !empty($attachment['url'])) {
+                $mainsrc = (string) $attachment['url'];
                 $mainsrc = preg_replace('/^(https?:\/\/\/)/', \Idno\Core\Idno::site()->config()->getDisplayURL(), $mainsrc);
                 $mainsrc = \Idno\Core\Idno::site()->config()->sanitizeAttachmentURL($mainsrc);
 
