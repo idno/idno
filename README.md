@@ -83,7 +83,7 @@ Except for included third-party projects, Idno is (c) The Open Community Company
 
 Unless otherwise stated, Idno is licensed under the Apache Software License 2.0. See [LICENSE](LICENSE) for more information.
 
-Idno logos are (c) Idno, Inc. Permission from Idno, Inc is required to use the Idno name or logo as part of any
+Idno logos are (c) The Open Community Company LLC. Permission from The Open Community Company LLC is required to use the Idno name or logo as part of any
 project, product, service, domain or company name, except as included in official themes distributed by Idno.
 
 Logos of external services are (c) their respective owners. All rights reserved.
