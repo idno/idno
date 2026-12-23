@@ -10,7 +10,7 @@ composer install
 
 # Local test rig: a database + php -S web server (http://127.0.0.1:8089/)
 composer test:up        # start the rig on SQLite: needs nothing but PHP (the default); creates the schema
-composer test:up:mysql  # start the rig on MySQL 8 in Docker (127.0.0.1:33306)
+composer test:up:mysql  # start the rig on MySQL 8.4 in Docker (127.0.0.1:33306)
 IDNO_RIG_MYSQL_IMAGE=mariadb:10.6 composer test:up:mysql  # the same, on MariaDB 10.6 (any MySQL or MariaDB image)
 composer test           # run the full suite (core + plugins + unit tier); needs the rig, either mode
 composer test:down      # stop the rig, whichever mode, and delete its database
@@ -130,28 +130,27 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
     `<sys_get_temp_dir()>/idno-test-rig-<first 12 hex digits of the SHA-256 of the checkout's real
     path>/`, so two checkouts (git worktrees) never share a database or uploads. `up.sh` creates it
     as an empty file (a re-run keeps the file there and its data). No step of this mode runs `docker`.
-  - **MySQL** (`composer test:up:mysql`): MySQL 8 in Docker on 127.0.0.1:33306, database
+  - **MySQL** (`composer test:up:mysql`): MySQL 8.4 in Docker on 127.0.0.1:33306, database
     `known_unittest`, created empty by the image; the upload directory is in the same per-checkout
     temporary directory. Use it for anything that touches the SQL dialect, search (MySQL's full-text
     index), the schema migrations on MySQL or MySQL's refusals and error codes: the tests bound to
     those skip on SQLite and say why. Run the whole suite on MySQL (and on MariaDB, below) before
     merging such a change (CI runs SQLite, MySQL and MariaDB).
-    `IDNO_RIG_MYSQL_IMAGE` selects the Docker image (default `mysql:8.0`; e.g. `mariadb:10.6`, whose
+    `IDNO_RIG_MYSQL_IMAGE` selects the Docker image (default `mysql:8.4`; e.g. `mariadb:10.6`, whose
     image honours the `MYSQL_*` variables; the healthcheck uses `mysqladmin` or `mariadb-admin`,
     whichever the image has). The image the database was started from
     is recorded in the per-checkout temporary directory (`mysql-image`; none recorded means
-    `mysql:8.0`): `test:up:mysql` with another image stops the running database first (`down.sh`),
+    `mysql:8.4`): `test:up:mysql` with another image stops the running database first (`down.sh`),
     and the container is started with `--renew-anon-volumes`, so whenever compose recreates it (a new
     image, or any change to the service in `docker-compose.yml`) it starts on an empty data directory
     (the schema is created again, below), and the previous test data is gone; a re-run that needs no
     new container keeps its data. `down.sh` removes the container's data volume
-    (`docker compose down -v`). The whole suite passes on MySQL 8.0 and MariaDB 10.6 alike.
-    **MySQL 8.4** (`IDNO_RIG_MYSQL_IMAGE=mysql:8.4 composer test:up:mysql`) refuses foreign keys to a
+    (`docker compose down -v`). MySQL 8.0 is still supported and is no longer run in CI: `IDNO_RIG_MYSQL_IMAGE=mysql:8.0 composer test:up:mysql` runs it.
+    **MySQL 8.4** refuses foreign keys to a
     column that is not unique (`restrict_fk_on_non_standard_key` is on), as a managed 8.4 service does
-    for a real 1.x database: run `Tests/Upgrade` (and `Tests/Storage`, `Tests/Console`) on it whenever the
-    upgrade's table handling changes. The 1.x fixture (`Tests/Upgrade/LegacyFixture`) allows such keys
+    for a real 1.x database; 8.0 and MariaDB accept them. The 1.x fixture (`Tests/Upgrade/LegacyFixture`) allows such keys
     in its own session while it builds the old schema and restores the default after, so the code
-    under test meets the server as it is. CI does not run 8.4 yet.
+    under test meets the server as it is.
   - In both modes, once the database is up and before the web server starts, `up.sh` creates the
     schema with `bin/console idno:upgrade` (the tables and the field indexes; see "Console
     commands"), in the rig's environment (`APP_ENV=test`, `APP_DEBUG=1`, deprecations excluded, as
@@ -362,7 +361,7 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
 - Three test suites: `Idno Basic Unit Tests` (`Tests/`), `Characterisation` (`Tests/Characterisation/`), `Plugins`
 - CI (`.github/workflows/tests.yml`): `phpcs`; the unit tier as its own job on PHP 8.4 and 8.5
   (`composer test:unit`, no services); the SQLite job on PHP 8.4 and 8.5, which uses the rig exactly as a developer does
-  (`composer test:up`, then `composer test`; no service containers, no Docker); and the MySQL 8.0 job (PHP 8.4) and the
+  (`composer test:up`, then `composer test`; no service containers, no Docker); and the MySQL 8.4 job (PHP 8.4) and the
   MariaDB 10.6 job (PHP 8.5), which use the rig too (`composer test:up:mysql`, with `IDNO_RIG_MYSQL_IMAGE=mariadb:10.6` for MariaDB, then
   `composer test`): one configuration, one router and one way to run the suite on every database. No job loads a coverage driver
   (`coverage: none`). Each of those whole-suite jobs runs as four shards side by side, each with a rig of its own:
@@ -375,7 +374,7 @@ composer console -- idno:import:mongo --target=sqlite:///data/new.sqlite   # mov
   container for `Idno\Security\Passwords`, never `new Passwords()`, whose hashes the site would upgrade at the next login;
   `Tests/Unit/Security/PasswordsTest` pins the cost a site hashes at. And, on PHP 8.4 only, the `mongo-import` job (a `mongo:6` service and the
   SQLite rig: `composer test -- Tests/Import` with `IDNO_TEST_MONGO_URL`, the one test that needs a
-  MongoDB server; then the same on a `mysql:8.0` service (`Tests/build/config_mysql.ini` as `configuration/config.ini`, the schema from `idno:upgrade`, bare `vendor/bin/phpunit`), each run checked
+  MongoDB server; then the same on a `mysql:8.4` service (`Tests/build/config_mysql.ini` as `configuration/config.ini`, the schema from `idno:upgrade`, bare `vendor/bin/phpunit`), each run checked
   with `Tests/rig/mongo-import-check.php` that the end-to-end test ran), the `mail` job and the `s3` job (`Tests/rig/s3.sh`, the script `composer test:s3` runs; the server is Versity S3 Gateway's POSIX backend, `SERVICE_IMAGE` and `SERVICE_COMMAND` at the top of the script, plus the readiness check in `s3-container.sh`, are all a swap changes; it refuses unsigned requests and accepts both no ACL and `aws_acl=private`: an S3 service container and a PHP container on a network of their own, no host port; `Tests/rig/s3-check.php` fails a run in which `S3ServiceTest` skipped; it covers the store, not a whole site on the bucket: the file page's access check is the same on any store). Tests must not assume a
   particular site URL (use the site's configured URL, e.g. `$this->site()->baseUrl()`), plugin list
   or stored content beyond what both the rig's and CI's configurations provide; derive expectations
