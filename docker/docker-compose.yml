@@ -18,7 +18,7 @@ services:
     restart: unless-stopped
 
   caddy:
-    image: caddy:2.7.6
+    image: caddy:2.11.9
     volumes:
       - ../docker/caddy:/etc/caddy
       - ../:/app
