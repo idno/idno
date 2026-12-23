@@ -228,7 +228,7 @@ namespace Tests\Characterisation {
             foreach (['vendor/autoload.php', 'vendor/composer/installed.php', 'Vendor/Autoload.PHP', 'vendor/nothing/there.php'] as $path) {
                 $this->assertSame(403, $this->site()->request('GET', $path)->status, $path);
             }
-            $this->assertSame(200, $this->site()->request('GET', 'vendor/npm-asset/underscore/underscore-min.js')->status, 'a script of a dependency');
+            $this->assertSame(200, $this->site()->request('GET', 'vendor/twbs/bootstrap/dist/js/bootstrap.min.js')->status, 'a script of a dependency');
 
             $root = dirname(__DIR__, 2);
             $rules = [

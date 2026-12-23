@@ -3,13 +3,6 @@
     "description": "A social publishing platform.",
     "type": "project",
     "homepage": "https://idno.co/",
-    "repositories": [
-        {
-            "type": "composer",
-            "url": "https://asset-packagist.org",
-            "canonical": false
-        }
-    ],
     "require": {
         "php": ">=8.4.0",
         "ext-curl": "*",
@@ -37,7 +30,6 @@
         "symfony/cache": "^8.0",
         "symfony/framework-bundle": "^8.0",
         "mapkyca/mrclay_autop_known": "^1.0",
-        "npm-asset/underscore": "~1.13",
         "idno/mentionjs": "^1.0",
         "indieweb/mention-client": "^1.2.1",
         "twig/twig": "^3.23",
