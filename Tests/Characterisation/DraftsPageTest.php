@@ -23,12 +23,6 @@ final class DraftsPageTest extends PermalinkSiteCase
 
     private const ADAS = 'Ada\'s second draft, not yet published.';
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('DraftsPageTest records no answer.');
-    }
-
     protected function seedsOwnedPosts(): bool
     {
         return false;

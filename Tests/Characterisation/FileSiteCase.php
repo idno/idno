@@ -132,12 +132,6 @@ abstract class FileSiteCase extends PermalinkSiteCase
         return new SiteResponse($status, HttpSiteClient::parseHeaderLines($lines), (string) $content, HttpSiteClient::finalLines($lines));
     }
 
-    /** A file test asserts its answers itself and records none (the permalink's site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException(static::class . ' records no answer.');
-    }
-
     /** The address of a seeded file: `/file/<id>` and the rest. */
     protected function fileAddress(string $name, string $rest = ''): string
     {

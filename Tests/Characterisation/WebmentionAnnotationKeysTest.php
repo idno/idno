@@ -17,11 +17,6 @@ namespace Tests\Characterisation;
  */
 final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
 {
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('WebmentionAnnotationKeysTest records no answer.');
-    }
-
     private const NOTE_ID = '00000000000040008000000000000041';
 
     private const KINDS = ['reply' => 'u-in-reply-to', 'like' => 'u-like-of', 'share' => 'u-repost-of', 'mention' => '', 'rsvp' => 'u-in-reply-to'];

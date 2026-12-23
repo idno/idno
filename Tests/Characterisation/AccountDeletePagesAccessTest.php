@@ -25,12 +25,6 @@ final class AccountDeletePagesAccessTest extends PermalinkSiteCase
         $this->mailAlertsToAnAdministrator();
     }
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('AccountDeletePagesAccessTest records no answer.');
-    }
-
     private const XHR = ['X-Requested-With' => 'XMLHttpRequest'];
 
     /** The delete pages that take an id besides the content types': the site's own and the static pages'. */

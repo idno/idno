@@ -7,21 +7,18 @@ namespace Tests\Characterisation;
 use Tests\Templating\RenderedSiteTestCase;
 
 /**
- * The site the permalink's recordings are made on: the fixture site of the golden pages (`RenderedSiteTestCase::seedSite()`, one post of each
+ * The site the permalink's tests run on: the fixture site of the golden pages (`RenderedSiteTestCase::seedSite()`, one post of each
  * bundled content type, a note with an annotation of each kind, an event with an RSVP) and, beside it, what a permalink's answer depends on
  * that the golden site does not hold: a third account (Carol, who owns nothing), a post of Bob's in each state a viewer's rights differ by
  * (public, members-only, private to the owner, draft), a deleted post, a post whose slug is not ASCII, a note whose id can be written in a
  * `/view/<id>` address, and the `hub` setting. Every record has a fixed `_id` (32 hex digits: a dashed one cannot be written in a route's
- * `:id`), uuid, slug, `created` and `updated`, so that every answer is the same in every run.
+ * `:id`), uuid, slug, `created` and `updated`, so that every run sees the same site.
  *
  * The viewers are `visitor` (nobody), `anonymous` (nobody, with a session and a form token of its own), `member` (Carol), `owner` (Bob, who owns the
  * posts of the matrix), `admin` (Ada) and `readonly` (Dora, a member the site lets read and not write, when `seedReadOnlyMember()` has made her).
  */
 abstract class PermalinkSiteCase extends RenderedSiteTestCase
 {
-    /** The trait of the recordings (a using class has it). */
-    abstract protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void;
-
     protected const MEMBER_OTHER = 'carol';
 
     /** A member the site lets read and not write (`read_only`): seeded by `seedReadOnlyMember()`. */
@@ -181,7 +178,7 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
         return ['ids' => $extras['ids'] + $paths['ids']] + $extras + $paths;
     }
 
-    /** Whether the site holds Bob's post of each content type and the notes that go with them (a class whose recordings show the home page's count says no). */
+    /** Whether the site holds Bob's post of each content type and the notes that go with them (a class that needs none says no, and its site is seeded faster). */
     protected function seedsOwnedPosts(): bool
     {
         return true;
@@ -303,25 +300,6 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
         };
     }
 
-    /**
-     * The test's own recording of one answer: the request as the viewer makes it, recorded under the class's group (and, when a capture is
-     * being verified, made twice, so that each case is recorded twice).
-     *
-     * @param array<string, string>     $headers
-     * @param string|array<string>|null $body
-     * @param \Closure|null            $scrub given the response before it is recorded: for an answer that holds a secret of the session (it is replaced)
-     */
-    protected function record(string $case, string $method, string $path, array $headers = [], string $viewer = 'visitor', string|array|null $body = null, ?\Closure $scrub = null): SiteResponse
-    {
-        $response = null;
-        foreach (range(1, static::passes()) as $_) {
-            $response = $this->site()->request($method, $path, $this->asViewer($viewer, $headers), $body);
-            $this->assertRecordedAnswer(static::GROUP, $case, $scrub === null ? $response : $scrub($response));
-        }
-
-        return $response;
-    }
-
     /** The target a table names: a key of the seeded paths, or one of the addresses made from the ids. */
     protected function target(string $key): string
     {
@@ -366,12 +344,6 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
         return new SiteResponse($response->status, $headers, $body, array_map(static fn (string $line): string => $swap($length($line)), $response->lines));
     }
 
-    /** How many times a scenario is run: twice when a capture is verified (each case is recorded twice), else once. */
-    protected static function passes(): int
-    {
-        return getenv('IDNO_TEST_CAPTURE_GOLDENS') === 'verify' ? 2 : 1;
-    }
-
     /** The API key of Bob, whom a signed request acts as: the one the site stores, which a signed request is verified with. */
     protected function bobsKey(): string
     {
@@ -380,7 +352,7 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
 
     /**
      * The API key the site stores for a member (made and stored when there is none), checked: a signed request with it must be answered as the member. An
-     * empty or stale key makes a signed request anonymous, which would record the wrong answer without a failure.
+     * empty or stale key makes a signed request anonymous, which would test the wrong caller without a failure.
      */
     protected function storedKeyOf(string $handle): string
     {

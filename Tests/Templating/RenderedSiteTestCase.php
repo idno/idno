@@ -407,7 +407,7 @@ abstract class RenderedSiteTestCase extends PrivateSiteTestCase
             $in('admin-webhooks', 'admin/webhooks/'),
         ];
         // The themes page says which theme the server's configuration pins, so a site that pins one (the environment's IDNO_THEME) draws a page the site that
-        // pins none does not: it is a golden of the unpinned site only, and the pinned page is held by ExtensionsAnswersTest
+        // pins none does not: it is a golden of the unpinned site only, and the pinned page is held by ExtensionsPagesTest
         if (!array_key_exists('IDNO_THEME', $this->siteEnvironment())) {
             $pages[] = $in('admin-themes', 'admin/themes/');
         }

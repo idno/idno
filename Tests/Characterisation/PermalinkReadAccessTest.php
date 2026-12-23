@@ -24,12 +24,6 @@ final class PermalinkReadAccessTest extends PermalinkSiteCase
         'bob-draft' => ['Bob has a draft he has not published', ['owner', 'admin']],
     ];
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('PermalinkReadAccessTest records no answer.');
-    }
-
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();

@@ -10,12 +10,6 @@ namespace Tests\Characterisation;
  */
 final class AdminSiteSettingsTest extends PermalinkSiteCase
 {
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('AdminSiteSettingsTest records no answer.');
-    }
-
     protected function seedsOwnedPosts(): bool
     {
         return false;

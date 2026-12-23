@@ -34,12 +34,6 @@ abstract class SignInSiteCase extends ProfileSiteCase
         $this->assertTrue($fixed);
     }
 
-    /** The tests on this site assert their answers themselves and record none (`PermalinkSiteCase` asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException(static::class . ' records no answer.');
-    }
-
     /** Empties the site's cache pool (where the throttle keeps its counts), as the shared site does after each test. */
     protected function clearTheThrottle(): void
     {

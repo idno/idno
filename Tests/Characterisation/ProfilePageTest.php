@@ -31,12 +31,6 @@ final class ProfilePageTest extends ProfileSiteCase
     /** The file the statements of a request are written to, for the class's second server. */
     private static string $statementLog = '';
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('ProfilePageTest records no answer.');
-    }
-
     public static function tearDownAfterClass(): void
     {
         try {

@@ -16,11 +16,6 @@ final class AnnotationPostAccessTest extends PermalinkSiteCase
 
     private const PUBLIC_NOTE = '00000000000040008000000000000041';
 
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('AnnotationPostAccessTest records no answer.');
-    }
-
     protected function seedsOwnedPosts(): bool
     {
         return false;

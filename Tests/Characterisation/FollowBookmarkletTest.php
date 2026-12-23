@@ -21,12 +21,6 @@ final class FollowBookmarkletTest extends PermalinkSiteCase
 
     private const BOOKMARKLET = '/account/settings/following/bookmarklet/';
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('FollowBookmarkletTest records no answer.');
-    }
-
     protected function seedsOwnedPosts(): bool
     {
         return false;

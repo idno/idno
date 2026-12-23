@@ -14,12 +14,6 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
     /** A 1x1 PNG. */
     private const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('PermalinkWriteAccessTest records no answer.');
-    }
-
     private function filesStored(): int
     {
         $count = 0;

@@ -7,16 +7,10 @@ namespace Tests\Characterisation;
 /**
  * What a post does with a webmention the endpoint hands it, on a site of the test's own (a webmention writes an annotation): the post's receiver
  * (`PermalinkController::receiveWebmention()`) is given the mention in the site, as the endpoint gives it once it has fetched a source that links to
- * the target. What the endpoint answers over HTTP is `WebmentionAnswersTest`'s.
+ * the target. What the endpoint answers over HTTP is `ReceivedWebmentionTest`'s.
  */
 final class PermalinkWebmentionReceiptTest extends PermalinkSiteCase
 {
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('PermalinkWebmentionReceiptTest records no answer.');
-    }
-
     protected function seedsOwnedPosts(): bool
     {
         return false;

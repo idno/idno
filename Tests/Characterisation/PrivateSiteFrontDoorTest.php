@@ -10,7 +10,7 @@ use Tests\Support\PrivateSiteTestCase;
 /**
  * What a person sees at the door of a private site. A visitor who is refused must learn that the site is private and be offered the sign-in page;
  * a member who is refused for lack of permission is already signed in, so a "log in" offer would be wrong; and the navigation must not offer a visitor
- * pages that can only refuse them. The pages' own answers are recorded in the walled-site recordings.
+ * pages that can only refuse them. Who each page lets in on a private site is `PrivateSitePermalinkTest`'s, `PrivateSiteProfileTest`'s, `PrivateSiteFilesTest`'s and `PrivateSiteSignInTest`'s.
  */
 final class PrivateSiteFrontDoorTest extends PrivateSiteTestCase
 {

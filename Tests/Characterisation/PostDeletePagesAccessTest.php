@@ -25,12 +25,6 @@ final class PostDeletePagesAccessTest extends PermalinkSiteCase
         $this->mailAlertsToAnAdministrator();
     }
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('PostDeletePagesAccessTest records no answer.');
-    }
-
     private const XHR = ['X-Requested-With' => 'XMLHttpRequest'];
 
     /** The delete page and the id of a post of Bob's of its type (and, for the static page, of Ada's). @return array<string, array{string, string}> */

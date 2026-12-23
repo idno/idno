@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
  * that mails it), `/account/password/reset` is the link's page (the form that sets the new password, and its POST).
  *
  * What it asks the site is the interface `PasswordResets`, so it is built and tested without the legacy application. The rules it keeps, each also pinned
- * over HTTP by the recorded answers of the pages:
+ * over HTTP by `Tests\Characterisation\PasswordResetTest`:
  * - the pages are for visitors: a member who is signed in is sent to the home page with a message, whichever page and method they used, and nothing is
  *   changed;
  * - a request for a link is answered the same whether or not the address has an account (a redirect to the page that says one was sent), and an address

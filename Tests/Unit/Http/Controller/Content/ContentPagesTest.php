@@ -26,7 +26,7 @@ use Tests\Unit\Http\Controller\Permalink\PermalinksDouble;
 require_once __DIR__ . '/../Permalink/PermalinkControllerTest.php';
 
 /**
- * The one implementation of every content type's form and delete (`ContentPages`), on a double of what it asks the site: the rules a recording of a page
+ * The one implementation of every content type's form and delete (`ContentPages`), on a double of what it asks the site: the rules a request over HTTP
  * does not reach on its own (the order of the checks before anything is read into a post, and where a member goes after a delete).
  */
 final class ContentPagesTest extends TestCase

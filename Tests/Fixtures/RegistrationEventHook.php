@@ -8,7 +8,7 @@ use Idno\Core\Event;
 use Idno\Core\EventDispatcher;
 
 /**
- * Test-environment only, inert unless IDNO_TEST_REGISTRATION_EVENTS names a directory (the registration recordings): the events the registration
+ * Test-environment only, inert unless IDNO_TEST_REGISTRATION_EVENTS names a directory (`RegistrationTest` and `AdminUsersInvitationsTest`): the events the registration
  * page triggers (`users/add/check`, `user/register/validate`, `user/password/checkstrength`, `site/newuser`, `user/logon`) append one JSON line each
  * (the event's name, and the `handle` of its data or of its `user`; never a password) to `events.jsonl` there, and the file `mode` there (read at each
  * event, so a test chooses it while the site runs) makes a listener answer false: `deny-add` for `users/add/check`, `veto-validate` for

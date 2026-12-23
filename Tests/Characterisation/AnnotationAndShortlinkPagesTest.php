@@ -28,12 +28,6 @@ final class AnnotationAndShortlinkPagesTest extends PermalinkSiteCase
     /** The words of the reply seeded on each of Bob's posts. */
     private const REPLY = 'Carol replies to Bob.';
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('AnnotationAndShortlinkPagesTest records no answer.');
-    }
-
     /**
      * Adds a reply and a like on each of Bob's posts of the matrix (a like whose address is the site's own on the public one, as the site makes it for a
      * member's like), and the short code of the posts. Written to the records, with their time of change kept.

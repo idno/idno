@@ -23,12 +23,6 @@ final class PrivateSitePermalinkTest extends PermalinkSiteCase
         'bob-draft' => 'Bob has a draft he has not published',
     ];
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('PrivateSitePermalinkTest records no answer.');
-    }
-
     protected function siteEnvironment(): array
     {
         return ['IDNO_WALLED_GARDEN' => '1'];

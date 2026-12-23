@@ -12,11 +12,6 @@ namespace Tests\Characterisation;
  */
 final class UnlikeRuleTest extends PermalinkSiteCase
 {
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('UnlikeRuleTest records no answer.');
-    }
-
     private const NOTE_ID = '00000000000040008000000000000041';
 
     protected function siteEnvironment(): array

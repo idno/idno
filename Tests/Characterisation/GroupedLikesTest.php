@@ -10,11 +10,6 @@ namespace Tests\Characterisation;
  */
 final class GroupedLikesTest extends PermalinkSiteCase
 {
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('GroupedLikesTest records no answer.');
-    }
-
     /**
      * Stores likes from the named people (oldest first) and two comments, the first of them older than every like, on Bob's annotated note.
      *

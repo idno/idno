@@ -12,12 +12,6 @@ namespace Tests\Characterisation;
  */
 final class PermalinkDeleteAccessTest extends PermalinkSiteCase
 {
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('PermalinkDeleteAccessTest records no answer.');
-    }
-
     private const BOB_NOTE = '00000000000040008000000000000041';
     private const BOB_PRIVATE = '00000000000040008000000000000043';
     private const BOB_DRAFT = '00000000000040008000000000000044';
@@ -105,8 +99,7 @@ final class PermalinkDeleteAccessTest extends PermalinkSiteCase
 
     /**
      * The profile address is no delete handler (the page looked its handle up as an entity's id, and so deleted whatever held that id): a DELETE of it
-     * deletes nothing and is the site's 404 page, a method the profile does not take (the legacy page, which had no handler for it, forwarded a request
-     * with a valid token home). An account's `/view/<id>`
+     * deletes nothing and is the site's 404 page, a method the profile does not take. An account's `/view/<id>`
      * address is the permalink's, which refuses it to everyone but an administrator's session.
      */
     public function testAMemberDoesNotDeleteAnotherMembersProfile(): void

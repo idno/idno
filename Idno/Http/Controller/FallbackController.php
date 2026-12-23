@@ -14,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
  * permalink, a profile, a content type's form) is found in the route table first (`Idno\Legacy\LegacyRoutedPages` routes the request to its action); what
  * is left is the site's own 404 page, drawn as every error of a site page is (`PageExceptionListener`), for every method.
  *
- * The page's name is the one the site's 404 page has always carried, so its body class (`idno_pages_homepage`) is what themes and recorded answers know.
+ * The page's name is the one the site's 404 page has always carried, so its body class (`idno_pages_homepage`) is what themes know.
  */
 #[AsController]
 final class FallbackController

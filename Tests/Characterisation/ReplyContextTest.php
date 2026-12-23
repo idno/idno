@@ -10,11 +10,6 @@ namespace Tests\Characterisation;
  */
 final class ReplyContextTest extends PermalinkSiteCase
 {
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('ReplyContextTest records no answer.');
-    }
-
     /** @return list<string> the text of each quoted post on the page, with its white space collapsed */
     private function contexts(string $body): array
     {

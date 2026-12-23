@@ -15,12 +15,6 @@ final class AnnotationDeleteTest extends PermalinkSiteCase
     /** Bob's note with a reply, a like, a mention and a share (`PermalinkSiteCase`). */
     private const NOTE_ID = '0000000000004000800000000000006b';
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('AnnotationDeleteTest records no answer.');
-    }
-
     private function note(): string
     {
         return '/' . $this->seedPermalinkContent()['bob-annotated'];

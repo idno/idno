@@ -51,12 +51,6 @@ final class ContentFormWritesTest extends PermalinkSiteCase
     /** @var array<string, string> the form token of each viewer's session in this test */
     private array $tokens = [];
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('ContentFormWritesTest records no answer.');
-    }
-
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_TEST_REMOTE_STAND_IN' => '93.184.216.34:80'];

@@ -20,12 +20,6 @@ final class AccountSettingsAndToolsTest extends PermalinkSiteCase
 
     private const BOB_KEY = 'bob-made-up-api-key-for-the-tools-page';
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('AccountSettingsAndToolsTest records no answer.');
-    }
-
     protected function seedsOwnedPosts(): bool
     {
         return false;

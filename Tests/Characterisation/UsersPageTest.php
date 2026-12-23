@@ -15,12 +15,6 @@ use Tests\Fixtures\RecordingMailTransport;
  */
 final class UsersPageTest extends PermalinkSiteCase
 {
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('UsersPageTest records no answer.');
-    }
-
     protected function seedsOwnedPosts(): bool
     {
         return false;

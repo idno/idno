@@ -29,7 +29,7 @@ use Tests\Unit\Http\Page\FixedAddresses;
 use Tests\Unit\Http\Page\RecordingMessages;
 
 /**
- * The rules of the account settings that the recorded answers over HTTP cannot reach one at a time: a member's account is left exactly as it was
+ * The rules of the account settings that the tests over HTTP (`Tests\Characterisation\AccountSettingsAndToolsTest`) cannot reach one at a time: a member's account is left exactly as it was
  * whenever the current password is not right or the account is locked, and each other refusal leaves the rest of the form to be saved.
  */
 final class AccountPagesTest extends TestCase

@@ -248,9 +248,4 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
         return '# Who is let into every page that edits, deletes or uploads content: the status, type and redirect each caller gets in each form (ContentPagesMatrixTest).';
     }
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('ContentPagesMatrixTest records no answer.');
-    }
 }

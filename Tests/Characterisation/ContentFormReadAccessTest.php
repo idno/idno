@@ -11,12 +11,6 @@ namespace Tests\Characterisation;
  */
 final class ContentFormReadAccessTest extends PermalinkSiteCase
 {
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('ContentFormReadAccessTest records no answer.');
-    }
-
     // Catches: another member given the form of (or a refusal about) a private post of Bob's, which tells them it exists
     public function testAMemberAtTheFormOfAPrivatePostOfAnotherMemberGetsTheMissingPageAndStoresNothing(): void
     {
@@ -71,7 +65,7 @@ final class ContentFormReadAccessTest extends PermalinkSiteCase
         $this->assertSame($before, $this->entitiesFingerprint(), 'nothing was changed or deleted');
     }
 
-    // Catches: a removal naming a file the post does not hold still saving the post (the legacy page saved it whatever the id, firing `updated` and federation)
+    // Catches: a removal naming a file the post does not hold still saving the post (firing `updated` and federation)
     public function testNamingAFileThePostDoesNotHoldSavesNothing(): void
     {
         $paths = $this->seedPermalinkContent();

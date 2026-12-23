@@ -11,11 +11,6 @@ namespace Tests\Characterisation;
  */
 abstract class AnnotationLayoutSiteCase extends PermalinkSiteCase
 {
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException(static::class . ' records no answer.');
-    }
-
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();

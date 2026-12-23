@@ -12,12 +12,6 @@ final class PrivateSiteProfileTest extends ProfileSiteCase
 {
     protected const SHARED_SITE = true;
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('PrivateSiteProfileTest records no answer.');
-    }
-
     protected function siteEnvironment(): array
     {
         return ['IDNO_WALLED_GARDEN' => '1'];

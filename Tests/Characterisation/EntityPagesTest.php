@@ -30,12 +30,6 @@ final class EntityPagesTest extends PermalinkSiteCase
 
     private const REMOTE_EVENT = 'http://93.184.216.34/entity-pages-event-page';
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('EntityPagesTest records no answer.');
-    }
-
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_TEST_REMOTE_STAND_IN' => '93.184.216.34:80'];

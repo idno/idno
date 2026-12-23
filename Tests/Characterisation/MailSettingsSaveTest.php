@@ -18,12 +18,6 @@ final class MailSettingsSaveTest extends PermalinkSiteCase
 {
     private const MAIL_PASSWORD = 'not-a-real-password';
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('MailSettingsSaveTest records no answer.');
-    }
-
     protected function seedsOwnedPosts(): bool
     {
         return false;

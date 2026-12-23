@@ -12,11 +12,6 @@ final class EventPostTest extends PermalinkSiteCase
 {
     private const EVENT = '00000000000040008000000000000067';
 
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('EventPostTest records no answer.');
-    }
-
     private function parsed(string $body): \DOMXPath
     {
         $document = new \DOMDocument();

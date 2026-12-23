@@ -15,7 +15,7 @@ use Tests\Characterisation\SiteResponse;
  * shell of the `activitypub` template type chose the member whenever the template variable `user` was set, and drawing a member's default picture sets it.
  * The answer is now decided from the page (`PageDocument`): the entity the page is the permalink of, and the status the page answers with.
  *
- * The site is the permalink recordings': one post of each bundled content type, Bob's posts in each state, a deleted post. Fetches are made as a remote
+ * The site is the permalink tests' (`PermalinkSiteCase`): one post of each bundled content type, Bob's posts in each state, a deleted post. Fetches are made as a remote
  * server makes them: with its Accept header, no cookie, no redirects followed.
  */
 final class PostDocumentTest extends PermalinkSiteCase
@@ -33,11 +33,6 @@ final class PostDocumentTest extends PermalinkSiteCase
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();
-    }
-
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        // nothing is recorded here: the answers are asserted
     }
 
     /**

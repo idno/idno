@@ -29,12 +29,6 @@ final class ReceivedWebmentionTest extends PermalinkSiteCase
     /** Bob's note only he may read. */
     private const PRIVATE_POST = '00000000000040008000000000000043';
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('ReceivedWebmentionTest records no answer.');
-    }
-
     protected function seedsOwnedPosts(): bool
     {
         return false;

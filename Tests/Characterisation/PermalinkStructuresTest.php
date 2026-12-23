@@ -15,12 +15,6 @@ final class PermalinkStructuresTest extends PermalinkSiteCase
     /** The slug of the seeded article, which was made on 2 March 2026. */
     private const SLUG = 'a-longer-article-about-templates';
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('PermalinkStructuresTest records no answer.');
-    }
-
     private function setHub(string $hub): void
     {
         $this->assertTrue($this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->hub = ' . $this->literal($hub) . '; $config->save(); return true;'));

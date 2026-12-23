@@ -17,12 +17,6 @@ final class ImportUploadsTest extends PermalinkSiteCase
         . '<item><title>Refused import: one post</title><wp:post_date>2024-02-10 08:30:00</wp:post_date><wp:status>publish</wp:status><wp:post_type>post</wp:post_type><content:encoded><![CDATA[<p>The only post.</p>]]></content:encoded></item>'
         . '</channel></rss>';
 
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('ImportUploadsTest records no answer.');
-    }
-
     protected function setUp(): void
     {
         parent::setUp();
