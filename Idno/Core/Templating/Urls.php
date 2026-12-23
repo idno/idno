@@ -250,6 +250,7 @@ namespace Idno\Core\Templating {
                 substr($url, 0, 8) == 'spotify:' ||
                 substr($url, 0, 8) == 'bitcoin:' ||
                 substr($url, 0, 9) == 'ethereum:' ||
+                substr($url, 0, 5) == 'nano:' ||
                 substr($url, 0, 4) == 'ssb:' ||
                 substr($url, 0, 9) == 'facetime:'
             )

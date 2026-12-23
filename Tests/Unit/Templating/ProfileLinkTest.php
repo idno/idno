@@ -31,6 +31,12 @@ final class ProfileLinkTest extends TestCase
             'a phone' => ['tel:+15555550100', 'tel:+15555550100', 'fa fa-phone', 'p-tel', '+15555550100'],
             'a sip address' => ['sip:ada@example.com', 'sip:ada@example.com', 'fa fa-phone', 'p-tel', 'ada@example.com'],
             'a text message' => ['sms:+1555', 'sms:+1555', 'fa fa-mobile', 'p-tel', '+1555'],
+            'a bitcoin address' => ['bitcoin:abc', 'bitcoin:abc', 'fa fa-bitcoin', 'p-bitcoin', 'abc'],
+            'a nano address' => [
+                'nano:nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3',
+                'nano:nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3',
+                'fa fa-money', 'p-nano', 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3',
+            ],
             'facetime' => ['facetime:ada@example.com', 'facetime:ada@example.com', 'fa fa-video', 'p-facetime', 'ada@example.com'],
             'a bare host gets a scheme' => ['example.org/bare', 'http://example.org/bare', 'fa fa-link', 'u-url', 'example.org/bare'],
             'a script is a bare word' => ['javascript:alert(1)', 'http://javascript:alert(1)', 'fa fa-link', 'u-url', 'javascript:alert(1)'],
