@@ -26,12 +26,9 @@ updates:
     versions:
     - ">= 4.a"
     - "< 5"
-  # These major versions need work in the code first; remove the entry when
+  # This major version needs work in the tests first; remove the entry when
   # the upgrade is planned. Security updates are not affected.
   - dependency-name: phpunit/phpunit
-    update-types:
-    - version-update:semver-major
-  - dependency-name: npm-asset/jquery
     update-types:
     - version-update:semver-major
 
