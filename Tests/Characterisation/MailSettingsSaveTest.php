@@ -45,11 +45,11 @@ final class MailSettingsSaveTest extends PermalinkSiteCase
             'smtp_host' => 'smtp.example.org', 'smtp_port' => 587, 'smtp_secure' => 'tls', 'from_email' => 'site@example.org', 'from_name' => 'Fixed Name',
             'reply_to_email' => '', 'smtp_username' => 'fake-mail-user', 'smtp_password' => self::MAIL_PASSWORD,
         ];
-        $this->runInSite(
+        $this->assertTrue($this->runInSite(
             '$config = \Idno\Core\Idno::site()->config();' . "\n"
             . 'foreach (json_decode(' . $this->literal(json_encode($settings, JSON_THROW_ON_ERROR)) . ', true) as $key => $value) { $config->config[$key] = $value; }' . "\n"
             . '$config->save(); return true;'
-        );
+        ), 'the mail settings are seeded');
     }
 
     /** The mail settings as stored. @return array<string, mixed> */

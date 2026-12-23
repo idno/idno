@@ -529,7 +529,7 @@ final class RegistrationTest extends SignInSiteCase
 
         // an invitation for an address the blocklist holds registers nobody, and stays
         $this->putBack(false);
-        $this->runInSite('$i = new \Idno\Entities\Invitation(); $i->_id = "00000000000040008000000000000103"; $i->email = "blocked@example.test"; $i->code = ' . $this->literal(self::CODE_DANA) . '; $i->created = (int) strtotime("2026-03-01 12:00:00 UTC"); $i->save(true); return true;');
+        $this->assertTrue($this->runInSite('$i = new \Idno\Entities\Invitation(); $i->_id = "00000000000040008000000000000103"; $i->email = "blocked@example.test"; $i->code = ' . $this->literal(self::CODE_DANA) . '; $i->created = (int) strtotime("2026-03-01 12:00:00 UTC"); $i->save(true); return true;'), 'the invitation is seeded');
         $this->assertSame(400, $this->register(['email' => 'blocked@example.test'] + self::dana() + ['code' => self::CODE_DANA])->status, 'a blocked address\'s invitation');
         $this->assertSame(['ada', 'bob', 'carol'], $this->handles());
         $this->assertTrue($this->invitationFor('blocked@example.test'), 'and its invitation stays');

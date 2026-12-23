@@ -45,7 +45,7 @@ trait AnswerMatrix
     /** Asks every cell and compares it with the table, or writes the table (with `IDNO_TEST_CAPTURE_GOLDENS`). */
     protected function runAnswerMatrix(): void
     {
-        $capture = !in_array((string) getenv('IDNO_TEST_CAPTURE_GOLDENS'), ['', '0'], true);
+        $capture = getenv('IDNO_TEST_CAPTURE_GOLDENS') === '1';
         if ($capture && !in_array((string) getenv('CI'), ['', '0'], true)) {
             $this->fail('IDNO_TEST_CAPTURE_GOLDENS is refused when CI is set: a table is captured by a person, on purpose.');
         }
