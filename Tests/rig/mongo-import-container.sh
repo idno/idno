@@ -3,7 +3,7 @@
 # (Tests/Import) twice, against the same MongoDB server, once for each kind of target database.
 #
 #   1. SQLite: the test rig in its SQLite mode (composer test:up), as CI's sqlite job does.
-#   2. MySQL: a mysql:8.0 server on the container's network (its name is $MYSQL_HOST), set up as CI's
+#   2. MySQL: a mysql:8.4 server on the container's network (its name is $MYSQL_HOST), set up as CI's
 #      MySQL job does: Tests/build/config_mysql.ini as configuration/config.ini, the schema from
 #      php bin/console idno:upgrade, the site served by `php -S localhost:80` with
 #      Tests/build/router.php, PHPUnit run bare (with PHP deprecations excluded, as the rig does). The

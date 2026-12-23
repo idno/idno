@@ -54,7 +54,7 @@ documentation site.
 ```bash
 composer install        # install dependencies
 composer test:up        # start the rig on SQLite (needs only PHP): a database and php -S on http://127.0.0.1:8089/
-composer test:up:mysql  # the same on MySQL 8 in Docker (IDNO_RIG_MYSQL_IMAGE=mariadb:10.6 for MariaDB)
+composer test:up:mysql  # the same on MySQL 8.4 in Docker (IDNO_RIG_MYSQL_IMAGE=mariadb:10.6 for MariaDB)
 composer test           # the full suite (core, plugins, unit tier); needs the rig
 composer test:down      # stop the rig and delete its database
 composer test:unit      # the dependency-free unit tier (Tests/Unit/): no rig, no database server, no configuration

@@ -110,7 +110,7 @@ jobs:
 
   mongo-import:
     # The MongoDB import (idno:import:mongo) end to end, against a real MongoDB: Tests/Import only, run
-    # twice, once into an SQLite target (the SQLite rig) and once into a MySQL one (a mysql:8.0 service,
+    # twice, once into an SQLite target (the SQLite rig) and once into a MySQL one (a mysql:8.4 service,
     # set up as the MySQL job below sets its database up). A developer runs the same two with
     # composer test:mongo-import (Tests/rig/mongo-import.sh, in Docker). The MongoDB server requires a
     # password, so that the test can check that the import never prints one. Each run must RUN the
@@ -127,7 +127,7 @@ jobs:
         ports:
           - 27017:27017
       mysql:
-        image: mysql:8.0
+        image: mysql:8.4
         env:
           MYSQL_ALLOW_EMPTY_PASSWORD: yes
           MYSQL_DATABASE: known_unittest
@@ -243,7 +243,7 @@ jobs:
         run: Tests/rig/s3.sh
 
   phpunit:
-    # The whole suite on MySQL 8.0, through the local test rig exactly as a developer runs it
+    # The whole suite on MySQL 8.4, through the local test rig exactly as a developer runs it
     # (`composer test:up:mysql` starts the database in Docker, writes configuration/config.ini, creates
     # the schema and starts the web server on http://127.0.0.1:8089/; `composer test` runs PHPUnit).
     name: PHPUnit (PHP ${{ matrix.php }} / mysql, shard ${{ matrix.shard }} of 4)

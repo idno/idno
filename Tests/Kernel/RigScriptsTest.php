@@ -604,14 +604,14 @@ final class RigScriptsTest extends TestCase
     public function testTheMysqlModeRunsMysql8UnlessAnImageIsChosen(): void
     {
         $compose = (string) file_get_contents(self::rigDir() . '/docker-compose.yml');
-        $this->assertStringContainsString('image: ${IDNO_RIG_MYSQL_IMAGE:-mysql:8.0}', $compose);
+        $this->assertStringContainsString('image: ${IDNO_RIG_MYSQL_IMAGE:-mysql:8.4}', $compose);
 
         $this->dockerShim(true);
         [$code, $output] = $this->runScript('up.sh', 'mysql');
 
         $this->assertSame(0, $code, $output);
-        $this->assertStringContainsString('[mysql:8.0] compose -f ' . $this->root . '/Tests/rig/docker-compose.yml up -d --wait --renew-anon-volumes', $this->dockerLog());
-        $this->assertStringContainsString('mysql:8.0 on 127.0.0.1:33306', $output);
+        $this->assertStringContainsString('[mysql:8.4] compose -f ' . $this->root . '/Tests/rig/docker-compose.yml up -d --wait --renew-anon-volumes', $this->dockerLog());
+        $this->assertStringContainsString('mysql:8.4 on 127.0.0.1:33306', $output);
     }
 
     public function testStartingAnotherImageStopsTheRunningDatabaseFirst(): void
@@ -624,7 +624,7 @@ final class RigScriptsTest extends TestCase
         [$code, $output] = $this->runScript('up.sh', 'mysql');
 
         $this->assertSame(0, $code, $output);
-        $this->assertStringContainsString('The test rig\'s database runs mysql:8.0, not mariadb:10.6: stopping it first.', $output);
+        $this->assertStringContainsString('The test rig\'s database runs mysql:8.4, not mariadb:10.6: stopping it first.', $output);
         $log = $this->dockerLog();
         $down = strpos($log, 'docker-compose.yml down -v');
         $this->assertNotFalse($down, $log);

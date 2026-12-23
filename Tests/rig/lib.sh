@@ -20,7 +20,7 @@ STATE_DIR="$(php -r 'echo rtrim(sys_get_temp_dir(), "/"), "/idno-test-rig-", sub
 # The Docker image of the MySQL mode's database: IDNO_RIG_MYSQL_IMAGE (any image of MySQL or
 # MariaDB), by default MySQL 8. The image the running database was started from is recorded in
 # MYSQL_IMAGE_FILE (deleted with the rest of STATE_DIR by down.sh).
-MYSQL_IMAGE="${IDNO_RIG_MYSQL_IMAGE:-mysql:8.0}"
+MYSQL_IMAGE="${IDNO_RIG_MYSQL_IMAGE:-mysql:8.4}"
 MYSQL_IMAGE_FILE="$STATE_DIR/mysql-image"
 
 # The pids of the web server's workers, written by up.sh once the server answers (deleted with STATE_DIR by down.sh).
@@ -32,7 +32,7 @@ rig_mysql_image() {
     if [ -f "$MYSQL_IMAGE_FILE" ]; then
         cat "$MYSQL_IMAGE_FILE"
     else
-        echo mysql:8.0
+        echo mysql:8.4
     fi
 }
 

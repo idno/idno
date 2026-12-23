@@ -6,7 +6,7 @@
 #                    specific to this checkout (see lib.sh).
 #   up.sh mysql      MySQL 8 in Docker on 127.0.0.1:33306 (composer test:up:mysql).
 #                    IDNO_RIG_MYSQL_IMAGE selects another image of MySQL or MariaDB (default
-#                    mysql:8.0), e.g. IDNO_RIG_MYSQL_IMAGE=mariadb:10.6 composer test:up:mysql.
+#                    mysql:8.4), e.g. IDNO_RIG_MYSQL_IMAGE=mariadb:10.6 composer test:up:mysql.
 #                    Starting it on another image than the running one stops the running one
 #                    first (down.sh, which deletes its data), so each image starts empty.
 #

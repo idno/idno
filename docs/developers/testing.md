@@ -6,11 +6,11 @@ Idno has a number of PHP unit tests that can be run in order to check that thing
 
 Unit tests will automatically be run when you submit a pull request on GitHub. You should rectify any errors which are reported, as pull requests with errors will not be merged.
 
-Continuous integration (`.github/workflows/tests.yml`) runs: the coding standard; the dependency-free unit tier (`composer test:unit`) as its own job, on PHP 8.4 and 8.5; the whole suite on SQLite, on PHP 8.4 and 8.5, through the test rig exactly as described below (`composer test:up`, then `composer test`, with no database server and no Docker); the whole suite on MySQL 8.0 (PHP 8.4) and on MariaDB 10.6 (PHP 8.5); and, on PHP 8.4 only, the MongoDB import's end-to-end test (`Tests/Import`) against a MongoDB server, which is the only test that needs one. Each whole-suite job is split into four shards that run side by side, so a pull request's checks finish in a fraction of the time one long run would take.
+Continuous integration (`.github/workflows/tests.yml`) runs: the coding standard; the dependency-free unit tier (`composer test:unit`) as its own job, on PHP 8.4 and 8.5; the whole suite on SQLite, on PHP 8.4 and 8.5, through the test rig exactly as described below (`composer test:up`, then `composer test`, with no database server and no Docker); the whole suite on MySQL 8.4 (PHP 8.4) and on MariaDB 10.6 (PHP 8.5); and, on PHP 8.4 only, the MongoDB import's end-to-end test (`Tests/Import`) against a MongoDB server, which is the only test that needs one. Each whole-suite job is split into four shards that run side by side, so a pull request's checks finish in a fraction of the time one long run would take.
 
 ## Running unit tests on your local machine
 
-The tests need a database and a running copy of the site, because some of them make real HTTP requests to it. The repository includes a test rig that provides both: a database, and PHP's built-in web server on http://127.0.0.1:8089/. By default the database is SQLite, so you need nothing but PHP 8.4 or later with the extensions listed in `composer.json` (`pdo_sqlite` included). A MySQL mode, which needs Docker (or a compatible runtime such as OrbStack), runs MySQL 8.0 or, with one environment variable, MariaDB 10.6, for changes that depend on them.
+The tests need a database and a running copy of the site, because some of them make real HTTP requests to it. The repository includes a test rig that provides both: a database, and PHP's built-in web server on http://127.0.0.1:8089/. By default the database is SQLite, so you need nothing but PHP 8.4 or later with the extensions listed in `composer.json` (`pdo_sqlite` included). A MySQL mode, which needs Docker (or a compatible runtime such as OrbStack), runs MySQL 8.4 or, with one environment variable, MariaDB 10.6, for changes that depend on them.
 
 ```bash
 composer install
@@ -19,7 +19,7 @@ composer test              # run the whole suite
 composer test:down         # stop the rig and delete its database
 composer console -- list   # run bin/console against the rig with the same PHP flags
 
-composer test:up:mysql     # the same rig on MySQL 8 in Docker (127.0.0.1:33306)
+composer test:up:mysql     # the same rig on MySQL 8.4 in Docker (127.0.0.1:33306)
 IDNO_RIG_MYSQL_IMAGE=mariadb:10.6 composer test:up:mysql   # the same, on MariaDB 10.6
 ```
 
@@ -36,7 +36,7 @@ A test never compares two separately generated timestamps for equality (a time t
 Both modes run the same site: the same web server (PHP's built-in server with four workers, because the site makes requests to itself while it serves another, which would wait for ever with one), port and router, `APP_ENV=test` and `APP_DEBUG=1`, `pedantic_mode` and the same plugins. Only the database settings differ (`Tests/rig/config.sqlite.ini` and `Tests/rig/config.ini`).
 
 - **SQLite** (`composer test:up`, the default) needs no Docker and no database server. The database file (`site.sqlite`, with its `-wal` and `-shm` files) and the upload directory (`uploads/`) live in a directory under the system temporary directory that is specific to the checkout: `idno-test-rig-` followed by the first 12 hexadecimal digits of the SHA-256 hash of the checkout's real path. Two checkouts or git worktrees of the repository therefore never share a database. `composer test:up` creates the database file (running it twice keeps the file and your test data).
-- **MySQL** (`composer test:up:mysql`) runs MySQL 8 in a Docker container on 127.0.0.1:33306 with the database `known_unittest`, created empty. Uploads go to the same per-checkout temporary directory. `IDNO_RIG_MYSQL_IMAGE` selects another image of MySQL or MariaDB, for example `IDNO_RIG_MYSQL_IMAGE=mariadb:10.6 composer test:up:mysql`; starting the rig on another image than the running one stops the running one first. Running `composer test:up:mysql` again keeps your test data only while the container is not recreated: a new image, or any change to the service in `Tests/rig/docker-compose.yml`, starts on an empty database.
+- **MySQL** (`composer test:up:mysql`) runs MySQL 8.4 in a Docker container on 127.0.0.1:33306 with the database `known_unittest`, created empty. Uploads go to the same per-checkout temporary directory. `IDNO_RIG_MYSQL_IMAGE` selects another image of MySQL or MariaDB, for example `IDNO_RIG_MYSQL_IMAGE=mariadb:10.6 composer test:up:mysql`; starting the rig on another image than the running one stops the running one first. Running `composer test:up:mysql` again keeps your test data only while the container is not recreated: a new image, or any change to the service in `Tests/rig/docker-compose.yml`, starts on an empty database.
 
 In both modes, `composer test:up` creates the schema (the tables and their indexes) with `bin/console idno:upgrade` before it starts the web server, in the rig's environment; when the database has the schema already, the command does nothing.
 

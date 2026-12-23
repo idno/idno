@@ -4,7 +4,7 @@
 #   mongo-import.sh            the end-to-end test, Tests/Import (MongoImportEndToEndTest), twice:
 #                              the import into an SQLite database and into a MySQL one
 #
-# Everything runs in Docker: a mongo:6 container and a mysql:8.0 container (no port published on the
+# Everything runs in Docker: a mongo:6 container and a mysql:8.4 container (no port published on the
 # host: the three containers share a network of their own) and a PHP 8.4 container with the mongodb
 # extension, built from Tests/rig/mongo-import.Dockerfile around a COPY of this checkout, never the
 # checkout itself. The PHP container runs Tests/rig/mongo-import-container.sh: first on the test rig
@@ -100,7 +100,7 @@ docker exec "$MONGO" mongosh --quiet -u root -p "$MONGO_PASSWORD" --eval 'db.run
 # The MySQL server of the second run: no password (as CI's service), the database CI's job names. The
 # test makes its own databases beside it with the root user, which may create them.
 docker run -d --name "$MYSQL" --network "$NETWORK" --network-alias mysql \
-    -e MYSQL_ALLOW_EMPTY_PASSWORD=yes -e MYSQL_DATABASE=known_unittest mysql:8.0 >/dev/null
+    -e MYSQL_ALLOW_EMPTY_PASSWORD=yes -e MYSQL_DATABASE=known_unittest mysql:8.4 >/dev/null
 echo "Waiting for MySQL..."
 for _ in $(seq 1 90); do
     # Over TCP: while the image initialises it runs a server that listens on its socket only.
