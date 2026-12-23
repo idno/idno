@@ -2,7 +2,7 @@
 # the base image), pdo_mysql, and the mongodb extension, which the import needs and which a
 # developer's own PHP usually lacks. The build context is a copy of the checkout the script makes
 # (never the checkout itself), so nothing done in the container reaches the developer's files.
-FROM php:8.4-cli
+FROM php:8.5-cli
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip procps pkg-config libssl-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev \
