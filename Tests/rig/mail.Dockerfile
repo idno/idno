@@ -2,7 +2,7 @@
 # extensions composer.json requires (pdo_sqlite is in the base image). The build context is a copy of the
 # checkout the script makes (never the checkout itself), so nothing done in the container reaches the
 # developer's files.
-FROM php:8.4-cli
+FROM php:8.5-cli
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git unzip procps pkg-config libssl-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libzip-dev \
