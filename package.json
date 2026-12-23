@@ -3,7 +3,7 @@
     "version": "2.0.0-rc1",
     "devDependencies": {
         "@babel/cli": "^7.14.8",
-        "@babel/core": "^7.15.0",
+        "@babel/core": "^8.1.9",
         "@babel/preset-env": "^7.15.0",
         "dart-sass": "^1.25.0",
         "grunt": "^1.4.1",
