@@ -5,7 +5,7 @@ namespace Tests\Characterisation {
     /**
      * The Webmention endpoint as a remote sender sees it. Remote hosts are
      * .invalid so nothing leaves the machine; every case here is refused before
-     * any source is fetched (`WebmentionAnswersTest` and `WebmentionAnnotationKeysTest`
+     * any source is fetched (`ReceivedWebmentionTest` and `WebmentionAnnotationKeysTest`
      * send mentions whose sources are fetched).
      */
     class WebmentionTest extends CharacterisationTestCase

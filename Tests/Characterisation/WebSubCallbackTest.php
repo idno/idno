@@ -4,137 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Characterisation;
 
-use Tests\Support\RecordedAnswers;
-
 /**
- * What the WebSub callback (`/pubsub/callback/<subscriber>/<subscription>`) answers, recorded from the legacy page over HTTP, and what each request does to the
- * subscriber's list of pending subscriptions and which events it triggers. The answers are `Tests/Characterisation/fixtures/answers/websub/`.
+ * The WebSub callback (`/pubsub/callback/<subscriber>/<subscription>`) over HTTP: which verification it answers with the hub's challenge, what each
+ * request leaves in the subscriber's list of pending subscriptions, and which events a delivery triggers. Signed deliveries, the topic and the lease are
+ * held by `WebSubDeliveryTest`; the callback's rules one by one, by `Tests\Unit\Http\Controller\WebSub\WebSubCallbacksTest`.
  *
  * The subscriber is Bob and the subscription is Ada, whose ids are fixed. Each case writes the pending list the way the listener of `follow` writes it (an
- * object of two lists: both hold the followed user's record id), makes its request as the hub does (no session unless a case
- * says so) and records the answer, the list as it is stored afterwards (group `websub-pending`) and the events the request triggered (group `websub-events`, one JSON line each).
+ * object of two lists: both hold the followed user's record id) and makes its request as the hub does (no session unless a case says so). Ada's hub is not
+ * https, so the site sent it no secret and a delivery with no signature is the one the subscription takes.
  */
 final class WebSubCallbackTest extends PermalinkSiteCase
 {
-    use RecordedAnswers;
+    private const CHALLENGE = 'challenge-1234';
 
-    protected const GROUP = 'websub';
+    private const FEED = '<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Ada</title></feed>';
 
-    /** The list of pending subscriptions as it is stored after each request, and the events each request triggered. */
-    private const STORED = 'websub-pending';
-
-    private const EVENTS = 'websub-events';
-
-    private const CHALLENGE_WHY = 'a subscription or an unsubscription is verified by the id of the subscription in the pending list (the legacy page compared public ids, so an unsubscription, which is pending by id, was never verified)';
-
-    private const BROKEN_WHY = 'a pending list or a mode that is not what the callback reads is a request it does not verify (403), where the legacy page ended in the 500 page';
-
-    private const DELIVERY_WHY = 'a delivery is handed to the listeners of websub/received, and the answer is 200 with no body (the legacy page triggered websub/ping, whose listener of the site\'s own hub failed on content with no `object`: the 500 page)';
-
-    private const METHOD_WHY = 'a method the callback does not take is the legacy router\'s 404 page, as for every page that moved to a controller';
-
-    private const HOST_WHY = 'a request with a malformed Host is refused before any page runs: a 400 (the legacy page answered the challenge)';
-
-    private const WALLED_WHY = 'the callback is open to a hub on a private site (the legacy page ran the walled garden\'s check on the GET)';
-
-    private const PAGE_WHY = 'a delivery is a request of a page of the site: the page that refuses it carries the headers every page of the site carries (the legacy page took the POST in its own method, outside the lifecycle of a page)';
-
-    /**
-     * The cases the callback that replaced the legacy page answers differently on purpose, each with why, and what it answers now: the status and, for a 200,
-     * the body ('' for none). The recordings are the legacy page's and are kept as they were.
-     */
-    private const CHANGED = [
-        'subscribe-pending-by-id' => self::CHALLENGE_WHY,
-        'unsubscribe-pending-id' => self::CHALLENGE_WHY,
-        'subscribe-mode-array' => self::BROKEN_WHY,
-        'pending-is-nothing' => self::BROKEN_WHY,
-        'pending-is-text' => self::BROKEN_WHY,
-        'subscribe-no-list' => self::BROKEN_WHY,
-        'unsubscribe-pending-subscription-only' => self::BROKEN_WHY,
-        'post-known' => self::DELIVERY_WHY,
-        'post-known-twice' => self::DELIVERY_WHY,
-        'post-no-body' => self::DELIVERY_WHY,
-        'post-with-cookie' => self::DELIVERY_WHY,
-        'post-with-admin-cookie' => self::DELIVERY_WHY,
-        'post-with-query' => self::DELIVERY_WHY,
-        'walled-post-known' => self::DELIVERY_WHY,
-        'post-unknown-subscriber' => self::PAGE_WHY,
-        'post-unknown-subscription' => self::PAGE_WHY,
-        'walled-post-unknown' => self::PAGE_WHY,
-        'put-visitor' => self::METHOD_WHY,
-        'delete-visitor' => self::METHOD_WHY,
-        'malformed-host' => self::HOST_WHY,
-        'walled-get-subscribe' => self::WALLED_WHY,
-        'subscribe-wrong-topic' => self::TOPIC_WHY,
-        'subscribe-no-challenge' => self::TOPIC_WHY,
-        'walled-get-nothing-pending' => 'a request the callback refuses on a private site is the page of the site that refuses it, with the headers every page of the site carries (the legacy page was refused by the walled garden before its page began)',
-    ];
-
-    private const TOPIC_WHY = 'a verification must name the topic the site subscribed to (the legacy page did not look at it, so anyone who knew the address could confirm a subscription to any topic)';
-
-    /** @var array<string, array{int, string|null}> what the changed cases answer: the status and the body of a 200 (null: any) */
-    private const EXPECTED = [
-        'subscribe-pending-by-id' => [200, 'challenge-1234'],
-        'unsubscribe-pending-id' => [200, 'challenge-1234'],
-        'subscribe-mode-array' => [403, null],
-        'pending-is-nothing' => [403, null],
-        'pending-is-text' => [403, null],
-        'subscribe-no-list' => [403, null],
-        'unsubscribe-pending-subscription-only' => [403, null],
-        'post-known' => [200, ''],
-        'post-known-twice' => [200, ''],
-        'post-no-body' => [200, ''],
-        'post-with-cookie' => [200, ''],
-        'post-with-admin-cookie' => [200, ''],
-        'post-with-query' => [200, ''],
-        'walled-post-known' => [200, ''],
-        'post-unknown-subscriber' => [410, null],
-        'post-unknown-subscription' => [410, null],
-        'walled-post-unknown' => [410, null],
-        'put-visitor' => [404, null],
-        'delete-visitor' => [404, null],
-        'malformed-host' => [400, null],
-        'walled-get-subscribe' => [200, 'challenge-1234'],
-        'walled-get-nothing-pending' => [403, null],
-        'subscribe-wrong-topic' => [403, null],
-        'subscribe-no-challenge' => [403, null],
-    ];
-
-    /**
-     * The cases that leave the pending list another way: the verified subscription is removed and the list is still an object of lists (the legacy page
-     * stored the list of the mode as a plain array, with the subscription still in it, and the next follow failed on it). What is stored, as JSON.
-     *
-     * @var array<string, string>
-     */
-    private const STORED_CHANGED = [
-        'subscribe-pending' => '{"subscribe":[]}',
-        'subscribe-pending-with-others' => '{"subscribe":["{bob-uuid}"],"unsubscribe":["{ada-id}"]}',
-        'subscribe-hub-underscore' => '{"subscribe":[]}',
-        'subscribe-wrong-topic' => '{"subscribe":["{ada-id}"]}',
-        'subscribe-no-challenge' => '{"subscribe":["{ada-id}"]}',
-        'subscribe-hostile-challenge' => '{"subscribe":[]}',
-        'subscribe-pending-trailing-slash' => '{"subscribe":[]}',
-        'subscribe-pending-member-cookie' => '{"subscribe":[]}',
-        'subscribe-pending-by-id' => '{"subscribe":[]}',
-        'unsubscribe-pending-id' => '{"unsubscribe":[]}',
-        'head-pending' => '{"subscribe":["{ada-id}"]}',
-        'walled-get-subscribe' => '{"subscribe":[]}',
-        'walled-get-member' => '{"subscribe":[]}',
-        'unsubscribe-pending-subscription-only' => '{"subscribe":["{ada-id}"]}',
-        'walled-post-known' => '{"subscribe":["{ada-id}"]}',
-        'post-known' => '{"subscribe":["{ada-id}"]}',
-        'post-known-twice' => '{"subscribe":["{ada-id}"]}',
-        'post-unknown-subscriber' => '{"subscribe":["{ada-id}"]}',
-        'post-with-admin-cookie' => '{"subscribe":["{ada-id}"]}',
-        'post-no-body' => '{"subscribe":["{ada-id}"]}',
-        'post-with-query' => '{"subscribe":["{ada-id}"]}',
-        'post-unknown-subscription' => '{"subscribe":["{ada-id}"]}',
-        'post-with-cookie' => '{"subscribe":["{ada-id}"]}',
-        'walled-post-unknown' => '{"subscribe":["{ada-id}"]}',
-    ];
-
-    /** The cases whose events are the legacy ones with the event renamed and the user nobody: a delivery, which acts as nobody, triggers websub/received. */
-    private const EVENTS_CHANGED = ['post-known', 'post-known-twice', 'post-no-body', 'post-with-cookie', 'post-with-admin-cookie', 'post-with-query', 'walled-post-known'];
+    private const NOBODY = '00000000000040008000000000000fff';
 
     private static string $eventsFile = '';
 
@@ -146,15 +31,11 @@ final class WebSubCallbackTest extends PermalinkSiteCase
 
     public static function tearDownAfterClass(): void
     {
-        try {
-            self::assertRecordedAnswersComplete();
-        } finally {
-            if (self::$eventsFile !== '' && is_file(self::$eventsFile)) {
-                unlink(self::$eventsFile);
-            }
-            self::$eventsFile = '';
-            parent::tearDownAfterClass();
+        if (self::$eventsFile !== '' && is_file(self::$eventsFile)) {
+            unlink(self::$eventsFile);
         }
+        self::$eventsFile = '';
+        parent::tearDownAfterClass();
     }
 
     protected function seedsOwnedPosts(): bool
@@ -169,20 +50,20 @@ final class WebSubCallbackTest extends PermalinkSiteCase
 
     /**
      * Writes Bob's pending list as the follow listener writes it. `$subscribe` and `$unsubscribe` hold `uuid`, `id` and `bob` (the followed user's
-     * uuid, their id and Bob's own uuid); null leaves the list out.
+     * uuid, their id and Bob's own uuid); null leaves the list out. `$raw`, when given, is stored in place of the list.
      *
      * @param list<string>|null $subscribe
      * @param list<string>|null $unsubscribe
      */
     private function pend(?array $subscribe, ?array $unsubscribe, ?string $raw = null): void
     {
+        $this->seedPermalinkContent();
         $code = <<<'PHP'
         $ada = \Idno\Entities\User::getByHandle('ada');
         $bob = \Idno\Entities\User::getByHandle('bob');
         $values = ['uuid' => $ada->getUUID(), 'id' => $ada->getID(), 'bob' => $bob->getUUID()];
         // What makes the subscription a real one: Ada's feed and hub, and Bob following her
         $ada->pubsub_self = 'https://ada.example/feed';
-        // (a hub that is not https: the site sends it no secret, so a delivery with no signature is the one a subscription like this takes)
         $ada->pubsub_hub = 'http://hub.example/';
         if (!$ada->save(true)) {
             throw new \RuntimeException('ada not saved');
@@ -210,169 +91,32 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         return true;
         PHP;
         $this->runInSite(str_replace(['%RAW%', '%SUBSCRIBE%', '%UNSUBSCRIBE%'], [$this->literal(json_encode($raw)), $this->literal(json_encode($subscribe)), $this->literal(json_encode($unsubscribe))], $code));
+        $this->events();
     }
 
-    /** Bob's pending list as it is stored (the text that was saved, with the ids and the uuids of the site written as names). */
+    /** Bob's pending list as stored, as JSON, the site's ids written as names (`{ada-id}`, `{bob-uuid}`); what is not a list is its raw text. */
     private function storedPending(): string
     {
         $code = <<<'PHP'
         $ada = \Idno\Entities\User::getByHandle('ada');
         $bob = \Idno\Entities\User::getByHandle('bob');
         $stored = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', $bob->getID())['pubsub_pending'] ?? null;
+        $pending = is_string($stored) ? unserialize($stored, ['allowed_classes' => [\stdClass::class]]) : null;
+        $text = $pending instanceof \stdClass ? (string) json_encode($pending, JSON_UNESCAPED_SLASHES) : 'raw ' . var_export($stored, true);
 
-        return is_string($stored) ? str_replace([$ada->getUUID(), $ada->getID(), $bob->getUUID()], ['{ada-id}', '{ada-id}', '{bob-uuid}'], $stored) : 'none';
+        return str_replace([$ada->getUUID(), $ada->getID(), $bob->getUUID()], ['{ada-id}', '{ada-id}', '{bob-uuid}'], $text);
         PHP;
 
         return (string) $this->runInSite($code);
     }
 
-    /** The events recorded since this was last asked, one line each (the user's uuid and the site's uuids written as names). */
-    private function events(): string
+    /** @return list<array<string, mixed>> the events recorded since this was last asked */
+    private function events(): array
     {
-        $text = (string) file_get_contents(self::$eventsFile);
+        $lines = array_values(array_filter(explode("\n", (string) file_get_contents(self::$eventsFile))));
         file_put_contents(self::$eventsFile, '');
 
-        return $text === '' ? "none\n" : str_replace(['https://fixture.example/view/00000000000040008000000000000001', 'https://fixture.example/view/00000000000040008000000000000002'], ['{ada-id}', '{bob-uuid}'], $text);
-    }
-
-    /**
-     * A 500 page of a site in debug mode holds the exception's trace, whose paths are the machine's: it is recorded as the page and the exception's message.
-     */
-    private function withoutTheTrace(SiteResponse $response): SiteResponse
-    {
-        if ($response->status !== 500) {
-            return $response;
-        }
-        $message = preg_match('/(Undefined array key &quot;[a-z]+&quot;|Attempt to read property[^<]*?on [a-z]+|Undefined (?:array key|property)[^<]*)/', $response->body, $found) === 1 ? preg_replace('/ in \/.*\z/s', '', html_entity_decode($found[1])) : 'no message found';
-
-        return new SiteResponse(500, ['Content-Type' => (string) $response->header('Content-Type')], "(the 500 page: " . $message . ")\n");
-    }
-
-    /**
-     * The answer compared with its recording, but for the `Link: rel="self"` line: the legacy page's carried the whole request address, the hub's challenge
-     * in its query included, and the page's now carries its path alone (the challenge is answered once and is reflected nowhere but in the plain-text body).
-     */
-    private function assertAnswer(string $case, SiteResponse $response): void
-    {
-        if (static::captureMode() !== 'compare' || isset(self::CHANGED[$case])) {
-            $this->assertRecordedAnswer(static::GROUP, $case, $response);
-
-            return;
-        }
-        $file = self::recordedAnswersDirectory() . '/' . static::GROUP . '/' . $case . '.txt';
-        $this->assertFileExists($file, $case);
-        $actual = self::normalise($response, $this->baseUrl());
-        foreach (explode("\n", $actual) as $line) {
-            if (str_ends_with($line, '; rel="self"') && str_starts_with($line, 'link: ')) {
-                $this->assertStringNotContainsString('?', $line, $case . ': the page\'s own address has no query');
-            }
-        }
-        $neutral = static fn (string $text): string => (string) preg_replace('/^link: <[^>]*>; rel="self"$/m', 'link: <{self}>; rel="self"', $text);
-        $this->assertSame($neutral((string) file_get_contents($file)), $neutral($actual), $case);
-    }
-
-    /** A case in `CHANGED` answers what `EXPECTED` says. */
-    private function assertChanged(string $case, SiteResponse $response): void
-    {
-        [$status, $body] = self::EXPECTED[$case] ?? throw new \LogicException('No expectation for ' . $case);
-        $this->assertSame($status, $response->status, $case);
-        if ($body !== null) {
-            $this->assertSame($body, $response->body, $case);
-        }
-        if ($body === 'challenge-1234') {
-            $this->assertSame('text/plain; charset=utf-8', $response->header('Content-Type'), $case);
-            $this->assertSame('nosniff', strtolower((string) $response->header('X-Content-Type-Options')), $case);
-        }
-    }
-
-    /** The list as stored after the request: the recording's, or for a case in `STORED_CHANGED` what that says. */
-    private function assertStored(string $case): void
-    {
-        if (!isset(self::STORED_CHANGED[$case])) {
-            $this->assertSameAsRecorded(self::STORED, $case, $this->text($this->storedPending()));
-
-            return;
-        }
-        $this->assertSame(self::STORED_CHANGED[$case], $this->storedJson(), $case . ': the list as stored');
-    }
-
-    /** The events triggered: the recording's, or for a case in `EVENTS_CHANGED` the recording's with the event renamed and the user nobody. */
-    private function assertEvents(string $case): void
-    {
-        $events = $this->events();
-        if (!in_array($case, self::EVENTS_CHANGED, true)) {
-            $this->assertSameAsRecorded(self::EVENTS, $case, $this->text($events));
-
-            return;
-        }
-        $recorded = explode("\n\n", (string) file_get_contents(self::recordedAnswersDirectory() . '/' . self::EVENTS . '/' . $case . '.txt'), 2)[1];
-        $expected = '';
-        foreach (array_filter(explode("\n", $recorded)) as $line) {
-            $event = json_decode($line, true);
-            $this->assertSame('websub/ping', $event['event'], $case);
-            $expected .= json_encode(array_replace($event, ['event' => 'websub/received', 'user' => null])) . "\n";
-        }
-        $this->assertSame($expected, $events, $case . ': the events');
-    }
-
-    /** One answer compared with its recording, whether or not the case is one whose answer changed. */
-    private function assertSameAsRecorded(string $group, string $case, SiteResponse $response): void
-    {
-        if (static::captureMode() !== 'compare') {
-            $this->assertRecordedAnswer($group, $case, $response);
-
-            return;
-        }
-        $file = self::recordedAnswersDirectory() . '/' . $group . '/' . $case . '.txt';
-        $this->assertFileExists($file, $group . '/' . $case);
-        $this->assertSame((string) file_get_contents($file), self::normalise($response, $this->baseUrl()), $group . '/' . $case);
-    }
-
-    /** Bob's pending list as stored, as JSON (an object of lists, or a plain list when the legacy shape is stored), the site's ids written as names. */
-    private function storedJson(): string
-    {
-        $code = <<<'PHP'
-        $ada = \Idno\Entities\User::getByHandle('ada');
-        $bob = \Idno\Entities\User::getByHandle('bob');
-        $stored = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById('entities', $bob->getID())['pubsub_pending'] ?? null;
-        $pending = is_string($stored) ? unserialize($stored, ['allowed_classes' => [\stdClass::class]]) : null;
-
-        return str_replace([$ada->getUUID(), $ada->getID(), $bob->getUUID()], ['{ada-id}', '{ada-id}', '{bob-uuid}'], (string) json_encode($pending, JSON_UNESCAPED_SLASHES));
-        PHP;
-
-        return (string) $this->runInSite($code);
-    }
-
-    private function text(string $text): SiteResponse
-    {
-        return new SiteResponse(200, ['Content-Type' => 'text/plain'], $text . "\n");
-    }
-
-    /**
-     * One case: the pending list is written, the request made, and the answer, the list afterwards and the events recorded.
-     *
-     * @param list<string>|null $subscribe
-     * @param list<string>|null $unsubscribe
-     * @param array<string, string> $headers
-     */
-    private function case(string $case, ?array $subscribe, ?array $unsubscribe, string $method, string $path, array $headers = [], string $viewer = 'visitor', ?string $body = null, bool $state = true, ?string $raw = null): SiteResponse
-    {
-        $response = null;
-        foreach (range(1, static::passes()) as $_) {
-            $this->pend($subscribe, $unsubscribe, $raw);
-            $this->events();
-            $response = $this->site()->request($method, $path, $this->asViewer($viewer, $headers), $body);
-            $this->assertAnswer($case, $this->withoutTheTrace($response));
-            if (isset(self::CHANGED[$case])) {
-                $this->assertChanged($case, $response);
-            }
-            if ($state) {
-                $this->assertStored($case);
-                $this->assertEvents($case);
-            }
-        }
-
-        return $response;
+        return array_map(static fn (string $line): array => json_decode($line, true), $lines);
     }
 
     /** @return string the callback's address for a subscriber and a subscription (default Bob and Ada) */
@@ -383,98 +127,147 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         return 'pubsub/callback/' . ($subscriber ?? $ids['bob']) . '/' . ($subscription ?? $ids['ada']) . ($query === '' ? '' : '?' . $query);
     }
 
-    private function challenge(string $mode, string $challenge = 'challenge-1234', string $topic = 'https://ada.example/feed', string $spelling = 'hub.'): string
+    private function challenge(string $mode, string $challenge = self::CHALLENGE, string $topic = 'https://ada.example/feed', string $spelling = 'hub.'): string
     {
         return http_build_query([$spelling . 'mode' => $mode, $spelling . 'topic' => $topic, $spelling . 'challenge' => $challenge, $spelling . 'lease_seconds' => '3600']);
     }
 
-    private function scenario(): void
+    /** The hub's challenge is echoed, as plain text, only for a subscription the site asked for and still waits on; the verified one leaves the list. */
+    public function testAPendingSubscriptionIsVerifiedWithItsChallengeAndLeavesTheList(): void
     {
-        $this->seedPermalinkContent();
-        $ids = $this->seedPermalinkContent()['ids'];
-        $body = '<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Ada</title></feed>';
-
-        // The hub verifies a subscription that is pending
-        $this->case('subscribe-pending', ['id'], null, 'GET', $this->address($this->challenge('subscribe')));
-        $this->case('subscribe-pending-with-others', ['bob', 'id'], ['id'], 'GET', $this->address($this->challenge('subscribe')));
-        $this->case('subscribe-hub-underscore', ['id'], null, 'GET', $this->address($this->challenge('subscribe', 'underscore-5678', 'https://ada.example/feed', 'hub_')));
-        $this->case('subscribe-wrong-topic', ['id'], null, 'GET', $this->address($this->challenge('subscribe', 'challenge-1234', 'https://elsewhere.example/feed')));
-        $this->case('subscribe-no-challenge', ['id'], null, 'GET', $this->address('hub.mode=subscribe'));
-        $this->case('subscribe-hostile-challenge', ['id'], null, 'GET', $this->address($this->challenge('subscribe', '<script>alert(document.domain)</script>')));
-        $this->case('subscribe-pending-trailing-slash', ['id'], null, 'GET', str_replace('?', '/?', $this->address($this->challenge('subscribe'))));
-        $this->case('subscribe-pending-member-cookie', ['id'], null, 'GET', $this->address($this->challenge('subscribe')), [], 'member');
-        $this->case('subscribe-pending-by-id', ['id'], null, 'GET', $this->address($this->challenge('subscribe')));
-
-        // ... and one that is not
-        $this->case('subscribe-nothing-pending', [], null, 'GET', $this->address($this->challenge('subscribe')));
-        $this->case('subscribe-no-list', null, null, 'GET', $this->address($this->challenge('subscribe')));
-        $this->case('subscribe-another-pending', ['bob'], null, 'GET', $this->address($this->challenge('subscribe')));
-        $this->case('subscribe-pending-unsubscription-only', [], ['id'], 'GET', $this->address($this->challenge('subscribe')));
-        $this->case('no-mode', ['id'], ['id'], 'GET', $this->address('hub.challenge=abc'));
-        $this->case('other-mode', ['id'], ['id'], 'GET', $this->address($this->challenge('denied')));
-        $this->case('no-parameters', ['id'], null, 'GET', $this->address());
-        $this->case('subscribe-mode-array', ['id'], null, 'GET', $this->address('hub.mode[]=subscribe&hub.challenge=abc'), [], 'visitor', null, false);
-
-        // The list a verification leaves, and a second verification of the same subscription
-        $this->case('unsubscribe-pending-id', null, ['id'], 'GET', $this->address($this->challenge('unsubscribe')));
-        $this->case('unsubscribe-nothing-pending', ['id'], [], 'GET', $this->address($this->challenge('unsubscribe')));
-        $this->case('unsubscribe-pending-subscription-only', ['id'], null, 'GET', $this->address($this->challenge('unsubscribe')));
-
-        // A pending list that is not an object of lists
-        $this->case('pending-is-nothing', null, null, 'GET', $this->address($this->challenge('subscribe')), [], 'visitor', null, true, '');
-        $this->case('pending-is-text', null, null, 'GET', $this->address($this->challenge('subscribe')), [], 'visitor', null, true, serialize('text'));
-
-        // Subscriber and subscription that do not exist, or are not users
-        $this->case('unknown-subscriber', ['id'], null, 'GET', $this->address($this->challenge('subscribe'), '00000000000040008000000000000fff'));
-        $this->case('unknown-subscription', ['id'], null, 'GET', $this->address($this->challenge('subscribe'), null, '00000000000040008000000000000fff'));
-        $this->case('unknown-both', ['id'], null, 'GET', $this->address($this->challenge('subscribe'), '00000000000040008000000000000ffe', '00000000000040008000000000000fff'));
-
-        // The other methods
-        $this->case('head-pending', ['id'], null, 'HEAD', $this->address($this->challenge('subscribe')));
-        $this->case('head-nothing-pending', [], null, 'HEAD', $this->address($this->challenge('subscribe')));
-        $this->case('options-visitor', ['id'], null, 'OPTIONS', $this->address(), [], 'visitor', null, false);
-        $this->case('put-visitor', ['id'], null, 'PUT', $this->address($this->challenge('subscribe')), [], 'visitor', null, false);
-        $this->case('delete-visitor', ['id'], null, 'DELETE', $this->address($this->challenge('subscribe')), [], 'visitor', null, false);
-        $this->case('malformed-host', ['id'], null, 'GET', $this->address($this->challenge('subscribe')), ['Host' => 'bad host!'], 'visitor', null, false);
-
-        // Content distribution
-        $feed = ['Content-Type' => 'application/atom+xml'];
-        $this->case('post-known', ['id'], null, 'POST', $this->address(), $feed, 'visitor', $body);
-        $this->case('post-known-twice', ['id'], null, 'POST', $this->address(), $feed, 'visitor', "  \n" . $body . "\n\n");
-        $this->case('post-no-body', ['id'], null, 'POST', $this->address(), $feed);
-        $this->case('post-unknown-subscriber', ['id'], null, 'POST', $this->address('', '00000000000040008000000000000fff'), $feed, 'visitor', $body);
-        $this->case('post-unknown-subscription', ['id'], null, 'POST', $this->address('', null, '00000000000040008000000000000fff'), $feed, 'visitor', $body);
-        $this->case('post-with-cookie', ['id'], null, 'POST', $this->address(), $feed, 'member', $body);
-        $this->case('post-with-admin-cookie', ['id'], null, 'POST', $this->address(), $feed, 'admin', $body);
-        $this->case('post-with-query', ['id'], null, 'POST', $this->address($this->challenge('subscribe')), $feed, 'visitor', $body);
-    }
-
-    private function walledScenario(): void
-    {
-        $body = '<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><title>Ada</title></feed>';
-        $this->case('walled-get-subscribe', ['id'], null, 'GET', $this->address($this->challenge('subscribe')));
-        $this->case('walled-get-nothing-pending', [], null, 'GET', $this->address($this->challenge('subscribe')));
-        $this->case('walled-get-member', ['id'], null, 'GET', $this->address($this->challenge('subscribe')), [], 'member');
-        $this->case('walled-post-known', ['id'], null, 'POST', $this->address(), ['Content-Type' => 'application/atom+xml'], 'visitor', $body);
-        $this->case('walled-post-unknown', ['id'], null, 'POST', $this->address('', '00000000000040008000000000000fff'), ['Content-Type' => 'application/atom+xml'], 'visitor', $body);
-    }
-
-    public function testWhatTheCallbackAnswersToEachRequest(): void
-    {
-        $this->scenario();
-    }
-
-    /** The same on another site (the second recording of each case in a verified capture). */
-    public function testTheSameRequestsOnAnotherSiteAreAnsweredTheSame(): void
-    {
-        if (static::passes() === 1) {
-            $this->markTestSkipped('only a verified capture records the cases on a second site');
+        $verified = [
+            ['a subscription', ['id'], null, $this->address($this->challenge('subscribe')), 'visitor', self::CHALLENGE, '{"subscribe":[]}'],
+            ['among others', ['bob', 'id'], ['id'], $this->address($this->challenge('subscribe')), 'visitor', self::CHALLENGE, '{"subscribe":["{bob-uuid}"],"unsubscribe":["{ada-id}"]}'],
+            ['the fields spelled hub_', ['id'], null, $this->address($this->challenge('subscribe', 'underscore-5678', 'https://ada.example/feed', 'hub_')), 'visitor', 'underscore-5678', '{"subscribe":[]}'],
+            ['a trailing slash', ['id'], null, str_replace('?', '/?', $this->address($this->challenge('subscribe'))), 'visitor', self::CHALLENGE, '{"subscribe":[]}'],
+            ['a member\'s session', ['id'], null, $this->address($this->challenge('subscribe')), 'member', self::CHALLENGE, '{"subscribe":[]}'],
+            ['an unsubscription', null, ['id'], $this->address($this->challenge('unsubscribe')), 'visitor', self::CHALLENGE, '{"unsubscribe":[]}'],
+        ];
+        foreach ($verified as [$why, $subscribe, $unsubscribe, $path, $viewer, $challenge, $stored]) {
+            $this->pend($subscribe, $unsubscribe);
+            $answer = $this->site()->request('GET', $path, $this->asViewer($viewer));
+            $this->assertSame(200, $answer->status, $why);
+            $this->assertSame($challenge, $answer->body, $why);
+            $this->assertSame('text/plain; charset=utf-8', $answer->header('Content-Type'), $why);
+            $this->assertSame($stored, $this->storedPending(), $why . ': the list as stored');
+            $this->assertSame([], $this->events(), $why);
         }
-        $this->scenario();
     }
 
-    public function testWhatTheCallbackAnswersOnAPrivateSite(): void
+    /**
+     * Anyone who knows the address must not confirm a subscription the site did not ask for: a request that is no verification of a pending subscription,
+     * or that names one that is not there, is refused, is not answered with the challenge, and leaves the list as it was. A HEAD consumes nothing.
+     */
+    public function testWhatIsNoVerificationOfAPendingSubscriptionIsRefusedAndChangesNothing(): void
     {
-        $this->walledScenario();
+        $subscribe = $this->challenge('subscribe');
+        $refused = [
+            ['nothing pending', [], null, null, $this->address($subscribe), 403],
+            ['another subscription pending', ['bob'], null, null, $this->address($subscribe), 403],
+            ['only the unsubscription pending', [], ['id'], null, $this->address($subscribe), 403],
+            ['an unsubscription with nothing pending', ['id'], [], null, $this->address($this->challenge('unsubscribe')), 403],
+            ['an unsubscription with only the subscription pending', ['id'], null, null, $this->address($this->challenge('unsubscribe')), 403],
+            ['another topic', ['id'], null, null, $this->address($this->challenge('subscribe', self::CHALLENGE, 'https://elsewhere.example/feed')), 403],
+            ['no challenge', ['id'], null, null, $this->address('hub.mode=subscribe'), 403],
+            ['no mode', ['id'], ['id'], null, $this->address('hub.challenge=abc'), 403],
+            ['another mode', ['id'], ['id'], null, $this->address($this->challenge('denied')), 403],
+            ['no parameters', ['id'], null, null, $this->address(), 403],
+            ['a mode that is a list', ['id'], null, null, $this->address('hub.mode[]=subscribe&hub.challenge=abc'), 403],
+            ['no lists', null, null, null, $this->address($subscribe), 403],
+            ['a pending list that is nothing', null, null, '', $this->address($subscribe), 403],
+            ['a pending list that is text', null, null, serialize('text'), $this->address($subscribe), 403],
+            ['an unknown subscriber', ['id'], null, null, $this->address($subscribe, self::NOBODY), 410],
+            ['an unknown subscription', ['id'], null, null, $this->address($subscribe, null, self::NOBODY), 410],
+            ['both unknown', ['id'], null, null, $this->address($subscribe, '00000000000040008000000000000ffe', self::NOBODY), 410],
+        ];
+        foreach ($refused as [$why, $sub, $unsub, $raw, $path, $status]) {
+            $this->pend($sub, $unsub, $raw);
+            $before = $this->storedPending();
+            $answer = $this->site()->request('GET', $path);
+            $this->assertSame($status, $answer->status, $why);
+            // (a hub confirms by the body being the challenge: the refusal page names its own address, query and all, which is no confirmation)
+            $this->assertNotSame(self::CHALLENGE, trim($answer->body), $why);
+            $this->assertSame($before, $this->storedPending(), $why . ': the list is as it was');
+            $this->assertSame([], $this->events(), $why);
+        }
+
+        $this->pend(['id'], null);
+        $head = $this->site()->request('HEAD', $this->address($subscribe));
+        $this->assertSame(200, $head->status, 'a HEAD of a pending subscription');
+        $this->assertSame('', $head->body);
+        $this->assertSame('{"subscribe":["{ada-id}"]}', $this->storedPending(), 'a HEAD consumes nothing');
+        $this->pend([], null);
+        $this->assertSame(403, $this->site()->request('HEAD', $this->address($subscribe))->status, 'a HEAD with nothing pending');
+    }
+
+    /** A delivery is handed to the listeners of `websub/received` as nobody, whoever's session it carries, and changes no subscription; one to no subscription is gone. */
+    public function testADeliveryIsHandedOnAsNobodyAndOneToNoSubscriptionIsGone(): void
+    {
+        $feed = ['Content-Type' => 'application/atom+xml'];
+        $delivered = [
+            ['a feed', 'visitor', self::FEED, ''],
+            ['a feed with white space around it', 'visitor', "  \n" . self::FEED . "\n\n", ''],
+            ['no body', 'visitor', null, ''],
+            ['a member\'s session', 'member', self::FEED, ''],
+            ['an administrator\'s session', 'admin', self::FEED, ''],
+            ['a query that looks like a verification', 'visitor', self::FEED, $this->challenge('subscribe')],
+        ];
+        foreach ($delivered as [$why, $viewer, $body, $query]) {
+            $this->pend(['id'], null);
+            $answer = $this->site()->request('POST', $this->address($query), $this->asViewer($viewer, $feed), $body);
+            $this->assertSame(200, $answer->status, $why);
+            $this->assertSame('', $answer->body, $why);
+            $events = $this->events();
+            $this->assertCount(1, $events, $why);
+            $this->assertSame('websub/received', $events[0]['event'], $why);
+            $this->assertSame(['bob', 'ada'], [$events[0]['subscriber'], $events[0]['subscription']], $why);
+            $this->assertNull($events[0]['user'], $why . ': as nobody');
+            $this->assertSame(trim((string) $body), trim((string) $events[0]['data']), $why);
+            $this->assertSame('{"subscribe":["{ada-id}"]}', $this->storedPending(), $why . ': no subscription is changed');
+        }
+
+        foreach (['an unknown subscriber' => [self::NOBODY, null], 'an unknown subscription' => [null, self::NOBODY]] as $why => [$subscriber, $subscription]) {
+            $this->pend(['id'], null);
+            $answer = $this->site()->request('POST', $this->address('', $subscriber, $subscription), $feed, self::FEED);
+            $this->assertSame(410, $answer->status, $why);
+            $this->assertSame([], $this->events(), $why);
+        }
+    }
+
+    /** The callback takes GET, HEAD and POST: an OPTIONS is answered with no body, another method is not served, and a malformed Host is refused first. */
+    public function testTheCallbackTakesOnlyTheHubsMethods(): void
+    {
+        $this->pend(['id'], null);
+        $path = $this->address($this->challenge('subscribe'));
+        $this->assertSame(204, $this->site()->request('OPTIONS', $this->address())->status);
+        foreach (['PUT', 'DELETE'] as $method) {
+            $this->assertSame(404, $this->site()->request($method, $path)->status, $method);
+        }
+        $malformed = $this->site()->request('GET', $path, ['Host' => 'bad host!']);
+        $this->assertSame(400, $malformed->status);
+        $this->assertNotSame(self::CHALLENGE, trim($malformed->body));
+        $this->assertSame('{"subscribe":["{ada-id}"]}', $this->storedPending(), 'none of them consumed the subscription');
+    }
+
+    /** A private site still follows feeds: its callback is open to a hub, verifies what is pending, and takes a delivery. */
+    public function testTheCallbackIsOpenToAHubOnAPrivateSite(): void
+    {
+        $subscribe = $this->address($this->challenge('subscribe'));
+        foreach (['visitor', 'member'] as $viewer) {
+            $this->pend(['id'], null);
+            $answer = $this->site()->request('GET', $subscribe, $this->asViewer($viewer));
+            $this->assertSame(200, $answer->status, $viewer);
+            $this->assertSame(self::CHALLENGE, $answer->body, $viewer);
+            $this->assertSame('{"subscribe":[]}', $this->storedPending(), $viewer);
+        }
+        $this->pend([], null);
+        $this->assertSame(403, $this->site()->request('GET', $subscribe)->status, 'nothing pending');
+
+        $this->pend(['id'], null);
+        $delivery = $this->site()->request('POST', $this->address(), ['Content-Type' => 'application/atom+xml'], self::FEED);
+        $this->assertSame(200, $delivery->status);
+        $this->assertSame(['websub/received'], array_column($this->events(), 'event'));
+        $this->assertSame(410, $this->site()->request('POST', $this->address('', self::NOBODY), ['Content-Type' => 'application/atom+xml'], self::FEED)->status);
+        $this->assertSame([], $this->events());
     }
 }

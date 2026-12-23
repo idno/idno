@@ -192,7 +192,8 @@ final class RemoteFetchTest extends CharacterisationTestCase
     {
         $name = $this->sink('websub');
         $url = $this->sinkUrl($name);
-        $websub = new \Idno\Core\WebSub();
+        // built without its constructor, which would attach a second set of WebSub listeners to the site's events for every later test in the process
+        $websub = (new \ReflectionClass(\Idno\Core\WebSub::class))->newInstanceWithoutConstructor();
 
         foreach (['discoverHubs', 'findFeed', 'findSelf'] as $method) {
             (new \ReflectionMethod($websub, $method))->invoke($websub, $url);
@@ -211,7 +212,8 @@ final class RemoteFetchTest extends CharacterisationTestCase
     {
         $name = $this->sink('websubfeed');
         $page = $this->site()->baseUrl() . '_test/page/' . $name . '?feed=1';
-        $websub = new \Idno\Core\WebSub();
+        // built without its constructor, which would attach a second set of WebSub listeners to the site's events for every later test in the process
+        $websub = (new \ReflectionClass(\Idno\Core\WebSub::class))->newInstanceWithoutConstructor();
 
         foreach (['discoverHubs', 'findSelf'] as $method) {
             (new \ReflectionMethod($websub, $method))->invoke($websub, $page);

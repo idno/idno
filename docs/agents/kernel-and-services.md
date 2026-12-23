@@ -595,7 +595,7 @@ Reference for Idno's coding agents and contributors. The core rules are in `AGEN
     fetched) and names it `http://93.184.216.34/<name>`: a public address, which `UrlValidator::isSafeUrl()` accepts with no lookup, that
     `LocalOnlyHttpClient` answers from that route when the site's environment has `IDNO_TEST_REMOTE_STAND_IN=93.184.216.34:80` (a stand-in for another
     server: the request goes to the same path under `/_test/remote` of the site's own origin; read at each request like `IDNO_TEST_HTTP_ALLOW`).
-    The recordings of the webmention endpoint (`Tests/Characterisation/WebmentionAnswersTest`) are made so. A stand-in fetch is answered by the SITE's client (the address is rewritten
+    `Tests/Characterisation/ReceivedWebmentionTest` sends its mentions so. A stand-in fetch is answered by the SITE's client (the address is rewritten
     to the site's own origin, which the remote client's refusal exempts in the test wiring), so these tests prove the checks in front of the fetch, the parser and the page the mention
     is aimed at, and NOT the private-network refusal of the remote client: that is `RemoteFetchCallSitesTest`, `RemoteFetchRefusalTest` and `RemoteFetchTest`. The directory the
     stand-in writes in is mode 0700.

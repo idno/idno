@@ -4,51 +4,24 @@ declare(strict_types=1);
 
 namespace Tests\Characterisation;
 
-use Tests\Support\RecordedAnswers;
-
 /**
- * What the member's drafts page (`/drafts/`) answers, recorded from the legacy page over HTTP: the status, headers and body of it to a visitor, to members
- * with and without drafts, to an administrator, in each template type, for each page of the drafts, for each method, for a signed request and for a request
- * that says it is an XHR one. The answers are `Tests/Characterisation/fixtures/answers/member/`; the page that replaced the legacy one is held to them.
- * Each case is a literal, in the call.
+ * The member's drafts page (`/drafts/`) over HTTP: each member is shown their own drafts and nobody else's, an administrator included, in every form it is
+ * asked for; a visitor is refused; the drafts are listed a page at a time. How the page reads its offset is held by
+ * `Tests\Unit\Http\Controller\Member\MemberPagesControllerTest`, a visitor's refusal and a signed request's welcome by `Tests\Core\GatekeeperTest`.
  *
  * The viewers are `visitor` (nobody), `member` (Carol, who has no draft), `owner` (Bob, who has twenty-six drafts, so that the drafts have a second page)
- * and `admin` (Ada, who has two drafts).
+ * and `admin` (Ada, who has drafts of her own).
  */
 final class DraftsPageTest extends PermalinkSiteCase
 {
-    use RecordedAnswers;
-
     protected const SHARED_SITE = true;
 
-    protected const GROUP = 'member';
+    /** Words only Bob's newest draft holds, and words only his oldest (the permalink site's, the twenty-sixth) holds. */
+    private const NEWEST = 'Bob\'s draft number 25, not yet published.';
 
-    private const METHOD_WHY = 'a method the page does not take is the legacy router\'s 404 page, as for every page that moved to a controller (the legacy page answered the invalid-token redirect)';
+    private const OLDEST = 'Bob has a draft he has not';
 
-    private const HOST_WHY = 'a request with a malformed Host is refused before any page runs: a 400 (the legacy page drew the answer for the request)';
-
-    private const XHR_WHY = 'an XHR GET gets the headers of the same request that is not XHR';
-
-    /**
-     * The cases the pages that replaced the legacy ones answer differently ON PURPOSE, with why: the recordings are the legacy pages' and are kept as they
-     * were, and the test of each asserts the answer of the page that serves it now.
-     */
-    private const CHANGED = [
-        'drafts-owner-xhr' => self::XHR_WHY,
-        'drafts-visitor-xhr' => self::XHR_WHY,
-        'drafts-post-visitor' => self::METHOD_WHY,
-        'drafts-post-owner-with-token' => self::METHOD_WHY,
-        'drafts-malformed-host' => self::HOST_WHY,
-    ];
-
-    public static function tearDownAfterClass(): void
-    {
-        try {
-            self::assertRecordedAnswersComplete();
-        } finally {
-            parent::tearDownAfterClass();
-        }
-    }
+    private const ADAS = 'Ada\'s second draft, not yet published.';
 
     protected function seedsOwnedPosts(): bool
     {
@@ -63,14 +36,8 @@ final class DraftsPageTest extends PermalinkSiteCase
         $id = static fn (int $n): string => '000000000000400080000000' . sprintf('%08x', 0x10000000 + $n);
         $bob = \Idno\Entities\User::getByHandle('bob');
         $ada = \Idno\Entities\User::getByHandle('ada');
-        $store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class);
-        $fix = static function (string $collection, \Idno\Common\Entity $entity) use ($store, $at): void {
-            $record = $store->findById($collection, (string) $entity->getID());
-            $record['updated'] = $at('2026-03-20 12:00:00');
-            $store->save($collection, $record);
-        };
 
-        $draft = static function (int $n, $owner, string $text) use ($id, $at, $fix): void {
+        $draft = static function (int $n, $owner, string $text) use ($id, $at): void {
             $entity = new \IdnoPlugins\Status\Status();
             $entity->_id = $id($n);
             $entity->body = $text;
@@ -82,7 +49,6 @@ final class DraftsPageTest extends PermalinkSiteCase
             if (!$entity->save(true)) {
                 throw new \RuntimeException('draft not saved');
             }
-            $fix('entities', $entity);
         };
         // twenty-five more drafts of Bob's, besides the one the permalink site holds: twenty-six, a second page of one
         for ($n = 1; $n <= 25; $n++) {
@@ -95,117 +61,73 @@ final class DraftsPageTest extends PermalinkSiteCase
         $this->assertTrue($seeded);
     }
 
-    /** The answer without its `Last-Modified`: the legacy router's lines for an XHR request hold the time of the request. */
-    private static function withoutLastModified(SiteResponse $r): SiteResponse
+    /** Catches: a member's drafts shown to another member or to an administrator, in any form; or the owner's page not listing them, or being cached. */
+    public function testEachMemberIsShownTheirOwnDraftsAndNobodyElses(): void
     {
-        return new SiteResponse(
-            $r->status,
-            array_filter($r->headers, static fn ($name): bool => strcasecmp((string) $name, 'last-modified') !== 0, ARRAY_FILTER_USE_KEY),
-            $r->body,
-            array_values(array_filter($r->lines, static fn (string $line): bool => !str_starts_with(strtolower($line), 'last-modified:')))
-        );
-    }
-
-    public function testTheDraftsPageForEachViewer(): void
-    {
-        $this->record('drafts-visitor', 'GET', '/drafts/');
-        $this->record('drafts-visitor-json', 'GET', '/drafts/?_t=json');
-        $this->record('drafts-visitor-markdown', 'GET', '/drafts/?_t=markdown');
-        $this->record('drafts-member', 'GET', '/drafts/', [], 'member');
-        $this->record('drafts-member-json', 'GET', '/drafts/?_t=json', [], 'member');
-        $this->record('drafts-owner', 'GET', '/drafts/', [], 'owner');
-        $this->record('drafts-owner-json', 'GET', '/drafts/?_t=json', [], 'owner');
-        $this->record('drafts-owner-markdown', 'GET', '/drafts/?_t=markdown', [], 'owner');
-        $this->record('drafts-owner-rss', 'GET', '/drafts/?_t=rss', [], 'owner');
-        $this->record('drafts-admin', 'GET', '/drafts/', [], 'admin');
-        $this->record('drafts-admin-json', 'GET', '/drafts/?_t=json', [], 'admin');
-        $this->addToAssertionCount(1);
-    }
-
-    public function testEachPageOfTheDrafts(): void
-    {
-        $this->record('drafts-owner-offset-25', 'GET', '/drafts/?offset=25', [], 'owner');
-        $this->record('drafts-owner-offset-25-json', 'GET', '/drafts/?offset=25&_t=json', [], 'owner');
-        $this->record('drafts-owner-offset-0', 'GET', '/drafts/?offset=0', [], 'owner');
-        $this->record('drafts-owner-offset-5', 'GET', '/drafts/?offset=5', [], 'owner');
-        $this->record('drafts-owner-offset-far', 'GET', '/drafts/?offset=10000', [], 'owner');
-        $this->record('drafts-owner-offset-negative', 'GET', '/drafts/?offset=-5', [], 'owner');
-        $this->record('drafts-owner-offset-words', 'GET', '/drafts/?offset=abc', [], 'owner');
-        $this->record('drafts-owner-offset-float', 'GET', '/drafts/?offset=10.7', [], 'owner');
-        $this->record('drafts-owner-offset-array', 'GET', '/drafts/?offset[]=1', [], 'owner');
-        $this->record('drafts-owner-owner-ignored', 'GET', '/drafts/?owner=' . rawurlencode('https://fixture.example/view/00000000-0000-4000-8000-000000000001'), [], 'owner');
-        $this->record('drafts-visitor-offset-25', 'GET', '/drafts/?offset=25');
-        $this->record('drafts-admin-offset-1', 'GET', '/drafts/?offset=1', [], 'admin');
-        $this->addToAssertionCount(1);
-    }
-
-    public function testTheDraftsPageForEachMethodAndKindOfRequest(): void
-    {
-        $this->record('drafts-visitor-head', 'HEAD', '/drafts/');
-        $this->record('drafts-owner-head', 'HEAD', '/drafts/', [], 'owner');
-        $this->record('drafts-visitor-options', 'OPTIONS', '/drafts/');
-        $this->record('drafts-owner-options', 'OPTIONS', '/drafts/', [], 'owner');
-        $xhr = ['X-Requested-With' => 'XMLHttpRequest'];
-        $this->record('drafts-owner-xhr', 'GET', '/drafts/', $xhr, 'owner', null, self::withoutLastModified(...));
-        $this->record('drafts-visitor-xhr', 'GET', '/drafts/', $xhr, 'visitor', null, self::withoutLastModified(...));
-        // a signed API request acts as its member (the page asks for a member, which it is)
-        $this->record('drafts-signed-api', 'GET', '/drafts/', self::signedHeadersFor('bob', $this->bobsKey(), '/drafts/'));
-        $this->record('drafts-signed-api-json', 'GET', '/drafts/?_t=json', self::signedHeadersFor('bob', $this->bobsKey(), '/drafts/?_t=json'));
-        $this->record('drafts-malformed-host', 'GET', '/drafts/', ['Host' => 'bad host!']);
-        $this->record('drafts-no-slash', 'GET', '/drafts', [], 'owner');
-        $this->record('drafts-double-slash', 'GET', '//drafts//', [], 'owner');
-        $this->record('drafts-upper-case', 'GET', '/DRAFTS/', [], 'owner');
-        // the other methods the router gives the page: the form token comes first, and the page defines no handler for them
-        $this->record('drafts-post-visitor', 'POST', '/drafts/', [], 'visitor', ['a' => 'b']);
-        $this->record('drafts-post-owner-with-token', 'POST', '/drafts/', [], 'owner', ['a' => 'b', '__bTk' => $this->tokenOf('owner')]);
-        $this->addToAssertionCount(1);
-    }
-
-    /**
-     * An XHR GET gets the headers of the same request that is not XHR: the legacy router's own lines for it (a JSON type, a date in 1997, two
-     * `Cache-Control` lines and the time of the request as `Last-Modified`) are no longer sent. Its status and body are what they were.
-     */
-    public function testAnXhrRequestGetsTheHeadersOfTheSameRequestThatIsNotXhr(): void
-    {
-        $xhr = ['X-Requested-With' => 'XMLHttpRequest'];
-        $cases = [
-            'drafts-owner-xhr' => ['/drafts/', 'owner'],
-            'drafts-visitor-xhr' => ['/drafts/', 'visitor'],
+        $viewers = [
+            'owner' => [true, false],
+            'member' => [false, false],
+            'admin' => [false, true],
         ];
-        foreach ($cases as $case => [$path, $viewer]) {
-            $answer = $this->site()->request('GET', $path, $this->asViewer($viewer, $xhr));
-            $plain = $this->site()->request('GET', $path, $this->asViewer($viewer));
-            [$answeredHeaders, $answeredBody] = explode("\n\n", self::normalise(self::withoutLastModified($answer), $this->baseUrl()), 2);
-            [$plainHeaders] = explode("\n\n", self::normalise(self::withoutLastModified($plain), $this->baseUrl()), 2);
-            $this->assertSame($plainHeaders, $answeredHeaders, $case . ': the headers of the same request that is not XHR');
-            $recorded = (string) file_get_contents(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt');
-            [, $recordedBody] = explode("\n\n", $recorded, 2);
-            // (the recording is the legacy page's: the side navigation now marks the page it is on)
-            $this->assertSame($recordedBody, \Tests\Support\RedrawnPage::asRecorded(str_replace(' active" aria-current="page"', '"', $answeredBody)), $case . ': the body is what it was');
-            $this->assertCount(1, $answer->lines('cache-control'), $case . ': one Cache-Control line');
+        foreach ($viewers as $viewer => [$seesBobs, $seesAdas]) {
+            foreach (['html', 'json', 'markdown'] as $form) {
+                [$path, $headers] = self::form('/drafts/', $form);
+                $answer = $this->site()->request('GET', $path, $this->asViewer($viewer, $headers));
+                $why = $viewer . ' as ' . $form;
+                $this->assertSame(200, $answer->status, $why);
+                $this->assertSame($seesBobs, str_contains(self::text($answer->body), self::NEWEST), $why . ': Bob\'s drafts');
+                $this->assertSame($seesAdas, str_contains(self::text($answer->body), self::ADAS), $why . ': Ada\'s drafts');
+                $this->assertStringContainsString('no-store', (string) $answer->header('Cache-Control'), $why . ': drafts are not cached');
+            }
         }
+
+        // a signed request acts as its member
+        $answer = $this->site()->request('GET', '/drafts/', self::signedHeadersFor('bob', $this->bobsKey(), '/drafts/'));
+        $this->assertSame(200, $answer->status, 'a signed request');
+        $this->assertStringContainsString(self::NEWEST, self::text($answer->body), 'a signed request is shown its member\'s drafts');
+
+        // the address of another member does not choose whose drafts are listed
+        $carol = $this->runInSite('return \Idno\Entities\User::getByHandle(\'carol\')->getUUID();');
+        $answer = $this->site()->request('GET', '/drafts/?owner=' . rawurlencode((string) $carol), $this->asViewer('admin'));
+        $this->assertStringNotContainsString(self::NEWEST, self::text($answer->body), 'owner= is ignored');
+        $answer = $this->site()->request('GET', '/drafts/?owner=' . rawurlencode((string) $this->runInSite('return \Idno\Entities\User::getByHandle(\'bob\')->getUUID();')), $this->asViewer('member'));
+        $this->assertStringNotContainsString(self::NEWEST, self::text($answer->body), 'another member cannot ask for Bob\'s drafts by his address');
     }
 
-    /** A method the drafts page does not take is the site's 404 page, and a request with a malformed Host is refused before any page runs. */
-    public function testOtherMethodsAreTheSites404AndAMalformedHostIsRefused(): void
+    /** A visitor has no drafts page in any form, and is sent none of anyone's drafts. */
+    public function testAVisitorIsRefusedInEveryForm(): void
     {
-        $answers = [
-            'drafts-post-visitor' => $this->site()->request('POST', '/drafts/', [], ['a' => 'b']),
-            'drafts-post-owner-with-token' => $this->site()->request('POST', '/drafts/', $this->asViewer('owner'), ['a' => 'b', '__bTk' => $this->tokenOf('owner')]),
-        ];
-        $this->assertSame(400, $this->site()->request('GET', '/drafts/', ['Host' => 'bad host!'])->status, 'drafts-malformed-host');
-        foreach ($answers as $case => $answer) {
-            $this->assertSame(404, $answer->status, $case);
-            $this->assertStringContainsString("This page can't be found", html_entity_decode($answer->body, ENT_QUOTES), $case);
-            $this->assertNull($answer->header('Location'), $case);
+        foreach (['html', 'json', 'markdown', 'rss'] as $form) {
+            [$path, $headers] = self::form('/drafts/', $form);
+            $answer = $this->site()->request('GET', $path, $headers);
+            $this->assertSame(403, $answer->status, $form);
+            $this->assertStringNotContainsString('not yet published', $answer->body, $form);
         }
+        $this->assertSame(403, $this->site()->request('GET', '/drafts/?offset=25')->status, 'a later page');
+        $this->assertSame(403, $this->site()->request('GET', '/drafts/', ['X-Requested-With' => 'XMLHttpRequest'])->status, 'a script');
     }
 
-    public function testEveryCaseThatDiffersOnPurposeIsARecordedCase(): void
+    /** Catches: drafts lost between pages, or a page past the end listing the first page again. */
+    public function testTheDraftsAreListedTwentyFiveToAPage(): void
     {
-        foreach (self::CHANGED as $case => $why) {
-            $this->assertNotSame('', $why, $case);
-            $this->assertFileExists(self::recordedAnswersDirectory() . '/' . self::GROUP . '/' . $case . '.txt', $case);
-        }
+        $first = self::text($this->site()->request('GET', '/drafts/', $this->asViewer('owner'))->body);
+        $this->assertSame(25, substr_count($first, 'not yet published.'), 'the first page holds twenty-five');
+        $this->assertStringContainsString(self::NEWEST, $first, 'newest first');
+        $this->assertStringNotContainsString(self::OLDEST, $first, 'the twenty-sixth is on the next page');
+
+        $second = $this->site()->request('GET', '/drafts/?offset=25', $this->asViewer('owner'));
+        $this->assertSame(200, $second->status);
+        $this->assertStringContainsString(self::OLDEST, self::text($second->body), 'the second page holds the twenty-sixth');
+        $this->assertStringNotContainsString(self::NEWEST, self::text($second->body));
+
+        $far = $this->site()->request('GET', '/drafts/?offset=10000', $this->asViewer('owner'));
+        $this->assertSame(200, $far->status, 'a page past the end');
+        $this->assertStringNotContainsString('not yet published', self::text($far->body), 'a page past the end lists nothing');
+    }
+
+    /** The answer's text with the escaping of each form undone, so that a draft's words can be looked for in any of them. */
+    private static function text(string $body): string
+    {
+        return html_entity_decode(str_replace(['\\/', '\\u0027', "\\'"], ['/', "'", "'"], $body), ENT_QUOTES);
     }
 }

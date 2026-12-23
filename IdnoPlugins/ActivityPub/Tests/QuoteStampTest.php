@@ -20,7 +20,7 @@ use Tests\Characterisation\SiteResponse;
  * - the stamp is a QuoteAuthorization on the host of its attributedTo, which is the author of the quoted post; its interactingObject is the quoting post and
  *   its interactionTarget the id of the quoted post as fetched.
  *
- * The posts are the permalink recordings' site: Bob's public note, his draft and his post private to him, a post deleted, and a member.
+ * The posts are the permalink tests' site (`PermalinkSiteCase`): Bob's public note, his draft and his post private to him, a post deleted, and a member.
  */
 final class QuoteStampTest extends PermalinkSiteCase
 {
@@ -35,10 +35,6 @@ final class QuoteStampTest extends PermalinkSiteCase
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();
-    }
-
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
     }
 
     /** The uuid of a seeded post by the name `seedPermalinkContent()` gives its path. */

@@ -6,42 +6,30 @@ namespace Tests\Characterisation;
 
 use Tests\Support\AnswerMatrix;
 use Tests\Support\PrivateSiteTestCase;
-use Tests\Support\RecordedAnswers;
 
 /**
- * What every address of the bundled plugins' pages answers to every kind of caller and to every method: one line a cell in
- * `fixtures/plugin-pages-matrix.txt`, recorded from the pages as they are (the engine and the line are `Tests\Support\AnswerMatrix`'s; see
- * SettingsPagesMatrixTest for what a line holds). The pages are Like's callback, the Styles, Webhooks, Home page content and Static pages
- * administration, the Styles stylesheet, the static pages' edit, delete, home page and reorder addresses and their permalink, the IndiePub account
- * and IndieAuth, token and Micropub endpoints, and ActivityPub's actor, outbox, followers, following, inboxes, quote stamp, NodeInfo and
- * administration. Both spellings of the static pages' selector (`staticpage` and `staticpages`) are asked once each, and an address that takes an id
- * or a handle is asked with one the site has and one it has not.
+ * Who is let into every page of the bundled plugins: every kind of caller asks every address with every method, and the status, the Content-Type and
+ * the redirect of each answer are compared with its line in `fixtures/plugin-pages-matrix.txt` (`Tests\Support\AnswerMatrix`). The pages are Like's
+ * callback, the Styles, Webhooks, Home page content and Static pages administration, the Styles stylesheet, the static pages' edit, delete, home page
+ * and reorder addresses and their permalink, the IndiePub account and IndieAuth, token and Micropub endpoints, and ActivityPub's actor, outbox,
+ * followers, following, inboxes, quote stamp, NodeInfo and administration. Both spellings of the static pages' selector (`staticpage` and
+ * `staticpages`) are asked once each, and an address that takes an id or a handle is asked with one the site has and one it has not.
  *
  * The site is a shared one with Ada (an administrator) and Bob (a member who holds an IndieAuth access token), a public note of Bob's, a static page
  * in a category, a stored stylesheet and a stored webhook. Callers: `visitor`, `member` (Bob), `admin` (Ada) by session, `member-signed` and
  * `admin-signed` (an API signature and no cookie), `member-bearer` (Bob's access token, for the two addresses that take one), and `visitor@private`, a
  * visitor of the same site served as a private one (an extra server on the same database, `walled_garden`: no federation address answers there).
- * Forms: `get`, `head`, `xhr` (a GET by script), `post` (no form token, an empty body), `post-token` (a session's POST with its form token), `put` and
- * `delete` (no form token, an empty body). A POST with a token is asked where it changes nothing; what the pages that write store is held by
- * PluginWritesAnswersTest. No cell writes: the shared site's fingerprint is compared after the test.
+ * Forms: `get`, `head`, `post` (no form token, an empty body), `post-token` (a session's POST with its form token), `put` and
+ * `delete` (no form token, an empty body). A POST with a token is asked where it changes nothing.
+ *
+ * No answer may hold a seeded secret (an API key, the password, a password hash, Bob's access token, another session's id or form token). No cell
+ * writes: the shared site's fingerprint is compared after the test.
  */
 final class PluginPagesMatrixTest extends PrivateSiteTestCase
 {
-    use RecordedAnswers;
     use AnswerMatrix;
 
     protected const SHARED_SITE = true;
-
-    /** Cells that answer differently ON PURPOSE, by glob of the cell's key => [reason, [field => value now]]: see AnswerMatrix. */
-    public const CHANGED = [];
-
-    /** Cells whose `main` shows the server in a way no fragment can name: see AnswerMatrix. */
-    public const ENVIRONMENT = [];
-
-    /** @var array<string, list<array{0: string, 1: string, 2: string}>> see AnswerMatrix */
-    public const MASKS = [
-        '{get,xhr} /nodeinfo/2.0/ as **' => [['/("name": "[^"]*",\s+"version": ")[^"]+/', '$1{release}', 'the release of the software, which every version changes']],
-    ];
 
     private const ADA_KEY = 'ada-api-key-for-the-plugin-matrix';
 
@@ -68,9 +56,6 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
 
     /** @var array<string, array<string, string>> the form token of each handle's session, by test class */
     private static array $tokens = [];
-
-    /** @var array<string, string> the message the site adds when a POST has no valid form token, by test class */
-    private static array $refusals = [];
 
     /** @var array<string, array<string, string>> what the seeding made that an address names (placeholders), by test class */
     private static array $seeded = [];
@@ -176,28 +161,22 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
             $this->assertSame(1, preg_match('/name="__bTk" value="([0-9a-f]{64})"/', $page->body, $found), $handle . '\'s form carries a token');
             self::$tokens[$class][$handle] = $found[1];
         }
-        // the message the site adds for a POST with no form token, as it makes it: from a page known to refuse one (the account settings)
-        $this->site()->request('POST', 'account/settings/', ['Cookie' => self::$cookies[$class]['bob']], '');
-        $refusal = $this->matrixMessagesAfter(self::$cookies[$class]['bob'], $this->site());
-        $this->assertCount(1, $refusal, 'a POST with no form token leaves one message in the session');
-        self::$refusals[$class] = $refusal[0];
         // what a page writes the first time it is loaded is written now, so that no cell writes
         foreach ($this->addresses() as $label => $spec) {
             $this->site()->request('GET', $this->realPath($label), ['Cookie' => self::$cookies[$class]['ada']]);
-            $this->matrixMessagesAfter(self::$cookies[$class]['ada'], $this->site());
         }
     }
 
     public static function tearDownAfterClass(): void
     {
-        unset(self::$cookies[static::class], self::$tokens[static::class], self::$refusals[static::class], self::$seeded[static::class]);
+        unset(self::$cookies[static::class], self::$tokens[static::class], self::$seeded[static::class]);
         parent::tearDownAfterClass();
     }
 
     /**
      * The addresses: each by its label, the path with placeholders for what the seeding made (`{page}` and `{slug}` the static page, `{site}` the site's own address, encoded (what an IndieAuth client sends when it was given the site's name), `{stamp}` the signature of the quote stamp). `body` is what a POST sends, `token` the sessions a POST
      * with the form token is asked as (only where it changes nothing), `bearer` whether Bob's access token is a caller. A cell never changes the shared site (the fingerprint is
-     * compared afterwards): what the pages store when a request is accepted is held by PluginWritesAnswersTest.
+     * compared afterwards).
      *
      * @return array<string, array{body?: array<string, mixed>, token?: list<string>, bearer?: bool}>
      */
@@ -297,7 +276,7 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
         ];
         foreach ($this->addresses() as $path => $spec) {
             foreach (['visitor', 'member', 'admin', 'member-signed', 'admin-signed'] as $caller) {
-                foreach (['get', 'head', 'xhr', 'post', 'put', 'delete'] as $form) {
+                foreach (['get', 'head', 'post', 'put', 'delete'] as $form) {
                     $cells[] = $cell('open', $form, $path, $caller);
                 }
             }
@@ -305,11 +284,11 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
                 $cells[] = $cell('open', 'post-token', $path, $caller);
             }
             if (!empty($spec['bearer'])) {
-                foreach (['get', 'head', 'xhr', 'post', 'put', 'delete'] as $form) {
+                foreach (['get', 'head', 'post', 'put', 'delete'] as $form) {
                     $cells[] = $cell('open', $form, $path, 'member-bearer');
                 }
             }
-            foreach (['get', 'head', 'xhr', 'post', 'put', 'delete'] as $form) {
+            foreach (['get', 'head', 'post', 'put', 'delete'] as $form) {
                 $cells[] = $cell('private', $form, $path, 'visitor');
             }
         }
@@ -317,8 +296,11 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
         return $cells;
     }
 
-    /** Catches: any moved plugin page answering differently from the legacy page for some caller or method. */
-    public function testEveryCallerGetsTheAnswerItGotBefore(): void
+    /**
+     * Catches: a plugin page that opens to a visitor, a member or a credential it should refuse (or refuses one it should let in), answers in another
+     * type, or sends a refusal somewhere else, for any method, on an open site or a private one.
+     */
+    public function testEveryCallerIsLetIntoEveryPageAsTheTableSays(): void
     {
         $this->privateUrl = $this->startExtraServer(['IDNO_WALLED_GARDEN' => '1']);
         $this->runAnswerMatrix();
@@ -331,43 +313,11 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
 
     protected static function matrixHeading(): string
     {
-        return '# What every address of the bundled plugins\' pages answers to every kind of caller and method, recorded from the pages as they are: see PluginPagesMatrixTest.';
+        return '# Who is let into every page of the bundled plugins: the status, type and redirect each caller gets with each method (PluginPagesMatrixTest).';
     }
 
-    protected static function matrixScratchPrefix(): string
-    {
-        return 'idno-plugin-matrix-';
-    }
-
-    protected function matrixSecrets(): array
-    {
-        $seeded = self::$seeded[static::class] ?? [];
-
-        return [self::ADA_KEY, self::BOB_KEY, self::PASSWORD, self::BOB_TOKEN, ...($seeded === [] ? [] : [$seeded['stampSignature']]),
-            ...array_map(static fn (string $cookie): string => substr($cookie, (int) strpos($cookie, '=') + 1), array_values(self::$cookies[static::class] ?? []))];
-    }
-
-    protected function matrixSecretMasks(): array
-    {
-        $masks = ['{ada-key}' => self::ADA_KEY, '{bob-key}' => self::BOB_KEY, '{bob-token}' => self::BOB_TOKEN];
-        if (isset(self::$seeded[static::class])) {
-            $masks['{stamp-signature}'] = self::$seeded[static::class]['stampSignature'];
-        }
-
-        return $masks;
-    }
-
-    protected function matrixKnownAddresses(): array
-    {
-        return ['ada@example.com', 'bob@example.com'];
-    }
-
-    /**
-     * Asks one cell.
-     *
-     * @return array{line: string, content: string, secret: bool, defect: string}
-     */
-    protected function matrixAnswer(array $cell): array
+    /** Asks one cell. */
+    protected function matrixAnswer(array $cell): string
     {
         ['key' => $key, 'form' => $form, 'path' => $label, 'caller' => $caller] = $cell;
         $private = $cell['site'] === 'private';
@@ -377,9 +327,6 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
         $handle = str_starts_with($caller, 'admin') ? 'ada' : 'bob';
         $spec = $this->addresses()[$label];
         $headers = [];
-        if ($form === 'xhr') {
-            $headers['X-Requested-With'] = 'XMLHttpRequest';
-        }
         if (str_ends_with($caller, '-signed')) {
             $headers += self::signedHeadersFor($handle, $handle === 'ada' ? self::ADA_KEY : self::BOB_KEY, $path);
         } elseif ($caller === 'member-bearer') {
@@ -403,20 +350,7 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
         }
         $response = $client->request($method, $path, $headers, $body);
         $this->matrixNoteLeaks($key, $this->leaksIn($response, $caller));
-        $token = null;
-        if (in_array($form, ['post', 'post-token', 'put', 'delete'], true)) {
-            // A POST with no form token is refused by the site, which leaves its message in the session; a page that accepted it would leave none, so the
-            // session is read afterwards (which uses up what a request left in it, so that the next cell does not depend on this one)
-            $cookie = $headers['Cookie'] ?? self::sessionCookieOrNull($response);
-            $messages = $cookie === null ? [] : $this->matrixMessagesAfter($cookie, $client);
-            if ($form === 'post') {
-                $token = str_ends_with($caller, '-signed') || $caller === 'member-bearer' ? 'credential' : ($messages === [] ? 'none' : (in_array(self::$refusals[static::class], $messages, true) ? 'refused' : 'other'));
-            } elseif ($form === 'post-token') {
-                $token = 'given';
-            }
-        }
-
-        return $this->matrixDescribe($response, $base, $key, $token);
+        return $this->matrixLine($response, $base);
     }
 
     /**

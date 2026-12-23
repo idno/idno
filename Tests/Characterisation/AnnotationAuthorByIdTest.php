@@ -10,11 +10,6 @@ namespace Tests\Characterisation;
  */
 final class AnnotationAuthorByIdTest extends PermalinkSiteCase
 {
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('AnnotationAuthorByIdTest records no answer.');
-    }
-
     private const NOTE_ID = '0000000000004000800000000000006b';
 
     /** Seeds, on Bob's annotated note: Carol's and Ada's comments and Carol's like as the site stores them now (a bare key and the member's id), and a webmention that claims Carol's profile. */

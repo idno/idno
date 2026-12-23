@@ -19,7 +19,7 @@ use Symfony\Component\HttpFoundation\Response;
  * The login page and the logout: the one implementation `SessionController` calls.
  *
  * What it asks the site is the interface `SignIn`, so it is built and tested without the legacy application. The rules it keeps, each also pinned over HTTP
- * by the recorded answers of the sign-in pages:
+ * by `Tests\Characterisation\SignInAndOutTest`:
  * - an unknown name and a wrong password get ONE message and cost the same (`Passwords::spendVerification()`);
  * - an attempt is reserved BEFORE the password is looked at, and a refused one never reaches the password check, even for a right password;
  * - a right password clears the count, then signs the member on (a new session id and form token);

@@ -26,7 +26,7 @@ use Tests\Unit\Http\Controller\Permalink\PermalinksDouble;
 require_once __DIR__ . '/../Permalink/PermalinkControllerTest.php';
 
 /**
- * The one implementation of every content type's form and delete (`ContentPages`), on a double of what it asks the site: the rules a recording of a page
+ * The one implementation of every content type's form and delete (`ContentPages`), on a double of what it asks the site: the rules a request over HTTP
  * does not reach on its own (the order of the checks before anything is read into a post, and where a member goes after a delete).
  */
 final class ContentPagesTest extends TestCase
@@ -472,7 +472,7 @@ final class ContentPagesTest extends TestCase
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame('entity/editwrapper', $this->drawer->templates[0][0]);
         $this->assertSame($this->site->post, $this->drawer->templates[0][1]['object']);
-        $this->assertContains('releaseSession', $this->site->calls, 'the form is drawn after the session is let go of, as the legacy page did');
+        $this->assertContains('releaseSession', $this->site->calls, 'the form is drawn after the session is let go of');
     }
 
     // Catches: a delete telling a member whether an id exists (a missing post and one they may not read get the same answer: sent home, no word)

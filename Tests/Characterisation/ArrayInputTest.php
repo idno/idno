@@ -36,12 +36,6 @@ final class ArrayInputTest extends SignInSiteCase
         'POST /session/login' => ['email', 'password'],
     ];
 
-    /** The site case asks for it; this test records no answer, it asserts what followed. */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        $this->fail('ArrayInputTest records no answers');
-    }
-
     protected function seedsOwnedPosts(): bool
     {
         return false;

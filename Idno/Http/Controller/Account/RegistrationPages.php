@@ -17,7 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
  * The registration page: the one implementation `RegistrationController` calls.
  *
  * What it asks the site is the interface `Registrations`, so it is built and tested without the legacy application. The rules it keeps, each also pinned
- * over HTTP by the recorded answers of the page:
+ * over HTTP by `Tests\Characterisation\RegistrationTest`:
  * - a site with no account registers nobody (its first administrator is made by the installation, never by this page), and a signed-in member is sent home;
  * - on a site closed to registration the page works only with an invitation (the address and the code of the link an administrator sent); a code is always
  *   checked, also on an open site, because it may make an administrator; the POST applies the same rules as the form;

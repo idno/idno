@@ -22,7 +22,7 @@ documentation site.
 
 | Area file | What it covers | Read before you touch |
 |---|---|---|
-| `docs/agents/testing.md` | Test tiers, the rig (SQLite and MySQL), private sites, recorded answers, the settings matrix, goldens, CI, memory guard | `Tests/`, `phpunit*.xml`, `Tests/rig/`, `.github/workflows/` |
+| `docs/agents/testing.md` | Test tiers, the rig (SQLite and MySQL), private sites, rule tests over HTTP, the page matrices, goldens, CI, memory guard | `Tests/`, `phpunit*.xml`, `Tests/rig/`, `.github/workflows/` |
 | `docs/agents/directory-layout.md` | The full directory tree with what each directory holds | any new directory or file placement |
 | `docs/agents/entry-points-and-request-lifecycle.md` | `index.php`, `bin/console`, `Idno/start.php`, the request lifecycle and the two request paths | `index.php`, `bin/console`, `Idno/Kernel.php`, `Idno/Http/FrontController.php` |
 | `docs/agents/installation.md` | Web installer, setup step, install commands | `Idno/Install/`, `Idno/Console/Install*.php`, `AdminCreateCommand.php`, `SetupLinkCommand.php` |
@@ -78,7 +78,7 @@ composer console -- list           # bin/console against the rig (idno:upgrade, 
   configurations give; take the URL from `$this->site()->baseUrl()`.
 - The whole suite takes about half an hour on SQLite. Run the narrow test while you work and the
   whole suite (on the database your change touches) before you finish.
-- Everything else about tests (tiers, private sites, recorded answers, goldens, the matrix, CI): `docs/agents/testing.md`.
+- Everything else about tests (tiers, private sites, goldens, the page matrices, CI): `docs/agents/testing.md`.
 
 ## Architecture
 

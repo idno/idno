@@ -10,12 +10,6 @@ namespace Tests\Characterisation;
  */
 final class FileSubdirectoryTest extends FileSiteCase
 {
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('FileSubdirectoryTest records no answer.');
-    }
-
     public function testAFileIsServedUnderASubdirectory(): void
     {
         $ids = $this->seedFiles();

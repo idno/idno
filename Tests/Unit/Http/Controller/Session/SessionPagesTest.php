@@ -23,7 +23,7 @@ use Tests\Unit\Http\Page\RecordingMessages;
 require_once dirname(__DIR__) . '/Discovery/DiscoveryDoubles.php';
 
 /**
- * The sign-in page's rules that the recorded answers over HTTP cannot show: what happens while another request is in the middle of its password check, and
+ * The sign-in page's rules that the tests over HTTP (`Tests\Characterisation\SignInAndOutTest`) cannot show: what happens while another request is in the middle of its password check, and
  * what a name nobody has costs.
  */
 final class SessionPagesTest extends TestCase

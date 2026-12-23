@@ -9,7 +9,7 @@ use Tests\Support\PrivateSiteTestCase;
 
 /**
  * What a member or a site owner notices of the password reset on a PRIVATE site (the home page refuses a visitor, so where a reset ends matters),
- * and what the reset keeps secret. The pages' every answer is recorded in `PasswordResetAnswersTest`; these are the decisions a recording cannot hold:
+ * and what the reset keeps secret. The pages themselves are `PasswordResetTest`'s; these are the decisions on a private site:
  * who is sent a code, where the code may appear, and that a refused code tells nothing.
  */
 final class PasswordResetFlowTest extends PrivateSiteTestCase

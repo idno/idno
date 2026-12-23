@@ -8,8 +8,8 @@ use Tests\Support\PrivateSiteTestCase;
 
 /**
  * What an invitation lets a visitor do, and what nothing else does: who ends up an administrator, whose email address the account has, and that one
- * link makes one account. The pages themselves (each refusal, the form, the redisplay of a failed form) are held by the recordings of
- * `RegistrationAnswersTest`; this class holds the rules a site owner depends on that a recording of one request cannot show.
+ * link makes one account. The pages themselves (each refusal, the form, the redisplay of a failed form) are held by
+ * `RegistrationTest`; this class holds the rules a site owner depends on that one request cannot show.
  */
 final class InvitationRegistrationTest extends PrivateSiteTestCase
 {

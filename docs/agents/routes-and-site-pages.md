@@ -175,12 +175,12 @@ and `Tests/Upgrade/UpgradeEndToEndTest`. Do not add another.
   not see the page is refused before it, and never told the page is unchanged. A listener of the page's own events must not ask (`page/get` fires before the controller, so before the page's own `canRead()`: it would tell a viewer who may not see the page that it is unchanged). A page that never calls it never gets a 304 (the home page, the profile and the feeds). When the copy is not current nothing is thrown and the page
   goes on. The condition (`ConditionalRequest::notModified()`, pure): a GET or HEAD with no `If-None-Match` (which makes `If-Modified-Since` ignored: RFC 9110 section 13.1.3) whose `If-Modified-Since` is an HTTP-date
   (`Idno\Http\Page\HttpDate::parse()`: IMF-fixdate, RFC 850 or asctime, in GMT, exactly: never `strtotime()`, which reads `tomorrow`) NOT BEFORE the last change. The 304 has the headers of any answer (the session's caching
-  lines, `Link`, the standard headers and what the page asked for before the call) and, as the legacy 304, none that its draw would have sent (`Access-Control-Allow-Origin`): it equals the legacy recording line for line.
+  lines, `Link`, the standard headers and what the page asked for before the call) and, as the legacy 304, none that its draw would have sent (`Access-Control-Allow-Origin`): it equals a 1.x plugin's 304 line for line.
   A page that serves a range (a file) asks before it opens the stream: the condition is judged before a range (RFC 9110 section 13.2.2). DELIBERATE: the legacy `Page::lastModifiedGatekeeper()` answered 304 when the request's
   date was NOT AFTER the change (`strtotime($ims) <= $timestamp`), the wrong way round: a client holding a copy from before the change was told it was current, and one holding a newer copy was sent the page. Also stricter than the legacy gatekeeper, which answered 304 to any method and with an `If-None-Match` present: only a GET or HEAD with none is answered now (RFC 9110).
   `HttpDate::format()` is the one date formatter (`Time::timestampToRFC2616()` delegates to it). Pinned by `Tests/Unit/Http/Page/ConditionalRequestTest`, `HttpDateTest`, `PageNotModifiedTest`, `PageContextTest` and
-  `Tests/Kernel/ControllerPageTest`, and over HTTP by `Tests/Characterisation/ConditionalSitePageTest` against a recording of the legacy page's 304 (`Tests/Characterisation/fixtures/answers/conditional/`) and against the
-  legacy fixture page itself: the controller path, the current page's gatekeeper, a page with no date, a pending session message that survives a 304 and a streamed response that is never sent.
+  `Tests/Kernel/ControllerPageTest`, and over HTTP by `Tests/Characterisation/ConditionalSitePageTest` against the
+  legacy fixture page (a 1.x plugin's page the Legacy pages plugin serves): the controller path, the current page's gatekeeper, a page with no date, a pending session message that survives a 304 and a streamed response that is never sent.
 - The kernel's own handling of requests: the controllers' routes match in a kernel with no legacy application, an exception before
   routing or from a controller that is not a site page is logged once, and the body of a request is not consumed (`Tests/Kernel/`).
 - A test-only route goes in `Tests/Fixtures/` (loaded by `config/routes/test/fixtures.php`
@@ -231,7 +231,7 @@ A core site serves pages two ways, and never runs an `Idno\Common\Page`:
 
 THE FALLBACK. `Idno\Http\Controller\FallbackController` is the lowest-priority route, `idno_fallback` (`/{path}`, any path, any method, priority -1000,
 `utf8: false`), a `#[SitePage(name: 'Idno\Pages\Homepage', publicOnPrivateSite: true, notFound: true)]`: the name the site's 404 page has always carried, so
-its body class (`idno_pages_homepage`) is what themes and recorded answers know. `Idno\Legacy\LegacyRoutedPages` (`kernel.request`, priority 29; it acts
+its body class (`idno_pages_homepage`) is what themes know. `Idno\Legacy\LegacyRoutedPages` (`kernel.request`, priority 29; it acts
 only when the legacy application booted, for a main request whose `_route` is `idno_fallback`, and fetches the table through a service closure) asks
 `PageHandler::choiceFor($table, $request)` once (`routedFor()` for `toroPath()` and the REAL method: the class, the captured arguments, the `.md` rule;
 kept on the request as `_idno_legacy_choice`, with what it was asked in `_idno_legacy_subject`). When the class declares `ACTION` ITSELF (a subclass

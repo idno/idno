@@ -10,12 +10,6 @@ namespace Tests\Characterisation;
  */
 final class PermalinkSubdirectoryTest extends PermalinkSiteCase
 {
-    /** This class asserts its answers itself and records none (the site case asks every class for the method). */
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('PermalinkSubdirectoryTest records no answer.');
-    }
-
     public function testThePermalinkIsServedUnderASubdirectoryInEachForm(): void
     {
         $paths = $this->seedPermalinkContent();

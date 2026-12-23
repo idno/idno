@@ -24,8 +24,8 @@ use Tests\Unit\Http\Page\FixedAddresses;
 use Tests\Unit\Http\Page\RecordingMessages;
 
 /**
- * How the password-reset service works on the inside, which the recorded answers over HTTP do not show: the passwords are never looked at while the code is
- * wrong, and the code and address are variables of a body drawn on a copy. (What a visitor sees is held by the recordings.)
+ * How the password-reset service works on the inside, which the tests over HTTP do not show: the passwords are never looked at while the code is
+ * wrong, and the code and address are variables of a body drawn on a copy. (What a visitor sees is held by `Tests\Characterisation\PasswordResetTest`.)
  */
 final class PasswordResetPagesTest extends TestCase
 {

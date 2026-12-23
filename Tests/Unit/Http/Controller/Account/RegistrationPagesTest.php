@@ -23,7 +23,7 @@ use Tests\Unit\Http\Page\FixedAddresses;
 use Tests\Unit\Http\Page\RecordingMessages;
 
 /**
- * The registration page's rules that the recorded answers over HTTP do not show: a handle of `0` and what a refused form's variables hold.
+ * The registration page's rules that the tests over HTTP (`Tests\Characterisation\RegistrationTest`) do not show: a handle of `0` and what a refused form's variables hold.
  */
 final class RegistrationPagesTest extends TestCase
 {

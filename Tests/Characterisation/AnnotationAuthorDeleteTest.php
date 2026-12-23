@@ -12,11 +12,6 @@ namespace Tests\Characterisation;
  */
 final class AnnotationAuthorDeleteTest extends PermalinkSiteCase
 {
-    protected function assertRecordedAnswer(string $group, string $case, SiteResponse $response): void
-    {
-        throw new \LogicException('AnnotationAuthorDeleteTest records no answer.');
-    }
-
     private const NOTE_ID = '0000000000004000800000000000006b';
 
     /** Seeds, on Bob's annotated note: Carol's own like and reply, Ada's own reply, and a webmention that claims Carol's profile as its author. */
