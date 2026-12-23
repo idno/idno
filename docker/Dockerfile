@@ -1,5 +1,5 @@
 # Idno requires PHP 8.4 (composer.json, index.php)
-FROM php:8.4-fpm-alpine
+FROM php:8.6-fpm-alpine
 
 LABEL maintainer="Jim Winstead <jimw@trainedmonkey.com>"
 
