@@ -58,7 +58,7 @@ Idno/
                                WebSub/: WebSubCallbacks, Subscriptions and PendingList, the WebSub callback, see "Site pages, routed pages and legacy pages" (docs/agents/routes-and-site-pages.md))
   Console/                     Idno\Console\Application, the CLI application (see Entry points), and the
                                commands: UpgradeCommand, ImportMongoCommand, QueueWorkCommand, InstallCommand,
-                               AdminCreateCommand, SetupLinkCommand, ConvertFieldCommand, FilesMoveCommand; PluginCommandLoader (the commands of the plugins that
+                               AdminCreateCommand, SetupLinkCommand, ConvertFieldCommand, FilesMoveCommand, RepairPhotoAttachmentsCommand; PluginCommandLoader (the commands of the plugins that
                                are on, registered by PluginCommandPass) and CommandTranslator (what a command says, translated
                                when the site is there)
   Config/                      BootConfig, LegacyConfigLoader, SiteSettings (modern style, Symfony-wired), RenamedPlugins (a renamed bundled plugin's earlier name => its name now, applied to every list of plugin names)
