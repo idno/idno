@@ -1,0 +1,92 @@
+@layer components {
+  /*
+   * The preview of a page a note links to (templates/default/entity/LinkPreviewCard.html.twig): one link drawn as a card,
+   * the page's picture across the top, then its title, a short description and the site's address.
+   * `a.link-preview-card` outweighs the underlined blue of links in a post's text (post-card.css, imported before this file).
+   */
+  a.link-preview-card {
+    display: block;
+    margin: 0 0 var(--spacing-gap);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  a.link-preview-card:hover {
+    border-color: color-mix(in srgb, var(--color-text-secondary) 45%, var(--color-border));
+    box-shadow: var(--shadow-md);
+    text-decoration: none;
+  }
+
+  a.link-preview-card:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+
+  .link-preview-image {
+    aspect-ratio: 1.91 / 1;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-border-subtle);
+    background: var(--color-bg);
+  }
+
+  .link-preview-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    object-fit: cover;
+  }
+
+  .link-preview-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.875rem 1rem 1rem;
+  }
+
+  .link-preview-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    color: var(--color-text-strong);
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .link-preview-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: 1.45;
+  }
+
+  /* The site's address comes first on the card, small and quiet, like a kicker above a headline */
+  .link-preview-domain {
+    order: -1;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: lowercase;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  a.link-preview-card:hover .link-preview-title {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 2px;
+  }
+}
