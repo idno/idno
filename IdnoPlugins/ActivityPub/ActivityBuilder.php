@@ -128,7 +128,6 @@ class ActivityBuilder
      * else, so that a server that fetches a post reads exactly what a server that was sent it
      * read.
      *
-     * @param Entity $entity
      * @return array|null null when the post's type is not announced to other servers
      */
     public static function buildDocument(Entity $entity): ?array
@@ -174,8 +173,6 @@ class ActivityBuilder
     /**
      * The object every post is, before its content type has a say: a Note, or an Article when the type is an article, with the post's content, tags, the images in
      * its body, what it replies to and where it is.
-     *
-     * @param Entity $entity
      */
     private static function genericObject(Entity $entity): array
     {
@@ -258,8 +255,6 @@ class ActivityBuilder
     /**
      * A member as an ActivityPub actor. This is the only place a member is turned into one:
      * the actor's own address and the member's profile, asked for as ActivityPub, both use it.
-     *
-     * @param User $user
      */
     public static function buildActor(User $user): array
     {
@@ -551,9 +546,6 @@ class ActivityBuilder
     /**
      * The address of a stamp as it was made before stamps had the address above. Stamps
      * with such an address were given out and are still asked for; their id stays as it was.
-     *
-     * @param string $interactionTarget
-     * @param string $interactingObject
      */
     public static function buildLegacyQuoteStampUrl(string $interactionTarget, string $interactingObject): string
     {
@@ -566,8 +558,6 @@ class ActivityBuilder
     /**
      * The HMAC that makes a stamp's address one that only this site can have made
      *
-     * @param string $interactionTarget
-     * @param string $interactingObject
      * @return string 64 hex characters
      */
     public static function quoteStampSignature(string $interactionTarget, string $interactingObject): string
@@ -602,8 +592,6 @@ class ActivityBuilder
 
     /**
      * Unpadded base64url (RFC 4648, section 5): letters, digits, "-" and "_" only
-     *
-     * @param string $value
      */
     public static function base64UrlEncode(string $value): string
     {
@@ -611,7 +599,6 @@ class ActivityBuilder
     }
 
     /**
-     * @param string $value
      * @return string|null The decoded value, or null if this is not unpadded base64url
      */
     public static function base64UrlDecode(string $value): ?string

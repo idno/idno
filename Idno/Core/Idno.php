@@ -324,8 +324,6 @@ namespace Idno\Core {
         /**
          * Hands the site its plugin manager. The manager calls this once it has loaded the plugins, before it
          * triggers `plugins/loaded`, so a listener of that event can ask for the plugins.
-         *
-         * @param \Idno\Core\Plugins $plugins
          */
         function setPlugins(Plugins $plugins): void
         {
@@ -435,8 +433,6 @@ namespace Idno\Core {
 
         /**
          * Records which page is being served, so code far from the page (the icons, the embedded mode) can ask for it.
-         *
-         * @param \Idno\Common\Page $page
          */
         function setCurrentPage(\Idno\Common\Page $page)
         {
@@ -694,8 +690,6 @@ namespace Idno\Core {
         /**
          * Sets the service container the legacy services are fetched from.
          * Called by \Idno\Legacy\LegacyBootstrap before the site is constructed.
-         *
-         * @param \Psr\Container\ContainerInterface $c
          */
         public static function setContainer(\Psr\Container\ContainerInterface $c): void
         {

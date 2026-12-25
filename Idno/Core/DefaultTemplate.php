@@ -131,8 +131,6 @@ namespace Idno\Core {
 
         /**
          * Makes this template keep its registrations in the given registry (the site's template uses the container's)
-         *
-         * @param \Idno\Templating\SlotRegistry $slots
          */
         function useSlots(\Idno\Templating\SlotRegistry $slots)
         {

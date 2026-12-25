@@ -418,8 +418,6 @@ namespace Idno\Core {
          * `addPublicRoute('Idno\Pages\Homepage')` must keep opening the home page. A name opens only the page that carries it, exactly
          * (isRoutePublic() compares the whole name): a site page's name is fixed by its declaration and a legacy page's is its class, so the call
          * opens the page the same call opened in 1.x, and a name no page carries opens nothing.
-         *
-         * @param string $class
          */
         function addPublicRoute(string $class)
         {
@@ -445,8 +443,6 @@ namespace Idno\Core {
         /**
          * Does the specified page handler class represent a public page, even on walled gardens? Takes a class name or the
          * page itself; a page a controller serves (\Idno\Legacy\ControllerPage) is public when its #[SitePage] says so.
-         *
-         * @param  string|object $class
          */
         function isRoutePublic(string|object $class) : bool
         {

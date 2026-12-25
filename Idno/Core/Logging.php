@@ -225,7 +225,6 @@ namespace Idno\Core {
          * System is unusable.
          *
          * @param string $message
-         * @param array  $context
          */
         public function emergency($message, array $context = array()): void
         {
@@ -239,7 +238,6 @@ namespace Idno\Core {
          * trigger the SMS alerts and wake you up.
          *
          * @param string $message
-         * @param array  $context
          */
         public function alert($message, array $context = array()): void
         {
@@ -252,7 +250,6 @@ namespace Idno\Core {
          * Example: Application component unavailable, unexpected exception.
          *
          * @param string $message
-         * @param array  $context
          */
         public function critical($message, array $context = array()): void
         {
@@ -264,7 +261,6 @@ namespace Idno\Core {
          * be logged and monitored.
          *
          * @param string $message
-         * @param array  $context
          */
         public function error($message, array $context = array()): void
         {
@@ -278,7 +274,6 @@ namespace Idno\Core {
          * that are not necessarily wrong.
          *
          * @param string $message
-         * @param array  $context
          */
         public function warning($message, array $context = array()): void
         {
@@ -289,7 +284,6 @@ namespace Idno\Core {
          * Normal but significant events.
          *
          * @param string $message
-         * @param array  $context
          */
         public function notice($message, array $context = array()): void
         {
@@ -302,7 +296,6 @@ namespace Idno\Core {
          * Example: User logs in, SQL logs.
          *
          * @param string $message
-         * @param array  $context
          */
         public function info($message, array $context = array()): void
         {
@@ -313,7 +306,6 @@ namespace Idno\Core {
          * Detailed debug information.
          *
          * @param string $message
-         * @param array  $context
          */
         public function debug($message, array $context = array()): void
         {

@@ -47,7 +47,6 @@ namespace Idno\Files {
          * place, in which case entity-based file access control is not applied.
          *
          * @param  string $id
-         * @param  array  $metadata
          * @return bool True if the metadata is stored (or was already current)
          */
         public function updateMetadata($id, array $metadata)

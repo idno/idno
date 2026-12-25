@@ -269,9 +269,6 @@ PATTERN;
 
     /**
      * Logs why an address was refused.
-     *
-     * @param string $reason
-     * @param string $url
      */
     private static function reject(string $reason, string $url): void
     {

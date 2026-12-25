@@ -377,7 +377,6 @@ final class VideoUrl
     /**
      * Find the id of the video in a provider's address.
      *
-     * @param  string   $provider
      * @param  string   $host     Lower case
      * @param  string[] $segments The parts of the path
      * @param  array    $query    The query string, parsed

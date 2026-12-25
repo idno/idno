@@ -14,7 +14,6 @@ namespace Idno\Pages\Session {
         /**
          * The throttle key of an account: for the login page and for the pages that ask for the current password.
          *
-         * @param  \Idno\Entities\User $user
          * @return string
          */
         public static function throttleKeyFor(\Idno\Entities\User $user)

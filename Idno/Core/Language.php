@@ -292,8 +292,6 @@ namespace Idno\Core {
         /**
          * Registers a translation. It is safe to provide Translation objects for multiple languages: only those that can provide
          * `getLanguage()` are used for lookups, and the rest are kept for `inLocale()`. Translations registered first are asked first.
-         *
-         * @param \Idno\Core\Translation $translation
          */
         public function register(Translation $translation)
         {
@@ -309,7 +307,6 @@ namespace Idno\Core {
          * written for somebody else than whoever is asking: a mail is in the site's language, not in the language of the request that caused it.
          *
          * @param  string   $locale
-         * @param  callable $work
          * @return mixed What the work returned
          */
         public function inLocale($locale, callable $work)

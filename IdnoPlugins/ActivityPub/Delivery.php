@@ -184,8 +184,6 @@ class Delivery
     /**
      * Send a body that has been signed already (see announceActorDeleted()) to an inbox. Whether the server took it (HTTP 2xx).
      *
-     * @param string $inboxUrl
-     * @param string $body
      * @param array  $headers The signed header lines
      */
     public static function deliverSigned(string $inboxUrl, string $body, array $headers): bool

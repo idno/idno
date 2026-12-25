@@ -221,8 +221,6 @@ namespace IdnoPlugins\Checkin {
          * Make a latitude or a longitude inexact. The result depends on nothing but the value:
          * it was once a random one for each request, and the average of enough requests was
          * the exact position.
-         *
-         * @param  float $location
          */
         protected function reducePrecision(float $location) : float
         {

@@ -70,7 +70,6 @@ namespace Idno\Common {
         /**
          * The title of the site's form of this content type for a post: a new one, or one that is stored.
          *
-         * @param  \Idno\Common\Entity $entity
          * @return string
          */
         function formTitle(\Idno\Common\Entity $entity)
@@ -86,8 +85,6 @@ namespace Idno\Common {
          * The variables the site's form of this content type is drawn with (`entity/<class>/edit`): the post, and whatever the content type fills the
          * form with from the request (`$input(name)` is a field of the request as text, or null when it has none).
          *
-         * @param  \Idno\Common\Entity $entity
-         * @param  \Closure             $input
          * @return array
          */
         function formVariables(\Idno\Common\Entity $entity, \Closure $input)

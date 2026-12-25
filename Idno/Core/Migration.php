@@ -106,7 +106,6 @@ namespace Idno\Core {
          * Given the XML source of a feed (Blogger's Atom, or the RSS Idno exports), imports each post as the signed-in user.
          *
          * @deprecated Use Idno\Portability\BloggerImporter::import(), which reads a file.
-         * @param string $xml
          * @return bool True when at least one post was imported. False when nobody is signed in or nothing was imported.
          */
         static function importFeedXML(string $xml): bool
@@ -133,7 +132,6 @@ namespace Idno\Core {
          * Given the XML source of a Blogger export, imports each post into Idno as the signed-in user.
          *
          * @deprecated Use Idno\Portability\BloggerImporter::import(), which reads a file.
-         * @param string $xml
          * @return bool True when at least one post was imported.
          */
         static function importBloggerXML(string $xml): bool
@@ -145,7 +143,6 @@ namespace Idno\Core {
          * Given the XML source of a WordPress export, imports each post into Idno as the signed-in user.
          *
          * @deprecated Use Idno\Portability\WordPressImporter::import(), which reads a file.
-         * @param string $xml
          * @return bool True when at least one post was imported.
          */
         static function importWordPressXML(string $xml): bool

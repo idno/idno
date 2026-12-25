@@ -288,7 +288,6 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * SQL doesn't need the ID to be processed.
      *
-     * @param  $id
      * @return string
      */
     function processID($id)
@@ -608,7 +607,6 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * asking it to roll back would do nothing and leave the connection inside the failed transaction. When the work was a savepoint inside another
      * transaction, the failed release leaves the caller's transaction as it is, and the exception reaches the caller, whose own rollback undoes everything.
      *
-     * @param  callable $work
      * @return mixed What $work returned
      */
     function atomically(callable $work)
@@ -724,7 +722,6 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Given a UNIX timestamp, returns a date suitable for use with the current db engine
      *
-     * @param $timestamp
      * @return mixed
      */
     function formatDate($timestamp)
@@ -735,7 +732,6 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Given a text query, return an array suitable for adding into getFromX calls
      *
-     * @param  $query
      * @return array
      */
     function createSearchArray($query)

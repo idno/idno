@@ -87,7 +87,6 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
      * Merge $metadata into the stored metadata of the file with ID $id.
      *
      * @param  string $id
-     * @param  array  $metadata
      * @return bool
      */
     public function updateMetadata($id, array $metadata)
@@ -104,9 +103,6 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
     /**
      * Store the file at $file_path with $metadata.
      *
-     * @param  $file_path
-     * @param  $metadata
-     * @param  $options
      * @return string|false the id of the file
      */
     public function storeFile($file_path, $metadata, $options = [])
@@ -134,9 +130,6 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
     /**
      * Store file contents already loaded.
      *
-     * @param  $content
-     * @param  $metadata
-     * @param  $options
      * @return string|false the id of the file
      */
     public function storeContent($content, $metadata, $options = [])

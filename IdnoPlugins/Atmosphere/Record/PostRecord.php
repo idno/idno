@@ -249,7 +249,6 @@ final class PostRecord
      * The tags of the post that are not already hashtags in its text.
      *
      * @param  mixed $tags
-     * @param  array $facets
      * @return string[]
      */
     public static function tags($tags, array $facets, int $max = self::MAX_TAGS): array

@@ -130,7 +130,6 @@ namespace Idno\Entities {
          * Runs $work with access ignored (what looks these records up is code that has decided who may ask). The
          * previous setting comes back afterwards, even when $work throws.
          *
-         * @param  callable $work
          * @return mixed What $work returns
          */
         static function unrestricted(callable $work)

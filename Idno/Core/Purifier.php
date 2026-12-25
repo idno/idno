@@ -46,8 +46,6 @@ namespace Idno\Core {
 
         /**
          * Keeps HTMLPurifier's serialised definitions in the kernel's cache directory (never in the uploads)
-         *
-         * @param \HTMLPurifier_Config $config
          */
         private function useCacheDirectory(\HTMLPurifier_Config $config)
         {

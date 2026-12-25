@@ -508,8 +508,6 @@ namespace Idno\Common {
         /**
          * Remembers a record that was just loaded by its id (the session's member), so that the lookups of the rest of the request that name it by
          * id (getByIdCached()) find it without asking the store again.
-         *
-         * @param Entity $entity
          */
         static function rememberById(Entity $entity): void
         {
@@ -567,7 +565,6 @@ namespace Idno\Common {
 
         /**
          * Invalidate the cache for a particular entity
-         * @param $uuid
          */
         static function invalidateCache($uuid)
         {
@@ -578,7 +575,6 @@ namespace Idno\Common {
         /**
          * Determines whether the given address is one of this site's: on its address, or one it was served at before (the setting `previous_addresses`), in
          * either scheme and under the path the site is served from. It says nothing about whether the site has anything there.
-         * @param $address
          * @return bool
          */
         static function isLocalAddress($address)
@@ -592,7 +588,6 @@ namespace Idno\Common {
 
         /**
          * @deprecated Use Entity::isLocalAddress(), which takes an address and compares it with all the site's addresses.
-         * @param $uuid
          * @return bool
          */
         static function isLocalUUID($uuid)
@@ -1405,7 +1400,6 @@ namespace Idno\Common {
 
         /**
          * Processes the text involved in a slug
-         * @param $slug
          * @param int $max_pieces The maximum number of words in the slug (default: 10)
          * @param int $max_chars The maximum number of characters in the slug (default: 255)
          * @param string $slug_extension a value to append on the end of the slug, in case of a prior duplicate
@@ -1800,8 +1794,6 @@ namespace Idno\Common {
          * (id, type, url, attributedTo, published, to, cc, content, and where they apply name,
          * updated, tag, attachment, inReplyTo, location). A content type overrides this to return
          * it changed, or null when the type is not something to announce to other servers.
-         *
-         * @param  array $object
          */
         function asActivityPubObject(array $object): ?array
         {
@@ -1843,8 +1835,6 @@ namespace Idno\Common {
          * kind 'record' writes a record of any lexicon the type names: 'collection' (its NSID) and
          * 'record' (its fields), with 'refs' and 'blobs' for fields that point at another post's record
          * or hold a picture (docs/developers/plugins/atproto.md).
-         *
-         * @param  array $source
          */
         function asAtProtoSource(array $source): ?array
         {
@@ -4526,7 +4516,6 @@ namespace Idno\Common {
         /**
          * Lets `isset($entity['name'])` ask about an attribute. Note that it answers true when the attribute is
          * empty or missing, and false when it holds a value: the opposite of `isset()` on a property.
-         * @param mixed $offset
          */
         function offsetExists(mixed $offset): bool
         {
@@ -4536,7 +4525,6 @@ namespace Idno\Common {
         /**
          * Allows you to retrieve a property value as you would an array: `$entity['title']`. It raises a
          * warning and gives null for an attribute that was never set.
-         * @param mixed $offset
          */
         function offsetGet(mixed $offset): mixed
         {
@@ -4545,8 +4533,6 @@ namespace Idno\Common {
 
         /**
          * Allows you to set a property value as you would an array
-         * @param mixed $offset
-         * @param mixed $value
          */
         function offsetSet(mixed $offset, mixed $value): void
         {
@@ -4555,7 +4541,6 @@ namespace Idno\Common {
 
         /**
          * Allows you to unset a property value as you would an array
-         * @param mixed $offset
          */
         function offsetUnset(mixed $offset): void
         {

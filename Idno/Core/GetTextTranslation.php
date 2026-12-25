@@ -91,8 +91,6 @@ namespace Idno\Core {
          * The forms of a counted string, in the order of the language's plural rule, or null when the catalogue has no entry
          * for the pair.
          *
-         * @param  string $singular
-         * @param  string $plural
          * @return string[]|null
          */
         public function getPluralForms(string $singular, string $plural): ?array
