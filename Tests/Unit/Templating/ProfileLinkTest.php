@@ -51,7 +51,22 @@ final class ProfileLinkTest extends TestCase
     {
         $link = ProfileLink::describe($typed, $fixed);
 
+        unset($link['site']);
         $this->assertSame(['url' => $fixed, 'icon' => $icon, 'class' => $class, 'display' => $display], $link);
+    }
+
+    /**
+     * The site a web address's icon is asked for by: a member's links show their websites' own icons, and nothing but a plain host can reach the address
+     * of the icon (where a crafted address would make the profile ask the site for something else).
+     */
+    public function testTheSiteOfAWebAddressIsItsPlainHost(): void
+    {
+        $this->assertSame('werd.io', ProfileLink::describe('https://werd.io/', 'https://werd.io/')['site']);
+        $this->assertSame('example.org:8080', ProfileLink::site('http://Example.org:8080/a?b'));
+        $this->assertSame('', ProfileLink::site('mailto:ada@example.com'), 'only web addresses have a site');
+        $this->assertSame('', ProfileLink::site('https://user:pass@example.org/'), 'nor one with credentials in it');
+        $this->assertSame('', ProfileLink::site('https://exa_mple.org/'), 'nor a host that is not plain letters, digits, dots and hyphens');
+        $this->assertSame('', ProfileLink::site('ftp://example.org/'));
     }
 
     public function testAHostOfTheListShowsOnlyTheNameOfTheProfile(): void

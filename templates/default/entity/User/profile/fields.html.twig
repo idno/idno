@@ -1,6 +1,10 @@
-{% set profile = entity_value(user, 'profile') %}{% set urls = profile.url ?? null %}{% if urls is not empty and urls is iterable %}{% for url in urls %}{% if url %}{% set link = profile_link(url) %}
-            <p class="url-container">
-                <i class="{{ link.icon }}"></i> <a href="{{ link.url }}" rel="me"
-                                                       class="{{ link.class }}">{{ link.display }}</a>
-            </p>
-            {% endif %}{% endfor %}{% endif %}
+{#- A member's addresses (websites, email, phone...) as a row of pills under the profile: the website's own icon (fetched and kept by the site: LinkIconController) or an icon for the kind of address, the address as the member would say it, and an arrow on a web address to say it leaves the site. -#}
+{% set profile = entity_value(user, 'profile') %}{% set urls = profile.url ?? null %}{% if urls is not empty and urls is iterable %}{% set items %}{% for url in urls %}{% if url %}{% set link = profile_link(url) %}{% set web = link.url starts with 'http://' or link.url starts with 'https://' %}
+        <li><a href="{{ link.url }}" rel="me" class="{{ link.class }}">
+            {% if link.site %}<img class="idno-profile-link-icon idno-profile-link-favicon" src="{{ user.getDisplayURL() }}/link-icon/{{ link.site }}" alt="" width="16" height="16" loading="lazy" decoding="async">{% else %}{{ idno_include('shell/icon', {icon: link.class == 'u-email' ? 'mail' : (link.class == 'p-tel' ? 'phone' : (web ? 'globe' : 'link')), class: 'idno-profile-link-icon'}) }}{% endif %}
+            <span class="idno-profile-link-text">{{ link.display ?: link.site }}</span>
+            {% if web %}{{ idno_include('shell/icon', {icon: 'arrow-up-right', class: 'idno-profile-link-out'}) }}{% endif %}
+        </a></li>{% endif %}{% endfor %}{% endset %}{% if items|trim != '' %}
+    <ul class="idno-profile-links">{{ items }}
+    </ul>
+{% endif %}{% endif %}

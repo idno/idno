@@ -92,4 +92,10 @@ interface Profiles
      * Where a request that came from another page sends the person back: the page it came from when it is this site's, else the site's home page.
      */
     public function referrer(PageContext $page): string;
+
+    /**
+     * Closes the browser's session for the rest of the request, so that a request that waits on another server (a link icon being fetched) does not hold
+     * the visitor's other requests.
+     */
+    public function releaseSession(): void;
 }

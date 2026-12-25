@@ -829,7 +829,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * as `fix_url` fixes it, which is never a `javascript:` or `data:` address; `display` is plain text and is escaped like any string.
      * `{% set link = profile_link(address) %}<a href="{{ link.url }}" rel="me">{{ link.display }}</a>`.
      *
-     * @return array{url: string, icon: string, class: string, display: string}
+     * @return array{url: string, icon: string, class: string, display: string, site: string}
      */
     public function profileLink(mixed $url): array
     {
