@@ -85,7 +85,7 @@
         "ext-pdo_sqlite": "*",
         "mapkyca/mapkyca-known-docker": "^1.0",
         "squizlabs/php_codesniffer": "4.*",
-        "phpunit/phpunit": "^9.6",
+        "phpunit/phpunit": "^13.5",
         "league/flysystem-memory": "^3",
         "symfony/yaml": "^8.0"
     },
