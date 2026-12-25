@@ -78,8 +78,6 @@ namespace Idno\Core {
 
         /**
          * A digest that changes when what this translation holds changes, or null when it cannot tell (what is built from it is then not kept).
-         *
-         * @return string|null
          */
         public function fingerprint(): ?string
         {

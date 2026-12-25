@@ -114,8 +114,6 @@ namespace Idno\Core {
 
         /**
          * A digest of this catalogue's files (see CatalogueLoader::fingerprint()).
-         *
-         * @return string|null
          */
         public function fingerprint(): ?string
         {

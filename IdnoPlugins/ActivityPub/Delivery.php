@@ -187,7 +187,6 @@ class Delivery
      * @param string $inboxUrl
      * @param string $body
      * @param array  $headers The signed header lines
-     * @return bool
      */
     public static function deliverSigned(string $inboxUrl, string $body, array $headers): bool
     {
@@ -221,7 +220,6 @@ class Delivery
      * @param User   $user     The local user
      * @param array  $activity The activity to deliver
      * @param string $inboxUrl Target inbox URL
-     * @return bool
      */
     public static function deliverNow(User $user, array $activity, string $inboxUrl): bool
     {

@@ -223,7 +223,6 @@ namespace IdnoPlugins\Checkin {
          * the exact position.
          *
          * @param  float $location
-         * @return float
          */
         protected function reducePrecision(float $location) : float
         {

@@ -54,7 +54,6 @@ namespace Idno\Core {
          * user's password, email address, API key and access tokens are managed.
          *
          * @param  string $pattern A route pattern, as it is given to addRoute()
-         * @return bool
          */
         static function isAccountPattern(string $pattern) : bool
         {
@@ -69,7 +68,6 @@ namespace Idno\Core {
          * A page a controller serves (\Idno\Legacy\ControllerPage) is one when its #[SitePage] says so.
          *
          * @param  string|object $class
-         * @return bool
          */
         function isAccountPage($class) : bool
         {
@@ -90,7 +88,6 @@ namespace Idno\Core {
          * tokens, passwords) in their forms.
          *
          * @param  string $pattern A route pattern, as it is given to addRoute()
-         * @return bool
          */
         static function isSettingsPattern(string $pattern) : bool
         {
@@ -105,7 +102,6 @@ namespace Idno\Core {
          * page is a settings page, as a route under /account/ is).
          *
          * @param  string|object $class
-         * @return bool
          */
         function isSettingsPage($class) : bool
         {
@@ -451,7 +447,6 @@ namespace Idno\Core {
          * page itself; a page a controller serves (\Idno\Legacy\ControllerPage) is public when its #[SitePage] says so.
          *
          * @param  string|object $class
-         * @return bool
          */
         function isRoutePublic(string|object $class) : bool
         {

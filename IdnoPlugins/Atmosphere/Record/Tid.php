@@ -23,7 +23,6 @@ final class Tid
     /**
      * @param  int $microseconds Microseconds since the UNIX epoch
      * @param  int $clockId      0 to 1023
-     * @return string
      */
     public static function fromMicroseconds(int $microseconds, int $clockId): string
     {
@@ -43,7 +42,6 @@ final class Tid
      *
      * @param  int    $created  When the entity was made (seconds since the UNIX epoch)
      * @param  string $entityId The entity's id
-     * @return string
      */
     public static function forEntity(int $created, string $entityId): string
     {
@@ -54,7 +52,6 @@ final class Tid
 
     /**
      * @param  mixed $tid
-     * @return bool
      */
     public static function isValid($tid): bool
     {
@@ -65,7 +62,6 @@ final class Tid
      * The microseconds a TID holds.
      *
      * @param  string $tid A valid TID
-     * @return int
      */
     public static function microseconds(string $tid): int
     {

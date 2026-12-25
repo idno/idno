@@ -66,7 +66,6 @@ class ActivityBuilder
      * have none). On a private site (`walled_garden`) no post is federated.
      *
      * @param mixed $entity
-     * @return bool
      */
     public static function isFederated($entity): bool
     {
@@ -107,7 +106,6 @@ class ActivityBuilder
      * (isFederated()), and whether its type is announced at all is the type's (Entity::asActivityPubObject()).
      *
      * @param mixed $entity
-     * @return bool
      */
     public static function isPost($entity): bool
     {
@@ -178,7 +176,6 @@ class ActivityBuilder
      * its body, what it replies to and where it is.
      *
      * @param Entity $entity
-     * @return array
      */
     private static function genericObject(Entity $entity): array
     {
@@ -263,7 +260,6 @@ class ActivityBuilder
      * the actor's own address and the member's profile, asked for as ActivityPub, both use it.
      *
      * @param User $user
-     * @return array
      */
     public static function buildActor(User $user): array
     {
@@ -514,7 +510,6 @@ class ActivityBuilder
      * The id of something that is given as an id or as an object with one
      *
      * @param mixed $value
-     * @return string
      */
     public static function idOf($value): string
     {
@@ -559,7 +554,6 @@ class ActivityBuilder
      *
      * @param string $interactionTarget
      * @param string $interactingObject
-     * @return string
      */
     public static function buildLegacyQuoteStampUrl(string $interactionTarget, string $interactingObject): string
     {
@@ -593,7 +587,6 @@ class ActivityBuilder
      * @param Entity $quoted            The quoted post, which is this site's
      * @param string $interactingObject The URI of the quoting post
      * @param string $id                The stamp's address, as it was given out
-     * @return array
      */
     public static function buildQuoteAuthorization(Entity $quoted, string $interactingObject, string $id): array
     {
@@ -611,7 +604,6 @@ class ActivityBuilder
      * Unpadded base64url (RFC 4648, section 5): letters, digits, "-" and "_" only
      *
      * @param string $value
-     * @return string
      */
     public static function base64UrlEncode(string $value): string
     {

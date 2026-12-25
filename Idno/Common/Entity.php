@@ -209,8 +209,6 @@ namespace Idno\Common {
          * has the id it would be given (the site's address, `view/` and its `_id`); an empty string when it has no `_id`.
          *
          * Whatever the site sends out reads this, and nothing else does.
-         *
-         * @return string
          */
         public function publicId(): string
         {
@@ -230,7 +228,6 @@ namespace Idno\Common {
          * written. Anything else names nothing: not the public id (the address other servers hold), not text, not the empty string.
          *
          * @param mixed $value
-         * @return bool
          */
         function refersTo($value): bool
         {
@@ -246,7 +243,6 @@ namespace Idno\Common {
          * Count the number of objects of this class that we're allowed to see
          *
          * @param array $search List of filter terms (default: none)
-         * @return int
          */
         static function count($search = array()): int
         {
@@ -257,7 +253,6 @@ namespace Idno\Common {
          * Count the number of objects of any class that we're allowed to see
          *
          * @param array $search
-         * @return int
          */
         static function countFromAll($search = array()): int
         {
@@ -269,7 +264,6 @@ namespace Idno\Common {
          *
          * @param array|string $class Class(es) to search (blank for all)
          * @param array $search List of filter terms (default: none)
-         * @return int
          */
         static function countFromX($class, $search = array()): int
         {
@@ -1808,7 +1802,6 @@ namespace Idno\Common {
          * it changed, or null when the type is not something to announce to other servers.
          *
          * @param  array $object
-         * @return array|null
          */
         function asActivityPubObject(array $object): ?array
         {
@@ -1852,7 +1845,6 @@ namespace Idno\Common {
          * or hold a picture (docs/developers/plugins/atproto.md).
          *
          * @param  array $source
-         * @return array|null
          */
         function asAtProtoSource(array $source): ?array
         {
@@ -4535,7 +4527,6 @@ namespace Idno\Common {
          * Lets `isset($entity['name'])` ask about an attribute. Note that it answers true when the attribute is
          * empty or missing, and false when it holds a value: the opposite of `isset()` on a property.
          * @param mixed $offset
-         * @return bool
          */
         function offsetExists(mixed $offset): bool
         {
@@ -4546,7 +4537,6 @@ namespace Idno\Common {
          * Allows you to retrieve a property value as you would an array: `$entity['title']`. It raises a
          * warning and gives null for an attribute that was never set.
          * @param mixed $offset
-         * @return mixed
          */
         function offsetGet(mixed $offset): mixed
         {

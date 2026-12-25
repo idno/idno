@@ -218,8 +218,6 @@ namespace Idno\Core {
 
         /**
          * Makes a new random id (a version 4 UUID) for a record.
-         *
-         * @return string
          */
         function generateID() : string
         {

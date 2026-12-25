@@ -171,7 +171,6 @@ class ActivityHandler
      * @param array       $activity     The Follow activity
      * @param array       $actorData    The verified actor's document, read while verifying the signature
      * @param string|null $targetHandle Expected target user handle (from URL)
-     * @return array
      */
     private static function handleFollow(array $activity, array $actorData, ?string $targetHandle = null): array
     {
@@ -277,7 +276,6 @@ class ActivityHandler
      * Handle an incoming Undo activity.
      *
      * @param array $activity The Undo activity
-     * @return array
      */
     private static function handleUndo(array $activity): array
     {
@@ -311,7 +309,6 @@ class ActivityHandler
      *
      * @param string       $actorUri The actor who is unfollowing
      * @param array|string $object   The Follow activity being undone
-     * @return array
      */
     private static function handleUndoFollow(string $actorUri, $object): array
     {
@@ -343,7 +340,6 @@ class ActivityHandler
      * Handle an incoming Delete activity.
      *
      * @param array $activity The Delete activity
-     * @return array
      */
     private static function handleDelete(array $activity): array
     {
@@ -370,7 +366,6 @@ class ActivityHandler
      *
      * @param array $activity  The QuoteRequest activity
      * @param array $actorData The verified actor's document, read while verifying the signature
-     * @return array
      */
     private static function handleQuoteRequest(array $activity, array $actorData): array
     {
@@ -453,7 +448,6 @@ class ActivityHandler
      * not text is named by its type.
      *
      * @param mixed $value
-     * @return string
      */
     private static function forLog($value): string
     {

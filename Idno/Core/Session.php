@@ -326,8 +326,6 @@ namespace Idno\Core {
         /**
          * The record id of the currently logged-in user, or null when nobody is: the value the session, the sign-in throttle and queued
          * work name a member by.
-         *
-         * @return string|null
          */
         function currentUserId(): ?string
         {

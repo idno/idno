@@ -236,8 +236,6 @@ namespace Idno\Core {
         /**
          * A digest of every registered catalogue: it changes when a catalogue, in any language, is added, removed or edited. Null when a
          * registered translation cannot tell, so that nothing built from the catalogues is kept.
-         *
-         * @return string|null
          */
         public function catalogueFingerprint(): ?string
         {

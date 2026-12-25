@@ -251,7 +251,6 @@ class HTTPSignature
      *
      * @param string $header The Digest header value
      * @param string $body   Raw request body
-     * @return bool
      */
     public static function digestMatchesBody(string $header, string $body): bool
     {

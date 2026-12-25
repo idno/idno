@@ -483,7 +483,6 @@ final class VideoUrl
      * A start time ("90", "90s", "1m30s", "1h2m3s") in seconds; 0 when it is not one.
      *
      * @param  mixed $time
-     * @return int
      */
     private static function seconds($time): int
     {

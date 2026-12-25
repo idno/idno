@@ -41,7 +41,6 @@ namespace Idno\Core {
          * merely missing).
          *
          * @param  string $configured
-         * @return string
          */
         public static function resolve(string $configured): string
         {

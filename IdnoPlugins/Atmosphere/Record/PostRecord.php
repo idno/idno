@@ -192,7 +192,6 @@ final class PostRecord
      * A moment as the AT Protocol writes it: RFC 3339, in UTC, with milliseconds.
      *
      * @param  mixed $time Seconds since the UNIX epoch
-     * @return string
      */
     public static function datetime($time): string
     {
@@ -281,7 +280,6 @@ final class PostRecord
      * A title as plain text on one line.
      *
      * @param  mixed $text
-     * @return string
      */
     public static function plain($text): string
     {

@@ -77,8 +77,6 @@ namespace Idno\Core {
 
         /**
          * The largest request body the server reads, in bytes (post_max_size); 0 for no limit.
-         *
-         * @return int
          */
         public static function maxRequestSize(): int
         {

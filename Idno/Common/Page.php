@@ -225,8 +225,6 @@ namespace Idno\Common {
 
         /**
          * The response code the page has set (200 until a handler changes it).
-         *
-         * @return int
          */
         function response():int
         {
@@ -310,8 +308,6 @@ namespace Idno\Common {
 
         /**
          * The values the address's regular expression captured, by position. Returned by reference.
-         *
-         * @return array
          */
         function &arguments() : array
         {
@@ -320,8 +316,6 @@ namespace Idno\Common {
 
         /**
          * The values read from a JSON payload or set with setInput(), by name. Returned by reference.
-         *
-         * @return array
          */
         function &data() : array
         {
@@ -330,8 +324,6 @@ namespace Idno\Common {
 
         /**
          * Is this an XHR (script-made) request?
-         *
-         * @return bool
          */
         function xhr(): bool
         {
@@ -537,8 +529,6 @@ namespace Idno\Common {
 
         /**
          * The address the request came from (the Referer header), or an empty string. The browser sends it, so it is not to be trusted.
-         *
-         * @return string
          */
         function referrer() : string
         {
@@ -1136,8 +1126,6 @@ namespace Idno\Common {
 
         /**
          * Returns the entity associated with this page, or null when none was set.
-         *
-         * @return \Idno\Common\Entity|null
          */
         function getEntity(): ?Entity
         {

@@ -52,7 +52,6 @@ PATTERN;
      * Text that can go into a record: valid UTF-8, with "\n" for every line ending.
      *
      * @param  mixed $text
-     * @return string
      */
     public static function clean($text): string
     {
@@ -96,7 +95,6 @@ PATTERN;
      * @param  string $text
      * @param  int    $maxGraphemes
      * @param  int    $maxBytes
-     * @return string
      */
     public static function truncate(string $text, int $maxGraphemes, int $maxBytes = PHP_INT_MAX): string
     {
@@ -428,7 +426,6 @@ PATTERN;
      * An address as it is shown in a post: without its scheme, and not long.
      *
      * @param  string $url
-     * @return string
      */
     public static function shortUrl(string $url): string
     {
@@ -444,7 +441,6 @@ PATTERN;
      * Whether a word can be a hashtag: not only digits, and not too long.
      *
      * @param  mixed $tag The tag without "#"
-     * @return bool
      */
     public static function isTag($tag): bool
     {
