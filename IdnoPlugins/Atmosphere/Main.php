@@ -87,8 +87,8 @@ class Main extends Plugin
         };
         $events->addListener('saved', $saved);
         $events->addListener('updated', function (\Idno\Core\Event $event) use ($saved) {
-            // A like, a reply or a webmention changes nothing the record holds
-            if (empty($event->data()['annotations_only'])) {
+            // A like, a reply or a webmention changes nothing the record holds, nor does what the site keeps for itself (a link preview)
+            if (empty($event->data()['annotations_only']) && empty($event->data()['local_only'])) {
                 $saved($event);
             }
         });

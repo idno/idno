@@ -58,6 +58,9 @@ namespace Idno\Common {
         // Whether the save in progress changes nothing but the annotations (see saveAnnotations()); never stored
         private $annotationsOnlySave = false;
 
+        // Whether the save in progress changes nothing but what the site keeps for itself (see saveLocalChange()); never stored
+        private $localOnlySave = false;
+
         // Store the entity's attributes
         private $attributes = array(
             'access' => 'PUBLIC' // All entites are public by default
@@ -1218,7 +1221,9 @@ namespace Idno\Common {
                     // about the post's content have nothing to tell
                     // `was_public`: whether the stored post was published and readable by everybody before this save (null when that is not known):
                     // a listener can tell a post that has just become public, or has just stopped being so, from one that was edited
-                    \Idno\Core\Idno::site()->events()->triggerEvent('updated', ['object' => $this, 'annotations_only' => $this->annotationsOnlySave, 'was_public' => $wasPublic]);
+                    // `local_only`: the save changed nothing but what the site keeps for itself (see saveLocalChange()): as for annotations_only,
+                    // the listeners that tell other servers about the post's content have nothing to tell
+                    \Idno\Core\Idno::site()->events()->triggerEvent('updated', ['object' => $this, 'annotations_only' => $this->annotationsOnlySave, 'local_only' => $this->localOnlySave, 'was_public' => $wasPublic]);
                 }
 
                 $this->moderationChangedNotSaved = false;
@@ -1317,6 +1322,24 @@ namespace Idno\Common {
                 return $this->save($overrideAccess);
             } finally {
                 $this->annotationsOnlySave = false;
+            }
+        }
+
+        /**
+         * Saves a change to what the site keeps for itself and other servers are never sent (the preview of a page the post links to, say): the
+         * `updated` event it fires says so (`local_only`), and the listeners that tell other servers about the post's content (federation, the sync to
+         * a PDS) do nothing for it. The flag lasts for this one save. A change to anything a post sends out is saved with save().
+         *
+         * @param bool $overrideAccess As save()
+         * @return mixed What save() returns
+         */
+        function saveLocalChange($overrideAccess = false)
+        {
+            $this->localOnlySave = true;
+            try {
+                return $this->save($overrideAccess);
+            } finally {
+                $this->localOnlySave = false;
             }
         }
 

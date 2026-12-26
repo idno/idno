@@ -155,8 +155,9 @@ namespace Idno\Core {
 
                     $preview = self::buildPreviewFromData($url, $unfurled->data);
 
+                    // The preview is the site's own copy of another page, and no server is sent it: storing it is no edit of the post
                     $entity->link_preview = $preview;
-                    $entity->save();
+                    $entity->saveLocalChange();
 
                     $event->setResponse(['status' => 'ok', 'preview' => $preview]);
                 }
