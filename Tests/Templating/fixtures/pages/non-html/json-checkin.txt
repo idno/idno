@@ -23,7 +23,7 @@
             "objectType": "person",
             "url": "{site}\/profile\/ada",
             "image": {
-                "url": "{site}\/gfx\/users\/default-04.png"
+                "url": "{site}\/gfx\/users\/default-04.png?v={version}"
             }
         }
     },
@@ -36,7 +36,7 @@
         "objectType": "person",
         "url": "{site}\/profile\/ada",
         "image": {
-            "url": "{site}\/gfx\/users\/default-04.png"
+            "url": "{site}\/gfx\/users\/default-04.png?v={version}"
         }
     },
     "title": "Checked into The Library",

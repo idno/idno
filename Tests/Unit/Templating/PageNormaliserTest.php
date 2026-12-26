@@ -111,6 +111,16 @@ final class PageNormaliserTest extends TestCase
         $this->assertSame('/js/vendor/1.2.3/x.js', $this->normalise('/js/vendor/1.2.3/x.js'));
     }
 
+    // A golden page would change with every edit of the stylesheet if the version of a shipped file were kept; the Styles plugin's own version is kept.
+    public function testTheVersionOfAShippedFile(): void
+    {
+        $this->assertSame(
+            '<link href="{site}/css/idno-2026.min.css?v={version}"><script src="{site}/IdnoPlugins/Video/js/video-player.min.js?v={version}"></script>',
+            $this->normalise('<link href="http://127.0.0.1:55438/css/idno-2026.min.css?v=3f9a0c1d2e"><script src="http://127.0.0.1:55438/IdnoPlugins/Video/js/video-player.min.js?v=0123456789"></script>')
+        );
+        $this->assertSame('{site}/styles/site/?v=59d1342a45d15ae9', $this->normalise('http://127.0.0.1:55438/styles/site/?v=59d1342a45d15ae9'));
+    }
+
     public function testTheCodeOfAPasswordResetLink(): void
     {
         $this->assertSame(

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Fixture Site — Admin</title>
-<link rel="stylesheet" href="{site}/css/idno-2026.min.css">
+<link rel="stylesheet" href="{site}/css/idno-2026.min.css?v={version}">
 <link rel="authorization_endpoint" href="{site}/indieauth/auth">
 <link rel="token_endpoint" href="{site}/indieauth/token">
-<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css">
-<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js" defer></script>
+<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css?v={version}">
+<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js?v={version}" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body class="admin-template">
@@ -105,7 +105,7 @@ Fixture Site
 <div class="idno-admin-content">
 <div id="page-messages">
 </div>
-<link rel="stylesheet" href="{site}/IdnoPlugins/StaticPages/css/staticpages.css">
+<link rel="stylesheet" href="{site}/IdnoPlugins/StaticPages/css/staticpages.css?v={version}">
 <div class="staticpages-header">
 <h1 class="idno-admin-page-title">Pages</h1>
 <a href="{site}/staticpages/edit/" class="idno-btn idno-btn-primary">
@@ -239,7 +239,7 @@ function handleCategoryDrop(event, targetRow) {
 </div>
 </main>
 </div>
-<script type="module" src="{site}/js/idno-2026.min.js" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>
+<script type="module" src="{site}/js/idno-2026.min.js?v={version}" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>
 <div class="blank-footer">
 </div><form action="{site}/staticpage/homepage/set/00000000-0000-4000-8000-000000000023" hidden id="{form-1}" method="POST">
 <textarea name="json">[]</textarea>
