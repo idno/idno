@@ -65,6 +65,7 @@ final class IdnoTwigExtension extends AbstractExtension
         private readonly TemplateHelpers $helpers,
         private readonly RequestStack $requests,
         private readonly LocalDates $dates,
+        private readonly AssetVersions $assets,
     )
     {
     }
@@ -311,10 +312,11 @@ final class IdnoTwigExtension extends AbstractExtension
 
     /**
      * The address of a static file the site ships (a stylesheet, a script, a picture): `<img src="{{ static_url('gfx/logos/logo.png') }}">`.
+     * A file that is there carries `?v=` and a hash of its content (`AssetVersions`), so a cache never serves an old copy of a changed file.
      */
     public function staticUrl(string $path = ''): string
     {
-        return $this->helpers->staticUrl($path);
+        return $this->assets->versioned($this->helpers->staticUrl($path), $path);
     }
 
     /**

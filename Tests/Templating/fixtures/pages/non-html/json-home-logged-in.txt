@@ -19,7 +19,7 @@
                 "objectType": "person",
                 "url": "{site}\/profile\/ada",
                 "image": {
-                    "url": "{site}\/gfx\/users\/default-04.png"
+                    "url": "{site}\/gfx\/users\/default-04.png?v={version}"
                 }
             },
             "attachments": [
@@ -55,7 +55,7 @@
                 "objectType": "person",
                 "url": "{site}\/profile\/ada",
                 "image": {
-                    "url": "{site}\/gfx\/users\/default-04.png"
+                    "url": "{site}\/gfx\/users\/default-04.png?v={version}"
                 }
             }
         },
@@ -78,7 +78,7 @@
                 "objectType": "person",
                 "url": "{site}\/profile\/ada",
                 "image": {
-                    "url": "{site}\/gfx\/users\/default-04.png"
+                    "url": "{site}\/gfx\/users\/default-04.png?v={version}"
                 }
             }
         },
@@ -101,7 +101,7 @@
                 "objectType": "person",
                 "url": "{site}\/profile\/bob",
                 "image": {
-                    "url": "{site}\/gfx\/users\/default-01.png"
+                    "url": "{site}\/gfx\/users\/default-01.png?v={version}"
                 }
             }
         },
@@ -124,7 +124,7 @@
                 "objectType": "person",
                 "url": "{site}\/profile\/ada",
                 "image": {
-                    "url": "{site}\/gfx\/users\/default-04.png"
+                    "url": "{site}\/gfx\/users\/default-04.png?v={version}"
                 }
             }
         },
@@ -147,7 +147,7 @@
                 "objectType": "person",
                 "url": "{site}\/profile\/ada",
                 "image": {
-                    "url": "{site}\/gfx\/users\/default-04.png"
+                    "url": "{site}\/gfx\/users\/default-04.png?v={version}"
                 }
             }
         },
@@ -170,7 +170,7 @@
                 "objectType": "person",
                 "url": "{site}\/profile\/ada",
                 "image": {
-                    "url": "{site}\/gfx\/users\/default-04.png"
+                    "url": "{site}\/gfx\/users\/default-04.png?v={version}"
                 }
             },
             "annotations": {
@@ -207,7 +207,7 @@
                 "objectType": "person",
                 "url": "{site}\/profile\/ada",
                 "image": {
-                    "url": "{site}\/gfx\/users\/default-04.png"
+                    "url": "{site}\/gfx\/users\/default-04.png?v={version}"
                 }
             }
         },
@@ -230,7 +230,7 @@
                 "objectType": "person",
                 "url": "{site}\/profile\/ada",
                 "image": {
-                    "url": "{site}\/gfx\/users\/default-04.png"
+                    "url": "{site}\/gfx\/users\/default-04.png?v={version}"
                 }
             },
             "attachments": [
@@ -263,7 +263,7 @@
                 "objectType": "person",
                 "url": "{site}\/profile\/ada",
                 "image": {
-                    "url": "{site}\/gfx\/users\/default-04.png"
+                    "url": "{site}\/gfx\/users\/default-04.png?v={version}"
                 }
             }
         }
@@ -411,7 +411,7 @@
             "objectType": "person",
             "url": "{site}\/profile\/ada",
             "image": {
-                "url": "{site}\/gfx\/users\/default-04.png"
+                "url": "{site}\/gfx\/users\/default-04.png?v={version}"
             }
         }
     },
@@ -424,7 +424,7 @@
         "objectType": "person",
         "url": "{site}\/profile\/ada",
         "image": {
-            "url": "{site}\/gfx\/users\/default-04.png"
+            "url": "{site}\/gfx\/users\/default-04.png?v={version}"
         }
     },
     "items_per_page": 10,

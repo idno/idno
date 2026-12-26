@@ -39,7 +39,7 @@ final class IdnoTwigExtensionTest extends TestCase
             {
                 return $this->brackets ? '[' . vsprintf($text, $subs) . ']' : vsprintf($text, $subs);
             }
-        }, $helpers ?? new TemplateHelpersDouble(), $requests ?? new RequestStack(), new \Idno\Translation\LocalDates());
+        }, $helpers ?? new TemplateHelpersDouble(), $requests ?? new RequestStack(), new \Idno\Translation\LocalDates(), new \Idno\Templating\AssetVersions(dirname(__DIR__, 3)));
     }
 
     /**
