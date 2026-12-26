@@ -89,7 +89,6 @@ class ActivityPubFollower extends \Idno\Common\Entity
      * Count the number of ActivityPub followers for a user.
      *
      * @param \Idno\Entities\User|string $user The local user, or the user's record id
-     * @return int
      */
     public static function getFollowerCount($user): int
     {

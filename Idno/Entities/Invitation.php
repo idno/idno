@@ -203,7 +203,6 @@ namespace Idno\Entities {
          * Run a lookup or a change of invitations whoever is asking: the registration page works for a
          * visitor, who can read no invitation.
          *
-         * @param  callable $work
          * @return mixed What $work returns
          */
         static function unrestricted(callable $work)
@@ -582,7 +581,6 @@ namespace Idno\Entities {
          * Associates this invitation with a particular email address (stored lower case); returns false if the
          * address is invalid
          *
-         * @param  $email
          * @return bool
          */
         function associateWithEmail($email)

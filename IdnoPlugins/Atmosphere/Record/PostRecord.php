@@ -192,7 +192,6 @@ final class PostRecord
      * A moment as the AT Protocol writes it: RFC 3339, in UTC, with milliseconds.
      *
      * @param  mixed $time Seconds since the UNIX epoch
-     * @return string
      */
     public static function datetime($time): string
     {
@@ -250,7 +249,6 @@ final class PostRecord
      * The tags of the post that are not already hashtags in its text.
      *
      * @param  mixed $tags
-     * @param  array $facets
      * @return string[]
      */
     public static function tags($tags, array $facets, int $max = self::MAX_TAGS): array
@@ -281,7 +279,6 @@ final class PostRecord
      * A title as plain text on one line.
      *
      * @param  mixed $text
-     * @return string
      */
     public static function plain($text): string
     {

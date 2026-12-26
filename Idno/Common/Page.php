@@ -225,8 +225,6 @@ namespace Idno\Common {
 
         /**
          * The response code the page has set (200 until a handler changes it).
-         *
-         * @return int
          */
         function response():int
         {
@@ -310,8 +308,6 @@ namespace Idno\Common {
 
         /**
          * The values the address's regular expression captured, by position. Returned by reference.
-         *
-         * @return array
          */
         function &arguments() : array
         {
@@ -320,8 +316,6 @@ namespace Idno\Common {
 
         /**
          * The values read from a JSON payload or set with setInput(), by name. Returned by reference.
-         *
-         * @return array
          */
         function &data() : array
         {
@@ -330,8 +324,6 @@ namespace Idno\Common {
 
         /**
          * Is this an XHR (script-made) request?
-         *
-         * @return bool
          */
         function xhr(): bool
         {
@@ -537,8 +529,6 @@ namespace Idno\Common {
 
         /**
          * The address the request came from (the Referer header), or an empty string. The browser sends it, so it is not to be trusted.
-         *
-         * @return string
          */
         function referrer() : string
         {
@@ -1136,8 +1126,6 @@ namespace Idno\Common {
 
         /**
          * Returns the entity associated with this page, or null when none was set.
-         *
-         * @return \Idno\Common\Entity|null
          */
         function getEntity(): ?Entity
         {
@@ -1216,7 +1204,6 @@ namespace Idno\Common {
          * template type, whose headers DefaultTemplate::sendShellHeaders() sends). Call it only once the page has decided
          * that the viewer may read the entity. It does not return when the page is drawn.
          *
-         * @param  Entity $object
          * @return false|null False when the site has no `markdown` template type, otherwise nothing (the page is drawn)
          */
         function drawMarkdown(Entity $object)
@@ -1351,7 +1338,6 @@ namespace Idno\Common {
          * Builds an address from the parts parse_url() gives (a version of http_build_url() that needs no extension). The
          * parts `host` and `path` must be present.
          *
-         * @param  array $url
          * @return string
          */
         public static function buildUrl(array $url)
@@ -1412,7 +1398,6 @@ namespace Idno\Common {
          * a list of one; a slot with no file is left out), then the files code attached with attachUpload(). Entities read the files of a
          * request here, never from $_FILES.
          *
-         * @param string $name
          * @return \Idno\Http\Page\Upload[]
          */
         function uploads(string $name): array
@@ -1425,9 +1410,6 @@ namespace Idno\Common {
         /**
          * Adds a file the site itself obtained (one fetched from an address, a file known by another name) to the files of this request,
          * so uploads() returns it. A file named in a request is never made an upload this way: build it with `Upload::serverFile()`.
-         *
-         * @param string $name
-         * @param \Idno\Http\Page\Upload $upload
          */
         function attachUpload(string $name, \Idno\Http\Page\Upload $upload): void
         {

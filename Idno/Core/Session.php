@@ -326,8 +326,6 @@ namespace Idno\Core {
         /**
          * The record id of the currently logged-in user, or null when nobody is: the value the session, the sign-in throttle and queued
          * work name a member by.
-         *
-         * @return string|null
          */
         function currentUserId(): ?string
         {
@@ -774,7 +772,6 @@ namespace Idno\Core {
          * closed or banned, is not signed in: the current user is logged off instead. Triggers `user/auth/success` (or
          * `user/auth/failure`) and then `user/logon`.
          *
-         * @param  \Idno\Entities\User $user
          * @return \Idno\Entities\User|false The signed-in user, or false when the user may not sign in.
          */
 
@@ -860,7 +857,6 @@ namespace Idno\Core {
          * fingerprint is that of the user's password marker. A session with no fingerprint (made before sessions had one)
          * is given the current one, and stays. Costs no statement: the user is the one already loaded.
          *
-         * @param  \Idno\Entities\User $user
          * @return bool
          */
         private function checkPasswordFingerprint(User $user)
@@ -983,8 +979,6 @@ namespace Idno\Core {
          * which the request's browser session (if it carried one) keeps unchanged. Triggers `user/auth/success` (with
          * `is api` true) when the user is held. A user who is blocked, closed or banned is not held, and the request stays an API
          * request with nobody signed in.
-         *
-         * @param \Idno\Entities\User $user
          */
         public function authenticateStatelessly(\Idno\Entities\User $user): void
         {

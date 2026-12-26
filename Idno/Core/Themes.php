@@ -39,9 +39,6 @@ namespace Idno\Core {
          * The theme to load for a configured theme name: the empty string (no theme: the built-in look) for the built-in
          * look's old name and for a retired theme, otherwise the name unchanged (including the name of a theme that is
          * merely missing).
-         *
-         * @param  string $configured
-         * @return string
          */
         public static function resolve(string $configured): string
         {

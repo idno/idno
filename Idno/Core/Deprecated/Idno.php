@@ -46,7 +46,6 @@ namespace Idno\Core\Deprecated {
          * Mark a page handler class as offering public content even on walled garden sites
          *
          * @deprecated
-         * @param      $class
          */
         function addPublicPageHandler($class)
         {
@@ -72,7 +71,6 @@ namespace Idno\Core\Deprecated {
          * Does the specified page handler class represent a public page, even on walled gardens?
          *
          * @deprecated
-         * @param      $class
          * @return     bool
          */
         function isPageHandlerPublic($class)

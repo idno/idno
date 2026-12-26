@@ -57,8 +57,6 @@ namespace Idno\Core {
          * The forms of a counted string (one for each form of the language, in the order of its rule), or null when this
          * translation has none: a translation that does not override this is asked for no plural and the English rule applies.
          *
-         * @param  string $singular
-         * @param  string $plural
          * @return string[]|null
          */
         public function getPluralForms(string $singular, string $plural): ?array
@@ -78,8 +76,6 @@ namespace Idno\Core {
 
         /**
          * A digest that changes when what this translation holds changes, or null when it cannot tell (what is built from it is then not kept).
-         *
-         * @return string|null
          */
         public function fingerprint(): ?string
         {

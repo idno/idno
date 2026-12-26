@@ -194,7 +194,6 @@ PATTERN;
      * an IPv6 one (`::ffff:127.0.0.1`) is judged as the IPv4 address.
      *
      * @param string $ip IPv4 or IPv6 address
-     * @return bool
      */
     public static function isPublicIp(string $ip): bool
     {
@@ -270,10 +269,6 @@ PATTERN;
 
     /**
      * Logs why an address was refused.
-     *
-     * @param string $reason
-     * @param string $url
-     * @return void
      */
     private static function reject(string $reason, string $url): void
     {

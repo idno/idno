@@ -120,8 +120,6 @@ namespace Idno\Core {
          * Loads the code of a plugin that is on the plugin list from the IdnoPlugins directory of the boot-only
          * `external_plugin_path`, when the checkout has no such plugin. The folder is derived here, from the server's
          * configuration and the plugin's name, and is never read from the stored settings.
-         *
-         * @param string $plugin
          */
         private function loadFromExternalPath(string $plugin): void
         {

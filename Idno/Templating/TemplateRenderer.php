@@ -123,8 +123,6 @@ final class TemplateRenderer
      * for is the empty string.
      *
      * @param array<string, mixed>|\Closure $vars
-     * @param string|\Closure               $type
-     * @param bool|\Closure                 $fallbackToDefault
      */
     public function drawSlot(string $name, mixed $vars, string|\Closure $type, PhpTemplateContext $context, bool|\Closure $fallbackToDefault = true): string
     {

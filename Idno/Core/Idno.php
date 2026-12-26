@@ -324,8 +324,6 @@ namespace Idno\Core {
         /**
          * Hands the site its plugin manager. The manager calls this once it has loaded the plugins, before it
          * triggers `plugins/loaded`, so a listener of that event can ask for the plugins.
-         *
-         * @param \Idno\Core\Plugins $plugins
          */
         function setPlugins(Plugins $plugins): void
         {
@@ -385,7 +383,6 @@ namespace Idno\Core {
          * configured `url`'s, never the request's. A console process (the queue's worker, a command) never creates the
          * record, and answers null when the site has none for it. Saving the first record needs a session.
          *
-         * @return Site|null
          * @throws \Idno\Exceptions\TechnicalException When a new record could not be created.
          */
         function &site_details() : ? Site
@@ -436,8 +433,6 @@ namespace Idno\Core {
 
         /**
          * Records which page is being served, so code far from the page (the icons, the embedded mode) can ask for it.
-         *
-         * @param \Idno\Common\Page $page
          */
         function setCurrentPage(\Idno\Common\Page $page)
         {
@@ -695,8 +690,6 @@ namespace Idno\Core {
         /**
          * Sets the service container the legacy services are fetched from.
          * Called by \Idno\Legacy\LegacyBootstrap before the site is constructed.
-         *
-         * @param \Psr\Container\ContainerInterface $c
          */
         public static function setContainer(\Psr\Container\ContainerInterface $c): void
         {
@@ -707,7 +700,6 @@ namespace Idno\Core {
          * Returns the service container. New code should have its services injected
          * rather than fetching them from here.
          *
-         * @return \Psr\Container\ContainerInterface
          * @throws \LogicException When the container has not been set, which means Idno was not started through the kernel.
          */
         public static function container(): \Psr\Container\ContainerInterface
@@ -723,8 +715,6 @@ namespace Idno\Core {
          * Is an import running in this process? What an import brings in is history, not news: while it
          * runs, nothing is federated, syndicated, sent as a webmention or pinged to a hub for it. Every place
          * that would announce a post asks this (Idno\Portability\ImportMode is the flag).
-         *
-         * @return bool
          */
         public static function importInProgress(): bool
         {
@@ -735,8 +725,6 @@ namespace Idno\Core {
          * Is this process doing something that other servers and syndication targets are not told about post by post? An import brings in history, not
          * news; the removal of an account is announced once (the account's followers are sent one `Delete` of the actor when it is closed). Every place that
          * would announce a post, or its deletion, asks this: importInProgress() and AccountContent::removalInProgress() are its two reasons.
-         *
-         * @return bool
          */
         public static function announcementsSuppressed(): bool
         {

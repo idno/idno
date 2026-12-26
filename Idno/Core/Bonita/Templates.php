@@ -125,9 +125,6 @@ namespace Idno\Core\Bonita {
 
         /**
          * A copy of this template whose variables are the given ones
-         *
-         * @param  array $vars
-         * @return static
          */
         function withVars(array $vars): static
         {
@@ -138,8 +135,6 @@ namespace Idno\Core\Bonita {
 
         /**
          * Removes the named template variables (see PhpTemplateContext).
-         *
-         * @param array $names
          */
         function forgetVariables(array $names): void
         {

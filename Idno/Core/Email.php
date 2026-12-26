@@ -168,7 +168,6 @@ namespace Idno\Core {
          * caused the mail: a stranger who asks for someone's reset must not choose the language of that person's mail. The language of the
          * request is back afterwards, also when the work throws, so the page that answers the requester is unchanged.
          *
-         * @param  callable $work
          * @return mixed
          */
         private static function inSiteLanguage(callable $work)
@@ -217,8 +216,6 @@ namespace Idno\Core {
 
         /**
          * Set the subject of the message
-         *
-         * @param $subject
          */
         function setSubject($subject)
         {
@@ -253,7 +250,6 @@ namespace Idno\Core {
         /**
          * Adds an email to the BCC list
          *
-         * @param  $email
          * @return mixed
          */
         function addBcc($email)
@@ -264,7 +260,6 @@ namespace Idno\Core {
         /**
          * Add a "reply to" message
          *
-         * @param  $email
          * @param  string $name
          * @return mixed
          */
@@ -279,7 +274,6 @@ namespace Idno\Core {
          * mail with mail_describe() (the line a mail client shows beside the subject, and why the reader got it) goes to the
          * shell; setTextBodyFromTemplate() then gives the text the same reason.
          *
-         * @param  $template_name
          * @param  array $vars
          * @param  array $shellVars Variables for the shell; they win over what the template says
          * @return mixed
@@ -363,7 +357,6 @@ namespace Idno\Core {
          * written with the same parts, so the two bodies of a mail say the same thing.
          *
          * @param  string $template_name
-         * @param  array  $vars
          * @return $this
          */
         function setBodyFromTemplate($template_name, array $vars = [])
@@ -385,7 +378,6 @@ namespace Idno\Core {
          * plain-text body in the shell. For a mail that is put together now and sent later, and for tests.
          *
          * @param  string $template_name
-         * @param  array  $vars
          * @return string[] 'subject', 'html' and 'text'
          */
         static function drawMail($template_name, array $vars = [])

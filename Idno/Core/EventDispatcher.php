@@ -134,7 +134,6 @@ namespace Idno\Core {
          * the Event afterward (to read data that listeners changed). Unlike `triggerEvent()` this does not count statistics,
          * and it needs an Event: the default of null is not usable.
          *
-         * @param string           $eventName
          * @param \Idno\Core\Event $event
          * @return object the event that was dispatched
          */

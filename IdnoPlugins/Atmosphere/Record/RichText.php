@@ -52,7 +52,6 @@ PATTERN;
      * Text that can go into a record: valid UTF-8, with "\n" for every line ending.
      *
      * @param  mixed $text
-     * @return string
      */
     public static function clean($text): string
     {
@@ -81,7 +80,6 @@ PATTERN;
     }
 
     /**
-     * @param  string $text
      * @return int The number of graphemes
      */
     public static function length(string $text): int
@@ -92,11 +90,6 @@ PATTERN;
     /**
      * Shorten a text to a number of graphemes (and of bytes), ending it with "…" when
      * anything was left out.
-     *
-     * @param  string $text
-     * @param  int    $maxGraphemes
-     * @param  int    $maxBytes
-     * @return string
      */
     public static function truncate(string $text, int $maxGraphemes, int $maxBytes = PHP_INT_MAX): string
     {
@@ -231,8 +224,6 @@ PATTERN;
      * (the places of links are byte offsets into it): no white space at the start, no
      * two spaces together, no more than one empty line.
      *
-     * @param string $out
-     * @param string $text
      * @param bool   $lines Whether line endings in $text are meant (they are not in HTML outside <pre>)
      */
     private static function append(string &$out, string $text, bool $lines): void
@@ -267,7 +258,6 @@ PATTERN;
     /**
      * The handles mentioned in a text ("@alice.example.com"), in lower case.
      *
-     * @param  string $text
      * @return string[]
      */
     public static function handles(string $text): array
@@ -354,11 +344,9 @@ PATTERN;
      * graphemes (at the end of a word where there is one near, and never inside a
      * facet), and ends with "…" and a link to the whole post.
      *
-     * @param  string $text
      * @param  array  $facets    What facets() returned for $text
      * @param  string $permalink The address of the whole post; may be empty
      * @param  int    $maxGraphemes What the text may hold: a Bluesky post's limits unless given
-     * @param  int    $maxBytes
      * @return array 'text', 'facets' and 'truncated'
      */
     public static function fit(string $text, array $facets, string $permalink = '', int $maxGraphemes = self::MAX_GRAPHEMES, int $maxBytes = self::MAX_BYTES): array
@@ -426,9 +414,6 @@ PATTERN;
 
     /**
      * An address as it is shown in a post: without its scheme, and not long.
-     *
-     * @param  string $url
-     * @return string
      */
     public static function shortUrl(string $url): string
     {
@@ -444,7 +429,6 @@ PATTERN;
      * Whether a word can be a hashtag: not only digits, and not too long.
      *
      * @param  mixed $tag The tag without "#"
-     * @return bool
      */
     public static function isTag($tag): bool
     {

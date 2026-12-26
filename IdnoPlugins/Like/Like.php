@@ -114,7 +114,6 @@ namespace IdnoPlugins\Like {
 
         /**
          * Given a URL, returns the page title.
-         * @param $Url
          * @return mixed
          */
         function getTitleFromURL($Url)

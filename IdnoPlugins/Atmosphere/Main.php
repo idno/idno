@@ -177,7 +177,6 @@ class Main extends Plugin
      * attempt failed ("failed"). The detail is the HTTP status of the PDS's answer and the name of its error when there was one, and nothing else the
      * server said.
      *
-     * @param  \Throwable $e
      * @return array 'kind' ("expired" or "failed") and 'detail'
      */
     public static function describeFailure(\Throwable $e): array
@@ -262,7 +261,6 @@ class Main extends Plugin
     /**
      * Whether a stored session holds the tokens a client started with.
      *
-     * @param array $session
      * @param array $tokens  'access_token' and 'refresh_token'
      */
     private static function sameTokens(array $session, array $tokens): bool

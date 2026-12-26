@@ -53,7 +53,6 @@ namespace Idno\Core {
          * The file as a part of a multipart body, for the HTTP client. An empty name or type
          * is left for the library to work out from the path.
          *
-         * @return \Symfony\Component\Mime\Part\DataPart
          * @throws \InvalidArgumentException when the file cannot be read
          */
         function getDataPart(): \Symfony\Component\Mime\Part\DataPart

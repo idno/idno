@@ -59,7 +59,6 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * Sets a static page as the homepage, overwriting the current setting if one is set.
-         * @param $pageId
          * @return bool
          */
         function setAsHomepage($pageId)
@@ -117,7 +116,6 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * Given a category, retrieves all pages for that category.
-         * @param $category
          * @return array
          */
         function getPagesByCategory($category)

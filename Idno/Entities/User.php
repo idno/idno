@@ -2247,7 +2247,6 @@ namespace Idno\Entities {
          * Removes one record the account owns. An entity that can be built is deleted through its own delete(); a record that cannot be built is removed as a
          * record, and the files its document names go with it. Whether it is gone is for the caller to read from the store.
          *
-         * @param array  $record
          * @param string $collection
          */
         private function removeOwnedRecord(array $record, $collection)

@@ -206,8 +206,6 @@ namespace Idno\Core {
 
         /**
          * A post of this site as the Microformats entry another page would read from its address: what addWebmentions() takes.
-         *
-         * @return array
          */
         private static function responseItem(\Idno\Common\Entity $source, string $pageURL): array
         {

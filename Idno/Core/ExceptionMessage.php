@@ -46,7 +46,6 @@ namespace Idno\Core {
         /**
          * Is this exception's message a technical one, that visitors should not be shown?
          *
-         * @param  \Throwable $exception
          * @return boolean
          */
         public static function isTechnical(\Throwable $exception)
@@ -87,7 +86,6 @@ namespace Idno\Core {
          * message gets the same generic text, and a busy-database exception always gets its own
          * translated one.
          *
-         * @param  \Throwable $exception
          * @return string
          */
         public static function forVisitor(\Throwable $exception)

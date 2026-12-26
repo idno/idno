@@ -54,7 +54,6 @@ namespace Idno\Core {
          * user's password, email address, API key and access tokens are managed.
          *
          * @param  string $pattern A route pattern, as it is given to addRoute()
-         * @return bool
          */
         static function isAccountPattern(string $pattern) : bool
         {
@@ -69,7 +68,6 @@ namespace Idno\Core {
          * A page a controller serves (\Idno\Legacy\ControllerPage) is one when its #[SitePage] says so.
          *
          * @param  string|object $class
-         * @return bool
          */
         function isAccountPage($class) : bool
         {
@@ -90,7 +88,6 @@ namespace Idno\Core {
          * tokens, passwords) in their forms.
          *
          * @param  string $pattern A route pattern, as it is given to addRoute()
-         * @return bool
          */
         static function isSettingsPattern(string $pattern) : bool
         {
@@ -105,7 +102,6 @@ namespace Idno\Core {
          * page is a settings page, as a route under /account/ is).
          *
          * @param  string|object $class
-         * @return bool
          */
         function isSettingsPage($class) : bool
         {
@@ -422,8 +418,6 @@ namespace Idno\Core {
          * `addPublicRoute('Idno\Pages\Homepage')` must keep opening the home page. A name opens only the page that carries it, exactly
          * (isRoutePublic() compares the whole name): a site page's name is fixed by its declaration and a legacy page's is its class, so the call
          * opens the page the same call opened in 1.x, and a name no page carries opens nothing.
-         *
-         * @param string $class
          */
         function addPublicRoute(string $class)
         {
@@ -449,9 +443,6 @@ namespace Idno\Core {
         /**
          * Does the specified page handler class represent a public page, even on walled gardens? Takes a class name or the
          * page itself; a page a controller serves (\Idno\Legacy\ControllerPage) is public when its #[SitePage] says so.
-         *
-         * @param  string|object $class
-         * @return bool
          */
         function isRoutePublic(string|object $class) : bool
         {

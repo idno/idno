@@ -218,8 +218,6 @@ namespace Idno\Core {
 
         /**
          * Makes a new random id (a version 4 UUID) for a record.
-         *
-         * @return string
          */
         function generateID() : string
         {
@@ -345,7 +343,6 @@ namespace Idno\Core {
          * false they are all undone (the exception goes on). A backend that cannot (a class a plugin supplies)
          * runs $work with nothing undone.
          *
-         * @param  callable $work
          * @return mixed What $work returned
          */
         function atomically(callable $work)
