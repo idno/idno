@@ -132,6 +132,10 @@ abstract class ProfilesStub implements Profiles
         return false;
     }
 
+    public function releaseSession(): void
+    {
+    }
+
     public function canEdit(User $user): bool
     {
         return false;

@@ -12,6 +12,7 @@ December 21, 2026
 
 The first release candidate of Idno 2.0. Read [Upgrading Idno](install/upgrade.md) before you move a 1.x site to it.
 
+* The links on a member's profile are a row of rounded buttons, each with the website's own icon (fetched once by the site and kept, so visitors' browsers never contact the other website), and links in a profile's description are coloured as links.
 * A site that came from MongoDB can give its older photo posts their pictures back: `php bin/console idno:photos:repair-attachments` (try `--dry-run` first). A release in 2017 saved those posts without the link to their picture, so they showed a thumbnail or nothing; the command finds each picture among the stored files and leaves any post it cannot be sure of. See [Upgrading Idno](install/upgrade.md).
 * A new password needs at least 10 characters wherever one is chosen: registration, a password reset and the account settings now ask for what the installer always did (they accepted 7). Passwords people already have keep working. For plugin authors: the number is `Idno\Security\Passwords::MIN_LENGTH`, and a listener of `user/password/checkstrength` can still change the answer.
 * AT Protocol: the first article written to a member's account also writes the publication record it belongs to, and the record is written again when the site's name, description or address changes. Before, only **Sync all my posts** wrote it.

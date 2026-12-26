@@ -141,6 +141,11 @@ final class LegacyProfiles implements Profiles
         return (bool) $user->canEdit();
     }
 
+    public function releaseSession(): void
+    {
+        Idno::site()->session()->finishEarly();
+    }
+
     public function url(User $user): string
     {
         return (string) $user->getURL();

@@ -147,7 +147,9 @@ final class ProfileLink
     /**
      * @param string $typed the address as the member typed it (what is shown, less its scheme)
      * @param string $fixed the address as the site fixes it (`fixURL()` of the expanded handle): what is linked
-     * @return array{url: string, icon: string, class: string, display: string}
+     * @return array{url: string, icon: string, class: string, display: string, site: string} `site` is the web address's host (and port, when it names
+     *         one), in lower case, for an http or https address: what the profile's link icon is asked for by (`/profile/<handle>/link-icon/<site>`); empty for
+     *         any other address
      */
     public static function describe(string $typed, string $fixed): array
     {
@@ -229,6 +231,24 @@ final class ProfileLink
             $display = substr((string) strrchr($display, '/'), 1);
         }
 
-        return ['url' => $fixed, 'icon' => $icon, 'class' => $class, 'display' => $display];
+        return ['url' => $fixed, 'icon' => $icon, 'class' => $class, 'display' => $display, 'site' => self::site($fixed)];
+    }
+
+    /**
+     * The host of an http or https address, and its port when it names one, in lower case: `werd.io`, `example.org:8080`. Empty for any other address, and
+     * for a host that is not plain letters, digits, dots and hyphens (an address with user information, or an unencoded international name).
+     */
+    public static function site(string $address): string
+    {
+        $parts = parse_url($address);
+        if (!is_array($parts) || !in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true) || isset($parts['user']) || isset($parts['pass'])) {
+            return '';
+        }
+        $host = strtolower($parts['host'] ?? '');
+        if (preg_match('/^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?\z/', $host) !== 1) {
+            return '';
+        }
+
+        return isset($parts['port']) ? $host . ':' . $parts['port'] : $host;
     }
 }

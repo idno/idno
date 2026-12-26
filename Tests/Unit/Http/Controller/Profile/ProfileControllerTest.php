@@ -434,6 +434,10 @@ final class ProfilesDouble implements Profiles
         return $this->saved;
     }
 
+    public function releaseSession(): void
+    {
+    }
+
     public function canEdit(User $user): bool
     {
         $this->calls[] = 'canEdit';
