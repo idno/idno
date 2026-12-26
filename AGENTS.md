@@ -147,6 +147,9 @@ console plugins (`ConsolePlugins/<Name>/Console/`) are always-on commands.
 - Text a person reads goes through translation (`t()`, `t_html()`, `t_plural()` in Twig; `Language::_()` and `plural()` in PHP): a sentence is one string, a count is a plural. A new
   string is filled in all nine languages before the change ships: `composer console -- build-lang all`, then `composer console -- idno:translations:check --complete` passes
   (`docs/agents/templates.md`, "Adding visible text").
+- A doc block says what the code does. Each `@param` says what that value is and what it is for (what it names, what it changes, what its
+  values mean); each `@return` says what comes back and when (what `null` or `false` means). A tag that only repeats the signature's type or
+  the variable's name (`@param string $value`, `@param $uuid`) says nothing: describe it, or leave it out when the summary already does.
 
 ### New code conventions
 
