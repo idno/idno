@@ -150,8 +150,8 @@ final class ThrowingTransport implements TransportInterface
     public function __construct(private readonly ?\Throwable $failure, private readonly array $envelopes = [])
     {
     }
-/** Throws the failure, or gives the messages, as set. */
 
+    /** Throws the failure, or gives the messages, as set. */
     public function get(): iterable
     {
         if ($this->failure !== null) {
@@ -160,20 +160,20 @@ final class ThrowingTransport implements TransportInterface
 
         return $this->envelopes;
     }
-/** Throws the failure. */
 
+    /** Throws the failure. */
     public function ack(Envelope $envelope): void
     {
         throw $this->failure;
     }
-/** Throws the failure. */
 
+    /** Throws the failure. */
     public function reject(Envelope $envelope): void
     {
         throw $this->failure;
     }
-/** Throws the failure. */
 
+    /** Throws the failure. */
     public function send(Envelope $envelope): Envelope
     {
         throw $this->failure;

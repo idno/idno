@@ -80,10 +80,10 @@ final class WebserviceAdapterTest extends IdnoTestCase
             return $next;
         });
     }
-/**
- * Returns what the adapter has written to the error log.
- */
 
+    /**
+     * Returns what the adapter has written to the error log.
+     */
     private function log(): string
     {
         return (string) file_get_contents($this->errorLog);
