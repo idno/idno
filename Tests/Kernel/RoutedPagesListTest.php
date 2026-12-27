@@ -14,7 +14,9 @@ use Tests\Support\RoutedActions;
 final class RoutedPagesListTest extends TestCase
 {
     /**
-     * @return array<string, array{action: string, class: string}>
+     * The list of every routed action, as the fixture file holds it.
+     *
+     * @return array<string, array{action: string, class: string}> by route name: the action as `Class::method` and the class that names it
      */
     private static function listed(): array
     {

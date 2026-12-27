@@ -31,6 +31,8 @@ final class UntranslatedMessagesTest extends TestCase
     private const TRANSLATING_CALLS = ['translate', '_', 'esc_', 'plural'];
 
     /**
+     * Finds the calls of the message methods whose first argument starts with a string literal.
+     *
      * @param list<string>|null $calls the lower-case names of the methods to look for
      * @return list<string> "file:line name(literal)" for each call whose first argument starts with a string literal: it is the whole argument, the
      *     start of a concatenation or of a sprintf(), or a string with a variable in it
@@ -163,7 +165,9 @@ final class UntranslatedMessagesTest extends TestCase
     }
 
     /**
-     * @param array<int, mixed> $tokens
+     * Reads the parameter list that starts at a token.
+     *
+     * @param array<int, mixed> $tokens The tokens of the source, as `token_get_all()` gives them.
      * @return array<string, bool> the parameters of the function whose `(` is at `$open`, each with whether it is marked `#[TranslatedText]`
      */
     private static function parameters(array $tokens, int $open): array
@@ -202,7 +206,9 @@ final class UntranslatedMessagesTest extends TestCase
     }
 
     /**
-     * @param array<int, mixed> $tokens
+     * Finds the token before or after one, skipping whitespace and comments.
+     *
+     * @param array<int, mixed> $tokens The tokens of the source, as `token_get_all()` gives them.
      * @return array{0: int|string, 1: string, 2: int}|null the nearest token that is not whitespace or a comment, and its index
      */
     private static function neighbour(array $tokens, int $index, int $step): ?array
@@ -382,6 +388,8 @@ PHP;
     }
 
     /**
+     * The PHP files of the core and the bundled plugins that are searched, with the calls to look for in each.
+     *
      * @return \Generator<string, array{0: string, 1: list<string>}> relative path => (full path, the calls to look for in it)
      */
     private static function sources(string $root): \Generator

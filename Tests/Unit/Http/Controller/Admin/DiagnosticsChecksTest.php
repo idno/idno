@@ -18,12 +18,19 @@ use PHPUnit\Framework\TestCase;
  */
 final class DiagnosticsChecksTest extends TestCase
 {
+    /**
+     * Makes a site with nothing wrong with it.
+     */
     private function site(): ChecksSite
     {
         return new ChecksSite();
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Runs the diagnostics page's quick checks on the site.
+     *
+     * @return array<string, mixed> The overall status and the report of each check
+     */
     private static function basics(ChecksSite $site): array
     {
         return (new DiagnosticsChecks($site, self::translation()))->basics();
@@ -33,16 +40,25 @@ final class DiagnosticsChecksTest extends TestCase
     private static function translation(): TemplateTranslation
     {
         return new class implements TemplateTranslation {
+            /**
+             * Gives the sentence back, with its values put in when there are any.
+             */
             public function translate(string $text, array $subs = []): string
             {
                 return $subs === [] ? $text : vsprintf($text, $subs);
             }
 
+            /**
+             * Gives the singular for a count of one and the plural otherwise, with the values or the count put in.
+             */
             public function plural(string $singular, string $plural, int $count, array $subs = []): string
             {
                 return vsprintf($count === 1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /**
+             * Says the language is American English.
+             */
             public function locale(): string
             {
                 return 'en_US';
@@ -255,6 +271,10 @@ final class DiagnosticsChecksTest extends TestCase
     }
 }
 
+/**
+ * A site for the diagnostics checks to ask: each answer is a public property a test sets, so a site has exactly the one thing wrong the
+ * test gives it.
+ */
 final class ChecksSite implements SiteAdministration
 {
     public string $hub = '';
@@ -283,125 +303,200 @@ final class ChecksSite implements SiteAdministration
     /** What the check of object storage says (null: the files are in a folder) */
     public ?FilesCheck $store = null;
 
+    /**
+     * Gives the stored hub address.
+     */
     public function storedHub(): string
     {
         return $this->hub;
     }
 
+    /**
+     * Gives the session id the report names.
+     */
     public function sessionIdForDiagnosticsReport(): string
     {
         return $this->sessionId;
     }
 
+    /**
+     * Says the site can be made private.
+     */
     public function canMakeSitePrivate(): bool
     {
         return true;
     }
 
+    /**
+     * Says the site is not private.
+     */
     public function isSitePrivate(): bool
     {
         return false;
     }
 
+    /**
+     * Accepts the settings and says they were saved.
+     */
     public function saveSiteSettings(array $settings): bool
     {
         return true;
     }
 
+    /**
+     * Gives no address for composing a first post.
+     */
     public function firstComposeUrl(): string
     {
         return '';
     }
 
+    /**
+     * Says mail is not set up.
+     */
     public function mailIsSetUp(): bool
     {
         return false;
     }
 
+    /**
+     * Says the queue is not asynchronous.
+     */
     public function queueIsAsynchronous(): bool
     {
         return false;
     }
 
+    /**
+     * Gives no statistics.
+     */
     public function statistics(string $report): array
     {
         return [];
     }
 
+    /**
+     * Releases no session: there is none.
+     */
     public function releaseSession(): void
     {
     }
 
+    /**
+     * Gives the installed version.
+     */
     public function installedVersion(): string
     {
         return '2.0.0';
     }
 
+    /**
+     * Gives the build number.
+     */
     public function build(): string
     {
         return '2026010100';
     }
 
+    /**
+     * Says whether the site is a packaged install.
+     */
     public function isPackaged(): bool
     {
         return $this->packaged;
     }
 
+    /**
+     * Says whether the request is secure.
+     */
     public function isSecure(): bool
     {
         return $this->secure;
     }
 
+    /**
+     * Gives the PHP version.
+     */
     public function phpVersion(): string
     {
         return $this->php;
     }
 
+    /**
+     * Says whether a PHP extension is loaded: it is, unless the test listed it as missing.
+     */
     public function isExtensionLoaded(string $extension): bool
     {
         return !in_array($extension, $this->missing, true);
     }
 
+    /**
+     * Gives the number of stored configuration records.
+     */
     public function configRecordCount(): int
     {
         return $this->configs;
     }
 
+    /**
+     * Gives the name of the file system the files are on.
+     */
     public function filesystem(): string
     {
         return $this->filesystem;
     }
 
+    /**
+     * Gives the state of the upload folder.
+     */
     public function uploadFolder(): array
     {
         return $this->folder;
     }
 
+    /**
+     * Gives the check of object storage; null means the files are in a folder.
+     */
     public function objectStorageCheck(): ?FilesCheck
     {
         return $this->store;
     }
 
+    /**
+     * Gives the basics a listener made of the checks when the test set one, and the given basics otherwise.
+     */
     public function filterBasics(array $basics): array
     {
         return $this->add ?? $basics;
     }
 
+    /**
+     * Gives an empty configuration for the report.
+     */
     public function configurationForDiagnosticsReport(): array
     {
         return ['config' => [], 'ini_config' => []];
     }
 
+    /**
+     * Gives an empty session for the report.
+     */
     public function sessionForDiagnosticsReport(): array
     {
         return [];
     }
 
+    /**
+     * Gives the report as it is.
+     */
     public function filterDiagnosticsReport(string $report): string
     {
         return $report;
     }
 
+    /**
+     * Gives the version with its build.
+     */
     public function version(): string
     {
         return '2.0.0+1';

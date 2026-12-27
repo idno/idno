@@ -37,6 +37,9 @@ final class LegacyTablesTest extends TestCase
     /** @var list<Connection> */
     private array $connections = [];
 
+    /**
+     * Closes the connections the test opened and drops the private database.
+     */
     protected function tearDown(): void
     {
         foreach ($this->connections as $connection) {
@@ -306,6 +309,9 @@ final class LegacyTablesTest extends TestCase
         self::assertContains('versions', $this->tables());
     }
 
+    /**
+     * Makes the private database with the new schema and keeps the fixture so tearDown() can drop it.
+     */
     private function fixture(): LegacyFixture
     {
         $this->fixture = LegacyFixture::create('legacy_tables');
@@ -314,6 +320,9 @@ final class LegacyTablesTest extends TestCase
         return $this->fixture;
     }
 
+    /**
+     * The connection to the private database the fixture made.
+     */
     private function connection(): Connection
     {
         self::assertNotNull($this->fixture);
@@ -321,6 +330,11 @@ final class LegacyTablesTest extends TestCase
         return $this->fixture->connection;
     }
 
+    /**
+     * A second connection to the private database, going through the middleware.
+     *
+     * @param \Doctrine\DBAL\Driver\Middleware $middleware The driver middleware the connection is built with, to watch or fail its statements
+     */
     private function connect(\Doctrine\DBAL\Driver\Middleware $middleware): Connection
     {
         $connection = DriverManager::getConnection($this->connection()->getParams(), (new Configuration())->setMiddlewares([$middleware]));
@@ -328,6 +342,11 @@ final class LegacyTablesTest extends TestCase
         return $this->connections[] = $connection;
     }
 
+    /**
+     * A copier for the connection, over the MySQL dialect.
+     *
+     * @param Connection|null $connection The connection to copy on; the private database when null
+     */
     private function copier(?Connection $connection = null): LegacyDataCopier
     {
         $connection ??= $this->connection();
@@ -335,6 +354,9 @@ final class LegacyTablesTest extends TestCase
         return new LegacyDataCopier($connection, new MySqlDialect(), new AttributeTypeMap(), new UpgradeLock($connection));
     }
 
+    /**
+     * Steps the copier until the upgrade says it is complete, and fails after thirty steps.
+     */
     private function complete(): void
     {
         $copier = $this->copier();
@@ -365,7 +387,9 @@ final class LegacyTablesTest extends TestCase
     }
 
     /**
-     * @return list<string>
+     * The tables the private database has.
+     *
+     * @return list<string> Their names
      */
     private function tables(): array
     {

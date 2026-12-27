@@ -13,6 +13,9 @@ namespace Tests\Characterisation {
 
         private const AP = ['Accept' => 'application/activity+json'];
 
+        /**
+         * Makes a unique text, starting with the prefix, to tell one test's post or follower from another's.
+         */
         private function marker(string $prefix): string
         {
             return $prefix . '-' . uniqid();
@@ -26,6 +29,9 @@ namespace Tests\Characterisation {
             return 'one two three four five six seven eight nine ten ' . $marker;
         }
 
+        /**
+         * Fetches the actor document of the test user as a remote server does.
+         */
         private function actorDocument(): \Tests\Characterisation\SiteResponse
         {
             return $this->site()->request('GET', 'actor/testuser', self::AP);
@@ -314,6 +320,9 @@ namespace Tests\Characterisation {
             $this->assertSame(['error' => 'Missing parameters'], $r->json());
         }
 
+        /**
+         * Posts an unsigned Follow to the inbox path and asserts the site answers 401 and records no follower.
+         */
         private function assertUnsignedFollowRejected(string $path): void
         {
             $remote = 'https://remote.invalid/u/' . uniqid();

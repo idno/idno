@@ -23,12 +23,14 @@ final class BannedMemberAnnotationsTest extends \Tests\IdnoTestCase
 
     private ?User $before = null;
 
+    /** Remembers the signed-in member, so tearDown can put them back. */
     protected function setUp(): void
     {
         $current = Idno::site()->session()->currentUser();
         $this->before = $current instanceof User ? $current : null;
     }
 
+    /** Signs the administrator in to delete what the test made, then restores the member who was signed in. */
     protected function tearDown(): void
     {
         $this->swapUser($this->admin());
@@ -44,6 +46,11 @@ final class BannedMemberAnnotationsTest extends \Tests\IdnoTestCase
         $this->swapUser($this->before);
     }
 
+    /**
+     * Makes and saves a member with a random handle.
+     *
+     * @param bool $admin Whether the member is an administrator.
+     */
     private function member(bool $admin = false): User
     {
         $user = new User();
@@ -58,6 +65,11 @@ final class BannedMemberAnnotationsTest extends \Tests\IdnoTestCase
         return $user;
     }
 
+    /**
+     * Loads the stored copy of a post, with access checks off.
+     *
+     * @param Entity $post The post to load.
+     */
     private function stored(Entity $post): Entity
     {
         Idno::site()->db()->setIgnoreAccess(true);

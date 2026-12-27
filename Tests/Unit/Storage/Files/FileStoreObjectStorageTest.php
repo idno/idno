@@ -28,6 +28,7 @@ final class FileStoreObjectStorageTest extends TestCase
 
     private ?string $tmp = null;
 
+    /** Removes the temporary directory the test made, if any. */
     protected function tearDown(): void
     {
         if ($this->tmp !== null && is_dir($this->tmp)) {
@@ -48,6 +49,7 @@ final class FileStoreObjectStorageTest extends TestCase
         return [$fake, $store];
     }
 
+    /** A file store on a new temporary local directory, removed in tearDown(). */
     private function local(): FileStore
     {
         $this->tmp = sys_get_temp_dir() . '/idno-filestore-objects-' . bin2hex(random_bytes(6));
@@ -56,7 +58,11 @@ final class FileStoreObjectStorageTest extends TestCase
         return new FileStore(new Filesystem(new LocalFilesystemAdapter($this->tmp)), 'example.com');
     }
 
-    /** @return resource */
+    /**
+     * A readable in-memory stream holding the bytes, rewound.
+     *
+     * @return resource the stream, positioned at its start
+     */
     private function stream(string $bytes)
     {
         $s = fopen('php://memory', 'w+');
@@ -338,12 +344,23 @@ final class FileStoreObjectStorageTest extends TestCase
         mkdir($this->tmp);
         $received = [];
         $filesystem = new class(new LocalFilesystemAdapter($this->tmp), $received) extends Filesystem {
-            /** @param list<mixed> $received */
+            /**
+             * A filesystem that adds each stream it is asked to write to the list.
+             *
+             * @param list<mixed> $received The list the streams are added to, by reference.
+             */
             public function __construct(LocalFilesystemAdapter $adapter, private array &$received)
             {
                 parent::__construct($adapter);
             }
 
+            /**
+             * Keeps the stream it was given, then writes it as the parent does.
+             *
+             * @param string $location The path to write to.
+             * @param resource $contents The stream to write, which is kept for the test to compare.
+             * @param array $config Options of the write, passed on.
+             */
             public function writeStream(string $location, $contents, array $config = []): void
             {
                 $this->received[] = $contents;
@@ -379,6 +396,11 @@ final class FileStoreObjectStorageTest extends TestCase
             {
             }
 
+            /**
+             * Keeps the level and message of each line logged.
+             *
+             * @param mixed $level The severity of the line (a PSR-3 level name).
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->logged[] = [(string) $level, (string) $message];
@@ -448,7 +470,11 @@ final class OneWayWrapper
 
     private int $position = 0;
 
-    /** @return resource */
+    /**
+     * Registers the wrapper (once) and opens a stream that reads the bytes forward only.
+     *
+     * @return resource the stream, which reports itself seekable though it cannot seek
+     */
     public static function open(string $bytes)
     {
         if (!in_array('idno-oneway', stream_get_wrappers(), true)) {
@@ -459,11 +485,13 @@ final class OneWayWrapper
         return fopen('idno-oneway://file', 'rb');
     }
 
+    /** Accepts any path and mode. */
     public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
     {
         return true;
     }
 
+    /** Reads the next bytes from the bytes the wrapper was opened with. */
     public function stream_read(int $count): string
     {
         $piece = substr(self::$bytes, $this->position, $count);
@@ -472,6 +500,7 @@ final class OneWayWrapper
         return $piece;
     }
 
+    /** Whether all the bytes have been read. */
     public function stream_eof(): bool
     {
         return $this->position >= strlen(self::$bytes);

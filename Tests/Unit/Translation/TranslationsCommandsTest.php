@@ -12,10 +12,18 @@ use Idno\Translation\SiteLanguages;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
+/**
+ * The commands that check the translations and that mark a language reviewed, run over a small project of the test's own with a core and a
+ * plugin catalogue.
+ */
 final class TranslationsCommandsTest extends TestCase
 {
     private string $root;
 
+    /**
+     * Makes a project folder with a template and a German catalogue for the core and for a plugin, and a copy of the catalogue for every
+     * language the site offers.
+     */
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/idno-translations-' . bin2hex(random_bytes(6));
@@ -44,6 +52,7 @@ final class TranslationsCommandsTest extends TestCase
         }
     }
 
+    /** Deletes the project folder. */
     protected function tearDown(): void
     {
         $remove = static function (string $path) use (&$remove): void {
@@ -61,12 +70,20 @@ final class TranslationsCommandsTest extends TestCase
         $remove($this->root);
     }
 
+    /**
+     * The review mark in the header of a catalogue, or an empty string when it has none.
+     *
+     * @param string $file the path of the catalogue, relative to the project folder
+     */
     private function mark(string $file): string
     {
         return PoFile::parse((string) file_get_contents($this->root . '/' . $file))->headers['X-Idno-Review'] ?? '';
     }
 
-    /** Catches: marking a language reviewed leaving its plugins' catalogues machine translated (so the site says both), changing a translator's words, or `--machine` not undoing it. */
+    /**
+     * Catches: marking a language reviewed leaving its plugins' catalogues machine translated (so the site says both), changing a translator's
+     * words, or `--machine` not undoing it.
+     */
     public function testMarkingReviewedSetsTheMarkOfEveryCatalogueOfTheLanguageAndNothingElse(): void
     {
         $tester = new CommandTester(new TranslationsMarkReviewedCommand($this->root));
@@ -85,7 +102,10 @@ final class TranslationsCommandsTest extends TestCase
         $this->assertSame(1, $tester->execute(['locale' => '../etc']), 'not a locale');
     }
 
-    /** Catches: continuous integration passing with a catalogue that would break a page, a mistyped locale passing because nothing was checked, and a problem that is not printed. */
+    /**
+     * Catches: continuous integration passing with a catalogue that would break a page, a mistyped locale passing because nothing was checked,
+     * and a problem that is not printed.
+     */
     public function testTheCheckExitsOneAndNamesEachProblem(): void
     {
         $tester = new CommandTester(new TranslationsCheckCommand($this->root));

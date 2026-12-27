@@ -18,6 +18,7 @@ trait ExternalPlugins
     /** @var list<string> the cache directories of the containers the site compiled for its plugins */
     private array $siteContainers = [];
 
+    /** The temporary folder that holds the external plugins, made on first use. */
     protected function externalPluginPath(): string
     {
         if ($this->externalPluginPath === '') {
@@ -31,7 +32,7 @@ trait ExternalPlugins
     /**
      * Writes a plugin (its `Main.php`, and $files, path => code) into the external plugin folder.
      *
-     * @param array<string, string> $files
+     * @param array<string, string> $files the plugin's other files: each path inside the plugin folder, and the code to write there
      */
     protected function writePlugin(string $name, array $files): void
     {
@@ -61,6 +62,7 @@ trait ExternalPlugins
         return $out[1];
     }
 
+    /** Remembers a container cache directory for removal, unless it is empty, already noted, or the one this test process runs on. */
     protected function noteSiteContainer(string $directory): void
     {
         $own = Idno::container();
@@ -70,6 +72,7 @@ trait ExternalPlugins
         }
     }
 
+    /** Deletes the external plugin folder and the cache directories of the containers compiled for it. */
     protected function removeExternalPlugins(): void
     {
         foreach ([...$this->siteContainers, $this->externalPluginPath] as $directory) {

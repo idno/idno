@@ -27,6 +27,7 @@ final class DocumentReferencesTest extends TestCase
 
     private const CLUB = 'cccccccccccccccccccccccccccccccc';
 
+    /** The reference map of the test: the profile address and the id of Ada, Bo (a remote user) and the Club group, each found by either. */
     private function map(): ReferenceMap
     {
         return ReferenceMap::of([

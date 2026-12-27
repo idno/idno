@@ -7,6 +7,7 @@ namespace Tests\Unit\Http\Page;
 use Idno\Http\Page\AddedHeaders;
 use PHPUnit\Framework\TestCase;
 
+/** Which header lines a draw added to PHP's list, which to take away and which to keep, by comparing the lists before and after. */
 final class AddedHeadersTest extends TestCase
 {
     public function testNothingAddedIsNothing(): void

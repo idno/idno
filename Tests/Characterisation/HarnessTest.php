@@ -2,6 +2,9 @@
 
 namespace Tests\Characterisation {
 
+    /**
+     * Checks the test harness itself: that requests return status, headers and body, and that the entities and tokens a test creates are found and removed afterwards.
+     */
     class HarnessTest extends CharacterisationTestCase
     {
 
@@ -59,6 +62,11 @@ namespace Tests\Characterisation {
             $this->assertArrayNotHasKey($token, $this->storedTokens());
         }
 
+        /**
+         * The tokens stored on the test's user, read fresh from storage.
+         *
+         * @return array<string, array<string, mixed>> the user's issued tokens by token; empty when there are none
+         */
         private function storedTokens(): array
         {
             \Idno\Common\Entity::invalidateCache($this->user()->getUUID());
@@ -83,6 +91,11 @@ namespace Tests\Characterisation {
         public function testFailingFixtureCleanupDoesNotStopOthersAndIsReported(): void
         {
             $broken = new class extends \IdnoPlugins\Status\Status {
+                /**
+                 * Fails the cleanup of this fixture, to check that a failing cleanup is reported without stopping the others.
+                 *
+                 * @return never
+                 */
                 public function getUUID()
                 {
                     throw new \RuntimeException('cleanup boom');

@@ -9,6 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/DiscoveryDoubles.php';
 
+/** The mention search answers the candidates for the typed name as JSON, and asks for an empty name when the name is not text. */
 final class MentionSearchControllerTest extends TestCase
 {
     public function testMentionsAreJson(): void

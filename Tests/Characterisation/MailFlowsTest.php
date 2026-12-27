@@ -35,6 +35,7 @@ final class MailFlowsTest extends CharacterisationTestCase
 
     private const SETTINGS = ['smtp_host', 'smtp_port', 'smtp_username', 'smtp_password', 'smtp_secure', 'from_email', 'title', 'oops_notify'];
 
+    /** Sends mail to the recording transport with fixed settings, catches each mail sent, and keeps the settings and error log to put back. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -66,6 +67,7 @@ final class MailFlowsTest extends CharacterisationTestCase
         }
     }
 
+    /** Puts back the settings, the error log and the recording transport. */
     protected function tearDown(): void
     {
         $config = Idno::site()->config();
@@ -85,7 +87,9 @@ final class MailFlowsTest extends CharacterisationTestCase
     /**
      * What a mail carries, whatever library built it.
      *
-     * @return array<string, mixed>
+     * @param mixed $message The mail as the email/send event gives it.
+     *
+     * @return array<string, mixed> The recipients, sender, reply-to, subject, HTML body and text body of the mail.
      */
     private static function capture(mixed $message): array
     {
@@ -105,7 +109,9 @@ final class MailFlowsTest extends CharacterisationTestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * The mail the test caught, after checking that exactly one was sent.
+     *
+     * @return array<string, mixed> What `capture()` made of it.
      */
     private function theOneMail(): array
     {
@@ -114,6 +120,7 @@ final class MailFlowsTest extends CharacterisationTestCase
         return self::$caught[0];
     }
 
+    /** Checks that a mail was wrapped in the HTML shell and has a text part with no markup. */
     private function assertWrappedInTheShellWithATextPart(array $mail): void
     {
         $this->assertStringContainsString('<html lang="en', $mail['html']);

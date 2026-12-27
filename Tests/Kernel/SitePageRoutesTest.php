@@ -12,51 +12,63 @@ use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/** A site page that carries the account-page flag. */
 #[SitePage('Fixture\RoutesAccount', accountPage: true)]
 final class SitePageRoutesAccountController
 {
+    /** The action of the page; does nothing. */
     public function page(): void
     {
     }
 }
 
+/** A site page that carries the settings-page flag. */
 #[SitePage('Fixture\RoutesAdmin', settingsPage: true)]
 final class SitePageRoutesAdminController
 {
+    /** The action of the page; does nothing. */
     public function page(): void
     {
     }
 }
 
+/** A site page that carries no flag, as a controller that forgot one. */
 #[SitePage('Fixture\RoutesForgotten')]
 final class SitePageRoutesForgottenController
 {
+    /** The action of the page; does nothing. */
     public function page(): void
     {
     }
 }
 
+/** A site page that is exempt from the form token check. */
 #[SitePage('Fixture\RoutesExempt', methods: ['GET', 'POST'], formTokenReplacedBy: 'a test')]
 final class SitePageRoutesExemptController
 {
+    /** An action that asks for a signed-in user, which an exempt page must not. */
     #[IsGranted('ROLE_USER')]
     public function guarded(): void
     {
     }
 
+    /** An action with no guard; does nothing. */
     public function open(): void
     {
     }
 }
 
+/** A site page with an action that checks the form token itself, as a site page must not. */
 #[SitePage('Fixture\RoutesToken')]
 final class SitePageRoutesTokenController
 {
+    /** An action that asks for a valid form token. */
     #[IsCsrfTokenValid('idno', tokenKey: '__bTk')]
     public function checked(): void
     {
     }
 
+    /** An action with no guard; does nothing. */
     public function open(): void
     {
     }
@@ -70,6 +82,8 @@ final class SitePageRoutesTokenController
 final class SitePageRoutesTest extends TestCase
 {
     /**
+     * Finds the routes whose controller lacks the flag its address needs.
+     *
      * @return list<string> the routes whose path is under /account or /admin and whose #[SitePage] lacks the matching flag
      */
     private static function violations(RouteCollection $routes): array
@@ -85,6 +99,7 @@ final class SitePageRoutesTest extends TestCase
         return $found;
     }
 
+    /** A route to the path whose controller is the class's `page` action. */
     private static function route(string $path, string $controller): Route
     {
         return new Route($path, ['_controller' => $controller . '::page']);
@@ -135,6 +150,8 @@ final class SitePageRoutesTest extends TestCase
     }
 
     /**
+     * Finds the exempt pages whose controller asks for a user or a role.
+     *
      * @return list<string> the routes of an exempt page (one that takes state-changing requests as nobody) whose controller asks for a user or a role
      */
     private static function exemptWithIsGranted(RouteCollection $routes): array
@@ -196,6 +213,8 @@ final class SitePageRoutesTest extends TestCase
     }
 
     /**
+     * Finds the site pages whose controller checks the form token itself.
+     *
      * @return list<string> the routes of a site page whose controller carries #[IsCsrfTokenValid]: a site page has the session's form token checked by its lifecycle
      */
     private static function withIsCsrfTokenValid(RouteCollection $routes): array

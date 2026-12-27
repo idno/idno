@@ -41,6 +41,10 @@ final class AnnotationAuthorDeleteTest extends PermalinkSiteCase
         return '/' . $paths['bob-annotated'];
     }
 
+    /**
+     * Ask to delete an annotation of a note as a viewer, with a form token: `permalink` names the annotation by its address, any other value
+     * by its id.
+     */
     private function removeAs(string $viewer, string $note, string $name, array $headers = [], string $how = 'permalink'): SiteResponse
     {
         $key = $this->baseUrl() . ltrim($note, '/') . '/annotations/' . md5($name);
@@ -49,6 +53,7 @@ final class AnnotationAuthorDeleteTest extends PermalinkSiteCase
         return $this->site()->request('POST', $address, $this->asViewer($viewer, $headers), ['__bTk' => $this->tokenOf($viewer)]);
     }
 
+    /** The body of the note's annotations page as the viewer sees it. */
     private function listBody(string $note, string $viewer = 'visitor'): string
     {
         return $this->site()->request('GET', $note . '/annotations/', $this->asViewer($viewer))->body;

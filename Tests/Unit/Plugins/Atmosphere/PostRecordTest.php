@@ -25,16 +25,19 @@ final class PostRecordTest extends TestCase
 
     private static $validator;
 
+    /** Loads the validator over the published Lexicon files. */
     public static function setUpBeforeClass(): void
     {
         self::$validator = new LexiconValidator(self::FIXTURES);
     }
 
+    /** Fails unless the record has no problem the Lexicon validator finds. */
     private function assertValid(array $record): void
     {
         $this->assertSame([], self::$validator->validateRecord($record), json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
+    /** A status record with the given fields added to or replacing the defaults. */
     private function status(array $more = []): array
     {
         return $more + [
@@ -45,11 +48,13 @@ final class PostRecordTest extends TestCase
         ];
     }
 
+    /** A reference to a post of the test account, with the given record key and content id. */
     private function strongRef(string $rkey, string $cid = self::CID): array
     {
         return ['uri' => 'at://' . self::DID . '/app.bsky.feed.post/' . $rkey, 'cid' => $cid];
     }
 
+    /** A blob reference of an image, with the given fields replacing the defaults. */
     private function blob(array $changes = []): array
     {
         return $changes + [

@@ -7,12 +7,13 @@ namespace Tests\Unit\Plugins\StaticPages;
 use IdnoPlugins\StaticPages\Service\PageOrder;
 use PHPUnit\Framework\TestCase;
 
+/** How the priorities of static pages are laid out when a page is dragged from one place in the list to another. */
 final class PageOrderTest extends TestCase
 {
     /**
      * The order a list shows after a move: the new priorities laid over the old, highest first.
      *
-     * @param list<int> $priorities
+     * @param list<int> $priorities The pages' priorities as listed, from the top of the list down.
      * @return list<int> the old positions, in the order they now show
      */
     private static function shown(array $priorities, int $from, int $to): array

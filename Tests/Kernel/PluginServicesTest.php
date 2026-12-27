@@ -14,6 +14,7 @@ final class PluginServicesTest extends PrivateSiteTestCase
 {
     use ExternalPlugins;
 
+    /** Writes the fixture plugin outside the checkout (once) and names its folder, so that the site loads it. */
     protected function siteEnvironment(): array
     {
         if (!is_dir($this->externalPluginPath() . '/IdnoPlugins/FixtureService')) {
@@ -46,6 +47,7 @@ final class PluginServicesTest extends PrivateSiteTestCase
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
     }
 
+    /** Removes the external plugins the test wrote. */
     protected function tearDown(): void
     {
         try {

@@ -19,6 +19,9 @@ final class DroppedUploadBodyTest extends PrivateSiteTestCase
     private const LARGE = 6000;
     private const MARKER = 'dropped-body-marker';
 
+    /**
+     * Lowers the post size limit to 2K and keeps PHP's warning about the dropped body out of the page.
+     */
     protected function siteIni(): array
     {
         // (PHP warns at startup that it dropped the body: a production server does not print that into the page)
@@ -26,6 +29,8 @@ final class DroppedUploadBodyTest extends PrivateSiteTestCase
     }
 
     /**
+     * Pages to post to: a legacy page and a controller page, each with the form on it whose token is used.
+     *
      * @return array<string, array{0: string, 1: string}> the page, and the form on it whose token is used
      */
     public static function pages(): array
@@ -48,12 +53,17 @@ final class DroppedUploadBodyTest extends PrivateSiteTestCase
         return (int) $this->runInSite('$n = 0; foreach (\\Idno\\Core\\Idno::site()->db()->getRecords([], [], 500, 0) ?: [] as $r) { if (strpos(json_encode($r), ' . $this->literal(self::MARKER) . ') !== false) { $n++; } } return $n;');
     }
 
+    /**
+     * A form-encoded body larger than the post size limit the site runs with.
+     */
     private function large(): string
     {
         return 'body=' . self::MARKER . str_repeat('x', self::LARGE);
     }
 
     /**
+     * A POST larger than the site accepts is answered with a message about its size, not with an invalid token, and saves nothing.
+     *
      * @dataProvider pages
      */
     public function testALargePostIsAnsweredWithItsSizeAndNotWithInvalidToken(string $path, string $formAction): void
@@ -88,6 +98,8 @@ final class DroppedUploadBodyTest extends PrivateSiteTestCase
     }
 
     /**
+     * A small POST without a token is still refused as an invalid token, not as too large.
+     *
      * @dataProvider pages
      */
     public function testASmallPostWithNoTokenIsStillInvalidToken(string $path, string $formAction): void

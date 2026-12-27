@@ -15,7 +15,9 @@ use PHPUnit\Framework\TestCase;
 final class QuoteNormaliserTest extends TestCase
 {
     /**
-     * @return iterable<string, array{string, string}>
+     * Text with curly quotes, entities and other characters, and what the search text of it is.
+     *
+     * @return iterable<string, array{string, string}> Each case's name, then the input, then the text expected.
      */
     public static function cases(): iterable
     {
@@ -39,6 +41,8 @@ final class QuoteNormaliserTest extends TestCase
     }
 
     /**
+     * `QuoteNormaliser::normalise()` gives the expected text for each case.
+     *
      * @dataProvider cases
      */
     public function testNormalise(string $input, string $expected): void
@@ -47,6 +51,8 @@ final class QuoteNormaliserTest extends TestCase
     }
 
     /**
+     * `Language::uncurlQuotes()` gives the same text for each case.
+     *
      * @dataProvider cases
      */
     public function testLanguageDelegatesToIt(string $input, string $expected): void

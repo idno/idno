@@ -15,6 +15,7 @@ final class SessionSecretsNotLoggedTest extends PrivateSiteTestCase
 {
     use LogsIn;
 
+    /** The site's environment: the log level set to debug, which writes the most. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_LOGLEVEL' => '4'];

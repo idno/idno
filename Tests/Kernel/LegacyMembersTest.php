@@ -21,12 +21,14 @@ final class LegacyMembersTest extends PrivateSiteTestCase
     $admin = static fn (string $h): bool => !empty(\Idno\Entities\User::getByHandle($h)->admin);
     PHP;
 
+    /** Empties the mail the transport recorded. */
     protected function setUp(): void
     {
         parent::setUp();
         RecordingMailTransport::drain();
     }
 
+    /** Empties the mail the transport recorded, so the next test starts clean. */
     protected function tearDown(): void
     {
         RecordingMailTransport::drain();
@@ -36,7 +38,7 @@ final class LegacyMembersTest extends PrivateSiteTestCase
     /**
      * Runs the code on the site with the administrator signed in; each `%NAME%` is the PHP literal of the value given.
      *
-     * @param array<string, string> $values
+     * @param array<string, string> $values the values to put in the code, by the name written between the `%`
      */
     private function act(string $code, array $values = []): mixed
     {
@@ -48,6 +50,7 @@ final class LegacyMembersTest extends PrivateSiteTestCase
         return $this->runInSite(self::SEED . "\n" . strtr($code, $literals));
     }
 
+    /** Adds the administrator the code runs as. */
     private function prepare(): void
     {
         $this->addUser('ada', 'correct-horse-battery-9', null, true);
@@ -238,7 +241,10 @@ final class LegacyMembersTest extends PrivateSiteTestCase
         $this->assertFalse($out['too-many']);
     }
 
-    /** Catches: addresses blocked that are not found in the text (or counted twice), a block that is not stored, and an unblock that leaves the address blocked. */
+    /**
+     * Catches: addresses blocked that are not found in the text (or counted twice), a block that is not stored, and an unblock that leaves the
+     * address blocked.
+     */
     public function testAddressesAreFoundInTheTextAndBlockedAndUnblocked(): void
     {
         $this->prepare();

@@ -122,6 +122,9 @@ final class LegacyStoredFilesTest extends PrivateSiteTestCase
     /** @var array<string, mixed> */
     private array $answers = [];
 
+    /**
+     * Seeds the files and the members inside the site and asks the legacy lookup for each file as each viewer, keeping the answers.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -131,6 +134,13 @@ final class LegacyStoredFilesTest extends PrivateSiteTestCase
     }
 
     /** @return array<string, mixed> */
+    /**
+     * What the lookup answered for a viewer and a file.
+     *
+     * @param string $viewer Who asked: visitor, member, owner or admin.
+     * @param string $file The name of the file asked for.
+     * @return array<string, mixed> The outcome and, when the file is served, its bytes and headers.
+     */
     private function answer(string $viewer, string $file): array
     {
         return $this->answers[$viewer][$file];

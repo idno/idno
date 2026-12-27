@@ -25,6 +25,7 @@ final class WebmentionQueueTest extends IdnoTestCase
 
     private static bool $listening = false;
 
+    /** Starts recording the events sent, and stands in for the HTTP client with one that answers an empty page. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -42,6 +43,7 @@ final class WebmentionQueueTest extends IdnoTestCase
         Webservice::useClient($sent(), $sent());
     }
 
+    /** Stops recording, puts the HTTP client and the mention client back, and makes the site public again. */
     protected function tearDown(): void
     {
         self::$seen = null;
@@ -51,6 +53,7 @@ final class WebmentionQueueTest extends IdnoTestCase
         parent::tearDown();
     }
 
+    /** Sets the client `Webmention` sends with (a stand-in, or false for none), by setting its static property. */
     private function setMentionClient(MentionClient|false $client): void
     {
         $property = new \ReflectionProperty(Webmention::class, 'mentionClient');
@@ -128,6 +131,13 @@ final class WebmentionQueueTest extends IdnoTestCase
             /** @var list<string> */
             public array $tried = [];
 
+            /**
+             * A client that records each target it is asked to mention, throws for a target whose address holds `bad`, and reports the others as sent.
+             *
+             * @param string $source The address of the post sending the mention.
+             * @param string $target The address of the page it mentions.
+             * @return string `webmention` for a target that was sent; the method throws for one that holds `bad`.
+             */
             public function sendFirstSupportedMention($source, $target)
             {
                 $this->tried[] = $target;
@@ -149,6 +159,13 @@ final class WebmentionQueueTest extends IdnoTestCase
     public function testTheEventDoesNotThrowWhenALinkDoes(): void
     {
         $this->setMentionClient(new class () extends MentionClient {
+            /**
+             * A client whose every attempt throws.
+             *
+             * @param string $source The address of the post sending the mention.
+             * @param string $target The address of the page it mentions.
+             * @return never Always throws.
+             */
             public function sendFirstSupportedMention($source, $target)
             {
                 throw new \RuntimeException('no');

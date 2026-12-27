@@ -18,6 +18,7 @@ final class StaticPagesHomepageReplacementTest extends PrivateSiteTestCase
     /** @var array<string, string> the id of the page of each kind, by name (seeded once for the class's site) */
     private static array $ids = [];
 
+    /** Makes an administrator, two members and one static page of each kind (public, forwarding, private, members only, draft) plus a note, once for the class. */
     protected function seedSharedSite(): void
     {
         $this->addUser('ada', 'correct-horse-battery-9', null, true);
@@ -33,6 +34,7 @@ final class StaticPagesHomepageReplacementTest extends PrivateSiteTestCase
         $this->runInSite('\Idno\Core\Idno::site()->config()->staticPages = []; \Idno\Core\Idno::site()->config()->save(); return 1;');
     }
 
+    /** Puts the home page setting back to "none chosen" after each test. */
     protected function tearDown(): void
     {
         if ($this->connection !== null) {
@@ -44,7 +46,8 @@ final class StaticPagesHomepageReplacementTest extends PrivateSiteTestCase
     /**
      * Asks the plugin for the home page as `$who` (a handle, or null for a visitor) with `$homepage` chosen, and says what it answered and what it left.
      *
-     * @return array{response: ?array{status: int, location: ?string, body: string}, homepage: mixed, owner: ?string, permalink: bool, lastModified: ?string}
+     * @return array{response: ?array{status: int, location: ?string, body: string}, homepage: mixed, owner: ?string, permalink: bool, lastModified: ?string} The response (null when the plugin leaves the home page alone), what the
+     *         home page setting holds afterwards, and the owner, permalink and last-modified header the page was left with.
      */
     private function ask(string $homepage, ?string $who): array
     {
@@ -111,7 +114,9 @@ final class StaticPagesHomepageReplacementTest extends PrivateSiteTestCase
     }
 
     /**
-     * @return array<string, array{0: string}>
+     * Home page settings that cannot be served as a page.
+     *
+     * @return array<string, array{0: string}> Each case's name, then the key (in the seeded ids, or itself) of what is set as the home page.
      */
     public static function unusable(): array
     {
@@ -135,6 +140,8 @@ final class StaticPagesHomepageReplacementTest extends PrivateSiteTestCase
     }
 
     /**
+     * An unusable home page leaves the setting alone for a visitor and a member, and the stream is served.
+     *
      * @dataProvider unusable
      */
     public function testAVisitorOrAMemberFindingAnUnusablePageLeavesTheSettingAndTheStreamIsServed(string $case): void
@@ -165,10 +172,12 @@ final class StaticPagesHomepageReplacementTest extends PrivateSiteTestCase
     }
 
     /**
+     * A page a viewer may not read is no home page for them, and one they may read is.
+     *
      * @dataProvider restricted
      *
-     * @param list<?string> $cannot
-     * @param list<string>  $can
+     * @param list<?string> $cannot The viewers (null for a visitor) who may not read the page.
+     * @param list<string>  $can    The handles of the members who may read the page.
      */
     public function testWhatTheViewerCannotReadIsNoHomePage(string $case, array $cannot, array $can): void
     {

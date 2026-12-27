@@ -41,12 +41,17 @@ abstract class MongoImporterContract extends TestCase
      */
     abstract protected function target(): Connection;
 
+    /**
+     * Drops the target database a test used.
+     *
+     * @param Connection $connection The connection that target() returned
+     */
     abstract protected function dropTarget(Connection $connection): void;
 
     /**
      * Pairs of uuids that differ in their bytes and that the database's collation equates.
      *
-     * @return list<array{0: string, 1: string}>
+     * @return list<array{0: string, 1: string}> The pairs of uuids, each pair equal for the collation and different in bytes
      */
     abstract protected function equatedUuids(): array;
 
@@ -56,12 +61,18 @@ abstract class MongoImporterContract extends TestCase
      */
     abstract protected function tooDeep(): int;
 
+    /**
+     * Opens a new empty target and an in-memory file store.
+     */
     protected function setUp(): void
     {
         $this->connection = $this->target();
         $this->files = new FileStore(new Filesystem(new InMemoryFilesystemAdapter()), self::HOST);
     }
 
+    /**
+     * Drops the target database.
+     */
     protected function tearDown(): void
     {
         if ($this->connection !== null) {
@@ -271,7 +282,9 @@ abstract class MongoImporterContract extends TestCase
     }
 
     /**
-     * @return array<string, array{0: \Closure(ArrayMongoSource): ArrayMongoSource, 1: string}>
+     * Configurations the import cannot use, each as a way to add it to a source and what the error message names.
+     *
+     * @return array<string, array{0: \Closure(ArrayMongoSource): ArrayMongoSource, 1: string}> The cases, by what is wrong with the configuration
      */
     public static function unusableConfigurations(): array
     {
@@ -282,9 +295,11 @@ abstract class MongoImporterContract extends TestCase
     }
 
     /**
+     * A configuration the site ran with that cannot become the settings stops the import and names it, and nothing is marked complete.
+     *
      * @dataProvider unusableConfigurations
      *
-     * @param \Closure(ArrayMongoSource): ArrayMongoSource $add
+     * @param \Closure(ArrayMongoSource): ArrayMongoSource $add Adds the unusable configuration to the source
      */
     public function testAConfigurationTheSiteRanWithThatCannotBeTheSettingsStopsTheImport(\Closure $add, string $why): void
     {
@@ -333,7 +348,9 @@ abstract class MongoImporterContract extends TestCase
     }
 
     /**
-     * @return array<string, array{0: bool}>
+     * Whether the file in GridFS has an md5 recorded.
+     *
+     * @return array<string, array{0: bool}> The two cases
      */
     public static function withAndWithoutMd5(): array
     {
@@ -341,6 +358,8 @@ abstract class MongoImporterContract extends TestCase
     }
 
     /**
+     * A file already in the store with the same length (and md5, when GridFS recorded one) is skipped, not copied again.
+     *
      * @dataProvider withAndWithoutMd5
      */
     public function testAFileAlreadyThereWithTheSameLengthIsSkipped(bool $md5): void
@@ -355,7 +374,9 @@ abstract class MongoImporterContract extends TestCase
     }
 
     /**
-     * @return array<string, array{0: array<string, mixed>, 1: string}>
+     * Files whose recorded length or md5 does not match their bytes, each with the text the error must hold.
+     *
+     * @return array<string, array{0: array<string, mixed>, 1: string}> The cases, by what is wrong
      */
     public static function wrongFiles(): array
     {
@@ -366,9 +387,11 @@ abstract class MongoImporterContract extends TestCase
     }
 
     /**
+     * A file with a wrong length or md5 stops the import, names the file, and leaves no copy of it.
+     *
      * @dataProvider wrongFiles
      *
-     * @param array<string, mixed> $fields
+     * @param array<string, mixed> $fields The GridFS file fields that are wrong
      */
     public function testAWrongSizeOrMd5StopsTheImport(array $fields, string $message): void
     {
@@ -819,13 +842,20 @@ abstract class MongoImporterContract extends TestCase
             ->add('config', ['_id' => self::id(99), 'title' => 'Example', 'closed_accounts' => [self::uuid(3), self::uuid(91)]]);
     }
 
+    /**
+     * The public address of the record with the id ending in the number, as the 1.x site stored it.
+     *
+     * @param int $n The number the id ends in
+     */
     protected static function uuid(int $n): string
     {
         return 'http://example.com/view/' . self::id($n);
     }
 
     /**
-     * @return array{collections: array<string, array{source: int, imported: int, rejected: int}>, files: array{source: int, copied: int, skipped: int, bytes: int}, notImported: list<string>}
+     * Runs the import of a source into the target and reports what it did.
+     *
+     * @return array{collections: array<string, array{source: int, imported: int, rejected: int}>, files: array{source: int, copied: int, skipped: int, bytes: int}, notImported: list<string>} The counts per collection, the files copied or skipped, and what was not imported
      */
     protected function import(ArrayMongoSource $source, ?\Closure $filesFolder = null): array
     {
@@ -845,7 +875,9 @@ abstract class MongoImporterContract extends TestCase
     }
 
     /**
-     * @return resource
+     * A temporary in-memory stream holding the bytes, positioned at the start.
+     *
+     * @return resource The stream, open for reading
      */
     protected static function stream(string $bytes)
     {
@@ -856,6 +888,9 @@ abstract class MongoImporterContract extends TestCase
         return $stream;
     }
 
+    /**
+     * The version name of the newest schema migration the code ships.
+     */
     protected static function newestMigration(): string
     {
         $versions = array_map(
@@ -867,18 +902,30 @@ abstract class MongoImporterContract extends TestCase
         return (string) end($versions);
     }
 
+    /**
+     * The number of rows in a table of the target.
+     *
+     * @param string $table The name of the table
+     */
     protected function rows(string $table): int
     {
         return (int) $this->connection?->fetchOne('select count(*) from ' . $table);
     }
 
+    /**
+     * The number of rows the import rejected from a collection.
+     *
+     * @param string $collection The name of the source collection
+     */
     protected function rejectCount(string $collection): int
     {
         return (int) $this->connection?->fetchOne('select count(*) from idno_upgrade_rejects where collection = ?', [$collection]);
     }
 
     /**
-     * @return list<array{collection: string, legacy_uuid: string, legacy_id: string, reason: string, contents: string}>
+     * The rows the import rejected, in the order it rejected them.
+     *
+     * @return list<array{collection: string, legacy_uuid: string, legacy_id: string, reason: string, contents: string}> One entry per rejected row, with the reason
      */
     protected function rejects(): array
     {
@@ -891,7 +938,7 @@ abstract class MongoImporterContract extends TestCase
     /**
      * Every table of the target with its rows.
      *
-     * @return array<string, list<array<string, mixed>>>
+     * @return array<string, list<array<string, mixed>>> The rows of each table, by table name
      */
     private function snapshot(): array
     {
@@ -903,6 +950,9 @@ abstract class MongoImporterContract extends TestCase
         return $snapshot;
     }
 
+    /**
+     * Checks that an import into a target that is not empty is refused, and that no file was written.
+     */
     private function assertRefused(): void
     {
         try {

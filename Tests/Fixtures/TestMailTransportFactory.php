@@ -41,18 +41,26 @@ final class TestMailTransportFactory extends AbstractTransportFactory
     private static array $built = [];
 
     /**
-     * @return list<array{host: string, port: int, implicitTls: bool, autoTls: bool, requireTls: bool, timeout: float, username: string}>
+     * The settings of the transports built while delivering, as `$built` records them.
+     *
+     * @return list<array{host: string, port: int, implicitTls: bool, autoTls: bool, requireTls: bool, timeout: float, username: string}> One entry per transport built, in order
      */
     public static function built(): array
     {
         return self::$built;
     }
 
+    /**
+     * Forgets the transports recorded by `built()`.
+     */
     public static function forget(): void
     {
         self::$built = [];
     }
 
+    /**
+     * Builds the transport for the DSN: a recording one when no delivery address is set, otherwise the production SMTP transport pointed at that address.
+     */
     public function create(Dsn $dsn): TransportInterface
     {
         $target = self::variable(self::DELIVER);
@@ -82,11 +90,20 @@ final class TestMailTransportFactory extends AbstractTransportFactory
         return $transport;
     }
 
+    /**
+     * The schemes this factory serves.
+     */
     protected function getSupportedSchemes(): array
     {
         return ['smtp', 'smtps'];
     }
 
+    /**
+     * Reads a test hook from the server variables, then the process environment.
+     *
+     * @param string $name The name of the variable
+     * @return string|null Its value, or null when it is unset or empty
+     */
     private static function variable(string $name): ?string
     {
         $value = $_SERVER[$name] ?? getenv($name);

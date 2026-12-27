@@ -51,6 +51,7 @@ final class ContentFormWritesTest extends PermalinkSiteCase
     /** @var array<string, string> the form token of each viewer's session in this test */
     private array $tokens = [];
 
+    /** Starts the site with an outbound request stand-in, so a form that fetches an address does not reach the network. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_TEST_REMOTE_STAND_IN' => '93.184.216.34:80'];
@@ -241,7 +242,7 @@ final class ContentFormWritesTest extends PermalinkSiteCase
     /**
      * The stored record of a post, with its address (`url`).
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The post's stored record, plus its address under `url`.
      */
     private function stored(string $id): array
     {
@@ -256,7 +257,7 @@ final class ContentFormWritesTest extends PermalinkSiteCase
      * The post of a member that a request of this test made (the seeded posts are all older) and that holds the words, with its address; null when there
      * is none.
      *
-     * @return array<string, mixed>|null
+     * @return array<string, mixed>|null The stored record of the post (see `stored()`), or null when no such post was made.
      */
     private function madePost(string $owner, string $words): ?array
     {
@@ -285,9 +286,9 @@ final class ContentFormWritesTest extends PermalinkSiteCase
     /**
      * The headers and body of a segment's form, filled for one request, with the form token of the viewer's session (none for a signed request).
      *
-     * @param array<string, string> $more
+     * @param array<string, string> $more Fields that replace or add to the form's own fields, by name.
      *
-     * @return array{array<string, string>, string|array<string, string>}
+     * @return array{array<string, string>, string|array<string, string>} The request headers, then the body to post.
      */
     private function filledForm(string $segment, string $word, ?string $viewer, array $more = []): array
     {
@@ -321,10 +322,10 @@ final class ContentFormWritesTest extends PermalinkSiteCase
     /**
      * A multipart body as the photo and media forms post it, and the header that says so.
      *
-     * @param array<string, string>                       $fields
+     * @param array<string, string>                       $fields The text fields of the form, by name.
      * @param list<array{string, string, string, string}> $files  name, file name, type, bytes
      *
-     * @return array{array<string, string>, string}
+     * @return array{array<string, string>, string} The request headers (with the boundary), then the multipart body.
      */
     private static function multipart(array $fields, array $files): array
     {

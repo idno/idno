@@ -18,6 +18,7 @@ final class WebServerTest extends TestCase
     /** @var list<WebServer> */
     private array $servers = [];
 
+    /** Makes a temporary directory with a router that answers with the server's session path, temporary directory and error reporting. */
     protected function setUp(): void
     {
         $this->directory = (string) realpath(sys_get_temp_dir()) . '/idno-webserver-test-' . bin2hex(random_bytes(6));
@@ -30,6 +31,7 @@ final class WebServerTest extends TestCase
             PHP);
     }
 
+    /** Stops every server the test started and removes the temporary directory. */
     protected function tearDown(): void
     {
         foreach ($this->servers as $server) {
@@ -38,6 +40,13 @@ final class WebServerTest extends TestCase
         exec('rm -rf ' . escapeshellarg($this->directory));
     }
 
+    /**
+     * Starts a web server on a free local port and remembers it and its port.
+     *
+     * @param array<string, string> $ini PHP settings to start it with, by name.
+     * @param int $workers How many worker processes it runs.
+     * @return WebServer The running server.
+     */
     private function start(array $ini = [], int $workers = 3): WebServer
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0');
@@ -55,7 +64,10 @@ final class WebServerTest extends TestCase
     private array $ports = [];
 
     /**
-     * @return array<string, mixed>
+     * Asks the server's router what it sees.
+     *
+     * @param WebServer $server The server to ask.
+     * @return array<string, mixed> The router's answer: the session path, the temporary directory, the TMPDIR variable and the error reporting level.
      */
     private function ask(WebServer $server): array
     {
@@ -65,6 +77,11 @@ final class WebServerTest extends TestCase
         return json_decode($body, true, 512, JSON_THROW_ON_ERROR);
     }
 
+    /**
+     * Whether a process is running and has not ended without being collected.
+     *
+     * @param int $pid The process id.
+     */
     private static function alive(int $pid): bool
     {
         return trim((string) shell_exec('ps -p ' . $pid . ' -o stat= 2>/dev/null')) !== '' && !str_starts_with(trim((string) shell_exec('ps -p ' . $pid . ' -o stat= 2>/dev/null')), 'Z');

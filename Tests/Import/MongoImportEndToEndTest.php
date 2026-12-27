@@ -79,6 +79,9 @@ final class MongoImportEndToEndTest extends TestCase
         '7a00000000000000000000b2' => ['length' => 0, 'chunks' => [], 'bytes' => '', 'filename' => 'empty.txt'],
     ];
 
+    /**
+     * Skips unless a MongoDB server is given; otherwise loads the captured site into a private MongoDB database and prepares an empty target site and directory.
+     */
     protected function setUp(): void
     {
         $url = getenv('IDNO_TEST_MONGO_URL');
@@ -106,6 +109,9 @@ final class MongoImportEndToEndTest extends TestCase
         $this->createTarget();
     }
 
+    /**
+     * Stops the server and drops the private databases and the temporary directory.
+     */
     protected function tearDown(): void
     {
         $this->stopServer();
@@ -313,7 +319,8 @@ final class MongoImportEndToEndTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string, 1: int, 2: array<int, string>, 3: string}>
+     * @return array<string, array{0: string, 1: int, 2: array<int, string>, 3: string}> Each case: the file's id, its recorded length, its chunks by `n` (a
+     *         negative key stores the chunk before it again), and the text the import's complaint holds.
      */
     public static function brokenFiles(): array
     {
@@ -459,7 +466,7 @@ final class MongoImportEndToEndTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> Each case: a MongoDB address, with `%s` where the password goes, that the import cannot use.
      */
     public static function unusableSourceUris(): array
     {
@@ -521,9 +528,10 @@ final class MongoImportEndToEndTest extends TestCase
     /**
      * Runs the import command as the MongoDB site would.
      *
-     * @param array<string, string> $environment
+     * @param array<string, string> $environment Environment variables to add to, or replace in, the command's own.
+     * @param bool $withTarget True to name the target database; false to leave `--target` out.
      *
-     * @return array{0: int, 1: string, 2: string}
+     * @return array{0: int, 1: string, 2: string} The exit code, stdout and stderr.
      */
     private function import(array $environment = [], bool $withTarget = true): array
     {
@@ -543,7 +551,7 @@ final class MongoImportEndToEndTest extends TestCase
     /**
      * The served site's environment: the target as its database, the upload directory, the test server's URL.
      *
-     * @return array<string, string>
+     * @return array<string, string> Environment variables for the site, by name.
      */
     private function siteEnvironment(): array
     {
@@ -554,6 +562,9 @@ final class MongoImportEndToEndTest extends TestCase
         ];
     }
 
+    /**
+     * Makes the empty database the import writes to (MySQL when the rig is on MySQL, a SQLite file otherwise) and records how to reach it.
+     */
     private function createTarget(): void
     {
         $config = \Idno\Core\Idno::container()->get(BootConfig::class)->all();
@@ -584,7 +595,7 @@ final class MongoImportEndToEndTest extends TestCase
      * given (chunk _ids rising in that order), each as `n` => data; a negative key stores the chunk
      * before it again (a chunk stored twice).
      *
-     * @param array<int, string> $chunks
+     * @param array<int, string> $chunks The file's data in pieces, by chunk number `n`, in the order they are stored.
      */
     private function addFile(string $id, int $length, array $chunks, string $filename): void
     {
@@ -611,6 +622,11 @@ final class MongoImportEndToEndTest extends TestCase
         $this->manager?->executeBulkWrite($this->mongoDatabase . '.fs.chunks', $writes);
     }
 
+    /**
+     * The version number of the newest schema migration.
+     *
+     * @return string The number after `Version` in the newest migration's file name.
+     */
     private static function newestMigration(): string
     {
         $versions = array_map(
@@ -649,7 +665,7 @@ final class MongoImportEndToEndTest extends TestCase
     /**
      * The captured record (of any collection) whose field holds the value.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The record.
      */
     private function recordWith(string $field, string $value): array
     {
@@ -666,9 +682,9 @@ final class MongoImportEndToEndTest extends TestCase
     /**
      * A captured record as the import leaves it: its owner and its audience name the record by id, not by public address.
      *
-     * @param array<string, mixed> $record
+     * @param array<string, mixed> $record A captured record.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The record with `owner` and `access` replaced by the record ids they name.
      */
     private function withRecordIds(array $record): array
     {
@@ -706,9 +722,9 @@ final class MongoImportEndToEndTest extends TestCase
     /**
      * A record as the site's record stores save it: `siteid` null and `owner` '' when empty.
      *
-     * @param array<string, mixed> $record
+     * @param array<string, mixed> $record A captured record.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The record as saved, through JSON as the stores do.
      */
     private static function asSaved(array $record): array
     {
@@ -722,6 +738,9 @@ final class MongoImportEndToEndTest extends TestCase
         return json_decode((string) json_encode($record), true);
     }
 
+    /**
+     * Asserts the password (as typed or percent-encoded) is not in the output.
+     */
     private static function assertNoSecret(string $secret, string $output): void
     {
         foreach ([$secret, rawurlencode($secret), urlencode($secret)] as $form) {
@@ -732,7 +751,8 @@ final class MongoImportEndToEndTest extends TestCase
     /**
      * Runs bin/console with the arguments, in an environment of the test's own.
      *
-     * @param array<string, string> $environment
+     * @param array<string, string> $environment Environment variables for the command.
+     * @param string ...$arguments The command name and its options.
      *
      * @return array{0: int, 1: string, 2: string} the exit code, stdout and stderr
      */
@@ -755,6 +775,9 @@ final class MongoImportEndToEndTest extends TestCase
         return [proc_close($process), $stdout, $stderr];
     }
 
+    /**
+     * Starts a PHP web server for the imported site, in the test's directory.
+     */
     private function startServer(): void
     {
         $root = dirname(__DIR__, 2);
@@ -780,6 +803,9 @@ final class MongoImportEndToEndTest extends TestCase
         }
     }
 
+    /**
+     * Stops the web server, if one is running.
+     */
     private function stopServer(): void
     {
         $this->server?->stop();
@@ -787,7 +813,10 @@ final class MongoImportEndToEndTest extends TestCase
     }
 
     /**
-     * @return array{status: int, headers: array<string, string>, body: string}
+     * Fetches a page of the imported site, without following redirects.
+     *
+     * @param string $path The page's address, from the site's root.
+     * @return array{status: int, headers: array<string, string>, body: string} The status, the headers by lowercase name, and the body.
      */
     private function request(string $path): array
     {
@@ -815,6 +844,11 @@ final class MongoImportEndToEndTest extends TestCase
         return ['status' => (int) curl_getinfo($handle, CURLINFO_RESPONSE_CODE), 'headers' => $headers, 'body' => (string) substr($raw, $size)];
     }
 
+    /**
+     * Reads the last part of the web server's log.
+     *
+     * @return string A heading and up to the last 4000 bytes of the log, for a failure message.
+     */
     private function log(): string
     {
         $log = is_file($this->serverLog) ? (string) file_get_contents($this->serverLog) : '';
@@ -822,6 +856,11 @@ final class MongoImportEndToEndTest extends TestCase
         return "\nserver log:\n" . substr($log, -4000);
     }
 
+    /**
+     * Finds a TCP port nothing is listening on.
+     *
+     * @return int The port number.
+     */
     private static function freePort(): int
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0');
@@ -834,6 +873,9 @@ final class MongoImportEndToEndTest extends TestCase
         return $port;
     }
 
+    /**
+     * Deletes a file, link or directory, with everything in it.
+     */
     private static function remove(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {

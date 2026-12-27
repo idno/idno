@@ -39,6 +39,9 @@ final class ShortlinkControllerTest extends TestCase
 
     private ShortlinkDrawerDouble $drawer;
 
+    /**
+     * Builds the shortlink page over mocked permalinks that record what was asked, and a drawer double.
+     */
     protected function setUp(): void
     {
         $this->drawer = new ShortlinkDrawerDouble();
@@ -49,11 +52,17 @@ final class ShortlinkControllerTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /**
+             * Always English.
+             */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /**
+             * Gives the text back as it is.
+             */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -75,6 +84,11 @@ final class ShortlinkControllerTest extends TestCase
         $this->pages = new ShortlinkController(new PageRenderer($this->drawer, $translation), $permalinks);
     }
 
+    /**
+     * A request context for the shortlink page with the code as its argument.
+     *
+     * @param string $code The shortlink code in the address
+     */
     private function context(string $code): PageContext
     {
         $context = new PageContext(Request::create('/s/' . $code), new SitePage('Idno\Pages\Entity\Shortlink'));
@@ -83,6 +97,9 @@ final class ShortlinkControllerTest extends TestCase
         return $context;
     }
 
+    /**
+     * A mock entity with no constructor run.
+     */
     private function entity(): Entity
     {
         return $this->getMockBuilder(Entity::class)->disableOriginalConstructor()->getMock();
@@ -192,11 +209,17 @@ final class ShortlinkControllerTest extends TestCase
     }
 }
 
+/**
+ * Stands in for the drawer: it records the templates drawn and answers with fixed values.
+ */
 final class ShortlinkDrawerDouble implements PageDrawer
 {
     /** @var list<array{0: string, 1: array<string, mixed>}> */
     public array $templates = [];
 
+    /**
+     * Always the default template type.
+     */
     public function templateType(): string
     {
         return 'default';
@@ -204,30 +227,48 @@ final class ShortlinkDrawerDouble implements PageDrawer
 
     public bool $api = false;
 
+    /**
+     * Whether the test marked the request as an API request.
+     */
     public function isApiRequest(): bool
     {
         return $this->api;
     }
 
+    /**
+     * Does nothing: there is no session to close.
+     */
     public function finishSession(): void
     {
     }
 
+    /**
+     * Has no trace to forward.
+     */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /**
+     * A fixed address for the page being drawn.
+     */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /**
+     * Returns the address unchanged.
+     */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /**
+     * Records the template drawn and returns its name in angle brackets.
+     */
     public function drawTemplate(string $name, array $vars): string
     {
         $this->templates[] = [$name, $vars];
@@ -235,6 +276,9 @@ final class ShortlinkDrawerDouble implements PageDrawer
         return '<' . $name . '>';
     }
 
+    /**
+     * Draws a page with fixed content and headers.
+     */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         return new DrawnPage('page', [['Content-type', 'text/html']]);

@@ -20,6 +20,7 @@ use Tests\Fixtures\RecordingMailTransport;
  */
 final class LegacyPageLifecycleTest extends TestCase
 {
+    /** A page context for a request of the home page for the page. */
     private function context(SitePage $page): PageContext
     {
         return new PageContext(Request::create('/'), $page);
@@ -67,6 +68,7 @@ final class LegacyPageLifecycleTest extends TestCase
         $this->assertStringContainsString(basename(__FILE__), $lines);
     }
 
+    /** A page context for a request to the given method, for a page that takes GET and POST and is exempt from the form token. */
     private function exempt(string $method = 'POST'): PageContext
     {
         return new PageContext(Request::create('/', $method), new SitePage('Tests\Fixtures\SitePageFixture', methods: ['GET', 'POST'], formTokenReplacedBy: 'a test'));

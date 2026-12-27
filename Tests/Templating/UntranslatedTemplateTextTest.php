@@ -101,6 +101,8 @@ final class UntranslatedTemplateTextTest extends TestCase
     }
 
     /**
+     * Finds the English joiners (`and`, `or`, a comma and the like) a template puts between two values.
+     *
      * @return list<string> each string a Twig expression holds that is only an English joiner with white space at an edge, in order
      */
     private static function joinersIn(string $source, string $name = 'source'): array
@@ -125,6 +127,8 @@ final class UntranslatedTemplateTextTest extends TestCase
     }
 
     /**
+     * Finds the words a template prints without passing them through a translation function.
+     *
      * @return list<string> each run of two or more letters (once) the template prints outside a translation function, in order
      */
     public static function wordsIn(string $source, bool $plainText, string $name = 'source'): array
@@ -196,6 +200,8 @@ final class UntranslatedTemplateTextTest extends TestCase
     }
 
     /**
+     * Finds the Twig templates of the project.
+     *
      * @return array<string, string> the Twig templates of the three types, of core and the bundled plugins: project-relative path => path
      */
     private static function templates(string $root): array

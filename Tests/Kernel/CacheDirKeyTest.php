@@ -19,11 +19,13 @@ final class CacheDirKeyTest extends TestCase
 
     private mixed $previousCacheDir = null;
 
+    /** Remember the cache directory the environment named, if any. */
     protected function setUp(): void
     {
         $this->previousCacheDir = $_SERVER['IDNO_CACHE_DIR'] ?? null;
     }
 
+    /** Put back the cache directory setting and delete the directories the test made. */
     protected function tearDown(): void
     {
         if ($this->previousCacheDir === null) {
@@ -37,6 +39,7 @@ final class CacheDirKeyTest extends TestCase
         $this->dirs = [];
     }
 
+    /** Make an empty directory in the system temp directory, removed after the test, and return its path. */
     private function tempDir(string $name): string
     {
         $dir = sys_get_temp_dir() . '/idno-test-' . $name . '-' . bin2hex(random_bytes(6));
@@ -73,14 +76,17 @@ final class CacheDirKeyTest extends TestCase
         return $dir;
     }
 
+    /** A kernel for production, with no legacy application, that takes the given directory as the project. */
     private function kernel(string $projectDir): Kernel
     {
         return new class ('prod', false, false, $projectDir) extends Kernel {
+            /** Takes the project directory the kernel reports. */
             public function __construct(string $environment, bool $debug, bool $bootLegacy, private readonly string $dir)
             {
                 parent::__construct($environment, $debug, $bootLegacy);
             }
 
+            /** The project directory this kernel was given. */
             public function getProjectDir(): string
             {
                 return $this->dir;

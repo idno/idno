@@ -13,6 +13,11 @@ use Idno\Common\SessionStorageInterface;
  */
 final class SessionIniProbeStorage implements SessionStorageInterface
 {
+    /**
+     * Appends the session cookie settings PHP holds now to the log file, if one is named, and leaves the session to PHP.
+     *
+     * @return bool Always true: the store took the session
+     */
     public function handleSession()
     {
         $log = getenv('IDNO_TEST_SESSION_INI_LOG');

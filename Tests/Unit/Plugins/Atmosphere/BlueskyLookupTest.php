@@ -22,6 +22,7 @@ final class BlueskyLookupTest extends TestCase
     /** @var list<string> the addresses asked */
     private array $asked = [];
 
+    /** A lookup whose HTTP client answers every request with the body and status given, and records the addresses it is asked for in `$asked`. */
     private function lookup(string $body, int $status = 200): BlueskyLookup
     {
         $this->asked = [];

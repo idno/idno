@@ -24,11 +24,18 @@ use PHPUnit\Framework\TestCase;
 final class SqliteDialectTest extends TestCase
 {
     /**
-     * @param class-string<DriverException> $class
+     * A driver exception as DBAL's SQLite exception converter would build it, with the message a driver error carries.
+     *
+     * @param string $message The text of the driver error, after the general error prefix.
+     * @param class-string<DriverException> $class The DBAL exception class to build; a plain driver exception by default.
+     * @return DriverException The exception.
      */
     private static function error(string $message, string $class = DriverException::class): DriverException
     {
         $driverError = new class ('SQLSTATE[HY000]: General error: ' . $message, 1) extends \Exception implements DriverError {
+            /**
+             * The state every error made here has: a general error.
+             */
             public function getSQLState(): ?string
             {
                 return 'HY000';
@@ -38,6 +45,9 @@ final class SqliteDialectTest extends TestCase
         return new $class($driverError, null);
     }
 
+    /**
+     * The SQLite dialect, without a connection.
+     */
     private static function dialect(): SqliteDialect
     {
         return new SqliteDialect();

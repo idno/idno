@@ -25,6 +25,7 @@ final class SecurityTrimTest extends TestCase
 
     private mixed $previousCacheDir = null;
 
+    /** Shuts down the kernel the test compiled and puts back the cache directory setting. */
     protected function tearDown(): void
     {
         $this->kernel?->shutdown();
@@ -41,13 +42,21 @@ final class SecurityTrimTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * The kernel environments each test runs against.
+     *
+     * @return array<string, array{string}> The kernel environments to check: the test one and a freshly compiled prod one.
      */
     public static function kernels(): array
     {
         return ['test (PHPUnit\'s kernel)' => ['test'], 'prod (freshly compiled)' => ['prod']];
     }
 
+    /**
+     * The kernel of an environment: PHPUnit's own for test, a freshly compiled one in its own cache directory otherwise.
+     *
+     * @param string $environment `test` or `prod`.
+     * @return Kernel The booted kernel.
+     */
     private function kernel(string $environment): Kernel
     {
         if ($environment === 'test') {
@@ -65,6 +74,12 @@ final class SecurityTrimTest extends TestCase
         return $this->kernel;
     }
 
+    /**
+     * The PHP source of the compiled container.
+     *
+     * @param Kernel $kernel The booted kernel.
+     * @return string All the container's PHP files joined.
+     */
     private function compiledContainer(Kernel $kernel): string
     {
         $source = '';
@@ -76,6 +91,8 @@ final class SecurityTrimTest extends TestCase
     }
 
     /**
+     * The only security commands that exist are the firewall and role hierarchy descriptions and the password hasher.
+     *
      * @dataProvider kernels
      */
     public function testOnlyTheDescribingAndHashingCommandsAreRegistered(string $environment): void
@@ -92,6 +109,8 @@ final class SecurityTrimTest extends TestCase
     }
 
     /**
+     * The container has no Symfony session, profiler hook or kernel secret use, and its only form token manager is Idno's.
+     *
      * @dataProvider kernels
      */
     public function testThereIsNoSessionNoProfilerHookAndNothingThatReadsTheKernelSecretAndTheOnlyCsrfManagerIsIdnos(string $environment): void
@@ -111,6 +130,8 @@ final class SecurityTrimTest extends TestCase
     }
 
     /**
+     * The main firewall is stateless and the upgrade routes have none.
+     *
      * @dataProvider kernels
      */
     public function testTheFirewallIsStatelessAndTheUpgradeRoutesHaveNone(string $environment): void

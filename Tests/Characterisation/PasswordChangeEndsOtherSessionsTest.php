@@ -187,6 +187,7 @@ final class PasswordChangeEndsOtherSessionsTest extends PrivateSiteTestCase
         return (string) \Idno\Core\Idno::site()->config()->sessionname . '=' . $id;
     }
 
+    /** Saves a user with this handle and the test password but no password marker, as for a user who never changed the password since markers began. */
     private function addUserWithoutMarker(string $handle): void
     {
         $hash = \Idno\Core\Idno::container()->get(\Idno\Security\Passwords::class)->hash(self::PASSWORD);
@@ -196,6 +197,7 @@ final class PasswordChangeEndsOtherSessionsTest extends PrivateSiteTestCase
         );
     }
 
+    /** Gives the member this bcrypt hash of the password, at this cost. */
     private function setStoredHash(string $handle, string $password, int $cost): void
     {
         $this->runInSite('
@@ -206,6 +208,7 @@ final class PasswordChangeEndsOtherSessionsTest extends PrivateSiteTestCase
         ');
     }
 
+    /** Whether the member's stored password hash is one the site would make again with its current settings. */
     private function hashNeedsUpgrade(string $handle): bool
     {
         return (bool) $this->runInSite('
@@ -215,7 +218,9 @@ final class PasswordChangeEndsOtherSessionsTest extends PrivateSiteTestCase
     }
 
     /**
-     * @return array{path: string, code: string}
+     * Asks for a password reset by mail as the given address and reads the link out of the mail sent.
+     *
+     * @return array{path: string, code: string} The reset page's path with the email and code in its query, and the code alone.
      */
     private function resetLink(string $email): array
     {

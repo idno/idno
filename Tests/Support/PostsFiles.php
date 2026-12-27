@@ -13,7 +13,11 @@ use Tests\Characterisation\SiteResponse;
 trait PostsFiles
 {
     /**
-     * @param array<string, string> $fields
+     * Posts a multipart form with the fields and files to the path, with the form token of the settings page added, and returns the answer.
+     *
+     * @param string $cookie The session cookie of the signed-in member.
+     * @param string $path The address to post to.
+     * @param array<string, string> $fields The plain form fields, by name.
      * @param array<string, array{name: string, type: string, content: string, field?: string}> $files the key is the field name (`photo[]` for a list); `field` names it when two files share a field
      */
     protected function postFiles(string $cookie, string $path, array $fields, array $files): SiteResponse

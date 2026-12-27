@@ -23,6 +23,9 @@ namespace IdnoPlugins\Status\Tests {
 
         private $previousPage;
 
+        /**
+         * Creates a member with a known password and a cookie file for the test browser.
+         */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
@@ -40,6 +43,9 @@ namespace IdnoPlugins\Status\Tests {
             static::$cookies = tempnam(sys_get_temp_dir(), 'idno-status-test-');
         }
 
+        /**
+         * Deletes the member and the cookie file.
+         */
         public static function tearDownAfterClass(): void
         {
             if (static::$member) {
@@ -52,11 +58,17 @@ namespace IdnoPlugins\Status\Tests {
             parent::tearDownAfterClass();
         }
 
+        /**
+         * Remembers the current page.
+         */
         protected function setUp(): void
         {
             $this->previousPage = Idno::site()->currentPage();
         }
 
+        /**
+         * Puts the remembered page back.
+         */
         protected function tearDown(): void
         {
             Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Legacy\BarePage());

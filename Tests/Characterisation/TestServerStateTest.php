@@ -14,7 +14,9 @@ use Tests\Support\PrivateSiteTestCase;
 final class TestServerStateTest extends PrivateSiteTestCase
 {
     /**
-     * @return array<string, mixed>
+     * Asks the test page of the server at the address for what the server reports about itself.
+     *
+     * @return array<string, mixed> the decoded answer, including the `session_save_path` the server runs with
      */
     private function probe(string $baseUrl): array
     {

@@ -13,21 +13,33 @@ use Idno\Common\Page;
  */
 class ClaimingPage extends Page
 {
+    /**
+     * Answers a GET with the text `claimed`.
+     */
     public function getContent()
     {
         echo 'claimed';
     }
 
+    /**
+     * Answers a POST with the text `claimed-post`.
+     */
     public function postContent()
     {
         echo 'claimed-post';
     }
 
+    /**
+     * Answers a PUT with the text `claimed-put`.
+     */
     public function putContent()
     {
         echo 'claimed-put';
     }
 
+    /**
+     * Answers a DELETE with the text `claimed-delete`.
+     */
     public function deleteContent()
     {
         echo 'claimed-delete';

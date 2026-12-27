@@ -23,18 +23,27 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         private static $publicKey;
 
+        /**
+         * Generates the key pair the test actor signs with, once for the whole class.
+         */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
             static::$publicKey = self::makeActorKey();
         }
 
+        /**
+         * Serves the test actor, with its public key, to the inbox's key fetch.
+         */
         protected function setUp(): void
         {
             parent::setUp();
             $this->serveActor(static::$publicKey);
         }
 
+        /**
+         * Stops serving the test actor.
+         */
         protected function tearDown(): void
         {
             $this->stopServingActor();
@@ -191,6 +200,9 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $this->assertEquals($status, $result['status']);
         }
 
+        /**
+         * Activities whose actor or object id is not text, with the status the inbox must answer.
+         */
         public static function activitiesWithAnAddressThatIsNotText(): array
         {
             return [
@@ -246,6 +258,9 @@ namespace IdnoPlugins\ActivityPub\Tests {
             }
         }
 
+        /**
+         * Where the site is installed (root or /blog), and whether its address changes after signing.
+         */
         public static function whereTheSiteIs(): array
         {
             $blog = ['SCRIPT_NAME' => '/blog/index.php', 'SCRIPT_FILENAME' => '/srv/idno/index.php'];
@@ -327,6 +342,11 @@ namespace IdnoPlugins\ActivityPub\Tests {
             }
         }
 
+        /**
+         * Returns the public key of a freshly generated key pair that is not the test actor's.
+         *
+         * @return string The public key in PEM form
+         */
         private static function makeOtherKey()
         {
             $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
@@ -338,6 +358,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
          * An activity from the test actor, and the headers of a signed POST of it to $path
          * as the inbox pages read them (names in lower case)
          *
+         * @param string      $path    The inbox path the request is signed for
          * @param array       $changes Members of the activity to replace
          * @param string|null $base    The address $path is under (the site's address if null)
          * @param string|null $keyId   The key the signature names (the test actor's if null)

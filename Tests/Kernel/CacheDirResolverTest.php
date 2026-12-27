@@ -7,11 +7,13 @@ namespace Tests\Kernel;
 use Idno\Kernel\CacheDirResolver;
 use PHPUnit\Framework\TestCase;
 
+/** How the cache directory is chosen and prepared, from the directories a site may give it. */
 final class CacheDirResolverTest extends TestCase
 {
     /** @var list<string> */
     private array $dirs = [];
 
+    /** Makes a new empty directory in the system's temporary directory, to be removed in tearDown(). */
     private function tempDir(): string
     {
         $dir = sys_get_temp_dir() . '/idno-test-' . bin2hex(random_bytes(6));
@@ -20,6 +22,7 @@ final class CacheDirResolverTest extends TestCase
         return $dir;
     }
 
+    /** Removes the directories the test made, and the fallback directory made for each. */
     protected function tearDown(): void
     {
         foreach ($this->dirs as $dir) {
@@ -32,6 +35,7 @@ final class CacheDirResolverTest extends TestCase
         $this->dirs = [];
     }
 
+    /** Deletes a file, link or directory and everything in it. */
     private function remove(string $path): void
     {
         if (!file_exists($path) && !is_link($path)) {

@@ -43,6 +43,7 @@ final class ContentPagesTest extends TestCase
 
     private SharingDouble $sharing;
 
+    /** Make the doubles the pages ask, a translation that puts values into the text, and the pages on them with a place lookup that is off. */
     protected function setUp(): void
     {
         $this->site = new ContentEditingDouble();
@@ -57,11 +58,13 @@ final class ContentPagesTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale the double reports. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** The text with the values put in. */
             public function translate(string $text, array $subs = []): string
             {
                 return vsprintf($text, $subs);
@@ -69,16 +72,19 @@ final class ContentPagesTest extends TestCase
         };
         $renderer = new PageRenderer($this->drawer, $translation);
         $addresses = new class implements SiteAddresses {
+            /** The site's configured address, fixed. */
             public function configuredUrl(): string
             {
                 return 'https://example.com/';
             }
 
+            /** The address the site displays, fixed. */
             public function displayUrl(): string
             {
                 return 'https://example.com/';
             }
 
+            /** The address a member goes back to, fixed. */
             public function back(PageContext $page): string
             {
                 return 'https://example.com/';
@@ -93,20 +99,24 @@ final class ContentPagesTest extends TestCase
     private function places(string $setting): PlaceLookup
     {
         $geocoding = new class ($setting) implements Geocoding {
+            /** Takes the geocoder address setting to answer with. */
             public function __construct(private readonly string $setting)
             {
             }
 
+            /** The geocoder address: the setting given (an empty string when the lookup is off). */
             public function endpoint(): ?string
             {
                 return $this->setting;
             }
 
+            /** No search address is set. */
             public function searchEndpoint(): ?string
             {
                 return null;
             }
 
+            /** The id of the member asking, fixed. */
             public function member(): string
             {
                 return 'a-member';
@@ -164,13 +174,21 @@ final class ContentPagesTest extends TestCase
 
     // ------------------------------------------------------------------ the share page
 
-    /** @param array<string, string> $query */
+    /**
+     * The share page, asked with the query.
+     *
+     * @param array<string, string> $query The query string of the share request, by name
+     */
     private function shared(array $query): \Symfony\Component\HttpFoundation\Response
     {
         return $this->pages->share(new PageContext(Request::create('/share/', 'GET', $query), new SitePage('Idno\Pages\Entity\Share')));
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * The query string of the address a response redirects to, after checking that it redirects.
+     *
+     * @return array<string, mixed> The fields of the query, by name
+     */
     private function queryOf(\Symfony\Component\HttpFoundation\Response $response): array
     {
         $this->assertSame(302, $response->getStatusCode());
@@ -334,6 +352,13 @@ final class ContentPagesTest extends TestCase
         $this->assertFalse($this->drawer->templates[0][1]['too_long']);
     }
 
+    /**
+     * A request to a content page (the address of an edit form) with the method, headers and fields given.
+     *
+     * @param string                $method  The HTTP method
+     * @param array<string, string> $headers Request headers to send, by name
+     * @param array<string, string> $fields  The query string for a GET and the body fields otherwise
+     */
     private function context(string $method = 'GET', array $headers = [], array $fields = []): PageContext
     {
         $server = [];
@@ -559,13 +584,16 @@ final class ContentPagesTest extends TestCase
     }
 }
 
+/** A post with nothing in it, for tests of what is asked before one is read into. */
 final class ContentPost extends Entity
 {
+    /** Makes the post without setting up an entity. */
     public function __construct()
     {
     }
 }
 
+/** Stands in for what the pages ask the site about a content type and its posts: it answers from the fields set on it and records the calls made in order. */
 final class ContentEditingDouble implements ContentEditing
 {
     /** @var list<string> */
@@ -587,11 +615,13 @@ final class ContentEditingDouble implements ContentEditing
 
     public bool $attached = true;
 
+    /** The content type of every page: the status type. */
     public function contentTypeFor(PageContext $page): ?string
     {
         return 'IdnoPlugins\Status\ContentType';
     }
 
+    /** Make and remember a new post. */
     public function newPost(string $contentType, PageContext $page): Entity
     {
         $this->calls[] = 'newPost';
@@ -599,6 +629,7 @@ final class ContentEditingDouble implements ContentEditing
         return $this->made = new ContentPost();
     }
 
+    /** The post the double holds, whatever the id; the id is recorded. */
     public function post(string $id): ?Entity
     {
         $this->calls[] = 'post:' . $id;
@@ -606,16 +637,19 @@ final class ContentEditingDouble implements ContentEditing
         return $this->post;
     }
 
+    /** Whether the member may read the post, as set. */
     public function canRead(Entity $post): bool
     {
         return $this->readable;
     }
 
+    /** Whether the post is of the type, as set. */
     public function isOfType(Entity $post, string $contentType): bool
     {
         return $this->ofType;
     }
 
+    /** Whether the member may edit the post, as set; the question is recorded. */
     public function canEdit(Entity $post): bool
     {
         $this->calls[] = 'canEdit';
@@ -623,31 +657,37 @@ final class ContentEditingDouble implements ContentEditing
         return $this->editable;
     }
 
+    /** The post has no owner. */
     public function owner(Entity $post): ?User
     {
         return null;
     }
 
+    /** The template of the form, fixed. */
     public function formTemplate(string $contentType): string
     {
         return 'entity/Status/edit';
     }
 
+    /** The title of the form, fixed. */
     public function formTitle(string $contentType, Entity $post): string
     {
         return 'Title';
     }
 
+    /** The variables of the form: the post. */
     public function formVariables(string $contentType, Entity $post, PageContext $page): array
     {
         return ['object' => $post];
     }
 
+    /** Every form is drawn in the edit wrapper. */
     public function drawsInEditWrapper(string $contentType): bool
     {
         return true;
     }
 
+    /** Whether the input was saved into the post, as set; the call is recorded. */
     public function saveFromInput(Entity $post): bool
     {
         $this->calls[] = 'saveFromInput';
@@ -655,6 +695,7 @@ final class ContentEditingDouble implements ContentEditing
         return $this->saved;
     }
 
+    /** Record the deletion; it succeeds. */
     public function delete(Entity $post): bool
     {
         $this->calls[] = 'delete';
@@ -662,31 +703,37 @@ final class ContentEditingDouble implements ContentEditing
         return true;
     }
 
+    /** Whether the post is a draft, as set. */
     public function isDraft(Entity $post): bool
     {
         return $this->draft;
     }
 
+    /** The post's address, fixed. */
     public function displayUrl(Entity $post): string
     {
         return 'https://example.com/2026/a-post';
     }
 
+    /** The addresses that name the post: its permalink, edit, delete and view pages. */
     public function ownAddresses(Entity $post): array
     {
         return ['https://example.com/2026/a-post', 'https://example.com/status/edit/abc', 'https://example.com/status/delete/abc', 'https://example.com/view/abc'];
     }
 
+    /** The post's title, fixed, with characters that need escaping. */
     public function title(Entity $post): string
     {
         return 'A <post>';
     }
 
+    /** Record that the session was released. */
     public function releaseSession(): void
     {
         $this->calls[] = 'releaseSession';
     }
 
+    /** Whether the attachment was deleted, as set; the call is recorded with the file id. */
     public function deleteAttachment(Entity $post, string $fileId): bool
     {
         $this->calls[] = 'deleteAttachment:' . $fileId;
@@ -694,6 +741,7 @@ final class ContentEditingDouble implements ContentEditing
         return $this->attached;
     }
 
+    /** Record the save; it succeeds. */
     public function save(Entity $post): bool
     {
         $this->calls[] = 'save';
@@ -702,27 +750,32 @@ final class ContentEditingDouble implements ContentEditing
     }
 }
 
+/** Collects the messages the pages add to the session, whatever the kind. */
 final class ContentMessages implements SessionMessages
 {
     /** @var list<string> */
     public array $added = [];
 
+    /** Keep the message. */
     public function add(string $html, string $type = 'alert-info'): void
     {
         $this->added[] = $html;
     }
 
+    /** Keep the error message. */
     public function addError(string $html): void
     {
         $this->added[] = $html;
     }
 
+    /** Keep the message, which would go first. */
     public function addAtStart(string $html, string $type = 'alert-info'): void
     {
         $this->added[] = $html;
     }
 }
 
+/** Stands in for the site's sharing: the short address, post type, reply targets and handles are set on it, and the addresses it was asked about are recorded. */
 final class SharingDouble implements Sharing
 {
     public string $short = '';
@@ -744,6 +797,7 @@ final class SharingDouble implements Sharing
     /** @var list<string> */
     public array $shortened = [];
 
+    /** The short address set, or the address itself when none is set; the address is recorded. */
     public function shortUrl(string $url): string
     {
         $this->shortened[] = $url;
@@ -751,6 +805,7 @@ final class SharingDouble implements Sharing
         return $this->short !== '' ? $this->short : $url;
     }
 
+    /** The post type set; the address is recorded. */
     public function postTypeOf(string $url): string
     {
         $this->probed[] = $url;
@@ -758,16 +813,19 @@ final class SharingDouble implements Sharing
         return $this->type;
     }
 
+    /** The reply targets set. */
     public function replyTargetsOf(string $url): array
     {
         return $this->targets;
     }
 
+    /** The form address of the post type, or null when there is none. */
     public function editUrlFor(string $postType): ?string
     {
         return $this->forms[$postType] ?? null;
     }
 
+    /** The Twitter handles set. */
     public function twitterHandlesOfMember(): array
     {
         return $this->handles;

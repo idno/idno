@@ -15,6 +15,9 @@ final class LinkIconTest extends IdnoTestCase
     /** @var mixed the member's profile before the test */
     private mixed $profile = null;
 
+    /**
+     * Puts the member's profile back as it was before the test.
+     */
     protected function tearDown(): void
     {
         $member = $this->user();

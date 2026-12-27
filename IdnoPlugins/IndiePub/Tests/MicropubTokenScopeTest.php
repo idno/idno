@@ -27,6 +27,9 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
     /** @var list<object> */
     private array $toDelete = [];
 
+    /**
+     * Creates the test member and issues them access tokens approved for each scope, plus one with no scope stored.
+     */
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -52,6 +55,9 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
         static::$member = $user;
     }
 
+    /**
+     * Deletes the test member.
+     */
     public static function tearDownAfterClass(): void
     {
         if (static::$member) {
@@ -61,6 +67,9 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
         parent::tearDownAfterClass();
     }
 
+    /**
+     * Skips the test when the IndiePub and Status plugins are not both enabled.
+     */
     protected function setUp(): void
     {
         if (!Idno::site()->plugins()->get('IndiePub') || !Idno::site()->plugins()->get('Status')) {
@@ -68,6 +77,9 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
         }
     }
 
+    /**
+     * Deletes the test member's statuses and the entities the test made.
+     */
     protected function tearDown(): void
     {
         $old = $this->swapUser(static::$member);
@@ -277,6 +289,9 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
         }
     }
 
+    /**
+     * Deletes the file that an upload response named in its Location header, if there is one.
+     */
     private function deleteUploaded(array $upload): void
     {
         if (preg_match('#^Location: \S+/file/([0-9a-f]+)#mi', $upload['headers'], $match)) {
@@ -290,7 +305,7 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
     /**
      * What the file store holds (the site's upload directory), by path. Nothing else writes to it while a test runs.
      *
-     * @return list<string>
+     * @return list<string> The sorted paths of the files under the upload directory.
      */
     private function storedFiles(): array
     {
@@ -308,7 +323,7 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
     /**
      * A complete request to like a post, which the endpoint would store for a token that may publish.
      *
-     * @return array<string, string>
+     * @return array<string, string> The form fields of the annotation request.
      */
     private function like(\IdnoPlugins\Status\Status $status): array
     {
@@ -322,11 +337,21 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
         ];
     }
 
+    /**
+     * A random string to put in a post's body so the test can tell whether that post was stored.
+     *
+     * @return string The marker.
+     */
     private function marker(): string
     {
         return 'micropubscopemarker' . md5(rand() . microtime(true));
     }
 
+    /**
+     * The statuses owned by the test member, whoever may see them.
+     *
+     * @return array The statuses, or an empty array when there are none.
+     */
     private function statuses(): array
     {
         Idno::site()->db()->setIgnoreAccess(true);
@@ -336,6 +361,11 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
         return $statuses ?: [];
     }
 
+    /**
+     * Whether the test member has a status whose body contains the marker.
+     *
+     * @param string $marker The text to look for in the bodies.
+     */
     private function statusExists(string $marker): bool
     {
         foreach ($this->statuses() as $status) {
@@ -347,6 +377,11 @@ final class MicropubTokenScopeTest extends \Tests\IdnoTestCase
         return false;
     }
 
+    /**
+     * Saves a public status with a fresh marker as the test member, and deletes it when the test ends.
+     *
+     * @return \IdnoPlugins\Status\Status The saved status.
+     */
     private function createStatus(): \IdnoPlugins\Status\Status
     {
         $old = $this->swapUser(static::$member);

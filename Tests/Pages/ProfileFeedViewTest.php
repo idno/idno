@@ -16,6 +16,7 @@ namespace Tests\Pages {
 
         private $toDelete = [];
 
+        /** Deletes the posts the test made. */
         public function tearDown(): void
         {
             $old = $this->swapUser($this->admin());

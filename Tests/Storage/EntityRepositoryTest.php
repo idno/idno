@@ -28,6 +28,7 @@ final class EntityRepositoryTest extends EntityQueryContract
 {
     private ?EntityRepository $repository = null;
 
+    /** The entity repository over the site's record store, built once. */
     private function repository(): EntityRepository
     {
         $store = Idno::container()->get(RecordStore::class);
@@ -36,16 +37,38 @@ final class EntityRepositoryTest extends EntityQueryContract
         return $this->repository ??= new EntityRepository($store, new LegacyAccessContext());
     }
 
+    /**
+     * Finds entities of the given types matching the legacy-style search, a page at a time, as the current person may read them.
+     *
+     * @param list<string> $types class names to find (a leading '!' excludes one); empty for any
+     * @param array<string, mixed> $search legacy-style search criteria
+     * @param int $limit most entities to return
+     * @param int $offset how many matches to skip
+     * @param list<string> $readGroups the access values to allow instead of the current person's; empty to use the current person's
+     * @return list<Entity> the matching entities the reader may see
+     */
     protected function findEntities(array $types, array $search, int $limit = 10, int $offset = 0, array $readGroups = []): array
     {
         return $this->repository()->find(new EntityQuery($types, Criteria::fromLegacyArray($search), $limit, $offset, 'entities', $readGroups));
     }
 
+    /**
+     * Counts the entities of the given types matching the legacy-style search.
+     *
+     * @param list<string> $types class names to count (a leading '!' excludes one); empty for any
+     * @param array<string, mixed> $search legacy-style search criteria
+     */
     protected function countEntities(array $types, array $search): int
     {
         return $this->repository()->count(new EntityQuery($types, Criteria::fromLegacyArray($search)));
     }
 
+    /**
+     * Finds one entity by its record id.
+     *
+     * @param string $id the record id
+     * @return Entity|null the entity, or null when there is none or the current person may not read it
+     */
     protected function findOneById(string $id): ?Entity
     {
         return $this->repository()->findOneById($id);
@@ -175,6 +198,11 @@ final class EntityRepositoryTest extends EntityQueryContract
     public function testSaveRefusesAnEntityWithoutACollection(): void
     {
         $status = new class extends Status {
+            /**
+             * A collection name that is empty, so that the entity has no collection to be saved in.
+             *
+             * @return string the empty string
+             */
             function getCollection()
             {
                 return '';

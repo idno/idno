@@ -19,6 +19,9 @@ final class StoredFilePageTest extends FileSiteCase
 
     private const MISSING = '/file/00000000000000000000000000000000';
 
+    /**
+     * Stores the files, with their different access settings, that the tests ask for.
+     */
     protected function seedSharedSite(): void
     {
         $this->seedFiles();

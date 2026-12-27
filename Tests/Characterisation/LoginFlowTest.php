@@ -20,6 +20,7 @@ final class LoginFlowTest extends PrivateSiteTestCase
 
     private string $eventFile = '';
 
+    /** The environment the site's processes run with: the file that records each event the site fires. */
     protected function siteEnvironment(): array
     {
         // Read again for every subprocess of the site (runInSite()): the file is made once.
@@ -28,6 +29,7 @@ final class LoginFlowTest extends PrivateSiteTestCase
         return ['IDNO_TEST_RECORD_EVENTS' => $this->eventFile];
     }
 
+    /** Deletes the file of recorded events and runs the parent's tear down. */
     protected function tearDown(): void
     {
         if ($this->eventFile !== '' && is_file($this->eventFile)) {
@@ -89,6 +91,8 @@ final class LoginFlowTest extends PrivateSiteTestCase
     }
 
     /**
+     * Logs in with the fwd value, then follows the login page's hop, and checks the browser ends at the expected address: a local one is kept, anything else is replaced by the home page.
+     *
      * @dataProvider forwards
      */
     public function testFwdIsFollowedWhenLocalAndReplacedWhenNot(string $fwd, string $ends): void
@@ -389,7 +393,7 @@ final class LoginFlowTest extends PrivateSiteTestCase
     /**
      * The signed token of the logout form of a page a logged-in member sees.
      *
-     * @return array<string, string>
+     * @return array<string, string> The hidden fields of the logout form (its form token), by name.
      */
     private function logoutToken(string $cookie): array
     {
@@ -415,6 +419,7 @@ final class LoginFlowTest extends PrivateSiteTestCase
         return $this->loginCookie($handle, self::PASSWORD);
     }
 
+    /** The name the site shows for the member of the session cookie, read from the current user page. */
     private function nameOf(string $cookie): string
     {
         $page = $this->site()->request('GET', 'currentUser', ['Cookie' => $cookie]);
@@ -427,7 +432,7 @@ final class LoginFlowTest extends PrivateSiteTestCase
     /**
      * The events the site recorded since the last call.
      *
-     * @return list<array{event: string, user: ?string, api: ?bool}>
+     * @return list<array{event: string, user: ?string, api: ?bool}> Each event's name, its user's handle (null when none) and whether it was an API request, oldest first.
      */
     private function events(): array
     {
@@ -441,10 +446,12 @@ final class LoginFlowTest extends PrivateSiteTestCase
     }
 
     /**
-     * @param list<array{event: string, user: ?string, api: ?bool}> $events
-     * @param list<string>                                         $only
+     * The name and user of each of the events whose name is in the list.
      *
-     * @return list<array{0: string, 1: ?string}>
+     * @param list<array{event: string, user: ?string, api: ?bool}> $events The recorded events, as events() returns them.
+     * @param list<string>                                         $only The event names to keep.
+     *
+     * @return list<array{0: string, 1: ?string}> A pair of event name and user handle (null when none) for each kept event, in order.
      */
     private function namesAndUsers(array $events, array $only): array
     {

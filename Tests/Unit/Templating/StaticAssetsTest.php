@@ -26,6 +26,7 @@ final class StaticAssetsTest extends TestCase
 
     private string $root;
 
+    /** Finds the project's root directory. */
     protected function setUp(): void
     {
         $this->root = dirname(__DIR__, 3);
@@ -124,6 +125,8 @@ final class StaticAssetsTest extends TestCase
     }
 
     /**
+     * Finds the files that may name an asset.
+     *
      * @return array<string, string> relative path => path, of what may draw an asset: the templates of core and the bundled
      *                               plugins, their PHP, the installer, and (when $buildFiles) the build files
      */
@@ -169,6 +172,7 @@ final class StaticAssetsTest extends TestCase
         return $text;
     }
 
+    /** Whether the file's path is written anywhere in the text. */
     private function namedIn(string $file, string $corpus): bool
     {
         return str_contains($corpus, $file);
@@ -191,7 +195,11 @@ final class StaticAssetsTest extends TestCase
         return $patterns;
     }
 
-    /** @param list<string> $patterns */
+    /**
+     * Whether the file matches any of the patterns.
+     *
+     * @param list<string> $patterns regular expressions to try
+     */
     private function matchesAny(string $file, array $patterns): bool
     {
         foreach ($patterns as $pattern) {
@@ -207,9 +215,9 @@ final class StaticAssetsTest extends TestCase
      * The shipped files a shipped file names: an `@import` or `@use` (a partial may be written without its underscore and
      * extension), or a path or file name written in the text.
      *
-     * @param list<string> $shipped
+     * @param list<string> $shipped the project-relative paths of every shipped asset file
      *
-     * @return list<string>
+     * @return list<string> the shipped files the file names, as project-relative paths
      */
     private function namedBy(string $file, array $shipped): array
     {

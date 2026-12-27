@@ -16,18 +16,21 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class PageRedirectFixtureController
 {
+    /** Forward the visitor to another address with a plain redirect. */
     #[Route('/_test/page-redirect/redirect', name: 'idno_test_page_redirect_redirect', methods: ['GET'])]
     public function redirect(): Response
     {
         throw new PageRedirect('https://example.com/next');
     }
 
+    /** Forward an API request with a JSON body and a 200 status in place of a redirect. */
     #[Route('/_test/page-redirect/api', name: 'idno_test_page_redirect_api', methods: ['GET'])]
     public function api(): Response
     {
         throw new PageRedirect('https://example.com/next', '{"location":"https:\/\/example.com\/next"}', 200);
     }
 
+    /** Forward with an empty body and a 200 status. */
     #[Route('/_test/page-redirect/empty', name: 'idno_test_page_redirect_empty', methods: ['GET'])]
     public function empty(): Response
     {

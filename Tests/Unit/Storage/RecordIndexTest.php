@@ -17,6 +17,7 @@ final class RecordIndexTest extends TestCase
 {
     private string $timezone = '';
 
+    /** Sets the default time zone to UTC, in which the created column was written. */
     protected function setUp(): void
     {
         // The created column is formatted in the PHP default timezone; the rig's was UTC.
@@ -24,6 +25,7 @@ final class RecordIndexTest extends TestCase
         date_default_timezone_set('UTC');
     }
 
+    /** Puts back the default time zone. */
     protected function tearDown(): void
     {
         date_default_timezone_set($this->timezone);
@@ -46,13 +48,16 @@ final class RecordIndexTest extends TestCase
         return str_replace(array_keys($map), array_values($map), html_entity_decode($string, ENT_QUOTES, 'UTF-8'));
     }
 
+    /** Returns the text unchanged, as the normaliser of a store that needs none. */
     private static function identity(string $text): string
     {
         return $text;
     }
 
     /**
-     * @return array<string, mixed>
+     * A record decoded from its JSON.
+     *
+     * @return array<string, mixed> the record as an array
      */
     private static function document(string $json): array
     {

@@ -33,6 +33,9 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
     /** @var array<string, string> the session cookie of a viewer, by site (`siteKey()`) and handle */
     private static array $cookies = [];
 
+    /**
+     * Forgets the extras seeded for this class, so a later class seeds its own.
+     */
     public static function tearDownAfterClass(): void
     {
         foreach (array_keys(self::$extras) as $key) {
@@ -47,7 +50,7 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
      * Writes the fixture site and the extras; returns the paths and ids by name (`seedSite()`'s, then the extras'): `status`, `article`, ... and
      * `bob-public`, `bob-site`, `bob-owner`, `bob-draft`, `deleted`, `cafe`, `view-note`, `carol-id`, `bob-id`, `ada-id`, and under `ids` their ids.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The paths and ids of the seeded content by name, with the ids of each under `ids`
      */
     protected function seedPermalinkContent(): array
     {
@@ -172,7 +175,14 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
         return self::$extras[$key];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Joins the extras' paths and ids with the fixture site's.
+     *
+     * @param array<string, mixed> $extras What the extras seeded, with their ids under `ids`
+     * @param array<string, mixed> $paths What the fixture site seeded, with its ids under `ids`
+     *
+     * @return array<string, mixed> Both sets by name, with both sets of ids under `ids`
+     */
     private function merged(array $extras, array $paths): array
     {
         return ['ids' => $extras['ids'] + $paths['ids']] + $extras + $paths;
@@ -224,6 +234,10 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
         return self::$cookies[$this->siteKey() . '|' . $handle] ??= $this->loginCookie($handle, self::PASSWORD);
     }
 
+    /**
+     * Signs in a member who may read and not write and returns the session cookie; the login page is the one place to check it, since such
+     * a member has no account settings.
+     */
     private function readOnlyLogin(string $handle): string
     {
         $form = $this->site()->request('GET', 'session/login');
@@ -252,7 +266,11 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
         return $this->tokenWith($this->asViewer($viewer));
     }
 
-    /** @param array<string, string> $headers the request's, with the session's cookie */
+    /**
+     * Asks the token endpoint for the form token of the session the headers carry.
+     *
+     * @param array<string, string> $headers the request's, with the session's cookie
+     */
     protected function tokenWith(array $headers): string
     {
         $answer = $this->site()->request('GET', '/service/security/csrftoken/', $headers + ['X-Requested-With' => 'XMLHttpRequest']);
@@ -278,7 +296,7 @@ abstract class PermalinkSiteCase extends RenderedSiteTestCase
     /**
      * The path and headers that ask for a form of a permalink.
      *
-     * @return array{string, array<string, string>}
+     * @return array{string, array<string, string>} The path to request and the headers to send for the format
      */
     protected static function form(string $path, string $format): array
     {

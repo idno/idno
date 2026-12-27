@@ -34,6 +34,8 @@ final class LocalOnlyHttpClient implements HttpClientInterface, ResetInterface
     private \WeakMap $madeBy;
 
     /**
+     * Builds the wrapper around an inner client.
+     *
      * @param \Closure(): list<string> $siteOrigins evaluated at each request: the site's own origin, lower-case "host:port"
      * @param ?HttpClientInterface $siteClient the client that talks to the site's own origin, when it
      *                                          must not be $client (the remote client's wrapper)
@@ -49,11 +51,13 @@ final class LocalOnlyHttpClient implements HttpClientInterface, ResetInterface
         $this->madeBy = new \WeakMap();
     }
 
+    /** The wrapper for the site's own client, which may reach only the site's origin and the allowed ones. */
     public static function forSite(HttpClientInterface $siteClient, BootConfig $config): self
     {
         return new self($siteClient, 'site', self::siteOrigins($config));
     }
 
+    /** The wrapper for the remote client, which sends the site's own origin through the site's client because the remote client refuses loopback addresses. */
     public static function forRemote(HttpClientInterface $remoteClient, HttpClientInterface $siteClient, BootConfig $config): self
     {
         return new self($remoteClient, 'remote', self::siteOrigins($config), $siteClient);
@@ -78,7 +82,7 @@ final class LocalOnlyHttpClient implements HttpClientInterface, ResetInterface
     /**
      * The origins IDNO_TEST_HTTP_ALLOW lists (comma-separated host:port), lower case.
      *
-     * @return list<string>
+     * @return list<string> the allowed origins as lower-case "host:port", empty when the variable is unset
      */
     private static function allowListed(): array
     {
@@ -183,6 +187,8 @@ final class LocalOnlyHttpClient implements HttpClientInterface, ResetInterface
     }
 
     /**
+     * Refuses a URL whose origin is not the site's own, an alias of it or an allowed one, and picks the inner client for one that is.
+     *
      * @return array{string, HttpClientInterface} the URL's origin and the inner client for it
      */
     private function admit(string $url): array
@@ -201,6 +207,7 @@ final class LocalOnlyHttpClient implements HttpClientInterface, ResetInterface
         return [$origin, $this->siteClient !== null && $own ? $this->siteClient : $this->client];
     }
 
+    /** Turns a redirect's Location value (absolute, scheme-relative, absolute-path or relative) into an absolute URL against the address it came from. */
     private static function resolve(string $base, string $location): string
     {
         if (preg_match('#^[a-z][a-z0-9+.-]*:#i', $location) === 1) {
@@ -227,7 +234,7 @@ final class LocalOnlyHttpClient implements HttpClientInterface, ResetInterface
      * @param array<array-key, mixed> $headers option-style headers: "Name: value" lines or name => value
      * @param list<string> $names lower-case names to drop
      *
-     * @return array<array-key, mixed>
+     * @return array<array-key, mixed> the headers that are left, in the form they came in
      */
     private static function withoutHeaders(array $headers, array $names): array
     {
@@ -242,6 +249,7 @@ final class LocalOnlyHttpClient implements HttpClientInterface, ResetInterface
         return $kept;
     }
 
+    /** Streams the responses through the inner client that made them; responses made by different clients cannot be streamed together. */
     public function stream(ResponseInterface|iterable $responses, ?float $timeout = null): ResponseStreamInterface
     {
         $responses = $responses instanceof ResponseInterface ? [$responses] : (is_array($responses) ? $responses : iterator_to_array($responses, false));
@@ -258,6 +266,7 @@ final class LocalOnlyHttpClient implements HttpClientInterface, ResetInterface
         return ($client ?? $this->client)->stream($responses, $timeout);
     }
 
+    /** A copy of the wrapper whose inner clients carry the options. */
     public function withOptions(array $options): static
     {
         return new self(
@@ -269,6 +278,7 @@ final class LocalOnlyHttpClient implements HttpClientInterface, ResetInterface
         );
     }
 
+    /** Resets the inner clients that can be reset. */
     public function reset(): void
     {
         foreach ([$this->client, $this->siteClient] as $client) {

@@ -14,6 +14,9 @@ namespace Tests\Core {
     {
         private $previousPage;
 
+        /**
+         * Keeps the current page and replaces it with a bare one, because the link template asks the current page whether the request is an XHR one.
+         */
         protected function setUp(): void
         {
             parent::setUp();
@@ -21,6 +24,7 @@ namespace Tests\Core {
             Idno::site()->setCurrentPage(new \Idno\Legacy\BarePage()); // the link template asks whether the page is an XHR one
         }
 
+        /** Puts the saved page back. */
         protected function tearDown(): void
         {
             Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Legacy\BarePage());

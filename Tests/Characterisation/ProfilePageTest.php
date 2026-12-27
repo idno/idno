@@ -31,6 +31,7 @@ final class ProfilePageTest extends ProfileSiteCase
     /** The file the statements of a request are written to, for the class's second server. */
     private static string $statementLog = '';
 
+    /** Deletes the file the second server wrote statements to. */
     public static function tearDownAfterClass(): void
     {
         try {
@@ -43,12 +44,16 @@ final class ProfilePageTest extends ProfileSiteCase
         }
     }
 
+    /** Seeds the members and posts the tests read, once for the class. */
     protected function seedSharedSite(): void
     {
         $this->seedProfiles();
     }
 
-    /** A post the viewer may not read that one form of the profile gave away (the feed, the Markdown, the data) would be published to whoever asked that way. */
+    /**
+     * A post the viewer may not read that one form of the profile gave away (the feed, the Markdown, the data) would be published to whoever
+     * asked that way.
+     */
     public function testAProfileShowsEachViewerThePostsTheyMayReadAndNoDraft(): void
     {
         foreach (['visitor', 'member', 'owner', 'admin'] as $viewer) {

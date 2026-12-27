@@ -7,6 +7,7 @@ namespace Tests\Unit\Plugins\Video;
 use IdnoPlugins\Video\Service\VideoSettings;
 use PHPUnit\Framework\TestCase;
 
+/** The Video plugin's list of blocked hosts is cleaned into lower-case host names. */
 final class VideoSettingsTest extends TestCase
 {
     // Catches: an administrator's blocked-hosts list (typed, pasted as addresses, or fixed in configuration as one string) keeping junk, address literals or

@@ -19,16 +19,19 @@ use Symfony\Component\Messenger\Transport\Serialization\PhpSerializer;
  */
 final class FailedRetryGuardTest extends TestCase
 {
+    /** The site's database connection. */
     private function connection(): Connection
     {
         return Idno::container()->get('database_connection');
     }
 
+    /** Empties the failure transport, so each test starts with no failed events. */
     protected function setUp(): void
     {
         $this->connection()->executeStatement("delete from idno_messages where queue_name = 'failed'");
     }
 
+    /** Empties the failure transport again, so no failed event outlives the test. */
     protected function tearDown(): void
     {
         $this->connection()->executeStatement("delete from idno_messages where queue_name = 'failed'");
@@ -47,9 +50,12 @@ final class FailedRetryGuardTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $env
+     * Runs bin/console in a separate process against the rig's site.
      *
-     * @return array{0: int, 1: string, 2: string}
+     * @param list<string> $arguments the command and its arguments
+     * @param array<string, string> $env environment variables that replace the test defaults of the same name and add to them
+     *
+     * @return array{0: int, 1: string, 2: string} the exit status, what the process wrote to standard output and what it wrote to standard error
      */
     private function console(array $arguments, array $env = []): array
     {
@@ -70,6 +76,7 @@ final class FailedRetryGuardTest extends TestCase
         return [proc_close($process), $stdout, $stderr];
     }
 
+    /** How many events wait on the failure transport. */
     private function rows(): int
     {
         return (int) $this->connection()->fetchOne("select count(*) from idno_messages where queue_name = 'failed'");

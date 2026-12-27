@@ -8,16 +8,22 @@ use Idno\Templating\TemplateCascade;
 use Idno\Templating\TemplateLocator;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Which file a template name resolves to across the directories of the cascade: type before directory before format, the fallback types,
+ * Twig and PHP files, names that name no type, and a bounded memo of answers.
+ */
 final class TemplateLocatorTest extends TestCase
 {
     private string $root;
 
+    /** Makes a temporary root directory for the test's template directories. */
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/idno-locator-' . bin2hex(random_bytes(6));
         mkdir($this->root, 0700, true);
     }
 
+    /** Removes the temporary root directory and everything in it. */
     protected function tearDown(): void
     {
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
@@ -27,6 +33,7 @@ final class TemplateLocatorTest extends TestCase
         rmdir($this->root);
     }
 
+    /** Makes a template directory under the root, with the PHP templates named (a bare directory when none), and returns its path. */
     private function base(string $name, string ...$templates): string
     {
         foreach ($templates as $template) {
@@ -99,6 +106,7 @@ final class TemplateLocatorTest extends TestCase
         $this->assertSame($core, (new TemplateLocator($cascade))->locate('x', 'default')?->base);
     }
 
+    /** Makes a template directory under the root with files of the given names (their extension included), and returns its path. */
     private function twigBase(string $name, string ...$templates): string
     {
         foreach ($templates as $template) {
@@ -287,7 +295,9 @@ final class TemplateLocatorTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Template names that start with a slash or hold a double slash.
+     *
+     * @return array<string, array{string}> each name by what is odd about it
      */
     public static function slashNames(): array
     {
@@ -295,6 +305,8 @@ final class TemplateLocatorTest extends TestCase
     }
 
     /**
+     * A name with a leading or doubled slash is found only as a PHP template, as the Twig loader would refuse it.
+     *
      * @dataProvider slashNames
      */
     public function testANameWithALeadingOrDoubledSlashIsAPhpNameOnly(string $name): void

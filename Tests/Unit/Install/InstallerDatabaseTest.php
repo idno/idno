@@ -18,6 +18,7 @@ final class InstallerDatabaseTest extends TestCase
 {
     private string $root = '';
 
+    /** Skips the test when SQLite is missing, and makes a temporary installer root holding a copy of the configuration template. */
     protected function setUp(): void
     {
         if (!extension_loaded('pdo_sqlite')) {
@@ -28,11 +29,17 @@ final class InstallerDatabaseTest extends TestCase
         copy(dirname(__DIR__, 3) . '/warmup/webserver-configs/config.ini.template', $this->root . '/warmup/webserver-configs/config.ini.template');
     }
 
+    /** Deletes the temporary installer root. */
     protected function tearDown(): void
     {
         self::remove($this->root);
     }
 
+    /**
+     * Delete a file, or a folder and everything in it, making a folder writable first.
+     *
+     * @param string $path the file or folder to delete
+     */
     private static function remove(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {
@@ -48,6 +55,11 @@ final class InstallerDatabaseTest extends TestCase
         }
     }
 
+    /**
+     * An installer rooted in the temporary folder.
+     *
+     * @param bool $sqliteLoaded whether the installer should see SQLite as available
+     */
     private function installer(bool $sqliteLoaded = true): InstallerUnderTest
     {
         return new InstallerUnderTest($this->root, $sqliteLoaded);
@@ -154,7 +166,9 @@ final class InstallerDatabaseTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Cases of SQLite paths the installer refuses: not ending in `.sqlite`, ending in a script suffix, naming a directory or holding a space or a way out of the site.
+     *
+     * @return array<string, array{string}> the case's name and the path
      */
     public static function refusedSqlitePaths(): array
     {
@@ -229,7 +243,10 @@ final class InstallerDatabaseTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Cases of values that would break out of a line of the configuration file if written unquoted: quotes, line breaks, `=`, `#`, `;`, brackets,
+     * ini keywords such as `on` and `null`, control characters and `%name%` placeholders.
+     *
+     * @return array<string, array{string}> a name made from the value, and the value
      */
     public static function hostileValues(): array
     {
@@ -356,7 +373,9 @@ final class InstallerDatabaseTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, string}>
+     * Cases of what a person types for the database: the typed text and the type it is read as (`sqlite` or `mysql`).
+     *
+     * @return array<string, array{string, string}> the case's name, the typed text and the expected type
      */
     public static function databaseNames(): array
     {
@@ -375,6 +394,8 @@ final class InstallerDatabaseTest extends TestCase
     }
 
     /**
+     * The typed database name is read as SQLite or MySQL whatever its case or spacing, and anything unknown is MySQL.
+     *
      * @dataProvider databaseNames
      */
     public function testTheDatabaseTypeIsReadFromWhatTheUserTyped(string $typed, string $expected): void
@@ -397,7 +418,9 @@ final class InstallerDatabaseTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Cases of ways to type MongoDB.
+     *
+     * @return array<string, array{string}> the case's name and the typed text
      */
     public static function mongoNames(): array
     {

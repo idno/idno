@@ -13,6 +13,7 @@ namespace Tests\Queue;
  */
 class QueueSettingSiteTest extends AsyncSiteTestCase
 {
+    /** Whether the site's queue is expected to be the asynchronous one; a subclass that tests the other setting says false. */
     protected function expectsAsynchronousQueue(): bool
     {
         return true;

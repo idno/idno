@@ -31,12 +31,15 @@ final class TransportTest extends TestCase
 {
     use PrivateQueueDatabase;
 
+    /** Removes the private database the test made. */
     protected function tearDown(): void
     {
         $this->releaseDatabase();
     }
 
     /**
+     * The migration creates the table the transport expects.
+     *
      * @dataProvider engines
      */
     public function testTheMigrationCreatesTheTableTheTransportExpects(string $engine): void
@@ -59,6 +62,8 @@ final class TransportTest extends TestCase
     }
 
     /**
+     * Nothing the transport does creates or changes the schema.
+     *
      * @dataProvider engines
      */
     public function testNothingTheTransportDoesCreatesOrChangesSchema(string $engine): void
@@ -76,6 +81,8 @@ final class TransportTest extends TestCase
     }
 
     /**
+     * Without the table the transport fails instead of creating it.
+     *
      * @dataProvider engines
      */
     public function testWithoutTheTableTheTransportFailsInsteadOfCreatingIt(string $engine): void
@@ -94,6 +101,8 @@ final class TransportTest extends TestCase
     }
 
     /**
+     * A message keeps its data, including an entity, through the transport.
+     *
      * @dataProvider engines
      */
     public function testAMessageKeepsItsDataIncludingAnEntity(string $engine): void
@@ -116,6 +125,8 @@ final class TransportTest extends TestCase
     }
 
     /**
+     * Two consumers working at once never handle one message twice.
+     *
      * @dataProvider engines
      */
     public function testTwoConsumersNeverHandleOneMessageTwice(string $engine): void
@@ -175,10 +186,10 @@ final class TransportTest extends TestCase
      * Reads the consumers' output without blocking, until both have ended or the deadline passes (then
      * they are terminated and the test fails).
      *
-     * @param array<int, resource>             $processes
-     * @param array<int, array<int, resource>> $pipes
+     * @param array<int, resource>             $processes The consumer processes, by number.
+     * @param array<int, array<int, resource>> $pipes     Each consumer's pipes, by the same number (1 is its output, 2 its errors).
      *
-     * @return array<int, array{exit: int, handled: int, stderr: string}>
+     * @return array<int, array{exit: int, handled: int, stderr: string}> For each consumer: its exit code, how many messages it handled, and what it wrote to stderr.
      */
     private function collect(array $processes, array $pipes): array
     {
@@ -227,6 +238,8 @@ final class TransportTest extends TestCase
     }
 
     /**
+     * A message whose handler fails goes to the failure transport once and is not retried.
+     *
      * @dataProvider engines
      */
     public function testAFailedMessageGoesToTheFailureTransportOnceAndIsNotRetried(string $engine): void
@@ -284,6 +297,8 @@ final class TransportTest extends TestCase
     }
 
     /**
+     * An event run as a user who no longer exists fails once, and the next event is handled.
+     *
      * @dataProvider engines
      */
     public function testAnEventForAUserThatNoLongerExistsFailsOnceAndTheNextIsHandled(string $engine): void
@@ -305,6 +320,8 @@ final class TransportTest extends TestCase
     }
 
     /**
+     * The queue table cannot be reached through the record store.
+     *
      * @dataProvider engines
      */
     public function testTheTableIsNotACollection(string $engine): void
@@ -319,6 +336,7 @@ final class TransportTest extends TestCase
         $this->assertSame(1, (int) $connection->fetchOne('select count(*) from ' . MessengerRig::TABLE), 'the store wrote nothing to it');
     }
 
+    /** Builds the dispatcher a worker runs with: failed messages go to the failure transport, and the worker stops after two idle checks. */
     private function dispatcher(\Symfony\Component\Messenger\Transport\TransportInterface $main, \Symfony\Component\Messenger\Transport\TransportInterface $failed): EventDispatcher
     {
         $dispatcher = new EventDispatcher();
@@ -335,6 +353,7 @@ final class TransportTest extends TestCase
         return $dispatcher;
     }
 
+    /** Runs the worker until it finds nothing to do. */
     private function runUntilIdle(Worker $worker): void
     {
         $worker->run(['sleep' => 1000]);

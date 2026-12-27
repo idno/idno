@@ -44,39 +44,63 @@ final class ExceptionTestDrawer implements PageDrawer
     /** @var list<string> */
     public array $templates = [];
 
+    /**
+     * Keeps the log it writes to.
+     */
     public function __construct(private readonly \ArrayObject $calls)
     {
     }
 
+    /**
+     * Always the default template type.
+     */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /**
+     * The request is not an API request.
+     */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /**
+     * Does nothing: there is no session to close.
+     */
     public function finishSession(): void
     {
     }
 
+    /**
+     * Has no trace to forward.
+     */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /**
+     * A fixed address for the page being drawn.
+     */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /**
+     * Returns the address unchanged.
+     */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /**
+     * Records the template drawn, and fails as the test sets: with an error, or with an exception.
+     */
     public function drawTemplate(string $name, array $vars): string
     {
         $this->calls[] = 'draw ' . $name;
@@ -91,6 +115,9 @@ final class ExceptionTestDrawer implements PageDrawer
         return '<' . $name . '>';
     }
 
+    /**
+     * Records the page drawn and its status, and returns a page made of its title and body.
+     */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         $this->calls[] = 'page ' . $status;
@@ -108,41 +135,68 @@ final class ExceptionTestLifecycle implements PageLifecycle
     /** @var list<\Throwable> */
     public array $reported = [];
 
+    /**
+     * Keeps the log it writes to.
+     */
     public function __construct(private readonly \ArrayObject $calls)
     {
     }
 
+    /**
+     * Does nothing.
+     */
     public function beginStatelessRequest(PageContext $context): void
     {
     }
 
+    /**
+     * Does nothing.
+     */
     public function begin(PageContext $context): void
     {
     }
 
+    /**
+     * The request is not an API request.
+     */
     public function refusesApiRequest(PageContext $context): bool
     {
         return false;
     }
 
+    /**
+     * Everyone may view the page.
+     */
     public function mayView(PageContext $context): bool
     {
         return true;
     }
 
+    /**
+     * Does nothing.
+     */
     public function enter(PageContext $context): void
     {
     }
 
+    /**
+     * Does nothing.
+     */
     public function detectTemplateType(PageContext $context): void
     {
     }
 
+    /**
+     * No extra headers.
+     */
     public function standardHeaders(): array
     {
         return [];
     }
 
+    /**
+     * Records the exception reported, in the shared log.
+     */
     public function reportException(\Throwable $e): void
     {
         $this->calls[] = 'report ' . $e->getMessage();
@@ -170,12 +224,20 @@ final class PageExceptionListenerTest extends TestCase
     /** @var \Psr\Log\AbstractLogger&object{lines: list<string>} */
     private \Psr\Log\AbstractLogger $logger;
 
+    /**
+     * Gives each test a fresh drawer, lifecycle, logger and counters.
+     */
     protected function setUp(): void
     {
         $this->logger = new class extends \Psr\Log\AbstractLogger {
             /** @var list<string> */
             public array $lines = [];
 
+            /**
+             * Keeps the level and message of each line.
+             *
+             * @param mixed $level The log level
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->lines[] = $level . ': ' . $message;
@@ -188,14 +250,30 @@ final class PageExceptionListenerTest extends TestCase
         $this->lifecycleFetched = 0;
     }
 
+    /**
+     * Builds the listener over a kernel that says whether the legacy application is booted, counting how often the renderer and the lifecycle are fetched.
+     *
+     * @param bool $legacyBooted What the kernel says about the legacy application being booted
+     */
     private function listener(bool $legacyBooted = true): PageExceptionListener
     {
         $kernel = new class('test', true, false, $legacyBooted) extends Kernel {
+            /**
+             * Builds a kernel that does not boot the legacy application and answers the given legacy state.
+             *
+             * @param string $environment The kernel's environment
+             * @param bool $debug Whether the kernel runs in debug mode
+             * @param bool $bootLegacy Whether the kernel boots the legacy application
+             * @param bool $legacyIsBooted What the kernel says about the legacy application being booted
+             */
             public function __construct(string $environment, bool $debug, bool $bootLegacy, private readonly bool $legacyIsBooted)
             {
                 parent::__construct($environment, $debug, $bootLegacy);
             }
 
+            /**
+             * Whether the legacy application is booted, as the test says.
+             */
             public function legacyBooted(): bool
             {
                 return $this->legacyIsBooted;
@@ -208,11 +286,17 @@ final class PageExceptionListenerTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /**
+             * Always English.
+             */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /**
+             * Marks the text as translated by wrapping it in `T(...)`.
+             */
             public function translate(string $text, array $subs = []): string
             {
                 return 'T(' . $text . ')';
@@ -238,6 +322,13 @@ final class PageExceptionListenerTest extends TestCase
         );
     }
 
+    /**
+     * An exception event for a request to /x, with the site page attached unless the request is not one.
+     *
+     * @param \Throwable $e The exception thrown
+     * @param bool $sitePage Whether the request is a site page's, with its context attached
+     * @param int $type The kind of request: the main one or a sub request
+     */
     private function event(\Throwable $e, bool $sitePage = true, int $type = HttpKernelInterface::MAIN_REQUEST): ExceptionEvent
     {
         $request = Request::create('/x');

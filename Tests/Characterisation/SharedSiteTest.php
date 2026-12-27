@@ -16,6 +16,7 @@ final class SharedSiteTest extends PrivateSiteTestCase
 {
     protected const SHARED_SITE = true;
 
+    /** Adds the member the tests of the class share. */
     protected function seedSharedSite(): void
     {
         $this->addUser('ada', 'correct-horse-battery-9', null, true);
@@ -35,7 +36,7 @@ final class SharedSiteTest extends PrivateSiteTestCase
     /**
      * @depends testTheFirstTestStartsTheSite
      *
-     * @param array{0: string, 1: string, 2: string} $first
+     * @param array{0: string, 1: string, 2: string} $first What the first test returned: the site's address, what `_test/server` answered, and a marker file in the site's directory.
      */
     public function testTheSecondTestUsesTheSameSite(array $first): void
     {

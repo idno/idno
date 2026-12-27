@@ -19,6 +19,7 @@ final class AbandonedMessagesTest extends TestCase
 {
     use PrivateQueueDatabase;
 
+    /** Close the database the test opened. */
     protected function tearDown(): void
     {
         $this->releaseDatabase();
@@ -34,6 +35,7 @@ final class AbandonedMessagesTest extends TestCase
         );
     }
 
+    /** Put a message on the queue and return its id. */
     private function send(string $queue = 'idno'): int
     {
         $stamp = MessengerRig::transport($this->connection, $queue)->send(new Envelope(new QueuedEvent($queue, 'e', [], null)))
@@ -43,6 +45,8 @@ final class AbandonedMessagesTest extends TestCase
     }
 
     /**
+     * A message a worker took and never finished stays in the table and no worker is given it again.
+     *
      * @dataProvider engines
      */
     public function testAMessageTakenTwoHoursAgoIsNotReceivedAgain(string $engine): void
@@ -58,6 +62,8 @@ final class AbandonedMessagesTest extends TestCase
     }
 
     /**
+     * Only messages taken long enough ago, in the asked queue, are counted and listed.
+     *
      * @dataProvider engines
      */
     public function testItCountsAndListsOnlyWhatIsOldEnoughInThatQueue(string $engine): void
@@ -84,6 +90,8 @@ final class AbandonedMessagesTest extends TestCase
     }
 
     /**
+     * A listing of abandoned messages stops at a hundred, while the count is of all.
+     *
      * @dataProvider engines
      */
     public function testItListsAtMostAHundred(string $engine): void
@@ -100,6 +108,8 @@ final class AbandonedMessagesTest extends TestCase
     }
 
     /**
+     * Requeuing makes the abandoned messages of the queue available to a worker again, and no others.
+     *
      * @dataProvider engines
      */
     public function testRequeueMakesExactlyThoseMessagesAvailableAgain(string $engine): void
@@ -126,6 +136,8 @@ final class AbandonedMessagesTest extends TestCase
     }
 
     /**
+     * Counting, listing and requeuing refuse an age of under a minute.
+     *
      * @dataProvider engines
      */
     public function testAnAgeBelowAMinuteIsRefusedBecauseALiveWorkerHoldsItsMessageThatLong(string $engine): void

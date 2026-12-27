@@ -13,12 +13,14 @@ use Tests\Support\PrivateSiteTestCase;
  */
 final class PrivateSiteTest extends PrivateSiteTestCase
 {
+    /** Starts the test site as a private (walled garden) site, except for the control test that names a public site. */
     protected function siteEnvironment(): array
     {
         // (read when the site starts, before the test body runs: the control test names itself)
         return str_contains($this->getName(false), 'PublicSite') ? [] : ['IDNO_WALLED_GARDEN' => '1'];
     }
 
+    /** Registers a member and stores an AT Protocol session with a DID for them, as if they had connected an account. */
     private function connectedMember(): void
     {
         $this->registerUser('alice');

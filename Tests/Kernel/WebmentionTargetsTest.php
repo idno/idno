@@ -40,11 +40,13 @@ use Tests\Fixtures\WebmentionReceiverProbe;
  */
 final class WebmentionTargetsTest extends TestCase
 {
+    /** The webmention target resolver of the site. */
     private function targets(): WebmentionTargets
     {
         return Idno::container()->get(WebmentionTargets::class);
     }
 
+    /** The site's address. */
     private function base(): string
     {
         return Idno::site()->config()->getURL();
@@ -65,7 +67,10 @@ final class WebmentionTargetsTest extends TestCase
     }
 
     /**
-     * @return array{page: string, route: string, arguments: list<string>}|null
+     * A target as plain values, for comparing.
+     *
+     * @param WebmentionTarget|null $target the target the resolver found, or null for none
+     * @return array{page: string, route: string, arguments: list<string>}|null the page, the route and the arguments, or null when there was no target
      */
     private function answer(?WebmentionTarget $target): ?array
     {
@@ -207,7 +212,7 @@ final class WebmentionTargetsTest extends TestCase
      * The addresses of the booted site: a sample of every pattern of its legacy route table, every content type's own permalink (an entity with a fixed id and slug, as it
      * prints its address), its annotations, and the static page.
      *
-     * @return list<string>
+     * @return list<string> the paths, each starting with a slash
      */
     private function addresses(): array
     {
@@ -239,7 +244,8 @@ final class WebmentionTargetsTest extends TestCase
      * Each address, and the spellings of it a sender may use: a trailing slash added or taken off, a query string, a fragment, a percent-encoded character in the last
      * segment (both cases of the hex digits), and `.md`.
      *
-     * @return list<string>
+     * @param string $path the path of an address of the site
+     * @return list<string> the spellings, the path itself among them
      */
     private static function spellingsOf(string $path): array
     {
@@ -252,7 +258,8 @@ final class WebmentionTargetsTest extends TestCase
      * What the route table holds for the path of the address: the first registered pattern that matches it, and the class it names. The table is asked only
      * for an address no route of the site's takes (the fallback's): a controller's route comes first.
      *
-     * @return array{class: class-string, arguments: list<string>}|null
+     * @param string $address the address of a page of the site
+     * @return array{class: class-string, arguments: list<string>}|null the page class and its arguments, or null when no pattern matches or a route of the router takes the address
      */
     private function legacyLookup(string $address): ?array
     {
@@ -416,6 +423,11 @@ final class WebmentionTargetsTest extends TestCase
             /** @var list<array{0: mixed, 1: string}> */
             public array $lines = [];
 
+            /**
+             * Keeps the lines as the level and the message.
+             *
+             * @param mixed $level the level the line was logged at
+             */
             public function log($level, \Stringable|string $message, array $context = []): void
             {
                 $this->lines[] = [$level, (string) $message];
@@ -441,6 +453,11 @@ final class WebmentionTargetsTest extends TestCase
         $logger = new class extends AbstractLogger {
             public int $count = 0;
 
+            /**
+             * Counts the lines.
+             *
+             * @param mixed $level the level the line was logged at
+             */
             public function log($level, \Stringable|string $message, array $context = []): void
             {
                 ++$this->count;
@@ -475,33 +492,46 @@ final class WebmentionTargetsTest extends TestCase
         $this->assertSame($current, Idno::site()->currentPage());
     }
 
+    /**
+     * A router that answers every match with the given result and keeps the real router's context and address generation.
+     *
+     * @param array<string, mixed> $match the result every `match()` returns
+     * @param RouteCollection|null $routes the routes it reports; none when null
+     * @return RouterInterface the router
+     */
     private function stubRouter(array $match, ?RouteCollection $routes = null): RouterInterface
     {
         return new class(Idno::container()->get('router'), $match, $routes ?? new RouteCollection()) implements RouterInterface {
+            /** Takes the real router, the fixed match and the routes. */
             public function __construct(private readonly RouterInterface $router, private readonly array $match, private readonly RouteCollection $routes)
             {
             }
 
+            /** Passed on to the real router. */
             public function setContext(RequestContext $context): void
             {
                 $this->router->setContext($context);
             }
 
+            /** Taken from the real router. */
             public function getContext(): RequestContext
             {
                 return $this->router->getContext();
             }
 
+            /** The routes given to the stub. */
             public function getRouteCollection(): RouteCollection
             {
                 return $this->routes;
             }
 
+            /** Passed on to the real router. */
             public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
             {
                 return $this->router->generate($name, $parameters, $referenceType);
             }
 
+            /** The fixed match, whatever the path. */
             public function match(string $pathinfo): array
             {
                 return $this->match;
@@ -516,16 +546,19 @@ final class WebmentionTargetsTest extends TestCase
         $routes->add('idno_stub', new Route('/{lead}stub/{second}/{first}{slash}', ['lead' => '', 'slash' => '']));
         $router = $this->stubRouter(['lead' => '', 'slash' => '', 'first' => 'one', 'second' => 'two', '_route' => 'idno_stub', '_controller' => SitePageFixtureController::class . '::state'], $routes);
         $receiver = new class implements ReceivesWebmentions {
+            /** Says every route takes webmentions. */
             public function receivesFor(string $route): bool
             {
                 return true;
             }
 
+            /** Accepts every route and arguments. */
             public function accepts(string $route, array $arguments): bool
             {
                 return true;
             }
 
+            /** Takes every mention. */
             public function receiveWebmention(string $route, array $arguments, ReceivedWebmention $mention): bool
             {
                 return true;
@@ -562,30 +595,36 @@ final class WebmentionTargetsTest extends TestCase
         $real = Idno::container()->get('router');
         $before = $this->contextOf($real->getContext());
         $throwing = new class($real) implements RouterInterface {
+            /** Takes the real router. */
             public function __construct(private readonly RouterInterface $router)
             {
             }
 
+            /** Passed on to the real router. */
             public function setContext(RequestContext $context): void
             {
                 $this->router->setContext($context);
             }
 
+            /** Taken from the real router. */
             public function getContext(): RequestContext
             {
                 return $this->router->getContext();
             }
 
+            /** Taken from the real router. */
             public function getRouteCollection(): \Symfony\Component\Routing\RouteCollection
             {
                 return $this->router->getRouteCollection();
             }
 
+            /** Passed on to the real router. */
             public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
             {
                 return $this->router->generate($name, $parameters, $referenceType);
             }
 
+            /** Fails, as a router that broke while matching would. */
             public function match(string $pathinfo): array
             {
                 throw new \RuntimeException('the router broke');
@@ -603,13 +642,26 @@ final class WebmentionTargetsTest extends TestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * The values of a router context that a request changes, for comparing before and after.
+     *
+     * @param RequestContext $context the router's context
+     * @return array<string, mixed> its base URL, path, method, host, scheme, ports, query string and parameters
      */
     private function contextOf(RequestContext $context): array
     {
         return [$context->getBaseUrl(), $context->getPathInfo(), $context->getMethod(), $context->getHost(), $context->getScheme(), $context->getHttpPort(), $context->getHttpsPort(), $context->getQueryString(), $context->getParameters()];
     }
 
+    /**
+     * Build a target resolver around the given parts, with the site's own for any left out.
+     *
+     * @param string|null $siteUrl the configured address of the site; null for a site with no `url` setting
+     * @param RouterInterface|null $router the router to ask; the site's when null
+     * @param string $detected the address the site detected for itself
+     * @param LoggerInterface|null $logger the logger the resolver warns through; none logs nothing when null
+     * @param ContainerInterface|null $receivers the services that receive mentions for a page; the home page and the permalink when null
+     * @return LegacyWebmentionTargets the resolver
+     */
     private function resolverFor(?string $siteUrl, ?RouterInterface $router = null, string $detected = '/', ?LoggerInterface $logger = null, ?ContainerInterface $receivers = null): LegacyWebmentionTargets
     {
         $facts = $this->createStub(SiteFacts::class);
@@ -635,9 +687,13 @@ final class WebmentionTargetsTest extends TestCase
     // ------------------------------------------------------------------ a site configured another way, in a process of its own
 
     /**
-     * @param list<string> $targets
+     * Resolve addresses in a PHP process that boots a site configured another way.
      *
-     * @return array<string, array<string, mixed>|null>
+     * @param string $mode how the script configures the site, such as `subdirectory`
+     * @param string $url the address the site is configured with
+     * @param list<string> $targets the addresses to resolve
+     *
+     * @return array<string, array<string, mixed>|null> for each address, what the resolver found (page, route, arguments), or null for none
      */
     private function resolveInAProcess(string $mode, string $url, array $targets): array
     {

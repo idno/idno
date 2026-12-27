@@ -52,6 +52,11 @@ $connection = DriverManager::getConnection($params, $configuration);
 $busy = new class extends AbstractLogger {
     public int $count = 0;
 
+    /**
+     * Counts each line logged: the transport logs one each time it finds the database busy.
+     *
+     * @param mixed $level The severity of the line (a PSR-3 level name).
+     */
     public function log($level, string|\Stringable $message, array $context = []): void
     {
         ++$this->count;

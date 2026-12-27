@@ -66,9 +66,9 @@ final class RoutedActions
     /**
      * What the list file says is wrong: an action that is not listed, a listed one that is gone or whose class differs.
      *
-     * @param array<string, array{action: string, class: string}> $listed
+     * @param array<string, array{action: string, class: string}> $listed The routed actions the list file names, by route: the action and the class it is served as.
      *
-     * @return list<string>
+     * @return list<string> One sentence for each thing that is wrong; empty when the list is right.
      */
     public static function listViolations(array $listed): array
     {
@@ -104,7 +104,7 @@ final class RoutedActions
      * @param list<string> $directories under the project
      * @param string       $needle      a word the file must hold to be loaded
      *
-     * @return list<class-string>
+     * @return list<class-string> The classes declared in the files that hold the needle.
      */
     private static function classesIn(array $directories, string $needle): array
     {

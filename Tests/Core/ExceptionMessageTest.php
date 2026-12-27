@@ -18,12 +18,14 @@ namespace Tests\Core {
         /// The site's debug setting, to restore after each test
         private $debug;
 
+        /** Turns debug off, so that a technical message is hidden from the visitor. */
         protected function setUp(): void
         {
             $this->debug = \Idno\Core\Idno::site()->config()->debug;
             \Idno\Core\Idno::site()->config()->debug = false;
         }
 
+        /** Puts back the site's debug setting. */
         protected function tearDown(): void
         {
             \Idno\Core\Idno::site()->config()->debug = $this->debug;
@@ -31,6 +33,8 @@ namespace Tests\Core {
 
         /**
          * What a visitor is shown in place of a technical message.
+         *
+         * @return string the site's fixed "something went wrong" text
          */
         private function fixedText()
         {
@@ -39,6 +43,8 @@ namespace Tests\Core {
 
         /**
          * An exception that a library throws from its own code, with a type that says nothing.
+         *
+         * @return \InvalidArgumentException the exception the library threw
          */
         private static function plainExceptionFromLibrary()
         {
@@ -53,6 +59,8 @@ namespace Tests\Core {
 
         /**
          * Exceptions whose message is written for the visitor.
+         *
+         * @return array<string, array{0: \Throwable}> one case per kind of exception, named by it
          */
         public static function friendlyProvider()
         {
@@ -81,6 +89,8 @@ namespace Tests\Core {
 
         /**
          * Exceptions whose message is a technical one.
+         *
+         * @return array<string, array{0: \Throwable}> one case per kind of exception, named by it
          */
         public static function technicalProvider()
         {
@@ -110,6 +120,8 @@ namespace Tests\Core {
 
         /**
          * @dataProvider friendlyProvider
+         *
+         * @param \Throwable $exception an exception whose message is written for the visitor
          */
         public function testMessageIsFriendlyUnlessTheTypeSaysOtherwise($exception)
         {
@@ -118,6 +130,8 @@ namespace Tests\Core {
 
         /**
          * @dataProvider technicalProvider
+         *
+         * @param \Throwable $exception an exception whose message is a technical one
          */
         public function testMessageIsTechnicalWhenTheTypeSaysSo($exception)
         {
@@ -126,6 +140,8 @@ namespace Tests\Core {
 
         /**
          * @dataProvider friendlyProvider
+         *
+         * @param \Throwable $exception an exception whose message is written for the visitor
          */
         public function testVisitorIsShownAFriendlyMessage($exception)
         {
@@ -134,6 +150,8 @@ namespace Tests\Core {
 
         /**
          * @dataProvider technicalProvider
+         *
+         * @param \Throwable $exception an exception whose message is a technical one
          */
         public function testVisitorIsNotShownATechnicalMessage($exception)
         {
@@ -142,6 +160,8 @@ namespace Tests\Core {
 
         /**
          * @dataProvider technicalProvider
+         *
+         * @param \Throwable $exception an exception whose message is a technical one
          */
         public function testTechnicalMessageIsShownInDebugMode($exception)
         {

@@ -8,6 +8,9 @@ use Idno\Templating\TemplateName;
 use Idno\Templating\TypeChain;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The chain of template types tried for a requested type (for example `modern`, then `default`), and which type names may be selected or asked for.
+ */
 final class TypeChainTest extends TestCase
 {
     public function testAWebPageTriesModernThenDefault(): void
@@ -50,7 +53,9 @@ final class TypeChainTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Names that are not one segment of a template type.
+     *
+     * @return array<string, array{string}> The cases by name: the text that must not be taken as a type.
      */
     public static function notTypes(): array
     {

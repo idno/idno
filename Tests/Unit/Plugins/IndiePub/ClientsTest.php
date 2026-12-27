@@ -7,6 +7,10 @@ namespace Tests\Unit\Plugins\IndiePub;
 use IdnoPlugins\IndiePub\Service\Clients;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The checks the IndieAuth approval makes on the client and the return address before a code or token is sent: both must be plain web addresses of the same
+ * origin, with nothing that a browser and PHP would read as different hosts.
+ */
 final class ClientsTest extends TestCase
 {
     /**
@@ -44,7 +48,7 @@ final class ClientsTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, string}>
+     * @return iterable<string, array{string, string}> Each case: a client address and a return address, where one of them names a different host to a browser than to PHP, or another origin.
      */
     public static function shapesThatNameAnotherHostToDifferentPrograms(): iterable
     {

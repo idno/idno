@@ -15,6 +15,7 @@ final class PermalinkStructuresTest extends PermalinkSiteCase
     /** The slug of the seeded article, which was made on 2 March 2026. */
     private const SLUG = 'a-longer-article-about-templates';
 
+    /** Sets the site's `hub` setting to the address and saves the configuration. */
     private function setHub(string $hub): void
     {
         $this->assertTrue($this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->hub = ' . $this->literal($hub) . '; $config->save(); return true;'));

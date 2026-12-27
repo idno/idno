@@ -5,6 +5,9 @@ namespace Tests\Pages {
     use Idno\Core\Idno;
     use Idno\Core\Webservice;
 
+    /**
+     * The home page loads, an address nobody serves answers 404, and a webmention of the home page is handed to the right page.
+     */
     class HomepageTest extends \Tests\IdnoTestCase
     {
 
@@ -25,6 +28,13 @@ namespace Tests\Pages {
             $this->assertEquals(404, $result['response'], 'Loading a nonexistent resource should result in a 404 error.');
         }
 
+        /**
+         * Delivers a webmention to the home page's receiver, the source page holding an h-entry that mentions the target.
+         *
+         * @param string $source The address of the page that mentions the target.
+         * @param string $target The address that is mentioned.
+         * @return mixed What the home page's receiver answers.
+         */
         private function doWebmentionContent($source, $target)
         {
             $sourceContent = <<<EOD

@@ -35,7 +35,9 @@ abstract class AsyncSiteTestCase extends PrivateSiteTestCase
     /**
      * The requests /_test/sink/<name> recorded since the last call, in order; the sink is emptied.
      *
-     * @return list<array<string, mixed>>
+     * @param string $name The sink's name, from newSink() or any name the test sent requests to.
+     *
+     * @return list<array<string, mixed>> The recorded requests, each with its headers and body, oldest first.
      */
     protected function sink(string $name): array
     {
@@ -92,7 +94,7 @@ abstract class AsyncSiteTestCase extends PrivateSiteTestCase
      * The events waiting in the queue (the messages of the `idno` queue of `idno_messages`, whose rows
      * a worker deletes when it has handled them), oldest first.
      *
-     * @return list<array{id: string, event: string, queue: string, runAsContext: ?string, data: mixed}>
+     * @return list<array{id: string, event: string, queue: string, runAsContext: ?string, data: mixed}> Each event's message id, name, queue, the context it runs as (null for none) and its data.
      */
     protected function queuedEvents(): array
     {
@@ -117,7 +119,7 @@ abstract class AsyncSiteTestCase extends PrivateSiteTestCase
      * The events a worker could not handle (the messages of the `failed` queue), with the error each
      * was kept with.
      *
-     * @return list<array{id: string, event: string, queue: string, runAsContext: ?string, data: mixed, error: string}>
+     * @return list<array{id: string, event: string, queue: string, runAsContext: ?string, data: mixed, error: string}> The same as queuedEvents() gives, plus the message of the error each was kept with (an empty string if none).
      */
     protected function failedEvents(): array
     {
@@ -125,7 +127,11 @@ abstract class AsyncSiteTestCase extends PrivateSiteTestCase
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * The messages of the named queue of `idno_messages`, decoded, oldest first (for the `failed` queue each also carries its error).
+     *
+     * @param string $queueName The queue to read: `idno` for waiting events, `failed` for the ones that failed.
+     *
+     * @return list<array<string, mixed>> Each message's id, event name, queue, run-as context and data (and the error, for the failed queue).
      */
     private function messagesOf(string $queueName): array
     {
@@ -174,9 +180,9 @@ abstract class AsyncSiteTestCase extends PrivateSiteTestCase
      * the URLs the delivered request carried: the post's permalink (the Location of the publish),
      * the activity's `actor`, `object.id` (its UUID replaced by `<uuid>`), `object.url` and the signature's `keyId`.
      *
-     * @param array<string, string> $publishHeaders
+     * @param array<string, string> $publishHeaders Request headers sent with the publish, such as the ones a reverse proxy adds.
      *
-     * @return array{permalink: string, actor: string, objectId: string, objectUrl: string, keyId: string}
+     * @return array{permalink: string, actor: string, objectId: string, objectUrl: string, keyId: string} The post's permalink and the URLs the delivered activity carried.
      */
     protected function deliveredUrls(array $publishHeaders = []): array
     {
@@ -203,6 +209,7 @@ abstract class AsyncSiteTestCase extends PrivateSiteTestCase
         ];
     }
 
+    /** Empties the sinks the test used, if the server still answers, and runs the parent's tear down. */
     protected function tearDown(): void
     {
         try {
@@ -218,6 +225,7 @@ abstract class AsyncSiteTestCase extends PrivateSiteTestCase
         }
     }
 
+    /** The environment variable that makes the site, its web server and its subprocesses use the asynchronous queue. */
     protected function additionalEnvironment(): array
     {
         return ['IDNO_EVENT_QUEUE' => 'AsynchronousQueue'];

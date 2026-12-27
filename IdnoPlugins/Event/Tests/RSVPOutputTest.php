@@ -20,6 +20,9 @@ namespace IdnoPlugins\Event\Tests {
         private $previousTemplateType;
         private $previousPage;
 
+        /**
+         * Makes the Event plugin's templates drawable without enabling the plugin.
+         */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
@@ -27,6 +30,9 @@ namespace IdnoPlugins\Event\Tests {
             \Idno\Core\Bonita\Main::additionalPath(Idno::site()->config()->path . '/IdnoPlugins/Event');
         }
 
+        /**
+         * Remembers the template type and page in use, and signs in as an administrator.
+         */
         public function setUp(): void
         {
             $this->previousTemplateType = Idno::site()->template()->getTemplateType();
@@ -34,6 +40,9 @@ namespace IdnoPlugins\Event\Tests {
             $this->swapUser($this->admin());
         }
 
+        /**
+         * Puts the template type and page back and deletes the entities the test saved.
+         */
         public function tearDown(): void
         {
             Idno::site()->template()->setTemplateType($this->previousTemplateType);
@@ -44,6 +53,9 @@ namespace IdnoPlugins\Event\Tests {
             $this->toDelete = [];
         }
 
+        /**
+         * The template looks an RSVP is drawn in: the default look and the classic one reached through the rss type.
+         */
         public static function lookProvider(): array
         {
             return [
@@ -53,6 +65,9 @@ namespace IdnoPlugins\Event\Tests {
             ];
         }
 
+        /**
+         * Draws the RSVP's entity template in the given template type and returns the markup.
+         */
         private function draw(RSVP $rsvp, string $templateType): string
         {
             $t = Idno::site()->template();
@@ -95,6 +110,9 @@ namespace IdnoPlugins\Event\Tests {
             }
         }
 
+        /**
+         * Every look crossed with RSVPs whose answer or text holds script, handlers or hostile links.
+         */
         public static function hostileProvider(): array
         {
             $cases = [];
@@ -118,6 +136,9 @@ namespace IdnoPlugins\Event\Tests {
          * An RSVP that is already stored with hostile values.
          *
          * @dataProvider hostileProvider
+         * @param string $look The template type to draw in.
+         * @param string $answer The stored RSVP answer.
+         * @param string $body The stored RSVP text.
          */
         public function testStoredRsvpIsDrawnSafely($look, $answer, $body)
         {
@@ -136,6 +157,7 @@ namespace IdnoPlugins\Event\Tests {
 
         /**
          * @dataProvider lookProvider
+         * @param string $look The template type to draw in.
          */
         public function testOrdinaryRsvpIsDrawn($look)
         {
@@ -158,6 +180,7 @@ namespace IdnoPlugins\Event\Tests {
          * quote in an attribute, an address in an alt) must stay what it was.
          *
          * @dataProvider lookProvider
+         * @param string $look The template type to draw in.
          */
         public function testLinkingTheSanitizedBodyAddsNothingToTheMarkup($look)
         {
@@ -180,6 +203,9 @@ namespace IdnoPlugins\Event\Tests {
             $this->assertSame([Idno::site()->config()->getDisplayURL() . 'tag/tag', 'http://ok.example/p'], $links, 'the hashtag and the address in the text are linked, nothing else');
         }
 
+        /**
+         * RSVPs whose answer, text or event address holds hostile markup, for the description feeds are given.
+         */
         public static function hostileDescriptionProvider(): array
         {
             return [
@@ -196,6 +222,9 @@ namespace IdnoPlugins\Event\Tests {
          * getDescription() is the HTML that feeds and other sites are given.
          *
          * @dataProvider hostileDescriptionProvider
+         * @param string $answer The stored RSVP answer.
+         * @param string $body The stored RSVP text.
+         * @param string $inreplyto The stored address of the event.
          */
         public function testDescriptionIsSafeMarkup($answer, $body, $inreplyto)
         {
@@ -225,6 +254,9 @@ namespace IdnoPlugins\Event\Tests {
             );
         }
 
+        /**
+         * Event addresses that are not http or https ones, or that carry markup.
+         */
         public static function hostileEventAddressProvider(): array
         {
             return [
@@ -234,6 +266,9 @@ namespace IdnoPlugins\Event\Tests {
             ];
         }
 
+        /**
+         * Saves a new RSVP from the given form input as the signed-in member and returns it.
+         */
         private function saveFromInput(array $input): RSVP
         {
             $page = new \Idno\Legacy\BarePage();
@@ -252,6 +287,7 @@ namespace IdnoPlugins\Event\Tests {
 
         /**
          * @dataProvider hostileEventAddressProvider
+         * @param string $inreplyto The event address typed into the form.
          */
         public function testEventAddressThatIsNotHttpIsNotStored($inreplyto)
         {

@@ -26,6 +26,8 @@ namespace Tests\Core {
 
         /**
          * The property of the site that holds the current page.
+         *
+         * @return \ReflectionProperty the property, made readable and writable
          */
         private function currentPageProperty()
         {
@@ -35,6 +37,9 @@ namespace Tests\Core {
             return $property;
         }
 
+        /**
+         * Keeps the site's syndication services and current page, and registers a test service for notes whose syndication the test records.
+         */
         protected function setUp(): void
         {
             $this->services = Idno::site()->syndication()->services;
@@ -57,6 +62,9 @@ namespace Tests\Core {
             self::$syndicated = [];
         }
 
+        /**
+         * Puts the syndication services and the current page back, and deletes the notes the test made.
+         */
         protected function tearDown(): void
         {
             Idno::site()->syndication()->services = $this->services;
@@ -72,6 +80,8 @@ namespace Tests\Core {
 
         /**
          * A note that is ready to be published.
+         *
+         * @return \IdnoPlugins\Status\Status a public note with a unique body, not yet saved, deleted when the test ends
          */
         private function note()
         {

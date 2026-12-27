@@ -40,6 +40,7 @@ final class FakeS3
     /** How many keys a listing answers at a time (a longer one is cut and carries a continuation token) */
     public int $pageSize = 1000;
 
+    /** An S3 client whose requests are answered by this fake instead of a network. */
     public function client(): S3Client
     {
         $http = new MockHttpClient(fn (string $method, string $url, array $options) => $this->answer($method, $url, $options));
@@ -50,14 +51,16 @@ final class FakeS3
         ], null, $http);
     }
 
-    /** The requests of one kind, as `METHOD key (range)` lines */
+    /** Every request so far, as a `METHOD key (range)` line each. */
     public function lines(): array
     {
         return array_map(static fn (array $r): string => $r['method'] . ' ' . $r['key'] . ($r['range'] !== null ? ' ' . $r['range'] : ''), $this->requests);
     }
 
     /**
-     * @param array<string, mixed> $options
+     * Records the request and answers it from the objects held: as the real service would, or with the failure `failWith` asks for.
+     *
+     * @param array<string, mixed> $options The options the HTTP client was given for the request (its body and normalized headers).
      */
     private function answer(string $method, string $url, array $options): MockResponse
     {

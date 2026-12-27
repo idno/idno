@@ -17,6 +17,7 @@ final class EntityCanEditByIdTest extends \Tests\IdnoTestCase
 
     private ?User $other = null;
 
+    /** Publishes a post owned by the test member and creates another member who does not own it. */
     public function setUp(): void
     {
         $this->swapUser($this->admin());
@@ -32,6 +33,7 @@ final class EntityCanEditByIdTest extends \Tests\IdnoTestCase
         $this->other->save(true);
     }
 
+    /** Deletes the post and the other member. */
     public function tearDown(): void
     {
         $this->swapUser($this->admin());

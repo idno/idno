@@ -19,6 +19,7 @@ final class ReceivedMessage
 
     public string $body = '';
 
+    /** Reads a raw message: its headers, and for a multipart message each part with its lower-cased content type and decoded body. */
     public static function parse(string $raw): self
     {
         $message = new self();
@@ -57,6 +58,7 @@ final class ReceivedMessage
         return $message;
     }
 
+    /** The value of the first header of that name (case-insensitive), or null when there is none. */
     public function header(string $name): ?string
     {
         foreach ($this->headers as [$headerName, $value]) {
@@ -76,6 +78,7 @@ final class ReceivedMessage
         return array_map(static fn (array $h): string => strtolower($h[0]), $this->headers);
     }
 
+    /** The decoded body of the first part of that content type, or null when there is none. */
     public function part(string $type): ?string
     {
         foreach ($this->parts as $part) {
@@ -88,7 +91,9 @@ final class ReceivedMessage
     }
 
     /**
-     * @return list<array{string, string}>
+     * The headers of a message head, in order, with folded lines joined and encoded words decoded.
+     *
+     * @return list<array{string, string}> each header as its name and its value
      */
     private static function headers(string $head): array
     {

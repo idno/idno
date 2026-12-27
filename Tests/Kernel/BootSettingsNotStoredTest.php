@@ -16,12 +16,14 @@ final class BootSettingsNotStoredTest extends IdnoTestCase
 {
     private array|false $originalRecord = false;
 
+    /** Remembers the stored settings record so tearDown can put it back. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->originalRecord = \Idno\Core\Idno::site()->db()->getAnyRecord('config');
     }
 
+    /** Restores the stored settings record the test found. */
     protected function tearDown(): void
     {
         if ($this->originalRecord) {

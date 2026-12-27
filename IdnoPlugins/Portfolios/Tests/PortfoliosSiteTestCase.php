@@ -20,6 +20,7 @@ abstract class PortfoliosSiteTestCase extends PrivateSiteTestCase
     /** @var array<string, string> handle => session cookie */
     private array $cookies = [];
 
+    /** Forgets the cached sessions and turns the Portfolios plugin on in the test site. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -35,11 +36,13 @@ abstract class PortfoliosSiteTestCase extends PrivateSiteTestCase
         return $this->idOf($handle);
     }
 
+    /** The record id of the member with this handle. */
     protected function idOf(string $handle): string
     {
         return (string) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getID();');
     }
 
+    /** The session cookie of the member, logged in on first use and kept for the rest of the test. */
     protected function cookie(string $handle): string
     {
         return $this->cookies[$handle] ??= $this->loginCookie($handle, self::PASSWORD);
@@ -66,7 +69,7 @@ abstract class PortfoliosSiteTestCase extends PrivateSiteTestCase
      * A portfolio of the member holding these posts, in this order, and its record id. It is published unless it is asked to be a draft. Made as the code
      * makes one, so its slug is what the name gives.
      *
-     * @param list<string> $items
+     * @param list<string> $items the record ids of the posts the portfolio holds, in the order they are shown
      */
     protected function portfolio(string $handle, string $name, array $items = [], bool $draft = false): string
     {
@@ -78,12 +81,17 @@ abstract class PortfoliosSiteTestCase extends PrivateSiteTestCase
         );
     }
 
-    /** @return list<string> the record ids of the posts a portfolio holds, in order */
+    /**
+     * The posts a portfolio holds, read from the stored portfolio.
+     *
+     * @return list<string> the record ids of the posts a portfolio holds, in order
+     */
     protected function items(string $portfolioId): array
     {
         return (array) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Common\Entity::getByID(' . $this->literal($portfolioId) . ')->getItemIds();');
     }
 
+    /** A GET of the path, signed in as the member when a handle is given and as a visitor when it is null. */
     protected function get(string $path, ?string $handle = null): SiteResponse
     {
         return $this->site()->request('GET', $path, $handle === null ? [] : ['Cookie' => $this->cookie($handle)]);
@@ -93,7 +101,7 @@ abstract class PortfoliosSiteTestCase extends PrivateSiteTestCase
      * A POST by the member with the session's form token, read from a page that holds a form (the new-portfolio form, or the form of `$tokenPage` that posts to
      * `$tokenAction`: a member who has all the portfolios they may have is not given the new-portfolio form).
      *
-     * @param array<string, string|list<string>> $fields
+     * @param array<string, string|list<string>> $fields the form fields to send, by name
      */
     protected function submit(string $handle, string $path, array $fields, string $tokenPage = 'portfolio/edit', string $tokenAction = 'portfolio/edit'): SiteResponse
     {

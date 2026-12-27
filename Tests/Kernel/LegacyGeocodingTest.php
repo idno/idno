@@ -18,12 +18,14 @@ final class LegacyGeocodingTest extends TestCase
 
     private mixed $beforeSearch;
 
+    /** Remembers the site's two geocoder settings so a test can change them. */
     protected function setUp(): void
     {
         $this->before = Idno::site()->config()->geocoder_url;
         $this->beforeSearch = Idno::site()->config()->geocoder_search_url;
     }
 
+    /** Puts the two geocoder settings back as they were. */
     protected function tearDown(): void
     {
         Idno::site()->config()->geocoder_url = $this->before;

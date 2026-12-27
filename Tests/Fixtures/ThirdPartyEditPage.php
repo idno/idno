@@ -12,11 +12,13 @@ use Idno\Common\Page;
  */
 class ThirdPartyEditPage extends Page
 {
+    /** Answers a GET with a fixed text that shows this page served it. */
     public function getContent()
     {
         echo 'third-party-edit-page';
     }
 
+    /** Answers a POST with a fixed text that shows this page served it. */
     public function postContent()
     {
         echo 'third-party-edit-page-post';

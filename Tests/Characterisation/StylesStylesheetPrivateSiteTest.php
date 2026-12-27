@@ -16,6 +16,7 @@ final class StylesStylesheetPrivateSiteTest extends PrivateSiteTestCase
 {
     use LogsIn;
 
+    /** Starts the site as a private (walled garden) site. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_WALLED_GARDEN' => '1'];

@@ -36,6 +36,7 @@ final class ArrayInputTest extends SignInSiteCase
         'POST /session/login' => ['email', 'password'],
     ];
 
+    /** The site is seeded without Bob's post of each content type and the notes that go with them, so the site is seeded faster. */
     protected function seedsOwnedPosts(): bool
     {
         return false;

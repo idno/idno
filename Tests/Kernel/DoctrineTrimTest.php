@@ -26,6 +26,7 @@ final class DoctrineTrimTest extends TestCase
 
     private mixed $previousCacheDir = null;
 
+    /** Shuts down the kernel the test booted and removes its temporary cache directory. */
     protected function tearDown(): void
     {
         $this->kernel?->shutdown();
@@ -41,6 +42,7 @@ final class DoctrineTrimTest extends TestCase
         }
     }
 
+    /** Deletes the directory with everything in it. */
     private static function removeDir(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {
@@ -56,13 +58,16 @@ final class DoctrineTrimTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * The kernels to check: the one the tests run in and a production one compiled fresh.
+     *
+     * @return array<string, array{string}> The kernel's environment name (`test` or `prod`) for each case.
      */
     public static function kernels(): array
     {
         return ['test (PHPUnit\'s kernel)' => ['test'], 'prod (freshly compiled)' => ['prod']];
     }
 
+    /** Returns the test kernel of the running tests, or boots a new kernel (without the legacy application) of the environment with a temporary cache directory. */
     private function kernel(string $environment): Kernel
     {
         if ($environment === 'test') {
@@ -81,6 +86,8 @@ final class DoctrineTrimTest extends TestCase
     }
 
     /**
+     * Checks that no `doctrine:` or `dbal:` command is registered in the console, while Symfony's own commands still are.
+     *
      * @dataProvider kernels
      */
     public function testNoDoctrineCommandIsRegistered(string $environment): void
@@ -97,6 +104,8 @@ final class DoctrineTrimTest extends TestCase
     }
 
     /**
+     * Checks that none of the listeners of the request event belongs to Doctrine.
+     *
      * @dataProvider kernels
      */
     public function testNoDoctrineRequestListener(string $environment): void

@@ -25,6 +25,7 @@ final class QueueAdaptersTest extends TestCase
 
     private mixed $previous = false;
 
+    /** Makes the member the queue tests run as. */
     public static function setUpBeforeClass(): void
     {
         $user = new User();
@@ -36,17 +37,20 @@ final class QueueAdaptersTest extends TestCase
         self::$user = $user;
     }
 
+    /** Deletes the member the tests made. */
     public static function tearDownAfterClass(): void
     {
         self::$user?->delete();
         self::$user = null;
     }
 
+    /** Remembers the member who is signed in, so tearDown can put them back. */
     protected function setUp(): void
     {
         $this->previous = Idno::site()->session()->currentUser();
     }
 
+    /** Signs the member out and signs the earlier member back in, if there was one. */
     protected function tearDown(): void
     {
         Idno::site()->session()->logUserOff();
@@ -55,6 +59,7 @@ final class QueueAdaptersTest extends TestCase
         }
     }
 
+    /** The user context the queue's tests use, from the test container. */
     private function context(): UserContext
     {
         $context = Idno::container()->get('idno.test.queue_user_context');

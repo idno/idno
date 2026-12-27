@@ -18,12 +18,18 @@ final class PhotoStoredNameTest extends \Tests\IdnoTestCase
     /** @var list<string> */
     private array $temporary = [];
 
+    /**
+     * Remembers the current page and signs in as an administrator.
+     */
     protected function setUp(): void
     {
         $this->previousPage = Idno::site()->currentPage();
         $this->swapUser($this->admin());
     }
 
+    /**
+     * Puts the page back and deletes the temporary picture files.
+     */
     protected function tearDown(): void
     {
         Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Legacy\BarePage());

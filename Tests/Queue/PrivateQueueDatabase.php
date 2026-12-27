@@ -19,13 +19,14 @@ trait PrivateQueueDatabase
     private ?string $directory = null;
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> The engine name to pass to database() (`sqlite` or `mysql`) for each case.
      */
     public static function engines(): array
     {
         return ['SQLite' => ['sqlite'], 'MySQL or MariaDB' => ['mysql']];
     }
 
+    /** Makes a private database with only the schema migrations: a SQLite file in a new temporary directory, or a private database on the rig's MySQL or MariaDB server, and returns its connection. The engine is `sqlite` or `mysql` and the purpose names the directory or database. */
     private function database(string $engine, string $purpose = 'queue'): Connection
     {
         if ($engine === 'sqlite') {
@@ -38,6 +39,7 @@ trait PrivateQueueDatabase
         return $this->connection = PrivateDatabase::mysql($purpose);
     }
 
+    /** Closes the connection, drops the private database or deletes the SQLite file and its directory. */
     private function releaseDatabase(): void
     {
         if ($this->connection !== null) {

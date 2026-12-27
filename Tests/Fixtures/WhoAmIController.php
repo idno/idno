@@ -23,10 +23,12 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[AsController]
 final class WhoAmIController
 {
+    /** Takes the security service that says who made the request. */
     public function __construct(private readonly Security $security)
     {
     }
 
+    /** Says who the request is from: id, roles, handle and whether it was authenticated statelessly. */
     #[Route('/_test/whoami', name: 'idno_test_whoami')]
     public function whoAmI(Request $request): JsonResponse
     {
@@ -40,6 +42,7 @@ final class WhoAmIController
         ]);
     }
 
+    /** A route open to administrators only. */
     #[Route('/_test/admin-only', name: 'idno_test_admin_only')]
     #[IsGranted('ROLE_ADMIN')]
     public function adminOnly(): JsonResponse
@@ -47,6 +50,7 @@ final class WhoAmIController
         return $this->json(['admin' => true]);
     }
 
+    /** A route open to signed-in members only. */
     #[Route('/_test/member-only', name: 'idno_test_member_only')]
     #[IsGranted('ROLE_USER')]
     public function memberOnly(): JsonResponse
@@ -67,7 +71,9 @@ final class WhoAmIController
     }
 
     /**
-     * @param array<string, mixed> $data
+     * Answers with JSON that no cache may keep.
+     *
+     * @param array<string, mixed> $data The values to send.
      */
     private function json(array $data): JsonResponse
     {

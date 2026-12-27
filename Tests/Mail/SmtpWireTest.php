@@ -22,12 +22,14 @@ final class SmtpWireTest extends IdnoTestCase
 {
     use MailTestSupport;
 
+    /** Sets up the mail test support (a recording SMTP server, settings and the site's mailer). */
     protected function setUp(): void
     {
         parent::setUp();
         $this->mailSetUp();
     }
 
+    /** Puts back what the mail test support changed. */
     protected function tearDown(): void
     {
         $this->mailTearDown();
@@ -64,7 +66,9 @@ final class SmtpWireTest extends IdnoTestCase
     }
 
     /**
-     * @return iterable<string, array{string, string, bool}>
+     * The secure setting, the kind of certificate the server presents, and whether the message is delivered.
+     *
+     * @return iterable<string, array{string, string, bool}> each case by what it is
      */
     public static function certificates(): iterable
     {
@@ -78,6 +82,8 @@ final class SmtpWireTest extends IdnoTestCase
     }
 
     /**
+     * Both `tls` and `ssl` deliver to a server whose certificate is the trusted authority's for the host, and refuse any other.
+     *
      * @dataProvider certificates
      */
     public function testTlsAndSslVerifyTheCertificate(string $secure, string $certificate, bool $delivered): void
@@ -207,7 +213,9 @@ final class SmtpWireTest extends IdnoTestCase
     }
 
     /**
-     * @return iterable<string, array{array<string, mixed>, array<string, mixed>}>
+     * A server that hangs, and the settings that go with it.
+     *
+     * @return iterable<string, array{array<string, mixed>, array<string, mixed>}> each case by how the server hangs
      */
     public static function hangs(): iterable
     {
@@ -219,8 +227,8 @@ final class SmtpWireTest extends IdnoTestCase
      * The factory is the production one with a short bound (its constructor argument; production uses
      * 30 seconds), so the test waits seconds, not the half minute.
      *
-     * @param array<string, mixed> $server
-     * @param array<string, mixed> $settings
+     * @param array<string, mixed> $server The behavior of the scripted SMTP server.
+     * @param array<string, mixed> $settings Mail settings to add to the test's own.
      * @dataProvider hangs
      */
     public function testAServerThatHangsIsGivenUpOnWithinTheTimeout(array $server, array $settings): void

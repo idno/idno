@@ -16,11 +16,17 @@ final class SharedSiteEnvironmentFixture extends PrivateSiteTestCase
 
     private static int $round = 0;
 
+    /**
+     * Gives the site an environment variable whose value is the number of the current round.
+     */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_ROUND' => (string) self::$round];
     }
 
+    /**
+     * Moves on to the next round, so the next test asks for another environment, and ends the test.
+     */
     protected function tearDown(): void
     {
         ++self::$round;

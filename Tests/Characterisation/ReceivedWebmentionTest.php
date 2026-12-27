@@ -29,11 +29,13 @@ final class ReceivedWebmentionTest extends PermalinkSiteCase
     /** Bob's note only he may read. */
     private const PRIVATE_POST = '00000000000040008000000000000043';
 
+    /** The site is seeded without Bob's post of each content type and the notes that go with them, so the site is seeded faster. */
     protected function seedsOwnedPosts(): bool
     {
         return false;
     }
 
+    /** The environment the site starts with: the shared one, and the sources' fixed address stands in for a remote host that may be fetched. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_TEST_REMOTE_STAND_IN' => '93.184.216.34:80'];
@@ -80,7 +82,12 @@ final class ReceivedWebmentionTest extends PermalinkSiteCase
         $this->assertSame($error, json_decode($answer->body, true)['error'] ?? null, $why);
     }
 
-    /** @return array<string, array<string, array<string, mixed>>> the post's annotations as the record holds them */
+    /**
+     * The annotations stored on a post's record, by kind and then by key, read from the record store.
+     *
+     * @param string $id The record id of the post.
+     * @return array<string, array<string, array<string, mixed>>> The post's annotations as the record holds them.
+     */
     private function stored(string $id): array
     {
         $stored = $this->runInSite('return \\Idno\\Core\\Idno::container()->get(\\Idno\\Storage\\RecordStore::class)->findById(\'entities\', ' . $this->literal($id) . ')[\'annotations\'] ?? [];');
@@ -89,7 +96,12 @@ final class ReceivedWebmentionTest extends PermalinkSiteCase
         return $stored;
     }
 
-    /** @return array<string, list<string>> the sources of the post's annotations (their names), by kind */
+    /**
+     * The names of the sources of a post's stored annotations, by kind (the part of each annotation's address after the sources' base address).
+     *
+     * @param string $id The record id of the post.
+     * @return array<string, list<string>> The sources of the post's annotations (their names), by kind.
+     */
     private function storedSources(string $id): array
     {
         return array_map(
@@ -98,11 +110,18 @@ final class ReceivedWebmentionTest extends PermalinkSiteCase
         );
     }
 
+    /**
+     * The full address on the test site of a path relative to the site root.
+     *
+     * @param string $path The path, with or without a leading slash.
+     * @return string The absolute address.
+     */
     private function address(string $path): string
     {
         return rtrim($this->baseUrl(), '/') . '/' . ltrim($path, '/');
     }
 
+    /** Gives Bob's public note the short address `bobpub`, stored on its record. */
     private function giveThePostAShortlink(): void
     {
         $this->runInSite('$store = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class); $record = $store->findById(\'entities\', ' . $this->literal(self::POST) . '); $record[\'shorturl\'] = \'bobpub\'; $store->save(\'entities\', $record); return true;');

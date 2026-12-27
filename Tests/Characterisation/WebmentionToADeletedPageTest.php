@@ -12,7 +12,9 @@ namespace Tests\Characterisation;
 final class WebmentionToADeletedPageTest extends CharacterisationTestCase
 {
     /**
-     * @return array<string, array{0: string}>
+     * The addresses that have no legacy page.
+     *
+     * @return array<string, array{0: string}> each address's name and its path under the site's address
      */
     public static function targets(): array
     {
@@ -20,6 +22,8 @@ final class WebmentionToADeletedPageTest extends CharacterisationTestCase
     }
 
     /**
+     * A mention of one of those addresses is refused with a 400 and the error "target not found".
+     *
      * @dataProvider targets
      */
     public function testAMentionOfTheAddressOfADeletedPageIsATargetNotFound(string $path): void

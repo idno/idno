@@ -21,7 +21,9 @@ final class HeaderSeamTest extends TestCase
     private const LEGACY_PAGE_PATH = '/^(ControllerPage|BarePage|LegacyPage\w+|LegacyHeaderReconciler|LegacyForbiddenPage)\.php$/';
 
     /**
-     * @return array<string, array{0: string}>
+     * The source files of the page path that must not call PHP's header functions.
+     *
+     * @return array<string, array{0: string}> Each case is named for the file's path from the root of the site and holds its full path.
      */
     public static function files(): array
     {
@@ -65,6 +67,8 @@ final class HeaderSeamTest extends TestCase
     }
 
     /**
+     * The file calls none of PHP's header functions.
+     *
      * @dataProvider files
      */
     public function testNoPhpHeaderFunctionIsCalledOutsideTheSeam(string $file): void

@@ -9,7 +9,11 @@ namespace IdnoPlugins\Moderation\Tests;
  */
 final class AdminAccessTest extends ModerationSiteTestCase
 {
-    /** @return list<string> every page of the administration, as paths */
+    /**
+     * The pages of the moderation administration.
+     *
+     * @return list<string> every page of the administration, as paths
+     */
     private function pages(string $case, string $member): array
     {
         return ['admin/moderation/', 'admin/moderation/?tab=resolved', 'admin/moderation/?tab=banned', 'admin/moderation/?tab=log', 'admin/moderation/settings',

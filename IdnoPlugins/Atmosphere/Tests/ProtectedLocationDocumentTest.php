@@ -18,6 +18,7 @@ final class ProtectedLocationDocumentTest extends \Tests\IdnoTestCase
     /** @var list<string> the bodies of the requests the mock client was sent */
     private array $bodies = [];
 
+    /** Puts back the real HTTP client of the AT Protocol client, which the test replaced with a mock. */
     protected function tearDown(): void
     {
         ATProtoClient::useClient(null);
@@ -32,11 +33,21 @@ final class ProtectedLocationDocumentTest extends \Tests\IdnoTestCase
             return new MockResponse(json_encode(['uri' => 'at://x']), ['http_code' => 200]);
         }));
         $checkin = new class extends Checkin {
+            /**
+             * A fixed record id, so the check-in needs no stored record.
+             *
+             * @return string the fixed id
+             */
             public function getID()
             {
                 return 'abc123';
             }
 
+            /**
+             * An address on the site built from the fixed record id, so the check-in needs no stored record.
+             *
+             * @return string the address of the check-in's page
+             */
             public function getURL()
             {
                 return \Idno\Core\Idno::site()->config()->getDisplayURL() . 'view/abc123';

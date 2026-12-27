@@ -14,6 +14,9 @@ final class AdminEmailTestLoginRefusedTest extends SmtpSiteTestCase
 
     private const PASSWORD = 'private-pass-word-9';
 
+    /**
+     * Makes the test mail server refuse the login with a user name and password it is given.
+     */
     protected function smtpOptions(): array
     {
         return ['auth' => ['user' => self::USER, 'pass' => self::PASSWORD], 'failAt' => 'auth'];

@@ -45,11 +45,13 @@ final class WorkerSiteIsPrivateTest extends AsyncSiteTestCase
         }
         PHP;
 
+    /** Points the site at the folder that holds the external fixture plugin. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
     }
 
+    /** Removes the external plugin folder after the site is stopped. */
     protected function tearDown(): void
     {
         try {

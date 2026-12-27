@@ -28,6 +28,10 @@ require_once dirname(__DIR__) . '/Discovery/DiscoveryDoubles.php';
  */
 final class SessionPagesTest extends TestCase
 {
+    /**
+     * Builds the sign-in pages over the double, with a throttle held in memory, and with the given function (if any) standing for the
+     * verification spent on a name nobody has.
+     */
     private function pages(SignInDouble $site, ?\Closure $spend = null): SessionPages
     {
         $throttle = new LoginThrottle(new ArrayAdapter());
@@ -40,11 +44,17 @@ final class SessionPagesTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /**
+             * Says the language is American English.
+             */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /**
+             * Gives the text as it is.
+             */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -52,6 +62,9 @@ final class SessionPagesTest extends TestCase
         }, $spend);
     }
 
+    /**
+     * Builds the context of a POST to the login page with the name and a wrong password.
+     */
     private static function post(string $name): PageContext
     {
         $request = Request::create('/session/login', 'POST', ['email' => $name, 'password' => 'a wrong password', 'fwd' => '']);
@@ -109,6 +122,10 @@ final class SessionPagesTest extends TestCase
     }
 }
 
+/**
+ * A sign-in site of one member, Bob, who is known unless the test says otherwise; it counts the password checks and lets the test run code
+ * during one.
+ */
 final class SignInDouble implements SignIn
 {
     public bool $known = true;
@@ -117,16 +134,25 @@ final class SignInDouble implements SignIn
 
     public ?\Closure $whileChecking = null;
 
+    /**
+     * Says nobody is signed in.
+     */
     public function currentUser(): ?User
     {
         return null;
     }
 
+    /**
+     * Says the request is not an API request.
+     */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /**
+     * Gives Bob's account, or none when the test says the name is unknown.
+     */
     public function accountFor(string $login): ?User
     {
         if (!$this->known) {
@@ -138,6 +164,9 @@ final class SignInDouble implements SignIn
         return $user;
     }
 
+    /**
+     * Counts the check, runs the code the test set to run during it, and says the password is wrong.
+     */
     public function checkPassword(User $user, string $password): bool
     {
         $this->checks++;
@@ -148,53 +177,86 @@ final class SignInDouble implements SignIn
         return false;
     }
 
+    /**
+     * Says any account may log on.
+     */
     public function mayLogOn(User $user): bool
     {
         return true;
     }
 
+    /**
+     * Logs nobody on.
+     */
     public function logOn(User $user): void
     {
     }
 
+    /**
+     * Logs nobody off.
+     */
     public function logOff(): void
     {
     }
 
+    /**
+     * Gives a fixed API key.
+     */
     public function apiKey(User $user): string
     {
         return 'key';
     }
 
+    /**
+     * Runs no listeners.
+     */
     public function trigger(string $event, array $data): void
     {
     }
 
+    /**
+     * Gives the default template type.
+     */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /**
+     * Gives a fixed site title.
+     */
     public function siteTitle(): string
     {
         return 'Example';
     }
 
+    /**
+     * Gives a fixed member title.
+     */
     public function userTitle(User $user): string
     {
         return 'Member';
     }
 
+    /**
+     * Says the request is secure.
+     */
     public function isSecure(): bool
     {
         return true;
     }
 
+    /**
+     * Gives the forward address as it was given.
+     */
     public function decodeForward(string $value): string
     {
         return $value;
     }
 
+    /**
+     * Gives the login address with the forward address appended.
+     */
     public function loginAddress(string $fwd): string
     {
         return 'https://example.com/session/login/?fwd=' . $fwd;

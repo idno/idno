@@ -41,6 +41,7 @@ $parentPid = (int) $configuration['parentPid'];
 $events = fopen($directory . '/events.jsonl', 'ab');
 $messageNumber = 0;
 
+/** Appends one event to the log the test reads, as a line of JSON. */
 function record(array $event): void
 {
     global $events;
@@ -52,7 +53,7 @@ function record(array $event): void
  * Whether the client's first byte is a TLS handshake (0x16), waiting up to $seconds for it: null when
  * the client sent nothing in that time (an SMTP client waits for the greeting).
  *
- * @param resource $connection
+ * @param resource $connection The client's connection; the byte is looked at, not read.
  */
 function firstByteIsTls($connection, float $seconds): ?bool
 {
@@ -68,7 +69,12 @@ function firstByteIsTls($connection, float $seconds): ?bool
 }
 
 /**
- * @param resource $connection
+ * Does the TLS handshake as the server on the connection and records whether it worked, with the protocol version or the error.
+ *
+ * @param resource $connection The client's connection.
+ * @param int      $number     The number of the connection, for the log.
+ *
+ * @return bool Whether the handshake succeeded.
  */
 function handshake($connection, int $number): bool
 {
@@ -95,7 +101,10 @@ function handshake($connection, int $number): bool
 }
 
 /**
- * @param resource $connection
+ * Talks SMTP to one client until it is done, recording what is said and each message received.
+ *
+ * @param resource $connection The client's connection.
+ * @param int      $number     The number of the connection, for the log.
  */
 function serve($connection, int $number): void
 {

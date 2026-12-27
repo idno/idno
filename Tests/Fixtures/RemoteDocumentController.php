@@ -22,6 +22,10 @@ final class RemoteDocumentController
 {
     private const NAME = '[a-z0-9-]{1,40}';
 
+    /**
+     * Stores the document with PUT (status and content type from the query), or serves the stored one and records the name as fetched
+     * (404 when there is none).
+     */
     #[Route('/_test/remote/{name}', name: 'idno_test_remote_document', requirements: ['name' => self::NAME], methods: ['GET', 'HEAD', 'PUT'])]
     public function document(Request $request, string $name): Response
     {
@@ -43,6 +47,7 @@ final class RemoteDocumentController
         return new Response((string) base64_decode((string) $stored['body']), (int) $stored['status'], ['Content-Type' => (string) $stored['type'], 'Cache-Control' => 'no-store']);
     }
 
+    /** Lists the names of the documents fetched since this was last asked, oldest first, and forgets them. */
     #[Route('/_test/remote-fetched', name: 'idno_test_remote_fetched', methods: ['GET'])]
     public function fetched(Request $request): JsonResponse
     {
@@ -60,6 +65,7 @@ final class RemoteDocumentController
         return new JsonResponse($names, 200, ['Cache-Control' => 'no-store']);
     }
 
+    /** The directory of the stored documents and the fetch log, created when it is missing. */
     private static function directory(): string
     {
         $directory = rtrim(sys_get_temp_dir(), '/') . '/idno-test-remote-' . substr(hash('sha256', (string) realpath(dirname(__DIR__, 2))), 0, 12);

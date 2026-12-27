@@ -7,13 +7,24 @@ namespace Tests\Unit\Translation;
 use Idno\Translation\LocalDates;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * How dates are written in the site's language: English exactly as PHP writes it, other languages by their own names with the day kept, Latin digits, the time zone given, and PHP's own format when the intl extension is missing.
+ */
 final class LocalDatesTest extends TestCase
 {
+    /**
+     * The date every test formats: 17 December 2026, 14:30 UTC.
+     *
+     * @return \DateTimeImmutable The date.
+     */
     private function date(): \DateTimeImmutable
     {
         return new \DateTimeImmutable('2026-12-17 14:30:00', new \DateTimeZone('UTC'));
     }
 
+    /**
+     * Skips the test when the intl extension, which formats a date in another language, is not loaded.
+     */
     private function needsIntl(): void
     {
         if (!extension_loaded('intl')) {

@@ -4,6 +4,10 @@ namespace Tests\Characterisation {
 
     use PHPUnit\Framework\TestCase;
 
+    /**
+     * The test client's response: header lookup by name in any letter case, how raw header lines are parsed (repeated headers, interim responses), and the
+     * failure of reading a body that is not JSON.
+     */
     class SiteResponseTest extends TestCase
     {
 

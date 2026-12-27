@@ -16,6 +16,7 @@ final class TokenlessWritesTest extends PrivateSiteTestCase
 {
     use MailsAlerts;
 
+    /** Turns the Legacy pages plugin on, so the pages it serves are reachable too. */
     protected function setUp(): void
     {
         parent::setUp();

@@ -22,12 +22,14 @@ final class MoreMenuAndExtensionPointsTest extends RenderedSiteTestCase
 
     private const PROBE = 'ZzMenuProbe';
 
+    /** Removes the probe plugin's files and runs the parent's class tear down. */
     public static function tearDownAfterClass(): void
     {
         self::removeTree(dirname(__DIR__, 2) . '/IdnoPlugins/' . self::PROBE);
         parent::tearDownAfterClass();
     }
 
+    /** Seeds the site and writes the probe plugin, whose templates add an item at each extension point, then enables it. */
     protected function seedSharedSite(): void
     {
         $paths = $this->seedSite();
@@ -132,6 +134,7 @@ final class MoreMenuAndExtensionPointsTest extends RenderedSiteTestCase
         return $cookies;
     }
 
+    /** The body of the page at the path, as the signed-in member of that kind or as a visitor, after checking the answer is 200. */
     private function get(string $path, ?string $as = null): string
     {
         $response = $this->site()->request('GET', $path, $as === null ? [] : ['Cookie' => $this->cookies()[$as]]);
@@ -140,7 +143,11 @@ final class MoreMenuAndExtensionPointsTest extends RenderedSiteTestCase
         return $response->body;
     }
 
-    /** @return list<\DOMElement> */
+    /**
+     * The More menus on the page, in document order.
+     *
+     * @return list<\DOMElement> The `details` element of each More menu on the page.
+     */
     private function menus(string $page): array
     {
         $document = new \DOMDocument();
@@ -180,6 +187,7 @@ final class MoreMenuAndExtensionPointsTest extends RenderedSiteTestCase
         return null;
     }
 
+    /** The path of the seeded note's page on the site. */
     private function notePath(): string
     {
         return '/' . ltrim((string) $this->runInSite('$e = \Idno\Common\Entity::getByID("00000000-0000-4000-8000-000000000011"); return substr($e->getURL(), strlen(\Idno\Core\Idno::site()->config()->getURL()));'), '/');
@@ -329,7 +337,11 @@ final class MoreMenuAndExtensionPointsTest extends RenderedSiteTestCase
         $this->assertSame(['Photos'], array_column(array_filter($photos, fn (array $link): bool => $link['current']), 'label'), 'the kind being shown is marked, and only it');
     }
 
-    /** @return list<array{label: string, url: string, current: bool}> the links of the profile's row of kinds */
+    /**
+     * The links of the profile's row of kinds of post, in order.
+     *
+     * @return list<array{label: string, url: string, current: bool}> the links of the profile's row of kinds
+     */
     private function kindLinks(string $page): array
     {
         $document = new \DOMDocument();
@@ -344,6 +356,7 @@ final class MoreMenuAndExtensionPointsTest extends RenderedSiteTestCase
         return $links;
     }
 
+    /** The key of Bob's reply on the seeded note, as the annotation page names it. */
     private function commentKey(): string
     {
         $key = $this->runInSite('$e = \Idno\Common\Entity::getByID("00000000-0000-4000-8000-000000000011"); foreach ($e->getAnnotations("reply") as $key => $a) { if (($a["owner_name"] ?? "") === "Bob Member") { return \Idno\Common\Entity::annotationIdOf($key); } } return null;');
@@ -352,6 +365,7 @@ final class MoreMenuAndExtensionPointsTest extends RenderedSiteTestCase
         return $key;
     }
 
+    /** Deletes the directory with everything in it, if it exists. */
     private static function removeTree(string $directory): void
     {
         if (!is_dir($directory)) {

@@ -2,6 +2,10 @@
 
 namespace Tests\Characterisation {
 
+    /**
+     * Which addresses the site answers and how: a post by its permalink, by its id and by its short link, a profile, a tag page, the content type filter, the template type
+     * query parameter, a trailing slash, and an address that names no entity.
+     */
     class UrlResolutionTest extends CharacterisationTestCase
     {
 

@@ -7,6 +7,9 @@ namespace Tests\Unit\Security;
 use Idno\Security\SessionUser;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The signed-in user the security layer works with: the roles of a member and of an administrator, and the stateless mark, which never carries the administrator role.
+ */
 final class SessionUserTest extends TestCase
 {
     public function testAMemberHasRoleUser(): void

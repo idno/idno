@@ -69,6 +69,7 @@ final class SessionIdentityTest extends PrivateSiteTestCase
         $this->assertNull($this->site()->request('GET', '_test/whoami', ['Cookie' => $cookie])->json()['id']);
     }
 
+    /** Requests the account settings page with the given session cookie. */
     private function settingsAs(string $cookie): \Tests\Characterisation\SiteResponse
     {
         return $this->site()->request('GET', 'account/settings/', ['Cookie' => $cookie]);

@@ -10,16 +10,25 @@ use PHPUnit\Framework\TestCase;
 use Twig\Environment;
 use Twig\Error\LoaderError;
 
+/**
+ * Finding Twig templates through the cascade of core, plugin and theme folders: the first folder that has a name wins, `@core` finds core's copy only, and a name that is not a template name is never looked up.
+ */
 final class CascadeTwigLoaderTest extends TestCase
 {
     private string $root;
 
+    /**
+     * Makes an empty temporary directory to build the cascade in.
+     */
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/idno-twig-loader-' . bin2hex(random_bytes(6));
         mkdir($this->root, 0700, true);
     }
 
+    /**
+     * Removes the temporary directory and what is in it.
+     */
     protected function tearDown(): void
     {
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
@@ -29,6 +38,13 @@ final class CascadeTwigLoaderTest extends TestCase
         rmdir($this->root);
     }
 
+    /**
+     * Writes a file under the temporary directory, making its folders.
+     *
+     * @param string $path The path of the file inside the temporary directory
+     * @param string $contents What to write
+     * @return string The full path of the file
+     */
     private function file(string $path, string $contents): string
     {
         $path = $this->root . '/' . $path;
@@ -40,6 +56,9 @@ final class CascadeTwigLoaderTest extends TestCase
         return $path;
     }
 
+    /**
+     * A loader over the cascade of core, plugin and theme folders in the temporary directory.
+     */
     private function loader(): CascadeTwigLoader
     {
         $cascade = new TemplateCascade($this->root . '/core');
@@ -80,7 +99,9 @@ final class CascadeTwigLoaderTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Names that must find nothing: ones that would leave the template folders, or are not of the shape `type/name.kind.twig`.
+     *
+     * @return array<string, array{string}> The cases, by what is wrong with the name
      */
     public static function refusedNames(): array
     {
@@ -120,6 +141,8 @@ final class CascadeTwigLoaderTest extends TestCase
     }
 
     /**
+     * A name that is not a template name of the cascade (a way out of the folder, a wrong shape or a stray character) finds nothing, whatever files exist near it.
+     *
      * @dataProvider refusedNames
      */
     public function testANameThatIsNotACascadeNameIsNeverLookedUp(string $name): void

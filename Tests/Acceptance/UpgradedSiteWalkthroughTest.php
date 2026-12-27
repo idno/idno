@@ -50,6 +50,7 @@ final class UpgradedSiteWalkthroughTest extends \PHPUnit\Framework\TestCase
 
     private ?WebServer $server = null;
 
+    /** Stops the web server and the scripted mail server, drops the private database, and removes the test's files and directory. */
     protected function tearDown(): void
     {
         $this->stopServer();
@@ -177,7 +178,7 @@ final class UpgradedSiteWalkthroughTest extends \PHPUnit\Framework\TestCase
      * site's URL, the test switch that delivers mail to the scripted server, and the allowance for the site's own
      * origin. Nothing else is inherited but PATH.
      *
-     * @return array<string, string>
+     * @return array<string, string> environment variable names and values
      */
     private function environment(): array
     {
@@ -200,7 +201,7 @@ final class UpgradedSiteWalkthroughTest extends \PHPUnit\Framework\TestCase
      * Runs PHP code with the legacy application booted on the site (as `Idno/start.php` does for any script), the last
      * statement `return`ing JSON. $asConsole defines IDNO_CONSOLE first, as `bin/console` and so the queue worker do.
      *
-     * @return array{result: mixed, stdout: string, stderr: string}
+     * @return array{result: mixed, stdout: string, stderr: string} the decoded JSON the code returned, and what the script wrote to standard output and standard error
      */
     private function script(string $code, bool $asConsole = false): array
     {
@@ -227,6 +228,9 @@ final class UpgradedSiteWalkthroughTest extends \PHPUnit\Framework\TestCase
         return ['result' => json_decode(substr($stdout, $position + 9), true, 512, JSON_THROW_ON_ERROR), 'stdout' => $stdout, 'stderr' => $stderr];
     }
 
+    /**
+     * Starts the PHP built-in web server on the site's address, serving through the rig's router with the test's environment; fails the test if it does not start.
+     */
     private function startServer(): void
     {
         $root = dirname(__DIR__, 2);
@@ -247,17 +251,20 @@ final class UpgradedSiteWalkthroughTest extends \PHPUnit\Framework\TestCase
         }
     }
 
+    /** Stops the web server if it is running. */
     private function stopServer(): void
     {
         $this->server?->stop();
         $this->server = null;
     }
 
+    /** The web server's log as text; empty when there is no log file. */
     private function serverLogContents(): string
     {
         return is_file($this->serverLog) ? (string) file_get_contents($this->serverLog) : '';
     }
 
+    /** The tail of the server's log, as text to append to a failure message. */
     private function log(): string
     {
         return "\nserver log:\n" . substr($this->serverLogContents(), -4000);
@@ -271,6 +278,7 @@ final class UpgradedSiteWalkthroughTest extends \PHPUnit\Framework\TestCase
         return "'" . addcslashes($value, "'\\") . "'";
     }
 
+    /** Asks the system for a free TCP port on the loopback address; fails the test if that is the rig's port. */
     private static function freePort(): int
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0');

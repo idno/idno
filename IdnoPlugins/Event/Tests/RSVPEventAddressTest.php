@@ -18,6 +18,7 @@ namespace IdnoPlugins\Event\Tests {
 
         private $previousTemplateType;
 
+        /** Lets the Event templates be drawn though the plugin is not enabled. */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
@@ -25,12 +26,14 @@ namespace IdnoPlugins\Event\Tests {
             \Idno\Core\Bonita\Main::additionalPath(Idno::site()->config()->path . '/IdnoPlugins/Event');
         }
 
+        /** Remembers the template type and signs in as the administrator. */
         public function setUp(): void
         {
             $this->previousTemplateType = Idno::site()->template()->getTemplateType();
             $this->swapUser($this->admin());
         }
 
+        /** Puts the template type back and deletes the RSVPs the test saved. */
         public function tearDown(): void
         {
             Idno::site()->template()->setTemplateType($this->previousTemplateType);
@@ -40,6 +43,11 @@ namespace IdnoPlugins\Event\Tests {
             $this->toDelete = [];
         }
 
+        /**
+         * Saves a public RSVP "yes" whose event address is stored as given (a string or a list) and returns it.
+         *
+         * @param string|array $inreplyto The address, or list of addresses, of the event the RSVP replies to, stored as given.
+         */
         private function savedRsvp($inreplyto): RSVP
         {
             $rsvp = new RSVP();
@@ -53,6 +61,7 @@ namespace IdnoPlugins\Event\Tests {
             return $rsvp;
         }
 
+        /** Reads the RSVP again from the store, so the test sees what was saved. */
         private function reload(RSVP $rsvp): RSVP
         {
             $loaded = RSVP::getByID($rsvp->getID());
@@ -92,6 +101,8 @@ namespace IdnoPlugins\Event\Tests {
 
         /**
          * Lists of addresses an RSVP may already be stored with, and the links expected.
+         *
+         * @return array<string, array{array, array}> Each case is the list as stored and the addresses expected as links.
          */
         public static function storedLists(): array
         {
@@ -104,7 +115,11 @@ namespace IdnoPlugins\Event\Tests {
         }
 
         /**
+         * An RSVP stored with a list of addresses is described with a link to each usable address, and none to an unusable one.
+         *
          * @dataProvider storedLists
+         * @param array $stored   The value the RSVP is stored with as the address of its event.
+         * @param array $expected The addresses that must appear as links, in the order stored.
          */
         public function testRsvpStoredWithAListIsDescribedWithItsLinks($stored, $expected)
         {
@@ -120,7 +135,11 @@ namespace IdnoPlugins\Event\Tests {
         }
 
         /**
+         * The edit form of an RSVP stored with a list of addresses holds the first usable address, or nothing when none is usable.
+         *
          * @dataProvider storedLists
+         * @param array $stored   The value the RSVP is stored with as the address of its event.
+         * @param array $expected The usable addresses among those stored.
          */
         public function testRsvpStoredWithAListCanBeEdited($stored, $expected)
         {

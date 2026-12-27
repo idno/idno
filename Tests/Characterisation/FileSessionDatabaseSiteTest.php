@@ -18,6 +18,7 @@ final class FileSessionDatabaseSiteTest extends PrivateSiteTestCase
 {
     private string $ownDirectory = '';
 
+    /** Points the site's session directory at a folder of its own, so the test can see whether the site made it. */
     protected function siteEnvironment(): array
     {
         $this->ownDirectory = $this->ownDirectory !== '' ? $this->ownDirectory : sys_get_temp_dir() . '/idno-own-sessions-' . bin2hex(random_bytes(6));
@@ -25,11 +26,13 @@ final class FileSessionDatabaseSiteTest extends PrivateSiteTestCase
         return ['IDNO_SESSION_DIR' => $this->ownDirectory];
     }
 
+    /** PHP settings of the test site: no default session save path. */
     protected function siteIni(): array
     {
         return ['session.save_path' => ''];
     }
 
+    /** Skips the tests on an SQLite site, which keeps its sessions in files. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -38,6 +41,7 @@ final class FileSessionDatabaseSiteTest extends PrivateSiteTestCase
         }
     }
 
+    /** Removes the session directory the site was pointed at. */
     protected function tearDown(): void
     {
         if ($this->ownDirectory !== '') {

@@ -32,6 +32,9 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
     /** The remote client useClients() installed, for the services that are given one */
     private ?MockHttpClient $remoteClient = null;
 
+    /**
+     * Points the error log at a temporary file and clears what the site and remote clients saw.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -50,6 +53,9 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
         (new \ReflectionProperty(\Idno\Core\Webmention::class, 'mentionClient'))->setValue(null, false);
     }
 
+    /**
+     * Removes the installed clients and puts the error log back.
+     */
     protected function tearDown(): void
     {
         Webservice::useClient(null);
@@ -94,12 +100,18 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
         );
     }
 
+    /**
+     * Asserts that the given number of requests went through the remote client and none through the site client.
+     */
     private function assertOnlyTheRemoteClientWasUsed(int $requests = 1): void
     {
         $this->assertSame([], $this->siteSeen, 'the site client was not used');
         $this->assertCount($requests, $this->remoteSeen, 'the remote client was used: ' . implode(', ', $this->remoteSeen));
     }
 
+    /**
+     * Builds a response for a web page whose head names a webmention endpoint.
+     */
     private function page(string $endpoint): MockResponse
     {
         return new MockResponse(
@@ -238,6 +250,9 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
         }
     }
 
+    /**
+     * Builds the page context of a POST to the Micropub endpoint.
+     */
     private function micropubPage(): \Idno\Http\Page\PageContext
     {
         return new \Idno\Http\Page\PageContext(
@@ -302,7 +317,9 @@ final class RemoteFetchCallSitesTest extends IdnoTestCase
     }
 
     /**
-     * @return \IdnoPlugins\IndiePub\Service\MicropubError|null the error of a Micropub create of a post whose photos are given by $count addresses (none of which can be fetched)
+     * Sends a Micropub create of a post whose photos are given by `$count` addresses, none of which can be fetched.
+     *
+     * @return \IdnoPlugins\IndiePub\Service\MicropubError|null The error the create ended with; null when it did not fail
      */
     private function createWithPhotoAddresses(int $count): ?\IdnoPlugins\IndiePub\Service\MicropubError
     {

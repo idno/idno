@@ -14,6 +14,11 @@ final class CollectingLogger extends AbstractLogger
     /** @var list<array{string, string}> */
     public array $lines = [];
 
+    /**
+     * Keeps the level and message of the line.
+     *
+     * @param mixed $level the severity of the line, as text
+     */
     public function log($level, string|\Stringable $message, array $context = []): void
     {
         $this->lines[] = [(string) $level, (string) $message];

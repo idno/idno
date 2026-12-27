@@ -49,6 +49,7 @@ final class CheckinFormWithoutScriptTest extends PrivateSiteTestCase
         $this->assertSame('1', (string) $this->runInSite('return count(\IdnoPlugins\Checkin\Checkin::get([], [], 5) ?: []) === 1 ? "1" : "0";'));
     }
 
+    /** Read the form token from the check-in form as the member with the given cookie sees it. */
     private function tokenFrom(string $cookie): string
     {
         $form = $this->site()->request('GET', 'checkin/edit/', ['Cookie' => $cookie]);

@@ -47,11 +47,22 @@ use PHPUnit\Framework\Assert;
  */
 final class PrivateDatabase
 {
+    /**
+     * A connection to a new in-memory SQLite database of its own.
+     *
+     * @param bool $migrate Whether to create the site's tables; false leaves the database empty.
+     */
     public static function sqliteMemory(bool $migrate = true): Connection
     {
         return self::sqlite(['driver' => 'pdo_sqlite', 'memory' => true], $migrate);
     }
 
+    /**
+     * A connection to the SQLite database in a file, which is created if it is not there.
+     *
+     * @param string $path The path of the database file.
+     * @param bool $migrate Whether to create the site's tables; false leaves the database empty.
+     */
     public static function sqliteFile(string $path, bool $migrate = true): Connection
     {
         if ($path === '' || $path === ':memory:') {
@@ -62,7 +73,10 @@ final class PrivateDatabase
     }
 
     /**
-     * @param array<string, mixed> $params
+     * Connects to SQLite with the site's connection setup, and migrates the schema when asked.
+     *
+     * @param array<string, mixed> $params The Doctrine connection parameters: the driver and the file or memory setting.
+     * @param bool $migrate Whether to create the site's tables.
      */
     private static function sqlite(array $params, bool $migrate): Connection
     {
@@ -108,6 +122,8 @@ final class PrivateDatabase
     }
 
     /**
+     * Makes a private database on the site's MySQL or MariaDB server, dropping one a previous run left, and connects to it.
+     *
      * @param string $purpose lower-case letters, digits and underscores: the database name's suffix
      * @param bool   $migrate false for an empty database (no table at all)
      */

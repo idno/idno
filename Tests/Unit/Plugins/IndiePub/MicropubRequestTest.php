@@ -10,15 +10,27 @@ use IdnoPlugins\IndiePub\Service\MicropubRequest;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
+/**
+ * Reading a Micropub request: a form post and a JSON post of the same entry give the same properties, and the request's own fields are told apart.
+ */
 final class MicropubRequestTest extends TestCase
 {
-    /** @param array<string, mixed> $fields */
+    /**
+     * Reads a Micropub request that posts the fields as a form.
+     *
+     * @param array<string, mixed> $fields The form fields posted
+     */
     private function form(array $fields): MicropubRequest
     {
         return MicropubRequest::from(new PageContext(Request::create('/micropub/endpoint', 'POST', $fields), new SitePage('Fixture\Page', methods: ['POST'])));
     }
 
-    /** @param array<string, mixed> $document */
+    /**
+     * Reads a Micropub request that posts the document as JSON.
+     *
+     * @param array<string, mixed> $document The document encoded as the body
+     * @param string $type The content type the request names
+     */
     private function json(array $document, string $type = 'application/json'): MicropubRequest
     {
         $request = Request::create('/micropub/endpoint', 'POST', [], [], [], ['CONTENT_TYPE' => $type], (string) json_encode($document));

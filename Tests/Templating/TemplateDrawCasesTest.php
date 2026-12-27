@@ -185,6 +185,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
 
     private string $trace = '';
 
+    /** Make the empty file the site records template draws in. */
     protected function setUp(): void
     {
         $this->trace = sys_get_temp_dir() . '/idno-template-trace-' . bin2hex(random_bytes(6));
@@ -192,6 +193,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         parent::setUp();
     }
 
+    /** Put the parent's state back and delete the file the template draws were traced in. */
     protected function tearDown(): void
     {
         parent::tearDown();
@@ -200,6 +202,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
         }
     }
 
+    /** The site's environment: where it records which templates are drawn. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_TEMPLATE_TRACE' => $this->trace];
@@ -296,7 +299,7 @@ final class TemplateDrawCasesTest extends RenderedSiteTestCase
     /**
      * Visits EXTRA_PAGES as who they say; every page must answer with a status below 500.
      *
-     * @param array<string, string> $paths
+     * @param array<string, string> $paths The addresses the site was seeded with (the pages visited are EXTRA_PAGES, which does not use them)
      */
     private function extraPages(array $paths, string $admin): void
     {

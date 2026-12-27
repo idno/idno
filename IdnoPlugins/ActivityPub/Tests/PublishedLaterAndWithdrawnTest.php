@@ -41,6 +41,7 @@ final class PublishedLaterAndWithdrawnTest extends AsyncSiteTestCase
         );
     }
 
+    /** Posts a public status as a draft, as the member with the given session cookie, through the status form. */
     private function draft(string $cookie, string $body): void
     {
         $form = $this->site()->request('GET', 'status/edit?body=x', ['Cookie' => $cookie]);

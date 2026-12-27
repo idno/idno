@@ -239,7 +239,7 @@ final class SessionDataAcrossLoginTest extends PrivateSiteTestCase
     /**
      * Asks for a password reset for the address, as a visitor does, and reads the link out of the mail the site sent.
      *
-     * @return array{path: string, code: string}
+     * @return array{path: string, code: string} The path of the reset page the mailed link names, and the code in it
      */
     private function resetLink(string $email): array
     {

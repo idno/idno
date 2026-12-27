@@ -25,6 +25,7 @@ use Idno\Entities\User;
  */
 final class AuthHook
 {
+    /** Registers the `user/auth/request` listener on the dispatcher, when IDNO_TEST_AUTH_HOOK is `1`; otherwise registers nothing. */
     public static function install(EventDispatcher $dispatcher): void
     {
         if (getenv('IDNO_TEST_AUTH_HOOK') !== '1') {

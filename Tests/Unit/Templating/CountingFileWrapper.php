@@ -20,6 +20,7 @@ final class CountingFileWrapper
     /** @var resource|null */
     private $handle;
 
+    /** Clears the recorded paths and puts this wrapper in place of the `file` wrapper. */
     public static function start(): void
     {
         self::$stats = [];
@@ -27,6 +28,7 @@ final class CountingFileWrapper
         stream_wrapper_register('file', self::class);
     }
 
+    /** Puts the real `file` wrapper back. */
     public static function stop(): void
     {
         @stream_wrapper_unregister('file');
@@ -42,7 +44,9 @@ final class CountingFileWrapper
     }
 
     /**
-     * @return array<int|string, int>|false
+     * Records the path, then answers as the real stat or lstat would.
+     *
+     * @return array<int|string, int>|false the stat of the path, or false when there is none
      */
     public function url_stat(string $path, int $flags): array|false
     {
@@ -58,6 +62,7 @@ final class CountingFileWrapper
         return $result;
     }
 
+    /** Opens the real file with the real wrapper; true when it opened. */
     public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
     {
         stream_wrapper_restore('file');
@@ -72,29 +77,35 @@ final class CountingFileWrapper
         return $this->handle !== null;
     }
 
+    /** Reads the next bytes of the opened file. */
     public function stream_read(int $count): string|false
     {
         return fread($this->handle, $count);
     }
 
+    /** Whether the opened file has been read to its end. */
     public function stream_eof(): bool
     {
         return feof($this->handle);
     }
 
     /**
-     * @return array<int|string, int>|false
+     * The stat of the opened file.
+     *
+     * @return array<int|string, int>|false the stat, or false when it cannot be read
      */
     public function stream_stat(): array|false
     {
         return fstat($this->handle);
     }
 
+    /** Accepts no stream option, as a plain file wrapper would. */
     public function stream_set_option(int $option, int $arg1, ?int $arg2): bool
     {
         return false;
     }
 
+    /** Closes the opened file. */
     public function stream_close(): void
     {
         fclose($this->handle);

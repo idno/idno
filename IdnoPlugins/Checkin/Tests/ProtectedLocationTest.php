@@ -44,6 +44,10 @@ final class ProtectedLocationTest extends PrivateSiteTestCase
 
     private static string $ownerHandle = 'bobby';
 
+    /**
+     * Creates the owner, another member and an administrator, then the check-ins (protected, open, a day-old edge case) that the tests
+     * read.
+     */
     protected function seedSharedSite(): void
     {
         self::$place = 'Quagga' . substr(md5((string) mt_rand()), 0, 10);
@@ -64,7 +68,9 @@ final class ProtectedLocationTest extends PrivateSiteTestCase
     }
 
     /**
-     * @return array<string, string>
+     * The fields that put a check-in at a known public place.
+     *
+     * @return array<string, string> The form fields that give a check-in an open, fixed place.
      */
     private function openPlace(): array
     {
@@ -93,11 +99,13 @@ final class ProtectedLocationTest extends PrivateSiteTestCase
         return $path;
     }
 
+    /** Fetches a path from the site over HTTP, optionally with a session cookie and extra headers. */
     private function get(string $path, ?string $cookie = null, array $headers = []): SiteResponse
     {
         return $this->site()->request('GET', ltrim($path, '/'), ($cookie !== null ? ['Cookie' => $cookie] : []) + $headers);
     }
 
+    /** Asserts that a page's text gives away neither the place's name or street nor the exact coordinates. */
     private function assertHidesThePlace(string $text, string $what): void
     {
         $this->assertStringNotContainsStringIgnoringCase(self::$place, $text, $what . ' names the place');
@@ -123,7 +131,11 @@ final class ProtectedLocationTest extends PrivateSiteTestCase
         ];
     }
 
-    /** @return list<array{0: string, 1: array<string, string>}> */
+    /**
+     * Splits one of the `forms` cases into the path to fetch and the headers to send with it.
+     *
+     * @return list<array{0: string, 1: array<string, string>}> One entry: the path to fetch, and the headers to send.
+     */
     private function request(string $permalink, string $form): array
     {
         if (str_starts_with($form, '@')) {
@@ -136,6 +148,8 @@ final class ProtectedLocationTest extends PrivateSiteTestCase
     }
 
     /**
+     * Reads the protected check-in in one form and asserts that it does not name the place.
+     *
      * @dataProvider forms
      */
     public function testAVisitorIsNotToldThePlaceInAnyForm(string $form): void
@@ -151,7 +165,9 @@ final class ProtectedLocationTest extends PrivateSiteTestCase
     }
 
     /**
-     * @return array<string, array{0: string}>
+     * Every stream that can list check-ins, in each output format.
+     *
+     * @return array<string, array{0: string}> Each stream address, in each output type, as the path to fetch.
      */
     public static function streams(): array
     {
@@ -166,6 +182,8 @@ final class ProtectedLocationTest extends PrivateSiteTestCase
     }
 
     /**
+     * Reads one stream as a visitor and asserts that it does not name the place.
+     *
      * @dataProvider streams
      */
     public function testAVisitorIsNotToldThePlaceInAStream(string $path): void

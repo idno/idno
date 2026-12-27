@@ -7,6 +7,7 @@ namespace Tests\Unit\Translation;
 use Idno\Translation\PoFile;
 use PHPUnit\Framework\TestCase;
 
+/** Reading a gettext catalogue: continued strings, plural forms, escapes, comments and flags, a byte order mark and Windows line endings, obsolete entries, out of range plural forms, and that writing a catalogue and reading it back gives the same one. */
 final class PoFileTest extends TestCase
 {
     private const HEADER = "msgid \"\"\nmsgstr \"\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\"Plural-Forms: nplurals=2; plural=(n > 1);\\n\"\n\n";

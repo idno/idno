@@ -37,6 +37,7 @@ final class PasswordResetPagesTest extends TestCase
 
     private LoginThrottle $throttle;
 
+    /** Makes the doubles and a throttle that never locks. */
     protected function setUp(): void
     {
         $this->site = new PasswordResetsDouble();
@@ -45,6 +46,7 @@ final class PasswordResetPagesTest extends TestCase
         $this->throttle = new LoginThrottle(new ArrayAdapter(), static fn (): int => 0);
     }
 
+    /** The password reset pages over the doubles. */
     private function pages(): PasswordResetPages
     {
         $translation = new class implements TemplateTranslation {
@@ -54,11 +56,13 @@ final class PasswordResetPagesTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale of the English rule. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** The text itself, untranslated. */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -76,13 +80,21 @@ final class PasswordResetPagesTest extends TestCase
         );
     }
 
-    /** @param array<string, mixed> $fields */
+    /**
+     * A POST request to the path, as the password page receives it.
+     *
+     * @param array<string, mixed> $fields the form fields by name
+     */
     private static function post(string $path, array $fields): PageContext
     {
         return new PageContext(Request::create($path, 'POST', $fields), new SitePage('Idno\Pages\Account\Password', accountPage: true, publicOnPrivateSite: true, methods: ['GET', 'POST']));
     }
 
-    /** @param array<string, mixed> $query */
+    /**
+     * A GET request to the path, as the password page receives it.
+     *
+     * @param array<string, mixed> $query the query values by name
+     */
     private static function get(string $path, array $query = []): PageContext
     {
         return new PageContext(Request::create($path, 'GET', $query), new SitePage('Idno\Pages\Account\Password', accountPage: true, publicOnPrivateSite: true, methods: ['GET', 'POST']));
@@ -127,12 +139,14 @@ final class PasswordResetPagesTest extends TestCase
         $this->assertSame(['account/password', ['mail_configured' => false]], $this->drawer->copies[1]);
     }
 
+    /** A member record made without running its constructor. */
     private static function someone(): User
     {
         return (new \ReflectionClass(User::class))->newInstanceWithoutConstructor();
     }
 }
 
+/** A page drawer that records the pages and the copies it was asked to draw, and draws templates as their name in brackets. */
 final class ResetDrawer implements PageDrawer, ExactShellDrawer
 {
     /** @var list<array{0: string, 1: array<string, mixed>}> */
@@ -141,40 +155,48 @@ final class ResetDrawer implements PageDrawer, ExactShellDrawer
     /** @var list<array{0: array<string, mixed>, 1: int, 2: string}> */
     public array $pages = [];
 
+    /** The template type of an ordinary page. */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /** Never an API request. */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /** Does nothing. */
     public function finishSession(): void
     {
     }
 
+    /** Never has a trace to forward. */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /** A fixed site address. */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /** The address, unchanged. */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /** The template's name in brackets. */
     public function drawTemplate(string $name, array $vars): string
     {
         return '[' . $name . ']';
     }
 
+    /** Records the page, and answers a bare page holding the body variable. */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         $this->pages[] = [$vars, $status, $shell];
@@ -182,6 +204,7 @@ final class ResetDrawer implements PageDrawer, ExactShellDrawer
         return new DrawnPage('<html>' . ($vars['body'] ?? '') . '</html>', []);
     }
 
+    /** Records the page, and answers a bare page holding the body variable. */
     public function drawPageInExactShell(array $vars, int $status, string $shell): DrawnPage
     {
         $this->pages[] = [$vars, $status, $shell];
@@ -189,6 +212,7 @@ final class ResetDrawer implements PageDrawer, ExactShellDrawer
         return new DrawnPage('<html>' . ($vars['body'] ?? '') . '</html>', []);
     }
 
+    /** Records the template and its variables, and answers the template's name in brackets. */
     public function drawTemplateOnACopy(string $name, array $vars): string
     {
         $this->copies[] = [$name, $vars];
@@ -197,6 +221,7 @@ final class ResetDrawer implements PageDrawer, ExactShellDrawer
     }
 }
 
+/** The password reset operations with the account, the member and the mail service the test chose, recording what the pages asked of them. */
 final class PasswordResetsDouble implements PasswordResets
 {
     public bool $signedIn = false;
@@ -223,11 +248,13 @@ final class PasswordResetsDouble implements PasswordResets
     /** @var list<string> */
     public array $passwordsChanged = [];
 
+    /** Whether the test made the visitor a signed-in member. */
     public function isSignedIn(): bool
     {
         return $this->signedIn;
     }
 
+    /** Records the address and gives the account the test chose. */
     public function accountForRequest(string $email): ?User
     {
         $this->lookedUp[] = $email;
@@ -235,6 +262,7 @@ final class PasswordResetsDouble implements PasswordResets
         return $this->account;
     }
 
+    /** Counts the issue and gives a fixed code. */
     public function issueCode(User $account): ?string
     {
         $this->codesIssued++;
@@ -242,21 +270,25 @@ final class PasswordResetsDouble implements PasswordResets
         return 'a-code';
     }
 
+    /** Records the code that was mailed. */
     public function mailCode(User $account, string $email, string $code): void
     {
         $this->mailed[] = $code;
     }
 
+    /** The member the test chose, whatever the address and code. */
     public function memberFor(string $email, string $code): ?User
     {
         return $this->member;
     }
 
+    /** A fixed account id for Bob. */
     public function accountId(User $account): string
     {
         return 'uuid-of-bob';
     }
 
+    /** Records the password; strong when it has seven characters or more. */
     public function passwordIsStrong(string $password): bool
     {
         $this->passwordsChecked[] = $password;
@@ -264,11 +296,13 @@ final class PasswordResetsDouble implements PasswordResets
         return strlen($password) >= 7;
     }
 
+    /** Records the password the account was given. */
     public function changePassword(User $account, string $password): void
     {
         $this->passwordsChanged[] = $password;
     }
 
+    /** Whether the test made the mail service available. */
     public function mailIsConfigured(): bool
     {
         return $this->mailConfigured;

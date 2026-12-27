@@ -19,17 +19,20 @@ final class ShortlinkWebmentionTest extends \Tests\IdnoTestCase
 {
     private ?Status $post = null;
 
+    /** Acts as the administrator. */
     public function setUp(): void
     {
         $this->swapUser($this->admin());
     }
 
+    /** Deletes the post the test made. */
     public function tearDown(): void
     {
         $this->post?->delete();
         $this->post = null;
     }
 
+    /** The service that receives webmentions to a post's shortlink, as the site resolves it. */
     private function receiver(): \Idno\Http\Webmention\ReceivesWebmentions
     {
         $receiver = Idno::container()->get(WebmentionReceiverProbe::class)->receiverOf('Idno\\Pages\\Entity\\Shortlink');

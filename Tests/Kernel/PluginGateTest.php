@@ -28,11 +28,17 @@ final class PluginGateTest extends PrivateSiteTestCase
     /** @var string a script PHP runs before every request of the site, that bars ActivityPub (the rig keeps it on in `alwaysplugins`, which an environment variable cannot list) */
     private string $barring = '';
 
+    /**
+     * Tells the site where the external plugins are.
+     */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
     }
 
+    /**
+     * Writes a script, run before each request, that bars ActivityPub, for the tests of a site where it is off; other tests need none.
+     */
     protected function siteIni(): array
     {
         if (!str_contains($this->getName(false), 'ActivityPubIsOff')) {
@@ -44,6 +50,9 @@ final class PluginGateTest extends PrivateSiteTestCase
         return ['auto_prepend_file' => $this->barring];
     }
 
+    /**
+     * Adds an administrator so the site does not answer with its setup page.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -51,6 +60,9 @@ final class PluginGateTest extends PrivateSiteTestCase
         $this->addUser('owner', admin: true);
     }
 
+    /**
+     * Puts the site's files back and removes the external plugin and the script that bars ActivityPub.
+     */
     protected function tearDown(): void
     {
         try {
@@ -66,7 +78,7 @@ final class PluginGateTest extends PrivateSiteTestCase
     /**
      * The plugin's files: a controller of one site page, and more.
      *
-     * @param array<string, string> $more
+     * @param array<string, string> $more More files of the plugin, by path inside it, that replace or add to the default ones
      */
     private function writeRoutesPlugin(array $more = []): void
     {
@@ -126,6 +138,9 @@ final class PluginGateTest extends PrivateSiteTestCase
         ] + $more);
     }
 
+    /**
+     * Enables the fixture plugin on the site.
+     */
     private function enable(): void
     {
         $this->assertTrue($this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable(' . $this->literal(self::PLUGIN) . ');'));
@@ -148,7 +163,7 @@ final class PluginGateTest extends PrivateSiteTestCase
      * The header lines as sent, name in lower case => values, with what changes with every request or with the address taken out: the date,
      * the length (the address is in the page), a cookie's value and expiry time, a nonce, and the address itself.
      *
-     * @return array<string, list<string>>
+     * @return array<string, list<string>> The values of each header, by lower-case name
      */
     private static function headers(SiteResponse $answer, string $path): array
     {

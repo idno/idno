@@ -123,6 +123,11 @@ final class RouteLookupTest extends TestCase
         '//2026/hello', '//2026/hello.md', '/2026/hello//', "/2026/hello\n", '/2026/hello.MD', '/staticexact.md.md',
     ];
 
+    /**
+     * Makes a route table of the permalink patterns, each routed to a class that records its calls (and is a Markdown permalink where the test says so).
+     *
+     * @return array<string, string> The class name to route to, by pattern.
+     */
     private static function permalinkTable(): array
     {
         $routes = [];
@@ -148,6 +153,13 @@ final class RouteLookupTest extends TestCase
     public static array $calls = [];
 
     /**
+     * Runs Toro's routing of a request over the route table, as the site does, and records which handler it called.
+     *
+     * @param array<string, string> $routes The route table to route over.
+     * @param string $method The request method.
+     * @param string $path The path asked for.
+     * @param string|null $override A method override the request carries; null for none.
+     * @param bool $xhr True for a request made by a script (`X-Requested-With`).
      * @return array{0: ?array{string, list<mixed>}} what Toro called for the path
      */
     private function served(array $routes, string $method, string $path, ?string $override = null, bool $xhr = false): array
@@ -236,7 +248,10 @@ final class RouteLookupTest extends TestCase
      * its suffix, never from the code under test: a GET or HEAD whose last segment has more than `.md`; the path as given reaches a page (it is routed as
      * it is, and is Markdown when that page is a MarkdownPermalink), or reaches none and the path without the suffix reaches a MarkdownPermalink.
      *
-     * @return array{0: bool, 1: string}
+     * @param array<string, string> $routes The route table to look the path up in.
+     * @param string $method The request method.
+     * @param string $path The path asked for.
+     * @return array{0: bool, 1: string} Whether the request is the Markdown form, and the path that is then routed.
      */
     private function expectedMarkdown(array $routes, string $method, string $path): array
     {

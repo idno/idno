@@ -24,6 +24,7 @@ final class PostObjectTest extends PrivateSiteTestCase
     /** @var array<string, array<string, mixed>> what seedSharedSite() made, by class: the posts' public ids and whether the site announces each */
     private static array $made = [];
 
+    /** Writes alice's posts of each kind, and the link previews, once for the whole class, and keeps their public ids and whether each is announced. */
     protected function seedSharedSite(): void
     {
         $this->registerUser('alice');
@@ -82,7 +83,13 @@ final class PostObjectTest extends PrivateSiteTestCase
         self::$made[static::class] = $this->runInSite($code);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * One post the seeding made.
+     *
+     * @param string $name Which post: the key it was saved under (audio, photo, event, article, static, faulty, script or preview0 to preview19).
+     *
+     * @return array<string, mixed> Its public id, its public address and whether the site announces it.
+     */
     private function made(string $name): array
     {
         $made = self::$made[static::class] ?? null;
@@ -92,7 +99,13 @@ final class PostObjectTest extends PrivateSiteTestCase
         return $made[$name];
     }
 
-    /** @return array<string, mixed> the object other servers get at the post's address */
+    /**
+     * Fetches a post the way another server does, asking for the ActivityPub form.
+     *
+     * @param string $name Which post: the key it was saved under.
+     *
+     * @return array<string, mixed> The object other servers get at the post's address.
+     */
     private function objectOf(string $name): array
     {
         $answer = $this->site()->request('GET', '/view/' . $this->made($name)['id'], ['Accept' => self::ACCEPT]);
@@ -101,7 +114,13 @@ final class PostObjectTest extends PrivateSiteTestCase
         return $answer->json();
     }
 
-    /** @return list<array<string, mixed>> the items of a page of alice's outbox */
+    /**
+     * Fetches one page of alice's outbox.
+     *
+     * @param int $page Which page of the collection, counting from 1.
+     *
+     * @return list<array<string, mixed>> The items of that page of alice's outbox.
+     */
     private function outboxPage(int $page): array
     {
         $answer = $this->site()->request('GET', '/actor/alice/outbox?page=' . $page, ['Accept' => self::ACCEPT]);
@@ -208,56 +227,107 @@ final class PostObjectTest extends PrivateSiteTestCase
     public function testAThirdPartyTypeIsSentAsItSaysButCannotChangeWhoItIsByOrFor(): void
     {
         $entity = new class () extends Entity {
+            /**
+             * The type of object the post is drawn as.
+             *
+             * @return string The object type name.
+             */
             public function getActivityStreamsObjectType()
             {
                 return 'recipe';
             }
 
+            /**
+             * The post's fixed public address.
+             *
+             * @return string Always the same address.
+             */
             public function publicId(): string
             {
                 return 'https://example.com/view/9';
             }
 
+            /**
+             * The post's fixed permalink.
+             *
+             * @return string Always the same address.
+             */
             public function getURL()
             {
                 return 'https://example.com/2024/stew';
             }
 
+            /**
+             * The post has no owner.
+             *
+             * @return null Always null.
+             */
             public function getOwner()
             {
                 return null;
             }
 
+            /**
+             * The address of the author's actor.
+             *
+             * @return string Always the same actor address.
+             */
             public function getActivityPubActorID()
             {
                 return 'https://example.com/actor/ada';
             }
 
+            /**
+             * The post's rendered content.
+             *
+             * @return string Always the same short paragraph.
+             */
             public function getFormattedContent()
             {
                 return '<p>plain</p>';
             }
 
+            /**
+             * The post is public.
+             *
+             * @return bool Always true.
+             */
             public function isPublic()
             {
                 return true;
             }
 
+            /**
+             * The post has no hashtags.
+             *
+             * @return array Always empty.
+             */
             public function getHashTagObjects()
             {
                 return [];
             }
 
+            /**
+             * The post has no attachments.
+             *
+             * @return array Always empty.
+             */
             public function getFormattedAttachments()
             {
                 return [];
             }
 
+            /**
+             * The post is not a reply.
+             *
+             * @return bool Always false.
+             */
             public function isReply()
             {
                 return false;
             }
 
+            /** Draws the post as a different object and tries to name another author and other recipients, which the builder must ignore. */
             public function asActivityPubObject(array $object): ?array
             {
                 $object['type'] = 'Note';

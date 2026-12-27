@@ -17,6 +17,7 @@ final class LegacyPagesTest extends PrivateSiteTestCase
 {
     use LogsIn;
 
+    /** Turns the Legacy pages plugin on in the test site. */
     protected function setUp(): void
     {
         parent::setUp();

@@ -15,6 +15,7 @@ final class ThrowingController
 {
     public const MESSAGE = 'thrown by the test-only controller';
 
+    /** Throws an exception with a fixed message. */
     #[Route('/_test/throw', name: 'idno_test_throw')]
     public function __invoke(): Response
     {

@@ -7,15 +7,28 @@ namespace Tests\Unit\Markdown;
 use Idno\Markdown\HtmlToMarkdown;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Turning the HTML of a post into Markdown: the elements it knows, the layout white space it drops, links under a site's address, and hostile
+ * or invalid input.
+ */
 final class HtmlToMarkdownTest extends TestCase
 {
+    /**
+     * Convert the HTML to Markdown for a site.
+     *
+     * @param string $html the HTML to convert
+     * @param string $site the site's address, used to make links absolute
+     * @return string the Markdown
+     */
     private function convert(string $html, string $site = 'https://example.com/'): string
     {
         return (new HtmlToMarkdown($site))->convert($html);
     }
 
     /**
-     * @return iterable<string, array{string, string}>
+     * Cases of HTML and the Markdown it becomes.
+     *
+     * @return iterable<string, array{string, string}> the case's name, the HTML and the expected Markdown
      */
     public static function conversions(): iterable
     {
@@ -75,6 +88,8 @@ final class HtmlToMarkdownTest extends TestCase
     }
 
     /**
+     * Each HTML case becomes its Markdown.
+     *
      * @dataProvider conversions
      */
     public function testHtmlBecomesMarkdown(string $html, string $expected): void

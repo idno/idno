@@ -89,6 +89,13 @@ class LexiconValidator
         return $this->check($body, $definition['input']['schema'], $nsid, '$');
     }
 
+    /**
+     * Loads a lexicon file once and returns one of its definitions.
+     *
+     * @param string $nsid The NSID of the lexicon, which is also its file name in the lexicon folders
+     * @param string $name The name of the definition inside the lexicon (`main` for the main one)
+     * @return array|null The definition, or null when no file or no such definition exists
+     */
     private function definition(string $nsid, string $name): ?array
     {
         if (!array_key_exists($nsid, $this->documents)) {
@@ -120,6 +127,15 @@ class LexiconValidator
         return [$parts[0], $parts[1] ?? 'main'];
     }
 
+    /**
+     * Checks a value against a schema of any type and collects what is wrong with it.
+     *
+     * @param mixed $value The value to check
+     * @param array $schema The Lexicon schema the value has to match
+     * @param string $nsid The NSID of the lexicon the schema is from, for resolving `#name` references
+     * @param string $path Where the value sits in the record, used to start each error message
+     * @return string[] What is wrong with the value; empty when it matches
+     */
     private function check($value, array $schema, string $nsid, string $path): array
     {
         switch ($schema['type'] ?? null) {
@@ -192,6 +208,15 @@ class LexiconValidator
         }
     }
 
+    /**
+     * Checks that a value is an object with the required properties and only the properties the schema names, each of a matching type.
+     *
+     * @param mixed $value The value to check
+     * @param array $schema The object schema
+     * @param string $nsid The NSID of the lexicon the schema is from
+     * @param string $path Where the value sits in the record, used to start each error message
+     * @return string[] What is wrong with the value; empty when it matches
+     */
     private function checkObject($value, array $schema, string $nsid, string $path): array
     {
         if (!is_array($value) || ($value && array_is_list($value))) {
@@ -220,6 +245,14 @@ class LexiconValidator
         return $errors;
     }
 
+    /**
+     * Checks a string against the length limits, the pattern and the format its schema names.
+     *
+     * @param mixed $value The value to check
+     * @param array $schema The string schema
+     * @param string $path Where the value sits in the record, used to start each error message
+     * @return string[] What is wrong with the value; empty when it matches
+     */
     private function checkString($value, array $schema, string $path): array
     {
         if (!is_string($value)) {
@@ -257,6 +290,14 @@ class LexiconValidator
         return $errors;
     }
 
+    /**
+     * Checks that a value is a blob reference: a link to a CID, a media type the schema accepts and a size within its limit.
+     *
+     * @param mixed $value The value to check
+     * @param array $schema The blob schema
+     * @param string $path Where the value sits in the record, used to start each error message
+     * @return string[] What is wrong with the value; empty when it matches
+     */
     private function checkBlob($value, array $schema, string $path): array
     {
         if (!is_array($value) || ($value['$type'] ?? null) !== 'blob') {

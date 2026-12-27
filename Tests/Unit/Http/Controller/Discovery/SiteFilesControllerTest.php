@@ -16,6 +16,7 @@ final class SiteFilesControllerTest extends TestCase
 {
     private RecordingDrawer $drawer;
 
+    /** A controller over a fresh recording drawer, a double of the site's icons for the display address, and the project directory (the repository's by default). */
     private function files(?string $projectDir = null, string $display = 'https://example.com/'): SiteFilesController
     {
         $this->drawer = DiscoveryDoubles::drawer();

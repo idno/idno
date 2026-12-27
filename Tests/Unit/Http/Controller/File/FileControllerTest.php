@@ -50,6 +50,9 @@ final class FileControllerTest extends TestCase
 
     private FileController $pages;
 
+    /**
+     * Makes the doubles of the file store and of drawing, and the file page over them, with a fixed clock and a writer that keeps the bytes.
+     */
     protected function setUp(): void
     {
         $this->files = new FileStoreDouble();
@@ -61,11 +64,17 @@ final class FileControllerTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /**
+             * Always English.
+             */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /**
+             * Returns the text unchanged.
+             */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -77,6 +86,11 @@ final class FileControllerTest extends TestCase
             {
             }
 
+            /**
+             * Keeps the level and message of each log call.
+             *
+             * @param mixed $level The severity the caller logged at.
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->logged[] = [(string) $level, (string) $message];
@@ -93,7 +107,11 @@ final class FileControllerTest extends TestCase
         );
     }
 
-    /** @param array<string, string> $headers */
+    /**
+     * Makes the context of a request for a file page.
+     *
+     * @param array<string, string> $headers Request headers to set.
+     */
     private function context(string $method = 'GET', array $headers = []): PageContext
     {
         $request = Request::create('/file/abc', $method);
@@ -104,6 +122,15 @@ final class FileControllerTest extends TestCase
         return new PageContext($request, new SitePage('Idno\Pages\File\View', publicOnPrivateSite: true));
     }
 
+    /**
+     * Makes a file the double store serves.
+     *
+     * @param string $mime The file's stored media type.
+     * @param FileCaching $caching Which of the caching profiles the file has.
+     * @param bool $passThrough True to give the file a way to send itself whole, which records that it was used.
+     * @param string|null $bytes The file's bytes; the 65-byte text when null.
+     * @return ServedFile The file, with openers that count how often they are used.
+     */
     private function served(string $mime = 'image/png', FileCaching $caching = FileCaching::Public, bool $passThrough = false, ?string $bytes = null): ServedFile
     {
         $bytes ??= self::BYTES;
@@ -131,6 +158,15 @@ final class FileControllerTest extends TestCase
         return new ServedFile(strlen($bytes), $mime, self::CHANGED, $caching, $open, $openRange, $through);
     }
 
+    /**
+     * Answers a request for a file the store serves.
+     *
+     * @param ServedFile $file The file the store answers with.
+     * @param string $rest What follows the file's id in the address.
+     * @param string $method The request method.
+     * @param array<string, string> $headers Request headers.
+     * @return Response The page's answer.
+     */
     private function serve(ServedFile $file, string $rest = '', string $method = 'GET', array $headers = []): Response
     {
         $this->files->lookup = new FileLookup(FileOutcome::Served, $file);
@@ -243,7 +279,7 @@ final class FileControllerTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> Each case: a stored type that is not a media type.
      */
     public static function hostileTypes(): array
     {
@@ -261,6 +297,8 @@ final class FileControllerTest extends TestCase
     }
 
     /**
+     * A stored type that is not a media type is sent as an octet stream and a download, and never reaches a header.
+     *
      * @dataProvider hostileTypes
      */
     public function testAStoredTypeThatIsNotAMediaTypeNeverReachesAHeader(string $stored): void
@@ -336,7 +374,7 @@ final class FileControllerTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, string}>
+     * @return array<string, array{string, string}> Each case: the stored type and the Content-Type header sent.
      */
     public static function contentTypes(): array
     {
@@ -351,6 +389,8 @@ final class FileControllerTest extends TestCase
     }
 
     /**
+     * The Content-Type sent is the stored one, with a charset added for a text type.
+     *
      * @dataProvider contentTypes
      */
     public function testTheContentTypeIsTheStoredOneWithTheCharsetOfATextType(string $stored, string $sent): void
@@ -361,7 +401,7 @@ final class FileControllerTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> Each case: a stored type the browser may show in the page.
      */
     public static function typesAShownInline(): array
     {
@@ -370,6 +410,8 @@ final class FileControllerTest extends TestCase
     }
 
     /**
+     * A type that cannot run script is shown in the page, with no download header.
+     *
      * @dataProvider typesAShownInline
      */
     public function testATypeThatCannotRunScriptsIsShown(string $type): void
@@ -380,7 +422,7 @@ final class FileControllerTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> Each case: a stored type that is sent as a download.
      */
     public static function typesADownloaded(): array
     {
@@ -389,6 +431,8 @@ final class FileControllerTest extends TestCase
     }
 
     /**
+     * Any type that is not safe to show is a download, with a fixed name and a header that stops the browser guessing its type.
+     *
      * @dataProvider typesADownloaded
      */
     public function testAnyOtherTypeIsADownloadAndNeverRunByTheBrowser(string $type): void
@@ -400,7 +444,7 @@ final class FileControllerTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, string}>
+     * @return array<string, array{string, string}> Each case: what follows the id in the address, and the file name the download gets.
      */
     public static function downloadNames(): array
     {
@@ -418,6 +462,8 @@ final class FileControllerTest extends TestCase
     }
 
     /**
+     * A download is named after the last part of the file's address.
+     *
      * @dataProvider downloadNames
      */
     public function testADownloadIsNamedAfterItsAddress(string $rest, string $name): void
@@ -596,6 +642,9 @@ final class FileControllerTest extends TestCase
     }
 }
 
+/**
+ * A store of files that answers every look-up with the file the test set, and counts what the page does with it.
+ */
 final class FileStoreDouble implements StoredFiles
 {
     public FileLookup $lookup;
@@ -609,56 +658,91 @@ final class FileStoreDouble implements StoredFiles
 
     public int $passedThrough = 0;
 
+    /**
+     * Starts with a store that has no file.
+     */
     public function __construct()
     {
         $this->lookup = new FileLookup(FileOutcome::Missing);
     }
 
+    /**
+     * Gives the file the test set, whatever the id.
+     *
+     * @return FileLookup The look-up result.
+     */
     public function lookUp(string $id): FileLookup
     {
         return $this->lookup;
     }
 
+    /**
+     * Records that the session was released.
+     */
     public function releaseSession(): void
     {
         $this->released = true;
     }
 }
 
+/**
+ * A drawing of pages that answers with fixed values and records the templates it was asked for.
+ */
 final class FileDrawerDouble implements PageDrawer
 {
     /** @var list<array{0: string, 1: array<string, mixed>}> */
     public array $templates = [];
 
+    /**
+     * Always the default template type.
+     */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /**
+     * Never an API request.
+     */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /**
+     * Does nothing.
+     */
     public function finishSession(): void
     {
     }
 
+    /**
+     * Gives no trace.
+     */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /**
+     * A fixed site address.
+     */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /**
+     * Leaves the address as it was.
+     */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /**
+     * Records the template and variables asked for and draws the template's name.
+     */
     public function drawTemplate(string $name, array $vars): string
     {
         $this->templates[] = [$name, $vars];
@@ -666,6 +750,9 @@ final class FileDrawerDouble implements PageDrawer
         return '<' . $name . '>';
     }
 
+    /**
+     * Draws a fixed empty page.
+     */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         return new DrawnPage('page', [['Content-type', 'text/html']]);

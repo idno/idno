@@ -24,6 +24,7 @@ final class RemoteFetchRefusalTest extends IdnoTestCase
 
     private ?MockHttpClient $remoteClient = null;
 
+    /** Replaces the site's HTTP clients with mock ones that record every request, and answer 200 to each. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -39,6 +40,7 @@ final class RemoteFetchRefusalTest extends IdnoTestCase
         Webservice::useClient($make(), $this->remoteClient);
     }
 
+    /** Puts the site's own HTTP clients back. */
     protected function tearDown(): void
     {
         Webservice::useClient(null);
@@ -46,7 +48,9 @@ final class RemoteFetchRefusalTest extends IdnoTestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Addresses on this machine or its network that a fetch of a remote address must refuse.
+     *
+     * @return array<string, array{string}> The cases by name: the address.
      */
     public static function unsafeUrls(): array
     {
@@ -61,6 +65,8 @@ final class RemoteFetchRefusalTest extends IdnoTestCase
     }
 
     /**
+     * An actor at an address on this machine is not fetched: no request is made.
+     *
      * @dataProvider unsafeUrls
      */
     public function testAnActorOnThisMachineIsNotFetched(string $url): void
@@ -70,6 +76,8 @@ final class RemoteFetchRefusalTest extends IdnoTestCase
     }
 
     /**
+     * A link to an address on this machine is not unfurled: no request is made.
+     *
      * @dataProvider unsafeUrls
      */
     public function testALinkOnThisMachineIsNotUnfurled(string $url): void
@@ -79,6 +87,8 @@ final class RemoteFetchRefusalTest extends IdnoTestCase
     }
 
     /**
+     * A file a Micropub request names at an address on this machine is not downloaded and not attached: no request is made.
+     *
      * @dataProvider unsafeUrls
      */
     public function testAMicropubFileOnThisMachineIsNotDownloaded(string $url): void

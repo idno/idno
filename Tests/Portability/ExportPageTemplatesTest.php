@@ -13,6 +13,13 @@ use Idno\Portability\ArchiveExporter;
  */
 final class ExportPageTemplatesTest extends PortabilityTestCase
 {
+    /**
+     * Draws the admin export page in a template type, as the page at `/admin/export/`.
+     *
+     * @param string $type The template type to draw in.
+     * @param array $vars The variables the page is given (whether zip is available, whether an export is in progress).
+     * @return string The page's markup.
+     */
     private function draw(string $type, array $vars): string
     {
         Idno::site()->setCurrentPage(new \Idno\Legacy\BarePage()); // the admin menu asks which page is shown
@@ -33,7 +40,9 @@ final class ExportPageTemplatesTest extends PortabilityTestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * The template types the export page is drawn in.
+     *
+     * @return array<string, array{string}> The cases by name: the template type.
      */
     public static function types(): array
     {
@@ -41,6 +50,8 @@ final class ExportPageTemplatesTest extends PortabilityTestCase
     }
 
     /**
+     * The page's warning names the password hashes and the private keys the export holds.
+     *
      * @dataProvider types
      */
     public function testTheWarningNamesThePasswordHashesAndThePrivateKeysThatSign(string $type): void
@@ -58,6 +69,8 @@ final class ExportPageTemplatesTest extends PortabilityTestCase
     }
 
     /**
+     * Without the zip extension the page shows a notice in place of the create button.
+     *
      * @dataProvider types
      */
     public function testWithoutZipTheCreateButtonIsReplacedByANotice(string $type): void

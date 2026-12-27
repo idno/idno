@@ -30,6 +30,9 @@ final class PlaceLookupTest extends TestCase
 
     private ArrayAdapter $pool;
 
+    /**
+     * Sets the clock to a fixed time, an empty pool and no recorded requests.
+     */
     protected function setUp(): void
     {
         $this->clock = new MockClock('2026-11-29 12:00:00');
@@ -38,7 +41,13 @@ final class PlaceLookupTest extends TestCase
     }
 
     /**
+     * Makes the place lookup over a mock server, the pool and the clock of the test.
+     *
+     * @param string|null $setting The address of the position lookup server; null for none.
      * @param list<MockResponse>|null $answers what the server answers, in order (the last repeats)
+     * @param mixed $pool The cache pool the lookup keeps its answers in; the test's own pool when null.
+     * @param string|null $searchSetting The address of the search server; null for none.
+     * @param string $member The member the lookup is made for.
      */
     private function lookup(?string $setting, ?array $answers = null, $pool = null, ?string $searchSetting = null, string $member = 'ada'): PlaceLookup
     {
@@ -49,20 +58,32 @@ final class PlaceLookupTest extends TestCase
             return count($answers) > 1 ? array_shift($answers) : $answers[0];
         });
         $geocoding = new class ($setting, $searchSetting, $member) implements Geocoding {
+            /**
+             * Keeps the settings the lookup reads.
+             */
             public function __construct(private readonly ?string $setting, private readonly ?string $search, private readonly string $member)
             {
             }
 
+            /**
+             * The address of the server that looks up a position; null for none.
+             */
             public function endpoint(): ?string
             {
                 return $this->setting;
             }
 
+            /**
+             * The address of the server that searches for a place by name; null for none.
+             */
             public function searchEndpoint(): ?string
             {
                 return $this->search;
             }
 
+            /**
+             * The name of the member the lookup is made for.
+             */
             public function member(): string
             {
                 return $this->member;
@@ -302,11 +323,19 @@ final class PlaceLookupTest extends TestCase
         $pool = new class ($this->clock) extends ArrayAdapter {
             private bool $raced = false;
 
+            /**
+             * Keeps the clock the pool tells time by.
+             *
+             * @param \Symfony\Component\Clock\ClockInterface $clock The clock the pool tells expiry by.
+             */
             public function __construct($clock)
             {
                 parent::__construct(0, false, 0, 0, $clock);
             }
 
+            /**
+             * Saves the item, and the first time the gate's item is saved lets a second process write its own token straight after.
+             */
             public function save(\Psr\Cache\CacheItemInterface $item): bool
             {
                 $saved = parent::save($item);

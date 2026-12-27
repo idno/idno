@@ -2,6 +2,7 @@
 
 namespace Tests {
 
+    /** The base of the tests that run against the site in the same process: a regular member and an administrator made on first use, a way to act as either, and their removal after the class. */
     class IdnoTestCase extends \PHPUnit\Framework\TestCase
     {
 

@@ -20,6 +20,9 @@ final class FilesMoveTargetTest extends TestCase
     /** @var list<string> */
     private array $directories = [];
 
+    /**
+     * Removes the temporary directories and links the tests made.
+     */
     protected function tearDown(): void
     {
         foreach ($this->directories as $directory) {

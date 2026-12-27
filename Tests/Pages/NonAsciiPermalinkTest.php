@@ -21,6 +21,7 @@ namespace Tests\Pages {
         /// The plugins setting to put back, when a test turned the StaticPages plugin on
         private $savedPlugins = null;
 
+        /** Deletes the entities the test made, as an administrator, and puts the plugins setting back if a test changed it. */
         public function tearDown(): void
         {
             $old = $this->swapUser($this->admin());
@@ -39,6 +40,8 @@ namespace Tests\Pages {
 
         /**
          * Titles, and the slug each one must be given (before the unique suffix).
+         *
+         * @return array<string, array{string, string}> per case: the title and the slug it must get.
          */
         public static function titles()
         {
@@ -54,6 +57,9 @@ namespace Tests\Pages {
 
         /**
          * The address as the site prints it, the same with lower-case hex digits, and decoded.
+         *
+         * @param string $url The address as the site prints it.
+         * @return array<string, string> The three spellings, by description.
          */
         private function formsOf($url)
         {
@@ -70,6 +76,13 @@ namespace Tests\Pages {
             ];
         }
 
+        /**
+         * Asserts that the page loads at each spelling of the address and shows the marker.
+         *
+         * @param string $url The address as the site prints it.
+         * @param string $marker Text only that page holds.
+         * @param string $what What the page is, for the failure messages.
+         */
         private function assertServed($url, $marker, $what)
         {
             foreach ($this->formsOf($url) as $form => $request) {
@@ -80,7 +93,11 @@ namespace Tests\Pages {
         }
 
         /**
+         * An article with that title is saved with that slug and served at its own address, in each spelling.
+         *
          * @dataProvider titles
+         * @param string $title The article's title.
+         * @param string $slug The slug the title must give, before the unique suffix.
          */
         public function testArticleIsServedAtItsOwnAddress($title, $slug)
         {
@@ -113,7 +130,11 @@ namespace Tests\Pages {
         }
 
         /**
+         * A static page with that title is saved with that slug and served at its own address, in each spelling.
+         *
          * @dataProvider titles
+         * @param string $title The page's title.
+         * @param string $slug The slug the title must give, before the unique suffix.
          */
         public function testStaticPageIsServedAtItsOwnAddress($title, $slug)
         {
@@ -175,6 +196,8 @@ namespace Tests\Pages {
 
         /**
          * Values that are no entity's slug: each must simply not be found.
+         *
+         * @return array<string, array{string}> per case: the value to look up.
          */
         public static function strangeSlugs()
         {
@@ -195,7 +218,10 @@ namespace Tests\Pages {
         }
 
         /**
+         * Looking an entity up by the value finds nothing.
+         *
          * @dataProvider strangeSlugs
+         * @param string $given The value that is no slug.
          */
         public function testLookupByStrangeSlugFindsNothing($given)
         {
@@ -205,6 +231,8 @@ namespace Tests\Pages {
         /**
          * Paths that are no post's address, and what may answer them. The slug in each is not
          * something a title can produce.
+         *
+         * @return array<string, array{string}> per case: the path below the site's address.
          */
         public static function strangePaths()
         {
@@ -228,7 +256,10 @@ namespace Tests\Pages {
         }
 
         /**
+         * The site answers 404 or 410 for the path, never an error.
+         *
          * @dataProvider strangePaths
+         * @param string $path The path below the site's address.
          */
         public function testStrangePathIsNotFound($path)
         {

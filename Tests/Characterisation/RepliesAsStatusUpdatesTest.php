@@ -21,6 +21,9 @@ final class RepliesAsStatusUpdatesTest extends PrivateSiteTestCase
     private const NOTE_TEXT = 'Bob writes a plain note.';
     private const REPLY_TO = 'https://example.org/post/7';
 
+    /**
+     * Creates two members, turns on the home page types plugin, and stores one reply and one plain status update by the second member.
+     */
     protected function seedSharedSite(): void
     {
         $this->registerUser('ada');
@@ -52,6 +55,9 @@ final class RepliesAsStatusUpdatesTest extends PrivateSiteTestCase
         PHP);
     }
 
+    /**
+     * The path of the stored reply on the site, read from its address.
+     */
     private function replyPath(): string
     {
         $path = $this->runInSite('$e = \Idno\Common\Entity::getByID(' . $this->literal(self::REPLY_ID) . '); return $e ? substr($e->getURL(), strlen(\Idno\Core\Idno::site()->config()->getURL())) : null;');

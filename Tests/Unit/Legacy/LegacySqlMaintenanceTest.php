@@ -39,16 +39,19 @@ final class LegacySqlMaintenanceTest extends TestCase
             /** @var list<string> */
             public array $sent = [];
 
+            /** Makes an in-memory SQLite connection that will report the given driver name. */
             public function __construct(private readonly string $driver)
             {
                 parent::__construct('sqlite::memory:');
             }
 
+            /** The given driver name for the driver attribute, the real value for any other attribute. */
             public function getAttribute(int $attribute): mixed
             {
                 return $attribute === \PDO::ATTR_DRIVER_NAME ? $this->driver : parent::getAttribute($attribute);
             }
 
+            /** Records the statement and runs `select 1` in its place. */
             public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): \PDOStatement|false
             {
                 $this->sent[] = $query;

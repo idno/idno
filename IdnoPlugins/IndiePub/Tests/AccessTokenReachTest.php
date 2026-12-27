@@ -29,6 +29,9 @@ namespace IdnoPlugins\IndiePub\Tests {
 
         private static $siteTitle;
 
+        /**
+         * Creates an administrator with a known password and a cookie file for the test browser.
+         */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
@@ -49,6 +52,9 @@ namespace IdnoPlugins\IndiePub\Tests {
             static::$token = null;
         }
 
+        /**
+         * Deletes the administrator and the cookie file.
+         */
         public static function tearDownAfterClass(): void
         {
             if (static::$admin) {
@@ -61,6 +67,9 @@ namespace IdnoPlugins\IndiePub\Tests {
             parent::tearDownAfterClass();
         }
 
+        /**
+         * Skips unless the IndiePub and Status plugins are on; gets an access token once and starts each test logged out.
+         */
         protected function setUp(): void
         {
             if (!Idno::site()->plugins()->get('IndiePub') || !Idno::site()->plugins()->get('Status')) {
@@ -72,6 +81,9 @@ namespace IdnoPlugins\IndiePub\Tests {
             }
         }
 
+        /**
+         * Deletes the administrator's status posts and puts back the profile name a test may have changed.
+         */
         protected function tearDown(): void
         {
             $old = $this->swapUser(static::$admin);
@@ -275,16 +287,31 @@ namespace IdnoPlugins\IndiePub\Tests {
         // Helpers
         // -----------------------------------------------------------------
 
+        /**
+         * Makes a unique text to put in a post, so the test can tell whether that post was stored.
+         *
+         * @return string A random marker string.
+         */
         private function marker()
         {
             return 'tokenreachmarker' . md5(rand() . microtime(true));
         }
 
+        /**
+         * The request header that presents the access token.
+         *
+         * @return list<string> The header lines to send.
+         */
         private function bearer()
         {
             return ['Authorization: Bearer ' . static::$token];
         }
 
+        /**
+         * Loads the administrator from storage again, so changes made over HTTP show.
+         *
+         * @return User|null The administrator, or null if it is gone.
+         */
         private function freshAdmin()
         {
             return User::getByUUID(static::$admin->getUUID(), false);
@@ -303,11 +330,21 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertEquals($this->location($anonymous), $this->location($result), 'A request with an access token should be sent where an anonymous request is sent.');
         }
 
+        /**
+         * Reads the redirect address out of a response.
+         *
+         * @return string|null The Location header's value, or null if there is none.
+         */
         private function location(array $result)
         {
             return preg_match('#^Location: (.*)$#mi', $result['headers'], $match) ? trim($match[1]) : null;
         }
 
+        /**
+         * Lists the administrator's status posts, whoever may see them.
+         *
+         * @return array The status entities.
+         */
         private function statuses()
         {
             Idno::site()->db()->setIgnoreAccess(true);
@@ -317,6 +354,12 @@ namespace IdnoPlugins\IndiePub\Tests {
             return $statuses ?: [];
         }
 
+        /**
+         * Tells whether a status post of the administrator holds the marker in its body.
+         *
+         * @param string $marker The text to look for in the posts' bodies.
+         * @return bool True if one does.
+         */
         private function statusExists($marker)
         {
             foreach ($this->statuses() as $status) {
@@ -424,6 +467,11 @@ namespace IdnoPlugins\IndiePub\Tests {
             return $fields;
         }
 
+        /**
+         * Tells whether the test's browser is signed in, by asking for the account settings page.
+         *
+         * @return bool True if the page answers 200.
+         */
         private function isLoggedIn()
         {
             $result = $this->request('GET', 'account/settings/');

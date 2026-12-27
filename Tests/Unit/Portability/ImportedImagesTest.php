@@ -14,6 +14,9 @@ use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
+/**
+ * Images in imported posts: which are fetched from the source site and kept in the file store, and how the post's HTML is rewritten to point at the copies.
+ */
 final class ImportedImagesTest extends TestCase
 {
     private const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=';
@@ -23,12 +26,14 @@ final class ImportedImagesTest extends TestCase
     /** @var list<string> */
     private array $requests = [];
 
+    /** Makes an empty temporary directory. */
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-images-' . bin2hex(random_bytes(6));
         mkdir($this->directory, 0700);
     }
 
+    /** Removes the temporary directory and its files. */
     protected function tearDown(): void
     {
         foreach (glob($this->directory . '/*') ?: [] as $file) {
@@ -37,6 +42,9 @@ final class ImportedImagesTest extends TestCase
         rmdir($this->directory);
     }
 
+    /**
+     * The imported media service for `wordpress.com`, with a client that records each request and answers with a small PNG, and a file store in memory.
+     */
     private function media(): ImportedMedia
     {
         $client = new MockHttpClient(function (string $method, string $url): MockResponse {
@@ -48,12 +56,20 @@ final class ImportedImagesTest extends TestCase
         return (new ImportedMedia(static fn () => $client, new FileStore(new Filesystem(new InMemoryFilesystemAdapter()), 'uploads'), new FakeSiteFacts($this->directory), new NullLogger()))->forDomain('wordpress.com');
     }
 
+    /**
+     * HTML with a picture for each source.
+     *
+     * @param string ...$sources The addresses of the pictures.
+     */
     private function body(string ...$sources): string
     {
         return '<p>Pictures</p>' . implode('', array_map(static fn (string $src): string => '<p><img src="' . $src . '"></p>', $sources));
     }
 
     /**
+     * The ids of the site's files that the HTML points at.
+     *
+     * @param string $html The rewritten HTML.
      * @return list<string> the ids in the addresses of the site's files in the HTML
      */
     private function ids(string $html): array

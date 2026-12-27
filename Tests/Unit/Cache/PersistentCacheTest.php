@@ -9,8 +9,18 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
 
+/**
+ * Behavior of the cache stored in the site's one cache pool: values of every type round-trip, any string is a key, and expired entries are pruned only now and then.
+ */
 final class PersistentCacheTest extends TestCase
 {
+    /**
+     * Makes a cache over a new array pool.
+     *
+     * @param MockClock|null $clock The clock the pool tells expiry by; the real one when null.
+     * @param ArrayAdapter|null $pool Set to the pool the cache was made over.
+     * @return PersistentCache The cache.
+     */
     private function cache(?MockClock $clock = null, ?ArrayAdapter &$pool = null): PersistentCache
     {
         $pool = new ArrayAdapter(0, true, 0, 0, $clock);
@@ -58,7 +68,7 @@ final class PersistentCacheTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> Keys that need care: reserved characters, braces, a very long key, one that looks hashed, an empty one, spaces.
      */
     public static function awkwardKeys(): array
     {
@@ -73,6 +83,8 @@ final class PersistentCacheTest extends TestCase
     }
 
     /**
+     * Any string, whatever it holds, can be stored, loaded and deleted as a key.
+     *
      * @dataProvider awkwardKeys
      */
     public function testAnyStringIsAKey(string $key): void
@@ -153,6 +165,9 @@ final class PersistentCacheTest extends TestCase
         $pool = new class extends ArrayAdapter implements \Symfony\Component\Cache\PruneableInterface {
             public int $pruned = 0;
 
+            /**
+             * Counts how often the cache asks the pool to prune.
+             */
             public function prune(): bool
             {
                 $this->pruned++;
@@ -183,6 +198,9 @@ final class PersistentCacheTest extends TestCase
         $pool = new class extends ArrayAdapter implements \Symfony\Component\Cache\PruneableInterface {
             public int $pruned = 0;
 
+            /**
+             * Counts how often the cache asks the pool to prune.
+             */
             public function prune(): bool
             {
                 $this->pruned++;
@@ -214,6 +232,9 @@ final class PersistentCacheTest extends TestCase
         $pool = new class extends ArrayAdapter implements \Symfony\Component\Cache\PruneableInterface {
             public int $pruned = 0;
 
+            /**
+             * Counts how often the cache asks the pool to prune.
+             */
             public function prune(): bool
             {
                 $this->pruned++;

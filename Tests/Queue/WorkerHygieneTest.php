@@ -26,6 +26,9 @@ final class WorkerHygieneTest extends TestCase
 {
     use PrivateQueueDatabase;
 
+    /**
+     * Gives back the private database the test used.
+     */
     protected function tearDown(): void
     {
         $this->releaseDatabase();
@@ -54,6 +57,8 @@ final class WorkerHygieneTest extends TestCase
     }
 
     /**
+     * Asserts that the worker keeps handling messages after a handler loses the database connection.
+     *
      * @dataProvider engines
      */
     public function testTheWorkerSurvivesALostConnection(string $engine): void
@@ -81,6 +86,8 @@ final class WorkerHygieneTest extends TestCase
     }
 
     /**
+     * Asserts that a connection lost while the worker is idle is replaced before the next read.
+     *
      * @dataProvider engines
      */
     public function testAConnectionLostWhileTheWorkerIsIdleIsReplacedBeforeTheNextRead(string $engine): void
@@ -97,6 +104,8 @@ final class WorkerHygieneTest extends TestCase
     }
 
     /**
+     * Asserts that a read on a connection lost while idle returns nothing, and that the next read works.
+     *
      * @dataProvider engines
      */
     public function testAReadOnAConnectionLostWhileIdleReturnsNothingAndTheNextReadWorks(string $engine): void
@@ -117,6 +126,8 @@ final class WorkerHygieneTest extends TestCase
     }
 
     /**
+     * Asserts that no user is logged on after a message, whether its handler succeeded or failed with an exception or an error.
+     *
      * @dataProvider engines
      */
     public function testNoUserIsLoggedOnAfterAMessageWhateverHappened(string $engine): void
@@ -145,12 +156,17 @@ final class WorkerHygieneTest extends TestCase
     }
 
     /**
+     * Asserts that a cleanup that fails does not hide the exception the handler threw.
+     *
      * @dataProvider engines
      */
     public function testAFailingCleanupDoesNotMaskTheHandlersException(string $engine): void
     {
         $connection = $this->database($engine, 'hygiene');
         $users = new class extends RecordingUserContext {
+            /**
+             * Fails as if the user could not be logged off.
+             */
             public function ensureNobodyLoggedOn(): void
             {
                 throw new \LogicException('cannot log off');
@@ -204,6 +220,8 @@ final class WorkerHygieneTest extends TestCase
     }
 
     /**
+     * Asserts that a failure to empty the entity cache is logged and hides no other failure.
+     *
      * @dataProvider engines
      */
     public function testAFailureToEmptyTheCacheIsLoggedAndMasksNothing(string $engine): void
@@ -230,6 +248,8 @@ final class WorkerHygieneTest extends TestCase
     }
 
     /**
+     * Asserts that a message dispatched by a web request leaves the request's user, cache and connection alone.
+     *
      * @dataProvider engines
      */
     public function testAMessageDispatchedByARequestIsLeftAlone(string $engine): void
@@ -250,6 +270,9 @@ final class WorkerHygieneTest extends TestCase
         $this->assertSame($disconnected, !$connection->isConnected(), 'the connection was not even touched');
     }
 
+    /**
+     * Builds an event dispatcher with the hygiene subscribed that stops the worker after two idle rounds.
+     */
     private function dispatcher(WorkerHygiene $hygiene): EventDispatcher
     {
         $dispatcher = new EventDispatcher();
@@ -265,6 +288,9 @@ final class WorkerHygieneTest extends TestCase
         return $dispatcher;
     }
 
+    /**
+     * Runs the worker until it has been idle twice, with a one millisecond sleep between rounds.
+     */
     private function runUntilIdle(Worker $worker): void
     {
         $worker->run(['sleep' => 1000]);

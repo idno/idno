@@ -22,12 +22,14 @@ final class PageRoutesTest extends TestCase
 {
     private ?Kernel $kernel = null;
 
+    /** Shuts down the kernel the test booted. */
     protected function tearDown(): void
     {
         $this->kernel?->shutdown();
         $this->kernel = null;
     }
 
+    /** The router of a kernel booted for the test without the legacy application. */
     private function router(): RouterInterface
     {
         $this->kernel = new Kernel('test', true, bootLegacy: false);
@@ -37,7 +39,9 @@ final class PageRoutesTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $server
+     * A request for an address, as a web server would describe it.
+     *
+     * @param array<string, string> $server `$_SERVER` values that replace the defaults
      */
     private function request(string $uri, string $method = 'GET', array $server = []): Request
     {

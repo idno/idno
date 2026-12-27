@@ -15,6 +15,7 @@ final class SessionStorageHandlerTest extends PrivateSiteTestCase
 {
     private string $log = '';
 
+    /** Names the test's session storage class, which records the PHP session settings it sees in a log file, and creates the log's path. */
     protected function siteEnvironment(): array
     {
         $this->log = sys_get_temp_dir() . '/idno-session-ini-' . bin2hex(random_bytes(6));
@@ -22,6 +23,7 @@ final class SessionStorageHandlerTest extends PrivateSiteTestCase
         return ['IDNO_SESSIONS_STORAGE' => \Tests\Fixtures\SessionIniProbeStorage::class, 'IDNO_TEST_SESSION_INI_LOG' => $this->log];
     }
 
+    /** Removes the log file. */
     protected function tearDown(): void
     {
         try {

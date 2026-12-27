@@ -10,7 +10,11 @@ namespace Tests\Characterisation;
  */
 final class ReplyContextTest extends PermalinkSiteCase
 {
-    /** @return list<string> the text of each quoted post on the page, with its white space collapsed */
+    /**
+     * Finds the quoted posts (reply contexts) on a page.
+     *
+     * @return list<string> the text of each quoted post on the page, with its white space collapsed
+     */
     private function contexts(string $body): array
     {
         $document = new \DOMDocument();
@@ -23,6 +27,13 @@ final class ReplyContextTest extends PermalinkSiteCase
         return $found;
     }
 
+    /**
+     * Posts a reply to the address as the member and returns the path of the new reply, which the form redirects to.
+     *
+     * @param string $target The address of the post replied to.
+     * @param string $text The words of the reply.
+     * @return string The path of the reply's page.
+     */
     private function reply(string $target, string $text): string
     {
         $posted = $this->site()->request('POST', '/status/edit/', $this->asViewer('member'), ['__bTk' => $this->tokenOf('member'), 'body' => $text, 'inreplyto' => [$target], 'access' => 'PUBLIC']);

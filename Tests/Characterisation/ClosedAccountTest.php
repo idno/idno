@@ -18,6 +18,9 @@ final class ClosedAccountTest extends PrivateSiteTestCase
 
     private string $token = '';
 
+    /**
+     * Adds an administrator, logs them in and fetches their form token.
+     */
     private function prepare(): void
     {
         $this->addUser('ada', self::PASSWORD, null, true);
@@ -25,11 +28,22 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         $this->token = (string) $this->site()->request('GET', '/service/security/csrftoken/', ['Cookie' => $this->admin, 'X-Requested-With' => 'XMLHttpRequest'])->json()['token'];
     }
 
+    /**
+     * Whether a member with the handle exists in the site.
+     *
+     * @param string $handle The member's handle.
+     */
     private function exists(string $handle): bool
     {
         return (bool) $this->runInSite('return (bool) \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ');');
     }
 
+    /**
+     * The id of the member with the handle; the member must exist.
+     *
+     * @param string $handle The member's handle.
+     * @return string The member's id.
+     */
     private function idOf(string $handle): string
     {
         return (string) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getID();');
@@ -43,6 +57,11 @@ final class ClosedAccountTest extends PrivateSiteTestCase
         $this->assertTrue($this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->close();', true));
     }
 
+    /**
+     * Deletes the member the way an administrator does, by posting to the users page with the form token.
+     *
+     * @param string $handle The member's handle.
+     */
     private function deleteThrough(string $handle): void
     {
         $this->site()->request('POST', 'admin/users', ['Cookie' => $this->admin], ['__bTk' => $this->token, 'action' => 'delete', 'user' => $this->idOf($handle)]);

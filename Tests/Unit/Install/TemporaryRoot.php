@@ -12,6 +12,7 @@ trait TemporaryRoot
 {
     private string $root = '';
 
+    /** Makes the root with an installation's folders and the configuration template, and returns its path. */
     private function makeRoot(): string
     {
         $this->root = sys_get_temp_dir() . '/idno-install-test-' . bin2hex(random_bytes(6));
@@ -23,6 +24,7 @@ trait TemporaryRoot
         return $this->root;
     }
 
+    /** Deletes the root, when one was made. */
     private function removeRoot(): void
     {
         if ($this->root !== '') {
@@ -30,6 +32,7 @@ trait TemporaryRoot
         }
     }
 
+    /** Deletes a file, link or directory and everything in it. */
     private static function removeTree(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {
@@ -48,7 +51,7 @@ trait TemporaryRoot
     /**
      * Every file under the root except the configuration template, relative to it, sorted.
      *
-     * @return string[]
+     * @return string[] The paths of the files, relative to the root, in sorted order.
      */
     private function filesInRoot(): array
     {

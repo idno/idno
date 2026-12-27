@@ -14,6 +14,7 @@ final class PublishedIdentifiersTest extends PrivateSiteTestCase
 {
     private const BOUNDARY = '----idno-moved-site-boundary';
 
+    /** Has the web server name the site after each request's Host, and send requests to remote hosts to a stand-in address. */
     protected function siteEnvironment(): array
     {
         // the web server names the site after the request's Host, as Apache does by default
@@ -127,6 +128,7 @@ final class PublishedIdentifiersTest extends PrivateSiteTestCase
      * A member, a post with a file attached (stored in the folder of the site's address), the site's own record and a token for Micropub.
      *
      * @return array{file: string, address: string, token: string, old: string, site: string, cookie: string}
+     *         The file's id, the post's address, the Micropub token, the site's old address, the site record's id and the member's session cookie.
      */
     private function siteWithAnUpload(): array
     {
@@ -278,6 +280,7 @@ final class PublishedIdentifiersTest extends PrivateSiteTestCase
         $this->assertSame('proxy-upstream', $this->storedFilesFolder(), 'and the site keeps it as its setting');
     }
 
+    /** Skips the test when it runs as root, because a folder that cannot be listed cannot be made as root. */
     private function skipWhenRoot(): void
     {
         if (function_exists('posix_geteuid') && posix_geteuid() === 0) {

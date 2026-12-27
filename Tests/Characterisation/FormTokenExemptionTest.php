@@ -29,6 +29,7 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
     /** The site's session files (one directory for the class's shared site, which asks for its settings before it has a directory of its own). */
     private static string $sessions = '';
 
+    /** Chooses the files for the page record and the sessions, once for the class, and boots the site. */
     protected function setUp(): void
     {
         self::$recordFile = self::$recordFile !== '' ? self::$recordFile : sys_get_temp_dir() . '/idno-form-token-exemption-' . bin2hex(random_bytes(6));
@@ -39,12 +40,14 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
         parent::setUp();
     }
 
+    /** Adds the administrator `ada` and gives her an API key, in the site the tests share. */
     protected function seedSharedSite(): void
     {
         $this->addUser('ada', 'correct-horse-battery-9', null, true);
         $this->apiKeyOf('ada');
     }
 
+    /** Removes the record file and the sessions directory. */
     public static function tearDownAfterClass(): void
     {
         if (self::$recordFile !== '' && is_file(self::$recordFile)) {
@@ -59,11 +62,13 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
         parent::tearDownAfterClass();
     }
 
+    /** Tells the site where to record the events of the fixture pages. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_RECORD_PAGES' => self::$recordFile];
     }
 
+    /** Puts the site's session files in a directory of its own. */
     protected function siteIni(): array
     {
         // the site's session files are in a directory of its own: the system's shared one is written by every process of the machine
@@ -71,7 +76,9 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
     }
 
     /**
-     * @param array<string, string> $headers
+     * Makes the request after emptying the record file, and returns the answer with the page events the fixture recorded while serving it.
+     *
+     * @param array<string, string> $headers Request headers to send, such as a cookie or a signature.
      *
      * @return array{0: SiteResponse, 1: list<array<string, mixed>>} the answer and the page events it recorded, in order
      */
@@ -88,6 +95,8 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
     }
 
     /**
+     * The JSON a fixture page answered with, without the form token (which changes from one request to the next), keys sorted.
+     *
      * @return array<string, mixed> the JSON answer of the fixture page less the form token, which the session test reads
      */
     private static function answer(SiteResponse $response): array
@@ -99,6 +108,7 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
         return $json;
     }
 
+    /** A session cookie of the administrator, logged in. */
     private function administratorCookie(): string
     {
         return $this->loginCookie('ada', 'correct-horse-battery-9');
@@ -162,6 +172,8 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
     }
 
     /**
+     * The pages that take a request with no form token.
+     *
      * @return array<string, array{0: string}> the pages that take a request with no form token
      */
     public static function pages(): array
@@ -175,20 +187,26 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
     private const BROWSERS_MESSAGE = 'A message to be shown once';
 
     /**
-     * @param array<string, string> $headers
+     * Queues a message for the browser with the cookie, to be shown on its next ordinary page.
+     *
+     * @param string $cookie The browser's session cookie, as `name=value`.
      */
     private function leaveAMessageFor(string $cookie): void
     {
         $this->assertSame(302, $this->site()->request('GET', '/_test/site-page/draw-new?case=messages', ['Cookie' => $cookie])->status);
     }
 
+    /** The name of the cookie in a `name=value` string. */
     private static function cookieName(string $cookie): string
     {
         return substr($cookie, 0, (int) strpos($cookie, '='));
     }
 
     /**
+     * A POST to the exempt page, whatever the page does, leaves the browser's session, message and form token as they were.
+     *
      * @dataProvider pages
+     * @param string $page The address of the exempt page.
      */
     public function testAnAnswerThatIsDrawnNeverReadsOrWritesTheBrowsersSession(string $page): void
     {
@@ -228,7 +246,10 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
     }
 
     /**
+     * A form the exempt page draws carries a token of its own, not the browser's.
+     *
      * @dataProvider pages
+     * @param string $page The address of the exempt page.
      */
     public function testAFormTheExemptPageDrawsCarriesNoTokenOfTheBrowsers(string $page): void
     {
@@ -243,7 +264,10 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
     }
 
     /**
+     * A request with no cookie to the exempt page leaves no new session and sets no session cookie.
+     *
      * @dataProvider pages
+     * @param string $page The address of the exempt page.
      */
     public function testASessionTheRequestStartedIsNotLeftBehindWhateverIsDrawn(string $page): void
     {
@@ -266,7 +290,7 @@ final class FormTokenExemptionTest extends PrivateSiteTestCase
      * The ids of the site's sessions, sorted: the session files of its own directory on SQLite, the rows of `idno_sessions` of its database on
      * MySQL and MariaDB.
      *
-     * @return list<string>
+     * @return list<string> The session ids (file names or row ids), sorted.
      */
     private function sessionIds(): array
     {

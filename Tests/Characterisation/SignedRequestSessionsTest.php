@@ -19,6 +19,7 @@ final class SignedRequestSessionsTest extends PrivateSiteTestCase
 {
     use LogsIn;
 
+    /** Tell whether the browser holding the cookie is logged in. */
     private function loggedIn(string $cookie): bool
     {
         return $this->site()->request('GET', 'account/settings/', ['Cookie' => $cookie])->status === 200;
@@ -27,7 +28,7 @@ final class SignedRequestSessionsTest extends PrivateSiteTestCase
     /**
      * The administrator's browser, the member's own browser, the member's API key and a public note of the member's (its path).
      *
-     * @return array{string, string, string, string}
+     * @return array{string, string, string, string} the administrator's cookie, the member's cookie, the member's API key and the note's path
      */
     private function siteWithTwoBrowsers(): array
     {
@@ -48,7 +49,11 @@ final class SignedRequestSessionsTest extends PrivateSiteTestCase
         return ['a legacy page' => ['/currentUser?_t=json'], 'the home page' => ['/'], 'the home page as json' => ['/?_t=json'], 'a feed' => ['/feed'], 'a permalink' => ['{note}']];
     }
 
-    /** @dataProvider readablePaths */
+    /**
+     * A signed GET of a page leaves the administrator's and the member's own browser sessions logged in.
+     *
+     * @dataProvider readablePaths
+     */
     public function testASignedRequestWithNoCookieLeavesTheBrowserSessionsLoggedIn(string $path): void
     {
         [$admin, $ada, $key, $note] = $this->siteWithTwoBrowsers();
@@ -67,7 +72,11 @@ final class SignedRequestSessionsTest extends PrivateSiteTestCase
         return ['with no cookie' => [false], 'carrying the administrator\'s cookie' => [true]];
     }
 
-    /** @dataProvider cookies */
+    /**
+     * A signed POST to a post's permalink edits the post as the signed member, with or without another member's cookie and with no form token.
+     *
+     * @dataProvider cookies
+     */
     public function testASignedPostToAPermalinkEditsThePostAsTheSignedOwner(bool $withCookie): void
     {
         [$admin, $ada, $key, $note] = $this->siteWithTwoBrowsers();
@@ -81,7 +90,11 @@ final class SignedRequestSessionsTest extends PrivateSiteTestCase
         $this->assertTrue($this->loggedIn($ada));
     }
 
-    /** @dataProvider cookies */
+    /**
+     * A signed DELETE of a post's permalink deletes the signed member's post, with or without another member's cookie and with no form token.
+     *
+     * @dataProvider cookies
+     */
     public function testASignedDeleteOfAPermalinkDeletesThePostOfTheSignedOwner(bool $withCookie): void
     {
         [$admin, $ada, $key, $note] = $this->siteWithTwoBrowsers();
@@ -148,7 +161,7 @@ final class SignedRequestSessionsTest extends PrivateSiteTestCase
      * The ids of the site's sessions, sorted: the names of the session files of its own directory (SQLite), or the `session_id` of each row of its
      * `idno_sessions` table (MySQL and MariaDB).
      *
-     * @return list<string>
+     * @return list<string> the session ids
      */
     private function sessionIds(): array
     {

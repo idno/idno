@@ -14,6 +14,7 @@ namespace IdnoPlugins\Photo\Tests {
 
         private $toDelete = [];
 
+        /** Deletes the posts the tests saved, as an administrator. */
         public function tearDown(): void
         {
             $old = $this->swapUser($this->admin());
@@ -24,6 +25,7 @@ namespace IdnoPlugins\Photo\Tests {
             $this->swapUser($old);
         }
 
+        /** Builds an unsaved public photo post with a random title, owned by the test user. */
         private function photo(): Photo
         {
             $photo = new Photo();

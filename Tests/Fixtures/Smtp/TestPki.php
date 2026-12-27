@@ -18,12 +18,15 @@ namespace Tests\Fixtures\Smtp;
  */
 final class TestPki
 {
+    /** Keeps the directory the certificates were written to and the extra `subjectAltName` entries of the server certificate. */
     private function __construct(public readonly string $directory, private readonly string $alternativeNames)
     {
     }
 
     /**
-     * @param list<string> $dnsNames host names the certificates are valid for besides `localhost` (the
+     * Makes the authority and the three server certificates in a new temporary directory and returns the object that names them.
+     *
+     * @param list<string> $dnsNames Host names the certificates are valid for besides `localhost` (the
      *                               containers of composer test:mail have their own)
      */
     public static function create(array $dnsNames = []): self
@@ -62,7 +65,7 @@ final class TestPki
     /**
      * The PEM file (certificate then private key) a server presents.
      *
-     * @param 'valid-for-localhost'|'valid-for-another-name'|'self-signed' $certificate
+     * @param 'valid-for-localhost'|'valid-for-another-name'|'self-signed' $certificate Which server certificate: for localhost, for another name only, or one that signs itself.
      */
     public function serverFile(string $certificate): string
     {
@@ -74,6 +77,7 @@ final class TestPki
         };
     }
 
+    /** Deletes the certificate files and the directory. */
     public function destroy(): void
     {
         foreach (glob($this->directory . '/*') ?: [] as $file) {
@@ -82,6 +86,7 @@ final class TestPki
         @rmdir($this->directory);
     }
 
+    /** Writes the authority and the three server certificates (and the openssl configuration they use) to the directory. */
     private function generate(): void
     {
         $config = $this->directory . '/openssl.cnf';
@@ -134,6 +139,7 @@ CNF);
         $this->write($this->serverFile('self-signed'), $ownCert, $ownKey);
     }
 
+    /** A new 2048-bit RSA private key, made with the given openssl configuration file. */
     private function key(string $config): \OpenSSLAsymmetricKey
     {
         $key = openssl_pkey_new(['config' => $config, 'private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
@@ -143,7 +149,9 @@ CNF);
     }
 
     /**
-     * @param array<string, mixed> $options
+     * A certificate signing request for the common name, signed by the key.
+     *
+     * @param array<string, mixed> $options The openssl options (the configuration file and digest) to make the request with.
      */
     private function csr(string $commonName, \OpenSSLAsymmetricKey $key, array $options): \OpenSSLCertificateSigningRequest
     {
@@ -153,6 +161,7 @@ CNF);
         return $csr;
     }
 
+    /** Writes the certificate and then its private key, as PEM, to the file that only the owner may read. */
     private function write(string $file, \OpenSSLCertificate $certificate, \OpenSSLAsymmetricKey $key): void
     {
         $this->check(openssl_x509_export($certificate, $pem));
@@ -161,6 +170,7 @@ CNF);
         chmod($file, 0600);
     }
 
+    /** Throws unless the openssl step that was just made succeeded, giving openssl's last error. */
     private function check(bool $ok): void
     {
         if (!$ok) {

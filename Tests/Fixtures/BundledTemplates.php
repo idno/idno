@@ -15,7 +15,10 @@ final class BundledTemplates
     public const TYPES = ['default', 'email', 'email-text'];
 
     /**
-     * @return list<string> the directories of core and the bundled plugins: the project directory, then `IdnoPlugins/<Name>`
+     * The directories whose templates the tests cover.
+     *
+     * @param string $projectDirectory The root of the project, where `.gitignore` and `IdnoPlugins/` are.
+     * @return list<string> The directories of core and the bundled plugins: the project directory (an empty string), then `IdnoPlugins/<Name>`.
      */
     public static function bases(string $projectDirectory): array
     {
@@ -28,7 +31,10 @@ final class BundledTemplates
     }
 
     /**
-     * @return list<string> the names of the bundled plugins that are there
+     * The bundled plugins, read from the exceptions `.gitignore` makes for them.
+     *
+     * @param string $projectDirectory The root of the project.
+     * @return list<string> The names of the bundled plugins that are there, sorted.
      */
     public static function plugins(string $projectDirectory): array
     {
@@ -44,7 +50,11 @@ final class BundledTemplates
     }
 
     /**
-     * @return array<string, string> every file with the extension, of the three types, by logical name (without the extension): its path
+     * Every template file with an extension, in the three types, in core and the bundled plugins.
+     *
+     * @param string $projectDirectory The root of the project.
+     * @param string $extension The ending of the file names to find, such as `.html.twig`.
+     * @return array<string, string> The path of each file, by logical name (`<base>:<type>/<name>`, without the extension), sorted by name.
      */
     public static function files(string $projectDirectory, string $extension): array
     {
@@ -71,7 +81,10 @@ final class BundledTemplates
     }
 
     /**
-     * @return array<string, string> the Twig files (`.html.twig`, and `.txt.twig` of the `email-text` type) by logical name: their paths
+     * The Twig templates: the `.html.twig` files, and the `.txt.twig` files of the `email-text` type.
+     *
+     * @param string $projectDirectory The root of the project.
+     * @return array<string, string> The path of each file, by logical name, sorted by name.
      */
     public static function twigTemplates(string $projectDirectory): array
     {

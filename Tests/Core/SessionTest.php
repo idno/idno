@@ -34,6 +34,7 @@ namespace Tests\Core {
             $this->assertIsNotObject(\Idno\Core\Idno::site()->session()->currentUser(), 'After logging off, site()->session()->currentuser() should not return an object.');
         }
 
+        /** Signs out whoever the tests left signed in. */
         public static function tearDownAfterClass():void
         {
             \Idno\Core\Idno::site()->session()->logUserOff();

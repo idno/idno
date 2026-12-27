@@ -7,6 +7,7 @@ namespace Tests\Unit\Http\Page;
 use Idno\Http\Page\LogText;
 use PHPUnit\Framework\TestCase;
 
+/** Request values put in a log line lose their control characters and are cut to a length. */
 final class LogTextTest extends TestCase
 {
     /**

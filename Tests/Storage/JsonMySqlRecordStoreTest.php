@@ -43,12 +43,14 @@ final class JsonMySqlRecordStoreTest extends RecordStoreContract
 
     private ?JsonRecordStore $store = null;
 
+    /** Makes the private database the contract runs in. */
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
         self::$connection = PrivateDatabase::mysql('contract');
     }
 
+    /** Drops the private database. */
     public static function tearDownAfterClass(): void
     {
         if (self::$connection !== null) {
@@ -58,6 +60,7 @@ final class JsonMySqlRecordStoreTest extends RecordStoreContract
         parent::tearDownAfterClass();
     }
 
+    /** The JSON record store on the private database, made on first use and kept for the test. */
     protected function store(): RecordStore
     {
         $connection = self::$connection;
@@ -75,26 +78,31 @@ final class JsonMySqlRecordStoreTest extends RecordStoreContract
         );
     }
 
+    /** Whether the private database is on MariaDB rather than MySQL. */
     private static function isMariaDb(): bool
     {
         return self::$connection?->getDatabasePlatform() instanceof MariaDBPlatform;
     }
 
+    /** The contract runs in a database of its own. */
     protected function ownsPrivateDatabase(): bool
     {
         return true;
     }
 
+    /** The store keeps `created` as a timestamp, so it is not compared in the time zone of its save. */
     protected function expectCreatedToBeComparedInTheTimeZoneOfItsSave(): bool
     {
         return false;
     }
 
+    /** True on MariaDB, which keeps a number's text; false on MySQL, which prints a parsed number its own way. */
     protected function expectFloatsInExponentFormToMatchTheirJsonText(): bool
     {
         return self::isMariaDb();
     }
 
+    /** The collections of the schema. */
     protected function collections(): array
     {
         return ['entities', 'reader', 'site'];

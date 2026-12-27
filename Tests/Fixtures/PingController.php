@@ -13,6 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class PingController
 {
+    /** Answers `pong` with a header that shows the kernel's controller served the request. */
     #[Route('/_test/ping', name: 'idno_test_ping')]
     public function __invoke(): Response
     {

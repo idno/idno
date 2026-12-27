@@ -24,16 +24,19 @@ final class EpisodeRecordTest extends TestCase
 
     private static $validator;
 
+    /** Loads the lexicon validator over the published schema files, once for the class. */
     public static function setUpBeforeClass(): void
     {
         self::$validator = new LexiconValidator(self::FIXTURES);
     }
 
+    /** Asserts that the record has no problem against the lexicons. */
     private function assertValid(array $record): void
     {
         $this->assertSame([], self::$validator->validateRecord($record), json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
+    /** A source post for the episode builder (an audio post with a series), with the given fields replacing the defaults. */
     private function source(array $more = []): array
     {
         return $more + [

@@ -7,12 +7,17 @@ namespace Tests\Unit\Http;
 use Idno\Http\RedirectTarget;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Which redirect targets are kept and which are replaced by the site's address.
+ */
 final class RedirectTargetTest extends TestCase
 {
     private const SITE = 'https://site.example/';
     private const SITE_WITH_PORT = 'https://site.example:444/';
 
     /**
+     * Addresses a redirect might be sent to, with the site and the address that comes back.
+     *
      * @return iterable<string, array{string, string, string}> url, site, expected
      */
     public static function cases(): iterable
@@ -101,6 +106,8 @@ final class RedirectTargetTest extends TestCase
     }
 
     /**
+     * The address is returned when it is on the site or a path of it, and the site's address otherwise, as each case says.
+     *
      * @dataProvider cases
      */
     public function testSanitize(string $url, string $site, string $expected): void

@@ -13,6 +13,7 @@ use Symfony\Component\Clock\MockClock;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
+/** How the administration pages learn the latest release: the answer fetched from the release's version file is kept for twelve hours (a failed lookup for an hour), a short request with no redirects and a cut body, a lookup that works with no cache, and one logged failure a process. */
 final class ReleaseCheckTest extends TestCase
 {
     private const FILE = "version = '2.0.1'\nbuild = 2026112801\n";
@@ -25,12 +26,17 @@ final class ReleaseCheckTest extends TestCase
 
     private MockClock $clock;
 
+    /** Sets the mock clock the release check and its cache use. */
     protected function setUp(): void
     {
         $this->clock = new MockClock('2026-11-28 12:00:00');
     }
 
-    /** @param list<MockResponse|\Throwable>|MockResponse|\Closure $answers */
+    /**
+     * A release check on a mock HTTP client that gives the answers, with a cache pool (a new one by default, or none) on the mock clock, and a logger that collects its warnings.
+     *
+     * @param list<MockResponse|\Throwable>|MockResponse|\Closure $answers What the client answers: a list used one response for each request, in order (a throwable is thrown, and an empty list answers 500), one response for every request, or a closure that gives the response.
+     */
     private function check(array|MockResponse|\Closure $answers, bool $cached = true, ?ArrayAdapter $pool = null): ReleaseCheck
     {
         $queue = is_array($answers) ? $answers : null;
@@ -54,6 +60,11 @@ final class ReleaseCheckTest extends TestCase
             {
             }
 
+            /**
+             * Records the level and message as a warning line.
+             *
+             * @param mixed $level The log level the line was written at.
+             */
             public function log($level, \Stringable|string $message, array $context = []): void
             {
                 $this->warnings[] = $level . ': ' . $message;

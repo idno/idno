@@ -16,6 +16,9 @@ final class SharedSiteEveryChangeFixture extends PrivateSiteTestCase
 {
     protected const SHARED_SITE = true;
 
+    /**
+     * Adds the administrator the tests sign in as.
+     */
     protected function seedSharedSite(): void
     {
         $this->addUser('ada', 'correct-horse-battery-9', null, true);

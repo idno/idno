@@ -30,6 +30,7 @@ final class MailSettingsControllerTest extends TestCase
 
     private RecordingMessages $messages;
 
+    /** Builds the mail settings page over the doubles of the settings, the drawing and the messages, with an English translation. */
     private function pages(): MailSettingsController
     {
         $this->site = new MailDouble();
@@ -42,11 +43,13 @@ final class MailSettingsControllerTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale: `en_US`. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Fills in the values and returns the text otherwise unchanged. */
             public function translate(string $text, array $subs = []): string
             {
                 return vsprintf($text, $subs);
@@ -56,7 +59,11 @@ final class MailSettingsControllerTest extends TestCase
         return new MailSettingsController(new PageRenderer($this->drawer, $translation, $this->drawer), $this->site, $translation, $this->messages, new FixedAddresses());
     }
 
-    /** @param array<string, mixed> $fields */
+    /**
+     * A POST of the settings form to the path with the fields.
+     *
+     * @param array<string, mixed> $fields The form fields posted, by name.
+     */
     private static function posted(string $path, array $fields): PageContext
     {
         return new PageContext(Request::create($path, 'POST', $fields), new SitePage('Idno\Pages\Admin\Email', settingsPage: true, methods: ['POST']));
@@ -181,6 +188,10 @@ final class MailSettingsControllerTest extends TestCase
     }
 }
 
+/**
+ * Stands in for the mail settings: holds the values, records what is saved and which addresses got a test mail, and answers what the test
+ * sets.
+ */
 final class MailDouble implements MailSettings
 {
     /** @var array<string, string> */
@@ -196,36 +207,43 @@ final class MailDouble implements MailSettings
 
     public MailTestResult $result;
 
+    /** Starts with a test mail result of success. */
     public function __construct()
     {
         $this->result = new MailTestResult(true, '');
     }
 
+    /** The stored values the test sets. */
     public function storedValues(): array
     {
         return $this->values;
     }
 
+    /** No setting is fixed by the configuration. */
     public function fixedSettings(): array
     {
         return [];
     }
 
+    /** Whether the test says a password is stored. */
     public function hasPassword(): bool
     {
         return $this->password;
     }
 
+    /** Mail is never configured. */
     public function isConfigured(): bool
     {
         return false;
     }
 
+    /** A fixed sender. */
     public function sender(): string
     {
         return 'Site <a@example.org>';
     }
 
+    /** No member email address. */
     public function currentMemberEmail(): string
     {
         return '';
@@ -233,6 +251,7 @@ final class MailDouble implements MailSettings
 
     public bool $saveWorks = true;
 
+    /** Records the call and answers whether the test lets saving work. */
     public function save(array $values, string $password, bool $removePassword): bool
     {
         $this->saves[] = [$values, $password, $removePassword];
@@ -240,6 +259,7 @@ final class MailDouble implements MailSettings
         return $this->saveWorks;
     }
 
+    /** Records the address and returns the result the test sets. */
     public function sendTest(string $to): MailTestResult
     {
         $this->sent[] = $to;
@@ -248,6 +268,7 @@ final class MailDouble implements MailSettings
     }
 }
 
+/** Stands in for the site's drawing: records the pages and template copies drawn, and refuses to draw in an exact shell. */
 final class MailDrawer implements PageDrawer, ExactShellDrawer
 {
     /** @var list<array{0: array<string, mixed>, 1: int, 2: string}> */
@@ -256,40 +277,48 @@ final class MailDrawer implements PageDrawer, ExactShellDrawer
     /** @var list<array{0: string, 1: array<string, mixed>}> */
     public array $copies = [];
 
+    /** The template type the page is drawn in: always `default`. */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /** Never an API request. */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /** Does nothing. */
     public function finishSession(): void
     {
     }
 
+    /** Gives no forward trace. */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /** The site's address: `https://example.com/`. */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /** Returns the address unchanged. */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /** Returns the template's name in square brackets. */
     public function drawTemplate(string $name, array $vars): string
     {
         return '[' . $name . ']';
     }
 
+    /** Records the variables, status and shell, and returns the body in an html element. */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         $this->pages[] = [$vars, $status, $shell];
@@ -297,11 +326,13 @@ final class MailDrawer implements PageDrawer, ExactShellDrawer
         return new DrawnPage('<html>' . ($vars['body'] ?? '') . '</html>', []);
     }
 
+    /** Not expected: the settings pages are drawn in the page shell. */
     public function drawPageInExactShell(array $vars, int $status, string $shell): DrawnPage
     {
         throw new \LogicException('The settings pages are drawn in the page shell.');
     }
 
+    /** Records the template and its variables, and returns the template's name in square brackets. */
     public function drawTemplateOnACopy(string $name, array $vars): string
     {
         $this->copies[] = [$name, $vars];

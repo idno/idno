@@ -11,6 +11,9 @@ namespace Tests\Core {
     {
         protected static $other;
 
+        /**
+         * Adds the folder of test templates to the template search path and names the file a template variable must not be able to include.
+         */
         public static function setUpBeforeClass(): void
         {
             $dir = __DIR__ . '/fixtures/template_include';
@@ -18,13 +21,21 @@ namespace Tests\Core {
             self::$other = $dir . '/other.php';
         }
 
+        /**
+         * Names of template variables that must not change which file a template includes.
+         *
+         * @return array<int, array{0: string}> One case per variable name.
+         */
         function namesProvider()
         {
             return [['path'], ['k'], ['v'], ['vars'], ['t']];
         }
 
         /**
+         * A template variable with one of these names does not change the file the template includes.
+         *
          * @dataProvider namesProvider
+         * @param string $name The name of the template variable set to another file's path.
          */
         function testVariableNameCannotChangeIncludedFile($name)
         {

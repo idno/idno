@@ -32,6 +32,7 @@ final class PagePerformanceTest extends RenderedSiteTestCase
 
     private const BLOCKS = 5;
 
+    /** Skips the test unless the performance mode is set to `record` or `compare`. */
     protected function setUp(): void
     {
         if (!in_array(self::mode(), ['record', 'compare'], true)) {
@@ -100,6 +101,13 @@ final class PagePerformanceTest extends RenderedSiteTestCase
         return $url;
     }
 
+    /**
+     * Times a block of requests for a page and gives the median.
+     *
+     * @param HttpSiteClient $client The client that asks the site.
+     * @param string $path The page's path.
+     * @return float The median of the request times, in milliseconds.
+     */
     private function blockMedian(HttpSiteClient $client, string $path): float
     {
         $milliseconds = [];
@@ -114,6 +122,7 @@ final class PagePerformanceTest extends RenderedSiteTestCase
         return ($milliseconds[self::BLOCK_REQUESTS / 2 - 1] + $milliseconds[self::BLOCK_REQUESTS / 2]) / 2;
     }
 
+    /** The mode the test runs in, from IDNO_TEST_PERFORMANCE: `record`, `compare`, or anything else to skip. */
     private static function mode(): string
     {
         return (string) getenv('IDNO_TEST_PERFORMANCE');

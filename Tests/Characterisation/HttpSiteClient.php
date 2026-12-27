@@ -2,21 +2,33 @@
 
 namespace Tests\Characterisation {
 
+    /**
+     * A site client that makes real HTTP requests to a running site, for the characterisation tests.
+     */
     class HttpSiteClient implements SiteClient
     {
         private string $baseUrl;
 
+        /**
+         * Points the client at a site, the test site's own address unless one is given.
+         */
         public function __construct(?string $baseUrl = null)
         {
             $baseUrl = $baseUrl ?? \Idno\Core\Idno::site()->config()->getURL();
             $this->baseUrl = rtrim($baseUrl, '/') . '/';
         }
 
+        /**
+         * The address the client sends requests to, with a trailing slash.
+         */
         public function baseUrl(): string
         {
             return $this->baseUrl;
         }
 
+        /**
+         * Sends one request to the site, without following redirects, and returns the status, headers and body it answered with.
+         */
         public function request(string $method, string $path, array $headers = [], string|array|null $body = null): SiteResponse
         {
             $headerLines = [];
@@ -63,8 +75,8 @@ namespace Tests\Characterisation {
         /**
          * The header lines of the final response, trimmed, in order (a new status line, as after '100 Continue', discards those before it).
          *
-         * @param string[] $lines
-         * @return list<string>
+         * @param string[] $lines The raw header lines curl delivered, status lines included.
+         * @return list<string> The "Name: value" lines of the last response, trimmed.
          */
         public static function finalLines(array $lines): array
         {
@@ -88,8 +100,8 @@ namespace Tests\Characterisation {
          * Repeated headers are joined with ', '. A new status line (e.g. after
          * '100 Continue') discards headers gathered so far.
          *
-         * @param string[] $lines
-         * @return array<string,string>
+         * @param string[] $lines The raw header lines curl delivered, status lines included.
+         * @return array<string,string> The headers of the last response, keyed by lowercase name.
          */
         public static function parseHeaderLines(array $lines): array
         {

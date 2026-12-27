@@ -22,6 +22,7 @@ final class UpgradeCommandNotInstalledTest extends TestCase
 {
     private string $root = '';
 
+    /** Copy the console script, the Idno namespace and the configuration folder into a temporary tree with no site configuration, with an autoloader that loads `Idno\` from the copy. */
     protected function setUp(): void
     {
         $checkout = dirname(__DIR__, 2);
@@ -48,6 +49,7 @@ final class UpgradeCommandNotInstalledTest extends TestCase
         return (string) json_encode($path, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
+    /** Delete the temporary tree. */
     protected function tearDown(): void
     {
         if ($this->root !== '' && is_dir($this->root)) {
@@ -56,7 +58,9 @@ final class UpgradeCommandNotInstalledTest extends TestCase
     }
 
     /**
-     * @return array<string, array{list<string>}>
+     * The commands that must be refused on a site with no configuration, and one that is not (the control).
+     *
+     * @return array<string, array{list<string>}> Each command with its arguments, by what it is
      */
     public static function commands(): array
     {
@@ -71,7 +75,7 @@ final class UpgradeCommandNotInstalledTest extends TestCase
     /**
      * @dataProvider commands
      *
-     * @param list<string> $arguments
+     * @param list<string> $arguments The console command and its options
      */
     public function testASiteWithNoConfigurationIsRefusedBeforeAnythingConnects(array $arguments): void
     {

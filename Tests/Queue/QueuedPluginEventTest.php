@@ -15,11 +15,13 @@ final class QueuedPluginEventTest extends AsyncSiteTestCase
 {
     use ExternalPlugins;
 
+    /** The async site's environment plus the path where the test writes its plugin. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
     }
 
+    /** Removes the plugin files the test wrote, even when the parent's tear down fails. */
     protected function tearDown(): void
     {
         try {

@@ -12,6 +12,7 @@ use Tests\Support\PrivateSiteTestCase;
  */
 final class AccountDeletionAfterResponseTest extends PrivateSiteTestCase
 {
+    /** The site's environment, with the time an account's removal may take in the request set to none, so the rest of the job runs after the response. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_ACCOUNT_REMOVAL_SECONDS' => '0'];

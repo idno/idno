@@ -15,6 +15,9 @@ namespace Tests\Data {
 
         public static $fts_objects;
 
+        /**
+         * Saves the generic data item the search and retrieval tests look for, and keeps its id, UUID and URL; only in the base test class, not in subclasses.
+         */
         public static function setUpBeforeClass():void
         {
             if (get_called_class() === 'Tests\Data\DataConciergeTest') {
@@ -238,6 +241,8 @@ namespace Tests\Data {
 
         /**
          * Helper function to validate object.
+         *
+         * @param \Idno\Entities\GenericDataItem $obj the item a test retrieved, which must match the one saved in setUpBeforeClass()
          */
         protected function validateObject($obj)
         {
@@ -250,6 +255,7 @@ namespace Tests\Data {
             $this->assertEquals(self::$url, $obj->getUrl(), 'getURL() should return the object URL.');
         }
 
+        /** Deletes the items the tests saved. */
         public static function tearDownAfterClass():void
         {
             if (self::$object) {

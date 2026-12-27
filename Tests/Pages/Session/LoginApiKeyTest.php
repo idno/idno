@@ -19,6 +19,9 @@ namespace Tests\Pages\Session {
          */
         private static $browser = null;
 
+        /**
+         * Creates a member with a password and an API key for the tests to sign in as.
+         */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
@@ -40,6 +43,9 @@ namespace Tests\Pages\Session {
             self::$loginUser = $user;
         }
 
+        /**
+         * Drops the signed-in browser and deletes the member.
+         */
         public static function tearDownAfterClass(): void
         {
             self::$browser = null;
@@ -50,6 +56,12 @@ namespace Tests\Pages\Session {
             parent::tearDownAfterClass();
         }
 
+        /**
+         * The address of the login page.
+         *
+         * @param string $query The query string to add, without the question mark.
+         * @return string The full address.
+         */
         private static function loginUrl(string $query = ''): string
         {
             return \Idno\Core\Idno::site()->config()->getDisplayURL() . 'session/login' . ($query === '' ? '' : '?' . $query);
@@ -129,6 +141,11 @@ namespace Tests\Pages\Session {
             );
         }
 
+        /**
+         * The ways of asking for the login page as JSONP.
+         *
+         * @return array<string, array{string}> Each case is the query string: with a callback, with the jsonp argument, with neither.
+         */
         public static function scriptResponseProvider(): array
         {
             return [
@@ -140,6 +157,8 @@ namespace Tests\Pages\Session {
 
         /**
          * @dataProvider scriptResponseProvider
+         *
+         * @param string $query The query string to ask the login page with.
          */
         public function testJsonpResponseHasNoApiKey($query)
         {

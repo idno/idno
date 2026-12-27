@@ -21,12 +21,18 @@ final class EventBridgeTest extends \Tests\IdnoTestCase
     /** @var list<array{string, callable}> the legacy listeners a test added */
     private array $added = [];
 
+    /**
+     * Clears the record of what the listeners heard.
+     */
     protected function setUp(): void
     {
         parent::setUp();
         EventBridgeListener::$heard = [];
     }
 
+    /**
+     * Drops the record and removes every legacy listener the test added.
+     */
     protected function tearDown(): void
     {
         EventBridgeListener::$heard = null;
@@ -37,12 +43,18 @@ final class EventBridgeTest extends \Tests\IdnoTestCase
         parent::tearDown();
     }
 
+    /**
+     * Adds a legacy listener for an event and remembers it so it is removed after the test.
+     */
     private function listen(string $event, callable $listener, int $priority = 0): void
     {
         Idno::site()->events()->addListener($event, $listener, $priority);
         $this->added[] = [$event, $listener];
     }
 
+    /**
+     * Makes a listener that records the given label when it is called.
+     */
     private function hearing(string $what): \Closure
     {
         return static function (Event $event) use ($what): void {

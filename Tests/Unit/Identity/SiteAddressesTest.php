@@ -7,6 +7,7 @@ namespace Tests\Unit\Identity;
 use Idno\Identity\SiteAddresses;
 use PHPUnit\Framework\TestCase;
 
+/** What counts as the site's own address: the path it is served from, and the old addresses it answers for. */
 final class SiteAddressesTest extends TestCase
 {
     /** Catches: a link to another page of the same host being taken for one of the site's posts (`/blogger/` for a site served from `/blog/`), or a site's own pages not counting as its own. */
@@ -50,7 +51,9 @@ final class SiteAddressesTest extends TestCase
     }
 
     /**
-     * @return array<string, array{mixed}>
+     * Entries that must be refused.
+     *
+     * @return array<string, array{mixed}> Entries that are not valid former addresses of the site, each named for what is wrong with it.
      */
     public static function invalidEntries(): array
     {

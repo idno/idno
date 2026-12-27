@@ -18,6 +18,7 @@ namespace Tests\Queue;
  */
 final class QueuedDeliveryConfiguredHttpsTest extends AsyncSiteTestCase
 {
+    /** The scheme of the site's configured address: https, whatever scheme the requests the tests make use. */
     protected function configuredScheme(): string
     {
         return 'https';

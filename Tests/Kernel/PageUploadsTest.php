@@ -24,6 +24,9 @@ final class PageUploadsTest extends TestCase
     /** @var array<string, mixed> */
     private array $previousFiles = [];
 
+    /**
+     * Makes a temporary directory for the uploaded files and keeps the current $_FILES to put back.
+     */
     protected function setUp(): void
     {
         $this->dir = sys_get_temp_dir() . '/idno-page-uploads-' . bin2hex(random_bytes(6));
@@ -31,6 +34,9 @@ final class PageUploadsTest extends TestCase
         $this->previousFiles = $_FILES;
     }
 
+    /**
+     * Puts $_FILES back and removes the temporary directory and the files in it.
+     */
     protected function tearDown(): void
     {
         $_FILES = $this->previousFiles;
@@ -40,6 +46,12 @@ final class PageUploadsTest extends TestCase
         rmdir($this->dir);
     }
 
+    /**
+     * Writes a file with the contents into the temporary directory.
+     *
+     * @param string $contents What the file holds.
+     * @return string The path of the file.
+     */
     private function stored(string $contents): string
     {
         $path = $this->dir . '/' . bin2hex(random_bytes(4));

@@ -14,6 +14,9 @@ use IdnoPlugins\Text\Entry;
  */
 class EntityListenersTest extends \Tests\IdnoTestCase
 {
+    /**
+     * Counts the listeners the site's event dispatcher holds for the lookup of content by address.
+     */
     private function listeners(): int
     {
         $events = Idno::site()->events();

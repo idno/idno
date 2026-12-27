@@ -7,23 +7,39 @@ namespace Tests\Unit\Http\Page;
 use Idno\Http\Page\SitePage;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * A controller whose class and one of its methods carry `SitePage` attributes, and one method that carries none.
+ */
 #[SitePage('Fixture\ClassName', accountPage: true)]
 final class SitePageFixtureController
 {
+    /**
+     * Carries its own `SitePage` attribute, which wins over the class's.
+     */
     #[SitePage('Fixture\MethodName', publicOnPrivateSite: true)]
     public function method(): void
     {
     }
 
+    /**
+     * Carries no attribute of its own, so it takes the class's.
+     */
     public function plain(): void
     {
     }
 
+    /**
+     * Does nothing; the class's attribute applies to invoking the controller.
+     */
     public function __invoke(): void
     {
     }
 }
 
+/**
+ * The `SitePage` attribute: which one a controller's method or class gives, the methods a page allows, and when a page may be exempt from
+ * the form token.
+ */
 final class SitePageTest extends TestCase
 {
     public function testMethodAttributeWinsOverClass(): void
@@ -71,6 +87,9 @@ final class SitePageTest extends TestCase
     public function testNoneForAPlainController(): void
     {
         $plain = new class {
+            /**
+             * Does nothing; this controller has no `SitePage` attribute.
+             */
             public function __invoke(): void
             {
             }

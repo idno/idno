@@ -2,6 +2,9 @@
 
 namespace Tests\Core {
 
+    /**
+     * Storing a file's content in the site's file system, reading it back, and changing the metadata stored with it.
+     */
     class FilesystemTest extends \Tests\IdnoTestCase
     {
 

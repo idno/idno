@@ -23,7 +23,9 @@ final class WebServer
     private const STOP_SECONDS = 5;
 
     /**
-     * @param resource  $process
+     * Holds the running server; `launch()` makes it.
+     *
+     * @param resource  $process The handle of the master process, from `proc_open()`; null once the server is stopped.
      * @param list<int> $workers the PIDs of the workers, recorded when the server listened
      */
     private function __construct(private $process, private readonly int $master, private readonly int $port, private array $workers)
@@ -82,7 +84,7 @@ final class WebServer
      * The `-d` arguments that give a command-line process (bin/console, a script that boots the site) a session directory of its own,
      * made if it is not there: the legacy application starts a session in every process, and PHP's default directory is shared.
      *
-     * @return list<string>
+     * @return list<string> The arguments to put on the PHP command line.
      */
     public static function sessionArguments(string $directory): array
     {
@@ -172,7 +174,9 @@ final class WebServer
     }
 
     /**
-     * @param list<int> $workers
+     * Whether the master or any of the workers is still running.
+     *
+     * @param list<int> $workers The PIDs of the workers to check.
      */
     private function anyAlive(int $master, array $workers): bool
     {
@@ -205,7 +209,9 @@ final class WebServer
     }
 
     /**
-     * @return list<int>
+     * Finds the child processes of a process.
+     *
+     * @return list<int> The PIDs of the children.
      */
     private static function children(int $pid): array
     {
@@ -226,6 +232,9 @@ final class WebServer
         return str_contains(implode(' ', $command), '-S 127.0.0.1:' . $this->port . ' ');
     }
 
+    /**
+     * Sends a signal to a process, but only to the master or a process whose command line is this server's.
+     */
     private function signal(int $pid, string $signal): void
     {
         if ($pid > 0 && ($pid === $this->master || $this->isOurs($pid))) {

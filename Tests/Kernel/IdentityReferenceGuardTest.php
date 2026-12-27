@@ -36,7 +36,7 @@ final class IdentityReferenceGuardTest extends TestCase
      * entry names them, only inside those functions. An entry, or a kind or function of it, that nothing in the code uses any more fails the second
      * test: take it out.
      *
-     * @return list<array{file: string, kinds: list<string>, within?: list<string>, why: string}>
+     * @return list<array{file: string, kinds: list<string>, within?: list<string>, why: string}> The permitted places of each read, with the reason for each.
      */
     private static function allowed(): array
     {
@@ -111,7 +111,7 @@ final class IdentityReferenceGuardTest extends TestCase
     /**
      * Every use of the public id's readers in the code the site runs (not its tests), as `file => [kind => [[line, the function it is in]]]`.
      *
-     * @return array<string, array<string, array<int, array{0: int, 1: string}>>>
+     * @return array<string, array<string, array<int, array{0: int, 1: string}>>> The uses found, by file, then by kind of read, as line and function name.
      */
     private static function uses(): array
     {
@@ -182,7 +182,12 @@ final class IdentityReferenceGuardTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $entry
+     * Whether an entry of the permitted places covers one use of the public id.
+     *
+     * @param array<string, mixed> $entry The entry: a file or directory, the kinds of read it holds and, optionally, the functions they may be in.
+     * @param string $file The file the use is in.
+     * @param string $kind The kind of read.
+     * @param string $function The function the use is in.
      */
     private static function covers(array $entry, string $file, string $kind, string $function): bool
     {
@@ -192,6 +197,7 @@ final class IdentityReferenceGuardTest extends TestCase
         return $inPlace && in_array($kind, $entry['kinds'], true) && (!isset($entry['within']) || in_array($function, $entry['within'], true));
     }
 
+    /** Whether any entry of the permitted places covers a use of the public id. */
     private static function permits(string $file, string $kind, string $function): bool
     {
         foreach (self::allowed() as $entry) {

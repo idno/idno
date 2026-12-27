@@ -14,6 +14,7 @@ final class IndieAuthApprovalTest extends PrivateSiteTestCase
 {
     private string $cookie = '';
 
+    /** Turn off the single-member setting and sign in ada, with bob as a second member. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -24,6 +25,8 @@ final class IndieAuthApprovalTest extends PrivateSiteTestCase
     }
 
     /**
+     * The request of a client for the member named by `me` to sign in to it.
+     *
      * @return array<string, string> the fields a client sends the member's browser to the approval page with
      */
     private function request(string $me): array
@@ -48,6 +51,7 @@ final class IndieAuthApprovalTest extends PrivateSiteTestCase
         return $this->site()->request('POST', 'indieauth/approve', ['Cookie' => $this->cookie], $changes + $fields + self::formToken($form->body, 'indieauth/approve'));
     }
 
+    /** The address that names a member on this site for IndieAuth (the profile address a client sends as `me`). */
     private function profileOf(string $handle): string
     {
         $address = $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getIndieAuthURL();');
@@ -56,6 +60,7 @@ final class IndieAuthApprovalTest extends PrivateSiteTestCase
         return $address;
     }
 
+    /** How many authorization codes the member holds. */
     private function codesOf(string $handle): int
     {
         return (int) $this->runInSite('return count((array) \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->indieauth_codes);');

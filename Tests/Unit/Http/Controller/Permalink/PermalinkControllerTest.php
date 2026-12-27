@@ -37,6 +37,7 @@ final class PermalinkControllerTest extends TestCase
 
     private PermalinkController $pages;
 
+    /** Builds the controller over the doubles of the site, the drawing and the log, with an English translation. */
     protected function setUp(): void
     {
         $this->site = new PermalinksDouble();
@@ -49,11 +50,13 @@ final class PermalinkControllerTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The English locale. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Returns the text unchanged. */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -63,6 +66,9 @@ final class PermalinkControllerTest extends TestCase
         $this->pages = new PermalinkController($renderer, $this->site, fn () => $this->logger, new PostDeletion($renderer, $this->site));
     }
 
+    /**
+     * A page context for the permalink of a post, with the request method and headers given and the post key as its argument (none when the key is empty).
+     */
     private function context(string $key = 'a-note', string $method = 'GET', array $headers = []): PageContext
     {
         $request = Request::create('/2026/' . $key, $method, [], [], [], array_combine(array_map(static fn (string $name): string => 'HTTP_' . strtoupper(str_replace('-', '_', $name)), array_keys($headers)), $headers) ?: []);
@@ -72,6 +78,7 @@ final class PermalinkControllerTest extends TestCase
         return $context;
     }
 
+    /** A mock of an entity. */
     private function entity(): Entity
     {
         return $this->getMockBuilder(Entity::class)->disableOriginalConstructor()->getMock();
@@ -410,6 +417,7 @@ final class PermalinkControllerTest extends TestCase
     }
 }
 
+/** A stand-in for what the permalink controller asks the site: it records the calls made, and answers from the public fields the test sets. */
 final class PermalinksDouble implements Permalinks
 {
     /** @var list<string> */
@@ -453,6 +461,7 @@ final class PermalinksDouble implements Permalinks
     /** @var list<ReceivedWebmention> */
     public array $mentions = [];
 
+    /** Records the call and returns the entity set for the test. */
     public function find(string $idOrSlug): ?Entity
     {
         $this->calls[] = 'find:' . $idOrSlug;
@@ -460,6 +469,7 @@ final class PermalinksDouble implements Permalinks
         return $this->entity;
     }
 
+    /** Records the call and returns the entity set for the test. */
     public function byShortUrl(string $code): ?Entity
     {
         $this->calls[] = 'byShortUrl:' . $code;
@@ -467,6 +477,7 @@ final class PermalinksDouble implements Permalinks
         return $this->entity;
     }
 
+    /** Records the call and says whether the test lets the entity be read. */
     public function canRead(Entity $entity): bool
     {
         $this->calls[] = 'canRead';
@@ -474,6 +485,7 @@ final class PermalinksDouble implements Permalinks
         return $this->readable;
     }
 
+    /** Records the call and says whether the test lets the entity be edited. */
     public function canEdit(Entity $entity): bool
     {
         $this->calls[] = 'canEdit';
@@ -481,6 +493,7 @@ final class PermalinksDouble implements Permalinks
         return $this->editable;
     }
 
+    /** Records the call and says whether the test has a signed-in person. */
     public function isLoggedIn(): bool
     {
         $this->calls[] = 'isLoggedIn';
@@ -488,6 +501,7 @@ final class PermalinksDouble implements Permalinks
         return $this->loggedIn;
     }
 
+    /** Records the call and says whether the test lets the person write. */
     public function canWrite(): bool
     {
         $this->calls[] = 'canWrite';
@@ -495,6 +509,7 @@ final class PermalinksDouble implements Permalinks
         return $this->writer;
     }
 
+    /** Records the call and says whether the test makes the person an administrator. */
     public function isAdministrator(): bool
     {
         $this->calls[] = 'isAdministrator';
@@ -502,31 +517,37 @@ final class PermalinksDouble implements Permalinks
         return $this->administrator;
     }
 
+    /** Says whether the test makes the entity a user account. */
     public function isUser(Entity $entity): bool
     {
         return $this->user;
     }
 
+    /** The display address set for the test. */
     public function displayUrl(Entity $entity): string
     {
         return $this->display;
     }
 
+    /** The owner set for the test. */
     public function owner(Entity $entity): ?User
     {
         return $this->owner;
     }
 
+    /** The title set for the test. */
     public function title(Entity $entity): string
     {
         return $this->title;
     }
 
+    /** The description set for the test. */
     public function description(Entity $entity): string
     {
         return $this->description;
     }
 
+    /** Records the call and returns the update time set for the test. */
     public function updated(Entity $entity): int
     {
         $this->calls[] = 'updated';
@@ -534,11 +555,13 @@ final class PermalinksDouble implements Permalinks
         return $this->updated;
     }
 
+    /** Records that the choice of Markdown output was made. */
     public function selectMarkdownIfWanted(PageContext $page): void
     {
         $this->calls[] = 'selectMarkdownIfWanted';
     }
 
+    /** Records the call and says whether the test wants Markdown. */
     public function wantsMarkdown(PageContext $page): bool
     {
         $this->calls[] = 'wantsMarkdown';
@@ -546,6 +569,7 @@ final class PermalinksDouble implements Permalinks
         return $this->markdown;
     }
 
+    /** Records the call and returns a fixed Markdown response. */
     public function markdown(PageContext $page, Entity $entity): Response
     {
         $this->calls[] = 'markdown';
@@ -553,6 +577,7 @@ final class PermalinksDouble implements Permalinks
         return new Response('# the post');
     }
 
+    /** Records the call and says whether the test lets the input be saved. */
     public function saveFromInput(Entity $entity): bool
     {
         $this->calls[] = 'saveFromInput';
@@ -560,6 +585,7 @@ final class PermalinksDouble implements Permalinks
         return $this->saved;
     }
 
+    /** Records the call and says whether the test makes the site refuse to delete the account. */
     public function refusesToDeleteAccount(Entity $entity): bool
     {
         $this->calls[] = 'refusesToDeleteAccount';
@@ -567,6 +593,7 @@ final class PermalinksDouble implements Permalinks
         return $this->refusesAccount;
     }
 
+    /** Records the call and reports the deletion as done. */
     public function delete(Entity $entity): bool
     {
         $this->calls[] = 'delete';
@@ -574,6 +601,7 @@ final class PermalinksDouble implements Permalinks
         return true;
     }
 
+    /** Keeps the received webmention and says whether the test has the entity take it. */
     public function addWebmentions(Entity $entity, ReceivedWebmention $mention): bool
     {
         $this->mentions[] = $mention;
@@ -581,17 +609,20 @@ final class PermalinksDouble implements Permalinks
         return $this->mentionTaken;
     }
 
+    /** The object address set for the test. */
     public function objectUrl(Entity $entity): string
     {
         return $this->objectUrl;
     }
 
+    /** The referrer address set for the test. */
     public function referrer(PageContext $page): string
     {
         return $this->referrer;
     }
 }
 
+/** A stand-in for the page drawing: it records the templates and pages drawn and answers with a short marker text. */
 final class PermalinkDrawerDouble implements PageDrawer
 {
     /** @var list<array{0: string, 1: array<string, mixed>}> */
@@ -600,35 +631,42 @@ final class PermalinkDrawerDouble implements PageDrawer
     /** @var list<array{0: array<string, mixed>, 1: int, 2: string}> */
     public array $pages = [];
 
+    /** The default template type. */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /** Says the request is not an API request. */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /** Does nothing: the test has no session to close. */
     public function finishSession(): void
     {
     }
 
+    /** Returns no trace. */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /** A fixed page address. */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /** Returns the address unchanged. */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /** Records the template and variables and returns a marker made of the template name. */
     public function drawTemplate(string $name, array $vars): string
     {
         $this->templates[] = [$name, $vars];
@@ -636,6 +674,7 @@ final class PermalinkDrawerDouble implements PageDrawer
         return '<' . $name . '>';
     }
 
+    /** Records the variables, status and shell, and returns a page whose text is made of the title and body. */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         $this->pages[] = [$vars, $status, $shell];
@@ -644,11 +683,17 @@ final class PermalinkDrawerDouble implements PageDrawer
     }
 }
 
+/** A logger that keeps each line's level and message for the test to read. */
 final class PermalinkLogger extends AbstractLogger
 {
     /** @var list<array{0: string, 1: string}> */
     public array $lines = [];
 
+    /**
+     * Keeps the level and message.
+     *
+     * @param mixed $level the severity of the line, as text
+     */
     public function log($level, string|\Stringable $message, array $context = []): void
     {
         $this->lines[] = [(string) $level, (string) $message];

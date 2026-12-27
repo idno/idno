@@ -31,6 +31,7 @@ final class ArrayMongoSource implements MongoSource
 
     private bool $loadedConfigurationSet = false;
 
+    /** Sets whether files() throws instead of giving the last file. */
     public function __construct(private readonly bool $failBeforeLastFile = false)
     {
     }
@@ -47,6 +48,7 @@ final class ArrayMongoSource implements MongoSource
         return $this;
     }
 
+    /** The id of the `config` document the site loaded: the one set with loadConfiguration(), or else the one with the greatest numeric `created`. */
     public function loadedConfigurationId(): ?string
     {
         if ($this->loadedConfigurationSet) {
@@ -64,7 +66,9 @@ final class ArrayMongoSource implements MongoSource
     }
 
     /**
-     * @param array<array-key, mixed> $document
+     * Adds a document to the collection, as it comes out of MongoDB.
+     *
+     * @param array<array-key, mixed> $document The document, with its `_id`; its JSON is made from it.
      */
     public function add(string $collection, array $document): self
     {
@@ -88,6 +92,7 @@ final class ArrayMongoSource implements MongoSource
         return $this;
     }
 
+    /** Adds a collection with no documents. */
     public function addCollection(string $collection): self
     {
         $this->collections[$collection] ??= [];
@@ -96,6 +101,8 @@ final class ArrayMongoSource implements MongoSource
     }
 
     /**
+     * Adds a stored file.
+     *
      * @param array<array-key, mixed> $file  the fs.files document (`_id`, `length`, `md5`, `filename`, `metadata`, ...)
      * @param string|\Closure         $bytes the bytes, or a closure returning a stream of them
      */
@@ -106,6 +113,7 @@ final class ArrayMongoSource implements MongoSource
         return $this;
     }
 
+    /** Makes count() say this number for the collection, whatever it holds. */
     public function claimCount(string $collection, int $count): self
     {
         $this->counts[$collection] = $count;
@@ -113,6 +121,7 @@ final class ArrayMongoSource implements MongoSource
         return $this;
     }
 
+    /** The names of the collections, sorted, with `fs.files` and `fs.chunks` when files were added. */
     public function collections(): array
     {
         $names = array_keys($this->collections);
@@ -126,11 +135,13 @@ final class ArrayMongoSource implements MongoSource
         return $names;
     }
 
+    /** The number of documents the collection claims to hold. */
     public function count(string $collection): int
     {
         return $this->counts[$collection] ?? count($this->collections[$collection] ?? []);
     }
 
+    /** The collection's documents in `_id` order. */
     public function documents(string $collection): iterable
     {
         $documents = $this->collections[$collection] ?? [];
@@ -139,11 +150,13 @@ final class ArrayMongoSource implements MongoSource
         yield from $documents;
     }
 
+    /** The number of files added. */
     public function fileCount(): int
     {
         return count($this->files);
     }
 
+    /** The files in `_id` order, each with its stream of bytes. */
     public function files(): iterable
     {
         $files = $this->files;

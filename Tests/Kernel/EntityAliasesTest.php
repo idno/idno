@@ -34,6 +34,7 @@ final class EntityAliasesTest extends TestCase
 {
     private ?Connection $connection = null;
 
+    /** Drops the private database the test made, if it made one. */
     protected function tearDown(): void
     {
         if ($this->connection !== null) {
@@ -80,6 +81,7 @@ final class EntityAliasesTest extends TestCase
         return $found;
     }
 
+    /** The `AsEntity` attribute of a class, or null if the class has none. */
     private static function attribute(\ReflectionClass $class): ?AsEntity
     {
         $attributes = $class->getAttributes(AsEntity::class);

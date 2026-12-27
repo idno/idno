@@ -26,6 +26,7 @@ final class SharedSiteMutatingFixture extends PrivateSiteTestCase
         $this->assertSame(0, $this->statuses());
     }
 
+    /** The number of status posts the site stores. */
     private function statuses(): int
     {
         return (int) $this->siteConnection()->fetchOne("select count(*) from idno_entities where type = 'status'");

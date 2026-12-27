@@ -76,6 +76,13 @@ final class VideoUrlTest extends TestCase
      * Every form of address the four services give out is recognised, with the right id, start time and player address.
      *
      * @dataProvider recognised
+     *
+     * @param string $address the address as a member typed it
+     * @param string $provider the provider it must be recognised as
+     * @param string $id the video id it must give
+     * @param string $embed the player address it must give
+     * @param int $start the start time in seconds it must give
+     * @param bool $portrait whether the video must be taken as a portrait one
      */
     public function testRecognisedAddress($address, $provider, $id, $embed, $start, $portrait)
     {
@@ -94,6 +101,11 @@ final class VideoUrlTest extends TestCase
      * What is stored for a recognised address gives the same video back.
      *
      * @dataProvider recognised
+     *
+     * @param string $address the address as a member typed it
+     * @param string $provider the provider it is recognised as, which is stored
+     * @param string $id the video id, which is stored
+     * @param string $embed the player address both the address and the stored parts must give
      */
     public function testStoredPartsGiveTheSameEmbedAddress($address, $provider, $id, $embed)
     {
@@ -104,6 +116,11 @@ final class VideoUrlTest extends TestCase
         $this->assertSame($embed, $again->getEmbedUrl());
     }
 
+    /**
+     * Values that are no video address: not text, not https, another host, or an id of the wrong shape.
+     *
+     * @return array<string, array{mixed}> one case per kind of bad value, named by it, holding the value
+     */
     public static function refused(): array
     {
         return [
@@ -164,12 +181,19 @@ final class VideoUrlTest extends TestCase
      * An address on another host, over http, with userinfo or a port, or with an id of the wrong shape is refused: it would become the src of a frame.
      *
      * @dataProvider refused
+     *
+     * @param mixed $address the value that must be refused
      */
     public function testRefusedAddress($address)
     {
         $this->assertNull(VideoUrl::parse($address));
     }
 
+    /**
+     * Stored parts of a video as they might be after a change by hand: an unknown provider, an id of the wrong shape or of another provider, a key with markup.
+     *
+     * @return array<string, array{mixed, mixed, int, string}> one case per kind of change, named by it: provider, id, start, key
+     */
     public static function tamperedStoredParts(): array
     {
         return [
@@ -195,6 +219,11 @@ final class VideoUrlTest extends TestCase
      * A stored record can have been changed by hand or by another program.
      *
      * @dataProvider tamperedStoredParts
+     *
+     * @param mixed $provider the stored provider
+     * @param mixed $id the stored video id
+     * @param int $start the stored start time
+     * @param string $key the stored extra key (Vimeo's private-link hash)
      */
     public function testTamperedStoredPartsAreRefused($provider, $id, $start, $key)
     {
@@ -245,6 +274,12 @@ final class VideoUrlTest extends TestCase
      * An address that could be a PeerTube or Loops video is read as a candidate, and never accepted before its host has been asked.
      *
      * @dataProvider openServiceAddresses
+     *
+     * @param string $address the address as a member typed it
+     * @param string $provider the service it must be read as (peertube or loops)
+     * @param string $host the lower-case host it must give
+     * @param string $id the video id as written in the address
+     * @param int $start the start time in seconds it must give
      */
     public function testAnOpenServiceAddressIsACandidateAndNeverAVideoByItself($address, $provider, $host, $id, $start)
     {
@@ -255,6 +290,11 @@ final class VideoUrlTest extends TestCase
         $this->assertNull(VideoUrl::parse($address), 'The address alone is never enough for a host that anybody can run.');
     }
 
+    /**
+     * Values that cannot be the address of a PeerTube or Loops video: not https, userinfo, a port, an address literal, or a host or path of the wrong shape.
+     *
+     * @return array<string, array{mixed}> one case per kind of bad value, named by it, holding the value
+     */
     public static function notOpenServiceAddresses(): array
     {
         return [
@@ -296,12 +336,19 @@ final class VideoUrlTest extends TestCase
      * An address literal, a host that is no domain name, a path of another shape or an id with markup in it is no candidate, so its host is never asked anything.
      *
      * @dataProvider notOpenServiceAddresses
+     *
+     * @param mixed $address the value that must not be a candidate
      */
     public function testAnAddressThatCouldNotBeAnOpenServiceIsNoCandidate($address)
     {
         $this->assertNull(VideoUrl::candidate($address));
     }
 
+    /**
+     * Addresses of a Bluesky post by handle, by own domain, by DID and with an upper-case handle.
+     *
+     * @return array<string, array{string, string}> one case per kind of actor, named by it: the address, then the actor it must give
+     */
     public static function blueskyPostAddresses(): array
     {
         return [
@@ -316,6 +363,9 @@ final class VideoUrlTest extends TestCase
      * A bsky.app post address (by handle, own domain or DID) is read as a candidate, and never accepted before Bluesky has been asked.
      *
      * @dataProvider blueskyPostAddresses
+     *
+     * @param string $address the address of the post
+     * @param string $actor the lower-case handle or DID of the author it must give
      */
     public function testABlueskyPostAddressIsACandidateAndNeverAVideoByItself($address, $actor)
     {
@@ -326,6 +376,11 @@ final class VideoUrlTest extends TestCase
         $this->assertNull(VideoUrl::parse($address));
     }
 
+    /**
+     * Addresses that are no Bluesky post: a profile or feed, plain http, a look-alike host, or a malformed handle, DID, record key or path.
+     *
+     * @return array<string, array{string}> one case per kind of bad address, named by it, holding the address
+     */
     public static function notBlueskyPostAddresses(): array
     {
         return [
@@ -348,6 +403,8 @@ final class VideoUrlTest extends TestCase
      * A look-alike host, plain http, or a malformed handle, DID or record key is refused before any request is made.
      *
      * @dataProvider notBlueskyPostAddresses
+     *
+     * @param string $address the address that must not be a candidate
      */
     public function testAnAddressThatIsNoBlueskyPostIsNoCandidate($address)
     {

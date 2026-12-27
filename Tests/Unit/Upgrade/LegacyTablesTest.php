@@ -125,7 +125,9 @@ final class LegacyTablesTest extends TestCase
     }
 
     /**
-     * @return array{0: Connection, 1: StatementRecorder, 2: SchemaCatalog}
+     * A migrated in-memory SQLite database whose statements are recorded.
+     *
+     * @return array{0: Connection, 1: StatementRecorder, 2: SchemaCatalog} The connection, the recorder of its statements, and the catalogue of its schema.
      */
     private function sqlite(): array
     {
@@ -136,6 +138,13 @@ final class LegacyTablesTest extends TestCase
         return [$connection, $recorder, new SchemaCatalog($connection)];
     }
 
+    /**
+     * The legacy tables service over the connection, with the SQLite dialect and a copier that has no type aliases.
+     *
+     * @param Connection $connection The database holding the tables.
+     * @param SchemaCatalog $catalog The catalogue of the database's schema.
+     * @return LegacyTables The service.
+     */
     private function legacyTables(Connection $connection, SchemaCatalog $catalog): LegacyTables
     {
         $copier = new LegacyDataCopier($connection, new SqliteDialect(), new IdentityTypeMap(), new UpgradeLock($connection));

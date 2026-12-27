@@ -113,6 +113,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     /** @var (\Closure(): list<string>)|null the temporary files exportRecords() made during the test */
     private ?\Closure $exportTempFiles = null;
 
+    /** Skips the test on a site whose database is not SQL, where db() is not the adapter under test. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -145,6 +146,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
         }
     }
 
+    /** Deletes the records the test saved, puts back the error log and removes the temporary files and log it made. */
     protected function tearDown(): void
     {
         $db = Idno::site()->db();
@@ -519,7 +521,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
      * Values whose 255th byte falls inside a multi-byte character, with what the old backend's
      * indexed copy of them was: everything up to the last whole character that fits.
      *
-     * @return array<string, array{string, string}>
+     * @return array<string, array{string, string}> one case per kind of character, named by it: the value, then its indexed copy
      */
     public static function straddlingValues(): array
     {
@@ -563,7 +565,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
      * MySQL's SQL modes: strict (the default since MySQL 5.7) refuses a value a column cannot hold,
      * non-strict stores what it can. SQLite has no SQL mode: both cases run the same there.
      *
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> one case per mode, named by it, holding the `sql_mode` value to set (empty for non-strict)
      */
     public static function sqlModes(): array
     {
@@ -770,9 +772,11 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     }
 
     /**
+     * Boots the site in a subprocess with the given database and reads the JSON that Tests/Kernel/boot_db_backend.php prints.
+     *
      * @param array<string, string> $env more environment variables for the subprocess
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> what the script reported about the booted site
      */
     private function bootWithDatabase(string $database, array $env = []): array
     {
@@ -1242,9 +1246,9 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     /**
      * Runs Tests/Kernel/boot_session_storage.php with the given environment and session cookie.
      *
-     * @param array<string, string> $env
+     * @param array<string, string> $env environment variables for the subprocess, which set how the site stores sessions
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> what the script reported about how the session was read
      */
     private function bootWithSessionSettings(array $env, string $sessionId): array
     {
@@ -1455,7 +1459,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
      * Each method's call on a store that fails, and what the old backend returned when its
      * database statement failed.
      *
-     * @return array<string, array{\Closure(RepositoryDataConcierge): mixed, mixed}>
+     * @return array<string, array{\Closure(RepositoryDataConcierge): mixed, mixed}> one case per method: the call to make and the value it must answer
      */
     public static function failingCalls(): array
     {
@@ -1550,31 +1554,37 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     public function testAFailingReadGroupLookupPropagates(): void
     {
         $access = new class () implements AccessContext {
+            /** Nobody is signed in. */
             public function currentUserId(): ?string
             {
                 return null;
             }
 
+            /** Not an administrator. */
             public function isAdmin(): bool
             {
                 return false;
             }
 
+            /** Fails, as a lookup of the read groups that goes wrong does. */
             public function readAccessGroupIds(): array
             {
                 throw new \RuntimeException('the read groups could not be found');
             }
 
+            /** Access control stays on. */
             public function ignoreAccess(): bool
             {
                 return false;
             }
 
+            /** No account is being deleted. */
             public function closedOwners(): array
             {
                 return [];
             }
 
+            /** No content classes are registered. */
             public function siteContentClasses(): array
             {
                 return [];
@@ -1634,6 +1644,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
 
     // ------------------------------------------------ helpers
 
+    /** A RepositoryDataConcierge over the store, with the given access context and logger, as the site wires it (SQLite family by default). */
     private function adapterOn(RecordStore $store, AccessContext $access, RecordingLogger $logger, string $family = 'sqlite', ?Connection $connection = null): RepositoryDataConcierge
     {
         $repository = new EntityRepository($store, $access, new NullLogger());
@@ -1641,6 +1652,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
         return new RepositoryDataConcierge($family, $connection ?? PrivateDatabase::sqliteMemory(migrate: false), static fn (): RecordStore => $store, static fn (): EntityRepository => $repository, static fn (): \Psr\Log\LoggerInterface => $logger, null, static fn (): \Idno\Security\NativeSession => \Idno\Core\Idno::container()->get(\Idno\Security\NativeSession::class));
     }
 
+    /** A record store on the connection. */
     private static function sqliteStore(Connection $connection): RecordStore
     {
         return PrivateDatabase::recordStore($connection);
@@ -1693,7 +1705,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     /**
      * Save a record with the test marker to the entities collection, and remember to remove it.
      *
-     * @param array<string, mixed> $fields
+     * @param array<string, mixed> $fields the record's fields; a test marker, public access and a creation time are added unless given
      */
     private function saveTestRecord(array $fields): string
     {
@@ -1736,6 +1748,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
         return $entry;
     }
 
+    /** Saves a public status owned by the test user, to be deleted in tearDown(), and returns it. */
     private function status(string $body, string $marker, int $created): Status
     {
         $status = new Status();
@@ -1751,9 +1764,9 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     }
 
     /**
-     * @param list<Entity|false> $entities
+     * @param list<Entity|false> $entities the entities a finder returned, where false stands for one that could not be loaded
      *
-     * @return list<string>
+     * @return list<string> the uuid of each entity, in order, and `false` for each false
      */
     private function uuids(array $entities): array
     {
@@ -1771,6 +1784,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
         $this->exportTempFiles = static fn (): array => array_values(array_diff(glob($pattern) ?: [], $before));
     }
 
+    /** Sends PHP's error log to a temporary file, so the test can read what the site logged. */
     private function captureLog(): void
     {
         $this->logFile = (string) tempnam(sys_get_temp_dir(), 'idno-adapter-test-log');
@@ -1778,7 +1792,9 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     }
 
     /**
-     * @return list<string>
+     * The lines logged since captureLog().
+     *
+     * @return list<string> the non-blank lines of the captured log
      */
     private function readLog(): array
     {
@@ -1786,13 +1802,16 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     }
 
     /**
-     * @return list<string>
+     * Splits text into lines.
+     *
+     * @return list<string> the lines of the text that are not blank
      */
     private static function lines(string $text): array
     {
         return array_values(array_filter(explode("\n", $text), static fn (string $line): bool => trim($line) !== ''));
     }
 
+    /** Deletes a session row from the site's session table. */
     private function deleteSession(string $sessionId): void
     {
         Idno::site()->db()->getClient()->prepare('delete from idno_sessions where session_id = ?')->execute([$sessionId]);
@@ -1801,9 +1820,9 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     /**
      * GET a page of the rig's site.
      *
-     * @param array<string, string> $cookies
+     * @param array<string, string> $cookies cookie values to send, by name
      *
-     * @return array{status: int, headers: array<string, string>, cookies: array<string, string>, body: string}
+     * @return array{status: int, headers: array<string, string>, cookies: array<string, string>, body: string} the status, the response headers by lowercase name, the cookies the response set and the body
      */
     private function get(string $path, array $cookies = []): array
     {
@@ -1811,10 +1830,12 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     }
 
     /**
-     * @param array<string, string>      $cookies
+     * Requests a URL with curl, as a GET or a form POST.
+     *
+     * @param array<string, string>      $cookies cookie values to send, by name
      * @param array<string, string>|null $post    form fields to POST (null: a GET)
      *
-     * @return array{status: int, headers: array<string, string>, cookies: array<string, string>, body: string}
+     * @return array{status: int, headers: array<string, string>, cookies: array<string, string>, body: string} the status, the response headers by lowercase name, the cookies the response set and the body
      */
     private static function request(string $url, array $cookies = [], ?array $post = null): array
     {
@@ -1888,7 +1909,7 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
      * connection string the page shows in debug mode. MySQL: a server on a closed port. SQLite: a
      * database file in a directory that does not exist (pdo_sqlite cannot create it).
      *
-     * @return array{0: array<string, string>, 1: string, 2: string}
+     * @return array{0: array<string, string>, 1: string, 2: string} the environment that makes it unreachable, the connection error message and the connection string
      */
     private function unreachableDatabase(): array
     {
@@ -1948,9 +1969,9 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
      * the database unreachable.
      *
      * @param array<string, string> $database what unreachableDatabase() returned
-     * @param array<string, string> $env
+     * @param array<string, string> $env more environment variables for the server process
      *
-     * @return array{status: int, headers: array<string, string>, cookies: array<string, string>, body: string}
+     * @return array{status: int, headers: array<string, string>, cookies: array<string, string>, body: string} the status, the response headers by lowercase name, the cookies the response set and the body of the page
      */
     private function serveUnreachable(array $database, array $env): array
     {
@@ -1986,9 +2007,9 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
      * Runs `bin/console list` with the database unreachable.
      *
      * @param array<string, string> $database what unreachableDatabase() returned
-     * @param array<string, string> $env
+     * @param array<string, string> $env more environment variables for the process
      *
-     * @return array{0: int, 1: string, 2: string}
+     * @return array{0: int, 1: string, 2: string} the exit status, what the process wrote to standard output and what it wrote to standard error
      */
     private function console(array $database, array $env): array
     {
@@ -1998,9 +2019,11 @@ final class RepositoryDataConciergeTest extends IdnoTestCase
     }
 
     /**
-     * @param array<string, string> $env
+     * Runs a shell command in the project directory and collects what it prints.
      *
-     * @return array{0: int, 1: string, 2: string}
+     * @param array<string, string> $env the environment of the process, added to PATH
+     *
+     * @return array{0: int, 1: string, 2: string} the exit status, what the process wrote to standard output and what it wrote to standard error
      */
     private static function runProcess(string $command, array $env): array
     {
@@ -2023,6 +2046,11 @@ final class RecordingLogger extends AbstractLogger
     /** @var list<array{mixed, string}> */
     public array $records = [];
 
+    /**
+     * Keeps the level and the message.
+     *
+     * @param mixed $level the severity of the entry, kept as given
+     */
     public function log($level, \Stringable|string $message, array $context = []): void
     {
         $this->records[] = [$level, (string) $message];
@@ -2034,50 +2062,60 @@ final class RecordingLogger extends AbstractLogger
  */
 final class FailingStore implements RecordStore
 {
+    /** Takes the exception every method throws. */
     public function __construct(private readonly \Throwable $failure)
     {
     }
 
+    /** Throws the failure. */
     public function save(string $collection, array $record): string|false
     {
         throw $this->failure;
     }
 
+    /** Throws the failure. */
     public function findById(string $collection, string $id): ?array
     {
         throw $this->failure;
     }
 
+    /** Throws the failure. */
     public function findByUuid(string $collection, string $uuid): ?array
     {
         throw $this->failure;
     }
 
+    /** Throws the failure. */
     public function findLatest(string $collection): ?array
     {
         throw $this->failure;
     }
 
+    /** Throws the failure. */
     public function find(string $collection, Criteria $criteria, int $limit, int $offset): array
     {
         throw $this->failure;
     }
 
+    /** Throws the failure. */
     public function count(string $collection, Criteria $criteria): int
     {
         throw $this->failure;
     }
 
+    /** Throws the failure. */
     public function delete(string $collection, string $id): bool
     {
         throw $this->failure;
     }
 
+    /** Throws the failure. */
     public function claim(string $collection, string $id): bool
     {
         throw $this->failure;
     }
 
+    /** Throws the failure. */
     public function deleteAll(string $collection): bool
     {
         throw $this->failure;
@@ -2089,6 +2127,11 @@ final class FailingStore implements RecordStore
  */
 final class FailingToLoadEntity extends Entity
 {
+    /**
+     * Throws a \RuntimeException in place of loading.
+     *
+     * @param array $array the stored record, which is not read
+     */
     function loadFromArray($array)
     {
         throw new \RuntimeException('this entity cannot be loaded');

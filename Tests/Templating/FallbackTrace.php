@@ -16,7 +16,13 @@ final class FallbackTrace
     public const TYPES = ['rss', 'json', 'jsonp', 'jsonfeed', 'activitypub', 'kml', 'markdown', 'email', 'email-text'];
 
     /**
-     * @return array<string, list<array{string, string}>> type => list of [name, file], sorted
+     * Reads a trace of template draws (one tab-separated line each: type, name, file) and keeps what came from a `classic` template of a
+     * non-web-page type.
+     *
+     * @param string $trace The trace a run of the test site wrote
+     * @param string $projectDirectory The project's root, unused here
+     *
+     * @return array<string, list<array{string, string}>> For each type, the [name, file] pairs, sorted
      */
     public static function derive(string $trace, string $projectDirectory): array
     {
@@ -70,7 +76,9 @@ final class FallbackTrace
      * Every `.tpl.php` file under `templates/classic/` of core and of the bundled plugins: [name, file], sorted. Computed
      * from the file system.
      *
-     * @return list<array{string, string}>
+     * @param string $projectDirectory The project's root
+     *
+     * @return list<array{string, string}> The [name, file] of each file, sorted
      */
     public static function classic(string $projectDirectory): array
     {
@@ -97,8 +105,9 @@ final class FallbackTrace
     /**
      * Writes the arrays as a PHP file.
      *
-     * @param array<string, list<array{string, string}>> $derived
-     * @param list<array{string, string}>                 $classic
+     * @param string $file The path of the PHP file to write
+     * @param array<string, list<array{string, string}>> $derived What `derive()` found: the `classic` files each type drew
+     * @param list<array{string, string}>                 $classic What `classic()` found: every `classic` file
      */
     public static function write(string $file, array $derived, array $classic): void
     {

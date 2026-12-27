@@ -460,7 +460,7 @@ final class QueuedDeliveryTest extends AsyncSiteTestCase
      * The worker's output without the logger's lines (`Idno (): debug - ...`), and with the
      * `[<date>] ` in front of the event lines removed.
      *
-     * @return list<string>
+     * @return list<string> The remaining lines, in order
      */
     private function lines(string $output): array
     {
@@ -476,7 +476,9 @@ final class QueuedDeliveryTest extends AsyncSiteTestCase
     }
 
     /**
-     * @param list<mixed> $contexts
+     * Sort the contexts of events so that a test can compare them whatever order the events ran in.
+     *
+     * @param list<mixed> $contexts The contexts of the events: a string, or null for an event with none
      *
      * @return list<mixed> the string contexts first, in order, then null
      */

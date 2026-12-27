@@ -9,10 +9,14 @@ use Idno\Translation\Message;
 use Idno\Translation\StandaloneTranslator;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The translator of the installer and the upgrade pages, which runs without the site's settings: it picks the language from the visitor's browser and the shipped catalogues.
+ */
 final class StandaloneTranslatorTest extends TestCase
 {
     private string $directory = '';
 
+    /** Deletes the catalogue the test wrote and makes the catalogue loader forget what it loaded. */
     protected function tearDown(): void
     {
         if ($this->directory !== '') {

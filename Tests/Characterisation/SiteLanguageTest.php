@@ -35,6 +35,7 @@ final class SiteLanguageTest extends PrivateSiteTestCase
         return is_string($stored) ? $stored : null;
     }
 
+    /** The text's translation into the locale, from the shipped catalogue, escaped as a page prints it. */
     private function translation(string $locale, string $text): string
     {
         $translated = (new CatalogueLoader())->load(dirname(__DIR__, 2) . '/languages', 'idno', $locale)[$text] ?? '';

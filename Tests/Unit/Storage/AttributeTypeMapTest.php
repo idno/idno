@@ -9,20 +9,24 @@ use Idno\Storage\AttributeTypeMap;
 use Idno\Storage\TypeMap;
 use PHPUnit\Framework\TestCase;
 
+/** A class with an entity type and two earlier class names. */
 #[AsEntity('fixture_thing', legacy: ['Old\Name', 'Older\Name'])]
 class AttributeTypeMapFixture
 {
 }
 
+/** A class that inherits the attribute of its parent and has none of its own. */
 class AttributeTypeMapFixtureChild extends AttributeTypeMapFixture
 {
 }
 
+/** A class with an entity type and no earlier class names. */
 #[AsEntity('fixture_plain')]
 class AttributeTypeMapFixturePlain
 {
 }
 
+/** The map from entity classes to their stored type names, read from the `AsEntity` attribute: types, earlier class names, and inheritance. */
 final class AttributeTypeMapTest extends TestCase
 {
     public function testItIsATypeMap(): void

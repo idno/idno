@@ -30,6 +30,9 @@ final class AnnotationControllerTest extends TestCase
 
     private AnnotationController $pages;
 
+    /**
+     * Builds the page service over a double of the site, a double of the drawing and an English translation.
+     */
     protected function setUp(): void
     {
         $this->site = new AnnotationsDouble();
@@ -41,11 +44,17 @@ final class AnnotationControllerTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /**
+             * The locale is always US English.
+             */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /**
+             * Gives the text back as it is, without its values filled in.
+             */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -56,8 +65,12 @@ final class AnnotationControllerTest extends TestCase
     }
 
     /**
-     * @param list<string> $arguments
-     * @param array<string, string|array<int, string>> $fields
+     * A page context for a request to the annotations address.
+     *
+     * @param list<string> $arguments The address's arguments, as the router would give them.
+     * @param string $method The request method.
+     * @param array<string, string|array<int, string>> $fields The query or form fields of the request.
+     * @return PageContext The context, with the arguments set.
      */
     private function context(array $arguments, string $method = 'GET', array $fields = []): PageContext
     {
@@ -413,12 +426,21 @@ final class AnnotationControllerTest extends TestCase
         $this->assertNull($hidden->headers->get('Location'));
     }
 
+    /**
+     * Encodes an address as the annotation addresses carry it: base64 with the characters that do not belong in a path swapped.
+     *
+     * @param string $address The address to encode.
+     * @return string The encoded address.
+     */
     private function encoded(string $address): string
     {
         return strtr(base64_encode($address), '+/=', '-_,');
     }
 }
 
+/**
+ * Stands in for what the annotation pages ask the site: it answers from public fields the tests set and records what was asked and done.
+ */
 final class AnnotationsDouble implements Annotations
 {
     /** @var list<string> */
@@ -448,6 +470,11 @@ final class AnnotationsDouble implements Annotations
     /** @var list<list<string>> */
     public array $forgotten = [];
 
+    /**
+     * Answers with the set entity, whatever the id or slug, and records the question.
+     *
+     * @param string $idOrSlug The id or slug asked for.
+     */
     public function find(string $idOrSlug): ?Entity
     {
         $this->calls[] = 'find:' . $idOrSlug;
@@ -455,6 +482,11 @@ final class AnnotationsDouble implements Annotations
         return $this->entity;
     }
 
+    /**
+     * Answers with the `readable` setting, and records the question.
+     *
+     * @param Entity $entity The post asked about.
+     */
     public function canRead(Entity $entity): bool
     {
         $this->calls[] = 'canRead';
@@ -462,16 +494,31 @@ final class AnnotationsDouble implements Annotations
         return $this->readable;
     }
 
+    /**
+     * Answers with the set owner.
+     *
+     * @param Entity $entity The post asked about.
+     */
     public function owner(Entity $entity): ?User
     {
         return $this->owner;
     }
 
+    /**
+     * Answers with a fixed address with a cache-buster.
+     *
+     * @param Entity $entity The post asked about.
+     */
     public function displayUrl(Entity $entity): string
     {
         return 'https://example.com/2026/a-note?rnd=1';
     }
 
+    /**
+     * Answers with a fixed address, and records the question.
+     *
+     * @param Entity $entity The post asked about.
+     */
     public function url(Entity $entity): string
     {
         $this->calls[] = 'url';
@@ -479,26 +526,53 @@ final class AnnotationsDouble implements Annotations
         return 'https://example.com/2026/a-note';
     }
 
+    /**
+     * Answers with the set title.
+     *
+     * @param Entity $entity The post asked about.
+     */
     public function title(Entity $entity): string
     {
         return $this->title;
     }
 
+    /**
+     * Answers with the set title in the form of a translated list title.
+     *
+     * @param Entity $entity The post asked about.
+     */
     public function listTitle(Entity $entity): string
     {
         return '[t]Annotations on: ' . $this->title;
     }
 
+    /**
+     * Answers with a fixed description.
+     *
+     * @param Entity $entity The post asked about.
+     */
     public function shortDescription(Entity $entity): string
     {
         return 'Description';
     }
 
+    /**
+     * Answers with the key set for the id, or null.
+     *
+     * @param Entity $entity The post asked about.
+     * @param string $id The annotation's own id.
+     */
     public function keyOf(Entity $entity, string $id): ?string
     {
         return $this->keys[$id] ?? null;
     }
 
+    /**
+     * Answers with the annotation set under the key, or false.
+     *
+     * @param Entity $entity The post asked about.
+     * @param string $permalink The key the annotation is stored under.
+     */
     public function annotation(Entity $entity, string $permalink): mixed
     {
         foreach ($this->annotations as $list) {
@@ -510,6 +584,12 @@ final class AnnotationsDouble implements Annotations
         return false;
     }
 
+    /**
+     * Answers with the kind whose list holds the key, or null.
+     *
+     * @param Entity $entity The post asked about.
+     * @param string $permalink The key the annotation is stored under.
+     */
     public function subtype(Entity $entity, string $permalink): ?string
     {
         foreach ($this->annotations as $subtype => $list) {
@@ -521,6 +601,11 @@ final class AnnotationsDouble implements Annotations
         return null;
     }
 
+    /**
+     * Answers with all the set annotations.
+     *
+     * @param Entity $entity The post asked about.
+     */
     public function all(Entity $entity): array
     {
         return $this->annotations;
@@ -531,11 +616,22 @@ final class AnnotationsDouble implements Annotations
     /** @var list<string> */
     public array $removedAsAuthor = [];
 
+    /**
+     * Answers with the `mayEditPost` setting.
+     *
+     * @param Entity $entity The post asked about.
+     */
     public function canEdit(Entity $entity): bool
     {
         return $this->mayEditPost;
     }
 
+    /**
+     * Records that the author removed the annotation, and says it was removed.
+     *
+     * @param Entity $entity The post that holds the annotation.
+     * @param string $permalink The key the annotation is stored under.
+     */
     public function removeAsAuthor(Entity $entity, string $permalink): bool
     {
         $this->removedAsAuthor[] = $permalink;
@@ -543,6 +639,12 @@ final class AnnotationsDouble implements Annotations
         return true;
     }
 
+    /**
+     * Answers with the `editable` setting, and records the question.
+     *
+     * @param Entity $entity The post that holds the annotation.
+     * @param string $permalink The key the annotation is stored under.
+     */
     public function canEditAnnotation(Entity $entity, string $permalink): bool
     {
         $this->calls[] = 'canEditAnnotation:' . $permalink;
@@ -550,6 +652,12 @@ final class AnnotationsDouble implements Annotations
         return $this->editable;
     }
 
+    /**
+     * Records that the annotation was removed, and says it was.
+     *
+     * @param Entity $entity The post that holds the annotation.
+     * @param string $permalink The key the annotation is stored under.
+     */
     public function remove(Entity $entity, string $permalink): bool
     {
         $this->removed[] = $permalink;
@@ -562,32 +670,60 @@ final class AnnotationsDouble implements Annotations
 
     public int $likes = 0;
 
+    /**
+     * Answers with the set entity, whatever the id.
+     *
+     * @param string $id The record id asked for.
+     */
     public function byId(string $id): ?Entity
     {
         return $this->entity;
     }
 
+    /**
+     * Records the like or reply that was made.
+     *
+     * @param Entity $post The post liked or replied to.
+     * @param string $type The kind: like or reply.
+     * @param string $body The text of a reply.
+     */
     public function annotate(Entity $post, string $type, string $body): void
     {
         $this->annotated[] = [$type, $body];
     }
 
+    /**
+     * Answers with the set number of likes.
+     *
+     * @param Entity $post The post asked about.
+     */
     public function likeCount(Entity $post): int
     {
         return $this->likes;
     }
 
+    /**
+     * Answers with the set template type.
+     */
     public function templateType(): string
     {
         return $this->type;
     }
 
+    /**
+     * Records the names of the variables taken off the template.
+     *
+     * @param list<string> $names The names of the variables.
+     */
     public function forgetTemplateVariables(array $names): void
     {
         $this->forgotten[] = $names;
     }
 }
 
+/**
+ * Stands in for the drawing of a page: it records the templates and pages drawn and answers with a marker for each.
+ */
 final class AnnotationDrawerDouble implements PageDrawer
 {
     /** @var list<array{0: string, 1: array<string, mixed>}> */
@@ -596,35 +732,66 @@ final class AnnotationDrawerDouble implements PageDrawer
     /** @var list<array{0: array<string, mixed>, 1: int, 2: string}> */
     public array $pages = [];
 
+    /**
+     * The drawing is always in the default template type.
+     */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /**
+     * The request is never an API request.
+     */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /**
+     * Does nothing: there is no session.
+     */
     public function finishSession(): void
     {
     }
 
+    /**
+     * Gives no trace.
+     *
+     * @param array|null $frames The stack frames offered; ignored.
+     */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /**
+     * Answers with a fixed address of the site.
+     */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /**
+     * Gives the address back unchanged.
+     *
+     * @param string $name The query variable that would be set; ignored.
+     * @param string $value The value it would be set to; ignored.
+     * @param string $url The address.
+     * @return string The same address.
+     */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /**
+     * Records the template and its variables, and answers with the template's name in angle brackets.
+     *
+     * @param string $name The template drawn.
+     * @param array<string, mixed> $vars The variables it is drawn with.
+     */
     public function drawTemplate(string $name, array $vars): string
     {
         $this->templates[] = [$name, $vars];
@@ -632,6 +799,13 @@ final class AnnotationDrawerDouble implements PageDrawer
         return '<' . $name . '>';
     }
 
+    /**
+     * Records the variables, the status and the shell, and answers with a page made of the word page.
+     *
+     * @param array<string, mixed> $vars The variables the page is drawn with.
+     * @param int $status The HTTP status of the page.
+     * @param string $shell The name of the shell the page is drawn in.
+     */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         $this->pages[] = [$vars, $status, $shell];

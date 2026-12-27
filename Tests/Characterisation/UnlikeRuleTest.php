@@ -14,11 +14,13 @@ final class UnlikeRuleTest extends PermalinkSiteCase
 {
     private const NOTE_ID = '00000000000040008000000000000041';
 
+    /** The environment the site starts with: the shared one, with a stand-in address for the remote host the test's source page is fetched from. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_TEST_REMOTE_STAND_IN' => '93.184.216.34:80'];
     }
 
+    /** The site is seeded without Bob's post of each content type and the notes that go with them, so the site is seeded faster. */
     protected function seedsOwnedPosts(): bool
     {
         return false;
@@ -41,6 +43,12 @@ final class UnlikeRuleTest extends PermalinkSiteCase
         return array_values(array_map(static fn (array $like): string => (string) (isset($like['owner_id']) ? ($profiles[$like['owner_id']] ?? '') : $like['owner_url']), $this->likes()));
     }
 
+    /**
+     * Sends a like toggle for the note as a viewer.
+     *
+     * @param string $viewer Who sends it: `visitor` (with an invalid form token) or the handle of a member, who sends that member's own token.
+     * @param array $headers Request headers to send as well, which are added to the viewer's own.
+     */
     private function toggle(string $viewer, array $headers = []): SiteResponse
     {
         $headers = $this->asViewer($viewer, $headers);
@@ -49,11 +57,21 @@ final class UnlikeRuleTest extends PermalinkSiteCase
         return $this->site()->request('POST', 'annotation/post/', $headers, ['__bTk' => $token, 'object' => self::NOTE_ID, 'type' => 'like']);
     }
 
+    /**
+     * The address of a member's profile.
+     *
+     * @param string $handle The member's handle.
+     */
     private function profile(string $handle): string
     {
         return (string) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getURL();');
     }
 
+    /**
+     * Makes the site accept a webmention from a page that claims to be a like of the note by the given profile, from a source on another host.
+     *
+     * @param string $profile The address of the profile the source page names as its author.
+     */
     private function webmentionLikeNaming(string $profile): void
     {
         $this->seedPermalinkContent();

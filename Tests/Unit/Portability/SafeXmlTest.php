@@ -7,16 +7,21 @@ namespace Tests\Unit\Portability;
 use Idno\Portability\SafeXml;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Reading an XML file safely: a size limit, refusal of what is not XML or has nothing in it, messages that name no path, and libxml's error handling left as it was.
+ */
 final class SafeXmlTest extends TestCase
 {
     private string $directory = '';
 
+    /** Makes a private temporary directory for the test's files. */
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-safexml-' . bin2hex(random_bytes(6));
         mkdir($this->directory, 0700);
     }
 
+    /** Deletes the files and the directory. */
     protected function tearDown(): void
     {
         foreach (glob($this->directory . '/*') ?: [] as $file) {
@@ -25,6 +30,7 @@ final class SafeXmlTest extends TestCase
         rmdir($this->directory);
     }
 
+    /** Writes the contents to a new file in the directory and gives its path. */
     private function file(string $contents): string
     {
         $path = $this->directory . '/' . bin2hex(random_bytes(4)) . '.xml';
@@ -121,7 +127,9 @@ final class SafeXmlTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Contents that are not an XML document.
+     *
+     * @return array<string, array{string}> per case: the file's contents
      */
     public static function notXml(): array
     {
@@ -135,6 +143,8 @@ final class SafeXmlTest extends TestCase
     }
 
     /**
+     * Loading the file is refused.
+     *
      * @dataProvider notXml
      */
     public function testRefusesAFileThatIsNotXml(string $contents): void

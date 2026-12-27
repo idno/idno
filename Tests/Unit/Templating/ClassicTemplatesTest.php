@@ -16,6 +16,7 @@ final class ClassicTemplatesTest extends TestCase
 {
     private string $root;
 
+    /** Finds the project root. */
     protected function setUp(): void
     {
         $this->root = dirname(__DIR__, 3);
@@ -81,7 +82,7 @@ final class ClassicTemplatesTest extends TestCase
     }
 
     /**
-     * @return list<string>
+     * @return list<string> The `classic` template directories of core and of each bundled plugin.
      */
     private function classicDirectories(): array
     {

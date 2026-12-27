@@ -22,6 +22,7 @@ final class SinkController
 {
     private const NAME = '[a-z0-9-]{1,40}';
 
+    /** Records the request in the named sink's file and answers 202, or a small page with an h-entry when asked with `html=1`. */
     #[Route('/_test/sink/{name}', name: 'idno_test_sink', requirements: ['name' => self::NAME])]
     public function record(Request $request, string $name): Response
     {
@@ -39,6 +40,7 @@ final class SinkController
         return new Response('', 202, ['Cache-Control' => 'no-store']);
     }
 
+    /** Returns the requests the named sink has recorded, and empties it. */
     #[Route('/_test/sink/{name}/log', name: 'idno_test_sink_log', requirements: ['name' => self::NAME])]
     public function log(string $name): JsonResponse
     {

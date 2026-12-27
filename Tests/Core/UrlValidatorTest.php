@@ -4,9 +4,15 @@ namespace Tests\Core {
 
     use Idno\Core\UrlValidator;
 
+    /**
+     * Checks the address validators: which addresses may be fetched, which are public, and which a page may print in a link or a WebSub hub setting.
+     */
     class UrlValidatorTest extends \Tests\IdnoTestCase
     {
 
+        /**
+         * Addresses (and values that are not addresses) that must never be fetched: wrong scheme, local or private hosts, malformed values.
+         */
         public static function unsafeUrlProvider(): array
         {
             return [
@@ -36,6 +42,7 @@ namespace Tests\Core {
 
         /**
          * @dataProvider unsafeUrlProvider
+         * @param mixed $url The address or value to refuse
          */
         public function testUnsafeUrlsAreRejected($url)
         {
@@ -58,6 +65,7 @@ namespace Tests\Core {
 
         /**
          * @dataProvider unsafeUrlProvider
+         * @param mixed $url The address or value to refuse
          */
         public function testUnsafeUrlsHaveNoSafeAddresses($url)
         {
@@ -79,6 +87,9 @@ namespace Tests\Core {
             $this->assertFalse(UrlValidator::isPublicIp('not an ip'));
         }
 
+        /**
+         * Addresses `httpUrl()` keeps unchanged, each with what it returns.
+         */
         public static function printableUrlProvider(): array
         {
             return [
@@ -134,6 +145,7 @@ namespace Tests\Core {
 
         /**
          * @dataProvider hostFirstCharacterProvider
+         * @param string $url An address whose host begins with the character under test
          */
         public function testHttpUrlAcceptsAHostThatBeginsWithAnyLetterOrDigit($url)
         {
@@ -163,6 +175,8 @@ namespace Tests\Core {
 
         /**
          * @dataProvider asciiCharacterProvider
+         * @param string $url An address holding the character under test
+         * @param bool $accepted Whether `httpUrl()` should keep the address
          */
         public function testHttpUrlRefusesOnlyTheCharactersItNames($url, $accepted)
         {
@@ -185,6 +199,7 @@ namespace Tests\Core {
 
         /**
          * @dataProvider controlCharacterProvider
+         * @param string $url An address holding a white space or control character
          */
         public function testHttpUrlRefusesWhiteSpaceAndControlCharacters($url)
         {
@@ -193,12 +208,17 @@ namespace Tests\Core {
 
         /**
          * @dataProvider printableUrlProvider
+         * @param string $url The address to clean
+         * @param string $expected What `httpUrl()` returns for it
          */
         public function testHttpUrlKeepsHttpAndHttpsAddresses($url, $expected)
         {
             $this->assertSame($expected, UrlValidator::httpUrl($url));
         }
 
+        /**
+         * Addresses `httpUrl()` refuses, such as scripts and other schemes.
+         */
         public static function unprintableUrlProvider(): array
         {
             return [
@@ -246,12 +266,16 @@ namespace Tests\Core {
 
         /**
          * @dataProvider unprintableUrlProvider
+         * @param string $url An address `httpUrl()` must not return
          */
         public function testHttpUrlRefusesEverythingElse($url)
         {
             $this->assertSame('', UrlValidator::httpUrl($url));
         }
 
+        /**
+         * WebSub hub values, each with what `hubUrl()` returns: the address itself when it is acceptable, an empty string when it is not.
+         */
         public static function hubs(): array
         {
             return [
@@ -280,6 +304,7 @@ namespace Tests\Core {
          * the administrator configured, which the site's own client pings.
          *
          * @dataProvider hubs
+         * @param mixed $url The value given as the hub
          */
         public function testHubUrlAcceptsAPlainWebAddressOnly($url, string $expected)
         {

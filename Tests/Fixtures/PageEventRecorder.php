@@ -22,6 +22,9 @@ final class PageEventRecorder
 {
     public const EVENTS = ['page/ready', 'page/head', 'page/get', 'page/post', 'page/put'];
 
+    /**
+     * Registers a recording listener on each page event when the test file variable names a file; with it unset, registers nothing.
+     */
     public static function install(EventDispatcher $dispatcher): void
     {
         $file = getenv('IDNO_TEST_RECORD_PAGES');

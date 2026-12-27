@@ -16,11 +16,13 @@ use PHPUnit\Framework\TestCase;
  */
 final class InstallPageTest extends TestCase
 {
+    /** Forgets the catalogues the translator loaded. */
     protected function tearDown(): void
     {
         CatalogueLoader::forget();
     }
 
+    /** A translator for the locale (the test's own `qaa` by default) over the catalogues in this directory's fixtures. */
     private function translator(string $locale = 'qaa'): StandaloneTranslator
     {
         return new StandaloneTranslator($locale, __DIR__ . '/fixtures/languages');

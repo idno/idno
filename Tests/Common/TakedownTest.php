@@ -23,12 +23,14 @@ final class TakedownTest extends \Tests\IdnoTestCase
 
     private ?User $before = null;
 
+    /** Remembers who is signed in. */
     protected function setUp(): void
     {
         $current = Idno::site()->session()->currentUser();
         $this->before = $current instanceof User ? $current : null;
     }
 
+    /** Deletes the posts and members the test made, and signs the earlier member back in. */
     protected function tearDown(): void
     {
         $this->swapUser($this->admin());
@@ -44,6 +46,12 @@ final class TakedownTest extends \Tests\IdnoTestCase
         $this->swapUser($this->before);
     }
 
+    /**
+     * Creates a member, who is an administrator when asked, and deletes them at the end of the test.
+     *
+     * @param bool $admin Whether the member is an administrator.
+     * @return User The saved member.
+     */
     private function member(bool $admin = false): User
     {
         $user = new User();
@@ -58,6 +66,14 @@ final class TakedownTest extends \Tests\IdnoTestCase
         return $user;
     }
 
+    /**
+     * Saves a new status post as the owner, to be deleted at the end of the test.
+     *
+     * @param User $owner The post's author.
+     * @param string $access The post's access: PUBLIC, another access setting, or OWNER for the author alone.
+     * @param bool $draft Whether to save it as a draft instead of publishing it.
+     * @return Status The post.
+     */
     private function post(User $owner, string $access = 'PUBLIC', bool $draft = false): Status
     {
         $this->swapUser($owner);
@@ -71,6 +87,13 @@ final class TakedownTest extends \Tests\IdnoTestCase
         return $post;
     }
 
+    /**
+     * Moderates the post (removes it, unless another status is given) as the member and saves it.
+     *
+     * @param Entity $post The post to take down.
+     * @param User $by The member who does it.
+     * @param string $status The moderation status to give it.
+     */
     private function takeDown(Entity $post, User $by, string $status = Entity::MODERATION_REMOVED): void
     {
         $this->swapUser($by);
@@ -78,6 +101,12 @@ final class TakedownTest extends \Tests\IdnoTestCase
         $this->assertNotEmpty($post->save(true));
     }
 
+    /**
+     * Loads the post again from storage, ignoring access rules.
+     *
+     * @param Entity $post The post whose stored copy is wanted.
+     * @return Entity|null The stored post, or null when it is gone.
+     */
     private function stored(Entity $post): ?Entity
     {
         Idno::site()->db()->setIgnoreAccess(true);

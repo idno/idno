@@ -24,6 +24,11 @@ final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
     /** Where the sources are fetched from: a public address that the test environment answers from the site itself. */
     private const SOURCES = 'http://93.184.216.34/';
 
+    /**
+     * Has the site fetch its webmention sources through the test stand-in address.
+     *
+     * @return array<string, string> Environment variables for the site, by name.
+     */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_TEST_REMOTE_STAND_IN' => '93.184.216.34:80'];
@@ -62,7 +67,11 @@ final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
         return $this->site()->request('POST', 'webmention/', [], ['source' => self::SOURCES . $source . $query, 'target' => $target])->status === 202;
     }
 
-    /** @return array{0: string, 1: array<string, mixed>}|null the key and the annotation whose permalink is the address */
+    /**
+     * Finds the annotation whose permalink is an address.
+     *
+     * @return array{0: string, 1: array<string, mixed>}|null the key and the annotation whose permalink is the address, or null if there is none
+     */
     private function byPermalink(array $stored, string $permalink): ?array
     {
         foreach ($stored as $list) {
@@ -82,11 +91,21 @@ final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
         return str_contains($key, '/') ? $key : $this->baseUrl() . ltrim($note, '/') . '/annotations/' . $key;
     }
 
+    /**
+     * The address of the seeded public note, as a path.
+     *
+     * @return string The path, with a leading slash.
+     */
     private function note(): string
     {
         return '/' . $this->seedPermalinkContent()['bob-public'];
     }
 
+    /**
+     * The address of Carol's profile on this site.
+     *
+     * @return string The profile address.
+     */
     private function carolsUrl(): string
     {
         $url = $this->runInSite('return \Idno\Entities\User::getByHandle(\'carol\')->getURL();');
@@ -102,6 +121,8 @@ final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
     }
 
     /**
+     * A source that declares the address of a member's annotation leaves that annotation as it was, and is stored under its own source.
+     *
      * @dataProvider kinds
      */
     public function testASourceThatDeclaresTheAddressOfAMembersAnnotationLeavesItAsItWasAndIsStoredUnderItsSource(string $kind): void
@@ -127,6 +148,8 @@ final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
     }
 
     /**
+     * A source that declares an address of this site in the form of an annotation key makes no annotation that counts as made here.
+     *
      * @dataProvider kinds
      */
     public function testASourceThatDeclaresAnAddressOfThisSiteInTheKeyFormatIsNoAnnotationMadeHere(string $kind): void
@@ -153,6 +176,8 @@ final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
     }
 
     /**
+     * An address of another site is kept as the annotation's key, and a repeated mention updates its own annotation instead of adding one.
+     *
      * @dataProvider kinds
      */
     public function testAnAddressOfAnotherSiteIsKeptAndARepeatedMentionUpdatesItsOwnAnnotation(string $kind): void
@@ -249,6 +274,8 @@ final class WebmentionAnnotationKeysTest extends PermalinkSiteCase
     }
 
     /**
+     * A second source that declares the first source's address leaves the first annotation alone and is stored under its own source.
+     *
      * @dataProvider kinds
      */
     public function testASecondSourceThatDeclaresTheFirstSourcesAddressLeavesItsAnnotationAloneForEveryKind(string $kind): void

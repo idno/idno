@@ -12,6 +12,7 @@ final class ExportDownloadsTest extends PermalinkSiteCase
 {
     protected const SHARED_SITE = true;
 
+    /** Seeds the permalink tests' content, which the export files are made from. */
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();

@@ -19,12 +19,14 @@ final class UserBanTest extends \Tests\IdnoTestCase
 
     private ?User $before = null;
 
+    /** Remembers who was logged in, to put them back afterwards. */
     protected function setUp(): void
     {
         $current = Idno::site()->session()->currentUser();
         $this->before = $current instanceof User ? $current : null;
     }
 
+    /** Deletes the members the test made, as an administrator, and logs the earlier user back on. */
     protected function tearDown(): void
     {
         $this->swapUser($this->admin());
@@ -35,6 +37,7 @@ final class UserBanTest extends \Tests\IdnoTestCase
         $this->swapUser($this->before);
     }
 
+    /** Saves a new member whose handle starts with the given one (made unique), an administrator if asked, and removes it after the test. */
     private function member(string $handle, bool $admin = false): User
     {
         $user = new User();
@@ -49,6 +52,7 @@ final class UserBanTest extends \Tests\IdnoTestCase
         return $user;
     }
 
+    /** The member as it is stored now, read again from the database. */
     private function fresh(User $user): User
     {
         $stored = User::getByID((string) $user->getID());

@@ -18,6 +18,11 @@ final class RegistrationEventHook
 {
     public const EVENTS = ['users/add/check', 'user/register/validate', 'user/password/checkstrength', 'site/newuser', 'user/logon'];
 
+    /**
+     * Listens to the registration events when the environment names a directory, and does nothing otherwise.
+     *
+     * @param EventDispatcher $dispatcher the dispatcher to add the listeners to
+     */
     public static function install(EventDispatcher $dispatcher): void
     {
         $directory = getenv('IDNO_TEST_REGISTRATION_EVENTS');

@@ -37,6 +37,7 @@ final class ProfileControllerTest extends TestCase
 
     private ProfileController $pages;
 
+    /** Builds the profile controller over the doubles, with a translation that only fills placeholders. */
     protected function setUp(): void
     {
         $this->site = new ProfilesDouble();
@@ -49,11 +50,13 @@ final class ProfileControllerTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The language the translation answers in. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Fills the text's placeholders, without translating it. */
             public function translate(string $text, array $subs = []): string
             {
                 return vsprintf($text, $subs);
@@ -62,7 +65,11 @@ final class ProfileControllerTest extends TestCase
         $this->pages = new ProfileController(new PageRenderer($this->drawer, $translation), $this->site, new ProfileKinds($this->site, $translation), $translation, fn () => $this->logger);
     }
 
-    /** @param list<string> $arguments */
+    /**
+     * Makes the request context of a profile page.
+     *
+     * @param list<string> $arguments The address's arguments, the handle first.
+     */
     private function context(array $arguments = ['ada'], string $method = 'GET', string $query = ''): PageContext
     {
         $request = Request::create('/profile/' . ($arguments[0] ?? '') . $query, $method);
@@ -72,6 +79,7 @@ final class ProfileControllerTest extends TestCase
         return $context;
     }
 
+    /** Makes a received webmention of a mention of the profile, from another site. */
     private function mention(): ReceivedWebmention
     {
         return new ReceivedWebmention('https://elsewhere.example/a', 'https://example.com/profile/ada', ['response' => 200, 'content' => '<html></html>'], ['items' => []]);
@@ -337,6 +345,7 @@ final class ProfileControllerTest extends TestCase
     }
 }
 
+/** A stand-in for what the profile page asks the site: it records each call and answers with what the test set. */
 final class ProfilesDouble implements Profiles
 {
     /** @var list<string> */
@@ -359,11 +368,13 @@ final class ProfilesDouble implements Profiles
 
     public string $referrer = 'https://example.com/';
 
+    /** Makes the member a bare `User` without running its constructor. */
     public function __construct()
     {
         $this->user = (new \ReflectionClass(User::class))->newInstanceWithoutConstructor();
     }
 
+    /** Records the handle asked for and answers with the member the test set. */
     public function byHandle(string $handle): ?User
     {
         $this->calls[] = 'byHandle:' . $handle;
@@ -371,6 +382,7 @@ final class ProfilesDouble implements Profiles
         return $this->user;
     }
 
+    /** Records the kind asked for and answers with one fixed content type. */
     public function typesFor(?string $friendly): array
     {
         $this->calls[] = 'typesFor:' . ($friendly ?? '');
@@ -378,6 +390,7 @@ final class ProfilesDouble implements Profiles
         return ['a-type'];
     }
 
+    /** Records the offset asked for and answers with the items and count the test set. */
     public function stream(User $user, array $types, int $offset): array
     {
         $this->calls[] = 'stream:offset=' . $offset;
@@ -385,6 +398,7 @@ final class ProfilesDouble implements Profiles
         return ['items' => $this->items, 'count' => $this->count];
     }
 
+    /** Records the call and answers with no kinds of post. */
     public function kinds(): array
     {
         $this->calls[] = 'kinds';
@@ -392,6 +406,7 @@ final class ProfilesDouble implements Profiles
         return [];
     }
 
+    /** Records the call and answers that the member has no posts. */
     public function countPosts(User $user, array $classes): int
     {
         $this->calls[] = 'countPosts';
@@ -399,6 +414,7 @@ final class ProfilesDouble implements Profiles
         return 0;
     }
 
+    /** Records the call and answers with a fixed display name. */
     public function title(User $user): string
     {
         $this->calls[] = 'title';
@@ -406,6 +422,7 @@ final class ProfilesDouble implements Profiles
         return 'Ada Admin';
     }
 
+    /** Records the call and answers with a fixed site title. */
     public function siteTitle(): string
     {
         $this->calls[] = 'siteTitle';
@@ -413,6 +430,7 @@ final class ProfilesDouble implements Profiles
         return 'Example Site';
     }
 
+    /** Records the call and answers with the time the test set. */
     public function updated(User $user): int
     {
         $this->calls[] = 'updated';
@@ -420,6 +438,7 @@ final class ProfilesDouble implements Profiles
         return $this->updatedAt;
     }
 
+    /** Records the call and answers with a fixed handle. */
     public function handle(User $user): string
     {
         $this->calls[] = 'handle';
@@ -427,6 +446,7 @@ final class ProfilesDouble implements Profiles
         return 'ada';
     }
 
+    /** Records the call and answers whether the test says the form was saved. */
     public function saveFromInput(User $user): bool
     {
         $this->calls[] = 'saveFromInput';
@@ -434,10 +454,12 @@ final class ProfilesDouble implements Profiles
         return $this->saved;
     }
 
+    /** Does nothing: there is no session to release. */
     public function releaseSession(): void
     {
     }
 
+    /** Records the call and answers whether the test lets the viewer edit. */
     public function canEdit(User $user): bool
     {
         $this->calls[] = 'canEdit';
@@ -445,6 +467,7 @@ final class ProfilesDouble implements Profiles
         return $this->mayEdit;
     }
 
+    /** Records the call and answers with the profile address the test set. */
     public function url(User $user): string
     {
         $this->calls[] = 'url';
@@ -452,6 +475,7 @@ final class ProfilesDouble implements Profiles
         return $this->url;
     }
 
+    /** Records the call and answers with the referrer the test set. */
     public function referrer(PageContext $page): string
     {
         $this->calls[] = 'referrer';
@@ -460,6 +484,7 @@ final class ProfilesDouble implements Profiles
     }
 }
 
+/** A page drawer that records the templates and pages drawn, in place of the site's templates. */
 final class ProfileDrawerDouble implements PageDrawer
 {
     /** @var list<array{0: string, 1: array<string, mixed>}> */
@@ -468,35 +493,42 @@ final class ProfileDrawerDouble implements PageDrawer
     /** @var list<array{0: array<string, mixed>, 1: int, 2: string}> */
     public array $pages = [];
 
+    /** The default template type. */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /** Never an API request. */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /** Does nothing: there is no session to close. */
     public function finishSession(): void
     {
     }
 
+    /** Never has an exception trace to forward. */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /** The site's address for the test. */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /** Returns the address unchanged. */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /** Records the template's name and variables, and draws only the name in angle brackets. */
     public function drawTemplate(string $name, array $vars): string
     {
         $this->templates[] = [$name, $vars];
@@ -504,6 +536,7 @@ final class ProfileDrawerDouble implements PageDrawer
         return '<' . $name . '>';
     }
 
+    /** Records the page's variables, status and shell, and draws a short string from its title and body. */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         $this->pages[] = [$vars, $status, $shell];
@@ -512,11 +545,17 @@ final class ProfileDrawerDouble implements PageDrawer
     }
 }
 
+/** A logger that keeps what is logged so a test can read it. */
 final class ProfileLogger extends AbstractLogger
 {
     /** @var list<array{0: string, 1: string}> */
     public array $lines = [];
 
+    /**
+     * Keeps each log line as its level and message.
+     *
+     * @param mixed $level The severity of the line, as a string such as `warning`.
+     */
     public function log($level, string|\Stringable $message, array $context = []): void
     {
         $this->lines[] = [(string) $level, (string) $message];

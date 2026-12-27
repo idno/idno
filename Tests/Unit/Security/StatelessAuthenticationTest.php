@@ -8,6 +8,7 @@ use Idno\Security\StatelessAuthentication;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
+/** How a request is marked as authenticated without a session, and that only a true mark counts. */
 final class StatelessAuthenticationTest extends TestCase
 {
     public function testARequestIsNotStatelessUntilMarked(): void

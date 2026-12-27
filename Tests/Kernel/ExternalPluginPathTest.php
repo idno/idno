@@ -18,6 +18,9 @@ final class ExternalPluginPathTest extends PrivateSiteTestCase
 
     private bool $configured = true;
 
+    /**
+     * Adds the external plugin directory to the site's environment, unless the test turned that off.
+     */
     protected function siteEnvironment(): array
     {
         if (!$this->configured) {
@@ -30,6 +33,9 @@ final class ExternalPluginPathTest extends PrivateSiteTestCase
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->bootDirectory];
     }
 
+    /**
+     * Removes the plugin directories the test made.
+     */
     protected function tearDown(): void
     {
         try {
@@ -47,6 +53,9 @@ final class ExternalPluginPathTest extends PrivateSiteTestCase
         }
     }
 
+    /**
+     * Makes a temporary directory holding an empty plugin folder with the given name, and returns its path.
+     */
     private function makeDirectory(string $plugin): string
     {
         $directory = sys_get_temp_dir() . '/idno-external-' . bin2hex(random_bytes(6));

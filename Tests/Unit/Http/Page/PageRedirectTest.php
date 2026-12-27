@@ -39,6 +39,8 @@ final class PageRedirectTest extends TestCase
     }
 
     /**
+     * The response of a redirect has the status, location, body and content type that PHP would give it.
+     *
      * @dataProvider redirects
      */
     public function testToResponse(PageRedirect $redirect, int $status, ?string $location, string $body, ?string $type): void
@@ -52,12 +54,15 @@ final class PageRedirectTest extends TestCase
     }
 
     /**
+     * The page listener and the page renderer answer a redirect with the same status.
+     *
      * @dataProvider redirects
      */
     public function testTheListenerAndTheRendererAnswerTheSame(PageRedirect $redirect, int $status): void
     {
         $listener = new PageRequestListener(
             new class('test', true, false) extends Kernel {
+                /** The legacy application is not booted. */
                 public function legacyBooted(): bool
                 {
                     return false;

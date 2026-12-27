@@ -31,7 +31,7 @@ final class OpenVideoTest extends TestCase
     /**
      * A client that answers from a table of address => [status, body] (an array body is JSON); anything else is a 404.
      *
-     * @param array<string, array{0: int, 1: string|array<mixed>}> $pages
+     * @param array<string, array{0: int, 1: string|array<mixed>}> $pages The status and the body each address answers with, by address
      */
     private function service(array $pages): OpenVideo
     {
@@ -46,9 +46,11 @@ final class OpenVideoTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $changes
+     * Gives the fields a PeerTube host sends for a video.
      *
-     * @return array<string, mixed>
+     * @param array<string, mixed> $changes The fields that replace or add to the fixed ones
+     *
+     * @return array<string, mixed> The video's fields as the host answers
      */
     private static function peertubeVideo(array $changes = []): array
     {

@@ -15,11 +15,19 @@ final class BrokenPluginTest extends PrivateSiteTestCase
 {
     use ExternalPlugins;
 
+    /**
+     * Has the site look for plugins in a temporary folder of this test.
+     *
+     * @return array<string, string> Environment variables for the site, by name.
+     */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
     }
 
+    /**
+     * Starts the site and adds an administrator, so the home page is served.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -27,6 +35,9 @@ final class BrokenPluginTest extends PrivateSiteTestCase
         $this->addUser('owner', admin: true);
     }
 
+    /**
+     * Deletes the temporary plugins.
+     */
     protected function tearDown(): void
     {
         try {
@@ -39,7 +50,8 @@ final class BrokenPluginTest extends PrivateSiteTestCase
     /**
      * A listener whose constructor asks for a class no service provides, and a controller that uses it: neither can be wired.
      *
-     * @return array<string, string>
+     * @param string $plugin The plugin's name, used in its namespace.
+     * @return array<string, string> The file contents by path inside the plugin's folder.
      */
     private static function unwirableFiles(string $plugin): array
     {

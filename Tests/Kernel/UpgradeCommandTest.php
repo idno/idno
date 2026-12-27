@@ -61,6 +61,7 @@ final class UpgradeCommandTest extends TestCase
 
     private ?string $directory = null;
 
+    /** Makes a private database that holds no schema (MySQL or SQLite), or skips when the site's database is neither. */
     protected function setUp(): void
     {
         $config = Idno::container()->get(BootConfig::class)->all();
@@ -81,6 +82,7 @@ final class UpgradeCommandTest extends TestCase
         }
     }
 
+    /** Drops or closes the private database and removes its directory. */
     protected function tearDown(): void
     {
         if ($this->connection !== null) {
@@ -239,6 +241,7 @@ final class UpgradeCommandTest extends TestCase
         $this->assertSame([], $this->catalog()->tables(), 'nothing was created');
     }
 
+    /** The connection to the private database. */
     private function connection(): Connection
     {
         self::assertNotNull($this->connection);
@@ -246,6 +249,7 @@ final class UpgradeCommandTest extends TestCase
         return $this->connection;
     }
 
+    /** The schema catalog of the private database. */
     private function catalog(): SchemaCatalog
     {
         return new SchemaCatalog($this->connection());
@@ -264,7 +268,7 @@ final class UpgradeCommandTest extends TestCase
     /**
      * console() with more environment variables.
      *
-     * @param array<string, string> $environment
+     * @param array<string, string> $environment Variables to add to the subprocess's environment, which replace those of the same name.
      *
      * @return array{0: int, 1: string, 2: string} the exit code, stdout and stderr
      */

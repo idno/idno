@@ -12,6 +12,9 @@ use IdnoPlugins\Checkin\Checkin;
  */
 final class ProtectedLocationRuleTest extends \Tests\IdnoTestCase
 {
+    /**
+     * A check-in that is not stored, with its location protected, a place name and an address, created at the given time.
+     */
     private function checkin(int $created, string $latitude = '51.752345', string $longitude = '-1.257712'): Checkin
     {
         $checkin = new Checkin();

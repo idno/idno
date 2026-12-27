@@ -19,12 +19,14 @@ final class WebhooksClientTest extends IdnoTestCase
 {
     private mixed $previousHooks;
 
+    /** Remembers the configured hooks. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->previousHooks = Idno::site()->config()->webhook_syndication;
     }
 
+    /** Puts back the HTTP clients and the configured hooks. */
     protected function tearDown(): void
     {
         Webservice::useClient(null);
@@ -33,7 +35,11 @@ final class WebhooksClientTest extends IdnoTestCase
     }
 
     /**
-     * @return list<string> the clients that were sent a request: 'site' or 'remote'
+     * Fires the webhook event for a syndication account with both clients replaced by mocks that record which one is used.
+     *
+     * @param string $account The webhook address the event is fired for.
+     *
+     * @return list<string> The clients that were sent a request: 'site' or 'remote'.
      */
     private function fire(string $account): array
     {

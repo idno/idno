@@ -19,6 +19,7 @@ final class WebInstallFlowTest extends UninstalledSiteTestCase
     /** @var array<string, string> variables the site's web server has besides the test's own */
     private array $siteEnvironment = [];
 
+    /** The environment of the site's processes, with the variables a test set in `$siteEnvironment` added. */
     protected function environment(): array
     {
         return $this->siteEnvironment + parent::environment();
@@ -29,7 +30,7 @@ final class WebInstallFlowTest extends UninstalledSiteTestCase
     /**
      * Runs the installer's three steps and returns the cookies of the browser that did.
      *
-     * @return array<string, string>
+     * @return array<string, string> the cookies to send on later requests: the setup token's, by name
      */
     private function installTheSite(): array
     {
@@ -384,6 +385,7 @@ final class WebInstallFlowTest extends UninstalledSiteTestCase
         return [$directory, ['IDNO_AWS_ENDPOINT' => 'http://127.0.0.1:' . $port, 'IDNO_AWS_PATH_STYLE' => '1', 'IDNO_AWS_KEY' => 'AKIAEXAMPLEKEY', 'IDNO_AWS_SECRET' => 'wJalrEXAMPLESECRET', 'IDNO_AWS_REGION' => 'us-east-1']];
     }
 
+    /** Stops the fake object store server, if the test started one. */
     protected function tearDown(): void
     {
         $this->objectStore?->stop();
@@ -480,6 +482,7 @@ final class WebInstallFlowTest extends UninstalledSiteTestCase
         self::assertFileDoesNotExist($directory . '/requests.log', 'the store was not asked');
     }
 
+    /** What the fake object store server logged (with a newline before it), or an empty string when it logged nothing. */
     private function objectStoreLog(): string
     {
         return is_file($this->root . '/object-store.log') ? "\n" . (string) file_get_contents($this->root . '/object-store.log') : '';

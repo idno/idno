@@ -14,11 +14,13 @@ use Tests\Support\PrivateSiteTestCase;
  */
 final class ContentPagesRoutingTest extends PrivateSiteTestCase
 {
+    /** Adds the setting that makes the test plugin register the content-pages routes to the site's environment. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_TEST_CLAIM_ROUTES' => 'content-pages'];
     }
 
+    /** Turns the Legacy pages plugin on, which serves the plugins' own pages. */
     protected function setUp(): void
     {
         parent::setUp();

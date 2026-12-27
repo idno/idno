@@ -19,24 +19,29 @@ final class FailFirstConnection implements Middleware
 {
     public int $attempts = 0;
 
+    /** Takes whether the first connection fails (null reads IDNO_TEST_FAIL_FIRST_CONNECTION when the attempt is made). */
     public function __construct(private readonly ?bool $enabled = null)
     {
     }
 
+    /** Wraps the driver in one whose connect() fails on the first attempt of this middleware, when enabled. */
     public function wrap(Driver $driver): Driver
     {
         $middleware = $this;
 
         return new class ($driver, $middleware) extends AbstractDriverMiddleware {
+            /** Takes the driver to wrap and the middleware that decides which attempt fails. */
             public function __construct(Driver $driver, private readonly FailFirstConnection $middleware)
             {
                 parent::__construct($driver);
             }
 
+            /** Throws a refused-connection error on the attempt the middleware says fails; otherwise connects through the driver. */
             public function connect(#[\SensitiveParameter] array $params): DriverConnection
             {
                 if ($this->middleware->failsNext()) {
                     throw new class ('SQLSTATE[08004] [1040] Too many connections (a test middleware)') extends \Exception implements Driver\Exception {
+                        /** The SQLSTATE of a connection failure. */
                         public function getSQLState(): ?string
                         {
                             return '08004';
@@ -50,6 +55,8 @@ final class FailFirstConnection implements Middleware
     }
 
     /**
+     * Counts an attempt and says whether it is the one that must fail: the first, when the middleware is enabled.
+     *
      * @internal
      */
     public function failsNext(): bool

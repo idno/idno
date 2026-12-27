@@ -16,6 +16,7 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
     private $previousTemplateType;
     private $previousPage;
 
+    /** Remembers the template type and the current page, and makes the current page a bare one, as the link form template expects. */
     public function setUp(): void
     {
         $this->previousTemplateType = Idno::site()->template()->getTemplateType();
@@ -24,6 +25,7 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
         Idno::site()->setCurrentPage(new \Idno\Legacy\BarePage());
     }
 
+    /** Puts back the template type and the current page and empties the extra form data. */
     public function tearDown(): void
     {
         Idno::site()->template()->setTemplateType($this->previousTemplateType);
@@ -31,6 +33,7 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
         Idno::site()->template()->extendTemplateWithContent('shell/form-data', '');
     }
 
+    /** The two looks: the template type that draws the link. */
     public static function lookProvider(): array
     {
         return [
@@ -40,6 +43,15 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
         ];
     }
 
+    /**
+     * Draws a link that submits a hidden form, in a template type.
+     *
+     * @param string $look The template type to draw in.
+     * @param string $url The address the link goes to.
+     * @param string $label The link's label, which is markup.
+     * @param array<string, mixed> $options The link's options: method, class, title, confirm, confirm-text.
+     * @return string The HTML drawn.
+     */
     private function link(string $look, string $url, string $label, array $options): string
     {
         Idno::site()->template()->setTemplateType($look);
@@ -47,6 +59,12 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
         return Idno::site()->actions()->createLink($url, $label, ['a' => 'b'], $options);
     }
 
+    /**
+     * Parses a piece of HTML into a document.
+     *
+     * @param string $html The markup to parse.
+     * @return \DOMDocument The parsed document.
+     */
     private function parse(string $html): \DOMDocument
     {
         $doc = new \DOMDocument();
@@ -78,11 +96,14 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * The link is drawn as a form sent as POST, whatever method it asks for.
+     *
      * A browser sends a form whose method is PUT or DELETE as a GET, with the form token and the
      * data in the address: the page would not act and the token would leak into logs. Whatever
      * method a caller names, the form that holds the token is a POST.
      *
      * @dataProvider lookProvider
+     * @param string $look The template type the annotations are drawn in.
      */
     public function testFormWithTheTokenIsSentAsPostWhateverMethodIsAskedFor($look)
     {
@@ -95,10 +116,13 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * A link asked for as GET is a plain link that carries no token and no form.
+     *
      * A link asked for as GET changes nothing, so it is a plain link: no form, no form token,
      * and no data that a GET form would put into the address.
      *
      * @dataProvider lookProvider
+     * @param string $look The template type the annotations are drawn in.
      */
     public function testGetLinkIsAPlainLinkThatCarriesNoToken($look)
     {
@@ -116,7 +140,10 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * A hostile class, title and confirmation text stay inside their attributes.
+     *
      * @dataProvider lookProvider
+     * @param string $look The template type the annotations are drawn in.
      */
     public function testHostileClassTitleAndConfirmationTextStayInTheirAttributes($look)
     {
@@ -147,7 +174,10 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * A hostile address is escaped or refused.
+     *
      * @dataProvider lookProvider
+     * @param string $look The template type the annotations are drawn in.
      */
     public function testHostileAddressIsEscapedOrRefused($look)
     {
@@ -169,7 +199,10 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * An ordinary link keeps its attributes, and its label is printed as markup.
+     *
      * @dataProvider lookProvider
+     * @param string $look The template type the annotations are drawn in.
      */
     public function testOrdinaryLinkWorksAndLabelIsMarkup($look)
     {
@@ -190,7 +223,10 @@ class CreateLinkOutputTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * A relative address is kept and an address with another scheme is refused.
+     *
      * @dataProvider lookProvider
+     * @param string $look The template type the annotations are drawn in.
      */
     public function testARelativeAddressIsKeptAndAnotherSchemeIsRefused($look)
     {

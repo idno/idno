@@ -19,7 +19,9 @@ use Psr\Container\ContainerInterface;
 final class LegacyServicesTest extends TestCase
 {
     /**
-     * @return array<string, array{0: string, 1: string}>
+     * The legacy services and the accessor of each on the site.
+     *
+     * @return array<string, array{0: string, 1: string}> Each case is the container service id (the class) and the name of the site's accessor for it.
      */
     public static function services(): array
     {
@@ -44,6 +46,8 @@ final class LegacyServicesTest extends TestCase
     }
 
     /**
+     * Each accessor on the site hands out the very service the container holds.
+     *
      * @dataProvider services
      */
     public function testAccessorReturnsContainerService(string $id, string $accessor): void
@@ -63,6 +67,12 @@ final class LegacyServicesTest extends TestCase
     {
         $site = Idno::site();
         $container = new class implements ContainerInterface {
+            /**
+             * Hands out the boot configuration and refuses to build anything else.
+             *
+             * @param string $id The service asked for.
+             * @return mixed The boot configuration.
+             */
             public function get(string $id): mixed
             {
                 if ($id === BootConfig::class) {
@@ -71,6 +81,11 @@ final class LegacyServicesTest extends TestCase
                 throw new \LogicException("Unexpected service $id: nothing may be built on an uninstalled site.");
             }
 
+            /**
+             * Whether the container has the service: only the boot configuration.
+             *
+             * @param string $id The service asked for.
+             */
             public function has(string $id): bool
             {
                 return $id === BootConfig::class;

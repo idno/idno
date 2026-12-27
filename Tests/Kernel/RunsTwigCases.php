@@ -10,6 +10,9 @@ namespace Tests\Kernel;
  */
 trait RunsTwigCases
 {
+    /**
+     * Runs the named case in a separate PHP process and returns what it printed last, decoded; fails the test if the process exits with an error.
+     */
     private function runCase(string $case): mixed
     {
         $command = escapeshellarg(PHP_BINARY) . ' -d error_reporting=22527 ' . escapeshellarg(dirname(__DIR__, 2) . '/Tests/Kernel/template_twig.php') . ' ' . escapeshellarg($case) . ' 2>&1';

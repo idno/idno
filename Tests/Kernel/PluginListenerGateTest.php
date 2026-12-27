@@ -17,17 +17,20 @@ final class PluginListenerGateTest extends PrivateSiteTestCase
 
     public const PLUGIN = 'FixtureListener';
 
+    /** Points the site at the folder that holds the external fixture plugin. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
     }
 
+    /** Adds an administrator. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->addUser('owner', admin: true);
     }
 
+    /** Removes the external plugin folder after the site is stopped. */
     protected function tearDown(): void
     {
         try {
@@ -41,7 +44,7 @@ final class PluginListenerGateTest extends PrivateSiteTestCase
      * The plugin's one service: a listener of `saved` that appends the event's name and the PHP SAPI that ran it to the file `marks` in the
      * plugin's folder.
      *
-     * @return array<string, string>
+     * @return array<string, string> The plugin's files: path inside the plugin folder, and the file's content.
      */
     public static function markerFiles(): array
     {
@@ -95,6 +98,7 @@ final class PluginListenerGateTest extends PrivateSiteTestCase
         }
         PHP;
 
+    /** The text the fixture plugin's listener has written to its `marks` file so far (empty when it wrote none). */
     private function marks(): string
     {
         $file = $this->externalPluginPath() . '/IdnoPlugins/' . self::PLUGIN . '/marks';

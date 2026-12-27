@@ -51,7 +51,9 @@ final class ControllerPageMembersTest extends TestCase
     ];
 
     /**
-     * @return list<string>
+     * The public methods that `Page` itself declares (not those it inherits).
+     *
+     * @return list<string> the method names
      */
     private function declaredByPage(): array
     {

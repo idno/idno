@@ -21,6 +21,7 @@ final class AdminUsersInvitationsTest extends PrivateSiteTestCase
 
     private string $eventsDirectory = '';
 
+    /** Gives the site a directory where it records the registration events it fires, creating it on first use. */
     protected function siteEnvironment(): array
     {
         if ($this->eventsDirectory === '') {
@@ -31,6 +32,7 @@ final class AdminUsersInvitationsTest extends PrivateSiteTestCase
         return ['IDNO_TEST_REGISTRATION_EVENTS' => $this->eventsDirectory];
     }
 
+    /** Removes the recorded events and their directory. */
     protected function tearDown(): void
     {
         foreach ((array) glob($this->eventsDirectory . '/*') as $file) {
@@ -40,6 +42,7 @@ final class AdminUsersInvitationsTest extends PrivateSiteTestCase
         parent::tearDown();
     }
 
+    /** Creates the administrator "ada" on a site with closed registration, logs her in and keeps her form token for the users page. */
     private function prepare(): void
     {
         $this->addUser('ada', self::PASSWORD, null, true);
@@ -48,13 +51,21 @@ final class AdminUsersInvitationsTest extends PrivateSiteTestCase
         $this->token = self::formToken($this->site()->request('GET', 'admin/users', ['Cookie' => $this->admin])->body, 'admin/users')['__bTk'];
     }
 
-    /** @param array<string, string> $fields */
+    /**
+     * Posts to the users administration page.
+     *
+     * @param array<string, string> $fields form fields of the request, added to the form token
+     */
     private function post(array $fields, ?string $cookie = null, ?string $token = null): void
     {
         $this->site()->request('POST', 'admin/users', ['Cookie' => $cookie ?? $this->admin], ['__bTk' => $token ?? $this->token] + $fields);
     }
 
-    /** @return array<string, mixed>|null what is stored of the invitation to an address */
+    /**
+     * Reads the invitation made to an address.
+     *
+     * @return array<string, mixed>|null what is stored of the invitation to an address: null when there is none
+     */
     private function invitationOf(string $email): ?array
     {
         $found = $this->runInSite(
@@ -66,6 +77,7 @@ final class AdminUsersInvitationsTest extends PrivateSiteTestCase
         return $found;
     }
 
+    /** The HTTP status of the registration link for an invitation's address and code. */
     private function linkStatus(string $email, string $code): int
     {
         return $this->site()->request('GET', 'account/register?email=' . rawurlencode($email) . '&code=' . $code)->status;

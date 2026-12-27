@@ -17,6 +17,7 @@ final class SessionDirectoryTest extends TestCase
 {
     private string $root = '';
 
+    /** Makes a temporary root with a project's `var` directory and a temporary directory in it. */
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/idno-sessiondir-test-' . bin2hex(random_bytes(6));
@@ -24,11 +25,13 @@ final class SessionDirectoryTest extends TestCase
         mkdir($this->root . '/tmp', 0700, true);
     }
 
+    /** Deletes the temporary root. */
     protected function tearDown(): void
     {
         WebServer::removeTree($this->root);
     }
 
+    /** SessionDirectory::choose() with the project and temporary directory inside the temporary root unless others are given. */
     private function choose(?string $configured = null, string $iniPath = '', ?string $override = null, ?string $project = null, ?string $tmp = null): array
     {
         return SessionDirectory::choose($configured, $iniPath, $override, $project ?? $this->root . '/project', $tmp ?? $this->root . '/tmp');
@@ -169,6 +172,7 @@ final class SessionDirectoryTest extends TestCase
         $this->assertNotSame($a, $b);
     }
 
+    /** The path chosen for a project directory when nothing is configured, or null when none is chosen. */
     private function tmpFallback(string $project): ?string
     {
         // a project with no var/ at all has no project candidate

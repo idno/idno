@@ -16,21 +16,38 @@ final class EarlierSiteTest extends TestCase
 {
     use TemporaryRoot;
 
+    /**
+     * Makes a temporary project root.
+     */
     protected function setUp(): void
     {
         $this->makeRoot();
     }
 
+    /**
+     * Deletes the temporary project root.
+     */
     protected function tearDown(): void
     {
         $this->removeRoot();
     }
 
+    /**
+     * Lists the signs of an earlier site that the installer finds in the root.
+     *
+     * @return array The signs `EarlierSite::signs()` gives.
+     */
     private function signs(): array
     {
         return EarlierSite::signs(new InstallPaths($this->root));
     }
 
+    /**
+     * Writes a file under the project root, making its folders.
+     *
+     * @param string $relative The file's path from the root.
+     * @param string $content What to write.
+     */
     private function put(string $relative, string $content = 'x'): void
     {
         if (!is_dir(dirname($this->root . '/' . $relative))) {

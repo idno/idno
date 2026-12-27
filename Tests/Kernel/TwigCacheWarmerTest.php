@@ -22,17 +22,20 @@ final class TwigCacheWarmerTest extends TestCase
 {
     private string $root = '';
 
+    /** Makes a scratch directory for the project files and the cache. */
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/idno-twig-warm-' . bin2hex(random_bytes(6));
         mkdir($this->root, 0700, true);
     }
 
+    /** Removes the scratch directory. */
     protected function tearDown(): void
     {
         exec('rm -rf ' . escapeshellarg($this->root));
     }
 
+    /** Writes a file below the scratch directory, making its folders. */
     private function file(string $path, string $contents): void
     {
         $path = $this->root . '/' . $path;
@@ -43,7 +46,9 @@ final class TwigCacheWarmerTest extends TestCase
     }
 
     /**
-     * @return list<string> the compiled files
+     * The compiled templates in the cache.
+     *
+     * @return list<string> The paths of the compiled files.
      */
     private function compiled(): array
     {
@@ -88,6 +93,7 @@ final class TwigCacheWarmerTest extends TestCase
         $requestCascade = new TemplateCascade($this->root . '/project');
         $requestCascade->addBase($this->root . '/project/IdnoPlugins/Warm');
         $cache = new class ($this->root . '/cache') extends \Twig\Cache\FilesystemCache {
+            /** Fails the test if anything is written: a warmed template must not be compiled again. */
             public function write(string $key, string $content): void
             {
                 throw new \LogicException('a warmed template is compiled again');

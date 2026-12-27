@@ -19,7 +19,9 @@ final class SessionCacheLimiterTest extends PrivateSiteTestCase
     private const PASSWORD = 'correct-horse-battery-9';
 
     /**
-     * @return array<string, array{0: string}>
+     * The values of `session.cache_limiter` a host may have: the three PHP limiters that cache, and none.
+     *
+     * @return array<string, array{0: string}> one case per value, named by it, holding the value to give the host
      */
     public static function limiters(): array
     {
@@ -27,6 +29,8 @@ final class SessionCacheLimiterTest extends PrivateSiteTestCase
     }
 
     /**
+     * A host whose cache limiter is not `nocache` still sends the site's no-cache lines, for a visitor and a member, on every kind of page.
+     *
      * @dataProvider limiters
      */
     public function testAHostConfiguredForAnotherLimiterStillSendsTheNoCacheLines(string $limiter): void

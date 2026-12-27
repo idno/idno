@@ -23,6 +23,7 @@ final class LegacyExportStateTest extends IdnoTestCase
 
     private string $timezone = '';
 
+    /** Remembers the stored settings, this process's copy of them and the time zone, which the tests change. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -31,6 +32,7 @@ final class LegacyExportStateTest extends IdnoTestCase
         $this->timezone = date_default_timezone_get();
     }
 
+    /** Puts the stored settings, the process's copy and the time zone back as they were. */
     protected function tearDown(): void
     {
         // The stored settings as they were, and this process's copy of them (loading merges over what is there).
@@ -40,13 +42,16 @@ final class LegacyExportStateTest extends IdnoTestCase
         parent::tearDown();
     }
 
+    /** The export state over the site's configuration as this process holds it now. */
     private function state(): LegacyExportState
     {
         return new LegacyExportState(Idno::site()->config());
     }
 
     /**
-     * @return array<string, mixed>
+     * The settings record as stored right now, read from the database.
+     *
+     * @return array<string, mixed> the stored settings by key
      */
     private function storedNow(): array
     {

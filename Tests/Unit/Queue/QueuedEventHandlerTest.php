@@ -10,6 +10,7 @@ use Idno\Queue\QueuedEventHandler;
 use Idno\Queue\UserContext;
 use PHPUnit\Framework\TestCase;
 
+/** What the handler of a queued event does around the event: triggers it with its data, runs it as the user it names (or nobody), logs that user off even when it fails, and reads the site's language and privacy again each time. */
 final class QueuedEventHandlerTest extends TestCase
 {
     public function testItTriggersTheEventWithItsData(): void

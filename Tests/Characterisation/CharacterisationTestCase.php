@@ -17,6 +17,7 @@ namespace Tests\Characterisation {
         /** @var array<int,array{0:string,1:string}> [user UUID, token] pairs issued by issueMicropubToken() */
         private array $tokens = [];
 
+        /** Makes sure the site has its administrator and a member, so it does not answer that it is being set up. */
         protected function setUp(): void
         {
             parent::setUp();
@@ -25,6 +26,7 @@ namespace Tests\Characterisation {
             $this->user();
         }
 
+        /** Revokes the tokens and deletes the fixtures the test made; every cleanup runs, and the first failure is thrown afterwards. */
         protected function tearDown(): void
         {
             // Idempotent: may be called explicitly by a test and again by PHPUnit.
@@ -65,6 +67,7 @@ namespace Tests\Characterisation {
             }
         }
 
+        /** The client the test talks to the site through. */
         protected function site(): SiteClient
         {
             if ($this->site === null) {
@@ -74,6 +77,7 @@ namespace Tests\Characterisation {
             return $this->site;
         }
 
+        /** Saves a status for the owner and registers it for cleanup. */
         protected function createStatus(\Idno\Entities\User $owner, string $body, string $access = 'PUBLIC', string $publishStatus = 'published'): \IdnoPlugins\Status\Status
         {
             $status = new \IdnoPlugins\Status\Status();
@@ -82,6 +86,7 @@ namespace Tests\Characterisation {
             return $this->saveFixture($status, $owner, $access, $publishStatus);
         }
 
+        /** Saves an article for the owner and registers it for cleanup. */
         protected function createArticle(\Idno\Entities\User $owner, string $title, string $body, string $access = 'PUBLIC'): \IdnoPlugins\Text\Entry
         {
             $entry = new \IdnoPlugins\Text\Entry();
@@ -145,6 +150,7 @@ namespace Tests\Characterisation {
             return $entity;
         }
 
+        /** Reloads a user from storage, bypassing the entity cache. */
         private function freshUser(string $uuid): \Idno\Entities\User
         {
             \Idno\Common\Entity::invalidateCache($uuid);
@@ -200,6 +206,7 @@ namespace Tests\Characterisation {
             $this->fixtures[] = $entity;
         }
 
+        /** Registers the entity for cleanup, then saves it for the owner with the given access and publish status. */
         private function saveFixture(\Idno\Common\Entity $entity, \Idno\Entities\User $owner, string $access, string $publishStatus): \Idno\Common\Entity
         {
             $this->registerFixture($entity);

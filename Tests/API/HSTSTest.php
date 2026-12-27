@@ -9,6 +9,9 @@ namespace Tests\API {
     class HSTSTest extends \Tests\IdnoTestCase
     {
 
+        /**
+         * Clears the pinned-to-https entries of the hosts the tests use, so each test starts with no HSTS state.
+         */
         function setUp(): void
         {
 
@@ -115,6 +118,9 @@ namespace Tests\API {
             $this->assertNull(\Idno\Core\Idno::site()->cache()->load('localhost'));
         }
 
+        /**
+         * Clears the pinned-to-https entries of the hosts the tests use, so no state is left for the next test.
+         */
         function tearDown(): void
         {
 

@@ -7,10 +7,15 @@ namespace Tests\Unit\Http\Page;
 use Idno\Http\Page\HttpDate;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Formatting and reading the dates of HTTP headers (RFC 9110): the three forms are read, and anything else is null.
+ */
 final class HttpDateTest extends TestCase
 {
     /**
-     * @return array<string, array{0: int}>
+     * Timestamps to format.
+     *
+     * @return array<string, array{0: int}> The cases, by what the timestamp is
      */
     public static function timestamps(): array
     {
@@ -18,6 +23,8 @@ final class HttpDateTest extends TestCase
     }
 
     /**
+     * The formatted date is the one PHP's date function gives for the timestamp, in GMT.
+     *
      * @dataProvider timestamps
      */
     public function testFormatIsWhatTimeGave(int $timestamp): void
@@ -43,7 +50,9 @@ final class HttpDateTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string}>
+     * Values that look like dates but are not HTTP dates.
+     *
+     * @return array<string, array{0: string}> The cases, by why each is not one
      */
     public static function notDates(): array
     {
@@ -62,6 +71,8 @@ final class HttpDateTest extends TestCase
     }
 
     /**
+     * A value that is not an HTTP date is read as null.
+     *
      * @dataProvider notDates
      */
     public function testAnythingElseIsNull(string $value): void

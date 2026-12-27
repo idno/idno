@@ -7,6 +7,9 @@ namespace Tests\Unit\Plugins\Webhooks;
 use IdnoPlugins\Webhooks\Service\WebhookList;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The list of webhooks an admin saves: which addresses are stored, which are named as refused, and how the form's rows become hooks.
+ */
 final class WebhookListTest extends TestCase
 {
     /**

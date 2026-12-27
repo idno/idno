@@ -14,12 +14,16 @@ use League\Flysystem\Local\LocalFilesystemAdapter;
 use League\Flysystem\UnableToReadFile;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The file store over a Flysystem filesystem: where each stored file and its metadata live, ids that are or are not accepted, overwriting and updating metadata, deleting, and the modification time.
+ */
 final class FileStoreTest extends TestCase
 {
     private const LEGACY_ID = '0123456789abcdef0123456789abcdef';
 
     private ?string $tmp = null;
 
+    /** Removes the temporary directory the test used, with what is in it. */
     protected function tearDown(): void
     {
         if ($this->tmp !== null && is_dir($this->tmp)) {
@@ -34,12 +38,17 @@ final class FileStoreTest extends TestCase
         }
     }
 
+    /** A filesystem that keeps its files in memory. */
     private function memory(): Filesystem
     {
         return new Filesystem(new InMemoryFilesystemAdapter());
     }
 
-    /** @return resource */
+    /**
+     * A stream over the given bytes, rewound to the start.
+     *
+     * @return resource a readable and writable in-memory stream
+     */
     private function stream(string $bytes)
     {
         $s = fopen('php://memory', 'w+');
@@ -326,26 +335,31 @@ final class FileStoreTest extends TestCase
     {
         $inner = $this->memory();
         $filesystem = new class($inner) extends Filesystem {
+            /** Keeps the in-memory filesystem the calls are passed on to. */
             public function __construct(private readonly Filesystem $inner)
             {
                 parent::__construct(new InMemoryFilesystemAdapter());
             }
 
+            /** Passes the call to the in-memory filesystem. */
             public function fileExists(string $location): bool
             {
                 return $this->inner->fileExists($location);
             }
 
+            /** Passes the call to the in-memory filesystem. */
             public function fileSize(string $path): int
             {
                 return $this->inner->fileSize($path);
             }
 
+            /** Passes the call to the in-memory filesystem. */
             public function read(string $location): string
             {
                 return $this->inner->read($location);
             }
 
+            /** Cannot say when the file was changed: always throws the exception an adapter throws for it. */
             public function lastModified(string $path): int
             {
                 throw \League\Flysystem\UnableToRetrieveMetadata::lastModified($path);

@@ -8,11 +8,16 @@ use Idno\Cache\CachePoolFactory;
 use Idno\Kernel\CacheDirResolver;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Where the site's cache pool is kept: the configured path, the cache base directory or the temporary directory (refused when others
+ * can write it or it is another user's), entries not shared between hosts, and a null pool when nothing is usable.
+ */
 final class CachePoolFactoryTest extends TestCase
 {
     /** @var list<string> */
     private array $dirs = [];
 
+    /** Removes the directories the test made. */
     protected function tearDown(): void
     {
         foreach ($this->dirs as $dir) {
@@ -21,6 +26,7 @@ final class CachePoolFactoryTest extends TestCase
         $this->dirs = [];
     }
 
+    /** Makes a private temporary directory, removed in tearDown(), and returns its path. */
     private function tempDir(): string
     {
         $dir = sys_get_temp_dir() . '/idno-cache-test-' . bin2hex(random_bytes(6));
@@ -30,6 +36,7 @@ final class CachePoolFactoryTest extends TestCase
         return $dir;
     }
 
+    /** How many files are in the directory and below it. */
     private function filesUnder(string $dir): int
     {
         $count = 0;

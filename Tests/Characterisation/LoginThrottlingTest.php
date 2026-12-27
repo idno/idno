@@ -176,7 +176,7 @@ final class LoginThrottlingTest extends PrivateSiteTestCase
     /**
      * Posts the login form as a browser would and loads the page the answer redirects to, with the session that started.
      *
-     * @return array{0: SiteResponse, 1: SiteResponse}
+     * @return array{0: SiteResponse, 1: SiteResponse} the answer to the login post, and the page it redirected to
      */
     private function attempt(string $login, string $password, string $query = ''): array
     {

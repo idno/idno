@@ -13,6 +13,11 @@ use Tests\IdnoTestCase;
  */
 final class EventKeepResponseTest extends IdnoTestCase
 {
+    /**
+     * Adds three listeners to an event: the first answers `first`, the second answers `false`, the last answers `third`.
+     *
+     * @param string $name The name of the event.
+     */
     private function listeners(string $name): void
     {
         $events = Idno::site()->events();

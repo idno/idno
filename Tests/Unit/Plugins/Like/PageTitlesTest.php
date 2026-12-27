@@ -9,6 +9,9 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
+/**
+ * How the bookmark form finds the title of a page: only web addresses are fetched, the first title is read and decoded, and an unreachable site, a page with no title or an error page gives nothing.
+ */
 final class PageTitlesTest extends TestCase
 {
     /**

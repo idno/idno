@@ -56,7 +56,7 @@ final class CacheAdapterTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> Each cache setting the site no longer supports (a removed adapter name, a class that does not exist).
      */
     public static function removedSettings(): array
     {
@@ -68,6 +68,8 @@ final class CacheAdapterTest extends TestCase
     }
 
     /**
+     * Checks that a removed cache setting is ignored and the site warns once.
+     *
      * @dataProvider removedSettings
      */
     public function testTheCacheSettingIsIgnoredWithOneWarning(string $setting): void

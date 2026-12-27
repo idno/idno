@@ -18,12 +18,17 @@ use Tests\Unit\Http\Controller\Discovery\DiscoveryDoubles;
 
 require_once __DIR__ . '/Discovery/DiscoveryDoubles.php';
 
+/**
+ * The page that gives a browser its form token: only to a request made by script (XHR), never taking an address,
+ * answering the session's stored value, with the route and page it declares.
+ */
 final class FormTokenControllerTest extends TestCase
 {
     private FormToken $token;
 
     private mixed $sessionBefore = null;
 
+    /** Keeps the session as it was and makes a form token on a fresh session token storage. */
     protected function setUp(): void
     {
         $this->sessionBefore = $_SESSION ?? null;
@@ -31,6 +36,7 @@ final class FormTokenControllerTest extends TestCase
         $this->token = new FormToken(new CsrfTokenManager(new HexTokenGenerator(), $storage, ''), $storage);
     }
 
+    /** Puts back the session as it was before the test. */
     protected function tearDown(): void
     {
         if ($this->sessionBefore === null) {
@@ -40,11 +46,13 @@ final class FormTokenControllerTest extends TestCase
         }
     }
 
+    /** The controller, with the test's form token and a stand-in renderer. */
     private function controller(): FormTokenController
     {
         return new FormTokenController($this->token, DiscoveryDoubles::renderer(DiscoveryDoubles::drawer()));
     }
 
+    /** A page context for a GET of the address, with the header of a request made by script when `$xhr` is true. */
     private function context(string $uri, bool $xhr): PageContext
     {
         return new PageContext(Request::create($uri, 'GET', [], [], [], $xhr ? ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'] : []), new SitePage('Fixture\Page'));

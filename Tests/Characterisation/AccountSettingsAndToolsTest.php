@@ -20,12 +20,17 @@ final class AccountSettingsAndToolsTest extends PermalinkSiteCase
 
     private const BOB_KEY = 'bob-made-up-api-key-for-the-tools-page';
 
+    /** Says the site needs no posts of Bob's content types, so it is seeded faster. */
     protected function seedsOwnedPosts(): bool
     {
         return false;
     }
 
-    /** @param array<string, string> $fields */
+    /**
+     * Posts the account settings form as the member with the given fields, checks it redirects and prints no password, and returns the answer.
+     *
+     * @param array<string, string> $fields The form fields to send, by name, besides the form token.
+     */
     private function save(string $case, array $fields): SiteResponse
     {
         $answer = $this->site()->request('POST', '/account/settings/', $this->asViewer('member', ['Referer' => $this->baseUrl() . 'account/settings/']), ['__bTk' => $this->tokenOf('member')] + $fields);
@@ -35,6 +40,7 @@ final class AccountSettingsAndToolsTest extends PermalinkSiteCase
         return $answer;
     }
 
+    /** Fails if the answer's body or any header line holds one of the passwords the tests use. */
     private function assertNoPassword(SiteResponse $answer, string $case): void
     {
         foreach ([self::PASSWORD, self::WEAK_PASSWORD] as $password) {

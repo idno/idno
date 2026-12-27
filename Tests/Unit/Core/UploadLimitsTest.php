@@ -7,6 +7,7 @@ namespace Tests\Unit\Core;
 use Idno\Core\Upload;
 use PHPUnit\Framework\TestCase;
 
+/** The upload limit a form states: the smaller of the two PHP settings, and no limit when a setting is 0. */
 final class UploadLimitsTest extends TestCase
 {
     // A form that promises "up to 64 MB" when the request (post_max_size) is cut at 8 MB sends a file PHP then throws away

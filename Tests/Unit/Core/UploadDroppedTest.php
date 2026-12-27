@@ -7,6 +7,7 @@ namespace Tests\Unit\Core;
 use Idno\Core\Upload;
 use PHPUnit\Framework\TestCase;
 
+/** How the site tells a form POST whose body PHP dropped for being over the limit, and how it reads and writes sizes such as `8M`. */
 final class UploadDroppedTest extends TestCase
 {
     private const FORM = 'multipart/form-data; boundary=x';

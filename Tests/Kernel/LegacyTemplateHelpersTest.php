@@ -20,6 +20,9 @@ final class LegacyTemplateHelpersTest extends TestCase
 
     private mixed $previousUri = null;
 
+    /**
+     * Sets a bare current page and a request address with a query, remembering the earlier ones.
+     */
     protected function setUp(): void
     {
         $this->previousPage = Idno::site()->currentPage();
@@ -28,6 +31,9 @@ final class LegacyTemplateHelpersTest extends TestCase
         Idno::site()->setCurrentPage(new BarePage());
     }
 
+    /**
+     * Puts back the page and the request address that setUp() replaced.
+     */
     protected function tearDown(): void
     {
         Idno::site()->setCurrentPage($this->previousPage ?: new BarePage());
@@ -38,11 +44,19 @@ final class LegacyTemplateHelpersTest extends TestCase
         }
     }
 
+    /**
+     * Builds the helpers the container gives templates.
+     */
     private function helpers(): TemplateHelpers
     {
         return new LegacyTemplateHelpers();
     }
 
+    /**
+     * Parses an HTML fragment into a document, ignoring the markup errors.
+     *
+     * @param string $html The fragment to parse
+     */
     private function document(string $html): \DOMDocument
     {
         $document = new \DOMDocument();

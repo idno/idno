@@ -17,6 +17,7 @@ final class FileStreamingTest extends PrivateSiteTestCase
 
     private const ID = '00000000000040008000000000000f01';
 
+    /** Gives the site's server a memory limit smaller than the file and output buffering on. */
     protected function siteIni(): array
     {
         return ['memory_limit' => '32M', 'output_buffering' => 'On'];
@@ -28,6 +29,7 @@ final class FileStreamingTest extends PrivateSiteTestCase
         return substr(str_repeat('0123456789abcdef', 65536), 0, -4) . sprintf('%04d', $number);
     }
 
+    /** Stores a file of MEGABYTES megabytes (the blocks of block()) in the site's file store under ID, from a process of the site. */
     private function storeLargeFile(): void
     {
         $code = <<<'PHP'
@@ -53,9 +55,9 @@ final class FileStreamingTest extends PrivateSiteTestCase
     /**
      * The status, the headers and the SHA-256 and length of the body of a request, which is read a piece at a time and never held.
      *
-     * @param array<string, string> $headers
+     * @param array<string, string> $headers the request headers to send, by name (a Range header, for instance)
      *
-     * @return array{int, array<string, string>, string, int}
+     * @return array{int, array<string, string>, string, int} the status, the response headers by lowercase name, the SHA-256 of the body and its length
      */
     private function fetch(string $method, array $headers = []): array
     {

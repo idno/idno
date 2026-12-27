@@ -28,7 +28,9 @@ final class FrontMatterTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * Values a field can hold, each of which must be read back unchanged.
+     *
+     * @return iterable<string, array{string}> each value by what is awkward about it
      */
     public static function values(): iterable
     {
@@ -66,6 +68,8 @@ final class FrontMatterTest extends TestCase
     }
 
     /**
+     * A value written into the front matter is read back by a YAML parser as the same string, and adds no key or line.
+     *
      * @dataProvider values
      */
     public function testAValueIsReadBackAsTheSameString(string $value): void

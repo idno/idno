@@ -15,6 +15,7 @@ abstract class SignInSiteCase extends ProfileSiteCase
 
     protected const KEY_BOB = 'bob-fixed-api-key-for-the-sign-in-tests';
 
+    /** Seed the member profiles and give ada and bob fixed API keys and a fixed update time, so signed requests and their results are the same in every run. */
     protected function seedSharedSite(): void
     {
         $this->seedProfiles();
@@ -65,6 +66,7 @@ abstract class SignInSiteCase extends ProfileSiteCase
         return $this->site()->request('GET', substr($location, strlen($this->baseUrl())), ['Cookie' => self::sessionCookieOrNull($response) ?? $cookie]);
     }
 
+    /** The cookie of a signed-in session of bob. */
     protected function bobsSession(): string
     {
         return $this->loginCookie('bob', self::PASSWORD);

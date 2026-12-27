@@ -13,12 +13,14 @@ use League\Flysystem\InMemory\InMemoryFilesystemAdapter;
 use League\Flysystem\UnableToListContents;
 use PHPUnit\Framework\TestCase;
 
+/** How the file store picks the folder of the upload directory that holds the site's files: the address's own folder, a folder that holds files, one adopted by a proof, or none, and what is said of a split site. */
 final class FilesFolderChoiceTest extends TestCase
 {
     private const ID = '0123456789abcdef0123456789abcdef';
 
     private const OTHER = 'fedcba9876543210fedcba9876543210';
 
+    /** An in-memory file system with a file at each path given. */
     private function filesystem(string ...$paths): Filesystem
     {
         $filesystem = new Filesystem(new InMemoryFilesystemAdapter());
@@ -29,12 +31,17 @@ final class FilesFolderChoiceTest extends TestCase
         return $filesystem;
     }
 
+    /** The path of a file with the id in the folder. */
     private function file(string $folder, string $id = self::ID): string
     {
         return (string) FileStore::pathIn($folder, $id);
     }
 
-    /** @param list<string> $ids */
+    /**
+     * The proofs the choice may ask for.
+     *
+     * @param list<string> $ids The ids of files the site attaches, which the closure returns.
+     */
     private static function proofs(array $ids): \Closure
     {
         return static fn (): array => $ids;

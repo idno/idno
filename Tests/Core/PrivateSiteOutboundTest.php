@@ -13,6 +13,7 @@ use Tests\Support\PrivateSiteTestCase;
  */
 final class PrivateSiteOutboundTest extends PrivateSiteTestCase
 {
+    /** Makes the site private unless the test is the control test on a public site (named after the test's own name). */
     protected function siteEnvironment(): array
     {
         // (read when the site starts, which is before the test body runs: the control test names itself)
@@ -22,7 +23,7 @@ final class PrivateSiteOutboundTest extends PrivateSiteTestCase
     /**
      * Publishes a note that links to a page advertising a webmention sink, with a hub configured.
      *
-     * @return array{hub: list<array<string, mixed>>, mention: list<array<string, mixed>>}
+     * @return array{hub: list<array<string, mixed>>, mention: list<array<string, mixed>>} The requests the hub sink and the webmention sink received.
      */
     private function publishAndListen(): array
     {

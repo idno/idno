@@ -11,10 +11,12 @@ use Idno\Queue\SiteLanguageContext;
  */
 class RecordingSiteLanguageContext implements SiteLanguageContext
 {
+    /** Takes the log to write to, if any. */
     public function __construct(private readonly ?\ArrayObject $log = null)
     {
     }
 
+    /** Runs the work as it is, appending `language` to the log before it and `language done` after it. */
     public function run(\Closure $work): mixed
     {
         $this->log?->append('language');

@@ -33,7 +33,9 @@ namespace Tests\Characterisation {
         }
 
         /**
-         * @return array<string, array{string}>
+         * Query strings that ask for a page as a web page: no type, and the two web template types.
+         *
+         * @return array<string, array{string}> Each case's name, then the query string to add to the address.
          */
         public static function webTypes(): array
         {
@@ -41,6 +43,8 @@ namespace Tests\Characterisation {
         }
 
         /**
+         * An admin page asked for as a web page is drawn in the admin shell.
+         *
          * @dataProvider webTypes
          */
         public function testAnAdminPageAsAWebPageUsesTheAdminShell(string $query): void
@@ -55,6 +59,8 @@ namespace Tests\Characterisation {
         }
 
         /**
+         * An account page asked for as a web page is drawn in the account shell.
+         *
          * @dataProvider webTypes
          */
         public function testAnAccountPageAsAWebPageUsesTheAccountShell(string $query): void
@@ -72,7 +78,7 @@ namespace Tests\Characterisation {
          * A JSONP page is a script any site can load, with the visitor's cookie: the settings pages are never drawn as one, so the
          * URL shell override still applies to that type, in any letter case.
          *
-         * @return array<string, array{string}>
+         * @return array<string, array{string}> Each case's name, then the `_t` value to send, in a different letter case.
          */
         public static function jsonpTypes(): array
         {
@@ -80,6 +86,8 @@ namespace Tests\Characterisation {
         }
 
         /**
+         * An admin page asked for as JSONP is the HTML settings shell, with no callback.
+         *
          * @dataProvider jsonpTypes
          */
         public function testAnAdminPageAsJsonpIsTheHtmlSettingsShell(string $type): void
@@ -95,6 +103,8 @@ namespace Tests\Characterisation {
         }
 
         /**
+         * An account page asked for as JSONP is the HTML settings shell, with no callback.
+         *
          * @dataProvider jsonpTypes
          */
         public function testAnAccountPageAsJsonpIsTheHtmlSettingsShell(string $type): void

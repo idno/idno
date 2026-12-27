@@ -16,6 +16,9 @@ final class TwigRequestHelpersTest extends PrivateSiteTestCase
 {
     private string $plugin = '';
 
+    /**
+     * Removes the probe plugin's directory.
+     */
     protected function tearDown(): void
     {
         if ($this->plugin !== '') {
@@ -24,6 +27,10 @@ final class TwigRequestHelpersTest extends PrivateSiteTestCase
         parent::tearDown();
     }
 
+    /**
+     * Writes a plugin with one page and one template that print the current address, path and referrer, so the Twig helpers can be seen
+     * answering a request.
+     */
     private function makeProbe(): void
     {
         $this->plugin = dirname(__DIR__, 2) . '/IdnoPlugins/ZzRequestProbe';

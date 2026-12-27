@@ -17,7 +17,7 @@ namespace Tests\Characterisation {
         /**
          * Application header names, sorted, minus SERVER_HEADERS.
          *
-         * @return list<string>
+         * @return list<string> the lowercase names of the headers the site itself set, in alphabetical order
          */
         private function applicationHeaderNames(SiteResponse $response): array
         {

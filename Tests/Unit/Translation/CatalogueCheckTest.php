@@ -8,8 +8,12 @@ use Idno\Translation\CatalogueCheck;
 use Idno\Translation\PoFile;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The checks of a translation catalogue against its template: placeholders, plural forms and completeness, for each locale.
+ */
 final class CatalogueCheckTest extends TestCase
 {
+    /** The header of a catalogue file for the locale, with its plural rule, the machine-review mark and any extra lines. */
     private static function header(string $locale = 'fr_FR', string $extra = ''): string
     {
         $forms = in_array(substr($locale, 0, 2), ['ja', 'ko', 'zh', 'ms'], true) ? 'nplurals=1; plural=0;' : (substr($locale, 0, 2) === 'fr' ? 'nplurals=2; plural=(n > 1);' : 'nplurals=2; plural=(n != 1);');
@@ -20,8 +24,8 @@ final class CatalogueCheckTest extends TestCase
     /**
      * Checks one entry given as its source lines and its translation lines.
      *
-     * @param list<string> $allowed
-     * @return list<string>
+     * @param list<string> $allowed the source texts that may stay untranslated
+     * @return list<string> the problems found; empty when the entry is fine
      */
     private function problems(string $source, string $translation, string $locale = 'fr_FR', bool $complete = true, array $allowed = []): array
     {
@@ -31,7 +35,12 @@ final class CatalogueCheckTest extends TestCase
         return (new CatalogueCheck())->check($template, $catalogue, 'idno.po', $locale, $complete, $allowed);
     }
 
-    /** @return list<string> */
+    /**
+     * Checks one plural entry given as its two source texts and the translated forms.
+     *
+     * @param list<string> $forms the translated text of each plural form, in order
+     * @return list<string> the problems found; empty when the entry is fine
+     */
     private function plural(string $msgid, string $plural, array $forms, string $locale = 'fr_FR'): array
     {
         $lines = '';

@@ -31,6 +31,9 @@ namespace Tests\Pages\Search {
         /// Files holding the cookies of each user's browser, by handle
         private static $cookies = [];
 
+        /**
+         * Makes an administrator and two ordinary members with a known password.
+         */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
@@ -41,6 +44,9 @@ namespace Tests\Pages\Search {
             static::$other = static::createUser('searchother', false);
         }
 
+        /**
+         * Deletes the three users and the cookie files.
+         */
         public static function tearDownAfterClass(): void
         {
             foreach ([static::$admin, static::$member, static::$other] as $user) {
@@ -136,6 +142,13 @@ namespace Tests\Pages\Search {
 
         // -----------------------------------------------------------------
 
+        /**
+         * Saves a user with a known password.
+         *
+         * @param string $prefix The start of the handle; a random suffix follows.
+         * @param bool $admin True to make the user an administrator.
+         * @return User The saved user.
+         */
         private static function createUser($prefix, $admin)
         {
             $user = new User();
@@ -167,6 +180,16 @@ namespace Tests\Pages\Search {
             return $this->send('GET', $path, null, [], $cookies);
         }
 
+        /**
+         * Sends one request to the site, without following redirects.
+         *
+         * @param string $method The request method.
+         * @param string $path The page's address, relative to the site's.
+         * @param array|null $body Form fields to send; null for none.
+         * @param array $headers Request header lines to send.
+         * @param string|null $cookies The file holding the browser's cookies; null for a browser with none.
+         * @return array The `status`, the raw `headers` and the `body` of the answer.
+         */
         private function send($method, $path, $body, array $headers, $cookies)
         {
             $curl = curl_init(Idno::site()->config()->getDisplayURL() . $path);

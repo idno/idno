@@ -20,6 +20,9 @@ namespace IdnoPlugins\ActivityPub\Tests {
         private static $privateKey;
         private static $publicKey;
 
+        /**
+         * Generates the RSA key pair that signs and verifies the test requests.
+         */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
@@ -28,6 +31,11 @@ namespace IdnoPlugins\ActivityPub\Tests {
             self::$publicKey = openssl_pkey_get_details($key)['key'];
         }
 
+        /**
+         * The JSON body of the Follow activity that every test delivers.
+         *
+         * @return string The encoded activity.
+         */
         private function body()
         {
             return json_encode(['type' => 'Follow', 'actor' => 'https://remote.example/users/alice']);
@@ -35,6 +43,10 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         /**
          * The headers of a delivery as a remote server would send them.
+         *
+         * @param string $body The request body, which the digest and content length are computed from.
+         * @param array $changes Headers that replace or add to the defaults, keyed by lower case name.
+         * @return array The headers, keyed by lower case name.
          */
         private function requestHeaders($body, array $changes = [])
         {
@@ -49,6 +61,12 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         /**
          * Sign the named headers the way draft-cavage describes, and add the Signature header.
+         *
+         * @param array $headers The request headers, keyed by lower case name.
+         * @param array $names The names of the headers to cover, in order; (request-target) stands for the method and path.
+         * @param string $method The request method, in lower case, that goes into the (request-target) line.
+         * @param string $path The request path, with any query, that goes into the (request-target) line.
+         * @return array The headers with a Signature header added.
          */
         private function signed(array $headers, array $names, $method = 'post', $path = self::PATH)
         {
@@ -68,6 +86,13 @@ namespace IdnoPlugins\ActivityPub\Tests {
             return $headers;
         }
 
+        /**
+         * Verifies a POST to the inbox against the test public key.
+         *
+         * @param array $headers The request headers, keyed by lower case name.
+         * @param string $body The request body.
+         * @return bool True when the signature is accepted.
+         */
         private function verifyPost(array $headers, $body)
         {
             return HTTPSignature::verify(self::$publicKey, self::inboxRequest('POST', self::PATH, $headers, $body));
@@ -75,6 +100,8 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         /**
          * The header lists that the common servers sign when they deliver to an inbox.
+         *
+         * @return array The header names each server signs, one case per server.
          */
         public function deliveryHeaderLists()
         {
@@ -87,6 +114,8 @@ namespace IdnoPlugins\ActivityPub\Tests {
         }
 
         /**
+         * A delivery signed over the header list of a common server is accepted.
+         *
          * @dataProvider deliveryHeaderLists
          */
         public function testDeliveryAsTheCommonServersSignItIsAccepted(array $names)
@@ -119,6 +148,8 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         /**
          * Each of the four must be covered, however valid the signature over the others is.
+         *
+         * @return array The header names to sign, each list missing a required one.
          */
         public function incompleteHeaderLists()
         {
@@ -132,6 +163,8 @@ namespace IdnoPlugins\ActivityPub\Tests {
         }
 
         /**
+         * A POST is refused when its signature leaves out a required header.
+         *
          * @dataProvider incompleteHeaderLists
          */
         public function testPostIsRefusedWhenTheSignatureDoesNotCoverARequiredHeader(array $names)
@@ -184,6 +217,11 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $this->assertFalse($this->verifyPost($this->signed($headers, ['(request-target)', 'host', 'date', 'digest']), $body));
         }
 
+        /**
+         * Digest header values that RFC 3230 allows and that must be accepted.
+         *
+         * @return array Each case is the digest header value: a lower case name, SHA-512, two digests, one unknown algorithm beside SHA-256.
+         */
         public function acceptableDigests()
         {
             $body = $this->body();
@@ -199,7 +237,11 @@ namespace IdnoPlugins\ActivityPub\Tests {
         }
 
         /**
+         * Digest header values written as RFC 3230 allows are accepted.
+         *
          * @dataProvider acceptableDigests
+         *
+         * @param string $digest The digest header value to send.
          */
         public function testDigestIsReadAsRfc3230WritesIt($digest)
         {
@@ -219,6 +261,11 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $this->assertFalse($this->verifyPost($this->signed($headers, ['(request-target)', 'host', 'date', 'digest']), $body));
         }
 
+        /**
+         * Date offsets from now and whether a signature made with that date is accepted.
+         *
+         * @return array Each case is the offset in seconds and whether the delivery is accepted.
+         */
         public function dates()
         {
             return [
@@ -231,7 +278,12 @@ namespace IdnoPlugins\ActivityPub\Tests {
         }
 
         /**
+         * A delivery is accepted only when its date is close to now.
+         *
          * @dataProvider dates
+         *
+         * @param int $offset Seconds to add to the current time for the Date header.
+         * @param bool $accepted Whether the delivery is expected to be accepted.
          */
         public function testDateMustBeRecent($offset, $accepted)
         {

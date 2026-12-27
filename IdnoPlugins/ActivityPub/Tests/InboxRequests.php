@@ -11,6 +11,8 @@ namespace IdnoPlugins\ActivityPub\Tests {
     {
 
         /**
+         * Builds the request an inbox receives, with the headers and the body exactly as the sender used them.
+         *
          * @param string               $method  The method as sent
          * @param string               $uri     The request target as sent: path and query, below any subdirectory the site is in
          * @param array<string,string> $headers Header values by lower-case name

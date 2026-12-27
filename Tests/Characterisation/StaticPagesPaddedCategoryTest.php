@@ -15,6 +15,9 @@ final class StaticPagesPaddedCategoryTest extends PrivateSiteTestCase
     private const FIRST = '00000000000040008000000000000091';
     private const SECOND = '00000000000040008000000000000092';
 
+    /**
+     * Adds an administrator and two static pages whose category has spaces around its name.
+     */
     protected function setUp(): void
     {
         parent::setUp();

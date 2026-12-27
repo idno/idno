@@ -23,11 +23,13 @@ final class PrivateSitePermalinkTest extends PermalinkSiteCase
         'bob-draft' => 'Bob has a draft he has not published',
     ];
 
+    /** Starts the site as a private one (a walled garden). */
     protected function siteEnvironment(): array
     {
         return ['IDNO_WALLED_GARDEN' => '1'];
     }
 
+    /** Seeds the posts the tests ask for. */
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();

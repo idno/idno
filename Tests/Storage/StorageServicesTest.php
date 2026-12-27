@@ -46,6 +46,7 @@ final class StorageServicesTest extends \Tests\IdnoTestCase
 
     private bool $previousIgnoreAccess = false;
 
+    /** Remembers the current user and the access setting. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -53,6 +54,7 @@ final class StorageServicesTest extends \Tests\IdnoTestCase
         $this->previousIgnoreAccess = (bool) Idno::site()->db()->getIgnoreAccess();
     }
 
+    /** Puts back the user and access setting, shuts the kernel down, and removes the cache directory and the server variables the test set. */
     protected function tearDown(): void
     {
         Idno::site()->db()->setIgnoreAccess($this->previousIgnoreAccess);
@@ -74,6 +76,7 @@ final class StorageServicesTest extends \Tests\IdnoTestCase
         parent::tearDown();
     }
 
+    /** Sets a $_SERVER entry, remembering its earlier value for tearDown(). */
     private function setServer(string $key, ?string $value): void
     {
         if (!array_key_exists($key, $this->serverBackup)) {
@@ -86,6 +89,7 @@ final class StorageServicesTest extends \Tests\IdnoTestCase
         }
     }
 
+    /** Deletes a directory and everything below it, or a file or link. */
     private static function removeDir(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {
@@ -100,6 +104,7 @@ final class StorageServicesTest extends \Tests\IdnoTestCase
         }
     }
 
+    /** Reads a property of an object, whatever its visibility. */
     private static function property(object $object, string $name): mixed
     {
         return (new \ReflectionProperty($object, $name))->getValue($object);
@@ -233,7 +238,9 @@ final class StorageServicesTest extends \Tests\IdnoTestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Database settings that name no SQL store.
+     *
+     * @return array<string, array{string}> Each case is named for the setting and holds the `database` value.
      */
     public static function databasesWithoutAStore(): array
     {
@@ -241,6 +248,8 @@ final class StorageServicesTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * The record store factory refuses a database that has no record store, without fetching the connection or the catalog.
+     *
      * @dataProvider databasesWithoutAStore
      */
     public function testTheFactoryRefusesOtherDatabasesWithoutTouchingTheConnection(string $database): void
@@ -261,7 +270,9 @@ final class StorageServicesTest extends \Tests\IdnoTestCase
     // ------------------------------------------------ the container on any database
 
     /**
-     * @return array<string, array{string}>
+     * The database settings the container is built for.
+     *
+     * @return array<string, array{string}> Each case is named for the database and holds the `database` value.
      */
     public static function databases(): array
     {

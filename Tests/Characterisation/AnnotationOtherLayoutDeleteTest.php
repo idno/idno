@@ -17,6 +17,9 @@ final class AnnotationOtherLayoutDeleteTest extends AnnotationLayoutSiteCase
         return str_contains($this->site()->request('GET', $this->post() . '/annotations/', $this->asViewer('owner'))->body, $content);
     }
 
+    /**
+     * Posts to an address as the post's owner, with the owner's form token, and returns the response.
+     */
     private function delete(string $address, array $headers = []): SiteResponse
     {
         return $this->site()->request('POST', $address, $this->asViewer('owner', $headers), ['__bTk' => $this->tokenOf('owner')]);

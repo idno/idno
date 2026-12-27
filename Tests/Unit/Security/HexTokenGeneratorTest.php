@@ -7,6 +7,7 @@ namespace Tests\Unit\Security;
 use Idno\Security\HexTokenGenerator;
 use PHPUnit\Framework\TestCase;
 
+/** The tokens the hex token generator makes: their length, their characters and that they differ. */
 final class HexTokenGeneratorTest extends TestCase
 {
     public function testATokenIs64LowerCaseHexCharacters(): void

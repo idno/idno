@@ -14,6 +14,7 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
     /** A 1x1 PNG. */
     private const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
+    /** The number of files in the site's upload directory, not counting `.htaccess` and `readme.txt`. */
     private function filesStored(): int
     {
         $count = 0;
@@ -33,7 +34,7 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
     /**
      * A multipart body.
      *
-     * @param array<string, string>                                 $fields
+     * @param array<string, string>                                 $fields Form fields, by name.
      * @param array<string, array{string, string, string}>          $files  field => [file name, type, bytes]
      *
      * @return array{string, string} the content type header and the body
@@ -67,7 +68,13 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
         ];
     }
 
-    /** @param array<string, string> $who @return array{array<string, string>, string} */
+    /**
+     * Builds the headers and multipart body of a form post as one of the kinds of caller, with that caller's form token added.
+     *
+     * @param array<string, string> $who The caller's request headers, plus its form token under `token`.
+     *
+     * @return array{array<string, string>, string} The request headers (the caller's, with the multipart content type) and the body.
+     */
     private function asWriter(array $who, array $fields, array $files = []): array
     {
         $token = $who['token'];
@@ -77,11 +84,13 @@ final class PermalinkWriteAccessTest extends PermalinkSiteCase
         return [$who + ['Content-Type' => $type], $body];
     }
 
+    /** What the sink of this name recorded (the requests sent to it), as a list of requests. */
     private function sinkRequests(string $name): array
     {
         return $this->site()->request('GET', '_test/sink/' . $name . '/log')->json();
     }
 
+    /** The body text of the entity with this id, read inside the site. */
     private function bodyOf(string $id): string
     {
         return (string) $this->runInSite('return (string) (\Idno\Common\Entity::getByID(' . $this->literal($id) . ')->body ?? \'\');');

@@ -7,10 +7,13 @@ namespace Tests\Unit\Core;
 use Idno\Core\QueryRedactor;
 use PHPUnit\Framework\TestCase;
 
+/** Redacting the secret query values (`access_token`) of an address before it is logged, in every spelling of the name. */
 final class QueryRedactorTest extends TestCase
 {
     /**
-     * @return array<string, array{0: string, 1: string}>
+     * Cases of query strings: the string as sent and the same with every `access_token` value replaced.
+     *
+     * @return array<string, array{0: string, 1: string}> the case's name, the query string and the redacted one
      */
     public static function queries(): array
     {
@@ -71,6 +74,8 @@ final class QueryRedactorTest extends TestCase
     }
 
     /**
+     * The values of the `access_token` parameter are replaced in a query string, whatever its spelling.
+     *
      * @dataProvider queries
      */
     public function testAQueryStringIsRedacted(string $query, string $expected): void

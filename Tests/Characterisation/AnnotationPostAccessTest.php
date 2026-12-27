@@ -16,16 +16,19 @@ final class AnnotationPostAccessTest extends PermalinkSiteCase
 
     private const PUBLIC_NOTE = '00000000000040008000000000000041';
 
+    /** Leaves out the owned posts the base case would seed: this test's posts are the fixed ones above. */
     protected function seedsOwnedPosts(): bool
     {
         return false;
     }
 
+    /** Posts an annotation of the given type (a like, a reply) on the post with the given id, as the named viewer. */
     private function annotate(string $id, string $viewer, string $type, array $headers = []): SiteResponse
     {
         return $this->site()->request('POST', 'annotation/post/', $this->asViewer($viewer, $headers), ['__bTk' => $this->tokenOf($viewer), 'object' => $id, 'type' => $type, 'body' => 'A reply']);
     }
 
+    /** How many annotations, of every kind together, are stored on the post with the given id. */
     private function annotationCount(string $id): int
     {
         $annotations = $this->runInSite('return \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById(\'entities\', ' . $this->literal($id) . ')[\'annotations\'] ?? [];');

@@ -23,6 +23,7 @@ final class AccountEmailPrivateTest extends RenderedSiteTestCase
      */
     private const VIEWERS = ['visitor' => null, 'member' => 'bob', 'owner' => 'ada', 'admin' => 'ada'];
 
+    /** Seeds the shared site, then lists Bob's public contact address on his profile as a `mailto:` link. */
     protected function seedSharedSite(): void
     {
         $this->seedSite();
@@ -38,7 +39,11 @@ final class AccountEmailPrivateTest extends RenderedSiteTestCase
     /** @var array<string, string> */
     private array $cookies = [];
 
-    /** @return array<string, string> */
+    /**
+     * The request headers of a viewer: a session cookie (logged in once and kept), or none for a visitor.
+     *
+     * @return array<string, string> the headers to send; empty for a visitor
+     */
     private function as(string $viewer): array
     {
         $handle = self::VIEWERS[$viewer];

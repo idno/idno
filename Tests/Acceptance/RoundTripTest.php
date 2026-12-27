@@ -18,6 +18,7 @@ final class RoundTripTest extends AsyncSiteTestCase
 {
     private Browser $browser;
 
+    /** Starts the browser that drives the first site. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -194,7 +195,7 @@ final class RoundTripTest extends AsyncSiteTestCase
     /**
      * The site's public, published posts of every type, oldest first, as the round trip compares them.
      *
-     * @return list<array{title: string, body: string, created: int, owner: string, comments: list<array{content: string, author: string, time: int}>, tags: string, access: string, status: string, url: string, uuid: string, id: string, type: string}>
+     * @return list<array{title: string, body: string, created: int, owner: string, comments: list<array{content: string, author: string, time: int}>, tags: string, access: string, status: string, url: string, uuid: string, id: string, type: string}> The posts, oldest first, with the fields the comparison reads.
      */
     private function publicPosts(): array
     {
@@ -212,10 +213,7 @@ final class RoundTripTest extends AsyncSiteTestCase
         return $rows;
     }
 
-    /**
-     * Normalisation the comparison allows (and no other): tags and entities are compared as the text they make,
-     * and runs of white space are one space.
-     */
+    /** The part of a site address after the site's base URL. */
     private function path(string $url): string
     {
         $this->assertStringStartsWith($this->baseUrl(), $url);
@@ -223,6 +221,10 @@ final class RoundTripTest extends AsyncSiteTestCase
         return substr($url, strlen($this->baseUrl()));
     }
 
+    /**
+     * Normalisation the comparison allows (and no other): tags and entities are compared as the text they make,
+     * and runs of white space are one space.
+     */
     private static function normalise(string $html): string
     {
         return trim((string) preg_replace('/\s+/', ' ', html_entity_decode(strip_tags(str_replace('</p>', "</p>\n", $html)), ENT_QUOTES)));

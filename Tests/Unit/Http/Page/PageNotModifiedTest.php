@@ -7,6 +7,7 @@ namespace Tests\Unit\Http\Page;
 use Idno\Http\Page\PageNotModified;
 use PHPUnit\Framework\TestCase;
 
+/** The answer a page gives to say the visitor's copy is current: an empty 304 with no content type and no Last-Modified header. */
 final class PageNotModifiedTest extends TestCase
 {
     public function testItIsAnEmpty304(): void

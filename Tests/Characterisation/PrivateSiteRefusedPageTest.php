@@ -15,6 +15,7 @@ final class PrivateSiteRefusedPageTest extends PrivateSiteTestCase
 {
     use LogsIn;
 
+    /** The environment that makes the site private (walled garden). */
     protected function siteEnvironment(): array
     {
         return ['IDNO_WALLED_GARDEN' => '1'];

@@ -15,9 +15,9 @@ abstract class ProfileSiteCase extends PermalinkSiteCase
     private static array $profiles = [];
 
     /**
-     * Seeds the site (once, whether the class shares it or not) and returns what `seedPermalinkContent()` does.
+     * Seeds the site (once, whether the class shares it or not), sets the members' last-updated time to a fixed moment, and returns what `seedPermalinkContent()` does.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The paths and ids of the seeded content by name, as `seedPermalinkContent()` gives them.
      */
     protected function seedProfiles(): array
     {
@@ -43,6 +43,9 @@ abstract class ProfileSiteCase extends PermalinkSiteCase
         return self::$profiles[$key] = $paths;
     }
 
+    /**
+     * Forgets what this class seeded, so another class starting the same site seeds it again.
+     */
     public static function tearDownAfterClass(): void
     {
         foreach (array_keys(self::$profiles) as $key) {

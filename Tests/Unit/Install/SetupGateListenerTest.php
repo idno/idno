@@ -26,40 +26,55 @@ final class SetupGateListenerTest extends TestCase
 {
     use TemporaryRoot;
 
+    /** Makes a temporary project folder. */
     protected function setUp(): void
     {
         $this->makeRoot();
     }
 
+    /** Forgets the loaded translation catalogues and removes the temporary folder. */
     protected function tearDown(): void
     {
         \Idno\Translation\CatalogueLoader::forget();
         $this->removeRoot();
     }
 
+    /**
+     * A setup gate listener on a kernel in the temporary folder, with the legacy application booted.
+     *
+     * @param \Psr\Log\LoggerInterface $logger Where the listener logs.
+     * @param int $asked Counts the times the listener asked whether an administrator exists.
+     * @param bool $hasAdministrator What the site says to that question.
+     * @return SetupGateListener The listener.
+     */
     private function listener(\Psr\Log\LoggerInterface $logger, int &$asked, bool $hasAdministrator = true): SetupGateListener
     {
         $kernel = new class('test', true, false, $this->root) extends Kernel {
+            /** Starts the kernel in the test environment and remembers the project folder to report. */
             public function __construct(string $environment, bool $debug, bool $bootLegacy, private readonly string $project)
             {
                 parent::__construct($environment, $debug, $bootLegacy);
             }
 
+            /** The legacy application counts as booted. */
             public function legacyBooted(): bool
             {
                 return true;
             }
 
+            /** The temporary folder, as the project folder. */
             public function getProjectDir(): string
             {
                 return $this->project;
             }
         };
         $administrator = new class($asked, $hasAdministrator) implements FirstAdministrator {
+            /** Takes the counter of questions asked and whether an administrator exists. */
             public function __construct(private int &$asked, private readonly bool $exists)
             {
             }
 
+            /** Counts the question and answers whether the test says an administrator exists. */
             public function administratorExists(): bool
             {
                 ++$this->asked;
@@ -67,16 +82,19 @@ final class SetupGateListenerTest extends TestCase
                 return $this->exists;
             }
 
+            /** No problems are ever found with the details. */
             public function problems(AdministratorDetails $details): array
             {
                 return [];
             }
 
+            /** Not expected here: an administrator is never created. */
             public function create(AdministratorDetails $details, string $siteTitle): string
             {
                 throw new \LogicException('not here');
             }
 
+            /** Does nothing. */
             public function signIn(string $uuid): void
             {
             }
@@ -85,6 +103,11 @@ final class SetupGateListenerTest extends TestCase
         return new SetupGateListener($kernel, new SetupToken(new InstallPaths($this->root)), new BootConfig([], false), static fn (): FirstAdministrator => $administrator, static fn (): \Psr\Log\LoggerInterface => $logger);
     }
 
+    /**
+     * A main request event for `https://example.com/`.
+     *
+     * @return RequestEvent The event.
+     */
     private function event(): RequestEvent
     {
         $kernel = $this->createStub(HttpKernelInterface::class);
@@ -92,12 +115,22 @@ final class SetupGateListenerTest extends TestCase
         return new RequestEvent($kernel, Request::create('https://example.com/'), HttpKernelInterface::MAIN_REQUEST);
     }
 
+    /**
+     * A logger that keeps each line as `level: message` in `lines`.
+     *
+     * @return object The logger.
+     */
     private function logger(): object
     {
         return new class extends \Psr\Log\AbstractLogger {
             /** @var list<string> */
             public array $lines = [];
 
+            /**
+             * Keeps the level and message.
+             *
+             * @param mixed $level The log level the message was sent at.
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->lines[] = $level . ': ' . $message;

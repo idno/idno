@@ -96,6 +96,8 @@ final class TargetHostsTest extends TestCase
     }
 
     /**
+     * Checks whether an address is taken as one of the site's own, for each case of the data provider.
+     *
      * @dataProvider rules
      */
     public function testWhichAddressesAreTheSites(string $site, string $target, bool $accepted): void

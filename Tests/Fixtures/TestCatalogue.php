@@ -13,13 +13,20 @@ use Idno\Core\ArrayKeyTranslation;
 final class TestCatalogue extends ArrayKeyTranslation
 {
     /**
-     * @param array<string, string> $strings
+     * Makes the catalogue of the locale.
+     *
+     * @param array<string, string> $strings the translations, by the string they translate
      */
     public function __construct(string $locale, private readonly array $strings)
     {
         parent::__construct($locale);
     }
 
+    /**
+     * The strings of the catalogue.
+     *
+     * @return array<string, string> the translations, by the string they translate
+     */
     public function getStrings()
     {
         return $this->strings;

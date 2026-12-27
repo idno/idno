@@ -34,6 +34,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
 
     private int $now = 1_700_000_000;
 
+    /** Signs in as an administrator and gives the jobs an empty export state and a notifier that records the mails it would send. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -42,6 +43,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $this->notifier = new RecordingNotifier();
     }
 
+    /** Marks the posts the test imported to be deleted, then does the parent's clean-up. */
     protected function tearDown(): void
     {
         foreach ($this->postsImported() as $post) {
@@ -68,6 +70,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
         return $posts;
     }
 
+    /** The PortabilityJobs under test, built as the site builds it, with the parts the test names replaced (a file store, an export state, a uid maker, an importer). */
     private function jobs(?FileStore $store = null, ?InMemoryExportState $state = null, ?\Closure $uid = null, ?FileStore $jobsStore = null, ?WordPressImporter $wordpress = null): PortabilityJobs
     {
         $container = Idno::container();
@@ -102,9 +105,15 @@ final class PortabilityJobsTest extends PortabilityTestCase
         );
     }
 
+    /** A file store whose every write fails, as a full disk does. */
     private function failingStore(): FileStore
     {
         $adapter = new class() extends InMemoryFilesystemAdapter {
+            /**
+             * Fails as a full disk does.
+             *
+             * @param mixed $contents the stream to write, which is never read
+             */
             public function writeStream(string $path, $contents, \League\Flysystem\Config $config): void
             {
                 throw UnableToWriteFile::atLocation($path, 'the disk is full');
@@ -115,7 +124,9 @@ final class PortabilityJobsTest extends PortabilityTestCase
     }
 
     /**
-     * @return list<string>
+     * The working directories of exports and imports that are in the site's temporary directory now.
+     *
+     * @return list<string> their paths
      */
     private function workingFiles(): array
     {
@@ -125,6 +136,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
         return array_values(array_filter($found, static fn (string $path): bool => preg_match('~/idno-(export|import)-[0-9a-f]{32}$~', $path) === 1));
     }
 
+    /** Stages an upload with the contents in the file store, as the upload page does, and returns its id; both are removed after the test. */
     private function stage(string $contents, string $name = 'export.xml'): string
     {
         $path = (string) tempnam(sys_get_temp_dir(), 'idno-portability-');
@@ -213,11 +225,13 @@ final class PortabilityJobsTest extends PortabilityTestCase
     public function testTheMailSaysHowManyFilesTheStoreCouldNotRead(): void
     {
         $down = new class() extends InMemoryFilesystemAdapter {
+            /** Fails as a store that does not answer does. */
             public function read(string $path): string
             {
                 throw \League\Flysystem\UnableToReadFile::fromLocation($path, 'the service does not answer');
             }
 
+            /** Fails as a store that does not answer does. */
             public function fileExists(string $path): bool
             {
                 throw \League\Flysystem\UnableToCheckExistence::forLocation($path);
@@ -357,6 +371,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
     private function storeThatCannotBeListed(): FileStore
     {
         $adapter = new class() extends InMemoryFilesystemAdapter {
+            /** Fails the test, as the whole store may not be listed. */
             public function listContents(string $path, bool $deep): iterable
             {
                 throw new \LogicException('The whole file store was listed.');
@@ -366,6 +381,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
         return new FileStore(new Filesystem($adapter), 'uploads');
     }
 
+    /** Stores a one-byte, admin-restricted file with the added metadata in the store and returns its id. */
     private function putFile(FileStore $files, array $metadata = []): string
     {
         $stream = fopen('php://memory', 'rb+');
@@ -560,15 +576,18 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $spy = new class($inner, $container->get(FileStore::class), $uploadId, $seen) implements \Idno\Portability\PostWriter {
             private bool $first = true;
 
+            /** Takes the writer to pass calls to, the store to read the upload from and where to record what it finds. */
             public function __construct(private readonly \Idno\Legacy\LegacyPostWriter $inner, private readonly FileStore $files, private readonly string $uploadId, private array &$seen)
             {
             }
 
+            /** Whether the inner writer can write posts. */
             public function available(): bool
             {
                 return $this->inner->available();
             }
 
+            /** Records whether the upload holds the started mark when the first post is written, then writes the post through the inner writer. */
             public function write(\Idno\Portability\ImportedPost $post, string $ownerUuid): ?string
             {
                 if ($this->first) {
@@ -580,6 +599,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
                 return $this->inner->write($post, $ownerUuid);
             }
 
+            /** Adds the comments through the inner writer. */
             public function addComments(string $postUuid, array $comments): int
             {
                 return $this->inner->addComments($postUuid, $comments);
@@ -618,15 +638,18 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $writer = new class($inner) implements \Idno\Portability\PostWriter {
             private int $calls = 0;
 
+            /** Takes the writer that does the first three writes. */
             public function __construct(private readonly \Idno\Legacy\LegacyPostWriter $inner)
             {
             }
 
+            /** Whether the inner writer can write posts. */
             public function available(): bool
             {
                 return $this->inner->available();
             }
 
+            /** Writes the first three posts through the inner writer and fails every later one. */
             public function write(\Idno\Portability\ImportedPost $post, string $ownerUuid): ?string
             {
                 if (++$this->calls > 3) {
@@ -636,6 +659,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
                 return $this->inner->write($post, $ownerUuid);
             }
 
+            /** Adds the comments through the inner writer. */
             public function addComments(string $postUuid, array $comments): int
             {
                 return $this->inner->addComments($postUuid, $comments);
@@ -712,15 +736,18 @@ final class PortabilityJobsTest extends PortabilityTestCase
         $logger = Idno::site()->logging();
         $inner = new \Idno\Legacy\LegacyPostWriter(Idno::site()->plugins(), $logger);
         $spy = new class($inner, $temporary, $seen) implements \Idno\Portability\PostWriter {
+            /** Takes the writer to pass calls to, the temporary directory to look in and where to record what it finds. */
             public function __construct(private readonly \Idno\Legacy\LegacyPostWriter $inner, private readonly string $temporary, private array &$seen)
             {
             }
 
+            /** Whether the inner writer can write posts. */
             public function available(): bool
             {
                 return $this->inner->available();
             }
 
+            /** Records the name, mode and file of each import directory present at the time of the write, then writes the post through the inner writer. */
             public function write(\Idno\Portability\ImportedPost $post, string $ownerUuid): ?string
             {
                 foreach (glob($this->temporary . '/idno-import-*') ?: [] as $directory) {
@@ -732,6 +759,7 @@ final class PortabilityJobsTest extends PortabilityTestCase
                 return $this->inner->write($post, $ownerUuid);
             }
 
+            /** Adds the comments through the inner writer. */
             public function addComments(string $postUuid, array $comments): int
             {
                 return $this->inner->addComments($postUuid, $comments);
@@ -828,6 +856,8 @@ final class PortabilityJobsTest extends PortabilityTestCase
     }
 
     /**
+     * An upload that yields no posts (an empty feed, or an unknown source type) makes the failure mail and creates nothing.
+     *
      * @dataProvider importsThatImportNothing
      */
     public function testAnImportThatImportsNothingSendsTheFailureMailAndCreatesNothing(string $contents, string $type): void

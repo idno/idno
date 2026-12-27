@@ -15,6 +15,9 @@ final class PageLinkHeadersTest extends PrivateSiteTestCase
 {
     private string $recordFile = '';
 
+    /**
+     * Names the file the site records its page events in, then starts the site and adds the administrator.
+     */
     protected function setUp(): void
     {
         $this->recordFile = sys_get_temp_dir() . '/idno-pages-links-' . bin2hex(random_bytes(6));
@@ -22,6 +25,9 @@ final class PageLinkHeadersTest extends PrivateSiteTestCase
         $this->addUser('ada', 'correct-horse-battery-9', null, true);
     }
 
+    /**
+     * Deletes the record file of page events.
+     */
     protected function tearDown(): void
     {
         if ($this->recordFile !== '' && is_file($this->recordFile)) {
@@ -30,6 +36,11 @@ final class PageLinkHeadersTest extends PrivateSiteTestCase
         parent::tearDown();
     }
 
+    /**
+     * Gives the site the environment that makes it record its page events in this test's file.
+     *
+     * @return array<string, string> Environment variables for the site, by name.
+     */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_RECORD_PAGES' => $this->recordFile];
@@ -38,7 +49,10 @@ final class PageLinkHeadersTest extends PrivateSiteTestCase
     /**
      * The `Link` headers of a page as they were sent, each as `<rel> <address>` with the site's own address as `@/`.
      *
-     * @return list<string>
+     * @param string $path The page to ask for, relative to the site's address.
+     * @param bool $headOnly True to ask with HEAD, so no body comes back.
+     * @param string|null $method A request method to send instead of GET, with a small form body; null for GET.
+     * @return list<string> The Link headers, as `<rel> <address>`.
      */
     private function links(string $path, bool $headOnly = false, ?string $method = null): array
     {

@@ -17,6 +17,9 @@ namespace IdnoPlugins\IndiePub\Tests {
         const CLIENT = 'https://client.example/';
         const REDIRECT = 'https://client.example/callback';
 
+        /**
+         * Clears the test member's stored codes and tokens.
+         */
         protected function setUp(): void
         {
             parent::setUp();
@@ -26,16 +29,28 @@ namespace IdnoPlugins\IndiePub\Tests {
             $user->save(true);
         }
 
+        /**
+         * The service that issues and redeems authorization codes.
+         */
         private function codes(): Codes
         {
             return \Idno\Core\Idno::container()->get(Codes::class);
         }
 
+        /**
+         * The service that issues access tokens and finds their owners.
+         */
         private function tokens(): Tokens
         {
             return \Idno\Core\Idno::container()->get(Tokens::class);
         }
 
+        /**
+         * Issues a code to the test member, with default client, redirect, scope and state that the changes replace.
+         *
+         * @param array $changes Values that replace the defaults, keyed by name (redirect_uri, scope, state, client_id, code_challenge, code_challenge_method).
+         * @return string The code that was issued.
+         */
         private function issueCode(array $changes = [])
         {
             $data = array_merge([
@@ -52,6 +67,9 @@ namespace IdnoPlugins\IndiePub\Tests {
 
         /**
          * A code as the sign-in page gives it out: the member's id, a dot and the rest.
+         *
+         * @param string $name The part after the dot.
+         * @return string The member's id, a dot and the name.
          */
         private function codeOf($name)
         {
@@ -60,6 +78,9 @@ namespace IdnoPlugins\IndiePub\Tests {
 
         /**
          * Store a code as if it had been issued some seconds ago.
+         *
+         * @param string $code The code to store for the test member.
+         * @param int $age How many seconds ago the code was issued.
          */
         private function storeCode($code, $age)
         {
@@ -77,6 +98,11 @@ namespace IdnoPlugins\IndiePub\Tests {
             $user->save(true);
         }
 
+        /**
+         * The codes held for the test member, read fresh from the store.
+         *
+         * @return array The stored codes, keyed by code.
+         */
         private function storedCodes()
         {
             $user = \Idno\Entities\User::getByUUID($this->user()->getUUID(), false);
@@ -86,6 +112,12 @@ namespace IdnoPlugins\IndiePub\Tests {
 
         /**
          * Whether a code was redeemed: the grant, or false with the reason it was refused.
+         *
+         * @param string $code The code to redeem.
+         * @param string $client The client id the redeemer presents.
+         * @param string $redirect The redirect URI the redeemer presents.
+         * @param string|null $verifier The PKCE code verifier, or null when none is sent.
+         * @return Grant|string The grant when the code is accepted, otherwise the reason it was refused.
          */
         private function redeem($code, $client = self::CLIENT, $redirect = self::REDIRECT, $verifier = null)
         {
@@ -252,11 +284,22 @@ namespace IdnoPlugins\IndiePub\Tests {
             $this->assertNotNull($this->tokens()->ownerOf($token));
         }
 
+        /**
+         * The S256 PKCE challenge of a verifier: the unpadded base64url SHA-256 hash.
+         *
+         * @param string $verifier The code verifier.
+         * @return string The code challenge.
+         */
         private function challengeFor($verifier)
         {
             return rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
         }
 
+        /**
+         * A random code verifier of 64 hex characters.
+         *
+         * @return string The verifier.
+         */
         private function verifier()
         {
             return bin2hex(random_bytes(32));

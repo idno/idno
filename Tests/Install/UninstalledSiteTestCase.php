@@ -22,6 +22,7 @@ abstract class UninstalledSiteTestCase extends TestCase
     private ?WebServer $server = null;
     private string $log = '';
 
+    /** Makes the temporary root directory for the site's configuration, data and uploads, with copies of the files the installation reads. */
     protected function setUp(): void
     {
         if (!extension_loaded('pdo_sqlite') || !extension_loaded('curl')) {
@@ -36,6 +37,7 @@ abstract class UninstalledSiteTestCase extends TestCase
         $this->log = $this->root . '/server.log';
     }
 
+    /** Stops the server and removes the temporary root directory. */
     protected function tearDown(): void
     {
         $this->stopServer();
@@ -47,7 +49,7 @@ abstract class UninstalledSiteTestCase extends TestCase
     /**
      * The environment of the site's processes: the test kernel, the root, and nothing that names a database.
      *
-     * @return array<string, string>
+     * @return array<string, string> The environment variables by name.
      */
     protected function environment(): array
     {
@@ -61,6 +63,7 @@ abstract class UninstalledSiteTestCase extends TestCase
         ];
     }
 
+    /** Starts `php -S` on a free local port with a router that passes the site's environment on, and sets the base address. */
     protected function startServer(): void
     {
         $checkout = dirname(__DIR__, 2);
@@ -85,12 +88,14 @@ abstract class UninstalledSiteTestCase extends TestCase
         }
     }
 
+    /** Stops the server, if it is running. */
     protected function stopServer(): void
     {
         $this->server?->stop();
         $this->server = null;
     }
 
+    /** The server's log, with a leading new line, or an empty string if nothing was logged; to add to a failure message. */
     protected function serverLog(): string
     {
         return is_file($this->log) ? "\n" . (string) file_get_contents($this->log) : '';
@@ -100,9 +105,10 @@ abstract class UninstalledSiteTestCase extends TestCase
      * One request, redirects not followed. A page is asked for (Accept: text/html) unless $headers says otherwise.
      *
      * @param array<string, string>|null $fields  A form to post (the method is then POST unless given)
-     * @param array<string, string>      $cookies
-     * @param list<string>               $headers
-     * @return array{status: int, body: string, location: string, cookies: array<string, string>, headers: string}
+     * @param array<string, string>      $cookies Cookies to send, by name.
+     * @param list<string>               $headers Request header lines, each as `Name: value`.
+     * @return array{status: int, body: string, location: string, cookies: array<string, string>, headers: string} The status code, the body, the Location header
+     *     (an empty string if none), the cookies the answer set by name, and the raw header block.
      */
     protected function request(string $path, ?array $fields = null, array $cookies = [], array $headers = ['Accept: text/html'], ?string $method = null): array
     {
@@ -148,7 +154,7 @@ abstract class UninstalledSiteTestCase extends TestCase
     /**
      * Runs bin/console in the site's environment.
      *
-     * @param list<string>          $arguments
+     * @param list<string>          $arguments The command and its arguments.
      * @param array<string, string> $environment variables over the site's own
      * @return array{int, string, string} exit code, standard output, standard error
      */

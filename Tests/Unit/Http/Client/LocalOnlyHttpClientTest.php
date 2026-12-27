@@ -11,15 +11,22 @@ use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Tests\Fixtures\LocalOnlyHttpClient;
 
+/**
+ * The HTTP client that tests use for the site itself: it reaches the site's own address, marks its requests, refuses any other host (also when a
+ * redirect leads there) and names only the host in the refusal.
+ */
 final class LocalOnlyHttpClientTest extends TestCase
 {
+    /** Removes the variable that lets the client reach other hosts. */
     protected function tearDown(): void
     {
         unset($_SERVER['IDNO_TEST_HTTP_ALLOW']);
     }
 
     /**
-     * @param list<string> $seen
+     * A mock client that answers every request with the body and records each request's address and headers.
+     *
+     * @param list<string> $seen the list that each request is added to, as `address headers`
      */
     private function mock(array &$seen, string $body = 'ok'): MockHttpClient
     {
@@ -30,6 +37,7 @@ final class LocalOnlyHttpClientTest extends TestCase
         });
     }
 
+    /** The boot configuration of a site at the given address. */
     private function config(string $url = 'http://127.0.0.1:8089/'): BootConfig
     {
         return new BootConfig(['url' => $url], false);
@@ -171,8 +179,10 @@ final class LocalOnlyHttpClientTest extends TestCase
     }
 
     /**
+     * A mock client that answers with the scripted statuses and redirects, and records each request.
+     *
      * @param list<array{int, string}> $script status and Location (empty: none) of each answer in turn; the last repeats
-     * @param list<string> $seen
+     * @param list<string> $seen the list that each request is added to, as `method address`, with `+body` when it has a body
      */
     private function redirecting(array $script, array &$seen): MockHttpClient
     {

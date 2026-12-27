@@ -17,6 +17,7 @@ final class DirectLoadPluginsTest extends PrivateSiteTestCase
 
     private string $bootDirectory = '';
 
+    /** Points the site at a plugin directory with one plugin (BootLoaded), made once for the test. */
     protected function siteEnvironment(): array
     {
         if ($this->bootDirectory === '') {
@@ -26,6 +27,7 @@ final class DirectLoadPluginsTest extends PrivateSiteTestCase
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->bootDirectory];
     }
 
+    /** Removes the plugin directories the test made, after the site is stopped. */
     protected function tearDown(): void
     {
         try {
@@ -42,6 +44,7 @@ final class DirectLoadPluginsTest extends PrivateSiteTestCase
         }
     }
 
+    /** Makes a directory in the temporary directory holding a plugin of this name that has an empty Main class, and returns its path. */
     private function makePluginDirectory(string $plugin): string
     {
         $directory = sys_get_temp_dir() . '/idno-direct-' . bin2hex(random_bytes(6));

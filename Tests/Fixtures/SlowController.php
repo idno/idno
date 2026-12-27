@@ -23,6 +23,7 @@ final class SlowController
     private const MAX_BYTES = 20 * 1024 * 1024;
     private const MAX_GZIP_BYTES = 50 * 1024 * 1024;
 
+    /** Sleeps for the number of seconds in the `seconds` query value (at most the limit), then answers. */
     #[Route('/_test/slow', name: 'idno_test_slow')]
     public function slow(Request $request): Response
     {
@@ -32,6 +33,7 @@ final class SlowController
         return new Response('slept ' . $seconds, 200, ['Cache-Control' => 'no-store', 'Content-Type' => 'text/plain']);
     }
 
+    /** Answers with as many bytes as the `bytes` query value says (at most the limit), with the length declared. */
     #[Route('/_test/sized', name: 'idno_test_sized')]
     public function sized(Request $request): Response
     {
@@ -44,6 +46,9 @@ final class SlowController
         ]);
     }
 
+    /**
+     * Answers with that many zero bytes (the `bytes` query value, at most the limit) as a gzip body, declared as such, built a megabyte at a time.
+     */
     #[Route('/_test/gzip', name: 'idno_test_gzip')]
     public function gzip(Request $request): Response
     {
@@ -66,6 +71,7 @@ final class SlowController
         ]);
     }
 
+    /** Answers with as many bytes as the `bytes` query value says (at most the limit), streamed in pieces, with no length declared. */
     #[Route('/_test/stream', name: 'idno_test_stream')]
     public function stream(Request $request): Response
     {

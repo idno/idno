@@ -44,6 +44,7 @@ abstract class SettingsRecordStoreContract extends TestCase
      */
     abstract protected function openDatabase(FailingStatementMiddleware $failure): Connection;
 
+    /** Closes the connection that openDatabase() opened. */
     abstract protected function closeDatabase(Connection $connection): void;
 
     /**
@@ -52,8 +53,10 @@ abstract class SettingsRecordStoreContract extends TestCase
      */
     abstract protected function openSecond(): Connection;
 
+    /** The SQL dialect that fits the connection's database. */
     abstract protected function dialect(Connection $connection): Dialect;
 
+    /** Opens the database with the failing-statement middleware and builds the plain record store and the settings store on it. */
     protected function setUp(): void
     {
         $this->failure = new FailingStatementMiddleware();
@@ -62,11 +65,13 @@ abstract class SettingsRecordStoreContract extends TestCase
         $this->store = $this->newStore();
     }
 
+    /** Closes the database connection. */
     protected function tearDown(): void
     {
         $this->closeDatabase($this->connection);
     }
 
+    /** The plain JSON record store the settings store wraps, on the test connection. */
     protected function newInner(): RecordStore
     {
         return new JsonRecordStore(
@@ -81,6 +86,7 @@ abstract class SettingsRecordStoreContract extends TestCase
         );
     }
 
+    /** The settings store under test, wrapping the plain store on the test connection. */
     protected function newStore(): SettingsRecordStore
     {
         return new SettingsRecordStore($this->inner, $this->connection, $this->dialect($this->connection), new FixedRecordDefaults());
@@ -99,7 +105,7 @@ abstract class SettingsRecordStoreContract extends TestCase
     /**
      * A document whose keys are not in alphabetical order and whose values cover every JSON type.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The document: `_id`, `uuid`, `siteid` and `owner` as stored, with the keys in the order given.
      */
     protected static function document(string $id = 'settings-1'): array
     {
@@ -127,9 +133,9 @@ abstract class SettingsRecordStoreContract extends TestCase
     /**
      * What the JSON store gives back for the record: the document as a settings store must give it.
      *
-     * @param array<int|string, mixed> $record
+     * @param array<int|string, mixed> $record The record to save to the JSON store and read back.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The document the JSON store gives back.
      */
     protected function jsonStoreReads(array $record): array
     {
@@ -145,7 +151,7 @@ abstract class SettingsRecordStoreContract extends TestCase
     /**
      * The rows of `idno_settings`, in the order of their position: name => [value, position].
      *
-     * @return array<int|string, array{string, int}>
+     * @return array<int|string, array{string, int}> Each setting's stored value (a JSON text) and position, by name.
      */
     protected function rows(): array
     {
@@ -292,7 +298,7 @@ abstract class SettingsRecordStoreContract extends TestCase
     }
 
     /**
-     * @param array<int|string, mixed> $document
+     * @param array<int|string, mixed> $document A document the settings table cannot hold; rowsOf() must refuse it.
      *
      * @dataProvider documentsTheTableCannotHold
      */
@@ -304,7 +310,7 @@ abstract class SettingsRecordStoreContract extends TestCase
     }
 
     /**
-     * @return array<string, array{array<int|string, mixed>}>
+     * @return array<string, array{array<int|string, mixed>}> Each document the table cannot hold, named for what is wrong with it.
      */
     public static function documentsTheTableCannotHold(): array
     {
@@ -323,7 +329,9 @@ abstract class SettingsRecordStoreContract extends TestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * Builds an array nested this many levels deep.
+     *
+     * @return array<string, mixed> An array of `n` keys, each holding the next level, with a leaf at the bottom.
      */
     private static function nested(int $depth): array
     {
@@ -423,7 +431,7 @@ abstract class SettingsRecordStoreContract extends TestCase
     }
 
     /**
-     * @return array<string, array{array<string, mixed>}>
+     * @return array<string, array{array<string, mixed>}> Each legacy-style query, named for the kind of condition it makes.
      */
     public static function criteria(): array
     {
@@ -459,7 +467,7 @@ abstract class SettingsRecordStoreContract extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $query
+     * @param array<string, mixed> $query The legacy-style query to run against the store and the in-memory store.
      *
      * @dataProvider criteria
      */
@@ -589,7 +597,7 @@ abstract class SettingsRecordStoreContract extends TestCase
     // ----------------------------------------------------------------------------- failures
 
     /**
-     * @return array<string, array{string, \Closure(SettingsRecordStore): mixed}>
+     * @return array<string, array{string, \Closure(SettingsRecordStore): mixed}> Each store method, with the pattern of the statement to fail and a call of the method.
      */
     public static function failingReadsAndDeletes(): array
     {
@@ -609,7 +617,9 @@ abstract class SettingsRecordStoreContract extends TestCase
     }
 
     /**
-     * @param \Closure(SettingsRecordStore): mixed $call
+     * Checks that a database failure in a read or a delete reaches the caller and leaves the stored settings as they were.
+     *
+     * @param \Closure(SettingsRecordStore): mixed $call Calls the store method under test.
      *
      * @dataProvider failingReadsAndDeletes
      */
@@ -670,7 +680,7 @@ abstract class SettingsRecordStoreContract extends TestCase
      * The table holds exactly this document: all its keys in its order, nothing of any other, and
      * the positions 0..n-1 without gaps or duplicates.
      *
-     * @param array<string, mixed> $record
+     * @param array<string, mixed> $record The document the table must hold.
      */
     private function assertTableHolds(array $record, string $message): void
     {
@@ -683,7 +693,7 @@ abstract class SettingsRecordStoreContract extends TestCase
     }
 
     /**
-     * @return array{array<string, mixed>, array<string, mixed>, array<string, mixed>}
+     * @return array{array<string, mixed>, array<string, mixed>, array<string, mixed>} The starting document, and the versions each of two writers saves.
      */
     private static function twoDocuments(): array
     {
@@ -802,6 +812,7 @@ abstract class SettingsRecordStoreContract extends TestCase
         $this->assertInstanceOf(\UnexpectedValueException::class, self::thrown(fn (): mixed => $this->store->find('config', Criteria::all(), 10, 0)));
     }
 
+    /** Asserts that the value is a float that is infinite. */
     private function assertIsInfiniteFloat(mixed $value): void
     {
         $this->assertTrue(is_float($value) && is_infinite($value));
@@ -839,6 +850,7 @@ abstract class SettingsRecordStoreContract extends TestCase
         $this->assertSame('kept', $this->store->findLatest('config')['_id'] ?? null, 'the settings are intact');
     }
 
+    /** Runs the closure and returns what it threw, or null when it threw nothing. */
     protected static function thrown(\Closure $call): ?\Throwable
     {
         try {

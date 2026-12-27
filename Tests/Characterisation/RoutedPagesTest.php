@@ -27,12 +27,14 @@ final class RoutedPagesTest extends PrivateSiteTestCase
     /** @var array<string, string> */
     private array $servers = [];
 
+    /** Picks the file the site records its page events in, one for the class. */
     protected function setUp(): void
     {
         self::$recordFile = self::$recordFile !== '' ? self::$recordFile : sys_get_temp_dir() . '/idno-routed-pages-' . bin2hex(random_bytes(6)) . '.jsonl';
         parent::setUp();
     }
 
+    /** Removes the file of recorded page events. */
     public static function tearDownAfterClass(): void
     {
         @unlink(self::$recordFile);
@@ -40,6 +42,7 @@ final class RoutedPagesTest extends PrivateSiteTestCase
         parent::tearDownAfterClass();
     }
 
+    /** Turns on the routed test pages and tells the site where to record their page events. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_ROUTED' => '1', 'IDNO_TEST_RECORD_PAGES' => self::$recordFile];
@@ -70,9 +73,14 @@ final class RoutedPagesTest extends PrivateSiteTestCase
     /**
      * One raw HTTP/1.1 request, as written: the target is sent exactly as given (a client would tidy `//`), with any header.
      *
-     * @param array<string, string> $headers
+     * @param string                $base    The address of the server to connect to.
+     * @param string                $method  The HTTP method.
+     * @param string                $target  The request target, sent exactly as given.
+     * @param array<string, string> $headers Headers to send, by name; Host is added if missing.
+     * @param string                $body    The request body, empty for none.
      *
      * @return array{status: int, headers: array<string, list<string>>, body: string, events: list<array<string, mixed>>}
+     *     The status, the headers by lowercase name, the decoded body, and the page events the request recorded.
      */
     private function raw(string $base, string $method, string $target, array $headers = [], string $body = ''): array
     {
@@ -114,6 +122,7 @@ final class RoutedPagesTest extends PrivateSiteTestCase
         return ['status' => (int) ($status[1] ?? 0), 'headers' => $parsed, 'body' => $content, 'events' => $this->events()];
     }
 
+    /** Decodes the body of a response sent in chunked transfer encoding. */
     private static function unchunk(string $content): string
     {
         $out = '';
@@ -131,7 +140,9 @@ final class RoutedPagesTest extends PrivateSiteTestCase
     }
 
     /**
-     * @return list<array<string, mixed>> the page events of the last request
+     * The page events the site recorded for the last request.
+     *
+     * @return list<array<string, mixed>> The page events of the last request, in order.
      */
     private function events(): array
     {
@@ -144,9 +155,11 @@ final class RoutedPagesTest extends PrivateSiteTestCase
     }
 
     /**
-     * @param array{events: list<array<string, mixed>>} $response
+     * The pages that were drawn for a request.
      *
-     * @return list<string> the class of the current page at each `page/ready` event
+     * @param array{events: list<array<string, mixed>>} $response What `raw()` returned: the page events the request recorded.
+     *
+     * @return list<string> The class of the current page at each `page/ready` event.
      */
     private static function pages(array $response): array
     {
@@ -156,7 +169,7 @@ final class RoutedPagesTest extends PrivateSiteTestCase
     /**
      * Whether the routed action ran for the request: a page event of the placeholder it serves (the site's 404 page is a page of its own).
      *
-     * @param array{events: list<array<string, mixed>>} $response
+     * @param array{events: list<array<string, mixed>>} $response What `raw()` returned: the page events the request recorded.
      */
     private static function ranTheAction(array $response): bool
     {
@@ -169,6 +182,7 @@ final class RoutedPagesTest extends PrivateSiteTestCase
         return false;
     }
 
+    /** Reads the argument list and the Markdown flag a test page prints. */
     private static function arguments(string $body): ?array
     {
         return preg_match('~arguments=(\[[^\]]*\]) markdown=(yes|no)~', html_entity_decode($body), $m) === 1 ? [json_decode($m[1], true), $m[2]] : null;

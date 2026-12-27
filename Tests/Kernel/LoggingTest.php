@@ -10,12 +10,18 @@ use Monolog\Handler\TestHandler;
 use Monolog\Logger;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The site's logger: the line format, how messages and placeholders in them are written, how the log level filters, and how each PSR level prints.
+ */
 final class LoggingTest extends TestCase
 {
     private string $logFile;
     private string|false $previousErrorLog;
     private int $previousLevel;
 
+    /**
+     * Sends PHP's error log to a file of its own and sets the site's log level to error.
+     */
     protected function setUp(): void
     {
         $this->logFile = tempnam(sys_get_temp_dir(), 'idno-log-');
@@ -25,6 +31,9 @@ final class LoggingTest extends TestCase
         Idno::site()->logging()->setLogLevel(Logging::LEVEL_ERROR);
     }
 
+    /**
+     * Puts the log level and the error log back and removes the log file.
+     */
     protected function tearDown(): void
     {
         Idno::site()->logging()->setLogLevel($this->previousLevel);
@@ -61,7 +70,9 @@ final class LoggingTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string, 1: array<string, mixed>, 2: list<string>}>
+     * Messages whose text looks like placeholders and must be written as it is.
+     *
+     * @return array<string, array{0: string, 1: array<string, mixed>, 2: list<string>}> Each case is the message, the context, and the message part of each line expected.
      */
     public static function verbatimMessages(): array
     {
@@ -80,10 +91,11 @@ final class LoggingTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $context
-     * @param list<string>         $expected message portion of each line
-     *
      * @dataProvider verbatimMessages
+     *
+     * @param string $message The message to log.
+     * @param array<string, mixed> $context The context logged with it.
+     * @param list<string> $expected The message part of each line expected in the log.
      */
     public function testMessagesAreWrittenVerbatim(string $message, array $context, array $expected): void
     {
@@ -104,7 +116,9 @@ final class LoggingTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string, 1: int, 2: bool}>
+     * The PSR levels, the site's level, and whether a message at that level is written.
+     *
+     * @return array<string, array{0: string, 1: int, 2: bool}> Each case is the level method, the site's log level, and whether the line is expected.
      */
     public static function psrLevels(): array
     {
@@ -121,6 +135,8 @@ final class LoggingTest extends TestCase
     }
 
     /**
+     * Each PSR level is printed with its own name, and is filtered by the site's log level.
+     *
      * @dataProvider psrLevels
      */
     public function testPsrLevelsPrintAndFilterAsBefore(string $level, int $siteLevel, bool $written): void

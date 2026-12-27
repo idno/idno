@@ -16,74 +16,90 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class SettingsPagesGatePlainGuardedController
 {
+    /** The action the synthetic routes point at. */
     public function page(): void
     {
     }
 }
 
+/** A plain controller (no `#[SitePage]`) with no gate. */
 final class SettingsPagesGatePlainOpenController
 {
+    /** The action the synthetic routes point at. */
     public function page(): void
     {
     }
 }
 
+/** A site page controller marked as an admin page, with an action for each gate an admin page may ask for or lack. */
 #[SitePage('Fixture\GateAdmin', settingsPage: true)]
 final class SettingsPagesGateAdminController
 {
+    /** An admin action that asks for an administrator. */
     #[IsGranted('ROLE_ADMIN')]
     public function guarded(): void
     {
     }
 
+    /** An admin action that asks for a member only, not an administrator. */
     #[IsGranted('ROLE_USER')]
     public function onlyAMember(): void
     {
     }
 
+    /** An admin action that asks for nothing. */
     public function open(): void
     {
     }
 
+    /** An admin action whose gate holds for POST only. */
     #[IsGranted('ROLE_ADMIN', methods: ['POST'])]
     public function onlyForPost(): void
     {
     }
 
+    /** An admin action whose gate sets a status code. */
     #[IsGranted('ROLE_ADMIN', statusCode: 403)]
     public function withAStatusCode(): void
     {
     }
 
+    /** An admin action whose gate names a subject. */
     #[IsGranted('ROLE_ADMIN', subject: 'post')]
     public function withASubject(): void
     {
     }
 
+    /** An admin action whose gate carries a message and an exception code. */
     #[IsGranted('ROLE_ADMIN', message: 'No.', exceptionCode: 7)]
     public function withAMessage(): void
     {
     }
 }
 
+/** A site page controller marked as an account page, with an action for each gate an account page may ask for or lack. */
 #[SitePage('Fixture\GateAccount', accountPage: true)]
 final class SettingsPagesGateAccountController
 {
+    /** An account action that asks for a member. */
     #[IsGranted('ROLE_USER')]
     public function member(): void
     {
     }
 
+    /** An account action that asks for a member who may write. */
     #[IsGranted(SitePermission::WRITE)]
     public function writer(): void
     {
     }
 
+    /** An account action that asks for an administrator. */
     #[IsGranted('ROLE_ADMIN')]
     public function onlyAnAdministrator(): void
     {
     }
 
+    /** An account action that asks for nothing. */
     public function open(): void
     {
     }
@@ -134,7 +150,7 @@ final class SettingsPagesGateTest extends TestCase
     /**
      * The gates the route's action asks for (`#[IsGranted]` on the method and on the class).
      *
-     * @return list<string>
+     * @return list<string> The roles and permissions the action asks for, left out when the `#[IsGranted]` that names them also carries an option.
      */
     private static function gatesOf(Route $route): array
     {
@@ -173,6 +189,8 @@ final class SettingsPagesGateTest extends TestCase
     }
 
     /**
+     * Finds the administration routes that do not ask for an administrator.
+     *
      * @return list<string> the routes under `/admin` (and the user search), site pages or not, that do not ask for an administrator
      */
     private static function ungatedAdminPages(RouteCollection $routes): array
@@ -194,6 +212,8 @@ final class SettingsPagesGateTest extends TestCase
     }
 
     /**
+     * Finds the account routes that ask for no member.
+     *
      * @return list<string> the routes under `/account` (but the visitor's), site pages or not, that ask for no member
      */
     private static function ungatedAccountPages(RouteCollection $routes): array
@@ -211,6 +231,7 @@ final class SettingsPagesGateTest extends TestCase
         return $found;
     }
 
+    /** A route to the given path whose controller is the given `Class::method`. */
     private static function route(string $path, string $method): Route
     {
         return new Route($path, ['_controller' => $method]);

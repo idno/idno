@@ -14,11 +14,13 @@ final class PluginReplacesServiceTest extends PrivateSiteTestCase
 {
     use ExternalPlugins;
 
+    /** Points the site at the folder the fixture plugins are installed in. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
     }
 
+    /** Removes the fixture plugins, also when the parent teardown fails. */
     protected function tearDown(): void
     {
         try {

@@ -16,6 +16,7 @@ final class MarkdownOutputTest extends MarkdownSiteTestCase
 {
     protected const SHARED_SITE = true;
 
+    /** Seeds the shared site with the posts the tests read. */
     protected function seedSharedSite(): void
     {
         $this->seedSite();

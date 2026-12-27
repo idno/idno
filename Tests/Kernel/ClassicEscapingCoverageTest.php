@@ -20,7 +20,11 @@ final class ClassicEscapingCoverageTest extends IdnoTestCase
         return ['annotations' => ['content/end/annotations'], 'like' => ['entity/Like'], 'checkin' => ['entity/Checkin'], 'rsvp' => ['entity/RSVP'], 'link preview card' => ['entity/LinkPreviewCard'], 'embed' => ['content/embed'], 'tags' => ['forms/output/tags']];
     }
 
-    /** @dataProvider drawnWithClassic */
+    /**
+     * Checks that a feed draws this template from the classic set while a page draws the default one.
+     *
+     * @dataProvider drawnWithClassic
+     */
     public function testTheNameIsDrawnFromClassicByAFeed(string $name): void
     {
         $locator = \Idno\Core\Idno::container()->get(TemplateLocator::class);

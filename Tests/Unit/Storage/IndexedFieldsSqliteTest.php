@@ -25,6 +25,7 @@ use Tests\Storage\StatementRecorder;
  */
 final class IndexedFieldsSqliteTest extends IndexedFieldsContract
 {
+    /** A new in-memory database with the site's connection setup, the recorder among its middlewares and the schema migrations run. */
     protected function newConnection(StatementRecorder $recorder): Connection
     {
         $connection = DriverManager::getConnection(
@@ -36,16 +37,19 @@ final class IndexedFieldsSqliteTest extends IndexedFieldsContract
         return $connection;
     }
 
+    /** Close the connection, which ends the in-memory database. */
     protected function dropConnection(Connection $connection): void
     {
         $connection->close();
     }
 
+    /** The SQLite dialect on the connection. */
     protected function newDialect(Connection $connection): Dialect
     {
         return new SqliteDialect($connection);
     }
 
+    /** The length SQLite reports for an index declared with this length: null, as it indexes the whole value. */
     protected function expectedLength(int $declared): ?int
     {
         return null;

@@ -36,6 +36,9 @@ final class PasswordCompatibilityTest extends PrivateSiteTestCase
     }
 
     /**
+     * A member whose password was stored by an earlier version logs in with it, and the stored hash is replaced at most once; a hash that covered
+     * only the start of the password (a long one, or one with a NUL byte) is kept, so that what was typed after it never becomes the password.
+     *
      * @dataProvider passwords
      */
     public function testALegacyHashLogsInOverHttpIsUpgradedOnceAndLogsInAgain(string $typed, string $legacyHash, bool $onlyLegacyVerifies): void
@@ -121,6 +124,7 @@ final class PasswordCompatibilityTest extends PrivateSiteTestCase
         $this->assertSame(0, $count);
     }
 
+    /** The hash stored for the member "ada". */
     private function storedHash(): string
     {
         $hash = $this->runInSite('return \Idno\Entities\User::getByHandle("ada")->password;');

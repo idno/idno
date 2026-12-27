@@ -12,10 +12,14 @@ use Idno\Translation\SheetCsv;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
+/**
+ * The commands that export the translation strings of the core and of a plugin to a review sheet and import the reviewed sheet back, over a small project of their own.
+ */
 final class TranslationsSheetCommandsTest extends TestCase
 {
     private string $root;
 
+    /** Makes a temporary project with a core string catalogue (.pot) and one plugin's, each holding a few strings. */
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/idno-sheet-cmd-' . bin2hex(random_bytes(6));
@@ -27,6 +31,7 @@ final class TranslationsSheetCommandsTest extends TestCase
         file_put_contents($this->root . '/IdnoPlugins/Foo/languages/foo.pot', $header . "#: ./Foo.php:1\nmsgid \"Cancel\"\nmsgstr \"\"\n");
     }
 
+    /** Deletes the temporary project. */
     protected function tearDown(): void
     {
         $remove = static function (string $path) use (&$remove): void {

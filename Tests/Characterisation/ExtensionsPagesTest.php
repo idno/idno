@@ -18,11 +18,13 @@ final class ExtensionsPagesTest extends PermalinkSiteCase
 
     private const THEME = 'ZzExtensionTheme';
 
+    /** Says the site needs no posts of Bob's content types, so it is seeded faster. */
     protected function seedsOwnedPosts(): bool
     {
         return false;
     }
 
+    /** Makes a plugin and a theme in the checkout's code root for the test to switch on and off. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -36,6 +38,7 @@ final class ExtensionsPagesTest extends PermalinkSiteCase
         file_put_contents($theme . '/theme.ini', "[Theme description]\nname = 'Zz extension theme'\nversion = '1.0'\nauthor = 'Test'\nauthor_url = 'https://theme.example/'\ndescription = 'A theme the tests choose.'\n");
     }
 
+    /** Removes the plugin and the theme the test made, even when the parent's tear down fails. */
     protected function tearDown(): void
     {
         try {
@@ -45,11 +48,13 @@ final class ExtensionsPagesTest extends PermalinkSiteCase
         }
     }
 
+    /** The checkout's root directory, where the site's plugins and themes are looked for. */
     private static function root(): string
     {
         return dirname(__DIR__, 2);
     }
 
+    /** Deletes the files and directories of the test's plugin and theme, if they exist. */
     private static function removeFixtures(): void
     {
         foreach ([self::root() . '/IdnoPlugins/' . self::PLUGIN, self::root() . '/Themes/' . self::THEME] as $directory) {
@@ -78,7 +83,11 @@ final class ExtensionsPagesTest extends PermalinkSiteCase
         return (string) ($document['theme'] ?? '');
     }
 
-    /** @param array<string, mixed> $fields */
+    /**
+     * Posts a form of the page at the path as the viewer, with the viewer's form token, and returns the answer.
+     *
+     * @param array<string, mixed> $fields The form fields to send, by name, besides the form token.
+     */
     private function post(string $path, array $fields, string $viewer = 'admin'): SiteResponse
     {
         return $this->site()->request('POST', $path, $this->asViewer($viewer), ['__bTk' => $this->tokenOf($viewer)] + $fields);

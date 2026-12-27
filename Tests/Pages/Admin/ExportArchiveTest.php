@@ -40,6 +40,7 @@ namespace Tests\Pages\Admin {
         /// IDs of the files the tests stored
         private $files = [];
 
+        /** Makes an administrator and a member, and pins the file storage directory name in the saved configuration so the web server and this process agree. */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
@@ -55,6 +56,7 @@ namespace Tests\Pages\Admin {
             Idno::site()->config()->save();
         }
 
+        /** Deletes the two users and their cookie files, and removes the pinned directory name from the saved configuration. */
         public static function tearDownAfterClass(): void
         {
             foreach ([static::$admin, static::$member] as $user) {
@@ -76,6 +78,7 @@ namespace Tests\Pages\Admin {
             parent::tearDownAfterClass();
         }
 
+        /** Deletes the files the test stored and clears the export and test settings it saved in the configuration. */
         protected function tearDown(): void
         {
             foreach ($this->files as $id) {
@@ -356,6 +359,13 @@ namespace Tests\Pages\Admin {
         // Helpers
         // -----------------------------------------------------------------
 
+        /**
+         * Saves a user with a unique handle that starts with the prefix and the shared test password.
+         *
+         * @param string $prefix The start of the user's handle.
+         * @param bool $admin Whether the user is made a site administrator.
+         * @return User The saved user.
+         */
         private static function createUser($prefix, $admin)
         {
             $user = new User();
@@ -371,6 +381,11 @@ namespace Tests\Pages\Admin {
             return $user;
         }
 
+        /**
+         * Writes the archive contents to a temporary file.
+         *
+         * @return string The path of the file.
+         */
         private function archiveOnDisk()
         {
             $path = tempnam(sys_get_temp_dir(), 'idno-export-test-');
@@ -381,6 +396,8 @@ namespace Tests\Pages\Admin {
 
         /**
          * Store an archive as the export does (marked as restricted to administrators), and have the site remember it
+         *
+         * @return string The id of the stored file.
          */
         private function storeArchive()
         {
@@ -400,6 +417,11 @@ namespace Tests\Pages\Admin {
             return $id;
         }
 
+        /**
+         * Asserts that the answer carries no header that lets a shared cache keep it.
+         *
+         * @param array $result The answer of request(): its 'headers' are checked.
+         */
         private function assertNotCacheable(array $result)
         {
             $this->assertDoesNotMatchRegularExpression('/^Cache-Control:.*public/mi', $result['headers'], 'The answer must not be marked as cacheable by anyone.');
@@ -414,7 +436,7 @@ namespace Tests\Pages\Admin {
          *
          * @param  string    $path    Path below the site's address
          * @param  User|null $user    The user whose browser makes the request, if any
-         * @param  string[]  $headers
+         * @param  string[]  $headers Extra request header lines, each `Name: value`.
          * @return array 'status', 'headers' and 'body'
          */
         private function request($path, $user = null, array $headers = [])
@@ -427,6 +449,16 @@ namespace Tests\Pages\Admin {
             return $this->send('GET', $path, null, $headers, $cookies);
         }
 
+        /**
+         * Make a request over HTTP to the site and read the answer.
+         *
+         * @param string $method The HTTP method.
+         * @param string $path Path below the site's address.
+         * @param array|null $body Form fields to post, or null to send no body.
+         * @param string[] $headers Extra request header lines, each `Name: value`.
+         * @param string|null $cookies The cookie file of the browser making the request, or null for a visitor.
+         * @return array 'status', 'headers' and 'body'
+         */
         private function send($method, $path, $body, array $headers, $cookies)
         {
             $curl = curl_init(Idno::site()->config()->getDisplayURL() . $path);

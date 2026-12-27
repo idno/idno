@@ -7,10 +7,13 @@ namespace Tests\Unit\Portability;
 use Idno\Portability\SettingsRedactor;
 use PHPUnit\Framework\TestCase;
 
+/** Which setting names are taken for secrets (whose values are redacted), and that a session's form token is removed at any depth. */
 final class SettingsRedactorTest extends TestCase
 {
     /**
-     * @return array<string, array{string}>
+     * Setting names that are secrets: one case each.
+     *
+     * @return array<string, array{string}> The name, by name
      */
     public static function secrets(): array
     {
@@ -20,7 +23,9 @@ final class SettingsRedactorTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Setting names that are not secrets, some of which hold a word of a secret's name: one case each.
+     *
+     * @return array<string, array{string}> The name, by name
      */
     public static function notSecrets(): array
     {
@@ -30,6 +35,8 @@ final class SettingsRedactorTest extends TestCase
     }
 
     /**
+     * A name that looks like a secret is taken for one.
+     *
      * @dataProvider secrets
      */
     public function testASecretKeyIsRecognised(string $key): void
@@ -38,6 +45,8 @@ final class SettingsRedactorTest extends TestCase
     }
 
     /**
+     * A name that is not a secret is not taken for one.
+     *
      * @dataProvider notSecrets
      */
     public function testAnOrdinaryKeyIsLeftAlone(string $key): void

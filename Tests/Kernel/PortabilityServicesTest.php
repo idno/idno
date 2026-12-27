@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 final class PortabilityServicesTest extends TestCase
 {
     /**
-     * @return array<string, array{class-string}>
+     * @return array<string, array{class-string}> The class of each import and export service the container wires, by its own name.
      */
     public static function services(): array
     {
@@ -33,6 +33,8 @@ final class PortabilityServicesTest extends TestCase
     }
 
     /**
+     * Checks the container builds an instance of the class.
+     *
      * @dataProvider services
      */
     public function testTheContainerBuildsTheService(string $class): void

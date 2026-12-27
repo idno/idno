@@ -25,11 +25,13 @@ final class DeleteDraftFederationTest extends AsyncSiteTestCase
         return $uuids;
     }
 
+    /** Find the post whose body contains the given text, as stored, and give its uuid (an empty string when there is none). */
     private function uuidOf(string $body): string
     {
         return (string) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); foreach (\IdnoPlugins\Status\Status::get([], [], 50) ?: [] as $s) { if (str_contains((string) $s->body, ' . $this->literal($body) . ')) { return $s->getUUID(); } } return "";');
     }
 
+    /** Delete a post by posting to its address with the logged-in member's cookie and a form token read from their settings page. */
     private function deleteThroughItsAddress(string $cookie, string $uuid): void
     {
         $form = $this->site()->request('GET', 'account/settings/', ['Cookie' => $cookie]);

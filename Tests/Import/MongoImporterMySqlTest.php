@@ -15,16 +15,19 @@ use Tests\Storage\PrivateDatabase;
  */
 final class MongoImporterMySqlTest extends MongoImporterContract
 {
+    /** A private database on the rig's MySQL or MariaDB server, with no tables. */
     protected function target(): Connection
     {
         return PrivateDatabase::mysql('mongoimport', migrate: false);
     }
 
+    /** Remove the private database. */
     protected function dropTarget(Connection $connection): void
     {
         PrivateDatabase::drop($connection);
     }
 
+    /** Pairs of addresses that differ in their bytes and that the server's collation treats as equal: in case, and ß against ss. */
     protected function equatedUuids(): array
     {
         // utf8mb4_unicode_520_ci: case, and ß with ss.
@@ -34,6 +37,7 @@ final class MongoImporterMySqlTest extends MongoImporterContract
         ];
     }
 
+    /** A depth of nesting the server's JSON functions refuse but that json_encode() still writes. */
     protected function tooDeep(): int
     {
         // Beyond what the server's JSON functions accept (MySQL 8: 100 levels, MariaDB 10.6: 31), and

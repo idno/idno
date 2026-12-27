@@ -18,6 +18,7 @@ final class PostDeletePagesAccessTest extends PermalinkSiteCase
 {
     use MailsAlerts;
 
+    /** Gives the site an administrator's address to mail alerts to, so a test can tell that nothing was mailed. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -41,11 +42,13 @@ final class PostDeletePagesAccessTest extends PermalinkSiteCase
         'static page' => ['/staticpages/delete/', '00000000000040008000000000000023'],
     ];
 
+    /** Whether a record with the id is stored among the site's entities. */
     private function stored(string $id): bool
     {
         return $this->runInSite('return \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById(\'entities\', ' . $this->literal($id) . ') !== null;') === true;
     }
 
+    /** The API key of the member Carol. */
     private function carolsKey(): string
     {
         $key = $this->runInSite('return \Idno\Entities\User::getByHandle(\'carol\')->getAPIkey();');

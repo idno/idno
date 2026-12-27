@@ -21,7 +21,9 @@ final class TokenAgreementTest extends PrivateSiteTestCase
     private const CALLERS = ['anonymous', 'member', 'admin', 'member-signed', 'admin-signed', 'admin-session-member-signed'];
 
     /**
-     * @return array<string, array{string}>
+     * The callers of the authentication matrix, one case each.
+     *
+     * @return array<string, array{string}> the caller's name, keyed by the same name
      */
     public static function callers(): array
     {
@@ -29,6 +31,8 @@ final class TokenAgreementTest extends PrivateSiteTestCase
     }
 
     /**
+     * Security and the legacy session name the same user and the same role for the caller.
+     *
      * @dataProvider callers
      */
     public function testSecurityAndTheSessionAgreeForEveryCaller(string $caller): void

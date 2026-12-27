@@ -21,6 +21,7 @@ final class CheckinMapTest extends PrivateSiteTestCase
         return parent::siteEnvironment() + ['IDNO_TEST_TRANSLATIONS' => json_encode(['qaa' => ['© %s contributors' => 'QAA-CONTRIBUTORS-OF %s']], JSON_THROW_ON_ERROR)];
     }
 
+    /** Publishes a check-in as the member "ada" with the given form fields overriding the defaults; returns the new post's path on the site. */
     private function checkIn(array $fields = []): string
     {
         $this->cookie = $this->registerUser('ada');
@@ -32,11 +33,13 @@ final class CheckinMapTest extends PrivateSiteTestCase
         return ltrim(substr((string) $answer->header('Location'), strlen($this->baseUrl())), '/');
     }
 
+    /** Sets one site configuration value, in the running site, and saves it. */
     private function setting(string $name, string $value): void
     {
         $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->' . $name . ' = ' . $this->literal($value) . '; $config->save();');
     }
 
+    /** Fetches a page of the site as a visitor who is not signed in. */
     private function visitor(string $path): SiteResponse
     {
         return $this->site()->request('GET', $path);

@@ -17,6 +17,7 @@ final class QueuedPortabilityTest extends AsyncSiteTestCase
 {
     private string $cookie = '';
 
+    /** Signs in the first user (the administrator), sets the site's sender address, and empties the mail log. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -37,7 +38,9 @@ final class QueuedPortabilityTest extends AsyncSiteTestCase
     }
 
     /**
-     * @param array{0: string, 1: string} $file
+     * Posts a file to the import page as the administrator, as a browser form upload.
+     *
+     * @param array{0: string, 1: string} $file The upload's file name, then its contents.
      */
     private function postImport(string $type, array $file): \Tests\Characterisation\SiteResponse
     {
@@ -52,6 +55,7 @@ final class QueuedPortabilityTest extends AsyncSiteTestCase
         return $this->site()->request('POST', 'admin/import/', ['Cookie' => $this->cookie, 'Content-Type' => 'multipart/form-data; boundary=' . $boundary], $body);
     }
 
+    /** Asks the site to generate the export, as the administrator. */
     private function postGenerate(): \Tests\Characterisation\SiteResponse
     {
         // The export page has no form while an export runs: the token is taken from the import page's.
@@ -71,6 +75,7 @@ final class QueuedPortabilityTest extends AsyncSiteTestCase
         return $titles;
     }
 
+    /** Reads a file of the test's `fixtures` folder. */
     private function fixture(string $name): string
     {
         return (string) file_get_contents(__DIR__ . '/fixtures/' . $name);

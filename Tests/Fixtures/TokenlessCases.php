@@ -24,6 +24,15 @@ final class TokenlessCases
     /** The message the `message` case adds to the session of the request. */
     public const MESSAGE = 'A message of the exempt page';
 
+    /**
+     * Answer the request as its `case` input says.
+     *
+     * @param PageContext  $page     The request of the page
+     * @param PageRenderer $renderer Draws the page and builds the redirect
+     * @param bool|null    $granted  Whether the security layer lets the request in as a member; left out of the answer when null
+     *
+     * @return Response A page, an error or a redirect for a named case; otherwise JSON of who made the request, how, and the form token
+     */
     public static function answer(PageContext $page, PageRenderer $renderer, ?bool $granted = null): Response
     {
         $session = Idno::site()->session();

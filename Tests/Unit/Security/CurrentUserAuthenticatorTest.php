@@ -12,15 +12,19 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 
+/** How the authenticator takes the current user from its source: no user is not supported, and the user is used as the passport's user without a lookup. */
 final class CurrentUserAuthenticatorTest extends TestCase
 {
+    /** A source of the current user that gives this user (or none) and counts how often it is asked. */
     private function source(?SessionUser $user, int &$calls = 0): CurrentUserSource
     {
         return new class($user, $calls) implements CurrentUserSource {
+            /** Keeps the user to give and the counter to add to. */
             public function __construct(private readonly ?SessionUser $user, private int &$calls)
             {
             }
 
+            /** Counts the call and gives the user. */
             public function current(Request $request): ?SessionUser
             {
                 ++$this->calls;
@@ -80,6 +84,7 @@ final class CurrentUserAuthenticatorTest extends TestCase
         $this->assertNull($authenticator->onAuthenticationSuccess($request, $token, 'main'));
     }
 
+    /** A passport that holds this user as already verified. */
     private function passport(SessionUser $user): \Symfony\Component\Security\Http\Authenticator\Passport\Passport
     {
         return new \Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport(

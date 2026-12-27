@@ -33,6 +33,9 @@ final class UploadsDeniedTest extends TestCase
 
     private string $root;
 
+    /**
+     * Takes the project's root as the place the configuration files are read from.
+     */
     protected function setUp(): void
     {
         $this->root = dirname(__DIR__, 3);
@@ -62,7 +65,10 @@ final class UploadsDeniedTest extends TestCase
     /**
      * The deny rules of a configuration, as PHP regular expressions applied to a request path that starts with `/`.
      *
-     * @return list<string>
+     * @param string $kind The kind of web server configuration: apache, nginx, caddy or router
+     * @param string $text The configuration's text
+     *
+     * @return list<string> One regular expression for each rule that refuses a path, with the `i` flag where the rule ignores letter case
      */
     private function denyRules(string $kind, string $text): array
     {
@@ -110,6 +116,9 @@ final class UploadsDeniedTest extends TestCase
         return $rules;
     }
 
+    /**
+     * Tells whether any of the rules refuses the request path.
+     */
     private function refused(array $rules, string $path): bool
     {
         foreach ($rules as $rule) {
@@ -165,8 +174,13 @@ final class UploadsDeniedTest extends TestCase
     }
 
     /**
+     * Finds the location nginx picks for a path: an exact match, else the longest prefix that stops regular expressions (`^~`), else the first
+     * matching regular expression, else the longest prefix.
+     *
      * @param list<array{modifier: string, pattern: string, deny: bool}> $locations in the file's order
-     * @return array{modifier: string, pattern: string, deny: bool}|null
+     * @param string $path The request path, starting with `/`
+     *
+     * @return array{modifier: string, pattern: string, deny: bool}|null The location chosen; null when none matches
      */
     private static function nginxLocation(array $locations, string $path): ?array
     {

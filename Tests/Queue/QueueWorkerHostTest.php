@@ -21,11 +21,17 @@ final class QueueWorkerHostTest extends AsyncSiteTestCase
         $this->assertSame($this->baseUrl(), $inWorker['feed']);
     }
 
+    /**
+     * The domains of the site records stored.
+     *
+     * @return list<string> the domain of each stored site record, up to twenty
+     */
     private function sites(): array
     {
         return $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); $sites = \Idno\Core\Site::get([], [], 20); return array_map(static fn ($s) => $s->domain, $sites);');
     }
 
+    /** Stores a site record with the given domain. */
     private function addSite(string $domain): void
     {
         $this->runInSite('\\Idno\\Core\\Idno::site()->db()->setIgnoreAccess(true); $s = new \\Idno\\Core\\Site(); $s->domain = ' . $this->literal($domain) . '; $s->save(true); return true;');

@@ -23,6 +23,7 @@ class DraftAccessTest extends \Tests\IdnoTestCase
     /// The user who was logged in before the test started
     private $previousUser;
 
+    /** Creates the member who is neither the owner of the test entities nor an administrator. */
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -37,6 +38,7 @@ class DraftAccessTest extends \Tests\IdnoTestCase
         self::$otherUser = $user;
     }
 
+    /** Deletes the other member again. */
     public static function tearDownAfterClass(): void
     {
         if (self::$otherUser) {
@@ -46,11 +48,13 @@ class DraftAccessTest extends \Tests\IdnoTestCase
         parent::tearDownAfterClass();
     }
 
+    /** Remembers who was logged in, to put them back afterwards. */
     public function setUp(): void
     {
         $this->previousUser = Idno::site()->session()->currentUser();
     }
 
+    /** Deletes the entities the test made, as an administrator, and logs the earlier user back on. */
     public function tearDown(): void
     {
         $this->swapUser($this->admin());
@@ -66,7 +70,7 @@ class DraftAccessTest extends \Tests\IdnoTestCase
      *
      * @param string $access 'PUBLIC', or 'OWNER' for the owner's UUID
      * @param string $status 'draft' or 'published'
-     * @return Status
+     * @return Status the saved entity, which is deleted after the test
      */
     private function createEntity($access, $status)
     {
@@ -118,6 +122,12 @@ class DraftAccessTest extends \Tests\IdnoTestCase
         ];
     }
 
+    /**
+     * Asserts that every kind of lookup finds the entity for the current user.
+     *
+     * @param Entity $entity The entity that must be found.
+     * @param string $who Who is looking, for the failure messages.
+     */
     private function assertFindable(Entity $entity, $who)
     {
         foreach ($this->lookups($entity) as $label => $found) {
@@ -126,6 +136,12 @@ class DraftAccessTest extends \Tests\IdnoTestCase
         }
     }
 
+    /**
+     * Asserts that no kind of lookup finds the entity for the current user.
+     *
+     * @param Entity $entity The entity that must stay hidden.
+     * @param string $who Who is looking, for the failure messages.
+     */
     private function assertNotFindable(Entity $entity, $who)
     {
         foreach ($this->lookups($entity) as $label => $found) {

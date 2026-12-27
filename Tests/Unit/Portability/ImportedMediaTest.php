@@ -17,6 +17,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 use Symfony\Contracts\HttpClient\ResponseStreamInterface;
 
+/** Fetching media for an import: which addresses are fetched (one host and its subdomains, by plain http or https on the default ports), the size limit, and that anything that is not an image of an allowed kind, or that redirects to a private address, is discarded. */
 final class ImportedMediaTest extends TestCase
 {
     private const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII=';
@@ -29,12 +30,14 @@ final class ImportedMediaTest extends TestCase
     /** @var list<string> */
     private array $logged = [];
 
+    /** Makes a private temporary directory for the downloaded files. */
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-media-' . bin2hex(random_bytes(6));
         mkdir($this->directory, 0700);
     }
 
+    /** Deletes the files the test left in its temporary directory, and the directory. */
     protected function tearDown(): void
     {
         foreach (glob($this->directory . '/*') ?: [] as $file) {
@@ -43,13 +46,16 @@ final class ImportedMediaTest extends TestCase
         rmdir($this->directory);
     }
 
+    /** The bytes of the one-pixel PNG the tests serve. */
     private function png(): string
     {
         return (string) base64_decode(self::PNG, true);
     }
 
     /**
-     * @param callable(string, string): MockResponse|null $respond
+     * Builds the media fetcher over a mock client that records its requests, logging to `logged`.
+     *
+     * @param callable(string, string): MockResponse|null $respond Makes the answer to a request from its method and address; null answers with the PNG.
      */
     private function media(?callable $respond = null, int $limit = 10 * 1024 * 1024, ?HttpClientInterface $client = null, ?int &$fetched = null): ImportedMedia
     {
@@ -64,6 +70,11 @@ final class ImportedMediaTest extends TestCase
             {
             }
 
+            /**
+             * Keeps each log line as its level and message.
+             *
+             * @param mixed $level The severity of the line, as a string such as `warning`.
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->lines[] = $level . ': ' . $message;
@@ -93,7 +104,9 @@ final class ImportedMediaTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Addresses the fetcher takes.
+     *
+     * @return array<string, array{string}> Each case's name, then the address.
      */
     public static function accepted(): array
     {
@@ -109,7 +122,9 @@ final class ImportedMediaTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Addresses the fetcher refuses without a request.
+     *
+     * @return array<string, array{string}> Each case's name, then the address.
      */
     public static function refused(): array
     {
@@ -134,6 +149,8 @@ final class ImportedMediaTest extends TestCase
     }
 
     /**
+     * The fetcher accepts each address of the `accepted` cases.
+     *
      * @dataProvider accepted
      */
     public function testTheAddressesItAccepts(string $url): void
@@ -142,6 +159,8 @@ final class ImportedMediaTest extends TestCase
     }
 
     /**
+     * Each address of the `refused` cases is not fetched.
+     *
      * @dataProvider refused
      */
     public function testAnotherHostIsNotFetched(string $url): void
@@ -174,20 +193,24 @@ final class ImportedMediaTest extends TestCase
         });
         // The site's remote client refuses private addresses; the allowed host's own address is given, so that no name is looked up.
         $remote = new class(HttpClientFactory::createRemote($mock)) implements HttpClientInterface {
+            /** Wraps the site's remote client. */
             public function __construct(private readonly HttpClientInterface $inner)
             {
             }
 
+            /** Sends the request through the wrapped client, with the allowed host's address given so no name is looked up. */
             public function request(string $method, string $url, array $options = []): ResponseInterface
             {
                 return $this->inner->request($method, $url, $options + ['resolve' => ['a.wordpress.com' => '93.184.216.34']]);
             }
 
+            /** Passes the streaming on to the wrapped client. */
             public function stream(ResponseInterface|iterable $responses, ?float $timeout = null): ResponseStreamInterface
             {
                 return $this->inner->stream($responses, $timeout);
             }
 
+            /** Passes the options on to the wrapped client. */
             public function withOptions(array $options): static
             {
                 return new static($this->inner->withOptions($options));
@@ -231,7 +254,9 @@ final class ImportedMediaTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Bodies that are not an image of an allowed kind.
+     *
+     * @return array<string, array{string}> Each case's name, then the body served under an image address.
      */
     public static function notImages(): array
     {
@@ -245,6 +270,8 @@ final class ImportedMediaTest extends TestCase
     }
 
     /**
+     * A body that is not an image of an allowed kind is discarded, and no file is kept.
+     *
      * @dataProvider notImages
      */
     public function testAFileThatIsNotAnImageOfAnAllowedKindIsDiscarded(string $body): void

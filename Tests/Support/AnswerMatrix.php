@@ -26,17 +26,20 @@ trait AnswerMatrix
     /**
      * The cells, each with its `key` (`<form> <path> as <caller>`).
      *
-     * @return list<array<string, string>>
+     * @return list<array<string, string>> The cells to ask, each with its `key` and whatever the class needs to ask it.
      */
     abstract protected function matrixCells(): array;
 
     /**
      * Asks one cell and gives its line.
      *
-     * @param array<string, string> $cell
+     * @param array<string, string> $cell One of the cells matrixCells() gave.
+     *
+     * @return string The line for the table, as matrixLine() builds it.
      */
     abstract protected function matrixAnswer(array $cell): string;
 
+    /** The path of the text file that holds the table. */
     abstract protected static function matrixFixture(): string;
 
     /** The first line of the table, a comment that names the test. */
@@ -102,10 +105,10 @@ trait AnswerMatrix
     /**
      * Each field a cell answers differently from its line, each cell with no line and each line no cell uses.
      *
-     * @param array<string, string> $table
-     * @param array<string, string> $answers
+     * @param array<string, string> $table The lines of the stored table, by key.
+     * @param array<string, string> $answers The lines the cells answered now, by key.
      *
-     * @return list<string>
+     * @return list<string> One sentence for each difference; empty when the answers match the table.
      */
     private static function matrixDifferences(array $table, array $answers): array
     {
@@ -130,7 +133,11 @@ trait AnswerMatrix
         return $differences;
     }
 
-    /** @return array<string, string> */
+    /**
+     * Splits a line of the table into its `status`, `type` and `location` fields, by name.
+     *
+     * @return array<string, string> The value of each field, by field name.
+     */
     private static function matrixFields(string $line): array
     {
         $fields = [];

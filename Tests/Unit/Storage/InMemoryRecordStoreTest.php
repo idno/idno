@@ -42,6 +42,7 @@ final class InMemoryRecordStoreTest extends RecordStoreContract
 
     private FixedRecordDefaults $defaults;
 
+    /** Make a store with fixed record defaults. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -49,41 +50,49 @@ final class InMemoryRecordStoreTest extends RecordStoreContract
         $this->store = new InMemoryRecordStore($this->defaults);
     }
 
+    /** The store under test. */
     protected function store(): RecordStore
     {
         return $this->store;
     }
 
+    /** Whether the store is private to the test: true. */
     protected function ownsPrivateDatabase(): bool
     {
         return true;
     }
 
+    /** Whether a long search term matches inside a longer word: true, as the store matches substrings. */
     protected function expectLongSearchTermToMatchSubstring(): bool
     {
         return true;
     }
 
+    /** Whether accents are ignored in a comparison: false, upper-case folding keeps them. */
     protected function expectAccentsToBeIgnored(): bool
     {
         return false;
     }
 
+    /** Whether trailing spaces are ignored in a comparison: false, every character counts. */
     protected function expectTrailingSpacesToBeIgnored(): bool
     {
         return false;
     }
 
+    /** Whether text sorts folded to upper case: true. */
     protected function expectTextToSortFoldedToUpperCase(): bool
     {
         return true;
     }
 
+    /** Whether a boolean-mode search is expected: false, there is no full-text index. */
     protected function expectBooleanModeSearch(): bool
     {
         return false;
     }
 
+    /** The collections the store serves: entities, reader, site and config. */
     protected function collections(): array
     {
         return ['entities', 'reader', 'site', 'config'];
@@ -92,15 +101,18 @@ final class InMemoryRecordStoreTest extends RecordStoreContract
     // ------------------------------------------------ specific to this implementation
 
     /**
-     * @param array<string, mixed> $fields
+     * A record with these fields, an id of its own unless the fields give one, and a creation time.
      *
-     * @return array<string, mixed>
+     * @param array<string, mixed> $fields The fields of the record
+     *
+     * @return array<string, mixed> The fields with the `_id` and `created` that the fields did not give
      */
     private function rec(array $fields): array
     {
         return $fields + ['_id' => 'id-' . count($fields) . bin2hex(random_bytes(4)), 'created' => 1686700000];
     }
 
+    /** The ids of the records the criteria find in the entities collection, newest first. */
     private function ids2(Criteria $criteria): array
     {
         return array_map(static fn (array $r): string => $r['_id'], $this->store->find('entities', $criteria, 100, 0));

@@ -25,53 +25,65 @@ use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 
+/** A site page controller with the default methods: answers `page`. */
 #[SitePage('Fixture\ListenerPage')]
 final class ListenerPageController
 {
+    /** Answers a response with the body `page`. */
     public function page(): Response
     {
         return new Response('page');
     }
 }
 
+/** A site page controller that takes GET and POST (so its lifecycle checks the form token): answers `posted`. */
 #[SitePage('Fixture\ListenerPostPage', methods: ['GET', 'POST'])]
 final class ListenerPostController
 {
+    /** Answers a response with the body `posted`. */
     public function page(): Response
     {
         return new Response('posted');
     }
 }
 
+/** A site page controller that takes GET and POST and declares that something else replaces the form token. */
 #[SitePage('Fixture\ExemptPage', methods: ['GET', 'POST'], formTokenReplacedBy: 'a test')]
 final class ListenerExemptController
 {
+    /** Answers a response with the body `exempt`. */
     public function page(): Response
     {
         return new Response('exempt');
     }
 }
 
+/** A site page controller whose page fails with a type error naming its `name` argument. */
 #[SitePage('Fixture\ErrorPage')]
 final class ListenerErrorController
 {
+    /** Throws a type error, to test what the listener does with an exception. */
     public function page(Request $request, string $name = 'x'): Response
     {
         throw new \TypeError('Failed for ' . $name);
     }
 }
 
+/** A site page controller that is a Markdown permalink: its last address parameter may end in `.md`. */
 #[SitePage('Fixture\MarkdownPage', markdownPermalink: true)]
 final class ListenerMarkdownController
 {
+    /** Answers a response with the body `markdown`. */
     public function page(): Response
     {
         return new Response('markdown');
     }
 }
 
+/** A controller that is no site page, which the listener must leave alone. */
 final class ListenerPlainController
 {
+    /** Answers a response with the body `plain`. */
     public function plain(): Response
     {
         return new Response('plain');
@@ -95,11 +107,13 @@ final class RecordingLifecycle implements PageLifecycle
     /** @var array<string, \Throwable> a failure to throw from a method, by its name */
     public array $failures = [];
 
+    /** Records that the stateless request began. */
     public function beginStatelessRequest(PageContext $context): void
     {
         $this->calls[] = 'beginStatelessRequest';
     }
 
+    /** Remembers the context, records the call and throws the failure set for `begin`, if any. */
     public function begin(PageContext $context): void
     {
         $this->context = $context;
@@ -107,6 +121,7 @@ final class RecordingLifecycle implements PageLifecycle
         $this->failAt('begin');
     }
 
+    /** Throws the failure the test set for the method, if there is one. */
     private function failAt(string $method): void
     {
         if (isset($this->failures[$method])) {
@@ -114,6 +129,7 @@ final class RecordingLifecycle implements PageLifecycle
         }
     }
 
+    /** Records the call (and throws a set failure) and answers the `refusesApi` field. */
     public function refusesApiRequest(PageContext $context): bool
     {
         $this->calls[] = 'refusesApiRequest';
@@ -122,6 +138,7 @@ final class RecordingLifecycle implements PageLifecycle
         return $this->refusesApi;
     }
 
+    /** Records the call (and throws a set failure) and answers the `mayView` field. */
     public function mayView(PageContext $context): bool
     {
         $this->calls[] = 'mayView';
@@ -130,22 +147,26 @@ final class RecordingLifecycle implements PageLifecycle
         return $this->mayView;
     }
 
+    /** Records the call and throws the failure set for `enter`, if any. */
     public function enter(PageContext $context): void
     {
         $this->calls[] = 'enter';
         $this->failAt('enter');
     }
 
+    /** Records the call. */
     public function detectTemplateType(PageContext $context): void
     {
         $this->calls[] = 'detectTemplateType';
     }
 
+    /** Two fixed headers the lifecycle adds to every page. */
     public function standardHeaders(): array
     {
         return ['X-Standard-One' => 'one', 'X-Standard-Two' => 'two'];
     }
 
+    /** Records that an exception was reported. */
     public function reportException(\Throwable $e): void
     {
         $this->calls[] = 'reportException';
@@ -162,20 +183,24 @@ final class PageRequestListenerTest extends TestCase
 
     private int $fetched = 0;
 
+    /** Makes a new recording lifecycle and resets the count of times the lifecycle was fetched. */
     protected function setUp(): void
     {
         $this->lifecycle = new RecordingLifecycle();
         $this->fetched = 0;
     }
 
+    /** The listener under test, with a kernel that says whether the legacy application is booted and a lifecycle fetcher that counts and gives the recording lifecycle. */
     private function listener(bool $legacyBooted = true): PageRequestListener
     {
         $kernel = new class('test', true, false, $legacyBooted) extends Kernel {
+            /** Takes the kernel's arguments and whether the legacy application counts as booted. */
             public function __construct(string $environment, bool $debug, bool $bootLegacy, private readonly bool $legacyIsBooted)
             {
                 parent::__construct($environment, $debug, $bootLegacy);
             }
 
+            /** Whether the legacy application counts as booted, as the test said. */
             public function legacyBooted(): bool
             {
                 return $this->legacyIsBooted;
@@ -192,6 +217,7 @@ final class PageRequestListenerTest extends TestCase
         );
     }
 
+    /** A controller event of the type (the main request by default) for the controller's method. */
     private function controllerEvent(Request $request, object $controller, string $method, int $type = HttpKernelInterface::MAIN_REQUEST): ControllerEvent
     {
         return new ControllerEvent($this->createMock(HttpKernelInterface::class), [$controller, $method], $request, $type);
@@ -485,6 +511,7 @@ final class PageRequestListenerTest extends TestCase
         $this->assertFalse(PageContext::has($request));
     }
 
+    /** An exception event of the type (the main request by default) for the exception. */
     private function exceptionEvent(Request $request, \Throwable $e, int $type = HttpKernelInterface::MAIN_REQUEST): ExceptionEvent
     {
         return new ExceptionEvent($this->createMock(HttpKernelInterface::class), $request, $type, $e);
@@ -708,6 +735,7 @@ final class PageRequestListenerTest extends TestCase
         $this->assertTrue($event->isAllowingCustomResponseCode());
     }
 
+    /** A controller arguments event of the type (the main request by default) for the controller's `page` method with the arguments. */
     private function argumentsEvent(Request $request, object $controller, array $arguments, int $type = HttpKernelInterface::MAIN_REQUEST): ControllerArgumentsEvent
     {
         $kernel = $this->createMock(HttpKernelInterface::class);
@@ -736,6 +764,7 @@ final class PageRequestListenerTest extends TestCase
     public function testAnExceptionOfASitePageControllerIsNotWrapped(): void
     {
         $controller = new class {
+            /** Throws, to test what the listener does with an exception of a controller that is no site page. */
             public function page(): Response
             {
                 throw new \RuntimeException('Plain');
@@ -842,6 +871,8 @@ final class PageRequestListenerTest extends TestCase
     }
 
     /**
+     * Checks the `.md` suffix comes off the last route parameter (in the request and in its route parameters) when there is one to take off, and that the page context records that Markdown was asked; a POST keeps the suffix and gets no page context.
+     *
      * @dataProvider markdownRequests
      */
     public function testAMarkdownPermalinkPageTakesTheSuffixOffItsLastParameter(string $method, array $parameters, string $after, bool $asked): void

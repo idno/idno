@@ -13,6 +13,13 @@ use PHPUnit\Framework\TestCase;
 final class ProfileCardsTest extends TestCase
 {
     /** @return array<string, mixed> */
+    /**
+     * A parsed h-card with a name and some profile addresses.
+     *
+     * @param string $name The person's name.
+     * @param string ...$urls The addresses of the person's profiles.
+     * @return array<string, mixed> The card as the microformats parser gives it.
+     */
     private static function card(string $name, string ...$urls): array
     {
         return ['type' => ['h-card'], 'properties' => ['name' => [$name], 'url' => $urls]];

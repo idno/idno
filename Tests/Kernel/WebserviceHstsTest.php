@@ -16,12 +16,14 @@ final class WebserviceHstsTest extends \Tests\IdnoTestCase
 {
     private const HOSTS = ['a.hsts-test.invalid', 'b.hsts-test.invalid'];
 
+    /** Forgets any HSTS state the test hosts have in the cache. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->forget();
     }
 
+    /** Puts back the real HTTP client and forgets the HSTS state the test stored. */
     protected function tearDown(): void
     {
         Webservice::useClient(null);
@@ -32,6 +34,7 @@ final class WebserviceHstsTest extends \Tests\IdnoTestCase
     /** The keys an IP-literal host could leave (a failing test would pin the rig's own address to https). */
     private const IP_KEYS = ['127.0.0.1', '::1', '[::1]', '2001:db8::1', '[2001:db8::1]'];
 
+    /** Removes the cached HSTS state of the test hosts and of the IP-literal keys. */
     private function forget(): void
     {
         foreach ([...self::HOSTS, ...self::IP_KEYS] as $host) {
@@ -40,7 +43,9 @@ final class WebserviceHstsTest extends \Tests\IdnoTestCase
     }
 
     /**
-     * @param list<MockResponse> $responses
+     * Makes the client answer with these responses in turn, and with an empty 200 when they run out.
+     *
+     * @param list<MockResponse> $responses the answers, in the order the requests are made
      */
     private function answer(array $responses): void
     {
@@ -49,11 +54,13 @@ final class WebserviceHstsTest extends \Tests\IdnoTestCase
         }));
     }
 
+    /** Whether the cache holds HSTS state for the host. */
     private function known(string $host): bool
     {
         return Idno::site()->cache()->load($host) !== null;
     }
 
+    /** Stores one-year HSTS state for the host, as if it had sent the header. */
     private function remember(string $host): void
     {
         Idno::site()->cache()->store($host, serialize(['stored_ts' => time(), 'max-age' => 31536000, 'includeSubDomains' => false]));
@@ -152,6 +159,8 @@ final class WebserviceHstsTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * Fetches the URL with a client that answers 200 to everything and records what it was asked for.
+     *
      * @return list<string> the URLs the client was asked for
      */
     private function requestedBy(string $url): array

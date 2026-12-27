@@ -16,11 +16,13 @@ namespace Tests\Characterisation {
 
         private const OUTBOX_HEADERS = ['Accept' => 'application/activity+json'];
 
+        /** A unique marker text with the given prefix, so a response can be searched for it. */
         private function marker(string $prefix): string
         {
             return $prefix . '-' . uniqid();
         }
 
+        /** The body of a fixture post: filler words, then the marker, so the marker stays out of the post's slug. */
         private function body(string $marker): string
         {
             return 'one two three four five six seven eight nine ten ' . $marker;

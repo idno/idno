@@ -33,6 +33,7 @@ final class RegistrationPagesTest extends TestCase
 
     private ExactDrawer $drawer;
 
+    /** Makes the registrations double, the recording messages and the drawer that the page uses. */
     protected function setUp(): void
     {
         $this->site = new RegistrationsDouble();
@@ -40,6 +41,7 @@ final class RegistrationPagesTest extends TestCase
         $this->drawer = new ExactDrawer();
     }
 
+    /** The registration pages, drawn by the test's drawer with an English translation that returns text as given. */
     private function pages(): RegistrationPages
     {
         $translation = new class implements TemplateTranslation {
@@ -49,11 +51,13 @@ final class RegistrationPagesTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale of the stand-in translation: always en_US. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Returns the text unchanged. */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -63,13 +67,17 @@ final class RegistrationPagesTest extends TestCase
         return new RegistrationPages(new PageRenderer($this->drawer, $translation, $this->drawer), $this->site, $this->messages, new FixedAddresses(), $translation);
     }
 
-    /** @param array<string, mixed> $fields */
+    /**
+     * A POST of the registration form with the fields, as the page's context.
+     *
+     * @param array<string, mixed> $fields The form fields the request carries, by name.
+     */
     private static function post(array $fields): PageContext
     {
         return new PageContext(Request::create('/account/register', 'POST', $fields), new SitePage('Idno\Pages\Account\Register', accountPage: true, methods: ['GET', 'POST']));
     }
 
-    /** @return array<string, string> */
+    /** @return array<string, string> The fields of a valid registration, by name. */
     private static function valid(): array
     {
         return ['name' => 'Dana', 'handle' => 'dana', 'email' => 'dana@example.test', 'password' => 'a-long-passphrase', 'password2' => 'a-long-passphrase', 'code' => ''];
@@ -99,6 +107,7 @@ final class RegistrationPagesTest extends TestCase
     }
 }
 
+/** A drawer that records the templates, copies and pages it is asked to draw and draws the exact shell only; the shell is `<html>` around the body. */
 final class ExactDrawer implements PageDrawer, ExactShellDrawer
 {
     /** @var list<array{0: string, 1: array<string, mixed>}> */
@@ -110,35 +119,42 @@ final class ExactDrawer implements PageDrawer, ExactShellDrawer
     /** @var list<array{0: array<string, mixed>, 1: int, 2: string}> */
     public array $pages = [];
 
+    /** The template type: always the web page. */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /** Never an API request. */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /** Does nothing: no session is open. */
     public function finishSession(): void
     {
     }
 
+    /** Gives no trace of a forward. */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /** The site's address: always `https://example.com/`. */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /** Returns the address unchanged. */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /** Records the template and its variables and draws its name in brackets. */
     public function drawTemplate(string $name, array $vars): string
     {
         $this->templates[] = [$name, $vars];
@@ -146,11 +162,13 @@ final class ExactDrawer implements PageDrawer, ExactShellDrawer
         return '[' . $name . ']';
     }
 
+    /** Refuses: the registration page is drawn in the exact shell. */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         throw new \LogicException('The registration page is drawn in the exact shell.');
     }
 
+    /** Records the variables, status and shell it was asked for and draws the page body inside `<html>`. */
     public function drawPageInExactShell(array $vars, int $status, string $shell): DrawnPage
     {
         $this->pages[] = [$vars, $status, $shell];
@@ -158,6 +176,7 @@ final class ExactDrawer implements PageDrawer, ExactShellDrawer
         return new DrawnPage('<html>' . ($vars['body'] ?? '') . '</html>', []);
     }
 
+    /** Records the template and its variables, as a copy, and draws its name in brackets. */
     public function drawTemplateOnACopy(string $name, array $vars): string
     {
         $this->copies[] = [$name, $vars];
@@ -166,6 +185,7 @@ final class ExactDrawer implements PageDrawer, ExactShellDrawer
     }
 }
 
+/** A stand-in for the site's registration rules: it records the invitations checked and the accounts created, and says yes or no to each question as its public fields and fixed answers say. */
 final class RegistrationsDouble implements Registrations
 {
     public bool $hasAccounts = true;
@@ -180,26 +200,31 @@ final class RegistrationsDouble implements Registrations
     /** @var list<string> */
     public array $created = [];
 
+    /** Whether the site has accounts, as the `hasAccounts` field says. */
     public function siteHasAccounts(): bool
     {
         return $this->hasAccounts;
     }
 
+    /** No one is signed in. */
     public function signedInName(): ?string
     {
         return null;
     }
 
+    /** Whether registration is open, as the `open` field says. */
     public function isOpen(): bool
     {
         return $this->open;
     }
 
+    /** Always yes. */
     public function canAddUsers(): bool
     {
         return true;
     }
 
+    /** Records the email and code checked and answers with the `invitation` field, or the invalid answer when it is null. */
     public function checkInvitation(string $email, string $code): RegistrationAdmission
     {
         $this->invitationsChecked[] = [$email, $code];
@@ -207,31 +232,37 @@ final class RegistrationsDouble implements Registrations
         return new RegistrationAdmission($this->invitation, $this->invitation === null ? RegistrationAdmission::INVALID : '');
     }
 
+    /** No address is blocked. */
     public function emailIsBlocked(string $email): bool
     {
         return false;
     }
 
+    /** No account exists for any address. */
     public function accountExistsForEmail(string $email): bool
     {
         return false;
     }
 
+    /** No handle is taken. */
     public function handleIsTaken(string $handle): bool
     {
         return false;
     }
 
+    /** A password is strong when it has seven or more characters. */
     public function passwordIsStrong(string $password): bool
     {
         return strlen($password) >= 7;
     }
 
+    /** Every form validates. */
     public function validates(array $fields): bool
     {
         return true;
     }
 
+    /** Records the handle and reports that the account could not be made. */
     public function create(string $email, string $handle, string $password, string $name, ?RegistrationInvitation $invitation): NewAccount
     {
         $this->created[] = $handle;
@@ -239,6 +270,7 @@ final class RegistrationsDouble implements Registrations
         return new NewAccount(NewAccount::FAILED);
     }
 
+    /** Does nothing. */
     public function logOn(User $user): void
     {
     }

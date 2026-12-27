@@ -12,7 +12,14 @@ namespace Tests\Templating;
 final class PageNormaliser
 {
     /**
+     * Replaces what differs from one run to the next in a drawn page (the site's address, ids, tokens, times) with fixed placeholders, so
+     * pages can be compared with a stored golden.
+     *
+     * @param string $body The drawn page
+     * @param string $baseUrl The site's address, which is written as `{site}` wherever it appears
      * @param bool $html whether the body is an HTML document: only then is the white space that touches a tag collapsed
+     *
+     * @return string The page with its run-specific values replaced
      */
     public static function normalise(string $body, string $baseUrl, bool $html = false): string
     {

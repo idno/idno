@@ -30,6 +30,7 @@ namespace IdnoPlugins\IndiePub\Tests {
 
         private $toDelete = [];
 
+        /** Creates the member the tests act as, with a token that may create and delete, and a cookie file for the test browser. */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
@@ -47,6 +48,7 @@ namespace IdnoPlugins\IndiePub\Tests {
             static::$cookies = tempnam(sys_get_temp_dir(), 'idno-micropub-test-');
         }
 
+        /** Deletes the member and the cookie file. */
         public static function tearDownAfterClass(): void
         {
             if (static::$member) {
@@ -59,6 +61,7 @@ namespace IdnoPlugins\IndiePub\Tests {
             parent::tearDownAfterClass();
         }
 
+        /** Skips the test unless the IndiePub and Status plugins are both enabled. */
         protected function setUp(): void
         {
             if (!Idno::site()->plugins()->get('IndiePub') || !Idno::site()->plugins()->get('Status')) {
@@ -66,6 +69,7 @@ namespace IdnoPlugins\IndiePub\Tests {
             }
         }
 
+        /** Deletes the statuses the member owns, including the ones the test made. */
         protected function tearDown(): void
         {
             $old = $this->swapUser(static::$member);
@@ -381,11 +385,21 @@ namespace IdnoPlugins\IndiePub\Tests {
         // Helpers
         // -----------------------------------------------------------------
 
+        /**
+         * A random text that no other post contains, to find a post by its body.
+         *
+         * @return string the marker text
+         */
         private function marker()
         {
             return 'micropubmarker' . md5(rand() . microtime(true));
         }
 
+        /**
+         * The statuses the member owns, whatever their access.
+         *
+         * @return array<int, \IdnoPlugins\Status\Status> the member's statuses, up to 100; empty when there are none
+         */
         private function statuses()
         {
             Idno::site()->db()->setIgnoreAccess(true);
@@ -395,6 +409,12 @@ namespace IdnoPlugins\IndiePub\Tests {
             return $statuses ?: [];
         }
 
+        /**
+         * Tells whether a status of the member has the marker text in its body.
+         *
+         * @param string $marker text to look for in the bodies of the member's statuses
+         * @return bool true when one of them contains the marker
+         */
         private function statusExists($marker)
         {
             foreach ($this->statuses() as $status) {
@@ -406,6 +426,11 @@ namespace IdnoPlugins\IndiePub\Tests {
             return false;
         }
 
+        /**
+         * Saves a public status for the member, with a marker as its body, and removes it when the test ends.
+         *
+         * @return \IdnoPlugins\Status\Status the saved status
+         */
         private function createStatus()
         {
             $old = $this->swapUser(static::$member);
@@ -474,6 +499,11 @@ namespace IdnoPlugins\IndiePub\Tests {
             return $fields;
         }
 
+        /**
+         * Tells whether the test's browser is signed in: whether the account settings page loads.
+         *
+         * @return bool true when that page answers 200
+         */
         private function isLoggedIn()
         {
             $result = $this->request('GET', 'account/settings/');

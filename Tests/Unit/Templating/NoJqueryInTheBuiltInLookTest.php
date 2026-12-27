@@ -74,7 +74,12 @@ final class NoJqueryInTheBuiltInLookTest extends TestCase
         }
     }
 
-    /** @return list<string> */
+    /**
+     * The jQuery calls in a piece of source, with comments left out.
+     *
+     * @param string $source The Twig, HTML or JavaScript text to search
+     * @return list<string> The calls found, trimmed; empty when there are none
+     */
     public static function calls(string $source): array
     {
         // Twig comments, HTML comments, and JavaScript comments say things in prose; only code counts.
@@ -130,6 +135,8 @@ final class NoJqueryInTheBuiltInLookTest extends TestCase
     }
 
     /**
+     * The pattern that finds jQuery calls matches each sample marked as jQuery and none of the others.
+     *
      * @dataProvider samples
      */
     public function testThePatternAndItsNearMisses(string $source, bool $isJquery): void
@@ -137,7 +144,12 @@ final class NoJqueryInTheBuiltInLookTest extends TestCase
         $this->assertSame($isJquery, self::calls($source) !== [], $source);
     }
 
-    /** @return array<string, string> relative path => path */
+    /**
+     * The files the built-in look draws: its Twig templates (core and plugins) and the few PHP and classic templates that make links.
+     *
+     * @param string $root The path of the repository
+     * @return array<string, string> relative path => path
+     */
     private function templates(string $root): array
     {
         $directories = [$root . '/templates/default'];

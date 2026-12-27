@@ -13,6 +13,7 @@ use PHPUnit\Framework\TestCase;
 /** The table the old router is given: a plugin's page in a site in a subdirectory is found under the subdirectory, and only the booted site's table is served. */
 final class LegacyDispatcherTest extends TestCase
 {
+    /** Builds a dispatcher for a site at the given address, over the given routes or an empty table. */
     private function dispatcher(string $url, ?PageHandler $routes = null): LegacyDispatcher
     {
         $config = new Config(new BootConfig([], false));

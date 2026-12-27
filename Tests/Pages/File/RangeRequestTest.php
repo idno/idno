@@ -23,6 +23,7 @@ namespace Tests\Pages\File {
         /// The ID of the stored file
         private static $fileId;
 
+        /** Stores a test file of known content in the file store, and pins the file store's host name directory so the web server finds it. */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
@@ -47,6 +48,7 @@ namespace Tests\Pages\File {
             );
         }
 
+        /** Deletes the stored file and puts the host name setting back. */
         public static function tearDownAfterClass(): void
         {
             if (self::$fileId && ($file = Idno::site()->filesystem()->findOne(self::$fileId))) {
@@ -62,6 +64,9 @@ namespace Tests\Pages\File {
 
         /**
          * Ask the site for the stored file, with a Range header.
+         *
+         * @param string $range The value of the Range header.
+         * @return array The web service's answer: the status in `response`, the raw headers in `header` and the body in `content`.
          */
         private function request($range)
         {
@@ -72,6 +77,10 @@ namespace Tests\Pages\File {
 
         /**
          * The values of one header in a response.
+         *
+         * @param array $result The web service's answer.
+         * @param string $name The header's name; matched in any letter case.
+         * @return list<string> The values of each header line of that name, empty if there is none.
          */
         private function headerValues($result, $name)
         {
@@ -82,6 +91,8 @@ namespace Tests\Pages\File {
 
         /**
          * Ranges that can be satisfied: the header, then the first and last byte to expect.
+         *
+         * @return array<string, array{0: string, 1: int, 2: int}> The cases by name: the Range header, then the first and last byte the answer holds.
          */
         public function satisfiableRanges()
         {
@@ -102,6 +113,8 @@ namespace Tests\Pages\File {
 
         /**
          * Headers that are not a single range of bytes, and are ignored.
+         *
+         * @return array<string, array{string}> The cases by name: the Range header.
          */
         public function ignoredRanges()
         {
@@ -116,6 +129,8 @@ namespace Tests\Pages\File {
 
         /**
          * Ranges that can't be satisfied.
+         *
+         * @return array<string, array{string}> The cases by name: the Range header.
          */
         public function unsatisfiableRanges()
         {
@@ -128,7 +143,12 @@ namespace Tests\Pages\File {
         }
 
         /**
+         * Checks the answer is 206 with the bytes asked for.
+         *
          * @dataProvider satisfiableRanges
+         * @param string $range The Range header sent.
+         * @param int $first The first byte the answer must hold.
+         * @param int $last The last byte the answer must hold.
          */
         public function testRangeIsServed($range, $first, $last)
         {
@@ -143,7 +163,10 @@ namespace Tests\Pages\File {
         }
 
         /**
+         * Checks the whole file is served with a 200.
+         *
          * @dataProvider ignoredRanges
+         * @param string $range The Range header sent.
          */
         public function testWholeFileIsServedWhenRangeIsIgnored($range)
         {
@@ -156,7 +179,10 @@ namespace Tests\Pages\File {
         }
 
         /**
+         * Checks the answer is 416 with no body.
+         *
          * @dataProvider unsatisfiableRanges
+         * @param string $range The Range header sent.
          */
         public function testUnsatisfiableRangeIsRefused($range)
         {

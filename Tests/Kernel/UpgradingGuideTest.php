@@ -15,6 +15,7 @@ final class UpgradingGuideTest extends TestCase
 {
     private string $directory = '';
 
+    /** Makes a directory of templates for the guide's examples and adds it to the template cascade. */
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-guide-' . bin2hex(random_bytes(6));
@@ -22,6 +23,7 @@ final class UpgradingGuideTest extends TestCase
         \Idno\Core\Bonita\Main::additionalPath($this->directory);
     }
 
+    /** Removes the example templates and their directory. */
     protected function tearDown(): void
     {
         foreach (glob($this->directory . '/templates/default/guideexample/*') ?: [] as $file) {
@@ -59,6 +61,7 @@ final class UpgradingGuideTest extends TestCase
         return rtrim(implode("\n", $block)) . "\n";
     }
 
+    /** Folds white space and drops the space between tags, so two markups can be compared. */
     private function squash(string $html): string
     {
         return trim((string) preg_replace('~\s+~', ' ', (string) preg_replace('~>\s+<~', '><', $html)));

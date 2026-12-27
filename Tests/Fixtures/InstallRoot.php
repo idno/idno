@@ -17,6 +17,7 @@ use Idno\Install\InstallPaths;
  */
 final class InstallRoot
 {
+    /** The directory the test site installs into: the one named by IDNO_TEST_INSTALL_ROOT if it exists, otherwise the project directory. */
     public static function root(string $projectDir): string
     {
         $root = $_SERVER['IDNO_TEST_INSTALL_ROOT'] ?? getenv('IDNO_TEST_INSTALL_ROOT');
@@ -24,11 +25,13 @@ final class InstallRoot
         return is_string($root) && $root !== '' && is_dir($root) ? $root : $projectDir;
     }
 
+    /** The boot configuration read from the install root. */
     public static function bootConfig(string $projectDir): BootConfig
     {
         return (new LegacyConfigLoader())->load(self::root($projectDir), $_SERVER, $_ENV);
     }
 
+    /** The paths an installation writes to, under the install root. */
     public static function paths(string $projectDir): InstallPaths
     {
         return new InstallPaths(self::root($projectDir));

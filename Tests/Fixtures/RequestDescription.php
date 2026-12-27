@@ -14,7 +14,10 @@ use Symfony\Component\HttpFoundation\Request;
 final class RequestDescription
 {
     /**
-     * @return array{method: string, query: array<string, mixed>, headers: array<string, string>, content_type: ?string, body: string, fields: array<string, mixed>, files: list<array{field: string, name: string, type: string, size: int, sha256: string}>}
+     * Describe a request: its method, query, headers, content type, body (base64), form fields and uploaded files.
+     *
+     * @param Request $request the request to describe
+     * @return array{method: string, query: array<string, mixed>, headers: array<string, string>, content_type: ?string, body: string, fields: array<string, mixed>, files: list<array{field: string, name: string, type: string, size: int, sha256: string}>} what the request carried
      */
     public static function of(Request $request): array
     {
@@ -38,8 +41,11 @@ final class RequestDescription
     }
 
     /**
-     * @param array<array-key, mixed> $tree
-     * @param list<array{field: string, name: string, type: string, size: int, sha256: string}> $files
+     * Add each uploaded file found anywhere in a tree of uploads to the list, naming its field as PHP would (`a[b]`).
+     *
+     * @param array<array-key, mixed> $tree the uploads, as the request holds them: files, or arrays of them
+     * @param string $prefix the field name the tree sits under, empty at the top
+     * @param list<array{field: string, name: string, type: string, size: int, sha256: string}> $files the list the files are added to
      */
     private static function collectFiles(array $tree, string $prefix, array &$files): void
     {

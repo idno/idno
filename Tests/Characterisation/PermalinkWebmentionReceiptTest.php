@@ -11,6 +11,7 @@ namespace Tests\Characterisation;
  */
 final class PermalinkWebmentionReceiptTest extends PermalinkSiteCase
 {
+    /** Says the site needs none of Bob's posts of each content type and their notes, so it is seeded faster. */
     protected function seedsOwnedPosts(): bool
     {
         return false;
@@ -19,7 +20,11 @@ final class PermalinkWebmentionReceiptTest extends PermalinkSiteCase
     /**
      * What the page makes of a webmention to a target path from a source: an annotation of the kind the source's markup says.
      *
-     * @return array{result: bool, stored: mixed}
+     * @param string      $targetPath The path of the post that is the target of the mention.
+     * @param string      $sourceKind `self` when the source is the target's own page, otherwise a reply from another site.
+     * @param string|null $storedId   The id of the record whose annotations are read back afterwards, or null to read none.
+     *
+     * @return array{result: bool, stored: mixed} Whether the post took the mention, and the annotations stored on the record (times replaced by a marker).
      */
     private function mention(string $targetPath, string $sourceKind, ?string $storedId): array
     {
@@ -52,7 +57,13 @@ final class PermalinkWebmentionReceiptTest extends PermalinkSiteCase
         return $answer;
     }
 
-    /** @return list<array<string, mixed>> the replies a mention's answer says the post holds */
+    /**
+     * The replies stored on the post.
+     *
+     * @param array<string, mixed> $answer What `mention()` returned.
+     *
+     * @return list<array<string, mixed>> The replies the answer says the post holds.
+     */
     private static function replies(array $answer): array
     {
         return array_values((array) ($answer['stored']['reply'] ?? []));

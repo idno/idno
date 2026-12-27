@@ -2,6 +2,7 @@
 
 namespace Tests\Data;
 
+/** A remote user turned into a member keeps the same record id and its handle, title and email. */
 class MutateTest extends \Tests\IdnoTestCase
 {
 

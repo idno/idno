@@ -12,16 +12,29 @@ class TagOutputTest extends \Tests\IdnoTestCase
 {
     private $previousTemplateType;
 
+    /**
+     * Keeps the template type the site is using, to put back after the test.
+     */
     public function setUp(): void
     {
         $this->previousTemplateType = Idno::site()->template()->getTemplateType();
     }
 
+    /**
+     * Puts the site's template type back.
+     */
     public function tearDown(): void
     {
         Idno::site()->template()->setTemplateType($this->previousTemplateType);
     }
 
+    /**
+     * Draws the tag output template for some tags, in the given template type.
+     *
+     * @param mixed $tags The tags to draw: a string or a list that may hold anything a stored post could.
+     * @param string $type The template type to draw in, such as default or rss.
+     * @return string The drawn markup.
+     */
     private function draw(mixed $tags, string $type): string
     {
         $t = Idno::site()->template();
@@ -32,12 +45,22 @@ class TagOutputTest extends \Tests\IdnoTestCase
         return $html;
     }
 
+    /**
+     * The template types the feeds are drawn in.
+     *
+     * @return array<string, array{string}> Each case is a template type: the default and the rss chain.
+     */
     public static function looks(): array
     {
         return ['Idno 2026' => ['default'], 'classic, through the rss chain' => ['rss']];
     }
 
     /** @dataProvider looks */
+    /**
+     * Tags that carry markup are drawn as text, in each template type.
+     *
+     * @dataProvider looks
+     */
     public function testTheFeedPrintsATagAsText(string $type): void
     {
         $canary = '"><x-canary a="1">x</x-canary><b>';

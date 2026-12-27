@@ -47,6 +47,9 @@ final class JsonSqliteRecordStoreTest extends RecordStoreContract
 
     private JsonRecordStore $store;
 
+    /**
+     * Opens a new in-memory SQLite database with the schema migrated, and a store over it.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -54,17 +57,31 @@ final class JsonSqliteRecordStoreTest extends RecordStoreContract
         $this->store = $this->newStore(new IdentityTypeMap());
     }
 
+    /**
+     * Drops the database.
+     */
     protected function tearDown(): void
     {
         parent::tearDown();
         PrivateDatabase::drop($this->connection);
     }
 
+    /**
+     * Whether a quote in a field name can be found: asked of the database, since an older SQLite cannot name such a field in a JSON path.
+     *
+     * @return bool True when SQLite can read a field whose name has a quote in it.
+     */
     protected function expectAQuoteInAFieldNameToBeFound(): bool
     {
         return $this->connection->fetchOne('select json_extract(?, ?)', ['{"a\\"b":1}', '$."a\\"b"']) !== null;
     }
 
+    /**
+     * A store over the test database, with the type map given.
+     *
+     * @param TypeMap $types The map from an entity class to the type its records are stored under.
+     * @return JsonRecordStore The store.
+     */
     private function newStore(TypeMap $types): JsonRecordStore
     {
         return new JsonRecordStore(
@@ -79,56 +96,89 @@ final class JsonSqliteRecordStoreTest extends RecordStoreContract
         );
     }
 
+    /**
+     * The store the contract tests run against.
+     */
     protected function store(): RecordStore
     {
         return $this->store;
     }
 
+    /**
+     * The store owns its database, so the contract tests may empty it with deleteAll().
+     */
     protected function ownsPrivateDatabase(): bool
     {
         return true;
     }
 
+    /**
+     * There is no full-text index, so a long term's words are matched as substrings.
+     */
     protected function expectLongSearchTermToMatchSubstring(): bool
     {
         return true;
     }
 
+    /**
+     * SQLite's text comparison does not ignore accents.
+     */
     protected function expectAccentsToBeIgnored(): bool
     {
         return false;
     }
 
+    /**
+     * SQLite's text comparison does not treat an expansion (such as a ligature) as equal to its letters.
+     */
     protected function expectExpansionsToBeEqual(): bool
     {
         return false;
     }
 
+    /**
+     * SQLite's text comparison does not ignore trailing spaces.
+     */
     protected function expectTrailingSpacesToBeIgnored(): bool
     {
         return false;
     }
 
+    /**
+     * Text is compared folded to upper case by the less-than and greater-than operators.
+     */
     protected function expectTextToSortFoldedToUpperCase(): bool
     {
         return true;
     }
 
+    /**
+     * There is no full-text index, so boolean-mode search operators are not understood.
+     */
     protected function expectBooleanModeSearch(): bool
     {
         return false;
     }
 
+    /**
+     * SQLite's NOCASE folds the case of ASCII letters only, so other letters' case matters.
+     */
     protected function expectNonAsciiCaseToBeIgnored(): bool
     {
         return false;
     }
 
+    /**
+     * The store keeps `created` as a timestamp, so it is not compared in the time zone it was saved in.
+     */
     protected function expectCreatedToBeComparedInTheTimeZoneOfItsSave(): bool
     {
         return false;
     }
 
+    /**
+     * The collections of the schema, which the contract tests cover.
+     */
     protected function collections(): array
     {
         return ['entities', 'reader', 'site'];
@@ -172,11 +222,23 @@ final class JsonSqliteRecordStoreTest extends RecordStoreContract
     public function testEntitySubtypeQueriesGoThroughTheTypeMap(): void
     {
         $types = new class () implements TypeMap {
+            /**
+             * Maps two class names to one type and leaves any other class as it is.
+             *
+             * @param string $class The entity class.
+             * @return string The type its records are stored under.
+             */
             public function typeFor(string $class): string
             {
                 return $class === 'Tests\\Old' || $class === 'Tests\\New' ? 'thing' : $class;
             }
 
+            /**
+             * The types and classes a query for a class must match.
+             *
+             * @param string $class The entity class asked for.
+             * @return list<string> The type and class names to match.
+             */
             public function typesFor(string $class): array
             {
                 return $class === 'Tests\\New' ? ['thing', 'Tests\\New', 'Tests\\Old'] : [$class];
@@ -313,7 +375,9 @@ final class JsonSqliteRecordStoreTest extends RecordStoreContract
     }
 
     /**
-     * @return array<string, array{string}>
+     * The collections of the schema, one case each.
+     *
+     * @return array<string, array{string}> Each case is the collection's name.
      */
     public static function collectionsOfTheSchema(): array
     {
@@ -322,6 +386,8 @@ final class JsonSqliteRecordStoreTest extends RecordStoreContract
 
     /**
      * Records a (uuid u-a) and b (uuid u-b) in the collection.
+     *
+     * @param string $collection The collection to save the two records in.
      */
     private function twoRecords(string $collection): void
     {
@@ -332,7 +398,8 @@ final class JsonSqliteRecordStoreTest extends RecordStoreContract
     /**
      * The rows of the collection's table: `uuid id title`, by id.
      *
-     * @return list<string>
+     * @param string $collection The collection whose table is read.
+     * @return list<string> One string for each row.
      */
     private function rows(string $collection): array
     {

@@ -19,12 +19,14 @@ final class NativeSessionTest extends TestCase
 
     private int $port = 0;
 
+    /** Makes a temporary directory for the server's log and session files. */
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-native-session-' . bin2hex(random_bytes(6));
         mkdir($this->directory, 0700, true);
     }
 
+    /** Stops the web server, if one was started, and deletes the temporary directory. */
     protected function tearDown(): void
     {
         $this->server?->stop();
@@ -33,6 +35,8 @@ final class NativeSessionTest extends TestCase
     }
 
     /**
+     * Asks the test server to run one case on a session and returns the JSON it printed; the server is started on the first call.
+     *
      * @param array<string, string> $ini PHP settings of the server
      * @return array<string, mixed> what the case printed
      */

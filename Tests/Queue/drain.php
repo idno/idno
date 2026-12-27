@@ -45,15 +45,24 @@ $transport = new DoctrineTransport(
     new PhpSerializer(),
 );
 $bus = new MessageBus([new SendMessageMiddleware(new SendersLocator([Idno\Queue\QueuedEvent::class => ['idno']], new class ($transport) implements Psr\Container\ContainerInterface {
+    /**
+     * Keeps the transport every message is sent to.
+     */
     public function __construct(private readonly object $transport)
     {
     }
 
+    /**
+     * Gives the one transport for any queue name.
+     */
     public function get(string $id): object
     {
         return $this->transport;
     }
 
+    /**
+     * Says the transport is there for any name.
+     */
     public function has(string $id): bool
     {
         return true;

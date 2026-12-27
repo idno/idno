@@ -13,6 +13,7 @@ use Tests\Support\PrivateSiteTestCase;
  */
 final class InvitationLinkAddressTest extends PrivateSiteTestCase
 {
+    /** Configures the site's address as https, whatever scheme the test requests use. */
     protected function configuredScheme(): string
     {
         return 'https';

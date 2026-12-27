@@ -44,6 +44,7 @@ final class SitePageDrawingTest extends PrivateSiteTestCase
 
     protected const SHARED_SITE = true;
 
+    /** Enable the Legacy pages plugin, then add ada (an administrator), bob (whose address the site blocks) and bea, with their API keys already made. */
     protected function seedSharedSite(): void
     {
         // (the legacy pages the controller's pages are held to are served by the Legacy pages plugin)
@@ -59,6 +60,7 @@ final class SitePageDrawingTest extends PrivateSiteTestCase
         }
     }
 
+    /** Sign ada in. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -66,7 +68,13 @@ final class SitePageDrawingTest extends PrivateSiteTestCase
     }
 
     /**
-     * @param array<string, string> $headers
+     * Ask a test page of one area of the site.
+     *
+     * @param string                $page    The page's name under the area's directory (`draw-legacy`, `draw-new`)
+     * @param string                $area    Which directory the page is in: a key of AREAS (`plain`, `admin`, `account`)
+     * @param string                $query   The query string to send, without the `?` (empty for none)
+     * @param array<string, string> $headers Request headers to send, by name
+     * @param string                $method  The HTTP method
      */
     private function get(string $page, string $area, string $query, array $headers, string $method = 'GET'): SiteResponse
     {
@@ -78,7 +86,7 @@ final class SitePageDrawingTest extends PrivateSiteTestCase
      * header in the order they were sent: HTTP gives no meaning to the order of different names, and PHP's own headers precede
      * the response's) and the body, normalised.
      *
-     * @return array{status: int, headers: array<string, string>, body: string}
+     * @return array{status: int, headers: array<string, string>, body: string} The status, the compared headers by name, and the normalised body
      */
     private function observed(SiteResponse $response, string $area, string $page, bool $html, bool $head = false): array
     {
@@ -139,7 +147,12 @@ final class SitePageDrawingTest extends PrivateSiteTestCase
     }
 
     /**
-     * @param array<string, string> $headers
+     * Ask the legacy page and the controller's page the same thing and assert that the two answers are the same.
+     *
+     * @param string                $query   The query string to send, without the `?`
+     * @param array<string, string> $headers Request headers to send, by name
+     * @param string                $area    Which directory the pages are in: a key of AREAS
+     * @param string                $method  The HTTP method
      */
     private function assertTheSamePage(string $query, array $headers = [], string $area = 'plain', string $method = 'GET'): SiteResponse
     {
@@ -590,7 +603,7 @@ final class SitePageDrawingTest extends PrivateSiteTestCase
      * What the site logged since `$before` was read: the lines of its own log, without the web server's own (a connection accepted and
      * closed) and the warning every request of a site with no asynchronous queue writes.
      *
-     * @return list<string>
+     * @return list<string> The log lines added since then, in order; empty when there are none
      */
     private function loggedSince(string $before): array
     {
@@ -829,7 +842,9 @@ final class SitePageDrawingTest extends PrivateSiteTestCase
     }
 
     /**
-     * @return array{status: int, headers: array<string, string>, body: string}
+     * What `observed()` gives for an answer, with the address of the given client made the same.
+     *
+     * @return array{status: int, headers: array<string, string>, body: string} The status, the compared headers by name, and the normalised body
      */
     private function observedBy(SiteClient $client, SiteResponse $response, string $page, bool $html): array
     {
@@ -845,9 +860,9 @@ final class SitePageDrawingTest extends PrivateSiteTestCase
      * An observation of a legacy 500 answer as it would be at another server error status (the page says its status in a `meta` and in
      * the `exception` of the JSON shells).
      *
-     * @param array{status: int, headers: array<string, string>, body: string} $observed
+     * @param array{status: int, headers: array<string, string>, body: string} $observed The observation of the 500 answer
      *
-     * @return array{status: int, headers: array<string, string>, body: string}
+     * @return array{status: int, headers: array<string, string>, body: string} The same observation with the new status and its meta line
      */
     private function atStatus(array $observed, int $status): array
     {

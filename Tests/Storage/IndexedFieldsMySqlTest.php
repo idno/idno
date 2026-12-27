@@ -28,6 +28,7 @@ final class IndexedFieldsMySqlTest extends IndexedFieldsContract
     /** @var array<int, Connection> the private databases' own connections, by the recording connection's object id */
     private array $owners = [];
 
+    /** Makes a private MySQL database and opens a connection to it that records its statements through the recorder. */
     protected function newConnection(StatementRecorder $recorder): Connection
     {
         $owner = PrivateDatabase::mysql('indexed_fields');
@@ -37,6 +38,7 @@ final class IndexedFieldsMySqlTest extends IndexedFieldsContract
         return $connection;
     }
 
+    /** Closes the connection and drops the private database it belongs to. */
     protected function dropConnection(Connection $connection): void
     {
         $connection->close();
@@ -47,11 +49,13 @@ final class IndexedFieldsMySqlTest extends IndexedFieldsContract
         }
     }
 
+    /** The MySQL dialect. */
     protected function newDialect(Connection $connection): Dialect
     {
         return new MySqlDialect();
     }
 
+    /** The index length the database reports for a field declared with this length: on MySQL, the declared length. */
     protected function expectedLength(int $declared): ?int
     {
         return $declared;
@@ -247,9 +251,11 @@ final class IndexedFieldsMySqlTest extends IndexedFieldsContract
     /**
      * Runs the query through the store, then EXPLAINs the statement the store sent.
      *
-     * @param array<string, mixed> $query
+     * @param string               $name     What the query is for, named in failure messages.
+     * @param array<string, mixed> $query    The query in the legacy array form.
+     * @param int                  $expected How many records the query must find.
      *
-     * @return array{array<string, mixed>, string} the plan's one row, and a description for failure messages
+     * @return array{array<string, mixed>, string} The plan's one row, and a description for failure messages.
      */
     private function explain(string $name, array $query, int $expected): array
     {

@@ -45,6 +45,7 @@ final class AccountPagesTest extends TestCase
     /** The page of the last `tools()` call, for what the service asked of it. */
     private ?PageContext $toolsPage = null;
 
+    /** Makes the form token, the member double, the recording messages and a throttle that never locks. */
     protected function setUp(): void
     {
         $storage = new SessionTokenStorage();
@@ -54,6 +55,7 @@ final class AccountPagesTest extends TestCase
         $this->throttle = new LoginThrottle(new ArrayAdapter(), static fn (): int => 0);
     }
 
+    /** The account pages over the doubles, drawing with the fixed drawer. */
     private function pages(): AccountPages
     {
         $translation = new class implements TemplateTranslation {
@@ -63,11 +65,13 @@ final class AccountPagesTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale of the English rule. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** The text itself, with the values put in when there are any. */
             public function translate(string $text, array $subs = []): string
             {
                 return $subs === [] ? $text : vsprintf($text, $subs);
@@ -87,7 +91,11 @@ final class AccountPagesTest extends TestCase
         );
     }
 
-    /** @param array<string, mixed> $fields */
+    /**
+     * Posts the account settings form with the fields.
+     *
+     * @param array<string, mixed> $fields the form fields by name
+     */
     private function save(array $fields): \Symfony\Component\HttpFoundation\Response
     {
         $page = new PageContext(Request::create('/account/settings/', 'POST', $fields), new SitePage('Idno\Pages\Account\Settings', accountPage: true, methods: ['POST']));
@@ -95,6 +103,7 @@ final class AccountPagesTest extends TestCase
         return $this->pages()->saveSettings($page);
     }
 
+    /** How many error messages the page has shown. */
     private function errors(): int
     {
         return count(array_filter($this->messages->messages, static fn (array $m): bool => $m[1] === 'alert-danger'));
@@ -292,7 +301,11 @@ final class AccountPagesTest extends TestCase
         $this->assertSame([['name' => '', 'handle' => '', 'email' => '', 'password' => '', 'timezone' => '']], $this->site->applied);
     }
 
-    /** @param array<string, string> $query */
+    /**
+     * Asks the tools page for its content, as a script (an XMLHttpRequest) unless told otherwise.
+     *
+     * @param array<string, string> $query the query values of the request
+     */
     private function tools(array $query, bool $script = true): \Symfony\Component\HttpFoundation\Response
     {
         $server = $script ? ['HTTP_X_REQUESTED_WITH' => 'XMLHttpRequest'] : [];
@@ -349,58 +362,70 @@ final class AccountPagesTest extends TestCase
     }
 }
 
+/** A page drawer that stands in for the site's: pages come out as a bare shell holding the body, templates as their name in brackets. */
 final class AccountDrawer implements PageDrawer, ExactShellDrawer
 {
+    /** The template type of an ordinary page. */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /** Never an API request. */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /** Does nothing. */
     public function finishSession(): void
     {
     }
 
+    /** Never has a trace to forward. */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /** A fixed site address. */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /** The address, unchanged. */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /** The template's name in brackets. */
     public function drawTemplate(string $name, array $vars): string
     {
         return '[' . $name . ']';
     }
 
+    /** A bare page holding the body variable. */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         return new DrawnPage('<html>' . ($vars['body'] ?? '') . '</html>', []);
     }
 
+    /** Draws as drawPage() does. */
     public function drawPageInExactShell(array $vars, int $status, string $shell): DrawnPage
     {
         return $this->drawPage($vars, $status, $shell);
     }
 
+    /** The template's name in brackets. */
     public function drawTemplateOnACopy(string $name, array $vars): string
     {
         return '[' . $name . ']';
     }
 }
 
+/** The member's account operations, with a fixed member, a known current password and counters for what the pages asked of it. */
 final class MemberSettingsDouble implements MemberSettings
 {
     public const PASSWORD = 'the-made-up-current-password';
@@ -425,31 +450,37 @@ final class MemberSettingsDouble implements MemberSettings
 
     private User $member;
 
+    /** Makes a member record without running its constructor. */
     public function __construct()
     {
         $this->member = (new \ReflectionClass(User::class))->newInstanceWithoutConstructor();
     }
 
+    /** The one member. */
     public function currentMember(): User
     {
         return $this->member;
     }
 
+    /** A fixed account address for Bob. */
     public function accountId(User $member): string
     {
         return 'https://example.com/view/bob';
     }
 
+    /** Bob's email address. */
     public function emailOf(User $member): string
     {
         return 'bob@example.com';
     }
 
+    /** Bob's handle. */
     public function handleOf(User $member): string
     {
         return 'bob';
     }
 
+    /** Counts the check; true only for the made-up current password. */
     public function checkPassword(User $member, #[\SensitiveParameter] string $password): bool
     {
         $this->passwordsChecked++;
@@ -457,6 +488,7 @@ final class MemberSettingsDouble implements MemberSettings
         return $password === self::PASSWORD;
     }
 
+    /** Whether the address is in the list of taken ones. */
     public function emailTaken(string $email): bool
     {
         return in_array($email, $this->taken, true);
@@ -465,21 +497,25 @@ final class MemberSettingsDouble implements MemberSettings
     /** @var list<string> */
     public array $unusableHandles = [];
 
+    /** Whether the handle is not in the list of unusable ones. */
     public function handleIsUsable(string $handle): bool
     {
         return !in_array($handle, $this->unusableHandles, true);
     }
 
+    /** The strength the test set. */
     public function passwordIsStrong(#[\SensitiveParameter] string $password): bool
     {
         return $this->strong;
     }
 
+    /** Records the values the page applied to the member. */
     public function apply(User $member, string $name, string $handle, string $email, #[\SensitiveParameter] string $password, string $timezone): void
     {
         $this->applied[] = ['name' => $name, 'handle' => $handle, 'email' => $email, 'password' => $password, 'timezone' => $timezone];
     }
 
+    /** Counts the request and gives the made-up API key. */
     public function apiKeyForToolsPage(User $member): string
     {
         $this->keysGiven++;
@@ -487,11 +523,13 @@ final class MemberSettingsDouble implements MemberSettings
         return self::KEY;
     }
 
+    /** Counts the revocation. */
     public function revokeApiKey(User $member): void
     {
         $this->revoked++;
     }
 
+    /** Counts the save and succeeds. */
     public function save(User $member): bool
     {
         $this->saves++;

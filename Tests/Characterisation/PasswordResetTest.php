@@ -39,11 +39,17 @@ final class PasswordResetTest extends SignInSiteCase
         return hash('sha256', $code);
     }
 
+    /**
+     * Says this test needs none of Bob's posts, so its site is seeded faster.
+     */
     protected function seedsOwnedPosts(): bool
     {
         return false;
     }
 
+    /**
+     * Seeds the shared site, adds Erin and Frank, and gives the site a sender address, a mail host, a title and a blocked address.
+     */
     private function seedReset(): void
     {
         $this->seedSharedSite();
@@ -93,7 +99,11 @@ final class PasswordResetTest extends SignInSiteCase
         $this->mailSent();
     }
 
-    /** @return array{code: string, hasCode: bool} what the site stores of an account's recovery code */
+    /**
+     * Reads what the site stores of an account's recovery code.
+     *
+     * @return array{code: string, hasCode: bool} the stored value of the code, and whether the account has a current one
+     */
     private function recoveryOf(string $handle): array
     {
         $found = $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); $u = \Idno\Entities\User::getByHandle(' . $this->literal($handle) . '); return ["code" => (string) $u->password_recovery_code, "hasCode" => (bool) $u->getPasswordRecoveryCode()];');
@@ -130,8 +140,10 @@ final class PasswordResetTest extends SignInSiteCase
     /**
      * A POST as a visitor's browser makes it (or in the session of the `cookie` given).
      *
-     * @param array<string, mixed> $fields
-     * @param array{headers?: array<string, string>, token?: bool, cookie?: string, referer?: false} $options
+     * @param string $path The page to post to, relative to the site's address.
+     * @param array<string, mixed> $fields The form fields to send.
+     * @param array{headers?: array<string, string>, token?: bool, cookie?: string, referer?: false} $options `headers` are sent too; `token` false leaves the
+     *        form token out; `cookie` is the session to post in (a fresh visitor's otherwise); `referer` false leaves the Referer out.
      */
     private function post(string $path, array $fields, array $options = []): SiteResponse
     {
@@ -159,8 +171,8 @@ final class PasswordResetTest extends SignInSiteCase
     /**
      * The fields of a reset of Bob's password with the given changes.
      *
-     * @param array<string, mixed> $changed
-     * @return array<string, mixed>
+     * @param array<string, mixed> $changed Fields to replace in, or add to, the valid reset.
+     * @return array<string, mixed> The form fields to post.
      */
     private static function reset(array $changed = []): array
     {

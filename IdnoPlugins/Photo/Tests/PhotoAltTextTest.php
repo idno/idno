@@ -20,12 +20,14 @@ final class PhotoAltTextTest extends \Tests\IdnoTestCase
     /** @var list<string> */
     private array $temporary = [];
 
+    /** Signs in as an administrator and remembers the current page so tearDown can put it back. */
     protected function setUp(): void
     {
         $this->previousPage = Idno::site()->currentPage();
         $this->swapUser($this->admin());
     }
 
+    /** Restores the current page, deletes the temporary picture files and discards queued session messages. */
     protected function tearDown(): void
     {
         Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Legacy\BarePage());

@@ -27,6 +27,10 @@ final class ModerationTest extends AsyncSiteTestCase
         return $found;
     }
 
+    /**
+     * Finds the id of the stored status whose body contains the text.
+     * Inside the site, ignoring access. Empty when none matches.
+     */
     private function idOfPost(string $body): string
     {
         return (string) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); foreach (\IdnoPlugins\Status\Status::get([], [], 50) ?: [] as $s) { if (str_contains((string) $s->body, ' . $this->literal($body) . ')) { return $s->getID(); } } return "";');
@@ -42,6 +46,9 @@ final class ModerationTest extends AsyncSiteTestCase
         ));
     }
 
+    /**
+     * Runs the queue worker once, so the queued deliveries are handled.
+     */
     private function drainQueue(): void
     {
         $this->runWorkerOnce();

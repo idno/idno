@@ -16,12 +16,14 @@ final class InstalledPluginsTest extends TestCase
 {
     private string $root = '';
 
+    /** Makes an empty temporary directory to hold the test's project. */
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/idno-installed-' . bin2hex(random_bytes(6));
         mkdir($this->root);
     }
 
+    /** Removes the temporary directory and everything in it. */
     protected function tearDown(): void
     {
         if (!is_dir($this->root)) {
@@ -36,6 +38,12 @@ final class InstalledPluginsTest extends TestCase
         rmdir($this->root);
     }
 
+    /**
+     * Makes a plugin directory holding a `Main.php`.
+     *
+     * @param string $directory The directory to make.
+     * @return string The directory's real path.
+     */
     private function plugin(string $directory): string
     {
         mkdir($directory, 0777, true);
@@ -45,9 +53,11 @@ final class InstalledPluginsTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $values
+     * The plugins found under the test project, with a boot configuration made of the values.
      *
-     * @return array<string, InstalledPlugin>
+     * @param array<string, mixed> $values The boot configuration's values by name (the external plugin path, the plugins loaded directly).
+     *
+     * @return array<string, InstalledPlugin> The plugins found, by name.
      */
     private function discover(array $values): array
     {

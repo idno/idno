@@ -44,6 +44,9 @@ final class StaticPagesHomepageMatrixTest extends PrivateSiteTestCase
     /** @var array<string, string> the session cookie of each viewer */
     private array $cookies = ['visitor' => ''];
 
+    /**
+     * Creates an administrator and two members, an access group, and one static page of each kind (public, members only, private, group, draft, forwarding, deleted, missing), and the stream note the others get.
+     */
     protected function seedSharedSite(): void
     {
         $this->addUser('ada', 'correct-horse-battery-9', null, true);
@@ -65,6 +68,9 @@ final class StaticPagesHomepageMatrixTest extends PrivateSiteTestCase
         $this->choose('');
     }
 
+    /**
+     * Logs each member in, keeping their session cookies.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -74,9 +80,11 @@ final class StaticPagesHomepageMatrixTest extends PrivateSiteTestCase
     }
 
     /**
-     * @param array<string, string> $headers
+     * Sends one request over a plain socket and reads the whole answer, so that a status or a header the web server sets itself is seen as it is.
      *
-     * @return array{status: int, headers: array<string, list<string>>, body: string}
+     * @param array<string, string> $headers Request headers to send, by name; Host is added when it is not given
+     *
+     * @return array{status: int, headers: array<string, list<string>>, body: string} The status, the headers by lower-case name (each with all its values) and the body
      */
     private function raw(string $base, string $method, string $target, array $headers = []): array
     {
@@ -111,6 +119,9 @@ final class StaticPagesHomepageMatrixTest extends PrivateSiteTestCase
         return ['status' => (int) ($status[1] ?? 0), 'headers' => $parsed, 'body' => $content];
     }
 
+    /**
+     * Puts back the home page choice and the settings the site started with, then ends the test.
+     */
     protected function tearDown(): void
     {
         if ($this->connection !== null) {
@@ -121,11 +132,17 @@ final class StaticPagesHomepageMatrixTest extends PrivateSiteTestCase
         parent::tearDown();
     }
 
+    /**
+     * Chooses the static page, by id, that is the home page; an empty string chooses none.
+     */
     private function choose(string $value): void
     {
         $this->runInSite('\Idno\Core\Idno::site()->config()->staticPages = ' . ($value === '' ? '[]' : '["homepage" => ' . $this->literal($value) . ']') . '; \Idno\Core\Idno::site()->config()->save(); return 1;');
     }
 
+    /**
+     * Makes a request to a site by viewer: with that viewer's session cookie, or none for the visitor.
+     */
     private function request(string $base, string $viewer, string $method, string $path = '/'): array
     {
         return $this->raw($base, $method, $path, $this->cookies[$viewer] !== '' ? ['Cookie' => $this->cookies[$viewer]] : []);
@@ -134,7 +151,7 @@ final class StaticPagesHomepageMatrixTest extends PrivateSiteTestCase
     /**
      * Who is shown the static page of each kind (the others get the stream; a page that forwards sends the others on).
      *
-     * @return array<string, list<string>>
+     * @return array<string, list<string>> The viewers allowed to read a page, by kind of page
      */
     private static function readers(): array
     {
@@ -157,7 +174,7 @@ final class StaticPagesHomepageMatrixTest extends PrivateSiteTestCase
      * viewers whose home page is also checked against the page's own address (where a plugin made the home route public and the address is not, a
      * visitor is shown a public page on the home page and refused at its address, a decision of its own: only the visitor is left out there).
      *
-     * @param list<string> $permalinkViewers
+     * @param list<string> $permalinkViewers The viewers whose home page is also compared with the page at its own address
      */
     private function assertEveryViewerGetsWhatHeMay(string $base, bool $visitorRefused, array $permalinkViewers = ['visitor', 'bob', 'carol', 'ada']): void
     {
@@ -229,6 +246,9 @@ final class StaticPagesHomepageMatrixTest extends PrivateSiteTestCase
         }
     }
 
+    /**
+     * Checks that neither the extra server's log nor the main one mentions a deprecation.
+     */
     private function assertNoDeprecation(string $base): void
     {
         $log = is_file($this->extraServerLog($base)) ? (string) file_get_contents($this->extraServerLog($base)) : '';
@@ -286,6 +306,9 @@ final class StaticPagesHomepageMatrixTest extends PrivateSiteTestCase
         }
     }
 
+    /**
+     * The id of the static page currently chosen as the home page, or an empty string when none is.
+     */
     private function setting(): string
     {
         return (string) $this->runInSite('return \Idno\Core\Idno::site()->plugins()->get("StaticPages")->getCurrentHomepageId() ?: "";');

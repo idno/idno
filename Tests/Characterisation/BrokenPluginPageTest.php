@@ -18,6 +18,7 @@ final class BrokenPluginPageTest extends PrivateSiteTestCase
 
     private const PASSWORD = 'correct-horse-battery-9';
 
+    /** Tells the test's site where to find the external fixture plugins. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
@@ -26,6 +27,7 @@ final class BrokenPluginPageTest extends PrivateSiteTestCase
     /** A plugin made in the checkout (whose plugins the page lists, with their plugin.ini) for one test. */
     private const LISTED = 'FixtureBrokenRow';
 
+    /** Removes the fixture plugins this test wrote, whether or not the parent tear-down succeeded. */
     protected function tearDown(): void
     {
         try {
@@ -36,11 +38,13 @@ final class BrokenPluginPageTest extends PrivateSiteTestCase
         }
     }
 
+    /** The directory in the checkout where the listed fixture plugin is written. */
     private static function listedPluginDirectory(): string
     {
         return dirname(__DIR__, 2) . '/IdnoPlugins/' . self::LISTED;
     }
 
+    /** Deletes the listed fixture plugin's files and directories, if they exist. */
     private static function removeListedPlugin(): void
     {
         $directory = self::listedPluginDirectory();

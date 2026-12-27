@@ -13,12 +13,14 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
+/** What the filesystem factory builds from the site's configuration: the local store, the S3 store, and the endpoint and timeout settings that reach the client. */
 final class FilesystemFactoryTest extends TestCase
 {
     private const ID = 'abcd0123456789abcdef0123456789ab';
 
     private ?string $tmp = null;
 
+    /** Removes the temporary directory a test made, if any. */
     protected function tearDown(): void
     {
         if ($this->tmp !== null && is_dir($this->tmp)) {
@@ -33,7 +35,11 @@ final class FilesystemFactoryTest extends TestCase
         }
     }
 
-    /** @return resource */
+    /**
+     * Opens a memory stream holding the bytes, rewound to the start.
+     *
+     * @return resource The readable stream.
+     */
     private function stream(string $bytes)
     {
         $s = fopen('php://memory', 'w+');
@@ -44,8 +50,10 @@ final class FilesystemFactoryTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $env
-     * @return array<string, mixed>
+     * Loads the site's configuration from environment variables alone, as a site with no config file would.
+     *
+     * @param array<string, string> $env The environment variables to read the configuration from.
+     * @return array<string, mixed> The configuration the loader makes from them.
      */
     private function configFor(array $env): array
     {
@@ -53,8 +61,10 @@ final class FilesystemFactoryTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $config
-     * @return array{0: \ArrayObject<int, array{method: string, url: string}>, 1: FileStore}
+     * A store over an S3 client that is given a mock HTTP client, so the requests it would make can be read.
+     *
+     * @param array<string, mixed> $config The configuration to build the filesystem from.
+     * @return array{0: \ArrayObject<int, array{method: string, url: string}>, 1: FileStore} The requests the mock client received (filled as the store is used), and the store.
      */
     private function s3Store(array $config): array
     {
@@ -174,8 +184,9 @@ final class FilesystemFactoryTest extends TestCase
     /**
      * A store built by the factory itself (so that the client it makes is the one under test) on a mock HTTP client.
      *
-     * @param array<string, mixed> $config
-     * @return array{0: \ArrayObject<int, array{method: string, url: string, options: array<string, mixed>}>, 1: FileStore, 2: \League\Flysystem\FilesystemOperator}
+     * @param array<string, mixed> $config The configuration to build the filesystem from.
+     * @return array{0: \ArrayObject<int, array{method: string, url: string, options: array<string, mixed>}>, 1: FileStore, 2: \League\Flysystem\FilesystemOperator} The requests the mock
+     *         client received (filled as the store is used), the store, and the filesystem under it.
      */
     private function factoryStore(array $config): array
     {
@@ -190,7 +201,11 @@ final class FilesystemFactoryTest extends TestCase
         return [$requests, new FileStore($filesystem, 'example.com'), $filesystem];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * The configuration of an S3 store at `s3://bkt/up/`, with the given settings added or replaced.
+     *
+     * @return array<string, mixed> The configuration.
+     */
     private function s3Config(array $extra = []): array
     {
         return $extra + ['uploadpath' => 's3://bkt/up/', 'aws_region' => 'us-east-1', 'aws_key' => 'k', 'aws_secret' => 'sekrit-value'];
@@ -283,6 +298,8 @@ final class FilesystemFactoryTest extends TestCase
     }
 
     /**
+     * A plain http endpoint is refused unless it is a local test address; other endpoints are accepted or refused as the case says.
+     *
      * @dataProvider endpoints
      */
     public function testAPlainHttpEndpointIsRefusedUnlessItIsALocalTestAddress(string $endpoint, bool $accepted): void

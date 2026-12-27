@@ -7,10 +7,15 @@ namespace Tests\Unit\Markdown;
 use Idno\Markdown\MarkdownRequest;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * What decides that a request asks for the Markdown form of a page: the `.md` suffix of the path, the Accept header's preference, and the query.
+ */
 final class MarkdownRequestTest extends TestCase
 {
     /**
-     * @return iterable<string, array{string, ?string}>
+     * Request paths with the path they have once a `.md` suffix is removed.
+     *
+     * @return iterable<string, array{string, ?string}> case name => path, path without the suffix (null when the path has none the site honors)
      */
     public static function paths(): iterable
     {
@@ -28,6 +33,8 @@ final class MarkdownRequestTest extends TestCase
     }
 
     /**
+     * Removing the `.md` suffix gives the path without it, or null when there is no such suffix.
+     *
      * @dataProvider paths
      */
     public function testThePathWithoutItsSuffix(string $path, ?string $expected): void
@@ -36,7 +43,9 @@ final class MarkdownRequestTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, bool}>
+     * Accept headers with whether they prefer Markdown.
+     *
+     * @return iterable<string, array{string, bool}> case name => Accept header value, whether Markdown is preferred
      */
     public static function acceptHeaders(): iterable
     {
@@ -64,6 +73,8 @@ final class MarkdownRequestTest extends TestCase
     }
 
     /**
+     * An Accept header prefers Markdown only when it names it with a quality at least that of every other type, as the data says.
+     *
      * @dataProvider acceptHeaders
      */
     public function testWhatAnAcceptHeaderPrefers(string $accept, bool $expected): void

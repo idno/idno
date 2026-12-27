@@ -24,6 +24,7 @@ final class FilesInABucketTest extends TestCase
 
     private const KEY = 'up/example.org/a/b/c/d/' . self::ID;
 
+    /** An empty in-memory SQLite database with the settings table. */
     private function db(): Connection
     {
         $db = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
@@ -32,6 +33,7 @@ final class FilesInABucketTest extends TestCase
         return $db;
     }
 
+    /** A fake S3 bucket holding one stored file and its metadata, under the key the tests use. */
     private function bucket(): FakeS3
     {
         $fake = new FakeS3();
@@ -41,6 +43,7 @@ final class FilesInABucketTest extends TestCase
         return $fake;
     }
 
+    /** The boot configuration of a site that keeps its uploads in the bucket; the given values replace the defaults. */
     private function boot(array $more = []): BootConfig
     {
         return new BootConfig($more + ['uploadpath' => 's3://bucket/up/', 'url' => 'https://example.org/', 'aws_key' => 'k', 'aws_secret' => 's', 'aws_region' => 'us-east-1'], false);

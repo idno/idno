@@ -17,17 +17,20 @@ final class MediaUploadErrorTest extends PrivateSiteTestCase
 
     private string $cookie = '';
 
+    /** Lowers the upload limit to 1 KB so a small file is refused. */
     protected function siteIni(): array
     {
         return ['upload_max_filesize' => '1K'];
     }
 
+    /** Registers the member who posts the files. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->cookie = $this->registerUser('ada');
     }
 
+    /** A file over the 1 KB upload limit, in the form the file-posting helper takes. */
     private function bigFile(): array
     {
         return ['name' => 'talk.mp3', 'type' => 'audio/mpeg', 'content' => str_repeat('x', 4096)];

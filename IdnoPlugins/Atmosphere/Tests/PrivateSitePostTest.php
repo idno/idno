@@ -13,6 +13,7 @@ use Tests\Queue\AsyncSiteTestCase;
  */
 final class PrivateSitePostTest extends AsyncSiteTestCase
 {
+    /** Makes the test's site private (`IDNO_WALLED_GARDEN`), except the control test, whose name says its site is public. */
     protected function siteEnvironment(): array
     {
         // (read when the site starts, before the test body runs: the control test names itself)

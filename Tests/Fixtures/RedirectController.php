@@ -16,6 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 final class RedirectController
 {
     #[Route('/_test/redirect/{status}', name: 'idno_test_redirect', requirements: ['status' => '301|302|303|307|308'])]
+    /** Answers with a redirect of the given status to the `to` path, or with 400 when that path is not one this site's test routes may send a client to. */
     public function __invoke(Request $request, string $status): Response
     {
         $to = $request->query->get('to', '/_test/echo');

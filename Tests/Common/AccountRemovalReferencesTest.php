@@ -21,11 +21,13 @@ final class AccountRemovalReferencesTest extends \Tests\IdnoTestCase
     /** @var list<Entity> */
     private array $made = [];
 
+    /** Makes the administrator the signed-in member. */
     public function setUp(): void
     {
         $this->swapUser($this->admin());
     }
 
+    /** Puts the administrator back as the signed-in member and deletes the entities the test made. */
     public function tearDown(): void
     {
         $this->swapUser($this->admin());
@@ -38,6 +40,11 @@ final class AccountRemovalReferencesTest extends \Tests\IdnoTestCase
         $this->made = [];
     }
 
+    /**
+     * Makes and saves a member with a random handle.
+     *
+     * @param string $name The start of the handle and the member's name.
+     */
     private function member(string $name): User
     {
         $member = new User();
@@ -50,6 +57,13 @@ final class AccountRemovalReferencesTest extends \Tests\IdnoTestCase
         return $member;
     }
 
+    /**
+     * Loads the stored copy of an entity again.
+     *
+     * @param Entity $entity The entity to load.
+     * @return Entity
+     * null The stored entity, or null if it no longer exists.
+     */
     private function reload(Entity $entity): ?Entity
     {
         $found = Entity::getByID((string) $entity->getID());
@@ -57,6 +71,12 @@ final class AccountRemovalReferencesTest extends \Tests\IdnoTestCase
         return $found instanceof Entity ? $found : null;
     }
 
+    /**
+     * Makes one member follow another, as the member who follows.
+     *
+     * @param User $who The member who follows.
+     * @param User $whom The member who is followed.
+     */
     private function follow(User $who, User $whom): void
     {
         $who = $this->reload($who);
@@ -67,12 +87,22 @@ final class AccountRemovalReferencesTest extends \Tests\IdnoTestCase
         $this->swapUser($this->admin());
     }
 
-    /** @return list<string> */
+    /**
+     * The ids of the people a member follows.
+     *
+     * @param User $who The member.
+     * @return list<string> The ids of the people the member follows.
+     */
     private function following(User $who): array
     {
         return array_keys($this->reload($who)->getFollowingArray());
     }
 
+    /**
+     * Removes a member's account and checks the answer says it was removed.
+     *
+     * @param User $member The member to remove.
+     */
     private function remove(User $member): void
     {
         $this->assertSame('removed', $this->reload($member)->removeAccount());

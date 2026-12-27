@@ -27,7 +27,7 @@ final class StatementRecorder implements Middleware
     /**
      * The last recorded statement whose SQL matches the regular expression.
      *
-     * @return array{sql: string, params: list<mixed>}
+     * @return array{sql: string, params: list<mixed>} The statement and its values.
      */
     public function last(string $pattern): array
     {
@@ -41,48 +41,59 @@ final class StatementRecorder implements Middleware
     }
 
     /**
-     * @param list<mixed> $params
+     * Records one executed statement.
+     *
+     * @param string      $sql    The statement's SQL.
+     * @param list<mixed> $params The values bound to its positional placeholders, in order.
      */
     public function record(string $sql, array $params): void
     {
         $this->statements[] = ['sql' => $sql, 'params' => $params];
     }
 
+    /** Wraps the driver so that every statement run through it is recorded. */
     public function wrap(Driver $driver): Driver
     {
         $recorder = $this;
 
         return new class ($driver, $recorder) extends AbstractDriverMiddleware {
+            /** Wraps the driver with the recorder. */
             public function __construct(Driver $driver, private readonly StatementRecorder $recorder)
             {
                 parent::__construct($driver);
             }
 
+            /** Wraps each connection the driver opens so its statements are recorded. */
             public function connect(#[\SensitiveParameter] array $params): DriverConnection
             {
                 return new class (parent::connect($params), $this->recorder) extends AbstractConnectionMiddleware {
+                    /** Wraps a connection with the recorder. */
                     public function __construct(DriverConnection $connection, private readonly StatementRecorder $recorder)
                     {
                         parent::__construct($connection);
                     }
 
+                    /** Wraps the prepared statement so its execution is recorded. */
                     public function prepare(string $sql): Statement
                     {
                         return new class (parent::prepare($sql), $sql, $this->recorder) extends AbstractStatementMiddleware {
                             /** @var array<int, mixed> */
                             private array $params = [];
 
+                            /** Wraps a prepared statement with its SQL and the recorder. */
                             public function __construct(Statement $statement, private readonly string $sql, private readonly StatementRecorder $recorder)
                             {
                                 parent::__construct($statement);
                             }
 
+                            /** Remembers the value bound to a placeholder, then binds it. */
                             public function bindValue(int|string $param, mixed $value, ParameterType $type): void
                             {
                                 $this->params[(int) $param] = $value;
                                 parent::bindValue($param, $value, $type);
                             }
 
+                            /** Records the SQL and the bound values in order, then runs the statement. */
                             public function execute(): Result
                             {
                                 ksort($this->params);
@@ -93,6 +104,7 @@ final class StatementRecorder implements Middleware
                         };
                     }
 
+                    /** Records the SQL of a statement run without being prepared, with no values. */
                     public function query(string $sql): Result
                     {
                         $this->recorder->record($sql, []);

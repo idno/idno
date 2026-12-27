@@ -51,6 +51,7 @@ final class PluginIsolationPassTest extends TestCase
         $this->assertCount(1, $container->get('core.parts'));
     }
 
+    /** A container with an empty list of plugin classes and the plugin isolation pass added, ready for the test to add services to. */
     private function container(): ContainerBuilder
     {
         $container = new ContainerBuilder();

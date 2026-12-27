@@ -14,13 +14,18 @@ final class MicropubFormCheckinTest extends PrivateSiteTestCase
 {
     private const TOKEN = 'form-checkin-test-token-0123456789abcdef';
 
+    /** Registers the member "ada" and gives her a token that may create posts. */
     private function member(): void
     {
         $this->registerUser('ada');
         $this->runInSite('$u = \Idno\Entities\User::getByHandle("ada"); $u->indieauth_tokens = [' . json_encode(self::TOKEN) . ' => ["me" => "http://example.com/", "redirect_uri" => "http://client.example.com/callback", "scope" => "create", "client_id" => "http://client.example.com/", "issued_at" => time(), "nonce" => 1]]; $u->save(true); return true;');
     }
 
-    /** @param array<string, string> $fields */
+    /**
+     * Posts the form fields to the Micropub endpoint with the member's token.
+     *
+     * @param array<string, string> $fields form fields of the request
+     */
     private function send(array $fields): \Tests\Characterisation\SiteResponse
     {
         return $this->site()->request('POST', 'micropub/endpoint', ['Authorization' => 'Bearer ' . self::TOKEN], $fields);

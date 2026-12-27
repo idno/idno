@@ -22,6 +22,9 @@ final class WebInstallerTest extends TestCase
 
     private const COOKIE = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
+    /**
+     * Skips the test without SQLite and makes the temporary root the installer works in.
+     */
     protected function setUp(): void
     {
         if (!extension_loaded('pdo_sqlite')) {
@@ -30,6 +33,9 @@ final class WebInstallerTest extends TestCase
         $this->makeRoot();
     }
 
+    /**
+     * Forgets the loaded translations and removes the temporary root.
+     */
     protected function tearDown(): void
     {
         \Idno\Translation\CatalogueLoader::forget();
@@ -37,8 +43,12 @@ final class WebInstallerTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $fields
-     * @param array<string, string> $server
+     * Sends a request to the installer over the temporary root.
+     *
+     * @param string $method The request method
+     * @param array<string, mixed> $fields The form fields; a POST gets the installer's token unless the fields name one
+     * @param array<string, string> $server The server variables of the request
+     * @param bool $cookie Whether the request carries the installer's cookie
      */
     private function request(string $method, array $fields = [], array $server = [], bool $cookie = true): Response
     {
@@ -51,7 +61,9 @@ final class WebInstallerTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $fields
+     * Posts the database step of the installer with a title, a domain and SQLite chosen, unless the fields say otherwise.
+     *
+     * @param array<string, mixed> $fields The form fields that replace or add to those
      */
     private function save(array $fields = [], array $server = []): Response
     {
@@ -59,7 +71,9 @@ final class WebInstallerTest extends TestCase
     }
 
     /**
-     * @return array<string, string|false>
+     * Reads the configuration file the installer wrote.
+     *
+     * @return array<string, string|false> The settings in the file, by name
      */
     private function config(): array
     {
@@ -340,6 +354,11 @@ final class WebInstallerTest extends TestCase
             /** @var list<string> */
             public array $lines = [];
 
+            /**
+             * Keeps the message of each line it is given.
+             *
+             * @param mixed $level The level of the line, which is not kept
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->lines[] = (string) $message;
@@ -383,6 +402,9 @@ final class WebInstallerTest extends TestCase
         self::assertSame([], $this->filesInRoot());
     }
 
+    /**
+     * Makes an SQLite database that already holds an Idno site and returns its path.
+     */
     private function makeAnExistingSite(): string
     {
         $path = $this->root . '/data/idno.sqlite';
@@ -393,6 +415,9 @@ final class WebInstallerTest extends TestCase
         return $path;
     }
 
+    /**
+     * Reads the install code the installer wrote to the server.
+     */
     private function code(): string
     {
         $text = file_get_contents($this->root . '/' . InstallCode::relativePath());

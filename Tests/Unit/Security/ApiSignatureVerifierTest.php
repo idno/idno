@@ -7,8 +7,16 @@ namespace Tests\Unit\Security;
 use Idno\Security\ApiSignatureVerifier;
 use PHPUnit\Framework\TestCase;
 
+/** Checking the signature of an API request: the HMAC of the address with the member's key, and what is refused. */
 final class ApiSignatureVerifierTest extends TestCase
 {
+    /**
+     * The signature a client would send for the address: the base64 HMAC-SHA256 of it with the key.
+     *
+     * @param string $uri the address that is signed
+     * @param string $key the member's API key
+     * @return string the signature
+     */
     private function sign(string $uri, string $key): string
     {
         return base64_encode(hash_hmac('sha256', $uri, $key, true));

@@ -42,6 +42,7 @@ namespace Tests\Characterisation {
 
         private string $newest = '';
 
+        /** Makes a post to be the newest, and a visitor and a logged-in member to send requests as. */
         protected function setUp(): void
         {
             parent::setUp();
@@ -51,7 +52,9 @@ namespace Tests\Characterisation {
         }
 
         /**
-         * @param array<string, string> $headers
+         * Request a path as a caller and compare the caching headers and status of the answer with a profile.
+         *
+         * @param array<string, string> $headers extra request headers
          * @param 'newest'|'any'|null   $lastModified the post's `updated`; some time; none
          * @return list<string> the failures, none when the answer is as expected
          */
@@ -82,7 +85,10 @@ namespace Tests\Characterisation {
         }
 
         /**
-         * @param list<array{0: string, 1: string, 2: array<string, string>, 3: int, 4: string, 5: ?string}> $rows
+         * Check each row as each caller (the visitor and the member).
+         *
+         * @param list<array{0: string, 1: string, 2: array<string, string>, 3: int, 4: string, 5: ?string}> $rows the method, the path, the request headers, the expected
+         *     status, the name of the expected header profile and the expected `Last-Modified`
          */
         private function checkRows(array $rows): void
         {
@@ -95,6 +101,7 @@ namespace Tests\Characterisation {
             $this->assertSame([], $problems);
         }
 
+        /** The address of the WebFinger lookup for the test member's account. */
         private function webfinger(): string
         {
             return '/.well-known/webfinger?resource=' . rawurlencode('acct:' . $this->user()->getHandle() . '@' . parse_url($this->site()->baseUrl(), PHP_URL_HOST));

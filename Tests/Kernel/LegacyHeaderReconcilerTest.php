@@ -28,17 +28,23 @@ final class RecordingHeaderQueue implements HeaderQueue
     /** @var list<string> what was asked of it, in order */
     public array $calls = [];
 
-    /** @param list<string> $held */
+    /**
+     * Starts the double with the header lines PHP is taken to hold.
+     *
+     * @param list<string> $held the header lines held at the start, each `Name: value`
+     */
     public function __construct(array $held = [], private readonly bool $listed = true)
     {
         $this->held = $held;
     }
 
+    /** Whether the list can be read: the value the double was made with. */
     public function listed(): bool
     {
         return $this->listed;
     }
 
+    /** The lines held now; the call is recorded. */
     public function queued(): array
     {
         $this->calls[] = 'queued';
@@ -46,43 +52,51 @@ final class RecordingHeaderQueue implements HeaderQueue
         return $this->held;
     }
 
+    /** Takes the lines of the name out of the held lines, and records the call. */
     public function remove(string $name): void
     {
         $this->calls[] = 'remove ' . $name;
         $this->held = array_values(array_filter($this->held, static fn (string $line): bool => strcasecmp(strstr($line, ':', true) ?: '', $name) !== 0));
     }
 
+    /** Always 200. */
     public function status(): int|false
     {
         return 200;
     }
 
+    /** Does nothing. */
     public function setStatus(int $code): void
     {
     }
 
+    /** Does nothing. */
     public function unsetStatus(): void
     {
     }
 
     public string $mimetype = 'text/html';
 
+    /** The content type PHP sends by default: HTML in UTF-8. */
     public function defaultContentType(): ?string
     {
         return 'text/html; charset=UTF-8';
     }
 
+    /** The default MIME type the double holds now. */
     public function defaultMimetype(): string
     {
         return $this->mimetype;
     }
 
+    /** Keeps the MIME type, and records the call. */
     public function setDefaultMimetype(string $mimetype): void
     {
         $this->calls[] = 'mimetype ' . $mimetype;
         $this->mimetype = $mimetype;
     }
 
+    /** Records the line, drops the held lines of its name when it replaces them, and holds it. */
     public function send(string $line, bool $replace): void
     {
         $this->calls[] = ($replace ? 'replace ' : 'add ') . $line;
@@ -94,9 +108,13 @@ final class RecordingHeaderQueue implements HeaderQueue
     }
 }
 
+/**
+ * A site page that answers `page`, for the tests to wrap in the headers rule.
+ */
 #[SitePage('Fixture\ReconcilerPage')]
 final class ReconcilerPageController
 {
+    /** Answers a plain response. */
     public function page(): Response
     {
         return new Response('page');
@@ -118,14 +136,17 @@ final class LegacyHeaderReconcilerTest extends TestCase
         'Pragma: no-cache',
     ];
 
+    /** A kernel that says whether the legacy application is booted as the test asks, without booting it. */
     private function kernel(bool $legacyBooted = true, bool $debug = false): Kernel
     {
         return new class('test', $debug, false, $legacyBooted) extends Kernel {
+            /** Makes the kernel, and keeps the answer legacyBooted() gives. */
             public function __construct(string $environment, bool $debug, bool $bootLegacy, private readonly bool $legacyIsBooted)
             {
                 parent::__construct($environment, $debug, $bootLegacy);
             }
 
+            /** The answer the test chose. */
             public function legacyBooted(): bool
             {
                 return $this->legacyIsBooted;
@@ -133,6 +154,7 @@ final class LegacyHeaderReconcilerTest extends TestCase
         };
     }
 
+    /** The page context of the request (`/` when none is given), attached to the request. */
     private function context(?Request $request = null): PageContext
     {
         $request ??= Request::create('/');
@@ -142,6 +164,7 @@ final class LegacyHeaderReconcilerTest extends TestCase
         return $context;
     }
 
+    /** A response event of the given type (the main request by default) for the request and response. */
     private function event(Request $request, Response $response, int $type = HttpKernelInterface::MAIN_REQUEST): ResponseEvent
     {
         return new ResponseEvent($this->createMock(HttpKernelInterface::class), $request, $type, $response);
@@ -338,10 +361,16 @@ final class LegacyHeaderReconcilerTest extends TestCase
         $queue = new RecordingHeaderQueue(self::SESSION);
         $logged = [];
         $logger = new class($logged) extends \Psr\Log\AbstractLogger {
+            /** Keeps the list the log lines are added to. */
             public function __construct(private array &$logged)
             {
             }
 
+            /**
+             * Adds `level: message` to the list.
+             *
+             * @param mixed $level the log level
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->logged[] = $level . ': ' . $message;

@@ -56,6 +56,12 @@ final class UpgradeCommandUnreachableTest extends TestCase
         self::assertDirectoryDoesNotExist(dirname($path), 'nothing was created');
     }
 
+    /**
+     * The schema state over the connection.
+     *
+     * @param Connection $connection The database connection.
+     * @return SchemaState The state, which reads the schema status through the connection.
+     */
     private static function state(Connection $connection): SchemaState
     {
         $catalog = new SchemaCatalog($connection);
@@ -71,6 +77,12 @@ final class UpgradeCommandUnreachableTest extends TestCase
         );
     }
 
+    /**
+     * The upgrade command over the connection, with an upgrade runner that has no lock wait.
+     *
+     * @param Connection $connection The database connection.
+     * @return UpgradeCommand The command.
+     */
     private static function command(Connection $connection): UpgradeCommand
     {
         $config = new BootConfig(['database' => 'sqlite'], false);

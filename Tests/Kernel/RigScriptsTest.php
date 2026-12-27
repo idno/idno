@@ -29,6 +29,7 @@ final class RigScriptsTest extends TestCase
     /** IDNO_RIG_MYSQL_IMAGE for the scripts this test runs ('' : unset, the default image). */
     private string $mysqlImage = '';
 
+    /** Builds a scratch project root holding copies of the rig's scripts and a stand-in `bin/console` that records its runs. */
     protected function setUp(): void
     {
         $this->port = self::freePort();
@@ -57,6 +58,7 @@ final class RigScriptsTest extends TestCase
         file_put_contents($this->root . '/bin/console', $console);
     }
 
+    /** Stops a web server the test started, and deletes the scratch root and the state directory. */
     protected function tearDown(): void
     {
         // A web server a test started (listening on a high port in the scratch root): stop it.
@@ -76,11 +78,13 @@ final class RigScriptsTest extends TestCase
         }
     }
 
+    /** The directory of the rig's own scripts. */
     private static function rigDir(): string
     {
         return dirname(__DIR__) . '/rig';
     }
 
+    /** The path of the configuration file the rig scripts write in the scratch root. */
     private function config(): string
     {
         return $this->root . '/configuration/config.ini';
@@ -95,6 +99,8 @@ final class RigScriptsTest extends TestCase
     }
 
     /**
+     * Runs a script of the scratch rig, with the stand-in commands first on the PATH.
+     *
      * @return array{0: int, 1: string} exit code and output (stdout and stderr)
      */
     private function runScript(string $script, string ...$args): array
@@ -144,7 +150,7 @@ final class RigScriptsTest extends TestCase
     /**
      * The runs of the bin/console stand-in, one line each.
      *
-     * @return list<string>
+     * @return list<string> one line per run: its arguments, the rig's environment and whether the web server had started; empty when it never ran
      */
     private function consoleRuns(): array
     {
@@ -153,11 +159,13 @@ final class RigScriptsTest extends TestCase
         return is_file($file) ? array_values(array_filter(explode("\n", (string) file_get_contents($file)))) : [];
     }
 
+    /** What the `docker` stand-in logged; empty when it was not called. */
     private function dockerLog(): string
     {
         return is_file($this->root . '/docker.log') ? (string) file_get_contents($this->root . '/docker.log') : '';
     }
 
+    /** The database mode the rig recorded (`sqlite` or `mysql`), null when it recorded none. */
     private function mode(): ?string
     {
         $file = $this->root . '/Tests/rig/.mode';
@@ -165,6 +173,7 @@ final class RigScriptsTest extends TestCase
         return is_file($file) ? trim((string) file_get_contents($file)) : null;
     }
 
+    /** The process id the rig recorded for its web server, 0 when it recorded none. */
     private function serverPid(): int
     {
         $file = $this->root . '/Tests/rig/.server.pid';
@@ -172,6 +181,7 @@ final class RigScriptsTest extends TestCase
         return is_file($file) ? (int) file_get_contents($file) : 0;
     }
 
+    /** Whether a process with the id is running. */
     private static function isRunning(int $pid): bool
     {
         return $pid > 0 && trim((string) shell_exec('ps -p ' . $pid . ' -o pid=')) !== '';
@@ -242,7 +252,9 @@ final class RigScriptsTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string}>
+     * Contents of a configuration file the rig did not write.
+     *
+     * @return array<string, array{0: string}> per case: the file's contents (empty, the marker with CRLF line endings, the marker on the second line)
      */
     public static function filesThatAreNotTheRigs(): array
     {
@@ -254,6 +266,8 @@ final class RigScriptsTest extends TestCase
     }
 
     /**
+     * The rig scripts refuse, and leave unchanged, a configuration file that does not begin with the rig's marker line.
+     *
      * @dataProvider filesThatAreNotTheRigs
      */
     public function testRefusesAFileThatDoesNotStartWithTheMarker(string $contents): void

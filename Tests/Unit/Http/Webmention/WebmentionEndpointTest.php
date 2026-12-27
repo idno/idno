@@ -59,6 +59,9 @@ final class WebmentionEndpointTest extends TestCase
 
     private WebmentionEndpoint $endpoint;
 
+    /**
+     * Resets what the doubles recorded and set, and builds the endpoint over doubles of the target lookup, the source fetching and the receiver.
+     */
     protected function setUp(): void
     {
         $this->calls = [];
@@ -75,10 +78,16 @@ final class WebmentionEndpointTest extends TestCase
         $test = $this;
 
         $targets = new class($test) implements WebmentionTargets {
+            /**
+             * Keeps the test the double records its questions in.
+             */
             public function __construct(private readonly WebmentionEndpointTest $test)
             {
             }
 
+            /**
+             * Records the question and answers with the target the test set; null for a page that takes no mention.
+             */
             public function resolve(string $target): ?WebmentionTarget
             {
                 $this->test->calls[] = 'resolve ' . $target;
@@ -87,10 +96,16 @@ final class WebmentionEndpointTest extends TestCase
             }
         };
         $sources = new class($test) implements WebmentionSources {
+            /**
+             * Keeps the test the double records its questions in.
+             */
             public function __construct(private readonly WebmentionEndpointTest $test)
             {
             }
 
+            /**
+             * Records the question and answers as the test set: whether the source address is safe to fetch.
+             */
             public function isSafe(string $source): bool
             {
                 $this->test->calls[] = 'isSafe ' . $source;
@@ -98,6 +113,9 @@ final class WebmentionEndpointTest extends TestCase
                 return $this->test->safe;
             }
 
+            /**
+             * Records the question and answers with the page the test set, or false for a fetch that failed.
+             */
             public function fetch(string $source): array|false
             {
                 $this->test->calls[] = 'fetch ' . $source;
@@ -105,6 +123,9 @@ final class WebmentionEndpointTest extends TestCase
                 return $this->test->answer;
             }
 
+            /**
+             * Records the question and answers with a page that has no microformats items.
+             */
             public function parse(string $content, string $source): array
             {
                 $this->test->calls[] = 'parse ' . $source;
@@ -112,6 +133,9 @@ final class WebmentionEndpointTest extends TestCase
                 return ['items' => []];
             }
 
+            /**
+             * Records the question and answers as the test set: whether the address is the site's own.
+             */
             public function isLocal(string $url): bool
             {
                 $this->test->calls[] = 'isLocal ' . $url;
@@ -119,21 +143,33 @@ final class WebmentionEndpointTest extends TestCase
                 return $this->test->local;
             }
 
+            /**
+             * Keeps the level and message the endpoint logged.
+             */
             public function log(string $level, string $message): void
             {
                 $this->test->logged[] = [$level, $message];
             }
         };
         $receiver = new class($test) implements ReceivesWebmentions {
+            /**
+             * Keeps the test the double records its questions in.
+             */
             public function __construct(private readonly WebmentionEndpointTest $test)
             {
             }
 
+            /**
+             * Answers as the test set: whether the route takes mentions.
+             */
             public function receivesFor(string $route): bool
             {
                 return $this->test->receivesRoute;
             }
 
+            /**
+             * Records the question and answers as the test set: whether the page the arguments name exists.
+             */
             public function accepts(string $route, array $arguments): bool
             {
                 $this->test->calls[] = 'accepts ' . $route . ' ' . implode(',', $arguments);
@@ -141,6 +177,9 @@ final class WebmentionEndpointTest extends TestCase
                 return $this->test->exists;
             }
 
+            /**
+             * Keeps the mention the endpoint handed on and answers as the test set: whether the page took it.
+             */
             public function receiveWebmention(string $route, array $arguments, ReceivedWebmention $mention): bool
             {
                 $this->test->calls[] = 'receive ' . $route . ' ' . implode(',', $arguments);
@@ -156,11 +195,17 @@ final class WebmentionEndpointTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /**
+             * Always English.
+             */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /**
+             * Marks the text as translated, so a test can tell a translated message.
+             */
             public function translate(string $text, array $subs = []): string
             {
                 return 'translated: ' . $text;
@@ -175,7 +220,11 @@ final class WebmentionEndpointTest extends TestCase
         );
     }
 
-    /** @param string|array<string, mixed> $form */
+    /**
+     * Posts a form to the endpoint as a browser does.
+     *
+     * @param string|array<string, mixed> $form The form fields, or a raw body to send as it is.
+     */
     private function post(string|array $form): Response
     {
         $body = is_array($form) ? http_build_query($form) : $form;
@@ -184,12 +233,21 @@ final class WebmentionEndpointTest extends TestCase
         return $this->endpoint->receive($context);
     }
 
+    /**
+     * The site page the endpoint is served as: GET and POST, with no form token.
+     */
     private function sitePage(): SitePage
     {
         return new SitePage('Idno\Pages\Webmentions\Endpoint', methods: ['GET', 'POST'], formTokenReplacedBy: 'a test');
     }
 
-    /** @return array{error: string, error_text: string} */
+    /**
+     * Asserts the answer is the 400 JSON refusal with the given error and returns it decoded.
+     *
+     * @param Response $response The endpoint's answer.
+     * @param string $error The error code the answer must hold.
+     * @return array{error: string, error_text: string} The decoded answer.
+     */
     private function refusal(Response $response, string $error): array
     {
         $this->assertSame(400, $response->getStatusCode());
@@ -202,13 +260,16 @@ final class WebmentionEndpointTest extends TestCase
         return $decoded;
     }
 
+    /**
+     * Sends a webmention for the usual source and target.
+     */
     private function mention(): Response
     {
         return $this->post(['source' => self::SOURCE, 'target' => self::TARGET]);
     }
 
     /**
-     * @return array<string, array{0: string|array<string, string>}>
+     * @return array<string, array{0: string|array<string, string>}> Each case: the form fields, or a raw body, of a request that is incomplete or malformed.
      */
     public static function incompleteRequests(): array
     {
@@ -231,7 +292,7 @@ final class WebmentionEndpointTest extends TestCase
     /**
      * @dataProvider incompleteRequests
      *
-     * @param string|array<string, string> $form
+     * @param string|array<string, string> $form The form fields, or a raw body, of the request.
      */
     public function testARequestThatIsIncompleteOrMalformedIsAnUnknownErrorAndAsksNothing(string|array $form): void
     {
@@ -453,6 +514,9 @@ final class WebmentionEndpointTest extends TestCase
     }
 }
 
+/**
+ * A drawing of pages that answers with fixed values and records the templates and pages it was asked for.
+ */
 final class DrawerDouble implements PageDrawer
 {
     /** @var list<array{0: string, 1: array<string, mixed>}> */
@@ -461,35 +525,56 @@ final class DrawerDouble implements PageDrawer
     /** @var list<array<string, mixed>> */
     public array $pages = [];
 
+    /**
+     * Always the default template type.
+     */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /**
+     * Never an API request.
+     */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /**
+     * Does nothing.
+     */
     public function finishSession(): void
     {
     }
 
+    /**
+     * Gives no trace.
+     */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /**
+     * A fixed site address.
+     */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /**
+     * Leaves the address as it was.
+     */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /**
+     * Records the template and variables asked for and draws the template's name.
+     */
     public function drawTemplate(string $name, array $vars): string
     {
         $this->templates[] = [$name, $vars];
@@ -497,6 +582,9 @@ final class DrawerDouble implements PageDrawer
         return '<' . $name . '>';
     }
 
+    /**
+     * Records the page's variables and draws a fixed empty page.
+     */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         $this->pages[] = $vars;

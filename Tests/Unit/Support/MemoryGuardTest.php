@@ -7,6 +7,10 @@ namespace Tests\Unit\Support;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\MemoryGuard;
 
+/**
+ * The guard that fails a test run whose peak memory is over the limit and names the classes that kept the most: the limit's source and form, the exit status of
+ * the run, and the memory each class is charged for.
+ */
 final class MemoryGuardTest extends TestCase
 {
     private const MB = 1048576;
@@ -59,7 +63,11 @@ final class MemoryGuardTest extends TestCase
         $this->assertSame(450, MemoryGuard::limitFrom(' 450 '));
     }
 
-    /** @dataProvider notNumbers */
+    /**
+     * A limit that is not a whole number stops the run with an error, and does not switch the guard off.
+     *
+     * @dataProvider notNumbers
+     */
     public function testALimitThatIsNotAWholeNumberIsAnErrorNotAnOffSwitch(string $value): void
     {
         $this->expectException(\InvalidArgumentException::class);
@@ -148,7 +156,10 @@ final class MemoryGuardTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $files
+     * Makes a folder with the given test files and a PHPUnit configuration that runs the guard over them, calls `$work` with it, and deletes it.
+     *
+     * @param array<string, string> $files The test files' contents, by file name.
+     * @param callable $work Called with the folder's path.
      */
     private function inTemporaryDirectory(array $files, callable $work): void
     {
@@ -170,9 +181,12 @@ final class MemoryGuardTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $environment
+     * Runs PHPUnit over the folder's configuration in a separate process.
      *
-     * @return array{int, string, string}
+     * @param string $directory The folder `inTemporaryDirectory()` made.
+     * @param array<string, string> $environment Environment variables for the run, such as the memory limit.
+     *
+     * @return array{int, string, string} The exit status, stdout and stderr.
      */
     private function runPhpUnit(string $directory, array $environment): array
     {

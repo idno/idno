@@ -38,6 +38,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
 
     private ?array $savedConfig = null;
 
+    /** Removes the private posts and files the test made, and puts back the configuration it changed. */
     protected function tearDown(): void
     {
         $this->removePrivatePosts();
@@ -73,6 +74,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         return $entry;
     }
 
+    /** Creates a status that only its owner can see, and removes it again when the test ends. */
     private function privateStatus(User $owner, string $body): \IdnoPlugins\Status\Status
     {
         $status = $this->createStatus($owner, $body, $owner->getUUID());
@@ -81,6 +83,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         return $status;
     }
 
+    /** Deletes the private posts the test made, as an administrator. */
     private function removePrivatePosts(): void
     {
         if ($this->privatePosts === []) {
@@ -493,7 +496,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
      *
      * @param array<string, mixed> $metadata the metadata, instead of the export's
      *
-     * @return array{id: string, bytes: string}
+     * @return array{id: string, bytes: string} The file id of the stored archive and its bytes.
      */
     private function storedArchive(?array $metadata = null): array
     {
@@ -521,6 +524,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
     /** @var list<string> */
     private array $files = [];
 
+    /** Notes a stored file's id, so that the test deletes the file when it ends. */
     private function registerFile(string $id): void
     {
         $this->files[] = $id;
@@ -529,7 +533,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
     /**
      * What each kind of visitor gets for the file's address.
      *
-     * @return array<string, SiteResponse>
+     * @return array<string, SiteResponse> The response to the file's address, by kind of visitor (anonymous, member, admin).
      */
     private function fetchedBy(string $id, string $name = 'archive.zip'): array
     {
@@ -672,6 +676,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         }
     }
 
+    /** Deletes the files the test noted from the file store. */
     private function cleanFiles(): void
     {
         foreach ($this->files as $id) {
@@ -836,7 +841,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
      * requests answer at once; the work is done after the answer and ends in a mail to each, which this
      * waits for.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> What the pages answered, what was mailed and what was stored, each under its own key.
      */
     private function scenario(): array
     {
@@ -992,7 +997,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
      * An export that fails inside the job: the archive's store is made unwritable by turning the day's
      * upload directory into a file for the length of the request.
      *
-     * @return array{mail: array<string, mixed>, flag: int}
+     * @return array{mail: array<string, mixed>, flag: int} The mail sent about the failure and the stored "export in progress" flag afterwards.
      */
     private function failingExport(string $cookie): array
     {
@@ -1041,7 +1046,13 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
     }
 
     /**
-     * @param array{0: string, 1: string}|null $file
+     * Posts the import page's form as the given session, with the form token the page gives.
+     *
+     * @param string $cookie The session cookie to send.
+     * @param string $type The import source to send; an empty string sends none.
+     * @param array{0: string, 1: string}|null $file Name and contents of the file to upload, or null to upload none.
+     *
+     * @return SiteResponse The page's answer.
      */
     private function importAs(string $cookie, string $type, ?array $file): SiteResponse
     {
@@ -1088,7 +1099,9 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
     }
 
     /**
-     * @param array<string, mixed> $mails
+     * Fails the test because a mail did not arrive in time.
+     *
+     * @param array<string, mixed> $mails The mails that did arrive, by address.
      */
     private function failScenario(array $mails, string $what): never
     {
@@ -1098,7 +1111,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
     /**
      * Removes the archive a test recorded, with the settings that name it.
      *
-     * @param array<string, mixed> $recorded
+     * @param array<string, mixed> $recorded The settings the test recorded; the one naming the archive's file id is read.
      */
     private function removeRecordedArchive(array $recorded): void
     {
@@ -1110,7 +1123,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
     /**
      * Takes settings a test stored out of the stored configuration again.
      *
-     * @param list<string> $keys
+     * @param list<string> $keys The names of the settings to remove.
      */
     private function forgetSettings(array $keys): void
     {
@@ -1144,6 +1157,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         return (array) Idno::site()->db()->getAnyRecord('config');
     }
 
+    /** Creates and saves an administrator with this handle, removed when the test ends. */
     private function adminNamed(string $handle): User
     {
         $user = new User();
@@ -1159,7 +1173,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
     }
 
     /**
-     * @param array<string, string>        $fields
+     * @param array<string, string>        $fields Form fields to send, by name.
      * @param array{0: string, 1: string}|null $file name and contents of the "import" file
      *
      * @return array{0: string, 1: string} the boundary and the body of a multipart/form-data request
@@ -1178,6 +1192,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         return [$boundary, $body . "--$boundary--\r\n"];
     }
 
+    /** Parses the text as XML, failing the test when it is not well formed. */
     private function wellFormed(string $xml): \DOMDocument
     {
         $previous = libxml_use_internal_errors(true);
@@ -1199,7 +1214,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
     }
 
     /**
-     * @param list<string> $before
+     * @param list<string> $before The directories that existed before the pages ran.
      *
      * @return list<string> the directories made since, which hold an export (rss/ or idno.json)
      */
@@ -1211,6 +1226,7 @@ final class AdminPortabilityPagesTest extends CharacterisationTestCase
         ));
     }
 
+    /** Deletes a directory and everything in it; does nothing when it is not there. */
     private function removeDirectory(string $path): void
     {
         if (!is_dir($path)) {

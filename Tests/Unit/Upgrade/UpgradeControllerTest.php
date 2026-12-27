@@ -201,17 +201,28 @@ final class UpgradeControllerTest extends TestCase
     }
 
     /**
+     * Makes the upgrade controller over a gate and a runner of the test's own, and a logger that keeps what is logged.
+     *
+     * @param bool $open True when the database has its tables, so the gate is open.
+     * @param \Closure|null $runner Makes the runner; a fake that returns `$result` when null.
      * @param array<string, mixed>|null $result what the fake runner's step() returns
+     * @param string $state What the database is like: `sqlite` or `mongo` for the configured backend, `backend` for a plugin's, `unreachable` for a server that is down.
      */
     private function controller(bool $open, ?\Closure $runner = null, ?array $result = null, string $state = 'sqlite'): UpgradeController
     {
         $gate = new SchemaGate(new SchemaState(
             new BootConfig(['database' => self::databaseOf($state)], false),
             static fn (): object => new class ($state === 'unreachable') {
+                /**
+                 * Keeps whether the connection is down.
+                 */
                 public function __construct(private readonly bool $down)
                 {
                 }
 
+                /**
+                 * Gives a version, or throws as a server that refuses connections does.
+                 */
                 public function getServerVersion(): string
                 {
                     if ($this->down) {
@@ -221,12 +232,18 @@ final class UpgradeControllerTest extends TestCase
                     return '3.45.0';
                 }
 
+                /**
+                 * Says whether the connection is up.
+                 */
                 public function isConnected(): bool
                 {
                     return !$this->down;
                 }
             },
             static fn (): object => new class ($open) {
+                /**
+                 * Keeps whether the list of tables is to hold the migrations table.
+                 */
                 public function __construct(private readonly bool $open)
                 {
                 }
@@ -238,7 +255,11 @@ final class UpgradeControllerTest extends TestCase
                 }
             },
             static fn (): object => new class () {
-                /** @return array{pending: bool, incomplete: bool, complete: bool} */
+                /**
+                 * Reports that no upgrade is pending, incomplete or complete.
+                 *
+                 * @return array{pending: bool, incomplete: bool, complete: bool} The three answers, all false.
+                 */
                 public function probe(?string $progressTable = null): array
                 {
                     return ['pending' => false, 'incomplete' => false, 'complete' => false];
@@ -251,14 +272,18 @@ final class UpgradeControllerTest extends TestCase
         $runner ??= static function () use ($result, &$deadlines): object {
             return new class ($result, $deadlines) {
                 /**
-                 * @param array<string, mixed> $result
-                 * @param list<float>          $deadlines
+                 * @param array<string, mixed> $result The result every step returns.
+                 * @param list<float>          $deadlines Where to record the deadline of each step.
                  */
                 public function __construct(private readonly array $result, private array &$deadlines)
                 {
                 }
 
-                /** @return array<string, mixed> */
+                /**
+                 * Records the deadline it was given and returns the result the test set.
+                 *
+                 * @return array<string, mixed> The result the test set.
+                 */
                 public function step(float $deadline): array
                 {
                     $this->deadlines[] = $deadline;
@@ -269,11 +294,20 @@ final class UpgradeControllerTest extends TestCase
         };
         $logged = &$this->logged;
         $logger = new class ($logged) extends AbstractLogger {
-            /** @param list<string> $logged */
+            /**
+             * Keeps the list the log lines are added to.
+             *
+             * @param list<string> $logged Where to keep each line.
+             */
             public function __construct(private array &$logged)
             {
             }
 
+            /**
+             * Keeps each log line as `level: message`.
+             *
+             * @param mixed $level The severity the caller logged at.
+             */
             public function log($level, \Stringable|string $message, array $context = []): void
             {
                 $this->logged[] = $level . ': ' . $message;

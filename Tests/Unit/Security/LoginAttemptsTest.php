@@ -11,11 +11,13 @@ use Psr\Log\AbstractLogger;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
+/** The login attempts: a limited number are reserved per key, and a throttle that fails is warned of and lets the attempt through. */
 final class LoginAttemptsTest extends TestCase
 {
     /** @var list<array{string, string}> */
     private array $logged = [];
 
+    /** A logger that keeps what is logged in `logged`, which it empties first. */
     private function logger(): LoggerInterface
     {
         $this->logged = [];
@@ -27,6 +29,11 @@ final class LoginAttemptsTest extends TestCase
             {
             }
 
+            /**
+             * Keeps each log line as its level and message.
+             *
+             * @param mixed $level The severity of the line, as a string such as `warning`.
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->log[] = [(string) $level, (string) $message];
@@ -34,6 +41,7 @@ final class LoginAttemptsTest extends TestCase
         };
     }
 
+    /** The login attempts over the given throttle, logging to the test's logger. */
     private function attempts(\Closure $throttle): LoginAttempts
     {
         $logger = $this->logger();
@@ -41,6 +49,7 @@ final class LoginAttemptsTest extends TestCase
         return new LoginAttempts($throttle, static fn (): LoggerInterface => $logger);
     }
 
+    /** The login attempts over a real throttle that keeps its counts in memory. */
     private function real(): LoginAttempts
     {
         $throttle = new LoginThrottle(new ArrayAdapter(), static fn (): int => 0);
@@ -99,6 +108,7 @@ final class LoginAttemptsTest extends TestCase
     public function testAnAttemptThatThrowsIsWarnedOfAndAllowed(): void
     {
         $attempts = $this->attempts(static fn (): object => new class () {
+            /** A throttle whose attempt always throws. */
             public function attempt(string $key): bool
             {
                 throw new \DomainException('broken');

@@ -32,6 +32,7 @@ final class QuoteStampTest extends PermalinkSiteCase
 
     private const QUOTING_POST = 'https://mastodon.example/users/quoter/statuses/115000000000000001';
 
+    /** Seeds the content the permalink tests use, which the quote tests read. */
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();
@@ -53,8 +54,10 @@ final class QuoteStampTest extends PermalinkSiteCase
     /**
      * What the handler answers to a request to quote `$quoted`, in the site: null, or the Accept as it would be sent (as JSON).
      *
-     * @param string|array<string, mixed> $instrument
-     * @return array<string, mixed>|null
+     * @param string                      $quoted     Address of the post to be quoted.
+     * @param string|array<string, mixed> $instrument The quoting post: its address, or the object that stands for it in the request.
+     *
+     * @return array<string, mixed>|null The Accept activity, or null when the request is refused.
      */
     private function accept(string $quoted, string|array $instrument = self::QUOTING_POST): ?array
     {
@@ -76,6 +79,7 @@ final class QuoteStampTest extends PermalinkSiteCase
         return $answer;
     }
 
+    /** Builds a quote stamp address on the site by calling the named method of the activity builder. */
     private function stampUrl(string $method, string $target, string $object): string
     {
         $code = '$s = \IdnoPlugins\ActivityPub\ActivityBuilder::' . $method . '(%T%, %O%); return $s;';
@@ -83,6 +87,7 @@ final class QuoteStampTest extends PermalinkSiteCase
         return (string) $this->runInSite(str_replace(['%T%', '%O%'], [$this->literal($target), $this->literal($object)], $code));
     }
 
+    /** Requests an address of the site as another server does, asking for the ActivityPub form. */
     private function fetch(string $url): SiteResponse
     {
         $path = (string) preg_replace('#^https?://[^/]+#', '', $url);

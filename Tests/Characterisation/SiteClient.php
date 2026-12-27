@@ -2,6 +2,7 @@
 
 namespace Tests\Characterisation {
 
+    /** What the characterisation tests need of a running site: a way to make one request to it, and its base URL. */
     interface SiteClient
     {
         /**

@@ -27,6 +27,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         private $toDelete = [];
 
+        /** Creates the member the tests log in as, and a file to hold the browser's cookies. */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
@@ -44,6 +45,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
             static::$cookies = tempnam(sys_get_temp_dir(), 'idno-inbox-test-');
         }
 
+        /** Deletes the member and the cookie file. */
         public static function tearDownAfterClass(): void
         {
             if (static::$member) {
@@ -56,6 +58,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
             parent::tearDownAfterClass();
         }
 
+        /** Skips the test when the ActivityPub plugin is off, and logs the test's browser in. */
         protected function setUp(): void
         {
             if (!Idno::site()->plugins()->get('ActivityPub')) {
@@ -64,6 +67,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $this->logIn();
         }
 
+        /** Deletes every status the member published during the test. */
         protected function tearDown(): void
         {
             Idno::site()->db()->setIgnoreAccess(true);
@@ -115,6 +119,12 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $this->assertTrue($this->isLoggedIn(), 'The request must not end the session.');
         }
 
+        /**
+         * Cases of addresses that contain an inbox path without being a request to an inbox: the path as a query value, as the whole query, and as a
+         * path-like query.
+         *
+         * @return array<string, array{string}> each case's name and the query string to add to a request
+         */
         public static function inboxLookalikes()
         {
             return [
@@ -197,6 +207,11 @@ namespace IdnoPlugins\ActivityPub\Tests {
             $this->assertFalse($this->statusExists($marker), "After a POST to $inbox, a POST without a form token must still not publish anything.");
         }
 
+        /**
+         * Cases of inbox addresses: an actor inbox, the same with a trailing slash, and the shared inbox. `{handle}` stands for the member's handle.
+         *
+         * @return array<string, array{string}> each case's name and the inbox path
+         */
         public static function inboxes()
         {
             return [
@@ -210,11 +225,22 @@ namespace IdnoPlugins\ActivityPub\Tests {
         // Helpers
         // -----------------------------------------------------------------
 
+        /**
+         * A unique text for a test to publish, so that its post can be found afterwards.
+         *
+         * @return string the text
+         */
         private function marker()
         {
             return 'inboxmarker' . md5(rand() . microtime(true));
         }
 
+        /**
+         * Tell whether the member has a status whose body contains the text.
+         *
+         * @param string $marker the text to look for
+         * @return bool true when such a status exists
+         */
         private function statusExists($marker)
         {
             Idno::site()->db()->setIgnoreAccess(true);
@@ -298,6 +324,11 @@ namespace IdnoPlugins\ActivityPub\Tests {
             return ['__bTs' => $token['time'], '__bTk' => $token['token'], '__bTa' => $action];
         }
 
+        /**
+         * Tell whether the test's browser is logged in: the account settings page answers 200 only to a member.
+         *
+         * @return bool true when the browser is logged in
+         */
         private function isLoggedIn()
         {
             $result = $this->request('GET', 'account/settings/');

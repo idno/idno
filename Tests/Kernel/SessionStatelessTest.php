@@ -22,6 +22,7 @@ final class SessionStatelessTest extends TestCase
 
     private mixed $sessionBefore = null;
 
+    /** Saves the user the tests authenticate statelessly. */
     public static function setUpBeforeClass(): void
     {
         $user = new User();
@@ -33,12 +34,14 @@ final class SessionStatelessTest extends TestCase
         self::$user = $user;
     }
 
+    /** Deletes that user. */
     public static function tearDownAfterClass(): void
     {
         self::$user?->delete();
         self::$user = null;
     }
 
+    /** Clears any stateless authentication and the session's user and API flag, keeping a copy of the session to put back. */
     protected function setUp(): void
     {
         $this->session = Idno::site()->session();
@@ -47,6 +50,7 @@ final class SessionStatelessTest extends TestCase
         unset($_SESSION['user_id'], $_SESSION['is_api_request']);
     }
 
+    /** Clears the stateless authentication and puts back the session as it was. */
     protected function tearDown(): void
     {
         $this->session?->resetStatelessAuthentication();

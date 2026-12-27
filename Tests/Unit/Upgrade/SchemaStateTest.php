@@ -60,11 +60,13 @@ final class SchemaStateTest extends TestCase
         foreach (['mysql', 'sqlite'] as $database) {
             $connection = static function (): object {
                 return new class () {
+                    /** Throws as a database that refuses the connection does. */
                     public function getServerVersion(): string
                     {
                         throw new \RuntimeException('SQLSTATE[HY000] [2002] Connection refused');
                     }
 
+                    /** Says the connection is not open. */
                     public function isConnected(): bool
                     {
                         return false;
@@ -178,7 +180,7 @@ final class SchemaStateTest extends TestCase
      * nothing beyond the probe: a 1.x database is `entities`, `entities_metadata` AND
      * `entities_search`; `legacy_`-named tables ask nothing at all.
      *
-     * @return iterable<string, array{list<string>}>
+     * @return iterable<string, array{list<string>}> The names of the tables found in the database, by case
      */
     public static function foreignTables(): iterable
     {
@@ -195,7 +197,7 @@ final class SchemaStateTest extends TestCase
     /**
      * @dataProvider foreignTables
      *
-     * @param list<string> $foreign
+     * @param list<string> $foreign The names of the other application's tables that sit in the database
      */
     public function testForeignTablesNeverCloseTheGate(array $foreign): void
     {
@@ -302,11 +304,13 @@ final class SchemaStateTest extends TestCase
     public function testAFailureAfterConnectingIsThrown(): void
     {
         $connection = new class () {
+            /** Throws as a connection that connected and then failed to read the version does. */
             public function getServerVersion(): string
             {
                 throw new \RuntimeException('the version read failed');
             }
 
+            /** Says the connection is open. */
             public function isConnected(): bool
             {
                 return true;
@@ -325,12 +329,15 @@ final class SchemaStateTest extends TestCase
     public function testARealConnectionThatConnectsAndThenFailsIsNotUnreachable(): void
     {
         $failingVersion = new class () implements \Doctrine\DBAL\Driver\Middleware {
+            /** Wrap the driver so that its connections fail to read the server version. */
             public function wrap(\Doctrine\DBAL\Driver $driver): \Doctrine\DBAL\Driver
             {
                 return new class ($driver) extends \Doctrine\DBAL\Driver\Middleware\AbstractDriverMiddleware {
+                    /** Connect, and give back a connection whose server version cannot be read. */
                     public function connect(#[\SensitiveParameter] array $params): \Doctrine\DBAL\Driver\Connection
                     {
                         return new class (parent::connect($params)) extends \Doctrine\DBAL\Driver\Middleware\AbstractConnectionMiddleware {
+                            /** Throws as a server that cannot report its version does. */
                             public function getServerVersion(): string
                             {
                                 throw new \RuntimeException('the version read failed');
@@ -370,7 +377,9 @@ final class SchemaStateTest extends TestCase
     // ------------------------------------------------------------------ the version rule
 
     /**
-     * @return iterable<string, array{string, ?string}>
+     * Version strings as servers report them, with the refusal each one gets.
+     *
+     * @return iterable<string, array{string, ?string}> The reported version, and what the refusal says the server is (null when it is accepted), by case
      */
     public static function serverVersions(): iterable
     {
@@ -388,6 +397,8 @@ final class SchemaStateTest extends TestCase
     }
 
     /**
+     * A server version below the required one is refused with a message naming it, and one that is current or unreadable is not.
+     *
      * @dataProvider serverVersions
      */
     public function testTheVersionRule(string $reported, ?string $found): void
@@ -444,7 +455,9 @@ final class SchemaStateTest extends TestCase
     private const NEW_SCHEMA = ['idno_entities', 'idno_migrations', 'idno_reader', 'idno_sessions', 'idno_settings', 'idno_site', 'idno_upgrade_progress', 'idno_upgrade_rejects'];
 
     /**
-     * @param list<string>            $tables
+     * A schema state over fakes: a server version, the tables a catalog finds, and the answers of the upgrade probes.
+     *
+     * @param list<string>            $tables The tables the catalog finds
      * @param list<list<string>>|null $reads  what each read of the catalog finds, in turn (the last one again once they run out); default: $tables every time
      */
     private function state(string $database, array $tables, bool $pending = false, ?int $legacyVersion = null, ?bool $completion = null, string $server = '8.0.46', ?array $reads = null): SchemaState
@@ -458,10 +471,12 @@ final class SchemaStateTest extends TestCase
         return new SchemaState(
             new BootConfig(['database' => $database], false),
             static fn (): object => new class ($server, $count) {
+                /** Takes the version to report and the counter of what the state asked. */
                 public function __construct(private readonly string $server, private readonly \Closure $count)
                 {
                 }
 
+                /** The server version given, counting that it was asked. */
                 public function getServerVersion(): string
                 {
                     ($this->count)('version');
@@ -474,7 +489,11 @@ final class SchemaStateTest extends TestCase
 
                 private bool $kept = false;
 
-                /** @param list<list<string>> $reads */
+                /**
+                 * Takes what each read of the catalog finds and the counter of what the state asked.
+                 *
+                 * @param list<list<string>> $reads The tables found by each read, in turn
+                 */
                 public function __construct(private readonly array $reads, private readonly \Closure $count)
                 {
                 }
@@ -492,6 +511,7 @@ final class SchemaStateTest extends TestCase
                     return $this->reads[min($this->read, count($this->reads)) - 1];
                 }
 
+                /** Forget the tables read so far, so the next read looks again, counting it. */
                 public function forget(): void
                 {
                     ($this->count)('forget');
@@ -499,11 +519,16 @@ final class SchemaStateTest extends TestCase
                 }
             },
             static fn (): object => new class ($pending, $completion, $count) {
+                /** Takes whether upgrade work is pending, how far it got and the counter of what the state asked. */
                 public function __construct(private readonly bool $pending, private readonly ?bool $completion, private readonly \Closure $count)
                 {
                 }
 
-                /** @return array{pending: bool, incomplete: bool, complete: bool} */
+                /**
+                 * What the upgrade tables say, counting that they were asked.
+                 *
+                 * @return array{pending: bool, incomplete: bool, complete: bool} Whether work is pending, and whether the upgrade is incomplete or complete
+                 */
                 public function probe(?string $progressTable = null): array
                 {
                     ($this->count)('probe');
@@ -516,10 +541,12 @@ final class SchemaStateTest extends TestCase
                 }
             },
             static fn (): object => new class ($legacyVersion, $completion, $count) {
+                /** Takes the legacy schema version, how far the upgrade got and the counter of what the state asked. */
                 public function __construct(private readonly ?int $version, private readonly ?bool $completion, private readonly \Closure $count)
                 {
                 }
 
+                /** The version of the 1.x schema given, counting that it was asked. */
                 public function legacySchemaVersion(): ?int
                 {
                     ($this->count)('legacyVersion');
@@ -527,6 +554,7 @@ final class SchemaStateTest extends TestCase
                     return $this->version;
                 }
 
+                /** Whether the upgrade completed (null when it never started), counting that it was asked. */
                 public function completion(): ?bool
                 {
                     ($this->count)('completion');
@@ -537,6 +565,12 @@ final class SchemaStateTest extends TestCase
         );
     }
 
+    /**
+     * A closure that fails the test when the named service is fetched.
+     *
+     * @param string $what The name of the service that must not be fetched
+     * @return \Closure A function that throws when called, taking the place of the service's factory
+     */
     private static function forbidden(string $what): \Closure
     {
         return static function () use ($what): never {

@@ -25,9 +25,11 @@ use PHPUnit\Framework\TestCase;
 final class CriteriaTest extends TestCase
 {
     /**
-     * @param array<int|string, mixed> $search
+     * Parses a legacy-style search into the conditions it asks for.
      *
-     * @return list<Criterion>
+     * @param array<int|string, mixed> $search the legacy-style search array to parse
+     *
+     * @return list<Criterion> the conditions of the search, in order
      */
     private function parse(array $search): array
     {
@@ -153,7 +155,9 @@ final class CriteriaTest extends TestCase
     }
 
     /**
-     * @return array<string, array{array<int|string, mixed>, Criterion}>
+     * Searches whose plain operand is empty (0, '0', '' or false), with the condition each must give.
+     *
+     * @return array<string, array{array<int|string, mixed>, Criterion}> case name => search, expected condition
      */
     public static function emptyPlainOperands(): array
     {
@@ -174,7 +178,7 @@ final class CriteriaTest extends TestCase
      *
      * @dataProvider emptyPlainOperands
      *
-     * @param array<int|string, mixed> $search
+     * @param array<int|string, mixed> $search the legacy-style search the case gives
      */
     public function testAnEmptyPlainOperandIsAConditionNotADroppedOne(array $search, Criterion $expected): void
     {
@@ -182,7 +186,9 @@ final class CriteriaTest extends TestCase
     }
 
     /**
-     * @return array<string, array{array<int|string, mixed>}>
+     * Searches with an operand that no query can use.
+     *
+     * @return array<string, array{array<int|string, mixed>}> case name => search
      */
     public static function operandsThatCannotBeUsed(): array
     {
@@ -206,7 +212,7 @@ final class CriteriaTest extends TestCase
      *
      * @dataProvider operandsThatCannotBeUsed
      *
-     * @param array<int|string, mixed> $search
+     * @param array<int|string, mixed> $search the legacy-style search the case gives
      */
     public function testAnOperandThatCannotBeUsedIsRejected(array $search): void
     {
@@ -223,7 +229,9 @@ final class CriteriaTest extends TestCase
     }
 
     /**
-     * @return array<string, array{array<int|string, mixed>}>
+     * Searches with an array value that is not a map of known operators.
+     *
+     * @return array<string, array{array<int|string, mixed>}> case name => search
      */
     public static function arrayValuesThatAreNotOperatorMaps(): array
     {
@@ -241,9 +249,11 @@ final class CriteriaTest extends TestCase
     }
 
     /**
+     * An array value that is not a map of known operators is rejected rather than dropped.
+     *
      * @dataProvider arrayValuesThatAreNotOperatorMaps
      *
-     * @param array<int|string, mixed> $search
+     * @param array<int|string, mixed> $search the legacy-style search the case gives
      */
     public function testAnArrayValueThatIsNotAMapOfKnownOperatorsIsRejected(array $search): void
     {
@@ -395,7 +405,9 @@ final class CriteriaTest extends TestCase
     }
 
     /**
-     * @return array<string, array{array<int|string, mixed>}>
+     * Searches of every shape the legacy form can take.
+     *
+     * @return array<string, array{array<int|string, mixed>}> case name => search
      */
     public static function roundTripShapes(): array
     {
@@ -423,9 +435,11 @@ final class CriteriaTest extends TestCase
     }
 
     /**
+     * A search read into conditions and written back reads into the same conditions, with the same types.
+     *
      * @dataProvider roundTripShapes
      *
-     * @param array<int|string, mixed> $search
+     * @param array<int|string, mixed> $search the legacy-style search the case gives
      */
     public function testRoundTrip(array $search): void
     {
@@ -538,7 +552,9 @@ final class CriteriaTest extends TestCase
     }
 
     /**
-     * @return array<string, array{Criterion}>
+     * Conditions that match nothing useful, which the legacy form would silently drop.
+     *
+     * @return array<string, array{Criterion}> case name => the condition
      */
     public static function nodesLegacyCodeWouldIgnore(): array
     {
@@ -551,6 +567,8 @@ final class CriteriaTest extends TestCase
     }
 
     /**
+     * A condition that legacy code would ignore cannot be written in the legacy form: asking for it throws.
+     *
      * @dataProvider nodesLegacyCodeWouldIgnore
      */
     public function testANodeLegacyCodeWouldIgnoreHasNoLegacyForm(Criterion $node): void

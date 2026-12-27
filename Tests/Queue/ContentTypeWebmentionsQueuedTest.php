@@ -16,13 +16,18 @@ final class ContentTypeWebmentionsQueuedTest extends AsyncSiteTestCase
     use PublishesEachContentType;
 
     /**
-     * @return list<array{id: string, event: string, queue: string, runAsContext: ?string, data: mixed}>
+     * The queued events that send webmentions.
+     *
+     * @return list<array{id: string, event: string, queue: string, runAsContext: ?string, data: mixed}> The events named `webmention/sendall`, in queue order
      */
     private function webmentionEvents(): array
     {
         return array_values(array_filter($this->queuedEvents(), static fn (array $event): bool => $event['event'] === 'webmention/sendall'));
     }
 
+    /**
+     * Runs the queue worker once and checks that it exits cleanly.
+     */
     private function work(): void
     {
         $worker = $this->runWorkerOnce();
@@ -30,6 +35,8 @@ final class ContentTypeWebmentionsQueuedTest extends AsyncSiteTestCase
     }
 
     /**
+     * A public post is queued as one webmention event naming its permalink and the linked address, and nothing is sent until the worker runs.
+     *
      * @dataProvider contentTypes
      */
     public function testAPublicPostQueuesItsWebmentionsAndTheWorkerSendsThem(string $type): void
@@ -147,13 +154,18 @@ final class ContentTypeWebmentionsQueuedTest extends AsyncSiteTestCase
     /**
      * The types whose delete tells the sites a post linked to (Photo and Media send nothing on delete).
      *
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> The content type names, as the content type provider gives them
      */
     public static function typesThatAnnounceADelete(): array
     {
         return array_intersect_key(self::contentTypes(), array_flip(['status', 'reply', 'article', 'bookmark', 'event', 'rsvp', 'checkin']));
     }
 
+    /**
+     * Deletes the post as alice, the member who owns it.
+     *
+     * @param string $id The record id of the post
+     */
     private function deleteAsAlice(string $id): void
     {
         $this->assertTrue($this->runInSite('$u = \Idno\Entities\User::getByHandle("alice"); \Idno\Core\Idno::site()->session()->logUserOn($u); return \Idno\Common\Entity::getByID(' . $this->literal($id) . ')->delete();'));

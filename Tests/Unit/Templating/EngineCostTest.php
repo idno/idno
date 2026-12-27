@@ -32,12 +32,14 @@ final class EngineCostTest extends TestCase
 {
     private string $root;
 
+    /** Makes an empty temporary directory for the files the tests write. */
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/idno-engine-cost-' . bin2hex(random_bytes(6));
         mkdir($this->root, 0700, true);
     }
 
+    /** Deletes the temporary directory and everything in it. */
     protected function tearDown(): void
     {
         $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->root, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
@@ -47,6 +49,7 @@ final class EngineCostTest extends TestCase
         rmdir($this->root);
     }
 
+    /** Writes a file under the temporary directory (making its folders) and returns its full path. */
     private function file(string $path, string $contents = 'x'): string
     {
         $path = $this->root . '/' . $path;
@@ -123,25 +126,43 @@ final class EngineCostTest extends TestCase
             return new TwigTemplateEngine(static fn (): Environment => $twig);
         };
         $context = new class () implements PhpTemplateContext {
+            /** Returns the same context: the test draws no variables. */
             public function withVars(array $vars): static
             {
                 return $this;
             }
 
+            /** Does nothing. */
             public function forgetVariables(array $names): void
             {
             }
 
+            /** Names the scope the template code runs in. */
             public function phpTemplateScope(): string
             {
                 return self::class;
             }
 
+            /**
+             * Draws nothing: an empty string.
+             *
+             * @param string $templateName The template that would be drawn.
+             * @param bool $returnBlank Whether a missing template gives a blank string; unused.
+             *
+             * @return string Always the empty string.
+             */
             public function draw($templateName, $returnBlank = true)
             {
                 return '';
             }
 
+            /**
+             * Draws nothing: an empty string.
+             *
+             * @param string $name The slot that would be drawn.
+             *
+             * @return string Always the empty string.
+             */
             public function drawSlot($name)
             {
                 return '';
@@ -218,37 +239,43 @@ final class EngineCostTest extends TestCase
     }
 
     /**
-     * @return array<string, array{mixed}>
+     * @return array<string, array{mixed}> Each value a template may call a method on, named for its kind (objects, null, an array, a string).
      */
     public static function objects(): array
     {
         $callable = new class {
+            /** A public method a template may call. */
             public function getName(mixed ...$a): string
             {
                 return 'public' . implode(',', $a);
             }
 
+            /** A public method a template may call. */
             public function isReady(): bool
             {
                 return true;
             }
 
+            /** A private method a template must not reach. */
             private function secret(): string
             {
                 return 'private';
             }
 
+            /** Answers any other method name, as a magic call. */
             public function __call(string $name, array $arguments): string
             {
                 return 'magic ' . $name;
             }
         };
         $plain = new class {
+            /** A public method a template may call. */
             public function getName(): string
             {
                 return 'plain';
             }
 
+            /** A protected method a template must not reach. */
             protected function hidden(): string
             {
                 return 'protected';
@@ -259,6 +286,8 @@ final class EngineCostTest extends TestCase
     }
 
     /**
+     * Checks that the extension's fast method call gives what Twig's own attribute access gives, for each kind of value.
+     *
      * @dataProvider objects
      */
     public function testTheFastMethodCallAnswersWhatTwigsAttributeAccessAnswers(mixed $object): void
@@ -306,6 +335,7 @@ final class EngineCostTest extends TestCase
     public function testASandboxKeepsTheMethodChecks(): void
     {
         $object = new class {
+            /** A public method a template may call. */
             public function hello(): string
             {
                 return 'hello';
@@ -343,27 +373,32 @@ final class EngineCostTest extends TestCase
     public function testOnlyAnExactCasePublicMethodTakesTheFastPath(): void
     {
         $getter = new class {
+            /** A public method whose name is all lower case. */
             public function foobar(): string
             {
                 return 'method';
             }
 
+            /** A getter with a similar name in camel case, which Twig looks for first. */
             public function getFooBar(): string
             {
                 return 'getter';
             }
         };
         $magic = new class {
+            /** A protected method a template must not reach. */
             protected function hidden(): string
             {
                 return 'protected';
             }
 
+            /** A private method a template must not reach. */
             private function secret(): string
             {
                 return 'private';
             }
 
+            /** Fails every call that no method answers, so that the fast path's handling of such a failure shows. */
             public function __call(string $name, array $arguments): never
             {
                 throw new \BadMethodCallException($name);
@@ -395,6 +430,7 @@ final class EngineCostTest extends TestCase
     public function testTheCaseOfAMethodNameIsKept(): void
     {
         $object = new class {
+            /** A public method a template may call, whatever the case of its name in the template. */
             public function getName(): string
             {
                 return 'x';
@@ -406,6 +442,7 @@ final class EngineCostTest extends TestCase
         $this->assertSame('x|x|x', $twig->render('a', ['o' => $object]));
     }
 
+    /** Whether the environment has built every function, filter, tag and operator of its extensions. */
     private static function initialised(Environment $twig): bool
     {
         // ExtensionSet::isInitialized() is also true once a template is loaded: the property is the one that says every function, filter, tag
@@ -415,6 +452,7 @@ final class EngineCostTest extends TestCase
         return (bool) (new \ReflectionProperty($set, 'initialized'))->getValue($set);
     }
 
+    /** The Idno Twig extension, over an English translator and a double of the template helpers. */
     private function extension(): IdnoTwigExtension
     {
         return new IdnoTwigExtension(new class implements TemplateTranslation {
@@ -424,11 +462,13 @@ final class EngineCostTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale the translator reports. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Gives the text back untranslated. */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -436,6 +476,7 @@ final class EngineCostTest extends TestCase
         }, new TemplateHelpersDouble(), new RequestStack(), new \Idno\Translation\LocalDates());
     }
 
+    /** A Twig environment that compiles into a cache directory the given template under the name `a.html.twig`, with the Idno extension. */
     private function environment(string $cache, string $template): Environment
     {
         $twig = new Environment(new ArrayLoader(['a.html.twig' => $template]), ['cache' => new FilesystemCache($cache), 'autoescape' => 'name', 'auto_reload' => false]);

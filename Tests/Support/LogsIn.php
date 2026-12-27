@@ -84,7 +84,7 @@ trait LogsIn
     /**
      * The CSRF token fields (`__bTs`, `__bTk`, `__bTa`) of the form in $html whose action ends with $action.
      *
-     * @return array<string, string>
+     * @return array<string, string> The three token fields of that form, by field name; the test fails when the page has no such form.
      */
     protected static function formToken(string $html, string $action): array
     {
@@ -109,7 +109,7 @@ trait LogsIn
      * The headers that sign a request for $requestUri (the path and query as sent, with the leading slash) with the
      * user's API key.
      *
-     * @return array<string, string>
+     * @return array<string, string> The request headers (`X-IDNO-USERNAME` and `X-IDNO-SIGNATURE`) to send.
      */
     protected static function signedHeaders(User $user, string $requestUri): array
     {
@@ -119,7 +119,7 @@ trait LogsIn
     /**
      * As signedHeaders(), for a user of another site (a site of the test's own), by handle and API key.
      *
-     * @return array<string, string>
+     * @return array<string, string> The request headers (`X-IDNO-USERNAME` and `X-IDNO-SIGNATURE`) to send.
      */
     protected static function signedHeadersFor(string $handle, string $apiKey, string $requestUri): array
     {

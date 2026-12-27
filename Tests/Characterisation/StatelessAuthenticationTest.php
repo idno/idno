@@ -20,13 +20,19 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
 {
     use LogsIn;
 
+    /**
+     * Turns on the test authentication hook that the plugin-hook tests use.
+     */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_AUTH_HOOK' => '1'];
     }
 
     /**
-     * @return array<string, mixed>
+     * Asks `/_test/whoami` who Symfony Security thinks is making a request.
+     *
+     * @param array<string, string> $headers The request headers to send.
+     * @return array<string, mixed> The answer: the member's id and handle (id is null for nobody), their roles, and whether the request was stateless.
      */
     private function whoAmI(array $headers = []): array
     {
@@ -36,6 +42,11 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
         return $response->json();
     }
 
+    /**
+     * Registers the first member, who is the administrator, and adds a second one, Ada.
+     *
+     * @return array{string, string} The administrator's cookie header and Ada's API key.
+     */
     private function twoUsers(): array
     {
         $adminCookie = $this->registerUser('root');
@@ -171,7 +182,9 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * The ways a plugin's authentication hook can hand over its user.
+     *
+     * @return array<string, array{string}> Each case is the mode the hook is told to use: return the member, call authenticateStatelessly(), or the old way.
      */
     public static function hookModes(): array
     {
@@ -179,6 +192,8 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
     }
 
     /**
+     * A member that a plugin's authentication hook supplies is the one making the request, in each of the ways a hook can do it.
+     *
      * @dataProvider hookModes
      */
     public function testPluginAuthHookStillAuthenticates(string $mode): void
@@ -301,7 +316,7 @@ final class StatelessAuthenticationTest extends PrivateSiteTestCase
      * The ids of the site's sessions, sorted: the names of the session files of its own directory, or the `session_id` of each row of its
      * `idno_sessions` table (the site's handler there is PdoSessionHandler, whose lock is a database one: RepositoryDataConcierge::handleSession()).
      *
-     * @return list<string>
+     * @return list<string> The session ids.
      */
     private function sessionIds(): array
     {

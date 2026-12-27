@@ -14,11 +14,18 @@ final class BannedMemberTest extends PrivateSiteTestCase
 {
     private const PASSWORD = 'correct-horse-battery-9';
 
+    /** Marks the member with the handle as banned, with the reason "spam", as an upgrade from 1.x would leave them. */
     private function ban(string $handle): void
     {
         $this->assertTrue($this->runInSite('$u = \Idno\Entities\User::getByHandle(' . $this->literal($handle) . '); $u->banned = time(); $u->ban_reason = "spam"; return (bool) $u->save(true);'));
     }
 
+    /**
+     * Tries to sign the member in with the password, and returns the HTTP status of the account settings page then (200 means signed in).
+     *
+     * @param string $handle The member's handle, used as the sign-in name.
+     * @return int The status the account settings page gave after the attempt.
+     */
     private function logInAttempt(string $handle): int
     {
         $form = $this->site()->request('GET', 'session/login');

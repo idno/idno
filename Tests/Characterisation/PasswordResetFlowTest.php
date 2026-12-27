@@ -20,11 +20,13 @@ final class PasswordResetFlowTest extends PrivateSiteTestCase
 
     private const NEW_PASSWORD = 'a-new-passphrase-77';
 
+    /** Makes the site private (walled garden) so a visitor reaches only the pages for signing in. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_WALLED_GARDEN' => '1'];
     }
 
+    /** Adds an administrator and a member, gives the site a sender address and empties the mail log. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -52,7 +54,11 @@ final class PasswordResetFlowTest extends PrivateSiteTestCase
         return [$answer, $this->site()->request('GET', '_test/mail/log')->json()];
     }
 
-    /** @return array{string, string} the email and the code in the link of a mail the site sent to the address */
+    /**
+     * The email address and the code that the link in the one mail sent for a reset of that address holds.
+     *
+     * @return array{string, string} the email and the code in the link of a mail the site sent to the address
+     */
     private function linkFor(string $email): array
     {
         [, $mails] = $this->ask($email);
@@ -62,6 +68,7 @@ final class PasswordResetFlowTest extends PrivateSiteTestCase
         return [urldecode($m[1]), $m[2]];
     }
 
+    /** Posts the reset form with the fields, as a visitor with the given session cookie and form token (a new visitor's when no cookie is given), and returns the answer. */
     private function reset(array $fields, ?string $cookie = null, ?string $token = null): SiteResponse
     {
         if ($cookie === null) {
@@ -71,6 +78,7 @@ final class PasswordResetFlowTest extends PrivateSiteTestCase
         return $this->site()->request('POST', 'account/password/reset', ['Cookie' => $cookie], ['__bTk' => (string) $token] + $fields);
     }
 
+    /** The reset code the site has stored for the member with the handle. */
     private function storedCodeOf(string $handle): string
     {
         return (string) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return (string) \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->password_recovery_code;');

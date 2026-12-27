@@ -125,6 +125,8 @@ final class CanarySweepTest extends RenderedSiteTestCase
     }
 
     /**
+     * Looks in a page for markup the sweep's canary value made, which means the value was printed without being escaped.
+     *
      * @return list<string> what the HTML holds that the canary made: an `x-canary` element, an attribute named after it or started by its quote
      */
     private function canariesIn(string $html): array

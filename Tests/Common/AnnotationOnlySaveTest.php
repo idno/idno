@@ -24,6 +24,9 @@ final class AnnotationOnlySaveTest extends \Tests\IdnoTestCase
 
     private ?\Closure $listener = null;
 
+    /**
+     * Swaps in the administrator, saves a public post for the tests to react to, and records the post's `updated` events.
+     */
     public function setUp(): void
     {
         $this->swapUser($this->admin());
@@ -41,6 +44,9 @@ final class AnnotationOnlySaveTest extends \Tests\IdnoTestCase
         Idno::site()->events()->addListener('updated', $this->listener);
     }
 
+    /**
+     * Stops recording and deletes the post.
+     */
     public function tearDown(): void
     {
         if ($this->listener !== null) {
@@ -50,6 +56,10 @@ final class AnnotationOnlySaveTest extends \Tests\IdnoTestCase
         $this->post = null;
     }
 
+    /**
+     * Stores a webmention from a source on the post, as if the source page had the given words and answered with the given status; returns
+     * whether the post took it.
+     */
     private function mention(string $source, string $words = 'It replies to the post.', int $status = 200): bool
     {
         $post = Entity::getByID($this->post->getID());
@@ -60,6 +70,9 @@ final class AnnotationOnlySaveTest extends \Tests\IdnoTestCase
         return (bool) $post->addWebmentions($source, $target, ['response' => $status, 'content' => $status === 410 ? '' : $html], Webmention::parseContent($html, $source));
     }
 
+    /**
+     * Returns the post's stored `updated` time.
+     */
     private function updatedOf(): int
     {
         return (int) Entity::getByID($this->post->getID())->updated;
