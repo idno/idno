@@ -98,7 +98,7 @@ switch ($case) {
             {
                 return $text;
             }
-        }, new \Tests\Unit\Templating\TemplateHelpersDouble(), new \Symfony\Component\HttpFoundation\RequestStack(), new \Idno\Translation\LocalDates()));
+        }, new \Tests\Unit\Templating\TemplateHelpersDouble(), new \Symfony\Component\HttpFoundation\RequestStack(), new \Idno\Translation\LocalDates(), new \Idno\Templating\AssetVersions(dirname(__DIR__, 2))));
         $engine = new TwigTemplateEngine(static fn (): Environment => $environment);
         $render = static fn (string $logical): string => $engine->render(new LocatedTemplate($fixtures . '/x', 'twig', 'default', $fixtures . '/theme', $logical), [], new DefaultTemplate());
         $result = [

@@ -473,7 +473,7 @@ final class EngineCostTest extends TestCase
             {
                 return $text;
             }
-        }, new TemplateHelpersDouble(), new RequestStack(), new \Idno\Translation\LocalDates());
+        }, new TemplateHelpersDouble(), new RequestStack(), new \Idno\Translation\LocalDates(), new \Idno\Templating\AssetVersions(dirname(__DIR__, 3)));
     }
 
     /** A Twig environment that compiles into a cache directory the given template under the name `a.html.twig`, with the Idno extension. */

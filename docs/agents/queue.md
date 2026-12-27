@@ -87,7 +87,7 @@ required. The classes `Idno\Core\AsynchronousQueue` and `Idno\Core\SynchronousQu
   page of another site is NEVER fetched while a post is saved or a page is drawn: `published` queues `replycontext/fetch` (`entity_id`, `url`;
   at most three targets, none this site's, none already stored) and the handler, in the worker, fetches the page through `UnfurledUrl` (the
   remote client; a stored `UnfurledUrl` of the address is reused, so one page is fetched once), reads its main `h-entry` or `h-event` (author
-  card, text, date) or, with none, its title and description, and stores the result on the reply as `reply_context[<address>]`.
+  card, text, date) or, with none, its title and description, and stores the result on the reply as `reply_context[<address>]`, with `Entity::saveLocalChange()` (no `Update` is sent; the link preview is saved the same way).
   `UnfurledUrl::unfurl()` keeps a page's Microformats whether or not it has social card tags. Everything stored is another site's word: plain
   text cut to 280 characters, addresses only if http or https, the picture drawn through the image proxy (`ReplyContextTest`).
 - THE SITE NEVER SENDS ITSELF A WEBMENTION. What a post says to another post of this site (a reply, a like, a share, an RSVP, a plain mention) is

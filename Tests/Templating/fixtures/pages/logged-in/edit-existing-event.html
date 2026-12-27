@@ -14,11 +14,11 @@
 <link rel="apple-touch-icon" sizes="72x72" href="{site}/gfx/logos/apple-icon-72x72.png" />
 <link rel="apple-touch-icon" sizes="114x114" href="{site}/gfx/logos/apple-icon-114x114.png" />
 <link rel="apple-touch-icon" sizes="144x144" href="{site}/gfx/logos/apple-icon-144x144.png" />
-<link rel="shortcut icon" type="image/png" href="{site}/gfx/users/default-04.png">
+<link rel="shortcut icon" type="image/png" href="{site}/gfx/users/default-04.png?v={version}">
 <!-- Make this an "app" when saved to an ios device's home screen -->
-<link rel="apple-touch-icon-precomposed" href="{site}/gfx/users/default-04.png">
+<link rel="apple-touch-icon-precomposed" href="{site}/gfx/users/default-04.png?v={version}">
 <!-- Make this an "app" when saved to an ios device's home screen -->
-<link rel="apple-touch-icon" href="{site}/gfx/users/default-04.png">
+<link rel="apple-touch-icon" href="{site}/gfx/users/default-04.png?v={version}">
 <!-- <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 -->
@@ -27,7 +27,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Edit event" />
 <meta property="og:site_name" content="Fixture Site" />
-<meta property="og:image" content="{site}/gfx/users/default-04.png" />
+<meta property="og:image" content="{site}/gfx/users/default-04.png?v={version}" />
 <!-- JSON+LD Structured Data -->
 <script type="application/ld+json">
     {
@@ -51,7 +51,7 @@
 <!-- Dublin Core -->
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
 <meta name="DC.title" content="Edit event">
-<meta name="DC.description" content=""><link rel="stylesheet" href="{site}/css/idno-2026.min.css" />
+<meta name="DC.description" content=""><link rel="stylesheet" href="{site}/css/idno-2026.min.css?v={version}" />
 <!-- To silo is human, to syndicate divine -->
 <link rel="alternate" type="application/rss+xml" title="Edit event"
       href="{site}/event/edit/00000000-0000-4000-8000-000000000015?_t=rss"/>
@@ -70,8 +70,8 @@
 <link href="{site}/webmention/" rel="webmention"/>
 <link rel="authorization_endpoint" href="{site}/indieauth/auth">
 <link rel="token_endpoint" href="{site}/indieauth/token">
-<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css">
-<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js" defer></script>
+<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css?v={version}">
+<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js?v={version}" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body class="idno_pages_entity_edit page-event page-event-edit page-event-edit-00000000-0000-4000-8000-000000000015 logged-in">
@@ -739,7 +739,7 @@ Cancel
 </div>
 </div>
 </form>
-<script src="{site}/IdnoPlugins/Event/event.js" defer></script>
+<script src="{site}/IdnoPlugins/Event/event.js?v={version}" defer></script>
 <div class="idno-form-field idno-editor-delete">
 <a data-form-id="{form-2}"  class="idno-edit-delete idno-btn idno-btn-danger idno-btn-sm"   title="Delete"  href="{site}/event/delete/00000000-0000-4000-8000-000000000015" onclick="if (confirm('Delete &quot;Fixture meetup&quot;? This can\'t be undone.')) { var f = document.getElementById('{form-2}'); if (f) { f.submit(); } return false; } else { return false; } "><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
 Delete</a>
@@ -957,7 +957,7 @@ Search
 </template>
 </div>
 </div>
-<script type="module" src="{site}/js/idno-2026.min.js" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>
+<script type="module" src="{site}/js/idno-2026.min.js?v={version}" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>
 <div class="blank-footer">
 </div><form action="{site}/event/delete/00000000-0000-4000-8000-000000000015" hidden id="{form-2}" method="POST">
 <textarea name="json">[]</textarea>

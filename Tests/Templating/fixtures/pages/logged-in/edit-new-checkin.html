@@ -14,11 +14,11 @@
 <link rel="apple-touch-icon" sizes="72x72" href="{site}/gfx/logos/apple-icon-72x72.png" />
 <link rel="apple-touch-icon" sizes="114x114" href="{site}/gfx/logos/apple-icon-114x114.png" />
 <link rel="apple-touch-icon" sizes="144x144" href="{site}/gfx/logos/apple-icon-144x144.png" />
-<link rel="shortcut icon" type="image/png" href="{site}/gfx/users/default-04.png">
+<link rel="shortcut icon" type="image/png" href="{site}/gfx/users/default-04.png?v={version}">
 <!-- Make this an "app" when saved to an ios device's home screen -->
-<link rel="apple-touch-icon-precomposed" href="{site}/gfx/users/default-04.png">
+<link rel="apple-touch-icon-precomposed" href="{site}/gfx/users/default-04.png?v={version}">
 <!-- Make this an "app" when saved to an ios device's home screen -->
-<link rel="apple-touch-icon" href="{site}/gfx/users/default-04.png">
+<link rel="apple-touch-icon" href="{site}/gfx/users/default-04.png?v={version}">
 <!-- <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 -->
@@ -27,7 +27,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Where are you?" />
 <meta property="og:site_name" content="Fixture Site" />
-<meta property="og:image" content="{site}/gfx/users/default-04.png" />
+<meta property="og:image" content="{site}/gfx/users/default-04.png?v={version}" />
 <!-- JSON+LD Structured Data -->
 <script type="application/ld+json">
     {
@@ -51,7 +51,7 @@
 <!-- Dublin Core -->
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
 <meta name="DC.title" content="Where are you?">
-<meta name="DC.description" content=""><link rel="stylesheet" href="{site}/css/idno-2026.min.css" />
+<meta name="DC.description" content=""><link rel="stylesheet" href="{site}/css/idno-2026.min.css?v={version}" />
 <!-- To silo is human, to syndicate divine -->
 <link rel="alternate" type="application/rss+xml" title="Where are you?"
       href="{site}/checkin/edit/?_t=rss"/>
@@ -70,8 +70,8 @@
 <link href="{site}/webmention/" rel="webmention"/>
 <link rel="authorization_endpoint" href="{site}/indieauth/auth">
 <link rel="token_endpoint" href="{site}/indieauth/token">
-<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css">
-<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js" defer></script>
+<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css?v={version}">
+<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js?v={version}" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body class="idno_pages_entity_edit page-checkin page-checkin-edit logged-in">
@@ -193,8 +193,8 @@ type="text" name="user_address" id="user_address"     class="idno-input idno-inp
 <p class="idno-form-help">The position is optional: leave latitude and longitude empty to check in to a place with no position.</p>
 <p class="idno-form-help">&quot;Find this place&quot; looks up the address (or the place) you typed, once each time you press it.</p>
 <p id="checkin-status" class="idno-form-help" role="status" aria-live="polite"></p>
-<div class="idno-checkin-map" id="checkinMap" hidden data-checkin-map data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png" data-credit="© %s contributors" data-leaflet-css="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.min.css" data-leaflet-js="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.js"></div>
-<script src="{site}/IdnoPlugins/Checkin/checkin-map.js"></script>
+<div class="idno-checkin-map" id="checkinMap" hidden data-checkin-map data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png" data-credit="© %s contributors" data-leaflet-css="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.min.css?v={version}" data-leaflet-js="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.js?v={version}"></div>
+<script src="{site}/IdnoPlugins/Checkin/checkin-map.js?v={version}"></script>
 <p id="checkin-attribution" class="idno-form-help" hidden>©
 <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>
 contributors</p>
@@ -436,7 +436,7 @@ Cancel
 <div class="bounce2"></div>
 <div class="bounce3"></div>
 </div>
-<script src="{site}/IdnoPlugins/Checkin/checkin.js"></script>
+<script src="{site}/IdnoPlugins/Checkin/checkin.js?v={version}"></script>
 </div>
 </main>
 <div class="idno-spacer" aria-hidden="true"></div>
@@ -541,7 +541,7 @@ Search
 </template>
 </div>
 </div>
-<script type="module" src="{site}/js/idno-2026.min.js" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>
+<script type="module" src="{site}/js/idno-2026.min.js?v={version}" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>
 <div class="blank-footer">
 </div><form action="{site}/session/logout" hidden id="{form-1}" method="POST">
 <textarea name="json">[]</textarea>

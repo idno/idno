@@ -414,7 +414,7 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
         $html = $this->draw('entity/Checkin', ['object' => $checkin], $look);
 
         // The map script (loaded by its address) is expected; nothing of the place name may be markup
-        $withoutMap = preg_replace('~<script src="[^"]*checkin-map\.js"></script>~', '', $html);
+        $withoutMap = preg_replace('~<script src="[^"]*checkin-map\.js(\?v=[0-9a-f]+)?"></script>~', '', $html);
         $this->assertStringNotContainsString('<script', $withoutMap);
         $this->assertStringNotContainsString('<img', $withoutMap);
         $this->assertMarkupIsSafe($withoutMap);

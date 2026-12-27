@@ -213,7 +213,8 @@ namespace Tests\Characterisation {
                 $page = $this->site()->request('GET', $path);
                 $this->assertSame(200, $page->status, $path);
                 preg_match_all('~<script[^>]*\ssrc="([^"]+)"~', $page->body, $m);
-                $this->assertContains($this->site()->baseUrl() . 'js/idno-2026.min.js', $m[1], $path);
+                $built = array_filter($m[1], fn (string $src): bool => preg_match('~^' . preg_quote($this->site()->baseUrl() . 'js/idno-2026.min.js', '~') . '(\?v=[0-9a-f]+)?$~', $src) === 1);
+                $this->assertNotEmpty($built, $path . ': the built script is loaded');
                 foreach ($m[1] as $src) {
                     $this->assertDoesNotMatchRegularExpression('~jquery|mediaelement|wavesurfer|exif|fitvids|tinymce~i', $src, 'a script that needs jQuery or is unused: ' . $src);
                 }
