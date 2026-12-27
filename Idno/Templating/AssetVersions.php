@@ -15,6 +15,9 @@ final class AssetVersions
     /** @var array<string, string> The hash of each file, keyed by its path, modification time and size, so a long-running process sees a changed file. */
     private array $known = [];
 
+    /**
+     * @param string $projectDir The site's folder, which the paths given to `versionOf()` are relative to
+     */
     public function __construct(private readonly string $projectDir)
     {
     }

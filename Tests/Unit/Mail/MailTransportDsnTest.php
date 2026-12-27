@@ -8,10 +8,16 @@ use Idno\Mail\MailTransportDsn;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\Transport\Dsn;
 
+/**
+ * The mail transport address (DSN) made from the admin's mail settings: the port, the security and the credentials it carries, and the host and port values
+ * that are refused.
+ */
 final class MailTransportDsnTest extends TestCase
 {
     /**
-     * @return iterable<string, array{array<string, mixed>, string}>
+     * Mail settings that make a DSN, each with the DSN they make.
+     *
+     * @return iterable<string, array{array<string, mixed>, string}> one case per way of setting host, port and security: the settings, then the DSN
      */
     public static function plainSettings(): iterable
     {
@@ -46,7 +52,11 @@ final class MailTransportDsnTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $settings
+     * The settings make the DSN given.
+     *
+     * @param array<string, mixed> $settings the mail settings, by name
+     * @param string $expected the DSN they must make
+     *
      * @dataProvider plainSettings
      */
     public function testTheDsnOfTheSettings(array $settings, string $expected): void
@@ -92,7 +102,9 @@ final class MailTransportDsnTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{array<string, mixed>, string}>
+     * Mail settings with a host or port that cannot be put in a DSN.
+     *
+     * @return iterable<string, array{array<string, mixed>, string}> one case per bad value: the settings, then the name of the setting that is refused
      */
     public static function refusedSettings(): iterable
     {
@@ -112,7 +124,11 @@ final class MailTransportDsnTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $settings
+     * The settings are refused with an error that names the bad setting and does not repeat its value.
+     *
+     * @param array<string, mixed> $settings the mail settings, by name
+     * @param string $setting the setting that must be named in the refusal
+     *
      * @dataProvider refusedSettings
      */
     public function testAHostOrPortThatCannotBeADsnIsRefusedWithoutItsValue(array $settings, string $setting): void

@@ -24,6 +24,9 @@ final class TamperedFilesystem extends Filesystem
     public array $reads = [];
 
     /**
+     * Wraps a real adapter, with the hooks a test wants (any may be left out).
+     *
+     * @param FilesystemAdapter $adapter the real adapter underneath
      * @param \Closure(string, resource): (resource|null)|null            $onWrite called with the path and the stream about to be written: it may throw, or return the stream to write instead
      * @param \Closure(string, int, self): (resource|null)|null           $onRead  called with the path, the number of this read and the filesystem: it may do things to the store, throw, or return a stream to read instead
      * @param \Closure(): void|null                                       $onList  called when a listing is asked for: it may throw
@@ -42,12 +45,18 @@ final class TamperedFilesystem extends Filesystem
         parent::__construct($adapter);
     }
 
+    /** Notes the path, then writes. */
     public function write(string $location, string $contents, array $config = []): void
     {
         $this->writes[] = $location;
         parent::write($location, $contents, $config);
     }
 
+    /**
+     * Notes the path, lets `onWrite` throw or replace the stream, then writes.
+     *
+     * @param resource $contents the stream to write
+     */
     public function writeStream(string $location, $contents, array $config = []): void
     {
         $this->writes[] = $location;
@@ -57,6 +66,11 @@ final class TamperedFilesystem extends Filesystem
         parent::writeStream($location, $contents, $config);
     }
 
+    /**
+     * Counts the read of the path, lets `onRead` act or give another stream, then reads.
+     *
+     * @return resource the stream `onRead` gave, or the file's own
+     */
     public function readStream(string $location)
     {
         $this->reads[$location] = ($this->reads[$location] ?? 0) + 1;
@@ -70,6 +84,7 @@ final class TamperedFilesystem extends Filesystem
         return parent::readStream($location);
     }
 
+    /** Lets `onDelete` act (it may throw), notes the path, then deletes. */
     public function delete(string $location): void
     {
         if ($this->onDelete !== null) {
@@ -79,6 +94,7 @@ final class TamperedFilesystem extends Filesystem
         parent::delete($location);
     }
 
+    /** Lets `onList` act (it may throw), then lists, in the order `order` gives when it is set. */
     public function listContents(string $location, bool $deep = self::LIST_SHALLOW): DirectoryListing
     {
         if ($this->onList !== null) {
@@ -95,7 +111,7 @@ final class TamperedFilesystem extends Filesystem
     /**
      * A stream over these bytes.
      *
-     * @return resource
+     * @return resource the stream, rewound to its start
      */
     public static function stream(string $bytes)
     {

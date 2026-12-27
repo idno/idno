@@ -118,6 +118,7 @@ final class UpgradePageTest extends TestCase
         // it builds has such a base path today; the filter still refuses one.
         self::assertSame('', self::hostileRequest('//evil.example')->getBasePath());
         $schemeRelative = new class () extends Request {
+            /** A base path that starts with two slashes, which the page's base path must refuse. */
             public function getBasePath(): string
             {
                 return '//evil.example';

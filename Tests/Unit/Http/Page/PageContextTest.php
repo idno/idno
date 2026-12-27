@@ -11,8 +11,18 @@ use Idno\Http\Page\SitePage;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
+/**
+ * What a page's context holds and answers: the input read from the request (and what it never reads), the entity, owner, status and headers a page sets, the route arguments, and the conditional answer.
+ */
 final class PageContextTest extends TestCase
 {
+    /**
+     * A page context for a request.
+     *
+     * @param Request $request The request the page answers.
+     * @param SitePage|null $page The page's attributes; a homepage page when none is given.
+     * @return PageContext The context.
+     */
     private function context(Request $request, ?SitePage $page = null): PageContext
     {
         return new PageContext($request, $page ?? new SitePage('Idno\Pages\Homepage'));

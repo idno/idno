@@ -24,6 +24,7 @@ final class PermalinkReadAccessTest extends PermalinkSiteCase
         'bob-draft' => ['Bob has a draft he has not published', ['owner', 'admin']],
     ];
 
+    /** Seeds the shared site with the fixture posts of Bob (public, site-only, owner-only and draft) that the tests read. */
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();
@@ -102,6 +103,7 @@ final class PermalinkReadAccessTest extends PermalinkSiteCase
         $this->assertSame(400, $this->site()->request('GET', $note . '.md', ['Host' => 'bad host!'])->status);
     }
 
+    /** Checks the answer is an empty 304 that varies on the Accept header. */
     private function assertNotModified(SiteResponse $answer): void
     {
         $this->assertSame(304, $answer->status);

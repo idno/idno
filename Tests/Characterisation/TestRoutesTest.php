@@ -14,6 +14,7 @@ final class TestRoutesTest extends CharacterisationTestCase
     /** @var list<string> */
     private array $sinks = [];
 
+    /** Reads the log of each sink the test made, which empties it. */
     protected function tearDown(): void
     {
         foreach ($this->sinks as $name) {
@@ -23,6 +24,7 @@ final class TestRoutesTest extends CharacterisationTestCase
         parent::tearDown();
     }
 
+    /** Names a new sink (a place on the test site that records what is sent to it) and remembers it so it is emptied afterwards. */
     private function sinkName(): string
     {
         $name = 'route-' . bin2hex(random_bytes(4));

@@ -23,11 +23,13 @@ final class SitePageDrawingHeadersTest extends PrivateSiteTestCase
 
     private const TRANSPORT = ['date', 'server', 'connection', 'transfer-encoding', 'keep-alive', 'content-length'];
 
+    /** The environment the site starts with: the switch that adds the two test pages drawn the legacy way and by a controller. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_DRAW_HEADERS' => '1'];
     }
 
+    /** Switches on the Legacy pages plugin, which draws the legacy test page the controller's headers are compared with. */
     protected function seedSharedSite(): void
     {
         // (the legacy page the controller's answer is held to is drawn by the Legacy pages plugin)
@@ -35,7 +37,12 @@ final class SitePageDrawingHeadersTest extends PrivateSiteTestCase
     }
 
     /**
-     * @return array<string, string>
+     * The response headers of a test page, without the ones the web server adds, with cookie ids and dates and the page's name made the same for both pages.
+     *
+     * @param string $page The test page's name (`draw-legacy` or `draw-new`).
+     * @param string $query The query string to ask it with.
+     * @param int $status The status the page must answer with.
+     * @return array<string, string> The remaining headers by lower-case name, sorted by name.
      */
     private function headersOf(string $page, string $query, int $status = 200): array
     {

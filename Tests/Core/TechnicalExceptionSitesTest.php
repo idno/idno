@@ -16,12 +16,18 @@ namespace Tests\Core {
         /// The site's debug setting, to restore after each test
         private $debug;
 
+        /**
+         * Turns the site's debug setting off, remembering the stored one.
+         */
         protected function setUp(): void
         {
             $this->debug = \Idno\Core\Idno::site()->config()->debug;
             \Idno\Core\Idno::site()->config()->debug = false;
         }
 
+        /**
+         * Puts the site's debug setting back.
+         */
         protected function tearDown(): void
         {
             \Idno\Core\Idno::site()->config()->debug = $this->debug;

@@ -7,6 +7,9 @@ namespace Tests\Unit\Translation;
 use Idno\Translation\LocaleNegotiator;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Choosing the locale from an Accept-Language header or the environment, and never letting through a value that is not a locale.
+ */
 final class LocaleNegotiatorTest extends TestCase
 {
     public function testTheFirstLanguageOfAnAcceptLanguageHeaderIsTheLocale(): void
@@ -56,7 +59,9 @@ final class LocaleNegotiatorTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string|null}>
+     * Header values that must give the default locale.
+     *
+     * @return iterable<string, array{string|null}> The cases, by what is wrong with the value
      */
     public static function unusableHeaders(): iterable
     {
@@ -74,6 +79,8 @@ final class LocaleNegotiatorTest extends TestCase
     }
 
     /**
+     * A header that cannot be a locale gives the default, `en_US` or the one passed.
+     *
      * @dataProvider unusableHeaders
      */
     public function testAnUnusableHeaderIsTheDefault(?string $header): void

@@ -8,6 +8,10 @@ use Idno\Kernel\CodeFingerprint;
 use Idno\Kernel\InstalledPlugin;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The fingerprint of the project's code that names the compiled container: what changes it (a configuration file, a class, a plugin added, edited
+ * or removed) and what leaves it alone.
+ */
 final class CodeFingerprintTest extends TestCase
 {
     /** @var list<string> */
@@ -16,6 +20,7 @@ final class CodeFingerprintTest extends TestCase
     /** @var list<string> */
     private array $unreadable = [];
 
+    /** Makes unreadable paths readable again and deletes the temporary projects. */
     protected function tearDown(): void
     {
         foreach ($this->unreadable as $path) {
@@ -28,6 +33,7 @@ final class CodeFingerprintTest extends TestCase
         $this->dirs = [];
     }
 
+    /** Makes an empty temporary directory, deleted after the test. */
     private function tempDir(): string
     {
         $dir = sys_get_temp_dir() . '/idno-test-fingerprint-' . bin2hex(random_bytes(6));
@@ -37,6 +43,7 @@ final class CodeFingerprintTest extends TestCase
         return $dir;
     }
 
+    /** Writes a file under the directory (making its folders) and sets its modification time. */
     private function write(string $dir, string $path, string $content, int $mtime = 1_700_000_000): void
     {
         $file = $dir . '/' . $path;
@@ -48,6 +55,7 @@ final class CodeFingerprintTest extends TestCase
         clearstatcache(true, $file);
     }
 
+    /** Deletes a directory and everything in it, if it exists. */
     private function removeDir(string $dir): void
     {
         if (!is_dir($dir)) {
@@ -62,6 +70,7 @@ final class CodeFingerprintTest extends TestCase
         @rmdir($dir);
     }
 
+    /** The fingerprint of the directory, computed with PHP's file status cache cleared first. */
     private function compute(string $dir): string
     {
         // compute() stats files; a test that changes a file and recomputes in one process
@@ -71,6 +80,7 @@ final class CodeFingerprintTest extends TestCase
         return CodeFingerprint::compute($dir);
     }
 
+    /** Makes a temporary project with a version file, a configuration file and two kernel classes, and gives its path. */
     private function project(): string
     {
         $dir = $this->tempDir();
@@ -279,7 +289,9 @@ final class CodeFingerprintTest extends TestCase
     }
 
     /**
-     * @param list<InstalledPlugin> $plugins
+     * The fingerprint of the directory with the given plugins installed, computed with PHP's file status cache cleared first.
+     *
+     * @param list<InstalledPlugin> $plugins the installed plugins whose code is part of the fingerprint
      */
     private function computeWith(string $dir, array $plugins): string
     {

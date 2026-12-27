@@ -12,6 +12,11 @@ class StubbornPost extends \Idno\Common\Entity
 {
     public static int $deletes = 0;
 
+    /**
+     * Counts the call and answers true without removing anything.
+     *
+     * @return bool always true, as a delete that says it succeeded
+     */
     public function delete()
     {
         self::$deletes++;

@@ -39,6 +39,9 @@ if ($mode == 'boot') {
     require dirname(__DIR__, 3) . '/vendor/autoload.php';
 
     $kernel = new class ('prod', false) extends \Idno\Kernel {
+        /**
+         * Stands in for the kernel's boot and fails with the test message, so the error happens before the legacy application exists.
+         */
         public function boot(): void
         {
             throw new \RuntimeException(FATAL_ERROR_TEST_MESSAGE);

@@ -16,12 +16,18 @@ final class StylesStylesheetTest extends PrivateSiteTestCase
 
     private string $admin = '';
 
+    /**
+     * Signs in the administrator Ada and keeps her session cookie.
+     */
     protected function setUp(): void
     {
         parent::setUp();
         $this->admin = $this->registerUser('ada');
     }
 
+    /**
+     * Saves the stylesheet text through the admin styles page as the administrator and checks the page redirects.
+     */
     private function save(string $css): void
     {
         $page = $this->site()->request('GET', '/admin/styles/', ['Cookie' => $this->admin]);

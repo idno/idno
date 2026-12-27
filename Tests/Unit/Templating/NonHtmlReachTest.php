@@ -40,9 +40,12 @@ final class NonHtmlReachTest extends TestCase
     ];
 
     /**
-     * @param bool $withPageBodies also start from every name a PHP class outside the templates names in a string (a page's body,
-     *                             a plugin's `extendTemplate()`), and let a name built by concatenation (`'forms/input/' . $type`)
-     *                             stand for every template under it
+     * The template files each type's draws can reach, starting from the templates of that type and following what they draw.
+     *
+     * @param string $projectDir     The root of the project to look in
+     * @param bool   $withPageBodies also start from every name a PHP class outside the templates names in a string (a page's body,
+     *                               a plugin's `extendTemplate()`), and let a name built by concatenation (`'forms/input/' . $type`)
+     *                               stand for every template under it
      *
      * @return array<string, list<string>> type => the files (relative to the project) its draws resolve to, sorted
      */
@@ -84,7 +87,7 @@ final class NonHtmlReachTest extends TestCase
     /**
      * Every template name a page class (or any PHP class outside the templates) names in a literal draw call.
      *
-     * @return list<string>
+     * @return list<string> The names, each once, sorted
      */
     public static function namedByPageClasses(string $projectDir): array
     {
@@ -259,7 +262,12 @@ final class NonHtmlReachTest extends TestCase
     }
 
     /**
-     * @return list<string>
+     * The names of the templates a type's draws start from: its own `.tpl.php` templates, the entity templates, and those the helper methods draw.
+     *
+     * @param string $projectDir The root of the project to look in
+     * @param string $type       The template type whose draws are followed (`default`, `rss`, ...)
+     *
+     * @return list<string> The template names to start from
      */
     private static function seeds(string $projectDir, string $type): array
     {
@@ -285,7 +293,7 @@ final class NonHtmlReachTest extends TestCase
     /**
      * The short names of the classes that carry `#[AsEntity]` under `Idno/` and `IdnoPlugins/`.
      *
-     * @return list<string>
+     * @return list<string> The class names, without their namespaces, sorted
      */
     private static function entityClasses(string $projectDir): array
     {
@@ -311,6 +319,12 @@ final class NonHtmlReachTest extends TestCase
     }
 
     /**
+     * The files a draw of a template name resolves to for a type.
+     *
+     * @param string $projectDir The root of the project to look in
+     * @param string $type       The template type the draw is made in
+     * @param string $name       The template name, such as `entity/Like`
+     *
      * @return list<string> the files a draw of $name resolves to for $type: those of the first type of the chain that has one (in a
      *                      directory of a type that has Twig files, the Twig file wins over a `.tpl.php` of the same name, as the locator has it)
      */
@@ -340,7 +354,10 @@ final class NonHtmlReachTest extends TestCase
     /**
      * The template names a PHP file draws by a literal: `draw('name')`, the helper methods, and the annotation names built by concatenation.
      *
-     * @return list<string>
+     * @param string $php          The source of the PHP file
+     * @param bool   $withPrefixes Whether to include the literal start of a name that goes on by concatenation (it ends in a slash)
+     *
+     * @return list<string> The names, one for each draw found
      */
     private static function drawnNames(string $php, bool $withPrefixes = false): array
     {
@@ -382,7 +399,9 @@ final class NonHtmlReachTest extends TestCase
      * `extendTemplate()`, `prependTemplate()` and `replaceTemplate()`, the name of `extendTemplateWithContent()`, and the shell
      * `drawPage()` is given. A name held in a variable, or any other string, is not one.
      *
-     * @return list<string>
+     * @param string $php The source of the PHP file
+     *
+     * @return list<string> The names, in the order they are written
      */
     private static function registeredNames(string $php): array
     {
@@ -403,9 +422,12 @@ final class NonHtmlReachTest extends TestCase
     }
 
     /**
-     * The names of the `.tpl.php` templates of every type in core and the bundled plugins that start with $prefix.
+     * The names of the templates (`.tpl.php`, `.html.twig` and `.txt.twig`) of every type in core and the bundled plugins that start with $prefix.
      *
-     * @return list<string>
+     * @param string $projectDir The root of the project to look in
+     * @param string $prefix     The start of the names, such as `forms/input/`
+     *
+     * @return list<string> The names, without their extension
      */
     private static function namesUnder(string $projectDir, string $prefix): array
     {
@@ -431,7 +453,11 @@ final class NonHtmlReachTest extends TestCase
     }
 
     /**
-     * @return \Generator<string>
+     * The PHP files of core and the plugins that are neither templates nor tests.
+     *
+     * @param string $projectDir The root of the project to look in
+     *
+     * @return \Generator<string> The path of each file
      */
     private static function phpFilesOutsideTemplates(string $projectDir): \Generator
     {

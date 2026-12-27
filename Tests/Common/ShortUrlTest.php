@@ -16,11 +16,13 @@ final class ShortUrlTest extends \Tests\IdnoTestCase
     /** @var list<Status> */
     private array $posts = [];
 
+    /** Signs in as an administrator, who may save posts. */
     public function setUp(): void
     {
         $this->swapUser($this->admin());
     }
 
+    /** Deletes the posts the test made. */
     public function tearDown(): void
     {
         foreach ($this->posts as $post) {

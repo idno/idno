@@ -23,7 +23,9 @@ final class PluginRegistrationRulesTest extends TestCase
     private const VARIABLES = ['$_SERVER', '$_GET', '$_POST', '$_SESSION', '$_REQUEST', '$_COOKIE'];
 
     /**
-     * @return array<string, array{0: string}>
+     * Gives the path of the Main.php of each bundled plugin, by the plugin's name.
+     *
+     * @return array<string, array{0: string}> The path in a list of one, by plugin name
      */
     public static function mains(): array
     {
@@ -36,6 +38,8 @@ final class PluginRegistrationRulesTest extends TestCase
     }
 
     /**
+     * Asserts that a bundled plugin's Main file does nothing with headers, the current user or page, the session or the request variables.
+     *
      * @dataProvider mains
      */
     public function testNoBundledMainSendsHeadersOrReadsTheRequestWhileRegistering(string $file): void
@@ -44,7 +48,11 @@ final class PluginRegistrationRulesTest extends TestCase
     }
 
     /**
-     * @return list<string> each as `method: what`
+     * Finds what a Main file does while registering that it may not do, in the bodies of its methods but not in closures.
+     *
+     * @param string $source The PHP source of the Main file
+     *
+     * @return list<string> Each offense as `method: what`; empty when the file is clean
      */
     private static function violations(string $source): array
     {
@@ -99,7 +107,8 @@ final class PluginRegistrationRulesTest extends TestCase
     /**
      * The index of the closing brace of the closure that starts at `function`.
      *
-     * @param array<int, mixed> $tokens
+     * @param array<int, mixed> $tokens The file's tokens without whitespace or comments, as `token_get_all()` gives them
+     * @param int $at The index of the `function` token that starts the closure
      */
     private static function endOfClosure(array $tokens, int $at): int
     {
@@ -125,7 +134,8 @@ final class PluginRegistrationRulesTest extends TestCase
      * The index of the last token of the arrow function that starts at `fn`: the expression ends at a `,`, `;` or closing bracket that
      * the arrow function did not open.
      *
-     * @param array<int, mixed> $tokens
+     * @param array<int, mixed> $tokens The file's tokens without whitespace or comments, as `token_get_all()` gives them
+     * @param int $at The index of the `fn` token that starts the arrow function
      */
     private static function endOfArrow(array $tokens, int $at): int
     {

@@ -35,12 +35,20 @@ final class LegacyFixture
 
     private int $sequence = 0;
 
+    /**
+     * Holds the connection to the private database; use create().
+     */
     private function __construct(public readonly Connection $connection)
     {
     }
 
     /**
+     * Makes the private database and builds a 1.x site's tables in it. Skips the test on a site that is not on MySQL or MariaDB.
+     *
      * @param string $purpose the private database's suffix (see PrivateDatabase::mysql())
+     * @param int $schema Which 1.x schema to build: one of SCHEMAS.
+     * @param string|null $collation The utf8mb4 collation to convert every 1.x table to afterwards, or null to leave them as they were made.
+     * @return self The fixture, holding the connection.
      */
     public static function create(string $purpose, int $schema = 2020120301, ?string $collation = null): self
     {
@@ -122,7 +130,7 @@ final class LegacyFixture
      * Gives `site` and/or `config` a unique key on `_id`, as a new 1.x-compatible install has
      * (the plain key stays beside it).
      *
-     * @param list<string> $tables
+     * @param list<string> $tables The names of the tables to give the key.
      */
     public function makeIdsUnique(array $tables): void
     {
@@ -135,7 +143,7 @@ final class LegacyFixture
      * Drops foreign keys the way a person or a host would; null drops every one, else the named
      * constraints (`sm_id_id`, ...).
      *
-     * @param list<string>|null $constraints
+     * @param list<string>|null $constraints The names of the constraints to drop, in lower case; null for all of them.
      */
     public function dropForeignKeys(?array $constraints = null): void
     {
@@ -171,6 +179,9 @@ final class LegacyFixture
         (new IndexedFields($this->connection, new MySqlDialect(), $catalog))->reconcileDirectory(dirname(__DIR__, 2) . '/Idno');
     }
 
+    /**
+     * Drops the private database.
+     */
     public function drop(): void
     {
         PrivateDatabase::drop($this->connection);
@@ -182,13 +193,11 @@ final class LegacyFixture
      * and a metadata row per value (arrays one per element, nested arrays JSON-encoded, empty values
      * 0, cut to 255 bytes).
      *
-     * @param array<int|string, mixed> $document
-     * @param array<string, string>    $columns     values for the main row's columns instead of the
-     *                                              ones derived from the document (uuid, _id, siteid,
-     *                                              owner, entity_subtype, created as a datetime,
-     *                                              publish_status)
-     * @param string|null              $rawContents the bytes of `contents` instead of the encoded document
-     *
+     * @param string $collection The 1.x collection to write to.
+     * @param array<int|string, mixed> $document The record's fields.
+     * @param array<string, string> $columns values for the main row's columns instead of the ones derived from the document (uuid, _id, siteid, owner, entity_subtype, created as a datetime, publish_status)
+     * @param string|null $rawContents the bytes of `contents` instead of the encoded document
+     * @param bool $withSearchRow Whether to write the record's search row.
      * @return array{uuid: string, _id: string, contents: string} what the main row holds
      */
     public function insert(string $collection, array $document, array $columns = [], ?string $rawContents = null, bool $withSearchRow = true): array
@@ -364,7 +373,8 @@ final class LegacyFixture
     /**
      * The SQL statements of a fixture file: comments dropped, split at each semicolon that ends a line.
      *
-     * @return list<string>
+     * @param string $file The path of the fixture file.
+     * @return list<string> The statements, trimmed.
      */
     private static function statements(string $file): array
     {

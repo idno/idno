@@ -12,6 +12,11 @@ namespace Tests\Core {
     class ExceptionMessageCallSitesTest extends \Tests\IdnoTestCase
     {
 
+        /**
+         * The source files whose session error messages must go through the visitor-safe exception message.
+         *
+         * @return array<int, array{string}> One case per file, holding its path from the root of the site.
+         */
         public static function pages()
         {
             return [
@@ -20,7 +25,11 @@ namespace Tests\Core {
         }
 
         /**
+         * A session error message in the file is never a raw exception message, and the file shows exceptions through the visitor-safe message.
+         *
          * @dataProvider pages
+         *
+         * @param string $file Path of the source file to read, from the root of the site.
          */
         public function testASessionErrorMessageNeverHoldsARawExceptionMessage($file)
         {

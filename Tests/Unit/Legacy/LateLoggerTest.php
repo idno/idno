@@ -8,6 +8,7 @@ use Idno\Legacy\LateLogger;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\Queue\CollectingLogger;
 
+/** The late logger, which fetches the site's real logger only when the first line is written. */
 final class LateLoggerTest extends TestCase
 {
     public function testTheLoggerIsFetchedWhenTheFirstLineIsWrittenAndOnlyOnce(): void

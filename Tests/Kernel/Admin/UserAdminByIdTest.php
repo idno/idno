@@ -52,13 +52,16 @@ final class UserAdminByIdTest extends PrivateSiteTestCase
         $this->assertTrue((bool) $this->runInSite('return (bool) \Idno\Entities\User::getByHandle("root");'), 'the account is still there');
     }
 
+    /** Submits the Users form to give the member with the id (or public id) administrator rights. */
     private function makeAdmin(string $cookie, string $member): void
     {
         $this->post($cookie, ['user' => $member, 'action' => 'add_rights']);
     }
 
     /**
-     * @param array<string, string> $fields
+     * Loads the Users page as the signed-in administrator and submits its form with the fields added to its form token.
+     *
+     * @param array<string, string> $fields The form fields to send (`user` and `action`) besides the form token.
      */
     private function post(string $cookie, array $fields): void
     {
@@ -67,6 +70,7 @@ final class UserAdminByIdTest extends PrivateSiteTestCase
         $this->site()->request('POST', 'admin/users', ['Cookie' => $cookie, 'Referer' => $this->baseUrl() . 'admin/users'], self::formToken($page->body, 'admin/users') + $fields);
     }
 
+    /** Whether the member with the handle is an administrator. */
     private function isAdministrator(string $handle): bool
     {
         return (bool) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->isAdmin();');

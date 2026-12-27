@@ -7,6 +7,7 @@ namespace Tests\Unit\Translation;
 use Idno\Translation\PluralRules;
 use PHPUnit\Framework\TestCase;
 
+/** Which plural form a count takes in a language: French counts 0 and 1 as singular, some languages have one form, an unknown language follows English, and a negative count is chosen by its size. */
 final class PluralRulesTest extends TestCase
 {
     /** Catches: "0 étoiles" chosen where French reads "0 étoile" (French counts 0 and 1 as singular). */

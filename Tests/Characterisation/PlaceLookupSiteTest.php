@@ -14,17 +14,19 @@ final class PlaceLookupSiteTest extends PrivateSiteTestCase
 {
     private const CAFE = '{"display_name":"The Cafe, 2 Cafe Road, Springfield","address":{"shop":"The Cafe","road":"Cafe Road"}}';
 
+    /** Points the site's place lookup (`geocoder_url`) at a path of the site itself. */
     private function useLookupAt(string $path): void
     {
         $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->geocoder_url = ' . $this->literal($this->baseUrl() . $path) . '; $config->save();');
     }
 
+    /** Asks the check-in form's lookup, as the signed-in member with the cookie, with the given query string, and returns the answer. */
     private function ask(string $cookie, string $query = 'lat=51.5033&long=-0.1195'): SiteResponse
     {
         return $this->site()->request('GET', 'service/geo/geocoder/?' . $query, ['Cookie' => $cookie, 'X-Requested-With' => 'XMLHttpRequest']);
     }
 
-    /** @return list<string> */
+    /** @return list<string> the names of the stand-in documents the site fetched since this was last asked, oldest first */
     private function fetched(): array
     {
         return $this->site()->request('GET', '_test/remote-fetched')->json();
@@ -108,6 +110,7 @@ final class PlaceLookupSiteTest extends PrivateSiteTestCase
         $this->assertSame([], $this->fetched());
     }
 
+    /** Points the site's place search (`geocoder_search_url`) at a path of the site itself, and the reverse lookup at an unused address. */
     private function useSearchAt(string $path): void
     {
         $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->geocoder_url = ' . $this->literal($this->baseUrl() . '_test/remote/unused') . '; $config->geocoder_search_url = ' . $this->literal($this->baseUrl() . $path) . '; $config->save();');

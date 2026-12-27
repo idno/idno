@@ -24,6 +24,7 @@ final class ConditionalSitePageTest extends PrivateSiteTestCase
     /** The file a streamed page writes when its stream is sent: one for the class, so that the site's environment is the same for every test. */
     private static string $marker = '';
 
+    /** Picks the marker file for the class and removes one left behind by an earlier test. */
     protected function setUp(): void
     {
         self::$marker = self::$marker !== '' ? self::$marker : sys_get_temp_dir() . '/idno-conditional-' . bin2hex(random_bytes(6));
@@ -33,17 +34,20 @@ final class ConditionalSitePageTest extends PrivateSiteTestCase
         }
     }
 
+    /** Tells the site where a streamed page writes its marker. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_STREAM_MARKER' => self::$marker];
     }
 
+    /** Switches on the Legacy pages plugin, which serves the 1.x plugin's page. */
     protected function seedSharedSite(): void
     {
         // (the 1.x plugin's page is served by the Legacy pages plugin)
         $this->assertTrue((bool) $this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable("LegacyPages");'));
     }
 
+    /** Removes the marker file once the class is done. */
     public static function tearDownAfterClass(): void
     {
         if (self::$marker !== '' && is_file(self::$marker)) {
@@ -53,6 +57,7 @@ final class ConditionalSitePageTest extends PrivateSiteTestCase
         parent::tearDownAfterClass();
     }
 
+    /** Formats a Unix time as an HTTP date. */
     private static function date(int $timestamp): string
     {
         return gmdate('D, d M Y H:i:s T', $timestamp);
@@ -70,6 +75,7 @@ final class ConditionalSitePageTest extends PrivateSiteTestCase
         $this->assertSame(self::date(self::LAST_CHANGE), $sent->header('Last-Modified'));
     }
 
+    /** Requests a path with an If-Modified-Since header set to the given time. */
     private function answer(string $path, int $since, string $method = 'GET'): SiteResponse
     {
         return $this->site()->request($method, $path, ['If-Modified-Since' => self::date($since)]);

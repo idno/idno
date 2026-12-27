@@ -19,6 +19,7 @@ use Tests\Queue\AsyncSiteTestCase;
  */
 final class AdminImportWithoutPedanticModeTest extends AsyncSiteTestCase
 {
+    /** Runs the site with pedantic mode off, as production does. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_PEDANTIC_MODE' => '0'];
@@ -28,6 +29,7 @@ final class AdminImportWithoutPedanticModeTest extends AsyncSiteTestCase
      * Makes the requests, runs the worker and reads what happened.
      *
      * @return array{mails: list<array<string, mixed>>, log: string, refused: array<string, string>, queuedBefore: list<string>, queuedAfter: list<string>, failedAfter: list<string>}
+     *         The mail sent, the log text, why each refused request was refused, and the queued and failed events before and after the worker ran.
      */
     private function scenario(): array
     {
@@ -107,10 +109,10 @@ final class AdminImportWithoutPedanticModeTest extends AsyncSiteTestCase
     }
 
     /**
-     * @param array<string, string>        $fields
+     * @param array<string, string>        $fields Form fields to send, by name.
      * @param array{0: string, 1: string}|null $file name and contents of the "import" file
      *
-     * @return array{0: string, 1: string}
+     * @return array{0: string, 1: string} The multipart boundary and the request body.
      */
     private function multipart(array $fields, ?array $file): array
     {

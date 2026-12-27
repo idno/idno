@@ -16,12 +16,14 @@ final class TwigAutoReloadTest extends TestCase
     private string $root;
 
 
+    /** Makes a temporary directory with a plugin template folder. */
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/idno-twig-reload-' . bin2hex(random_bytes(6));
         mkdir($this->root . '/plugin/templates/default', 0700, true);
     }
 
+    /** Deletes the temporary directory. */
     protected function tearDown(): void
     {
         exec('rm -rf ' . escapeshellarg($this->root));
@@ -57,6 +59,7 @@ final class TwigAutoReloadTest extends TestCase
         return implode("\n", $lines);
     }
 
+    /** The path of the template file the tests change. */
     private function file(): string
     {
         return $this->root . '/plugin/templates/default/reload.html.twig';

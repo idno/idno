@@ -2,9 +2,15 @@
 
 namespace Tests\Core {
 
+    /** A translation of the test's one string into English: "Hello!" stays "Hello!". */
     class EnglishTest extends \Idno\Core\ArrayKeyTranslation
     {
 
+        /**
+         * The English strings, keyed by their source text.
+         *
+         * @return array<string, string> The translation of each source string.
+         */
         public function getStrings()
         {
             return [
@@ -14,9 +20,15 @@ namespace Tests\Core {
 
     }
 
+    /** A translation of the test's one string into French: "Hello!" becomes "Bonjour!". */
     class FrenchTest extends \Idno\Core\ArrayKeyTranslation
     {
 
+        /**
+         * The French strings, keyed by their source text.
+         *
+         * @return array<string, string> The translation of each source string.
+         */
         public function getStrings()
         {
             return [
@@ -26,6 +38,7 @@ namespace Tests\Core {
 
     }
 
+    /** How the site's language service registers translations, picks one by language, and falls back to the source text. */
     class LanguageTest extends \Tests\IdnoTestCase
     {
 
@@ -168,17 +181,28 @@ namespace Tests\Core {
             $logger = new class () extends \Psr\Log\AbstractLogger {
                 public array $lines = [];
 
+                /**
+                 * Records each log line as a pair of its level and message.
+                 *
+                 * @param mixed $level The severity of the line.
+                 */
                 public function log($level, string|\Stringable $message, array $context = []): void
                 {
                     $this->lines[] = [$level, (string) $message];
                 }
             };
             $lang = new class ('fr_FR', $logger) extends \Idno\Core\Language {
+                /**
+                 * Builds a language of the given code that logs to the logger the test gives it.
+                 *
+                 * @param string $language The language code, such as fr_FR.
+                 */
                 public function __construct($language, private readonly \Psr\Log\LoggerInterface $recorder)
                 {
                     parent::__construct($language);
                 }
 
+                /** Gives the language the logger the test records into, instead of the site's logger. */
                 protected function logger(): \Psr\Log\LoggerInterface
                 {
                     return $this->recorder;

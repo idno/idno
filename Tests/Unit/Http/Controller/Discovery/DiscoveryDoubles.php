@@ -20,6 +20,7 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final class DiscoveryDoubles
 {
+    /** A new drawer that records what is drawn. */
     public static function drawer(): RecordingDrawer
     {
         return new RecordingDrawer();
@@ -35,11 +36,13 @@ final class DiscoveryDoubles
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale is American English. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Gives the text back as it is. */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -47,17 +50,20 @@ final class DiscoveryDoubles
         };
     }
 
+    /** A page renderer over the drawer, with the English translation. */
     public static function renderer(PageDrawer $drawer): PageRenderer
     {
         return new PageRenderer($drawer, self::translation());
     }
 
+    /** The context of a GET request to the address, with the given server variables, for a fixture page. */
     public static function context(string $uri = '/', array $server = []): PageContext
     {
         return new PageContext(Request::create($uri, 'GET', [], [], [], $server), new SitePage('Fixture\Page'));
     }
 }
 
+/** Records the templates and pages drawn, and answers with plain text: a bracketed name for a template, a bare HTML wrapper for a page. */
 final class RecordingDrawer implements PageDrawer
 {
     /** @var list<array{0: string, 1: array<string, mixed>}> */
@@ -66,35 +72,42 @@ final class RecordingDrawer implements PageDrawer
     /** @var list<array{0: array<string, mixed>, 1: int, 2: string}> */
     public array $pages = [];
 
+    /** The default template type. */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /** The request is never an API request. */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /** Closes no session. */
     public function finishSession(): void
     {
     }
 
+    /** No trace of a forward. */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /** A fixed site address. */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /** The address, unchanged. */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /** Records the template and its variables, and draws the name in brackets (a robots file for `txt/robots`). */
     public function drawTemplate(string $name, array $vars): string
     {
         $this->templates[] = [$name, $vars];
@@ -102,6 +115,7 @@ final class RecordingDrawer implements PageDrawer
         return $name === 'txt/robots' ? "User-agent: *\nDisallow:\n" : '[' . $name . ']';
     }
 
+    /** Records the variables, status and shell, and draws the body in a bare HTML wrapper with a cross-origin header. */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         $this->pages[] = [$vars, $status, $shell];
@@ -110,12 +124,15 @@ final class RecordingDrawer implements PageDrawer
     }
 }
 
+/** Site icons that are fixed: the default sizes on the example host, a fixed title, and the display address given. */
 final class FixedIcons implements SiteIcons
 {
+    /** Sets the display address. */
     public function __construct(private readonly string $display = 'https://example.com/')
     {
     }
 
+    /** Default icons for each size. */
     public function icons(): array
     {
         $defaults = [];
@@ -126,17 +143,20 @@ final class FixedIcons implements SiteIcons
         return ['defaults' => $defaults];
     }
 
+    /** A fixed title with quote characters in it. */
     public function title(): string
     {
         return 'Ada\'s "site"';
     }
 
+    /** The display address the double was given. */
     public function displayUrl(): string
     {
         return $this->display;
     }
 }
 
+/** A WebFinger directory that records what it was asked and answers from the list it was given. */
 final class FixedDirectory implements WebfingerDirectory
 {
     /** @var list<string> */
@@ -149,6 +169,7 @@ final class FixedDirectory implements WebfingerDirectory
     {
     }
 
+    /** Records the resource and answers with what the list holds for it, or null. */
     public function find(string $resource): ?array
     {
         $this->asked[] = $resource;
@@ -157,11 +178,13 @@ final class FixedDirectory implements WebfingerDirectory
     }
 }
 
+/** Mention candidates that record the name typed and always offer one member. */
 final class FixedCandidates implements MentionCandidates
 {
     /** @var list<string> */
     public array $asked = [];
 
+    /** Records the name typed and offers the same one member. */
     public function candidates(string $username): array
     {
         $this->asked[] = $username;

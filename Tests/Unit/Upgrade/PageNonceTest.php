@@ -7,6 +7,7 @@ namespace Tests\Unit\Upgrade;
 use PHPUnit\Framework\TestCase;
 use Tests\Upgrade\PageNonce;
 
+/** Removing the nonce from the upgrade page before looking for web addresses in it: a nonce with two slashes is not taken for an address, and real addresses are still found. */
 final class PageNonceTest extends TestCase
 {
     private const PATTERN = '#https?:|//[a-z0-9]#i';

@@ -18,6 +18,7 @@ final class MongoImporterTest extends MongoImporterContract
 
     private int $databases = 0;
 
+    /** Makes the temporary folder for the target databases. */
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-mongo-import-' . bin2hex(random_bytes(6));
@@ -25,28 +26,33 @@ final class MongoImporterTest extends MongoImporterContract
         parent::setUp();
     }
 
+    /** Deletes the temporary folder. */
     protected function tearDown(): void
     {
         parent::tearDown();
         self::remove($this->directory);
     }
 
+    /** A new SQLite database file with no table, in the temporary folder. */
     protected function target(): Connection
     {
         return PrivateDatabase::sqliteFile($this->directory . '/target-' . ++$this->databases . '.sqlite', migrate: false);
     }
 
+    /** Closes the connection; the folder is deleted with the test. */
     protected function dropTarget(Connection $connection): void
     {
         $connection->close();
     }
 
+    /** A pair of uuids that differ only in ASCII case, which SQLite's NOCASE collation treats as equal. */
     protected function equatedUuids(): array
     {
         // NOCASE: ASCII case only.
         return [['http://example.com/view/Abc', 'http://example.com/view/abc']];
     }
 
+    /** The nesting depth of a document that has no JSON form in SQLite. */
     protected function tooDeep(): int
     {
         // SQLite's JSON functions accept 1000 levels, beyond what json_encode() writes (512): such a
@@ -78,6 +84,11 @@ final class MongoImporterTest extends MongoImporterContract
         $this->assertLessThan(32 * 1024 * 1024, $result['peak']);
     }
 
+    /**
+     * Delete a file, or a folder and everything in it.
+     *
+     * @param string $path the file or folder to delete
+     */
     private static function remove(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {

@@ -28,6 +28,7 @@ final class SettingsRecordStoreTest extends SettingsRecordStoreContract
 {
     private string $directory = '';
 
+    /** Makes a SQLite file in a new temporary directory, migrates its schema and returns the connection, with the failing-statement middleware the contract uses. */
     protected function openDatabase(FailingStatementMiddleware $failure): Connection
     {
         $this->directory = sys_get_temp_dir() . '/idno-settings-test-' . bin2hex(random_bytes(6));
@@ -41,6 +42,7 @@ final class SettingsRecordStoreTest extends SettingsRecordStoreContract
         return $connection;
     }
 
+    /** A second connection to the same SQLite file, whose busy timeout is 100 ms, to play the second writer. */
     protected function openSecond(): Connection
     {
         $connection = DriverManager::getConnection(
@@ -52,6 +54,7 @@ final class SettingsRecordStoreTest extends SettingsRecordStoreContract
         return $connection;
     }
 
+    /** Closes the connection and deletes the SQLite file and its directory. */
     protected function closeDatabase(Connection $connection): void
     {
         $connection->close();
@@ -61,6 +64,7 @@ final class SettingsRecordStoreTest extends SettingsRecordStoreContract
         rmdir($this->directory);
     }
 
+    /** The SQLite dialect over the connection. */
     protected function dialect(Connection $connection): Dialect
     {
         return new SqliteDialect($connection);

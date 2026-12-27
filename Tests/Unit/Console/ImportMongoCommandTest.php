@@ -14,7 +14,9 @@ use PHPUnit\Framework\TestCase;
 final class ImportMongoCommandTest extends TestCase
 {
     /**
-     * @return array<string, array{string, list<string>}>
+     * MongoDB URIs in the shapes the import command is given, with the passwords each holds.
+     *
+     * @return array<string, array{string, list<string>}> per case: the URI and the password strings it holds, in each spelling; empty when it holds none
      */
     public static function uris(): array
     {
@@ -35,9 +37,11 @@ final class ImportMongoCommandTest extends TestCase
     }
 
     /**
+     * The command finds every password of the URI, so none of them is printed or logged.
+     *
      * @dataProvider uris
      *
-     * @param list<string> $expected
+     * @param list<string> $expected the password strings the URI holds; none when it holds no password
      */
     public function testThePasswordsOfAUriAreFoundWhateverItsShape(string $uri, array $expected): void
     {

@@ -20,6 +20,9 @@ final class AccountDeletionTest extends PrivateSiteTestCase
 
     private string $token = '';
 
+    /**
+     * Creates the administrator Ada, signs her in and keeps her session cookie and form token for the requests that follow.
+     */
     private function prepare(): void
     {
         $this->addUser('ada', self::PASSWORD, null, true);
@@ -27,11 +30,17 @@ final class AccountDeletionTest extends PrivateSiteTestCase
         $this->token = (string) $this->site()->request('GET', '/service/security/csrftoken/', ['Cookie' => $this->admin, 'X-Requested-With' => 'XMLHttpRequest'])->json()['token'];
     }
 
+    /**
+     * Tells whether a member with the handle exists.
+     */
     private function exists(string $handle): bool
     {
         return (bool) $this->runInSite('return (bool) \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ');');
     }
 
+    /**
+     * Returns the record id of the member with the handle.
+     */
     private function idOf(string $handle): string
     {
         return (string) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getID();');
@@ -180,6 +189,9 @@ final class AccountDeletionTest extends PrivateSiteTestCase
     };
     PHP;
 
+    /**
+     * Counts the records the member with the handle owns, with access checks off so every one is counted.
+     */
     private function countOwnedBy(string $handle): int
     {
         return (int) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Core\Idno::site()->db()->countRecords(["owner" => \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getID()]);');

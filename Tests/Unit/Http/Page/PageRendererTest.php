@@ -42,21 +42,25 @@ final class RecordingDrawer implements PageDrawer
     /** @var list<array<int, array<string, mixed>>|null> */
     public array $frames = [];
 
+    /** The template type the test sets. */
     public function templateType(): string
     {
         return $this->type;
     }
 
+    /** Whether the test says the request is an API request. */
     public function isApiRequest(): bool
     {
         return $this->api;
     }
 
+    /** Counts the times the session was ended. */
     public function finishSession(): void
     {
         ++$this->finished;
     }
 
+    /** Records the frames it was given and returns the trace the test sets. */
     public function forwardTrace(?array $frames): ?string
     {
         $this->frames[] = $frames;
@@ -64,16 +68,19 @@ final class RecordingDrawer implements PageDrawer
         return $this->trace;
     }
 
+    /** The site's address: `https://example.com/`. */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /** Adds the variable to the address's query. */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url . (str_contains($url, '?') ? '&' : '?') . $name . '=' . $value;
     }
 
+    /** Records the template and its variables, and returns the template's name in angle brackets. */
     public function drawTemplate(string $name, array $vars): string
     {
         $this->templates[] = [$name, $vars];
@@ -81,6 +88,9 @@ final class RecordingDrawer implements PageDrawer
         return '<' . $name . '>';
     }
 
+    /**
+     * Records the variables, status and shell, and returns a page made of the title and body, with the headers and status the test sets.
+     */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         $this->pages[] = [$vars, $status, $shell];
@@ -89,12 +99,17 @@ final class RecordingDrawer implements PageDrawer
     }
 }
 
+/**
+ * The page renderer draws pages and templates through the drawer, puts the drawn headers on the response and translates through the
+ * translator.
+ */
 final class PageRendererTest extends TestCase
 {
     private RecordingDrawer $drawer;
 
     private PageRenderer $renderer;
 
+    /** Builds the renderer over a recording drawer and a translator that wraps each text in `T()`. */
     protected function setUp(): void
     {
         $this->drawer = new RecordingDrawer();
@@ -105,11 +120,13 @@ final class PageRendererTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale: `en_US`. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Wraps the text in `T()`. */
             public function translate(string $text, array $subs = []): string
             {
                 return 'T(' . $text . ')';
@@ -118,6 +135,12 @@ final class PageRendererTest extends TestCase
         $this->renderer = new PageRenderer($this->drawer, $translation);
     }
 
+    /**
+     * The page context of a request, `/x` when none is given.
+     *
+     * @param Request|null $request The request, or null for a request for `/x`.
+     * @return PageContext The request with a fixture page's attributes.
+     */
     private function context(?Request $request = null): PageContext
     {
         $request ??= Request::create('/x');

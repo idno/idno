@@ -30,6 +30,9 @@ final class EntityPagesTest extends PermalinkSiteCase
 
     private const REMOTE_EVENT = 'http://93.184.216.34/entity-pages-event-page';
 
+    /**
+     * Adds to the site's environment the address that stands in for the other site whose pages the tests fetch.
+     */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_TEST_REMOTE_STAND_IN' => '93.184.216.34:80'];
@@ -38,8 +41,8 @@ final class EntityPagesTest extends PermalinkSiteCase
     /**
      * One request by a viewer, with the session's form token in the body when asked.
      *
-     * @param array<string, string> $headers
-     * @param array<string, string> $fields
+     * @param array<string, string> $headers Request headers to send besides the viewer's own.
+     * @param array<string, string> $fields Form fields to send in the body; none are sent with a GET.
      */
     private function ask(string $method, string $path, string $viewer, array $headers = [], array $fields = [], bool $withToken = false): SiteResponse
     {
@@ -51,6 +54,11 @@ final class EntityPagesTest extends PermalinkSiteCase
     }
 
     /** @return array<string, list<array<string, mixed>>> the annotations of a post, by kind */
+    /**
+     * The annotations stored on a post, read from the record store.
+     *
+     * @return array<string, list<array<string, mixed>>> The annotations by kind (such as like and reply).
+     */
     private function annotationsOf(string $id): array
     {
         $annotations = $this->runInSite('$r = \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById(\'entities\', ' . $this->literal($id) . ');'

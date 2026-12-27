@@ -17,6 +17,13 @@ final class IndieAuthMovedSiteTest extends PrivateSiteTestCase
 
     private const REDIRECT = 'https://client.example/cb';
 
+    /**
+     * Issues an IndieAuth authorization code to a member for the test client, inside the site.
+     *
+     * @param string $handle The handle of the member the code is issued to.
+     * @param string $scope The scope the code is approved for; empty for a plain sign-in.
+     * @return string The code.
+     */
     private function issueCode(string $handle, string $scope): string
     {
         return (string) $this->runInSite(sprintf(

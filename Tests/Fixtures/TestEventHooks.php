@@ -15,6 +15,9 @@ use Idno\Core\Idno;
  */
 final class TestEventHooks
 {
+    /**
+     * Installs the test recorders and the test-only pages on the dispatcher, and the test catalogues and routes the environment variables ask for.
+     */
     public static function install(EventDispatcher $dispatcher): void
     {
         EventRecorder::install($dispatcher);

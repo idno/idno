@@ -34,6 +34,7 @@ final class FollowPagesTest extends TestCase
 
     private RecordingMessages $messages;
 
+    /** Makes the doubles of what the follow pages ask the site, and the drawer and messages that record what they do. */
     protected function setUp(): void
     {
         $this->follows = new FollowsDouble();
@@ -41,6 +42,7 @@ final class FollowPagesTest extends TestCase
         $this->messages = new RecordingMessages();
     }
 
+    /** The follow pages over the doubles, with an English translation. */
     private function pages(): FollowPages
     {
         $translation = new class implements TemplateTranslation {
@@ -50,11 +52,13 @@ final class FollowPagesTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale is American English. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Gives the text back with the values put in, when there are any. */
             public function translate(string $text, array $subs = []): string
             {
                 return $subs === [] ? $text : vsprintf($text, $subs);
@@ -65,6 +69,7 @@ final class FollowPagesTest extends TestCase
         return new FollowPages(new PageRenderer($drawer, $translation, $drawer), $this->follows, new FollowMemberDouble(), $this->messages, $translation);
     }
 
+    /** The request context of a page of the follow bookmarklet: a GET or a POST with the given fields. */
     private function page(string $method, array $fields): PageContext
     {
         $request = $method === 'POST' ? Request::create('/account/settings/following/bookmarklet/', 'POST', $fields) : Request::create('/account/settings/following/bookmarklet/', 'GET', $fields);
@@ -72,11 +77,13 @@ final class FollowPagesTest extends TestCase
         return new PageContext($request, new SitePage('Idno\Pages\Account\Settings\Following\Bookmarklet', accountPage: true, methods: ['POST']));
     }
 
+    /** Opens the page that lists the profiles found at an address, with the given query. */
     private function profiles(array $query): Response
     {
         return $this->pages()->profiles($this->page('GET', $query));
     }
 
+    /** Submits the follow form with the given fields. */
     private function follow(array $form): Response
     {
         return $this->pages()->follow($this->page('POST', $form));
@@ -272,6 +279,7 @@ final class FollowPagesTest extends TestCase
     }
 }
 
+/** The site as the follow pages ask it: records what was fetched, created and followed, and answers from what the test set up. */
 final class FollowsDouble implements Follows
 {
     public ?string $page = '<html>';
@@ -298,6 +306,7 @@ final class FollowsDouble implements Follows
 
     public FollowOutcome $outcome = FollowOutcome::Followed;
 
+    /** A person with the given name, made without the database. */
     public function person(string $name): User
     {
         $person = (new \ReflectionClass(User::class))->newInstanceWithoutConstructor();
@@ -306,6 +315,7 @@ final class FollowsDouble implements Follows
         return $person;
     }
 
+    /** Records the address and answers with the page the test set, or null when none. */
     public function fetch(string $url): ?string
     {
         $this->fetched[] = $url;
@@ -313,21 +323,25 @@ final class FollowsDouble implements Follows
         return $this->page;
     }
 
+    /** The microformats items the test set, whatever the content. */
     public function items(string $content, string $url): ?array
     {
         return $this->items;
     }
 
+    /** The person the test set for the address, or null. */
     public function known(string $address): ?User
     {
         return $this->known[$address] ?? null;
     }
 
+    /** Whether the test listed the address as one of this site's. */
     public function isOnThisSite(string $address): bool
     {
         return in_array($address, $this->onThisSite, true);
     }
 
+    /** Records the person and returns one with the name, or null when the test says it cannot be made. */
     public function createRemote(string $address, string $name, string $nickname, string $email): ?User
     {
         if (!$this->canCreate) {
@@ -338,6 +352,7 @@ final class FollowsDouble implements Follows
         return $this->person($name);
     }
 
+    /** Records the person and answers with the outcome the test set. */
     public function follow(User $member, User $person): FollowOutcome
     {
         $this->followed[] = $person;
@@ -345,107 +360,129 @@ final class FollowsDouble implements Follows
         return $this->outcome;
     }
 
+    /** The name of the person. */
     public function nameOf(User $person): string
     {
         return (string) $person->name;
     }
 }
 
+/** The member settings the follow pages are built with, which they never use: a member with no data, and every answer empty or false. */
 final class FollowMemberDouble implements MemberSettings
 {
+    /** A member that is made without the database. */
     public function currentMember(): User
     {
         return (new \ReflectionClass(User::class))->newInstanceWithoutConstructor();
     }
 
+    /** No account id. */
     public function accountId(User $member): string
     {
         return '';
     }
 
+    /** No email address. */
     public function emailOf(User $member): string
     {
         return '';
     }
 
+    /** No handle. */
     public function handleOf(User $member): string
     {
         return '';
     }
 
+    /** No password is ever right. */
     public function checkPassword(User $member, #[\SensitiveParameter] string $password): bool
     {
         return false;
     }
 
+    /** No email address is taken. */
     public function emailTaken(string $email): bool
     {
         return false;
     }
 
+    /** Every handle is usable. */
     public function handleIsUsable(string $handle): bool
     {
         return true;
     }
 
+    /** No password is strong. */
     public function passwordIsStrong(#[\SensitiveParameter] string $password): bool
     {
         return false;
     }
 
+    /** Changes nothing. */
     public function apply(User $member, string $name, string $handle, string $email, #[\SensitiveParameter] string $password, string $timezone): void
     {
     }
 
+    /** No API key. */
     public function apiKeyForToolsPage(User $member): string
     {
         return '';
     }
 
+    /** Revokes nothing. */
     public function revokeApiKey(User $member): void
     {
     }
 
+    /** Saves nothing. */
     public function save(User $member): bool
     {
         return false;
     }
 }
 
+/** Draws what the follow pages ask for as plain text in brackets, and records the templates drawn with their variables. */
 final class FollowDrawer implements PageDrawer, ExactShellDrawer
 {
     /** @var list<array{string, array<string, mixed>}> the templates drawn, with their variables */
     public array $templates = [];
 
+    /** The default template type. */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /** The request is never an API request. */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /** Closes no session. */
     public function finishSession(): void
     {
     }
 
+    /** No trace of a forward. */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /** A fixed site address. */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /** The address, unchanged. */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /** Records the template and its variables, and draws the name in brackets. */
     public function drawTemplate(string $name, array $vars): string
     {
         $this->templates[] = [$name, $vars];
@@ -453,16 +490,19 @@ final class FollowDrawer implements PageDrawer, ExactShellDrawer
         return '[' . $name . ']';
     }
 
+    /** A page of the body in a bare HTML wrapper, with no headers. */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         return new DrawnPage('<html>' . ($vars['body'] ?? '') . '</html>', []);
     }
 
+    /** The same as drawPage(). */
     public function drawPageInExactShell(array $vars, int $status, string $shell): DrawnPage
     {
         return $this->drawPage($vars, $status, $shell);
     }
 
+    /** The name in brackets, as drawTemplate() does, without recording it. */
     public function drawTemplateOnACopy(string $name, array $vars): string
     {
         return '[' . $name . ']';

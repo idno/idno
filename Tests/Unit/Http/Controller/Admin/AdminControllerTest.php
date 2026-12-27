@@ -60,7 +60,11 @@ final class AdminControllerTest extends TestCase
         return new ReleaseCheck(static fn () => $client, static fn () => $pool, static fn () => new NullLogger());
     }
 
-    /** @param array<string, mixed> $stored what the site's settings hold */
+    /**
+     * Builds the administration pages over fresh doubles of the drawer, the site and the messages.
+     *
+     * @param array<string, mixed> $stored What the site's settings hold
+     */
     private function pages(array $stored = []): AdminController
     {
         $this->drawer = DiscoveryDoubles::drawer();
@@ -74,11 +78,17 @@ final class AdminControllerTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /**
+             * Always English.
+             */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /**
+             * Gives the text back as it is.
+             */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -89,7 +99,7 @@ final class AdminControllerTest extends TestCase
     /**
      * The site settings holding what is given (nothing by default), with nothing set by the configuration file.
      *
-     * @param array<string, mixed> $stored
+     * @param array<string, mixed> $stored The settings by key
      */
     private static function settings(array $stored = []): \Idno\Config\SiteSettings
     {
@@ -99,27 +109,44 @@ final class AdminControllerTest extends TestCase
             {
             }
 
+            /**
+             * Gives the stored value, or the default when the key is not stored.
+             */
             public function get(string $key, mixed $default = null): mixed
             {
                 return $this->stored[$key] ?? $default;
             }
 
+            /**
+             * Does not keep the value.
+             */
             public function set(string $key, mixed $value): void
             {
             }
 
+            /**
+             * Says that no setting is fixed by the configuration file.
+             */
             public function isOverridden(string $key): bool
             {
                 return false;
             }
 
+            /**
+             * Does not store anything.
+             */
             public function save(): void
             {
             }
         };
     }
 
-    /** @param array<string, mixed> $fields */
+    /**
+     * A POST context of the kind an attacker could send: the fields, with another host and referrer.
+     *
+     * @param string $uri The address posted to
+     * @param array<string, mixed> $fields The posted fields
+     */
     private static function posted(string $uri, array $fields): PageContext
     {
         // the request is the one an attacker could send: it carries an address, a host and a path as fields and in the headers
@@ -128,6 +155,12 @@ final class AdminControllerTest extends TestCase
         return new PageContext($request, new SitePage('Idno\Pages\Admin\Home', settingsPage: true, methods: ['POST']));
     }
 
+    /**
+     * A GET request context for the diagnostics page with a cookie holding a session id, as an administrator's request does; optionally made by script.
+     *
+     * @param string $uri The address requested
+     * @param bool $xhr Whether the request is marked as made by a script (XMLHttpRequest)
+     */
     private static function context(string $uri, bool $xhr = false): PageContext
     {
         $request = Request::create($uri, 'GET', [], [], [], ['HTTP_COOKIE' => 'theme=default; PHPSESSID=the-session-id-of-the-administrator', 'HTTP_X_REQUESTED_WITH' => $xhr ? 'XMLHttpRequest' : '']);
@@ -512,7 +545,11 @@ final class AdminControllerTest extends TestCase
     }
 
     // Catches: a plugin that limits the site's privacy making the site private anyway, or any save opening a private site whose box is still ticked
-    /** @dataProvider privacyCases */
+    /**
+     * Checks that the privacy box is saved as ticked only when the site may be made private, and that a private site stays private while its box is ticked.
+     *
+     * @dataProvider privacyCases
+     */
     public function testThePrivacyBoxIsSavedOnlyWhereTheSiteMayBeMadePrivate(bool $may, bool $private, bool $ticked, bool $saved): void
     {
         $pages = $this->pages();
@@ -555,6 +592,9 @@ final class AdminControllerTest extends TestCase
     }
 }
 
+/**
+ * Stands in for what the administration pages ask the site, with values and recordings the tests set.
+ */
 final class FakeAdministration implements SiteAdministration
 {
     /** @var array{config: array<mixed>, ini_config: array<mixed>} */
@@ -577,21 +617,33 @@ final class FakeAdministration implements SiteAdministration
 
     public bool $mail = false;
 
+    /**
+     * The compose address the test set.
+     */
     public function firstComposeUrl(): string
     {
         return $this->compose;
     }
 
+    /**
+     * Whether mail is set up, as the test set it.
+     */
     public function mailIsSetUp(): bool
     {
         return $this->mail;
     }
 
+    /**
+     * A synchronous queue.
+     */
     public function queueIsAsynchronous(): bool
     {
         return false;
     }
 
+    /**
+     * Records the report that was asked for and gives the statistics the test set.
+     */
     public function statistics(string $report): array
     {
         $this->reportsAsked[] = $report;
@@ -599,31 +651,49 @@ final class FakeAdministration implements SiteAdministration
         return $this->statistics;
     }
 
+    /**
+     * Records that the session was let go of, in the order of the version check.
+     */
     public function releaseSession(): void
     {
         AdminControllerTest::$order[] = 'release';
     }
 
+    /**
+     * A fixed version number.
+     */
     public function installedVersion(): string
     {
         return '2.0.0';
     }
 
+    /**
+     * A fixed build number.
+     */
     public function build(): string
     {
         return '2026010100';
     }
 
+    /**
+     * Whether the release is packaged, as the test set it.
+     */
     public function isPackaged(): bool
     {
         return $this->packaged;
     }
 
+    /**
+     * Always HTTPS.
+     */
     public function isSecure(): bool
     {
         return true;
     }
 
+    /**
+     * The running PHP's version.
+     */
     public function phpVersion(): string
     {
         return PHP_VERSION;
@@ -631,46 +701,73 @@ final class FakeAdministration implements SiteAdministration
 
     public ?string $missingExtension = null;
 
+    /**
+     * No filesystem setting.
+     */
     public function isExtensionLoaded(string $extension): bool
     {
         return $extension !== $this->missingExtension;
     }
 
+    /**
+     * Whether the extension is loaded: every one is, except the one the test names as missing.
+     */
     public function configRecordCount(): int
     {
         return 1;
     }
 
+    /**
+     * One configuration record.
+     */
     public function filesystem(): string
     {
         return '';
     }
 
+    /**
+     * An upload folder that is not configured.
+     */
     public function uploadFolder(): array
     {
         return ['configured' => false, 'resolved' => null, 'directory' => false, 'readable' => false, 'writable' => false];
     }
 
+    /**
+     * No object storage: the files are in a folder.
+     */
     public function objectStorageCheck(): ?\Idno\Storage\Files\FilesCheck
     {
         return null;
     }
 
+    /**
+     * The basics unchanged.
+     */
     public function filterBasics(array $basics): array
     {
         return $basics;
     }
 
+    /**
+     * The configuration the test set.
+     */
     public function configurationForDiagnosticsReport(): array
     {
         return $this->configuration;
     }
 
+    /**
+     * The session data the test set.
+     */
     public function sessionForDiagnosticsReport(): array
     {
         return $this->session;
     }
 
+    /**
+     * The report with the lines the test says a plugin adds.
+     */
     public function filterDiagnosticsReport(string $report): string
     {
         return $report . $this->addedToTheReport;
@@ -689,26 +786,41 @@ final class FakeAdministration implements SiteAdministration
     /** @var array<string, string|int|bool> */
     public array $saved = [];
 
+    /**
+     * The hub setting the test set.
+     */
     public function storedHub(): string
     {
         return $this->hub;
     }
 
+    /**
+     * The session id the test set.
+     */
     public function sessionIdForDiagnosticsReport(): string
     {
         return $this->sessionId;
     }
 
+    /**
+     * Whether the test lets the administrator make the site private.
+     */
     public function canMakeSitePrivate(): bool
     {
         return $this->mayBePrivate;
     }
 
+    /**
+     * Whether the site is private, as the test set it.
+     */
     public function isSitePrivate(): bool
     {
         return $this->private;
     }
 
+    /**
+     * Records the settings it is given, and answers whether the test lets the save work.
+     */
     public function saveSiteSettings(array $settings): bool
     {
         $this->saved = $settings;
@@ -716,6 +828,9 @@ final class FakeAdministration implements SiteAdministration
         return $this->saves;
     }
 
+    /**
+     * The release's version and build, fixed.
+     */
     public function version(): string
     {
         return '2.0.0+1';

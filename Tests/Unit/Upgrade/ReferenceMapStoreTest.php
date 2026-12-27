@@ -20,6 +20,9 @@ final class ReferenceMapStoreTest extends TestCase
 {
     private const URL = 'https://example.test/view/';
 
+    /**
+     * Makes an in-memory SQLite record store holding a user, a status and an access group.
+     */
     private function store(): RecordStore
     {
         $connection = PrivateDatabase::sqliteMemory();
@@ -56,15 +59,24 @@ final class ReferenceMapStoreTest extends TestCase
 
             public int $byId = 0;
 
+            /**
+             * Keeps the store the calls are passed to.
+             */
             public function __construct(private readonly RecordStore $inner)
             {
             }
 
+            /**
+             * Passes the save on.
+             */
             public function save(string $collection, array $record): string|false
             {
                 return $this->inner->save($collection, $record);
             }
 
+            /**
+             * Counts the lookup by id and passes it on.
+             */
             public function findById(string $collection, string $id): ?array
             {
                 ++$this->byId;
@@ -72,6 +84,9 @@ final class ReferenceMapStoreTest extends TestCase
                 return $this->inner->findById($collection, $id);
             }
 
+            /**
+             * Counts the lookup by uuid and passes it on.
+             */
             public function findByUuid(string $collection, string $uuid): ?array
             {
                 ++$this->byUuid;
@@ -79,31 +94,49 @@ final class ReferenceMapStoreTest extends TestCase
                 return $this->inner->findByUuid($collection, $uuid);
             }
 
+            /**
+             * Passes the lookup of the latest record on.
+             */
             public function findLatest(string $collection): ?array
             {
                 return $this->inner->findLatest($collection);
             }
 
+            /**
+             * Passes the search on.
+             */
             public function find(string $collection, Criteria $criteria, int $limit, int $offset): array
             {
                 return $this->inner->find($collection, $criteria, $limit, $offset);
             }
 
+            /**
+             * Passes the count on.
+             */
             public function count(string $collection, Criteria $criteria): int
             {
                 return $this->inner->count($collection, $criteria);
             }
 
+            /**
+             * Passes the delete on.
+             */
             public function delete(string $collection, string $id): bool
             {
                 return $this->inner->delete($collection, $id);
             }
 
+            /**
+             * Passes the claim on.
+             */
             public function claim(string $collection, string $id): bool
             {
                 return $this->inner->claim($collection, $id);
             }
 
+            /**
+             * Passes the delete of the collection on.
+             */
             public function deleteAll(string $collection): bool
             {
                 return $this->inner->deleteAll($collection);

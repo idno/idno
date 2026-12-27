@@ -24,11 +24,13 @@ final class LanguageAdapterTest extends TestCase
     /** @var list<User> */
     private array $users = [];
 
+    /** Remember the member logged on, if any. */
     protected function setUp(): void
     {
         $this->previousUser = Idno::site()->session()->currentUser();
     }
 
+    /** Log off, delete the users the test saved and log the earlier member back on. */
     protected function tearDown(): void
     {
         Idno::site()->session()->logUserOff();
@@ -55,6 +57,7 @@ final class LanguageAdapterTest extends TestCase
         $this->assertSame($locale, Idno::site()->session()->currentUser()->language, 'the user is logged on with the attribute');
     }
 
+    /** A language for the locale, with the catalogue of the named fixture registered. */
     private static function language(string $locale, string $fixture = 'po'): Language
     {
         $language = new Language($locale);
@@ -106,6 +109,11 @@ final class LanguageAdapterTest extends TestCase
     {
         $first = new Language('fr_FR');
         $first->register(new class ('fr_FR') extends ArrayKeyTranslation {
+            /**
+             * The strings this translation knows.
+             *
+             * @return array<string, string> The translation of each source string, by source string
+             */
             public function getStrings()
             {
                 return ['Hello!' => 'Salut de la classe'];
@@ -118,6 +126,11 @@ final class LanguageAdapterTest extends TestCase
         $second = new Language('fr_FR');
         $second->register(new GetTextTranslation('test', self::FIXTURES . '/po'));
         $second->register(new class ('fr_FR') extends ArrayKeyTranslation {
+            /**
+             * The strings this translation knows.
+             *
+             * @return array<string, string> The translation of each source string, by source string
+             */
             public function getStrings()
             {
                 return ['Hello!' => 'Salut de la classe'];

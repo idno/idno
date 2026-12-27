@@ -9,17 +9,21 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
 
+/** A fixture controller of a page that takes GET. */
 #[SitePage('Fixture\RoutesConvention')]
 final class RoutesConventionController
 {
+    /** The action of the page; does nothing. */
     public function page(): void
     {
     }
 }
 
+/** A fixture controller of a page that takes GET and POST. */
 #[SitePage('Fixture\RoutesConventionPost', methods: ['GET', 'POST'])]
 final class RoutesConventionPostController
 {
+    /** The action of the page; does nothing. */
     public function page(): void
     {
     }
@@ -30,6 +34,17 @@ final class RoutesConventionPostController
  */
 final class PageRouteConventionTest extends TestCase
 {
+    /**
+     * A route for a fixture controller, following the convention unless the arguments say otherwise.
+     *
+     * @param string $path The route's path.
+     * @param array<string, mixed> $options The route's options.
+     * @param list<string> $methods The methods the route allows.
+     * @param array<string, string> $requirements The patterns the path variables must match.
+     * @param array<string, string> $defaults The values the path variables take when absent.
+     * @param string $controller The controller class, whose `page` action serves the route.
+     * @return Route The route.
+     */
     private static function route(string $path, array $options = [], array $methods = ['GET', 'HEAD', 'OPTIONS'], array $requirements = ['lead' => '/?', 'slash' => '/?'], array $defaults = ['lead' => '', 'slash' => ''], string $controller = RoutesConventionController::class): Route
     {
         return new Route($path, ['_controller' => $controller . '::page'] + $defaults, $requirements, $options, '', [], $methods);

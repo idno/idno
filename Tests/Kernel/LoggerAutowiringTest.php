@@ -10,12 +10,14 @@ use Idno\Kernel;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\LoggerConsumer;
 
+/** What the autowired `LoggerInterface` is: the site's own logger, with its log level and line format, available only once the legacy application has booted; and the fixture that proves it exists in the test environment only. */
 final class LoggerAutowiringTest extends TestCase
 {
     private string $logFile;
     private string|false $previousErrorLog;
     private int $previousLevel;
 
+    /** Sends the error log to a temporary file and remembers the site's log level. */
     protected function setUp(): void
     {
         $this->logFile = tempnam(sys_get_temp_dir(), 'idno-log-');
@@ -24,6 +26,7 @@ final class LoggerAutowiringTest extends TestCase
         $this->previousLevel = Idno::site()->logging()->loglevel_filter;
     }
 
+    /** Puts back the site's log level and the error log setting, and deletes the temporary log file. */
     protected function tearDown(): void
     {
         Idno::site()->logging()->setLogLevel($this->previousLevel);
@@ -132,7 +135,12 @@ final class LoggerAutowiringTest extends TestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * Boots a kernel without the legacy application in a clean PHP process and reports whether its container has the logger fixture service.
+     *
+     * @param string $environment The kernel environment to boot (`test` or `prod`).
+     * @param bool $debug Whether to boot it in debug mode.
+     *
+     * @return array<string, mixed> The decoded answer of the process: `has` is true when the container has the fixture service.
      */
     private function hasFixtureIn(string $environment, bool $debug): array
     {
@@ -153,6 +161,7 @@ final class LoggerAutowiringTest extends TestCase
         return $decoded;
     }
 
+    /** Deletes the directory with everything in it, if it exists. */
     private function removeDir(string $dir): void
     {
         if (!is_dir($dir)) {

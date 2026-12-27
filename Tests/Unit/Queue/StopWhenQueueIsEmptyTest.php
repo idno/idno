@@ -26,6 +26,7 @@ use Tests\Storage\PrivateDatabase;
  */
 final class StopWhenQueueIsEmptyTest extends TestCase
 {
+    /** The error a transport throws when the database is locked. */
     private function busy(): TransportException
     {
         $driver = new class('database is locked') extends AbstractException {
@@ -34,25 +35,30 @@ final class StopWhenQueueIsEmptyTest extends TestCase
         return new TransportException('locked', 0, new LockWaitTimeoutException($driver, null));
     }
 
+    /** A queued event in an envelope. */
     private function message(): Envelope
     {
         return new Envelope(new QueuedEvent('idno', 'e', [], null));
     }
 
     /**
-     * @param list<\Throwable|list<Envelope>> $script
+     * Runs a worker over the scripted transport until the stop rule ends it.
      *
-     * @return array{handled: int, gaveUp: bool, reads: int}
+     * @param list<\Throwable|list<Envelope>> $script what each read of the transport gives in turn: an error to throw or the messages to hand out
+     *
+     * @return array{handled: int, gaveUp: bool, reads: int} how many messages were handled, whether the rule gave up on a busy database, and how many reads were made
      */
     private function consume(array $script, ?\Closure $clock = null, float $limit = 30.0): array
     {
         $inner = new ScriptedTransport($script);
         $reads = 0;
         $counting = new class($inner, $reads) implements \Symfony\Component\Messenger\Transport\TransportInterface {
+            /** Keeps the scripted transport and the count of reads. */
             public function __construct(private readonly ScriptedTransport $inner, private int &$reads)
             {
             }
 
+            /** Counts the read and passes it on. */
             public function get(): iterable
             {
                 ++$this->reads;
@@ -60,14 +66,17 @@ final class StopWhenQueueIsEmptyTest extends TestCase
                 return $this->inner->get();
             }
 
+            /** Does nothing. */
             public function ack(Envelope $envelope): void
             {
             }
 
+            /** Does nothing. */
             public function reject(Envelope $envelope): void
             {
             }
 
+            /** Gives the envelope back. */
             public function send(Envelope $envelope): Envelope
             {
                 return $envelope;

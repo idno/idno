@@ -50,6 +50,9 @@ final class ExportArchiveTest extends PortabilityTestCase
 
     private bool $settingsSaved = false;
 
+    /**
+     * Logs on an administrator and stores a file, an article with the file attached, and a private note, makes a folder to export into, and remembers the settings.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -78,6 +81,9 @@ final class ExportArchiveTest extends PortabilityTestCase
         $this->savedBootConfig = $config->ini_config;
     }
 
+    /**
+     * Puts back the settings, and removes the archives and the export folder the test made.
+     */
     protected function tearDown(): void
     {
         $config = Idno::site()->config();
@@ -124,7 +130,9 @@ final class ExportArchiveTest extends PortabilityTestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * Reads a JSON file and decodes it to an array.
+     *
+     * @return array<string, mixed> The decoded content
      */
     private function jsonFile(string $path): array
     {
@@ -144,6 +152,11 @@ final class ExportArchiveTest extends PortabilityTestCase
         return strtr((string) file_get_contents($path . '/exported_data.sql'), ['\\\\' => '\\', '\\"' => '"']);
     }
 
+    /**
+     * The path of a file in the store's nested directories, where each of the first four characters of the id is a folder.
+     *
+     * @param string $id The file's id
+     */
     private function idPath(string $id): string
     {
         return $id[0] . '/' . $id[1] . '/' . $id[2] . '/' . $id[3] . '/' . $id;
@@ -627,7 +640,9 @@ final class ExportArchiveTest extends PortabilityTestCase
     // ------------------------------------------------------------------ helpers
 
     /**
-     * @return list<string>
+     * The sorted names of what a directory holds.
+     *
+     * @return list<string> The names, without . and ..
      */
     private function namesIn(string $directory): array
     {
@@ -638,7 +653,9 @@ final class ExportArchiveTest extends PortabilityTestCase
     }
 
     /**
-     * @return list<string>
+     * The folders in the temporary directory that are named by a hash, which an export makes.
+     *
+     * @return list<string> Their names
      */
     private function hashDirectories(): array
     {
@@ -646,6 +663,8 @@ final class ExportArchiveTest extends PortabilityTestCase
     }
 
     /**
+     * The paths of all the files in a zip archive.
+     *
      * @return list<string> the paths of the files in a zip archive
      */
     private function entriesOf(string $archive): array
@@ -661,6 +680,12 @@ final class ExportArchiveTest extends PortabilityTestCase
         return $names;
     }
 
+    /**
+     * The content of one file in a zip archive.
+     *
+     * @param string $archive The path of the archive
+     * @param string $name The path of the file inside it
+     */
     private function entryOf(string $archive, string $name): string
     {
         $zip = new \ZipArchive();

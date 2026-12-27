@@ -27,12 +27,14 @@ final class SitePageLifecycleTest extends PrivateSiteTestCase
     /** The file the site records the page events in: one for the class, so that its environment is the same for every test. */
     private static string $recordFile = '';
 
+    /** Chooses the file the site records its page events in (one for the whole class), then starts the site. */
     protected function setUp(): void
     {
         self::$recordFile = self::$recordFile !== '' ? self::$recordFile : sys_get_temp_dir() . '/idno-site-pages-' . bin2hex(random_bytes(6));
         parent::setUp();
     }
 
+    /** Enables the Legacy pages plugin, adds an administrator and makes that administrator's API key, once for the class. */
     protected function seedSharedSite(): void
     {
         // (the legacy pages the controller's pages are held to are served by the Legacy pages plugin)
@@ -42,6 +44,7 @@ final class SitePageLifecycleTest extends PrivateSiteTestCase
         $this->apiKeyOf('ada');
     }
 
+    /** Deletes the file the page events were recorded in. */
     public static function tearDownAfterClass(): void
     {
         if (self::$recordFile !== '' && is_file(self::$recordFile)) {
@@ -51,13 +54,14 @@ final class SitePageLifecycleTest extends PrivateSiteTestCase
         parent::tearDownAfterClass();
     }
 
+    /** Has the site record its page events in the class's file. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_RECORD_PAGES' => self::$recordFile];
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>> The page events recorded in the file so far, oldest first.
      */
     private function events(): array
     {
@@ -70,9 +74,9 @@ final class SitePageLifecycleTest extends PrivateSiteTestCase
     /**
      * Requests a page of the site (or of another client's) and returns the events it recorded, in order (the file is emptied first).
      *
-     * @param array<string, string> $headers
+     * @param array<string, string> $headers The request headers to send.
      *
-     * @return array{0: SiteResponse, 1: list<array<string, mixed>>}
+     * @return array{0: SiteResponse, 1: list<array<string, mixed>>} The page's response and the events it recorded.
      */
     private function recorded(string $method, string $path, array $headers = [], ?SiteClient $client = null): array
     {
@@ -374,7 +378,7 @@ final class SitePageLifecycleTest extends PrivateSiteTestCase
     /**
      * A session and the signed form token of its login form.
      *
-     * @return array{0: string, 1: array<string, string>}
+     * @return array{0: string, 1: array<string, string>} The session cookie, and the form fields that carry the form token.
      */
     private function sessionAndToken(): array
     {

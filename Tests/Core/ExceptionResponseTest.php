@@ -41,6 +41,9 @@ namespace Tests\Core {
 
         /**
          * The response of the json template type, decoded.
+         *
+         * @param string $body the raw response text
+         * @return array the decoded response
          */
         private function decodeJson($body)
         {
@@ -52,6 +55,9 @@ namespace Tests\Core {
 
         /**
          * The response of the jsonp template type, decoded: JSON inside a call to response().
+         *
+         * @param string $body the raw response text, a call to response()
+         * @return array the decoded response
          */
         private function decodeJsonp($body)
         {
@@ -62,6 +68,9 @@ namespace Tests\Core {
 
         /**
          * The response a visitor may see: the exception's message, and nothing about the server.
+         *
+         * @param array  $response the decoded response
+         * @param string $body     the raw response text, searched for what must not be shown
          */
         private function assertResponseHasMessageOnly($response, $body)
         {
@@ -74,6 +83,9 @@ namespace Tests\Core {
 
         /**
          * The response a visitor may see when the message is a technical one: nothing of it.
+         *
+         * @param array  $response the decoded response
+         * @param string $body     the raw response text, searched for what must not be shown
          */
         private function assertResponseHasFixedTextOnly($response, $body)
         {
@@ -88,6 +100,8 @@ namespace Tests\Core {
 
         /**
          * The response in debug mode: the class, the file and the line as well.
+         *
+         * @param array $response the decoded response
          */
         private function assertResponseHasDetails($response)
         {

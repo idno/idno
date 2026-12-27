@@ -8,13 +8,14 @@ use Idno\Mail\MailFailure;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\Exception\TransportException;
 
+/** What an administrator is told when the mail server fails: the kind and variant of each Symfony Mailer failure, and a server reply with the login taken out. */
 final class MailFailureTest extends TestCase
 {
     /**
      * What Symfony Mailer says when it fails, and the kind the administrator is told it is (the words are Symfony's: see
      * Transport\Smtp\EsmtpTransport and Stream\SocketStream).
      *
-     * @return iterable<string, array{string, int, string, string, string}>
+     * @return iterable<string, array{string, int, string, string, string}> The failure's message and code, the connection security setting, and the expected kind and variant.
      */
     public static function failures(): iterable
     {
@@ -33,6 +34,8 @@ final class MailFailureTest extends TestCase
     }
 
     /**
+     * Classifies the failure and checks its kind and variant are the ones the case says.
+     *
      * @dataProvider failures
      */
     public function testAFailureOfTheMailServerIsToldByItsKind(string $message, int $code, string $security, string $kind, string $variant): void

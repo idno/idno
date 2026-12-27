@@ -14,7 +14,9 @@ use PHPUnit\Framework\TestCase;
 final class TranslatorDisabledTest extends TestCase
 {
     /**
-     * @return iterable<string, array{string}>
+     * The kernel environments checked.
+     *
+     * @return iterable<string, array{string}> The kernel environments to boot: test and prod.
      */
     public static function environments(): iterable
     {
@@ -23,6 +25,8 @@ final class TranslatorDisabledTest extends TestCase
     }
 
     /**
+     * A kernel booted without the legacy application has no Symfony translator.
+     *
      * @dataProvider environments
      */
     public function testFrameworkBundleRegistersNoTranslator(string $environment): void
@@ -48,6 +52,11 @@ final class TranslatorDisabledTest extends TestCase
         }
     }
 
+    /**
+     * Deletes a file or directory and everything under it.
+     *
+     * @param string $path The file or directory to remove.
+     */
     private static function remove(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {

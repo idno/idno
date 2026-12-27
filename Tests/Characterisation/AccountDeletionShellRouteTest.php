@@ -13,6 +13,7 @@ use Tests\Support\PrivateSiteTestCase;
  */
 final class AccountDeletionShellRouteTest extends PrivateSiteTestCase
 {
+    /** Makes the account removal job run at once, with no delay. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_ACCOUNT_REMOVAL_SECONDS' => '0'];

@@ -27,7 +27,7 @@ final class InvitationRegistrationTest extends PrivateSiteTestCase
     /**
      * Stores an invitation as the administrators' page would (its fields as given; a code of 64 hex characters when none).
      *
-     * @param array<string, string|int> $fields
+     * @param array<string, string|int> $fields Fields of the invitation to set besides its address and code, by name.
      */
     private function invitation(string $email, string $code, array $fields = []): void
     {
@@ -44,7 +44,7 @@ final class InvitationRegistrationTest extends PrivateSiteTestCase
     /**
      * A visitor's session cookie and the form token that goes with it.
      *
-     * @return array{string, string}
+     * @return array{string, string} the visitor's session cookie and the form token of that session
      */
     private function visitor(): array
     {
@@ -57,8 +57,8 @@ final class InvitationRegistrationTest extends PrivateSiteTestCase
     /**
      * The fields of a registration for `$handle`.
      *
-     * @param array<string, string> $more
-     * @return array<string, string>
+     * @param array<string, string> $more Fields to add, which replace the form's own of the same name.
+     * @return array<string, string> the form fields, by name
      */
     private function form(string $handle, string $email, string $code, array $more = []): array
     {
@@ -73,7 +73,11 @@ final class InvitationRegistrationTest extends PrivateSiteTestCase
         return $this->site()->request('POST', 'account/register', ['Cookie' => $cookie], ['__bTk' => $token] + $fields)->status;
     }
 
-    /** @return array{admin: bool, email: string}|null what the site stores of the account, null when there is none */
+    /**
+     * Reads what the site stores of the account with the handle.
+     *
+     * @return array{admin: bool, email: string}|null what the site stores of the account, null when there is none
+     */
     private function account(string $handle): ?array
     {
         $found = $this->runInSite('$u = \Idno\Entities\User::getByHandle(' . $this->literal($handle) . '); return $u ? ["admin" => (bool) $u->admin, "email" => (string) $u->email] : null;');

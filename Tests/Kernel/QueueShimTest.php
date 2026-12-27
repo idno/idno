@@ -36,18 +36,22 @@ final class QueueShimTest extends TestCase
     /** @var list<array{string, array<mixed>}> */
     private array $triggered = [];
 
+    /** Starts each test with an empty log. */
     protected function setUp(): void
     {
         $this->logger = new CollectingLogger();
     }
 
+    /** A bus that records what is dispatched to it (or fails, when `failWith` is set) in place of a real transport. */
     private function bus(): MessageBusInterface
     {
         return new class ($this) implements MessageBusInterface {
+            /** Holds the test whose `record()` takes what is dispatched. */
             public function __construct(private readonly QueueShimTest $test)
             {
             }
 
+            /** Hands the message to the test and returns the envelope it makes. */
             public function dispatch(object $message, array $stamps = []): Envelope
             {
                 return $this->test->record($message);
@@ -55,7 +59,11 @@ final class QueueShimTest extends TestCase
         };
     }
 
-    /** @internal for the bus above */
+    /**
+     * Records a message the bus was given, or throws the failure the test asked for.
+     *
+     * @internal for the bus above
+     */
     public function record(object $message): Envelope
     {
         if ($this->failWith !== null) {
@@ -66,6 +74,7 @@ final class QueueShimTest extends TestCase
         return new Envelope($message, [new TransportMessageIdStamp(40 + count($this->sent))]);
     }
 
+    /** Builds the adapter under test over the recording bus, with the given `event_queue` setting, and a trigger that records what it runs. */
     private function queue(?string $setting, ?\Closure $trigger = null): MessengerEventQueue
     {
         return new MessengerEventQueue(
@@ -196,6 +205,8 @@ final class QueueShimTest extends TestCase
     }
 
     /**
+     * The `event_queue` setting decides whether the queue is asynchronous, and an unknown class name is warned about.
+     *
      * @dataProvider settings
      */
     public function testIsAsynchronousFollowsTheSetting(?string $setting, bool $expected, int $warnings): void
@@ -208,7 +219,9 @@ final class QueueShimTest extends TestCase
     }
 
     /**
-     * @return array<string, array{?string, bool, int}>
+     * Values of the `event_queue` setting.
+     *
+     * @return array<string, array{?string, bool, int}> Each case's name, then the setting, whether the queue is asynchronous, and how many warnings are logged.
      */
     public static function settings(): array
     {

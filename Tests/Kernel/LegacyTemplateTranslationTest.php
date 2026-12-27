@@ -9,6 +9,9 @@ use Idno\Legacy\LegacyTemplateTranslation;
 use Idno\Templating\TemplateTranslation;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The adapter that gives Twig templates the site's translation: it translates through the site's language, fetched only when first needed.
+ */
 final class LegacyTemplateTranslationTest extends TestCase
 {
     public function testItTranslatesThroughTheSitesLanguageAndFetchesItWhenFirstUsed(): void

@@ -29,7 +29,8 @@ namespace Tests\Characterisation {
          * body holds, whether the answer carries Last-Modified, which caching headers it has (a key of CACHING) and
          * whether it carries `Access-Control-Allow-Origin: *`.
          *
-         * @return list<array{0: string, 1: string, 2: array<string, string>, 3: int, 4: string, 5: ?string, 6: string, 7: bool, 8: string, 9: bool}>
+         * @return list<array{0: string, 1: string, 2: array<string, string>, 3: int, 4: string, 5: ?string, 6: string, 7: bool, 8: string, 9: bool}> the rows,
+         *         each holding the values above in that order
          */
         private function rows(): array
         {
@@ -336,6 +337,8 @@ namespace Tests\Characterisation {
         }
 
         /**
+         * The tag page names the tag it was asked for as its subject, whatever is encoded in or added to the address.
+         *
          * @dataProvider tags
          */
         public function testTheTagPageReportsItsSubject(string $path, string $subject): void

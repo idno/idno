@@ -30,6 +30,7 @@ final class PostDocumentTest extends PermalinkSiteCase
 
     private const TYPES = ['status', 'reply', 'article', 'photo', 'media', 'bookmark', 'checkin', 'event', 'rsvp'];
 
+    /** Seeds the one post of each content type, and Bob's posts in each state, that every test here reads. */
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();
@@ -38,7 +39,7 @@ final class PostDocumentTest extends PermalinkSiteCase
     /**
      * What `ActivityBuilder::buildDocument()` gives for the post at an address (read in the site, with access ignored), as JSON.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The document the site builds for that post, as a decoded JSON object.
      */
     private function expected(string $path): array
     {
@@ -61,11 +62,13 @@ final class PostDocumentTest extends PermalinkSiteCase
         return $document;
     }
 
+    /** Fetches an address as the given viewer would, sending the Accept header a remote server sends. */
     private function fetch(string $path, string $accept, string $viewer = 'visitor', string $method = 'GET'): SiteResponse
     {
         return $this->site()->request($method, $path, $this->asViewer($viewer, ['Accept' => $accept]));
     }
 
+    /** Asserts that an answer is the ActivityPub object of a post: its status, headers, a cache-safe Vary, and that it equals the expected document. */
     private function assertObject(SiteResponse $answer, array $expected, string $what): void
     {
         $this->assertSame(200, $answer->status, $what . ': ' . substr($answer->body, 0, 300));
@@ -88,7 +91,11 @@ final class PostDocumentTest extends PermalinkSiteCase
         }
     }
 
-    /** @dataProvider types */
+    /**
+     * Each content type's permalink answers with the post, whichever Accept header is sent.
+     *
+     * @dataProvider types
+     */
     public function testEachContentTypesPermalinkAnswersWithThePostInEachSpellingOfTheAccept(string $type): void
     {
         $path = $this->target($type);
@@ -135,6 +142,7 @@ final class PostDocumentTest extends PermalinkSiteCase
         $this->assertSame($viaView->body, $viaAddress->body);
     }
 
+    /** Lists the ActivityPub addresses a page's HTML names in its `<link rel="alternate">` tags. */
     private function alternateLinks(string $html): array
     {
         preg_match_all('~<link rel="alternate" type="application/activity\+json" href="([^"]*)"~', $html, $m);

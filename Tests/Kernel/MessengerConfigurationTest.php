@@ -37,6 +37,7 @@ final class MessengerConfigurationTest extends TestCase
 
     private mixed $previousCacheDir = null;
 
+    /** Shuts down the kernel the test built and puts the cache directory setting back. */
     protected function tearDown(): void
     {
         $this->kernel?->shutdown();
@@ -52,6 +53,7 @@ final class MessengerConfigurationTest extends TestCase
         }
     }
 
+    /** Deletes a file, link or directory and everything in it. */
     private static function removeDir(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {
@@ -67,13 +69,14 @@ final class MessengerConfigurationTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> The kernel environments to test: PHPUnit's own (`test`) and a freshly compiled one (`prod`).
      */
     public static function kernels(): array
     {
         return ['test (PHPUnit\'s kernel)' => ['test'], 'prod (freshly compiled)' => ['prod']];
     }
 
+    /** The kernel to test: PHPUnit's own for `test`, or one freshly compiled into a temporary cache directory for any other environment. */
     private function kernel(string $environment): Kernel
     {
         if ($environment === 'test') {
@@ -92,6 +95,8 @@ final class MessengerConfigurationTest extends TestCase
     }
 
     /**
+     * Checks which messenger commands the console registers: the table-creating and second-worker ones are absent.
+     *
      * @dataProvider kernels
      */
     public function testTheCommandsThatCreateTablesOrRunAnotherWorkerAreNotRegisteredAndTheOthersAre(string $environment): void
@@ -107,6 +112,8 @@ final class MessengerConfigurationTest extends TestCase
     }
 
     /**
+     * Checks that `debug:messenger` shows the queued event with its handler.
+     *
      * @dataProvider kernels
      */
     public function testQueuedEventsAreRoutedToTheirHandler(string $environment): void

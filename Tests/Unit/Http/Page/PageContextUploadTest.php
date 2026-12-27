@@ -12,16 +12,19 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 
+/** How the page context reports an uploaded file: whether one was chosen, why a refused one failed, its size, and the name it keeps. */
 final class PageContextUploadTest extends TestCase
 {
     private string $dir;
 
+    /** Makes an empty directory for the files the tests store. */
     protected function setUp(): void
     {
         $this->dir = sys_get_temp_dir() . '/idno-upload-test-' . bin2hex(random_bytes(8));
         mkdir($this->dir, 0700);
     }
 
+    /** Deletes the stored files and the directory. */
     protected function tearDown(): void
     {
         foreach (glob($this->dir . '/*') ?: [] as $file) {
@@ -30,6 +33,7 @@ final class PageContextUploadTest extends TestCase
         rmdir($this->dir);
     }
 
+    /** Writes a file with this content into the test directory and returns its path. */
     private function stored(string $contents = 'hello'): string
     {
         $path = $this->dir . '/' . bin2hex(random_bytes(4));
@@ -38,7 +42,11 @@ final class PageContextUploadTest extends TestCase
         return $path;
     }
 
-    /** @param array<string, mixed> $files */
+    /**
+     * Builds a page context for a request that carries these uploaded files.
+     *
+     * @param array<string, mixed> $files The files of the request, by field name.
+     */
     private function context(array $files, string $method = 'POST'): PageContext
     {
         return new PageContext(Request::create('/x', $method, [], [], $files), new SitePage('Fixture\Page'));
@@ -154,7 +162,7 @@ final class PageContextUploadTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string, 1: string}>
+     * @return array<string, array{0: string, 1: string}> Each file name a client sent, named by what is odd about it, and the name the page keeps.
      */
     public static function names(): array
     {
@@ -178,6 +186,8 @@ final class PageContextUploadTest extends TestCase
 
     // An upload stored under ../x, a name that is a path, or one with a line break or a text-reversing character in a message
     /**
+     * Checks that the name kept for an upload is only a label: no path, no control or direction characters.
+     *
      * @dataProvider names
      */
     public function testTheNameKeptIsALabelAndNeverAPath(string $sent, string $kept): void

@@ -13,6 +13,7 @@ use Symfony\Component\DependencyInjection\ServiceLocator;
  */
 final class WebmentionReceiverProbe
 {
+    /** Takes the receivers the site registered for webmentions, by page name. */
     public function __construct(
         #[AutowireLocator('idno.webmention_receiver')]
         private readonly ServiceLocator $receivers,
@@ -28,6 +29,7 @@ final class WebmentionReceiverProbe
         return array_keys($this->receivers->getProvidedServices());
     }
 
+    /** The receiver that takes mentions of the page with this name, or null when the page has none. */
     public function receiverOf(string $page): ?ReceivesWebmentions
     {
         return $this->receivers->has($page) ? $this->receivers->get($page) : null;

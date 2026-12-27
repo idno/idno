@@ -15,11 +15,21 @@ use Twig\Error\RuntimeError;
 use Twig\Loader\ArrayLoader;
 use Twig\Markup;
 
+/**
+ * The Twig extension: the helpers a template calls (translation, includes, forms, links, entity values) and what each marks as safe markup.
+ */
 final class IdnoTwigExtensionTest extends TestCase
 {
+    /**
+     * Builds the extension over a translator, the helpers double and the request stack; the translator wraps each translated text in
+     * brackets when asked to.
+     */
     private function extension(?TemplateHelpersDouble $helpers = null, ?RequestStack $requests = null, bool $brackets = true): IdnoTwigExtension
     {
         return new IdnoTwigExtension(new class ($brackets) implements TemplateTranslation {
+            /**
+             * Keeps whether translated text is wrapped in brackets.
+             */
             public function __construct(private readonly bool $brackets)
             {
             }
@@ -30,11 +40,17 @@ final class IdnoTwigExtensionTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /**
+             * Says the language is American English.
+             */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /**
+             * Gives the text with its values put in, wrapped in brackets when the test asked for that.
+             */
             public function translate(string $text, array $subs = []): string
             {
                 return $this->brackets ? '[' . vsprintf($text, $subs) . ']' : vsprintf($text, $subs);
@@ -43,7 +59,15 @@ final class IdnoTwigExtensionTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $vars
+     * Draws a template given as text through a Twig environment that has the extension.
+     *
+     * @param string $template The Twig source to draw
+     * @param array<string, mixed> $vars The variables the template is drawn with
+     * @param TemplateHelpersDouble|null $helpers The helpers double the extension uses; a new one when null
+     * @param RequestStack|null $requests The request stack the extension reads; an empty one when null
+     * @param bool $brackets Whether translated text is wrapped in brackets
+     *
+     * @return string The drawn text
      */
     private function render(string $template, array $vars = [], ?TemplateHelpersDouble $helpers = null, ?RequestStack $requests = null, bool $brackets = false): string
     {
@@ -308,10 +332,16 @@ final class IdnoTwigExtensionTest extends TestCase
     public function testTheTwitterAccountOfAProfile(): void
     {
         $person = static fn (array $urls): object => new class ($urls) {
+            /**
+             * Keeps the addresses the profile lists.
+             */
             public function __construct(private readonly array $urls)
             {
             }
 
+            /**
+             * Gives the addresses as the `profile` property, with their `url` list, and nothing for any other name.
+             */
             public function __get(string $name): mixed
             {
                 return $name === 'profile' ? ['url' => $this->urls] : null;
@@ -402,7 +432,9 @@ final class IdnoTwigExtensionTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, bool}>
+     * Gives addresses and whether an action link may draw them.
+     *
+     * @return array<string, array{string, bool}> The address and whether a link is drawn for it, by what kind of address it is
      */
     public static function actionLinkAddresses(): array
     {
@@ -431,6 +463,8 @@ final class IdnoTwigExtensionTest extends TestCase
     }
 
     /**
+     * Asserts that an action link is drawn only for a relative address or an http or https one.
+     *
      * @dataProvider actionLinkAddresses
      */
     public function testActionLinkRefusesAnAddressThatIsNotRelativeOrHttp(string $url, bool $drawn): void
@@ -484,6 +518,9 @@ final class IdnoTwigExtensionTest extends TestCase
         $entity = new class () {
             private array $attributes = ['title' => 'Stored', 'zero' => 0];
 
+            /**
+             * Gives a stored attribute, or null for one that was never stored.
+             */
             public function &__get(string $name): mixed
             {
                 $this->attributes[$name] ??= null;
@@ -491,11 +528,17 @@ final class IdnoTwigExtensionTest extends TestCase
                 return $this->attributes[$name];
             }
 
+            /**
+             * Says whether the stored attribute has a value.
+             */
             public function __isset(string $name): bool
             {
                 return !empty($this->attributes[$name]);
             }
 
+            /**
+             * A method the extension must never call: it answers METHOD so a call shows.
+             */
             public function getTitle(): string
             {
                 return 'METHOD';
@@ -547,6 +590,9 @@ final class IdnoTwigExtensionTest extends TestCase
             {
             }
 
+            /**
+             * Takes the named variables off the context.
+             */
             public function forgetVariables(array $names): void
             {
                 foreach ($names as $name) {
@@ -554,6 +600,9 @@ final class IdnoTwigExtensionTest extends TestCase
                 }
             }
 
+            /**
+             * Gives a copy of the context holding exactly the given variables.
+             */
             public function withVars(array $vars): static
             {
                 $copy = clone $this;
@@ -562,11 +611,22 @@ final class IdnoTwigExtensionTest extends TestCase
                 return $copy;
             }
 
+            /**
+             * Names the class as the scope a PHP template would run in.
+             */
             public function phpTemplateScope(): string
             {
                 return self::class;
             }
 
+            /**
+             * Records the template name and the variables it was drawn with, and gives a fixed marker.
+             *
+             * @param string $templateName The name of the template to draw
+             * @param bool $returnBlank Whether a missing template gives an empty string; it is not read
+             *
+             * @return string What the double gives back in place of the drawn template
+             */
             public function draw($templateName, $returnBlank = true)
             {
                 $this->drawn[] = [$templateName, $this->vars];
@@ -574,6 +634,13 @@ final class IdnoTwigExtensionTest extends TestCase
                 return '<i>drawn</i>';
             }
 
+            /**
+             * Gives a marker holding the slot's name.
+             *
+             * @param string $name The name of the slot
+             *
+             * @return string What the double gives back in place of the slot's content
+             */
             public function drawSlot($name)
             {
                 return '<i>slot ' . $name . '</i>';
@@ -599,6 +666,9 @@ final class IdnoTwigExtensionTest extends TestCase
             {
             }
 
+            /**
+             * Takes the named variables off the context.
+             */
             public function forgetVariables(array $names): void
             {
                 foreach ($names as $name) {
@@ -606,6 +676,9 @@ final class IdnoTwigExtensionTest extends TestCase
                 }
             }
 
+            /**
+             * Gives a copy of the context holding exactly the given variables.
+             */
             public function withVars(array $vars): static
             {
                 $copy = clone $this;
@@ -614,11 +687,22 @@ final class IdnoTwigExtensionTest extends TestCase
                 return $copy;
             }
 
+            /**
+             * Names the class as the scope a PHP template would run in.
+             */
             public function phpTemplateScope(): string
             {
                 return self::class;
             }
 
+            /**
+             * Records the variables the template was drawn with and draws nothing.
+             *
+             * @param string $templateName The name of the template to draw
+             * @param bool $returnBlank Whether a missing template gives an empty string; it is not read
+             *
+             * @return string What the double gives back in place of the drawn template
+             */
             public function draw($templateName, $returnBlank = true)
             {
                 $this->seen[] = $this->vars;
@@ -626,6 +710,13 @@ final class IdnoTwigExtensionTest extends TestCase
                 return '';
             }
 
+            /**
+             * Draws nothing.
+             *
+             * @param string $name The name of the slot
+             *
+             * @return string What the double gives back in place of the slot's content
+             */
             public function drawSlot($name)
             {
                 return '';
@@ -670,6 +761,9 @@ final class IdnoTwigExtensionTest extends TestCase
         $context = new class implements PhpTemplateContext {
             public array $vars = ['class' => 'x', 'name' => 'n', 'keep' => 'k'];
 
+            /**
+             * Takes the named variables off the context.
+             */
             public function forgetVariables(array $names): void
             {
                 foreach ($names as $name) {
@@ -677,6 +771,9 @@ final class IdnoTwigExtensionTest extends TestCase
                 }
             }
 
+            /**
+             * Gives a copy of the context holding exactly the given variables.
+             */
             public function withVars(array $vars): static
             {
                 $copy = clone $this;
@@ -685,16 +782,34 @@ final class IdnoTwigExtensionTest extends TestCase
                 return $copy;
             }
 
+            /**
+             * Names the class as the scope a PHP template would run in.
+             */
             public function phpTemplateScope(): string
             {
                 return self::class;
             }
 
+            /**
+             * Draws nothing.
+             *
+             * @param string $templateName The name of the template to draw
+             * @param bool $returnBlank Whether a missing template gives an empty string; it is not read
+             *
+             * @return string What the double gives back in place of the drawn template
+             */
             public function draw($templateName, $returnBlank = true)
             {
                 return '';
             }
 
+            /**
+             * Draws nothing.
+             *
+             * @param string $name The name of the slot
+             *
+             * @return string What the double gives back in place of the slot's content
+             */
             public function drawSlot($name)
             {
                 return '';

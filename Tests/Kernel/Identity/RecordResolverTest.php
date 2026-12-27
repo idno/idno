@@ -35,6 +35,7 @@ final class RecordResolverTest extends TestCase
 
     private string $fileId = '';
 
+    /** Creates a member, a public post with a short address, a post made under an earlier site address, and an image file. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -65,6 +66,7 @@ final class RecordResolverTest extends TestCase
         $this->assertNotEmpty($site->config()->getURL());
     }
 
+    /** Deletes the post, the moved post, the member and the file. */
     protected function tearDown(): void
     {
         foreach ([$this->post, $this->moved, $this->member] as $entity) {
@@ -76,6 +78,7 @@ final class RecordResolverTest extends TestCase
         parent::tearDown();
     }
 
+    /** Saves a public status owned by the member. */
     private function note(User $member, string $body): Status
     {
         $note = new Status();
@@ -104,6 +107,7 @@ final class RecordResolverTest extends TestCase
         );
     }
 
+    /** The site's address. */
     private function base(): string
     {
         return Idno::site()->config()->getURL();
@@ -120,7 +124,9 @@ final class RecordResolverTest extends TestCase
     }
 
     /**
-     * @return array{0: string, 1: string}|null
+     * What the resolver names for an address.
+     *
+     * @return array{0: string, 1: string}|null the record id and its kind; null when the address names no record
      */
     private function resolved(RecordResolver $resolver, string $address): ?array
     {

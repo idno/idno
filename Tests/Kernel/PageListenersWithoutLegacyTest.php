@@ -16,6 +16,11 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final class PageListenersWithoutLegacyTest extends TestCase
 {
+    /**
+     * Boots a kernel without the legacy application.
+     *
+     * @return Kernel The booted kernel.
+     */
     private function kernel(): Kernel
     {
         $kernel = new Kernel('test', true, bootLegacy: false);
@@ -24,6 +29,11 @@ final class PageListenersWithoutLegacyTest extends TestCase
         return $kernel;
     }
 
+    /**
+     * The PHP error handler in force at the moment, read by setting a handler and putting the old one back.
+     *
+     * @return mixed The current handler, or null when there is none.
+     */
     private static function errorHandler(): mixed
     {
         $handler = set_error_handler(static fn (): bool => false);

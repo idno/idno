@@ -21,6 +21,9 @@ abstract class SmtpSiteTestCase extends AsyncSiteTestCase
 
     protected ?ScriptedSmtpServer $smtp = null;
 
+    /**
+     * Removes the test certificate authority that the class made.
+     */
     public static function tearDownAfterClass(): void
     {
         self::$pki?->destroy();
@@ -28,6 +31,9 @@ abstract class SmtpSiteTestCase extends AsyncSiteTestCase
         parent::tearDownAfterClass();
     }
 
+    /**
+     * Starts the scripted SMTP server before the site starts, so the site can be told its port.
+     */
     protected function setUp(): void
     {
         self::$pki ??= TestPki::create();
@@ -35,6 +41,9 @@ abstract class SmtpSiteTestCase extends AsyncSiteTestCase
         parent::setUp();
     }
 
+    /**
+     * Stops the scripted SMTP server.
+     */
     protected function tearDown(): void
     {
         $this->smtp?->stop();
@@ -46,13 +55,18 @@ abstract class SmtpSiteTestCase extends AsyncSiteTestCase
      * What the scripted server is told to do (see ScriptedSmtpServer::start()): a class that needs a server that asks for a login or
      * fails somewhere says so here.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The options to start the server with, besides the certificate authority; none by default.
      */
     protected function smtpOptions(): array
     {
         return [];
     }
 
+    /**
+     * Tells the site's web server to deliver its mail to the scripted server, trusting the test certificate authority.
+     *
+     * @return array<string, string> The environment variables to start the site's web server with.
+     */
     protected function siteEnvironment(): array
     {
         return [
@@ -64,7 +78,7 @@ abstract class SmtpSiteTestCase extends AsyncSiteTestCase
     /**
      * Sets stored settings on the test site (as the admin's mail form does).
      *
-     * @param array<string, mixed> $settings
+     * @param array<string, mixed> $settings The settings to store, by name; each replaces the stored value of that name.
      */
     protected function storeSettings(array $settings): void
     {

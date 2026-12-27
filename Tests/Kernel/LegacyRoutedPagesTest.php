@@ -20,11 +20,12 @@ use Tests\Fixtures\RoutedFixtureController;
 use Tests\Fixtures\RoutedPlaceholder;
 use Tests\Support\RoutedActions;
 
-/** A table that counts how many times it is walked */
+/** A route table that counts how many times it is walked, to show the listener asks it once. */
 final class CountingRouteTable extends PageHandler
 {
     public int $walks = 0;
 
+    /** Counts a walk, then rewinds as the table does. */
     public function rewind(): void
     {
         ++$this->walks;
@@ -39,6 +40,7 @@ final class CountingRouteTable extends PageHandler
  */
 final class LegacyRoutedPagesTest extends TestCase
 {
+    /** A counting table with two routes: one to a page that names a controller action, one to a page that claims the request itself. */
     private function table(): CountingRouteTable
     {
         $table = new CountingRouteTable();
@@ -63,7 +65,7 @@ final class LegacyRoutedPagesTest extends TestCase
     /**
      * What the listener does to the request the fallback would have served.
      *
-     * @param array<string, string> $server
+     * @param array<string, string> $server server variables to give the request, such as its headers
      */
     private function served(PageHandler $table, string $uri, string $method = 'GET', array $server = [], string $route = FallbackController::ROUTE): Request
     {

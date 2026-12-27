@@ -24,6 +24,7 @@ final class FilesMoverTest extends TestCase
     /** @var list<string> */
     private array $directories = [];
 
+    /** Removes the temporary directories the test made. */
     protected function tearDown(): void
     {
         foreach ($this->directories as $directory) {
@@ -37,6 +38,7 @@ final class FilesMoverTest extends TestCase
         }
     }
 
+    /** Makes a new temporary directory that is removed after the test. */
     private function directory(): string
     {
         $directory = sys_get_temp_dir() . '/idno-files-move-' . bin2hex(random_bytes(6));
@@ -45,11 +47,13 @@ final class FilesMoverTest extends TestCase
         return $this->directories[] = $directory;
     }
 
+    /** A store on a new temporary directory whose reads, writes, listings and deletes the given callbacks can watch or break. */
     private function disk(?\Closure $onWrite = null, ?\Closure $onRead = null, ?\Closure $onList = null, ?\Closure $onDelete = null): TamperedFilesystem
     {
         return new TamperedFilesystem(new LocalFilesystemAdapter($this->directory()), $onWrite, $onRead, $onList, $onDelete);
     }
 
+    /** The 32-character id of the nth test file. */
     private static function id(int $n): string
     {
         return substr(md5('file' . $n), 0, 32);
@@ -67,6 +71,8 @@ final class FilesMoverTest extends TestCase
     }
 
     /**
+     * Reads every file of a store.
+     *
      * @return array<string, string> the paths of the objects of a filesystem and their bytes
      */
     private function contents(FilesystemOperator $filesystem): array
@@ -82,11 +88,13 @@ final class FilesMoverTest extends TestCase
         return $found;
     }
 
+    /** The path of a stored file's bytes (by extension) below its folder, as the file store lays it out. */
     private static function path(string $id, string $extension, string $folder = self::FOLDER): string
     {
         return $folder . '/' . $id[0] . '/' . $id[1] . '/' . $id[2] . '/' . $id[3] . '/' . $id . '.' . $extension;
     }
 
+    /** Moves the files of the site's folder from one store to the other, with the dry-run and delete options, and returns what was done. */
     private function move(FilesystemOperator $from, FilesystemOperator $to, bool $dryRun = false, bool $delete = false): FilesMoveResult
     {
         return (new FilesMover($from, $to, self::FOLDER, $dryRun, $delete))->run();

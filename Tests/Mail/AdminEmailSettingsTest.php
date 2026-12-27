@@ -24,7 +24,10 @@ final class AdminEmailSettingsTest extends SmtpSiteTestCase
     /**
      * Posts the form as the administrator and returns the answer.
      *
-     * @param array<string, string> $fields
+     * @param string $cookie The administrator's session cookie.
+     * @param array<string, string> $fields The form fields to post, which the form's token is added to.
+     *
+     * @return \Tests\Characterisation\SiteResponse the site's answer to the post
      */
     private function save(string $cookie, array $fields)
     {
@@ -35,7 +38,9 @@ final class AdminEmailSettingsTest extends SmtpSiteTestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * The mail settings the site holds.
+     *
+     * @return array<string, mixed> the host, port, user name, password and security setting, by name
      */
     private function stored(): array
     {
@@ -45,6 +50,7 @@ final class AdminEmailSettingsTest extends SmtpSiteTestCase
         return $stored;
     }
 
+    /** Stores the SMTP settings with the password, as a site that has mail set up holds them. */
     private function storePassword(): void
     {
         $this->storeSettings(['smtp_host' => 'smtp.example.org', 'smtp_port' => 587, 'smtp_secure' => 'tls', 'from_email' => 'site@example.org', 'smtp_username' => self::USER, 'smtp_password' => self::PASSWORD]);

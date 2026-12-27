@@ -2,6 +2,10 @@
 
 namespace Tests\Characterisation {
 
+    /**
+     * What a request to the site over HTTP answered: its status, headers (by name and as lines) and body,
+     * with readers for a header and for a JSON body.
+     */
     final class SiteResponse
     {
         /**
@@ -18,7 +22,7 @@ namespace Tests\Characterisation {
         /**
          * The values of the lines of a header, one for each line sent, in the order sent (case-insensitive name).
          *
-         * @return list<string>
+         * @return list<string> the values of every line of that header, in the order sent (empty when there is none)
          */
         public function lines(string $name): array
         {

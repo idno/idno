@@ -10,6 +10,10 @@ use Symfony\Component\HttpClient\Exception\TransportException;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
+/**
+ * The options and clients the site's HTTP client factory builds: bounded defaults, proxy and certificate settings, and the remote client that
+ * refuses private addresses unless the site allows them.
+ */
 final class HttpClientFactoryTest extends TestCase
 {
     public function testTheDefaultsAreBounded(): void
@@ -49,7 +53,9 @@ final class HttpClientFactoryTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, ?string, string}>
+     * Cases of proxy settings: the proxy string, its type (none, a name or a cURL constant), and the proxy address the client gets.
+     *
+     * @return iterable<string, array{string, ?string, string}> the case's name and its three values
      */
     public static function proxies(): iterable
     {
@@ -68,6 +74,8 @@ final class HttpClientFactoryTest extends TestCase
     }
 
     /**
+     * The `proxy_string` and `proxy_type` settings become the client's `proxy` option, with the scheme the type names.
+     *
      * @dataProvider proxies
      */
     public function testProxySettingsBecomeClientOptions(string $proxy, ?string $type, string $expected): void
@@ -94,7 +102,9 @@ final class HttpClientFactoryTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * Cases of addresses on a private network: loopback, private, link-local and IPv6 loopback.
+     *
+     * @return iterable<string, array{string}> the case's name and the address
      */
     public static function privateAddresses(): iterable
     {
@@ -106,6 +116,8 @@ final class HttpClientFactoryTest extends TestCase
     }
 
     /**
+     * A redirect to a private address is refused, and the address is never requested.
+     *
      * @dataProvider privateAddresses
      */
     public function testARedirectToAPrivateAddressIsRefused(string $target): void
@@ -132,6 +144,8 @@ final class HttpClientFactoryTest extends TestCase
     }
 
     /**
+     * A request straight to a private address is refused, and the address is never requested.
+     *
      * @dataProvider privateAddresses
      */
     public function testAPrivateAddressIsRefusedDirectly(string $url): void
@@ -174,7 +188,10 @@ final class HttpClientFactoryTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $config
+     * Make a request through the remote client over a mock and report whether it was sent.
+     *
+     * @param array<string, mixed> $config the site's settings that shape the remote client, such as `http_allow_private`
+     * @param string $url the address to request
      * @param array<string, mixed> $info what the mock reports about the connection
      * @param array<string, mixed> $options the request's options
      * @param array<string, mixed> $environment the proxy environment variables the client is built with (never the real ones)
@@ -238,7 +255,9 @@ final class HttpClientFactoryTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{array<string, string>}>
+     * Cases of environments that name a proxy at the private address 10.0.0.5, by variable name, spelling of the address and scheme.
+     *
+     * @return iterable<string, array{array<string, string>}> the case's name and the environment variables
      */
     public static function environmentsWithAProxyAt10005(): iterable
     {
@@ -256,7 +275,7 @@ final class HttpClientFactoryTest extends TestCase
     /**
      * @dataProvider environmentsWithAProxyAt10005
      *
-     * @param array<string, string> $environment
+     * @param array<string, string> $environment the proxy environment variables the client is built with
      */
     public function testAProxyFromTheEnvironmentIsAllowedAndTargetsAtItAreRefused(array $environment): void
     {
@@ -420,7 +439,9 @@ final class HttpClientFactoryTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{mixed, string}>
+     * Cases of `http_allow_private` values that are not allowed, and the text the refusal must name.
+     *
+     * @return iterable<string, array{mixed, string}> the case's name, the setting's value and the entry the message names
      */
     public static function invalidEntries(): iterable
     {
@@ -439,6 +460,8 @@ final class HttpClientFactoryTest extends TestCase
     }
 
     /**
+     * A bad `http_allow_private` value stops the client from being built, and the message names the setting and the bad entry.
+     *
      * @dataProvider invalidEntries
      */
     public function testAnInvalidEntryIsRefusedByName(mixed $value, string $entry): void

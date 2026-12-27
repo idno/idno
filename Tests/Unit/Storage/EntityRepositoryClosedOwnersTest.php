@@ -19,6 +19,14 @@ use PHPUnit\Framework\TestCase;
  */
 final class EntityRepositoryClosedOwnersTest extends TestCase
 {
+    /**
+     * A repository on four records: two of an open account and two of a closed one (one of them a page), seen as an ordinary visitor unless the arguments say otherwise.
+     *
+     * @param list<string> $closed      The ids of the owners whose accounts are being deleted
+     * @param bool         $admin       Whether the viewer is an administrator
+     * @param bool         $ignore      Whether access control is switched off
+     * @param list<string> $siteClasses The classes of the site's own content, which a closed account's records of are still listed
+     */
     private function repository(array $closed, bool $admin = false, bool $ignore = false, array $siteClasses = []): EntityRepository
     {
         $store = new InMemoryRecordStore(new FixedRecordDefaults());
@@ -29,6 +37,7 @@ final class EntityRepositoryClosedOwnersTest extends TestCase
         return new EntityRepository($store, new FixedAccessContext(null, $admin, ['PUBLIC'], $ignore, $closed, $siteClasses));
     }
 
+    /** How many records the repository counts for the criteria. */
     private function countIn(EntityRepository $repository, ?Criteria $criteria = null): int
     {
         return $repository->count(new EntityQuery([], $criteria));

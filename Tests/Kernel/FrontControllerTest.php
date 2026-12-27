@@ -13,10 +13,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 
+/**
+ * The front controller's routing of the addresses no page takes: they reach the fallback, whatever the method and the spelling.
+ */
 final class FrontControllerTest extends TestCase
 {
     private ?Kernel $kernel = null;
 
+    /** Shuts the kernel the test booted down. */
     protected function tearDown(): void
     {
         $this->kernel?->shutdown();

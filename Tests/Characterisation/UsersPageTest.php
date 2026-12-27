@@ -15,17 +15,20 @@ use Tests\Fixtures\RecordingMailTransport;
  */
 final class UsersPageTest extends PermalinkSiteCase
 {
+    /** Leaves out the posts the base class seeds, which this page does not need. */
     protected function seedsOwnedPosts(): bool
     {
         return false;
     }
 
+    /** Empties the recording mail transport. */
     protected function setUp(): void
     {
         parent::setUp();
         RecordingMailTransport::drain();
     }
 
+    /** Empties the recording mail transport, so that no mail is left for the next test. */
     protected function tearDown(): void
     {
         try {
@@ -36,12 +39,17 @@ final class UsersPageTest extends PermalinkSiteCase
         }
     }
 
-    /** @param array<string, string> $fields */
+    /**
+     * Posts the form of the Users page as the viewer, with the viewer's form token, and returns the answer.
+     *
+     * @param array<string, string> $fields The form fields to send, such as the action.
+     */
     private function act(array $fields, string $viewer = 'admin'): SiteResponse
     {
         return $this->site()->request('POST', '/admin/users/', $this->asViewer($viewer), ['__bTk' => $this->tokenOf($viewer)] + $fields);
     }
 
+    /** Whether the member with the handle is an administrator in the site's store. */
     private function isAdministrator(string $handle): bool
     {
         return (bool) $this->runInSite('$u = \Idno\Entities\User::getByHandle(' . $this->literal($handle) . '); return $u ? !empty($u->admin) : false;');

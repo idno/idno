@@ -22,6 +22,7 @@ final class FindersTakeTextOnlyTest extends \Tests\IdnoTestCase
     private ?User $member = null;
     private ?UnfurledUrl $unfurled = null;
 
+    /** Signs in as the administrator and saves a member, a public post (with a short address) and an unfurled URL for the finders to look for. */
     public function setUp(): void
     {
         $this->swapUser($this->admin());
@@ -43,6 +44,7 @@ final class FindersTakeTextOnlyTest extends \Tests\IdnoTestCase
         $this->unfurled->save(true);
     }
 
+    /** Deletes what setUp() saved. */
     public function tearDown(): void
     {
         foreach ([$this->post, $this->member, $this->unfurled] as $entity) {
@@ -52,7 +54,9 @@ final class FindersTakeTextOnlyTest extends \Tests\IdnoTestCase
     }
 
     /**
-     * @return array<string, array{mixed}>
+     * Values a request can send where text is expected.
+     *
+     * @return array<string, array{mixed}> each value by what it is
      */
     public static function valuesThatAreNotText(): array
     {
@@ -102,6 +106,8 @@ final class FindersTakeTextOnlyTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * The finders of users find nothing for a value that is not text.
+     *
      * @dataProvider valuesThatAreNotText
      */
     public function testUserFindersFindNothing(mixed $value): void
@@ -112,6 +118,8 @@ final class FindersTakeTextOnlyTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * The finders of entities and files find nothing for a value that is not text.
+     *
      * @dataProvider valuesThatAreNotText
      */
     public function testEntityFindersFindNothing(mixed $value): void
@@ -127,6 +135,8 @@ final class FindersTakeTextOnlyTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * The finders of unfurled URLs and invitations find nothing for a value that is not text.
+     *
      * @dataProvider valuesThatAreNotText
      */
     public function testTheOtherFindersFindNothing(mixed $value): void

@@ -17,12 +17,14 @@ final class ImportUploadsTest extends PermalinkSiteCase
         . '<item><title>Refused import: one post</title><wp:post_date>2024-02-10 08:30:00</wp:post_date><wp:status>publish</wp:status><wp:post_type>post</wp:post_type><content:encoded><![CDATA[<p>The only post.</p>]]></content:encoded></item>'
         . '</channel></rss>';
 
+    /** Empties the recording mail transport. */
     protected function setUp(): void
     {
         parent::setUp();
         RecordingMailTransport::drain();
     }
 
+    /** Empties the recording mail transport again, also when the test failed. */
     protected function tearDown(): void
     {
         try {
@@ -33,6 +35,7 @@ final class ImportUploadsTest extends PermalinkSiteCase
         }
     }
 
+    /** Counts the messages waiting in the site's queue. */
     private function queuedMessages(): int
     {
         return (int) $this->runInSite('return (int) \Idno\Core\Idno::site()->db()->getClient()->query("select count(*) from idno_messages")->fetchColumn();');
@@ -58,9 +61,14 @@ final class ImportUploadsTest extends PermalinkSiteCase
     }
 
     /**
-     * @param array<string, string> $fields
+     * Builds the body of a multipart/form-data request.
      *
-     * @return array{0: string, 1: string} the boundary and the body of a multipart/form-data request
+     * @param array<string, string> $fields    The plain form fields, by name.
+     * @param string|null           $fileField The name of the file field, or null to send no file.
+     * @param string                $filename  The file name sent with the file.
+     * @param string                $content   The contents of the file.
+     *
+     * @return array{0: string, 1: string} The boundary and the body of the request.
      */
     private function multipart(array $fields, ?string $fileField, string $filename, string $content): array
     {

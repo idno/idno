@@ -15,7 +15,12 @@ final class ProtectedLocationSentElsewhereTest extends AsyncSiteTestCase
 {
     private const PLACE = 'Quagga Hollow';
 
-    /** @return array{cookie: string, path: string} */
+    /**
+     * Posts a check-in with an anonymous location as alice, with the given text carrying a link.
+     *
+     * @param string $link The address put in the post's text
+     * @return array{cookie: string, path: string} Alice's session cookie, and the address the post redirected to
+     */
     private function protectedCheckin(string $link): array
     {
         $cookie = $this->registerUser('alice');

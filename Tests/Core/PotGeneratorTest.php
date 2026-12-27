@@ -6,11 +6,17 @@ use Idno\Core\PotGenerator;
 use Idno\Translation\PoFile;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Extracting translatable strings from PHP source and templates into the catalogue template.
+ */
 class PotGeneratorTest extends TestCase
 {
 
     private PotGenerator $generator;
 
+    /**
+     * Makes a fresh generator.
+     */
     protected function setUp(): void
     {
         $this->generator = new PotGenerator();

@@ -2,6 +2,9 @@
 
 namespace Tests\Pages {
 
+    /**
+     * The site's RSS feed (the home page asked for as `_t=rss`) is well formed XML.
+     */
     class RSSTest extends \Tests\IdnoTestCase
     {
 

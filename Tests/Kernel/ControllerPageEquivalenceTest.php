@@ -42,6 +42,7 @@ final class ControllerPageEquivalenceTest extends TestCase
     private mixed $previousUrl = null;
     private mixed $previousFavicons = null;
 
+    /** Keeps the superglobals, the current page, the template type and the settings the tests change. */
     protected function setUp(): void
     {
         $this->server = $_SERVER;
@@ -56,6 +57,7 @@ final class ControllerPageEquivalenceTest extends TestCase
         $this->previousFavicons = $site->config()->user_avatar_favicons;
     }
 
+    /** Puts the superglobals, the current page, the template type and the settings back. */
     protected function tearDown(): void
     {
         $_SERVER = $this->server;
@@ -72,7 +74,10 @@ final class ControllerPageEquivalenceTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{array<string, string>, array<string, mixed>, array<string, mixed>, 2?: string}>
+     * Cases of requests, each as the `$_SERVER` values that describe it, the query values, the posted values and, for a subdirectory install, its path.
+     * They cover the spellings of the address, the scheme and the proxy headers, the template type, the methods and the `Accept` header.
+     *
+     * @return iterable<string, array{array<string, string>, array<string, mixed>, array<string, mixed>, 2?: string}> the case's name and its values
      */
     public static function requests(): iterable
     {
@@ -118,8 +123,11 @@ final class ControllerPageEquivalenceTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $server
-     * @param array<string, mixed>  $post
+     * Set the superglobals to describe a request, clearing the request headers an earlier case left.
+     *
+     * @param array<string, string> $server the `$_SERVER` values of the request: its method, address and headers
+     * @param array<string, mixed>  $post the posted values
+     * @param string|null $subdirectory the path the site is installed under, or null when it is at the root
      */
     private function setUpGlobals(array $server, array $post, ?string $subdirectory): void
     {
@@ -140,11 +148,13 @@ final class ControllerPageEquivalenceTest extends TestCase
         $_REQUEST = array_merge($_GET, $_POST);
     }
 
+    /** The legacy page the controller page is compared with. */
     private function legacyPage(): Page
     {
         return new BarePage();
     }
 
+    /** The controller page for the request the superglobals now describe. */
     private function controllerPage(): ControllerPage
     {
         $request = new Request($_GET, $_POST, [], [], [], $_SERVER);
@@ -153,10 +163,14 @@ final class ControllerPageEquivalenceTest extends TestCase
     }
 
     /**
+     * A controller page answers every question about the request as the legacy page does: the address, the method, the headers and the input.
+     *
      * @dataProvider requests
      *
-     * @param array<string, string> $server
-     * @param array<string, mixed>  $post
+     * @param array<string, string> $server the `$_SERVER` values of the request
+     * @param array<string, mixed>  $get the query values
+     * @param array<string, mixed>  $post the posted values
+     * @param string|null $subdirectory the path the site is installed under, or null when it is at the root
      */
     public function testTheMembersAnswerAsALegacyPageDoes(array $server, array $get, array $post, ?string $subdirectory = null): void
     {

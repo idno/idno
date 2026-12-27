@@ -10,6 +10,7 @@ namespace Tests\Queue;
  */
 final class AccountDeletionWorkerChainTest extends AsyncSiteTestCase
 {
+    /** Gives the worker no time for more than one entity per message, so the removal has to queue itself again. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_ACCOUNT_REMOVAL_SECONDS' => '0'];

@@ -9,16 +9,19 @@ use Idno\Storage\Files\FileStore;
 use Idno\Upgrade\References\FileMetadataConverter;
 use PHPUnit\Framework\TestCase;
 
+/** Converting the metadata of stored files: which post a file is given to, and when its record is written, left alone, or left to another post. */
 final class FileMetadataConverterTest extends TestCase
 {
     private string $directory = '';
 
+    /** Makes a private temporary directory for the stored files. */
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-file-marks-' . bin2hex(random_bytes(6)) . '/';
         mkdir($this->directory, 0700);
     }
 
+    /** Deletes the files the test stored. */
     protected function tearDown(): void
     {
         foreach (glob($this->directory . 'example.test/*/*/*/*/*') ?: [] as $file) {
@@ -27,6 +30,11 @@ final class FileMetadataConverterTest extends TestCase
         // (the folders of the fan-out are left to the temporary directory)
     }
 
+    /**
+     * Stores a file with the given metadata under the test directory and returns the store.
+     *
+     * @param array<string, mixed> $metadata The metadata saved with the file, such as `attached_entity`.
+     */
     private function store(string $id, array $metadata): FileStore
     {
         $store = new FileStore(FilesystemFactory::fromConfig(['uploadpath' => $this->directory]), 'example.test');

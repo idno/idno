@@ -18,6 +18,7 @@ final class MediaReplaceTest extends \Tests\IdnoTestCase
     private mixed $previousPage = null;
     private string $temporary = '';
 
+    /** Remembers the current page and acts as the administrator, with a scratch file for the upload. */
     protected function setUp(): void
     {
         $this->previousPage = Idno::site()->currentPage();
@@ -25,6 +26,7 @@ final class MediaReplaceTest extends \Tests\IdnoTestCase
         $this->temporary = tempnam(sys_get_temp_dir(), 'idno-media-') ?: '';
     }
 
+    /** Puts the current page back, deletes the post and the scratch file, and clears the session's messages. */
     protected function tearDown(): void
     {
         Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Legacy\BarePage());
@@ -37,6 +39,7 @@ final class MediaReplaceTest extends \Tests\IdnoTestCase
         Idno::site()->session()->getAndFlushMessages();
     }
 
+    /** Store a file with the given name and return it. */
     private function storedFile(string $name): object
     {
         $path = tempnam(sys_get_temp_dir(), 'idno-media-seed-') ?: '';
@@ -48,6 +51,10 @@ final class MediaReplaceTest extends \Tests\IdnoTestCase
         return $file;
     }
 
+    /**
+     * Save the post with the given file as its replacement upload and report whether the save went through. With `$fileVanishes` the upload is
+     * removed first, so the site cannot store it.
+     */
     private function replaceWith(string $name, bool $fileVanishes = false): bool
     {
         file_put_contents($this->temporary, 'new recording');
@@ -63,6 +70,7 @@ final class MediaReplaceTest extends \Tests\IdnoTestCase
         return $this->post->saveDataFromInput();
     }
 
+    /** Save a post that has a stored file, and return the id of that file. */
     private function postWithAFile(): string
     {
         $old = $this->storedFile('before.mp3');
@@ -76,6 +84,7 @@ final class MediaReplaceTest extends \Tests\IdnoTestCase
         return (string) $old->file["_id"];
     }
 
+    /** Count the files in the upload folder. */
     private function countFiles(): int
     {
         $files = 0;

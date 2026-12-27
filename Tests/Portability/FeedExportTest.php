@@ -43,6 +43,7 @@ final class FeedExportTest extends PortabilityTestCase
     /** @var array<string, list<string>> what each run added to the temporary directory */
     private static array $created = [];
 
+    /** Makes the shared site of members and posts the feed tests read, once for the class. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -51,6 +52,7 @@ final class FeedExportTest extends PortabilityTestCase
         }
     }
 
+    /** Deletes the posts, files and directories the class made, and clears what it kept. */
     public static function tearDownAfterClass(): void
     {
         $admin = static::$testAdmin;
@@ -83,6 +85,7 @@ final class FeedExportTest extends PortabilityTestCase
         parent::tearDownAfterClass();
     }
 
+    /** Makes the posts the export tests read: public, private and draft ones by the administrator and the member, one article with a file and a reply. */
     private function makeSite(): void
     {
         $admin = $this->admin();
@@ -140,7 +143,7 @@ final class FeedExportTest extends PortabilityTestCase
     /**
      * Runs the feed export in a subprocess and returns the document, once per distinct run.
      *
-     * @return array{document: string, created: list<string>}
+     * @return array{document: string, created: list<string>} The exported document, and the names of what the export left in the temporary directory.
      */
     private function export(?User $loggedOn, bool $hidePrivate, bool $wxr, ?User $forUser = null): array
     {
@@ -170,6 +173,8 @@ final class FeedExportTest extends PortabilityTestCase
     private static array $parsed = [];
 
     /**
+     * Parses the exported document, once per distinct document.
+     *
      * @return array{0: \DOMXPath, 1: array<string, \DOMElement>} the document's XPath, and its items by their guid
      */
     private function parse(string $document): array
@@ -192,6 +197,8 @@ final class FeedExportTest extends PortabilityTestCase
     }
 
     /**
+     * The items of an exported document.
+     *
      * @return array<string, \DOMElement> the items of the document by their guid
      */
     private function itemsOf(string $document): array
@@ -199,17 +206,21 @@ final class FeedExportTest extends PortabilityTestCase
         return $this->parse($document)[1];
     }
 
+    /** The XPath of the document, with the export's namespaces registered. */
     private function xpathOf(string $document): \DOMXPath
     {
         return $this->parse($document)[0];
     }
 
+    /** The UUID of the post made for the test under this name. */
     private function uuid(string $post): string
     {
         return self::$posts[$post]->getUUID();
     }
 
     /**
+     * Asserts that the document holds exactly the posts expected of those the test made.
+     *
      * @param list<string> $expected the posts, by their name in this test
      */
     private function assertItems(array $expected, string $document): void
@@ -480,7 +491,9 @@ final class FeedExportTest extends PortabilityTestCase
     }
 
     /**
-     * @return list<string>
+     * The sorted names of what a directory holds.
+     *
+     * @return list<string> The file and folder names in the directory, without `.` and `..`.
      */
     private function namesIn(string $directory): array
     {
@@ -490,6 +503,7 @@ final class FeedExportTest extends PortabilityTestCase
         return $names;
     }
 
+    /** Deletes a directory and everything in it; does nothing when it is not there. */
     private static function removeDirectory(string $path): void
     {
         if (!is_dir($path)) {

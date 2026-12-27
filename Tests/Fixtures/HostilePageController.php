@@ -15,6 +15,7 @@ final class HostilePageController
 {
     public const NAME = '</h1><script>x()</script>';
 
+    /** Serves a page with an h-card whose name holds markup and whose address and photo are `javascript:` URLs. */
     #[Route('/_test/hostile/hcard', name: 'idno_test_hostile_hcard', methods: ['GET'])]
     public function hcard(): Response
     {
@@ -25,6 +26,7 @@ final class HostilePageController
         . '<img class="u-photo" src="javascript:alert(2)" alt=""></div></body></html>');
     }
 
+    /** Wraps the HTML in an uncached 200 response. */
     private function page(string $html): Response
     {
         return new Response($html, 200, ['Content-Type' => 'text/html; charset=utf-8', 'Cache-Control' => 'no-store']);

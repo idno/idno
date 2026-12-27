@@ -20,6 +20,7 @@ namespace Tests\Characterisation {
             return ['Authorization' => 'Bearer ' . $this->issueMicropubToken($this->user(), $scope)];
         }
 
+        /** A value no other test uses, made from the prefix, to find the post a test created. */
         private function marker(string $prefix): string
         {
             return $prefix . '-' . uniqid();

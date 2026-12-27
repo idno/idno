@@ -14,7 +14,9 @@ use Tests\Support\PrivateSiteTestCase;
 final class FormTokenNotPrintedTest extends PrivateSiteTestCase
 {
     /**
-     * @return array<string, array{string}>
+     * The pages whose forms carry the token.
+     *
+     * @return array<string, array{string}> each page by what it is, with its path
      */
     public static function pages(): array
     {
@@ -22,6 +24,8 @@ final class FormTokenNotPrintedTest extends PrivateSiteTestCase
     }
 
     /**
+     * A page asked as JSON, JSONP and Markdown never prints the session's form token or a `csrf` key.
+     *
      * @dataProvider pages
      */
     public function testNoNonHtmlTypeOfAFormPagePrintsTheTokenOrACsrfKey(string $path): void

@@ -20,6 +20,9 @@ abstract class VideoSiteTestCase extends PrivateSiteTestCase
     /** @var array<string, string> handle => session cookie */
     private array $cookies = [];
 
+    /**
+     * Enables the Video plugin on the site and forgets the cookies of earlier tests.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -27,11 +30,17 @@ abstract class VideoSiteTestCase extends PrivateSiteTestCase
         $this->assertTrue((bool) $this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable("Video");'));
     }
 
+    /**
+     * Adds a member with the shared test password; the third argument makes the member an administrator.
+     */
     protected function member(string $handle, bool $admin = false): void
     {
         $this->addUser($handle, self::PASSWORD, null, $admin);
     }
 
+    /**
+     * Returns the session cookie of a member, logging in the first time and keeping it for later calls.
+     */
     protected function cookie(string $handle): string
     {
         return $this->cookies[$handle] ??= $this->loginCookie($handle, self::PASSWORD);
@@ -40,9 +49,9 @@ abstract class VideoSiteTestCase extends PrivateSiteTestCase
     /**
      * A video post of the member with the fields an Idno 1.9 site stored (nothing else is set), and its record id and address.
      *
-     * @param array<string, mixed> $fields
+     * @param array<string, mixed> $fields Properties set on the post, by name, after the title
      *
-     * @return array{id: string, url: string}
+     * @return array{id: string, url: string} The record id and the address of the saved post
      */
     protected function storedVideo(string $handle, string $title, array $fields): array
     {
@@ -55,6 +64,9 @@ abstract class VideoSiteTestCase extends PrivateSiteTestCase
         );
     }
 
+    /**
+     * Fetches a page, as the member when a handle is given and without a session when it is null.
+     */
     protected function get(string $path, ?string $handle = null): SiteResponse
     {
         return $this->site()->request('GET', $path, $handle === null ? [] : ['Cookie' => $this->cookie($handle)]);
@@ -63,7 +75,7 @@ abstract class VideoSiteTestCase extends PrivateSiteTestCase
     /**
      * A POST by the member with the session's form token read from a page that holds the form.
      *
-     * @param array<string, string> $fields
+     * @param array<string, string> $fields The form fields to send, by name, besides the form token
      */
     protected function submit(string $handle, string $path, array $fields, string $tokenPage, string $tokenAction): SiteResponse
     {

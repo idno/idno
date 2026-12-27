@@ -21,6 +21,7 @@ final class RegistrationWhileTheDatabaseIsBusyTest extends PrivateSiteTestCase
 
     private const CODE = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 
+    /** Skips the tests unless the site's database is SQLite, whose write lock and triggers they use. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -29,6 +30,7 @@ final class RegistrationWhileTheDatabaseIsBusyTest extends PrivateSiteTestCase
         }
     }
 
+    /** Makes an administrator, closes registration and stores an invitation for dana@example.test with the code CODE. */
     private function closedSiteWithAnInvitation(): void
     {
         $this->addUser('ada', 'correct-horse-battery-9', null, true);
@@ -38,7 +40,11 @@ final class RegistrationWhileTheDatabaseIsBusyTest extends PrivateSiteTestCase
         ));
     }
 
-    /** @return array{string, string} */
+    /**
+     * Starts a visitor's session and asks for its form token.
+     *
+     * @return array{string, string} the session cookie and the form token that goes with it
+     */
     private function visitor(): array
     {
         $cookie = self::sessionCookie($this->site()->request('GET', '/'));
@@ -47,17 +53,23 @@ final class RegistrationWhileTheDatabaseIsBusyTest extends PrivateSiteTestCase
         return [$cookie, $token];
     }
 
-    /** @return array<string, string> */
+    /**
+     * The fields of the registration form, filled in for Dana.
+     *
+     * @return array<string, string> the form fields by name, with the given handle and invitation code
+     */
     private function form(string $handle = 'dana', string $code = self::CODE): array
     {
         return ['name' => 'Dana', 'handle' => $handle, 'email' => 'dana@example.test', 'code' => $code, 'password' => self::PASSWORD, 'password2' => self::PASSWORD];
     }
 
+    /** Whether the invitation for dana@example.test is still stored. */
     private function invitationStored(): bool
     {
         return (bool) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return (bool) \Idno\Entities\Invitation::getByEmail("dana@example.test");');
     }
 
+    /** Whether an account with the given handle exists. */
     private function accountMade(string $handle = 'dana'): bool
     {
         return (bool) $this->runInSite('return (bool) \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ');');
@@ -66,7 +78,8 @@ final class RegistrationWhileTheDatabaseIsBusyTest extends PrivateSiteTestCase
     /**
      * Posts the registration while the test holds the database's write lock for `$holdSeconds`, and returns what the page answered.
      *
-     * @param array<string, string> $fields
+     * @param array<string, string> $fields the registration form fields to post, by name
+     * @param float                 $holdSeconds how long the write lock is held before it is released
      * @return array{int, string} status and body
      */
     private function postWhileHolding(array $fields, float $holdSeconds): array

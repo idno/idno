@@ -26,6 +26,9 @@ final class SqliteConcurrencyTest extends TestCase
 
     private string $file = '';
 
+    /**
+     * Makes a temporary directory with a migrated SQLite database file in it.
+     */
     protected function setUp(): void
     {
         $this->dir = sys_get_temp_dir() . '/idno-sqlite-test-' . bin2hex(random_bytes(6));
@@ -34,6 +37,9 @@ final class SqliteConcurrencyTest extends TestCase
         PrivateDatabase::sqliteFile($this->file)->close();
     }
 
+    /**
+     * Removes the database files and the temporary directory.
+     */
     protected function tearDown(): void
     {
         foreach (glob($this->dir . '/*') ?: [] as $file) {
@@ -42,11 +48,19 @@ final class SqliteConcurrencyTest extends TestCase
         rmdir($this->dir);
     }
 
+    /**
+     * The record store over a connection.
+     *
+     * @param Connection $connection The connection the store reads and writes through
+     */
     private static function store(Connection $connection): RecordStore
     {
         return PrivateDatabase::recordStore($connection);
     }
 
+    /**
+     * Opens another connection to the database file, without running the migrations.
+     */
     private function connect(): Connection
     {
         return PrivateDatabase::sqliteFile($this->file, migrate: false);

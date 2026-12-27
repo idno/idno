@@ -21,18 +21,21 @@ final class EventBridgeListener
     /** @var list<string>|null what the listeners heard, in order, while a test records; null otherwise */
     public static ?array $heard = null;
 
+    /** Container listener of the ordering event at priority 10; records that it ran. */
     #[AsEventListener(event: self::ORDER_EVENT, priority: 10)]
     public function atTen(Event $event): void
     {
         self::hear('container 10');
     }
 
+    /** Container listener of the ordering event at the default priority; records that it ran. */
     #[AsEventListener(event: self::ORDER_EVENT)]
     public function atZero(Event $event): void
     {
         self::hear('container 0');
     }
 
+    /** Adds " container" to the response of the response event, while the test records. */
     #[AsEventListener(event: self::RESPONSE_EVENT)]
     public function answer(Event $event): void
     {
@@ -48,6 +51,11 @@ final class EventBridgeListener
         self::hear('ping');
     }
 
+    /**
+     * Records that a listener ran, while the test is recording.
+     *
+     * @param string $what The listener's name.
+     */
     private static function hear(string $what): void
     {
         if (self::$heard !== null) {

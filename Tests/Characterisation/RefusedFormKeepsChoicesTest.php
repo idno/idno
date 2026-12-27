@@ -36,9 +36,11 @@ final class RefusedFormKeepsChoicesTest extends PrivateSiteTestCase
     }
 
     /**
+     * Asserts that a refused form of each content type is drawn again with the chosen access and what was typed, and makes no post.
+     *
      * @dataProvider refusedForms
      *
-     * @param array<string, string> $fields
+     * @param array<string, string> $fields The form fields the refused request posts, with the values the form is expected to print again
      */
     public function testARefusedFormKeepsTheChosenAccessAndWhatWasTyped(string $path, array $fields): void
     {
@@ -74,7 +76,7 @@ final class RefusedFormKeepsChoicesTest extends PrivateSiteTestCase
      *
      * @dataProvider refusedForms
      *
-     * @param array<string, string> $fields
+     * @param array<string, string> $fields The form fields the refused request posts, whose names are each sent again as a list
      */
     public function testAFieldSentAsAListIsAnEmptyFieldOnARefusedForm(string $path, array $fields): void
     {
@@ -92,7 +94,11 @@ final class RefusedFormKeepsChoicesTest extends PrivateSiteTestCase
         $this->assertDoesNotMatchRegularExpression('~value="Array"|>Array<~', $response->body, $path . ': a list is not printed as "Array"');
     }
 
-    /** @return list<string> */
+    /**
+     * Finds what the canary text started in a page: an element of its own or an attribute it opened.
+     *
+     * @return list<string> One line for each canary element or attribute found; empty when the text stayed inert
+     */
     private function canariesIn(string $html): array
     {
         $found = [];

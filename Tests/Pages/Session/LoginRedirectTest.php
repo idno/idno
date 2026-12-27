@@ -4,9 +4,11 @@ namespace Tests\Pages\Session {
 
     use Idno\Pages\Session\Login;
 
+    /** How the login page chooses where to redirect after login: addresses of the site are kept, any other address becomes the site's own address. */
     class LoginRedirectTest extends \Tests\IdnoTestCase
     {
 
+        /** The site's own address, as displayed to visitors. */
         private function siteUrl(): string
         {
             return \Idno\Core\Idno::site()->config()->getDisplayURL();
@@ -31,6 +33,7 @@ namespace Tests\Pages\Session {
             $this->assertEquals($url, Login::sanitizeRedirectUrl($url));
         }
 
+        /** Redirect targets that point away from the site or could be read as doing so, each as a case with its name. */
         public static function externalUrlProvider(): array
         {
             return [
@@ -46,6 +49,10 @@ namespace Tests\Pages\Session {
         }
 
         /**
+         * Checks that a redirect target that is not the site's own is replaced by the site's address.
+         *
+         * @param string $url The redirect target to refuse.
+         *
          * @dataProvider externalUrlProvider
          */
         public function testExternalRedirectsAreRejected($url)

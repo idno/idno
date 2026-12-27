@@ -37,6 +37,7 @@ final class UsersControllerTest extends TestCase
         $this->acting = $uuid;
     }
 
+    /** Builds the Users page controller over fresh doubles of the members, the drawer, the messages and the signed-in administrator. */
     private function pages(): UsersController
     {
         $this->members = new MembersDouble();
@@ -52,11 +53,13 @@ final class UsersControllerTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The language the translation answers in. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Fills the text's placeholders, without translating it. */
             public function translate(string $text, array $subs = []): string
             {
                 return vsprintf($text, $subs);
@@ -66,7 +69,11 @@ final class UsersControllerTest extends TestCase
         return new UsersController(new PageRenderer($this->drawer, $translation, $this->drawer), $this->members, $translation, $this->messages, new FixedAddresses(), $security);
     }
 
-    /** @param array<string, mixed> $fields */
+    /**
+     * Posts the form fields to the Users page as the signed-in administrator and returns its answer.
+     *
+     * @param array<string, mixed> $fields The form fields the administrator submits, including the `action`.
+     */
     private function act(array $fields): \Symfony\Component\HttpFoundation\Response
     {
         $page = new PageContext(Request::create('/admin/users/', 'POST', $fields), new SitePage('Idno\Pages\Admin\Users', settingsPage: true, methods: ['POST']));
@@ -76,6 +83,7 @@ final class UsersControllerTest extends TestCase
 
     private UsersController $pages;
 
+    /** Builds the Users page controller over the doubles. */
     protected function setUp(): void
     {
         $this->pages = $this->pages();
@@ -261,6 +269,7 @@ final class UsersControllerTest extends TestCase
     }
 }
 
+/** A stand-in for what the Users page asks the site about its members: it records each call and answers with what the test set. */
 final class MembersDouble implements Members
 {
     /** @var list<list<mixed>> */
@@ -277,6 +286,7 @@ final class MembersDouble implements Members
     /** @var array{count: int, rendered: string} */
     public array $found = ['count' => 0, 'rendered' => ''];
 
+    /** Records the request for a page of members and answers with no members. */
     public function listing(int $limit, int $offset, int $reservedOffset): array
     {
         $this->calls[] = ['listing', $limit, $offset, $reservedOffset];
@@ -284,6 +294,7 @@ final class MembersDouble implements Members
         return ['items' => []];
     }
 
+    /** Records the grant of rights and answers with the member's name the test set. */
     public function grantAdmin(string $uuid): ?string
     {
         $this->calls[] = ['grantAdmin', $uuid];
@@ -291,6 +302,7 @@ final class MembersDouble implements Members
         return $this->title;
     }
 
+    /** Records the removal of rights and answers with the member's name the test set. */
     public function revokeAdmin(string $uuid, string $byUuid): ?string
     {
         $this->calls[] = ['revokeAdmin', $uuid, $byUuid];
@@ -298,6 +310,7 @@ final class MembersDouble implements Members
         return $this->title;
     }
 
+    /** Records the deletion and answers with the member's name the test set. */
     public function delete(string $uuid, string $byUuid): ?string
     {
         $this->calls[] = ['delete', $uuid, $byUuid];
@@ -305,6 +318,7 @@ final class MembersDouble implements Members
         return $this->title;
     }
 
+    /** Records the release and answers whether the test says the handle was released. */
     public function releaseHandle(string $handle): bool
     {
         $this->calls[] = ['releaseHandle', $handle];
@@ -312,6 +326,7 @@ final class MembersDouble implements Members
         return $this->released;
     }
 
+    /** Records the withdrawal and answers with the address the test set. */
     public function withdrawInvitation(string $id): ?string
     {
         $this->calls[] = ['withdrawInvitation', $id];
@@ -319,26 +334,31 @@ final class MembersDouble implements Members
         return $this->address;
     }
 
+    /** Records the request to send the invitation again. */
     public function resendInvitation(string $id): void
     {
         $this->calls[] = ['resendInvitation', $id];
     }
 
+    /** Records the invitation. */
     public function invite(string $addresses, string $role, bool $confirmed): void
     {
         $this->calls[] = ['invite', $addresses, $role, $confirmed];
     }
 
+    /** Answers with the count the test set. */
     public function blockEmails(string $text): int
     {
         return $this->count;
     }
 
+    /** Answers with the count the test set. */
     public function unblockEmails(string $text): int
     {
         return $this->count;
     }
 
+    /** Records the search and answers with the result the test set. */
     public function search(string $query, int $limit, int $offset, string $sort, string $order, string $template): array
     {
         $this->calls[] = ['search', $query, $limit, $offset, $sort, $order, $template];
@@ -347,6 +367,7 @@ final class MembersDouble implements Members
     }
 }
 
+/** A page drawer that records the pages and templates drawn, in place of the site's templates. */
 final class UsersDrawer implements PageDrawer, ExactShellDrawer
 {
     /** @var list<array{0: array<string, mixed>, 1: int, 2: string}> */
@@ -355,35 +376,42 @@ final class UsersDrawer implements PageDrawer, ExactShellDrawer
     /** @var list<array{0: string, 1: array<string, mixed>}> */
     public array $templates = [];
 
+    /** The default template type. */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /** Never an API request. */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /** Does nothing: there is no session to close. */
     public function finishSession(): void
     {
     }
 
+    /** Never has an exception trace to forward. */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /** The site's address for the test. */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /** Returns the address unchanged. */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /** Records the template's name and variables, and draws only the name in brackets. */
     public function drawTemplate(string $name, array $vars): string
     {
         $this->templates[] = [$name, $vars];
@@ -391,6 +419,7 @@ final class UsersDrawer implements PageDrawer, ExactShellDrawer
         return '[' . $name . ']';
     }
 
+    /** Records the page's variables, status and shell, and draws them as a minimal HTML page. */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         $this->pages[] = [$vars, $status, $shell];
@@ -398,11 +427,13 @@ final class UsersDrawer implements PageDrawer, ExactShellDrawer
         return new DrawnPage('<html>' . ($vars['body'] ?? '') . '</html>', []);
     }
 
+    /** Fails: the settings pages are drawn in the page shell. */
     public function drawPageInExactShell(array $vars, int $status, string $shell): DrawnPage
     {
         throw new \LogicException('The settings pages are drawn in the page shell.');
     }
 
+    /** Fails: the Users page draws only on the site's template. */
     public function drawTemplateOnACopy(string $name, array $vars): string
     {
         throw new \LogicException('The Users page draws on the site\'s template.');

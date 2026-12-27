@@ -43,6 +43,7 @@ final class MemoryGuard implements BeforeTestHook, AfterTestHook, AfterTestError
 
     private readonly int $limit;
 
+    /** Read the limit from the environment; a value that is not a whole number stops the run with a message on standard error. */
     public function __construct()
     {
         try {
@@ -99,24 +100,29 @@ final class MemoryGuard implements BeforeTestHook, AfterTestHook, AfterTestError
         }
     }
 
+    /** Nothing to do before a test. */
     public function executeBeforeTest(string $test): void
     {
     }
 
+    /** Count the test in the class that is open. */
     public function executeAfterTest(string $test, float $time): void
     {
         self::$tests++;
     }
 
+    /** Note that a test errored, which decides the exit status of a failed run. */
     public function executeAfterTestError(string $test, string $message, float $time): void
     {
         self::$errored = true;
     }
 
+    /** A failed test changes nothing here. */
     public function executeAfterTestFailure(string $test, string $message, float $time): void
     {
     }
 
+    /** When the last test is done, close the open class, write the report if one was asked for, and fail the run when the peak is over the limit. */
     public function executeAfterLastTest(): void
     {
         self::close();
@@ -138,7 +144,7 @@ final class MemoryGuard implements BeforeTestHook, AfterTestHook, AfterTestError
     /**
      * The message that fails a run, or null when the peak is within the limit.
      *
-     * @param array<string, array{tests: int, start: int, kept: int}> $classes
+     * @param array<string, array{tests: int, start: int, kept: int}> $classes The figures of each test class by name: its tests, the memory at its start and what it kept
      */
     public static function verdict(array $classes, int $peakBytes, int $limitMegabytes): ?string
     {
@@ -162,6 +168,7 @@ final class MemoryGuard implements BeforeTestHook, AfterTestHook, AfterTestError
         );
     }
 
+    /** Record what the class that was open left behind (its tests and the memory still in use after a garbage collection) and close it. */
     private static function close(): void
     {
         if (self::$current === null) {

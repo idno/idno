@@ -14,7 +14,9 @@ use PHPUnit\Framework\TestCase;
 final class WorkerSiteUrlTest extends TestCase
 {
     /**
-     * @return array<string, array{mixed}>
+     * Addresses the worker accepts as the site's.
+     *
+     * @return array<string, array{mixed}> Each case is an explicit absolute web address.
      */
     public static function acceptable(): array
     {
@@ -28,6 +30,8 @@ final class WorkerSiteUrlTest extends TestCase
     }
 
     /**
+     * An explicit, absolute web address raises no problem.
+     *
      * @dataProvider acceptable
      */
     public function testAnExplicitAbsoluteUrlIsAccepted(mixed $url): void
@@ -36,7 +40,9 @@ final class WorkerSiteUrlTest extends TestCase
     }
 
     /**
-     * @return array<string, array{mixed}>
+     * Values the worker refuses as the site's address.
+     *
+     * @return array<string, array{mixed}> Each case is a value that is missing, relative, of another scheme, without a host, or not a string.
      */
     public static function refused(): array
     {
@@ -57,6 +63,8 @@ final class WorkerSiteUrlTest extends TestCase
     }
 
     /**
+     * A missing or unusable address is refused with a message that says how to set it.
+     *
      * @dataProvider refused
      */
     public function testAMissingOrRelativeUrlIsRefusedWithTheTwoWaysToSetIt(mixed $url): void

@@ -40,12 +40,20 @@ final class ScriptedSmtpServer
     /** @var resource|null */
     private $process = null;
 
+    /** Takes the directory the server keeps its files in and the port it listens on; start() is the way to make one. */
     private function __construct(private readonly string $directory, private readonly int $port)
     {
     }
 
     /**
-     * @param array{implicitTls?: bool, offerStartTls?: bool, certificate?: 'valid-for-localhost'|'self-signed'|null, pki?: TestPki|null, auth?: array{user: string, pass: string}|null, failAt?: string|null, rcptReply?: string} $options
+     * Start the server in a subprocess and return once it listens.
+     *
+     * @param array{implicitTls?: bool, offerStartTls?: bool, certificate?: 'valid-for-localhost'|'self-signed'|null, pki?: TestPki|null, auth?: array{user: string, pass: string}|null, failAt?: string|null, rcptReply?: string} $options The options of the class comment; a key not named there is refused
+     *
+     * @return self The running server
+     *
+     * @throws \InvalidArgumentException when an option is unknown or TLS is asked for without a certificate and a pki
+     * @throws \RuntimeException when the process cannot start or does not listen in time
      */
     public static function start(array $options = []): self
     {
@@ -107,6 +115,7 @@ final class ScriptedSmtpServer
         return $server;
     }
 
+    /** The port the server listens on, on 127.0.0.1. */
     public function port(): int
     {
         return $this->port;
@@ -118,7 +127,7 @@ final class ScriptedSmtpServer
      * (`AUTH PLAIN credentials: user=... pass=...`) after the line the client sent (whose payload is
      * not shown); a message body is `[message: N bytes]`.
      *
-     * @return list<array{dir: 'C'|'S', line: string}>
+     * @return list<array{dir: 'C'|'S', line: string}> Each line, with who sent it (C for the client, S for the server)
      */
     public function transcript(): array
     {
@@ -135,7 +144,7 @@ final class ScriptedSmtpServer
     /**
      * What each connection did, in the order they were made.
      *
-     * @return list<array{beganWithTls: bool, silent: bool, tlsEstablished: bool, tlsError: ?string, startTlsSent: bool, authMechanism: ?string, authAccepted: ?bool, mailFrom: ?string, rcptTo: list<string>, rcptRefused: list<string>, accepted: bool, lines: list<array{dir: 'C'|'S', line: string}>}>
+     * @return list<array{beganWithTls: bool, silent: bool, tlsEstablished: bool, tlsError: ?string, startTlsSent: bool, authMechanism: ?string, authAccepted: ?bool, mailFrom: ?string, rcptTo: list<string>, rcptRefused: list<string>, accepted: bool, lines: list<array{dir: 'C'|'S', line: string}>}> What each connection did, in order of connection: how it began, its TLS and AUTH, the sender, the recipients accepted and refused, whether the message was accepted, and its lines
      */
     public function connections(): array
     {
@@ -189,7 +198,7 @@ final class ScriptedSmtpServer
     /**
      * The messages the server accepted, as received (CRLF line ends, dots unstuffed), in order.
      *
-     * @return list<string>
+     * @return list<string> The text of each message, in the order they were accepted
      */
     public function messages(): array
     {
@@ -236,7 +245,7 @@ final class ScriptedSmtpServer
      * is logged before the server answers it, but a failure the CLIENT found, a refused certificate,
      * is logged by the server a little later), and at most SETTLE_SECONDS.
      *
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>> The events the server recorded, each with its `t` (kind) and `c` (connection number)
      */
     private function events(): array
     {
@@ -256,7 +265,9 @@ final class ScriptedSmtpServer
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * The events recorded so far, without a last line the server may still be writing.
+     *
+     * @return list<array<string, mixed>> The events in the order they were written, each with its `t` (kind) and `c` (connection number)
      */
     private function read(): array
     {
@@ -275,6 +286,7 @@ final class ScriptedSmtpServer
         return $events;
     }
 
+    /** Delete the directory and everything in it. */
     private static function remove(string $directory): void
     {
         foreach (glob($directory . '/{,.}*', GLOB_BRACE) ?: [] as $file) {

@@ -21,12 +21,14 @@ final class UpgradeLockSqliteTest extends TestCase
     /** @var list<Connection> */
     private array $connections = [];
 
+    /** Makes the temporary folder for the database files. */
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-upgrade-lock-' . bin2hex(random_bytes(6));
         mkdir($this->directory, 0700);
     }
 
+    /** Closes the connections and deletes the database and lock files and the folder. */
     protected function tearDown(): void
     {
         foreach ($this->connections as $connection) {
@@ -98,11 +100,22 @@ final class UpgradeLockSqliteTest extends TestCase
         self::assertTrue($one->acquire());
     }
 
+    /**
+     * A connection to a database file of the given name in the temporary folder, closed when the test ends.
+     *
+     * @param string $name the file name
+     * @return Connection the connection
+     */
     private function file(string $name): Connection
     {
         return $this->connections[] = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'path' => $this->directory . '/' . $name]);
     }
 
+    /**
+     * A connection to an in-memory database, closed when the test ends.
+     *
+     * @return Connection the connection
+     */
     private function memory(): Connection
     {
         return $this->connections[] = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);

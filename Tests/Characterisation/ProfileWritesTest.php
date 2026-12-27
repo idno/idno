@@ -18,6 +18,9 @@ final class ProfileWritesTest extends ProfileSiteCase
 
     private const XHR = ['X-Requested-With' => 'XMLHttpRequest'];
 
+    /**
+     * Says this test needs none of Bob's posts, so its site is seeded faster.
+     */
     protected function seedsOwnedPosts(): bool
     {
         return false;
@@ -26,10 +29,10 @@ final class ProfileWritesTest extends ProfileSiteCase
     /**
      * A multipart body as the edit form posts it, and the header that says so.
      *
-     * @param array<string, string> $fields
-     * @param array{name: string, type: string, content: string}|null $avatar
+     * @param array<string, string> $fields The text fields of the form, by name.
+     * @param array{name: string, type: string, content: string}|null $avatar A picture to send as the `avatar` file (its file name, media type and bytes); null for none.
      *
-     * @return array{array<string, string>, string}
+     * @return array{array<string, string>, string} The request headers (the Content-Type with the boundary) and the body to send.
      */
     private static function multipart(array $fields, ?array $avatar = null): array
     {
@@ -48,8 +51,11 @@ final class ProfileWritesTest extends ProfileSiteCase
     /**
      * The edit form posted by a viewer, with the token of their session unless `$token` says otherwise.
      *
-     * @param array<string, string> $fields
-     * @param array<string, string> $headers
+     * @param string $viewer The signed-in account that posts the form.
+     * @param array<string, string> $fields The text fields of the form, by name.
+     * @param array<string, string> $headers Request headers to send besides those of the viewer and the multipart body.
+     * @param string $path The page to post to.
+     * @param string|null $token The form token to send; null for the viewer's own, an empty string for none.
      */
     private function edit(string $viewer, array $fields, array $headers = [], string $path = '/profile/bob', ?string $token = null): SiteResponse
     {

@@ -21,6 +21,9 @@ final class AnnotationUpdatesQueuedTest extends AsyncSiteTestCase
 
     private string $sink = '';
 
+    /**
+     * Registers the post's owner "alice" and another member "bob", makes alice's inbox a follower, publishes a post, and lets the worker deliver it, so the follower's inbox and the queue start empty.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -35,6 +38,7 @@ final class AnnotationUpdatesQueuedTest extends AsyncSiteTestCase
         $this->assertSame([], $this->queuedEvents());
     }
 
+    /** The form token of a signed-in person. */
     private function token(string $cookie): string
     {
         $answer = $this->site()->request('GET', 'service/security/csrftoken/', ['Cookie' => $cookie, 'X-Requested-With' => 'XMLHttpRequest']);
@@ -43,6 +47,7 @@ final class AnnotationUpdatesQueuedTest extends AsyncSiteTestCase
         return (string) json_decode($answer->body, true)['token'];
     }
 
+    /** The post's path on the site, without the site's address. */
     private function path(): string
     {
         return substr($this->postUrl, strlen($this->baseUrl()));
@@ -54,6 +59,7 @@ final class AnnotationUpdatesQueuedTest extends AsyncSiteTestCase
         return array_map(static fn (array $event): string => $event['event'], $this->queuedEvents());
     }
 
+    /** Checks that no federation delivery is queued and that, after the worker runs, nothing arrives at the follower's inbox. */
     private function assertNoUpdate(string $what): void
     {
         $this->assertNotContains('activitypub/deliver', $this->queuedNames(), $what . ': no Update is queued');
@@ -61,7 +67,11 @@ final class AnnotationUpdatesQueuedTest extends AsyncSiteTestCase
         $this->assertSame([], $this->sink($this->sink), $what . ': nothing arrives at the follower\'s inbox');
     }
 
-    /** @return array<string, array<string, mixed>> the post's stored annotations of a kind, by key */
+    /**
+     * Reads the annotations stored on the post.
+     *
+     * @return array<string, array<string, mixed>> the post's stored annotations of a kind, by key
+     */
     private function stored(string $kind): array
     {
         $annotations = $this->runInSite('return \IdnoPlugins\Status\Status::getByUUID(' . $this->literal($this->postUuid) . ')->annotations;');
@@ -69,6 +79,9 @@ final class AnnotationUpdatesQueuedTest extends AsyncSiteTestCase
         return is_array($annotations) ? ($annotations[$kind] ?? []) : [];
     }
 
+    /**
+     * Posts an annotation of the given type (like, reply and so on) with an optional body to the post, as the member or the given person; returns the HTTP status.
+     */
     private function annotate(string $type, string $body = '', ?string $cookie = null): int
     {
         $cookie ??= $this->member;

@@ -6,6 +6,9 @@ namespace Tests\Unit\Templating;
 
 use Idno\Templating\EmbedFinder;
 use PHPUnit\Framework\TestCase;
+/**
+ * What `EmbedFinder` finds in text: pictures and players to show in place of a link, each with its kind and identifier, in the order they are written.
+ */
 
 final class EmbedFinderTest extends TestCase
 {

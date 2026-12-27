@@ -15,11 +15,13 @@ final class QueuedEventLanguageTest extends AsyncSiteTestCase
 
     private const PLUGIN = 'FixtureLanguage';
 
+    /** Names the folder outside the checkout where the site looks for the plugin this test writes. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
     }
 
+    /** Removes the external plugins the test wrote. */
     protected function tearDown(): void
     {
         try {

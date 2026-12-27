@@ -10,11 +10,13 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
+/** A plugin's webmention receiver, registered under the name of a page of core (the home page). */
 #[AsTaggedItem(index: 'Idno\Pages\Homepage')]
 final class WebmentionReceiverOfACorePage
 {
 }
 
+/** A plugin's webmention receiver, registered under the name of a page of its own. */
 #[AsTaggedItem(index: 'IdnoPlugins\Fixture\Pages\View')]
 final class WebmentionReceiverOfItsOwnPage
 {
@@ -45,6 +47,7 @@ final class PluginContributionsPassTest extends TestCase
         $this->assertSame([], $container->getParameter(PluginIsolationPass::PARAMETER));
     }
 
+    /** A container with one plugin's service, tagged as a webmention receiver, of the given class. */
     private function container(string $class): ContainerBuilder
     {
         $container = new ContainerBuilder();

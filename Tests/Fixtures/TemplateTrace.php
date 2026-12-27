@@ -16,6 +16,7 @@ use Symfony\Component\HttpKernel\Event\RequestEvent;
  */
 final class TemplateTrace
 {
+    /** On each request, starts tracing template draws when IDNO_TEST_TEMPLATE_TRACE names a file. */
     public function __invoke(RequestEvent $event): void
     {
         $file = getenv('IDNO_TEST_TEMPLATE_TRACE');
@@ -38,6 +39,7 @@ final class TemplateTrace
         };
     }
 
+    /** Stops the tracing. */
     public static function uninstall(): void
     {
         TemplateRenderer::$trace = null;

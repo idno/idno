@@ -7,6 +7,9 @@ namespace Tests\Unit\Templating;
 use Idno\Templating\SlotRegistry;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The template slots plugins add to: extensions and prepends in the order added (with a way to go first), and one replacement per slot name and template type.
+ */
 final class SlotRegistryTest extends TestCase
 {
     public function testExtensionsKeepTheOrderAddedAndToFrontPutsOneFirst(): void

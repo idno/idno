@@ -34,6 +34,7 @@ final class EmailAdapterTest extends IdnoTestCase
     /** @var array<string, mixed> */
     private array $saved = [];
 
+    /** Sends the log to a file of its own, saves the mail settings the tests change and clears them, and drains the recorded mail. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -60,6 +61,7 @@ final class EmailAdapterTest extends IdnoTestCase
         self::$listener = null;
     }
 
+    /** Puts the mail settings, the mailer and the log setting back as they were. */
     protected function tearDown(): void
     {
         Email::useMailer(null);
@@ -84,6 +86,7 @@ final class EmailAdapterTest extends IdnoTestCase
         parent::tearDown();
     }
 
+    /** Builds a mail with an HTML and a text body, addressed to this address. */
     private function simple(string $to = 'to@example.net'): Email
     {
         $email = new Email();
@@ -95,6 +98,7 @@ final class EmailAdapterTest extends IdnoTestCase
         return $email;
     }
 
+    /** The text the site logged during the test. */
     private function log(): string
     {
         return (string) file_get_contents($this->errorLog);
@@ -188,6 +192,7 @@ final class EmailAdapterTest extends IdnoTestCase
         $config->config['smtp_username'] = 'mailer-user-77';
         $config->config['smtp_password'] = 'mailer-secret-91';
         Email::useMailer(new class () implements MailerInterface {
+            /** Fails every send with an authentication error whose message names the username. */
             public function send(\Symfony\Component\Mime\RawMessage $message, ?\Symfony\Component\Mailer\Envelope $envelope = null): void
             {
                 throw new TransportException('Failed to authenticate on SMTP server with username "mailer-user-77" using the following authenticators: "PLAIN". Authenticator "PLAIN" returned "Expected response code "235" but got code "535", with message "535 5.7.8 Bad credentials for mailer-user-77 / bWFpbGVyLXNlY3JldC05MQ==".".');
@@ -215,11 +220,13 @@ final class EmailAdapterTest extends IdnoTestCase
         $config->config['smtp_username'] = 'secret-user';
         $config->config['smtp_password'] = $password;
         Email::useMailer(new Mailer(new class () extends AbstractTransport {
+            /** Fails every send with an error whose message holds the connection address, with its user and password. */
             protected function doSend(SentMessage $message): void
             {
                 throw new TransportException('Connection to smtp://secret-user:hunter2-secret-password@secret-host.example.test:25 failed');
             }
 
+            /** Names the failing transport. */
             public function __toString(): string
             {
                 return 'failing://';
@@ -384,6 +391,7 @@ final class EmailAdapterTest extends IdnoTestCase
     {
         Idno::site()->config()->config['oops_notify'] = 'ops@example.net';
         Email::useMailer(new class () implements MailerInterface {
+            /** Fails every send with an exception whose message must not reach the log. */
             public function send(\Symfony\Component\Mime\RawMessage $message, ?\Symfony\Component\Mailer\Envelope $envelope = null): void
             {
                 throw new \LogicException('the container is not there');
@@ -435,6 +443,7 @@ final class EmailAdapterTest extends IdnoTestCase
         $this->assertSame('message', $bad->lastFailure());
 
         Email::useMailer(new class () implements MailerInterface {
+            /** Fails every send with an error whose message names the host. */
             public function send(\Symfony\Component\Mime\RawMessage $message, ?\Symfony\Component\Mailer\Envelope $envelope = null): void
             {
                 throw new TransportException('secret-host.example.test refused');

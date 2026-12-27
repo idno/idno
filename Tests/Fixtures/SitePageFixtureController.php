@@ -31,16 +31,19 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[SitePage(name: 'Tests\Fixtures\SitePageFixture')]
 final class SitePageFixtureController
 {
+    /** Takes the renderer that draws pages and the security service of the request. */
     public function __construct(private readonly PageRenderer $renderer, private readonly Security $security)
     {
     }
 
+    /** A page with the defaults of a site page: answers JSON describing the current page. */
     #[Route('/{lead}_test/site-page/state{slash}', name: 'idno_test_site_page_state', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     public function state(Request $request): JsonResponse
     {
         return $this->describe($request);
     }
 
+    /** A page that is public on a private site, so a visitor who is not signed in may reach it. */
     #[Route('/{lead}_test/site-page/public{slash}', name: 'idno_test_site_page_public', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Tests\Fixtures\SitePageFixture', publicOnPrivateSite: true)]
     public function public(Request $request): JsonResponse
@@ -48,6 +51,7 @@ final class SitePageFixtureController
         return $this->describe($request);
     }
 
+    /** A page marked as an account page: closed to signed API requests. */
     #[Route('/{lead}_test/site-page/account{slash}', name: 'idno_test_site_page_account', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Tests\Fixtures\SitePageFixture', accountPage: true)]
     public function account(Request $request): JsonResponse
@@ -55,6 +59,7 @@ final class SitePageFixtureController
         return $this->describe($request);
     }
 
+    /** A page whose default template type is JSON. */
     #[Route('/{lead}_test/site-page/typed{slash}', name: 'idno_test_site_page_typed', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Tests\Fixtures\SitePageFixture', defaultType: 'json')]
     public function typed(Request $request): JsonResponse
@@ -62,6 +67,7 @@ final class SitePageFixtureController
         return $this->describe($request);
     }
 
+    /** A page with a path parameter `word` (letters only): answers JSON describing the current page and its arguments. */
     #[Route('/{lead}_test/site-page/args/{word}{slash}', name: 'idno_test_site_page_args', requirements: ['lead' => '/?', 'slash' => '/?', 'word' => '[a-z]+'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     public function args(Request $request): JsonResponse
     {
@@ -162,6 +168,7 @@ final class SitePageFixtureController
         return $this->describe($request);
     }
 
+    /** The draw page at an admin address (a settings page): draws the case the request names. */
     #[Route('/{lead}admin/_test-site-page/draw-new{slash}', name: 'idno_test_site_page_draw_admin', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Tests\Fixtures\SitePageFixture', settingsPage: true)]
     public function drawAdmin(Request $request): Response
@@ -169,6 +176,7 @@ final class SitePageFixtureController
         return $this->drawCase($request);
     }
 
+    /** The draw page at an account address (an account page and a settings page): draws the case the request names. */
     #[Route('/{lead}account/_test-site-page/draw-new{slash}', name: 'idno_test_site_page_draw_account', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Tests\Fixtures\SitePageFixture', accountPage: true, settingsPage: true)]
     public function drawAccount(Request $request): Response
@@ -176,6 +184,7 @@ final class SitePageFixtureController
         return $this->drawCase($request);
     }
 
+    /** Draws a page, a redirect or a thrown exception, by the `case` input: messages, a cached page, robots, an error of each kind, redirects, or the default drawn page. */
     private function drawCase(Request $request): Response
     {
         $context = PageContext::of($request);
@@ -330,6 +339,7 @@ final class SitePageFixtureController
             case 'throw-nested':
                 // An exception whose page cannot be drawn: the 500 page prints the exception (the site is in debug mode)
                 throw new class('Broken, and so is its page') extends \RuntimeException {
+                    /** Throws, so printing the exception fails. */
                     public function __toString(): string
                     {
                         throw new \LogicException('The exception cannot be printed');
@@ -386,6 +396,7 @@ final class SitePageFixtureController
         return $this->renderer->page($context, ['title' => 'A permalink', 'description' => 'A permalink drawn for a test.', 'body' => '<p>The name is <b>' . htmlspecialchars($name) . '</b>.</p>']);
     }
 
+    /** Answers JSON describing the current page as the legacy application sees it, or `{"site_page": false}` when the lifecycle did not set up a page context. */
     private function describe(Request $request): JsonResponse
     {
         $data = ['site_page' => false];

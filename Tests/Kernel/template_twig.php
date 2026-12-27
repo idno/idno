@@ -87,11 +87,13 @@ switch ($case) {
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale the double reports. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** The text unchanged, with no translation and no values put in. */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -298,6 +300,11 @@ switch ($case) {
         $register('core');
         $language = Idno::site()->language();
         $language->register(new class ($language->getLanguage()) extends \Idno\Core\ArrayKeyTranslation {
+            /**
+             * The strings this translation knows.
+             *
+             * @return array<string, string> The translation of each source string, by source string
+             */
             public function getStrings()
             {
                 return ['Greeting %s' => 'Bonjour %s'];

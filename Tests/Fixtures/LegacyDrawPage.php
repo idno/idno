@@ -15,6 +15,7 @@ use Idno\Core\Idno;
  */
 class LegacyDrawPage extends Page
 {
+    /** Answer the request as the `case` input says: draw a page, send a cache or conditional header, queue a message, answer with an error status, throw an exception or redirect. */
     public function getContent()
     {
         $t = Idno::site()->template();

@@ -7,6 +7,10 @@ namespace Tests\Unit\Templating;
 use Idno\Templating\ProfileLink;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * How a member's profile link is worked out from what was typed: handles become account addresses, and each kind of address gets its icon,
+ * class, text to show and site.
+ */
 final class ProfileLinkTest extends TestCase
 {
     public function testAHandleIsTheAddressOfItsAccountAndNothingElseIsChanged(): void
@@ -18,7 +22,9 @@ final class ProfileLinkTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, string, string, string, string}>
+     * Kinds of address a member can type as a link.
+     *
+     * @return array<string, array{string, string, string, string, string}> Each case: the address typed, the address fixed, the icon, the class and the text shown.
      */
     public static function addresses(): array
     {
@@ -45,6 +51,8 @@ final class ProfileLinkTest extends TestCase
     }
 
     /**
+     * A typed address is described with the address, icon, class and text to show.
+     *
      * @dataProvider addresses
      */
     public function testHowAnAddressIsDrawn(string $typed, string $fixed, string $icon, string $class, string $display): void

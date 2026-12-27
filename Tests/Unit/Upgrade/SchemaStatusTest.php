@@ -18,7 +18,11 @@ use PHPUnit\Framework\TestCase;
 final class SchemaStatusTest extends TestCase
 {
     /**
-     * @return array<string, array{closed: bool, steps: bool, refused: bool, message: ?string}>
+     * Gives what each schema status is decided to mean.
+     *
+     * @return array<string, array{closed: bool, steps: bool, refused: bool, message: ?string}> Whether the gate closes, whether the upgrade
+     *         advances by
+     *         steps, whether it is refused, and the public message (null for none), by status name
      */
     private static function decisions(): array
     {

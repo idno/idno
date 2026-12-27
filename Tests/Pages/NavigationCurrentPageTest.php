@@ -11,6 +11,7 @@ namespace Tests\Pages {
      */
     class NavigationCurrentPageTest extends \Tests\IdnoTestCase
     {
+        /** Fetches a page of the site and returns the labels of the navigation items marked `aria-current="page"`. */
         private function currentItems(string $path): array
         {
             $result = Webservice::get(rtrim(Idno::site()->config()->getDisplayURL(), '/') . $path);

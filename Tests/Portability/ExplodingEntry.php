@@ -12,11 +12,18 @@ use IdnoPlugins\Text\Entry;
  */
 final class ExplodingEntry extends Entry
 {
+    /**
+     * Fails drawing, so a feed or export that draws the entity meets an exception.
+     *
+     * @param bool   $feed_view Whether the entity is drawn as an item of a feed; ignored.
+     * @param string $suffix    The template suffix to draw with; ignored.
+     */
     public function draw($feed_view = false, $suffix = '')
     {
         throw new \LogicException('this entity\'s template fails');
     }
 
+    /** Serializes as data for a body of `draw`, throws a `TypeError` for `error`, and throws a `RuntimeException` for any other body. */
     public function jsonSerialize(): mixed
     {
         if ($this->body === 'draw') {

@@ -31,6 +31,7 @@ abstract class PortabilityTestCase extends IdnoTestCase
 
     private ?User $loggedOn = null;
 
+    /** Removes the entities, files and paths the test made, with an administrator signed on. */
     protected function tearDown(): void
     {
         // Entities and files are removed with the administrator logged on, as the pages would.
@@ -71,6 +72,11 @@ abstract class PortabilityTestCase extends IdnoTestCase
         }
     }
 
+    /**
+     * Signs the member on, replacing whoever was signed on.
+     *
+     * @param User $user The member to sign on.
+     */
     protected function logOn(User $user): void
     {
         Idno::site()->session()->logUserOff();
@@ -82,8 +88,8 @@ abstract class PortabilityTestCase extends IdnoTestCase
      * Saves an entity as $owner with the access and publish status, and removes it again in tearDown().
      *
      * @template T of Entity
-     * @param T $entity
-     * @return T
+     * @param T $entity The entity to save.
+     * @return T The same entity, saved.
      */
     protected function store(Entity $entity, User $owner, string $access = 'PUBLIC', string $publishStatus = 'published'): Entity
     {
@@ -96,6 +102,11 @@ abstract class PortabilityTestCase extends IdnoTestCase
         return $entity;
     }
 
+    /**
+     * Has tearDown() remove an entity the test saved itself.
+     *
+     * @param Entity $entity The entity to remove at the end of the test.
+     */
     protected function track(Entity $entity): void
     {
         $this->entities[] = $entity;
@@ -133,6 +144,11 @@ abstract class PortabilityTestCase extends IdnoTestCase
         $this->paths[] = $path;
     }
 
+    /**
+     * Has tearDown() remove the stored file with the id.
+     *
+     * @param string $id The record id of the file.
+     */
     protected function removeFileAfterwards(string $id): void
     {
         $this->fileIds[] = $id;
@@ -146,6 +162,11 @@ abstract class PortabilityTestCase extends IdnoTestCase
         $this->fileIds = array_values(array_filter($this->fileIds, static fn (string $kept): bool => $kept !== $id));
     }
 
+    /**
+     * Deletes a file or directory and everything under it.
+     *
+     * @param string $path The file or directory to remove.
+     */
     private function removePath(string $path): void
     {
         if (is_dir($path)) {
@@ -163,11 +184,11 @@ abstract class PortabilityTestCase extends IdnoTestCase
     /**
      * Runs probe.php in its own PHP process and returns its exit code and its lines of output.
      *
-     * @param array<string, mixed>       $arguments
+     * @param array<string, mixed>       $arguments The operation's arguments, sent to probe.php as JSON.
      * @param array<string, string|null> $environment variables to add to the process's own, null to remove one
      * @param array<string, string>      $ini         PHP settings for the process, as -d options
      *
-     * @return array{exit: int, output: string, result: ?array<string, mixed>}
+     * @return array{exit: int, output: string, result: ?array<string, mixed>} The exit code, everything the process printed, and the decoded result it reported (null when none).
      */
     protected function probe(string $operation, array $arguments = [], array $environment = [], array $ini = []): array
     {
@@ -200,6 +221,12 @@ abstract class PortabilityTestCase extends IdnoTestCase
         return ['exit' => $exit, 'output' => $stdout . $stderr, 'result' => $result];
     }
 
+    /**
+     * Asserts that the text is well-formed XML and parses it.
+     *
+     * @param string $xml The text to parse.
+     * @return \DOMDocument The parsed document.
+     */
     protected function assertWellFormedXml(string $xml): \DOMDocument
     {
         $previous = libxml_use_internal_errors(true);

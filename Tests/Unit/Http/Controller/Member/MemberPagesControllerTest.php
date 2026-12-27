@@ -27,6 +27,7 @@ final class MemberPagesControllerTest extends TestCase
 
     private RecordingLists $lists;
 
+    /** Builds the controller over a fresh recording list and drawer, with a translator that wraps each text in angle brackets. */
     private function pages(): MemberPagesController
     {
         $this->drawer = DiscoveryDoubles::drawer();
@@ -39,11 +40,13 @@ final class MemberPagesControllerTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale the translator reports. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Marks a text as translated by wrapping it in angle brackets. */
             public function translate(string $text, array $subs = []): string
             {
                 return '<' . $text . '>';
@@ -51,6 +54,7 @@ final class MemberPagesControllerTest extends TestCase
         });
     }
 
+    /** A page context for a request to this address, as the drafts page. */
     private static function context(string $uri): PageContext
     {
         return new PageContext(Request::create($uri), new SitePage('Idno\Pages\Drafts'));
@@ -111,6 +115,7 @@ final class MemberPagesControllerTest extends TestCase
     }
 }
 
+/** A stand-in for the member's lists that records what was asked of it and gives back the items and total the test sets. */
 final class RecordingLists implements MemberLists
 {
     /** @var list<array{int, int}> */
@@ -123,6 +128,7 @@ final class RecordingLists implements MemberLists
 
     public int $total = 0;
 
+    /** Records the count and offset asked for and returns the set items and total. */
     public function drafts(int $count, int $offset): array
     {
         $this->draftCalls++;

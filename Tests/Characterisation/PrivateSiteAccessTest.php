@@ -19,6 +19,7 @@ final class PrivateSiteAccessTest extends PrivateSiteTestCase
 
     private const CALLERS = ['anonymous', 'member', 'admin', 'member-signed', 'admin-signed'];
 
+    /** Runs the site as a walled garden (a private site). */
     protected function siteEnvironment(): array
     {
         return ['IDNO_WALLED_GARDEN' => '1'];
@@ -47,6 +48,8 @@ final class PrivateSiteAccessTest extends PrivateSiteTestCase
     }
 
     /**
+     * Makes the request as the caller and checks the status, and where it redirects to.
+     *
      * @dataProvider cells
      */
     public function testWhatEachCallerReachesOnAPrivateSite(string $path, string $caller, int $status, ?string $location): void

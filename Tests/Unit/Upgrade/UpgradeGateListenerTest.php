@@ -51,7 +51,9 @@ final class UpgradeGateListenerTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{Request}>
+     * Requests that are not page loads of a browser, and so are answered with a 503 while the upgrade runs.
+     *
+     * @return iterable<string, array{Request}> case name => the request
      */
     public static function requestsThatAreNotPageLoads(): iterable
     {
@@ -70,6 +72,8 @@ final class UpgradeGateListenerTest extends TestCase
     }
 
     /**
+     * A request that is not a page load is answered with a plain-text 503 that says to retry in thirty seconds and is not to be cached.
+     *
      * @dataProvider requestsThatAreNotPageLoads
      */
     public function testNonHtmlRequestsGet503WithRetryAfter(Request $request): void
@@ -84,6 +88,7 @@ final class UpgradeGateListenerTest extends TestCase
         self::assertSame("Idno is upgrading its database.\n", $response->getContent());
     }
 
+    /** A POST to the step path that asks, with a method-override header, to be treated as the given method. */
     private static function overridden(string $method): Request
     {
         return Request::create('/_upgrade/step', 'POST', server: ['HTTP_ACCEPT' => 'application/json', 'HTTP_X_HTTP_METHOD_OVERRIDE' => $method]);
@@ -200,6 +205,7 @@ final class UpgradeGateListenerTest extends TestCase
             $gate->closed();
         }
         $kernel = new class () implements HttpKernelInterface {
+            /** Answers every request with an empty response. */
             public function handle(Request $request, int $type = self::MAIN_REQUEST, bool $catch = true): Response
             {
                 return new Response();
@@ -218,25 +224,29 @@ final class UpgradeGateListenerTest extends TestCase
     /**
      * A gate on a MySQL site whose tables (and 1.x version and copy progress) are these.
      *
-     * @param list<string> $tables
+     * @param list<string> $tables the tables the database holds
      */
     private function gate(array $tables, ?int $legacyVersion = 2020120301, ?UpgradeProgress $progress = null): SchemaGate
     {
         $copier = new class ($legacyVersion, $progress) {
+            /** Keeps the schema version and progress the fake copier reports. */
             public function __construct(private readonly ?int $version, private readonly ?UpgradeProgress $progress)
             {
             }
 
+            /** The legacy schema version the test gives. */
             public function legacySchemaVersion(): ?int
             {
                 return $this->version;
             }
 
+            /** Says the copy's completion is not known. */
             public function completion(): ?bool
             {
                 return null;
             }
 
+            /** The progress the test gives, or an empty one. */
             public function progress(): UpgradeProgress
             {
                 return $this->progress ?? new UpgradeProgress([], false, null);
@@ -247,6 +257,7 @@ final class UpgradeGateListenerTest extends TestCase
         return new SchemaGate(new SchemaState(
             new BootConfig(['database' => 'mysql'], false),
             static fn (): object => new class () {
+                /** A database server version that supports the schema. */
                 public function getServerVersion(): string
                 {
                     return '8.0.46';
@@ -265,7 +276,11 @@ final class UpgradeGateListenerTest extends TestCase
                 }
             },
             static fn (): object => new class () {
-                /** @return array{pending: bool, incomplete: bool, complete: bool} */
+                /**
+                 * Reports no upgrade pending, incomplete or complete.
+                 *
+                 * @return array{pending: bool, incomplete: bool, complete: bool} the state of the progress table
+                 */
                 public function probe(?string $progressTable = null): array
                 {
                     return ['pending' => false, 'incomplete' => false, 'complete' => false];

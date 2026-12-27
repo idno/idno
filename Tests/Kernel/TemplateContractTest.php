@@ -410,6 +410,8 @@ final class TemplateContractTest extends TestCase
     }
 
     /**
+     * Runs one case of `template_contract.php` in a clean PHP process.
+     *
      * @return mixed what the case printed on its last line, JSON decoded
      */
     private function runCase(string $case): mixed

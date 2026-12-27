@@ -12,6 +12,7 @@ use Tests\Support\PrivateSiteTestCase;
  */
 final class PublicationOwnerTest extends PrivateSiteTestCase
 {
+    /** Enables the Atmosphere plugin on the test site and stores an AT Protocol session with this identity for the member. */
     private function connect(string $handle, string $did): void
     {
         $this->runInSite(
@@ -21,6 +22,7 @@ final class PublicationOwnerTest extends PrivateSiteTestCase
         );
     }
 
+    /** Bans the member on the test site, or lifts the ban when `$banned` is false. */
     private function ban(string $handle, bool $banned): void
     {
         $this->runInSite(

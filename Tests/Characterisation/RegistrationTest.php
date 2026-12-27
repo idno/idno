@@ -35,6 +35,9 @@ final class RegistrationTest extends SignInSiteCase
 
     private const CODE_GUS = '0123456789abcdef0123456789abcd05';
 
+    /**
+     * This page's tests need no content owned by a member, so the shared site is seeded without it.
+     */
     protected function seedsOwnedPosts(): bool
     {
         return false;
@@ -53,6 +56,10 @@ final class RegistrationTest extends SignInSiteCase
         return $this->eventsDirectory;
     }
 
+    /**
+     * Lets the registration events of the site be recorded in a directory, and pins registration closed in the boot configuration for the
+     * tests that ask for that.
+     */
     protected function siteEnvironment(): array
     {
         $environment = ['IDNO_TEST_REGISTRATION_EVENTS' => $this->eventsDirectory()];
@@ -64,6 +71,9 @@ final class RegistrationTest extends SignInSiteCase
         return $environment;
     }
 
+    /**
+     * Removes the recorded registration events and their directory.
+     */
     protected function tearDown(): void
     {
         parent::tearDown();
@@ -122,9 +132,12 @@ final class RegistrationTest extends SignInSiteCase
     /**
      * A POST of a registration as a browser makes it: the answer, and the session cookie the browser holds after it.
      *
-     * @param array<string, mixed> $fields
-     * @param array{path?: string, headers?: array<string, string>, token?: bool, cookie?: string, referer?: bool} $options
-     * @return array{SiteResponse, string}
+     * @param array<string, mixed> $fields The fields of the registration form to post
+     * @param array{path?: string, headers?: array<string, string>, token?: bool, cookie?: string, referer?: bool} $options What to change about the
+     *        request: the path to post to, more headers, `token` false to send no form token, `cookie` to use that session instead of a new
+     *        visitor's, `referer` false to send no referer
+     *
+     * @return array{SiteResponse, string} The site's answer and the session cookie the browser holds afterwards
      */
     private function post(array $fields, array $options = []): array
     {
@@ -238,7 +251,11 @@ final class RegistrationTest extends SignInSiteCase
         return (bool) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return (bool) \Idno\Entities\Invitation::getByEmail(' . $this->literal($email) . ');');
     }
 
-    /** @return array<string, mixed> what the site stores of the account with a handle (none: an empty list) */
+    /**
+     * Reads the account with a handle from the site.
+     *
+     * @return array<string, mixed> The handle, email, title and administrator flag the site stores; empty when there is no such account
+     */
     private function accountOf(string $handle): array
     {
         $found = $this->runInSite('$u = \Idno\Entities\User::getByHandle(' . $this->literal($handle) . '); return $u ? ["handle" => (string) $u->handle, "email" => (string) $u->email, "title" => (string) $u->getTitle(), "admin" => (bool) $u->admin] : [];');

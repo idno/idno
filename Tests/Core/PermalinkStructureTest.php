@@ -9,6 +9,11 @@ namespace Tests\Core {
     class PermalinkStructureTest extends \Tests\IdnoTestCase
     {
 
+        /**
+         * Saves a text entry owned by the test user, with a title that is unique to this call and a body the permalink tests look for in the page.
+         *
+         * @return \IdnoPlugins\Text\Entry The saved entry.
+         */
         private function createEntry()
         {
             $rnd = rand(0, 9999).'-'.time();
@@ -21,7 +26,9 @@ namespace Tests\Core {
         }
 
         /**
-         * @return array{0: int, 1: string|null} the status and the Location of a GET that follows no redirect
+         * Fetches the address without following redirects and returns the status and Location header.
+         *
+         * @return array{0: int, 1: string|null} The response status (0 if none came) and the Location header (null if none).
          */
         private function answer(string $url): array
         {

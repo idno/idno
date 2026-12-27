@@ -12,15 +12,32 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\Exception\InsufficientAuthenticationException;
 
+/**
+ * How refusals are answered: an HTML caller gets the page with status 403, a JSON caller gets an error object, and with no page the answer is plain text.
+ */
 final class DeniedResponderTest extends TestCase
 {
+    /**
+     * A page that answers with the given response, or fails when told to, in place of the real forbidden page.
+     *
+     * @param Response|null $response What the page draws; null when it cannot draw one
+     * @param bool $throws Whether the page fails with an exception
+     */
     private function page(?Response $response, bool $throws = false): ForbiddenPage
     {
         return new class($response, $throws) implements ForbiddenPage {
+            /**
+             * Keeps what the page answers and whether it fails.
+             */
             public function __construct(private readonly ?Response $response, private readonly bool $throws)
             {
             }
 
+            /**
+             * Gives the response the test set, or fails with an exception when told to.
+             *
+             * @param Request $request The request being refused
+             */
             public function render(Request $request): ?Response
             {
                 if ($this->throws) {

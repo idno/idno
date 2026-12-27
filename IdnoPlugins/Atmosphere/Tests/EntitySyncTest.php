@@ -55,6 +55,7 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
     /** @var array<string, callable> run once, as the PDS receives its next request of that XRPC method: what happens on the site while a sync is waiting for the PDS */
     private array $meanwhile = [];
 
+    /** Loads the lexicon validator and makes one DPoP key pair for all the tests. */
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -62,6 +63,10 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         self::$dpopKey = ATProtoClient::generateDPoPKeyPair();
     }
 
+    /**
+     * Clears what the fake PDS recorded, logs in the test member, keeps the settings the test will change, and routes the AT Protocol client
+     * to the fake PDS.
+     */
     protected function setUp(): void
     {
         $this->requests = [];
@@ -81,6 +86,7 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         ATProtoClient::useClient(new MockHttpClient(fn (string $method, string $url, array $options): MockResponse => $this->pds($method, $url, $options)));
     }
 
+    /** Puts the client, the member's session and Bluesky data and the settings back, and deletes the entities the test made. */
     protected function tearDown(): void
     {
         ATProtoClient::useClient(null);
@@ -102,6 +108,10 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $this->toDelete = [];
     }
 
+    /**
+     * Stands in for the member's PDS: records the request, runs what a test wanted to happen on the site meanwhile, and answers as the test
+     * set up or by default.
+     */
     private function pds(string $method, string $url, array $options): MockResponse
     {
         $body = $options['body'] ?? null;
@@ -124,6 +134,12 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         return new MockResponse(json_encode($answer), ['http_code' => $status]);
     }
 
+    /**
+     * The PDS's answer when a test set none: a stored record for putRecord, a blob reference for uploadBlob, and an empty answer for anything else.
+     *
+     * @param array $request the request as recorded by `pds()`: method, url, nsid, decoded json, raw body and headers
+     * @return array the status code and the answer body
+     */
     private function defaultAnswer(array $request): array
     {
         if ($request['nsid'] === 'putRecord' || $request['nsid'] === 'com.atproto.repo.putRecord') {
@@ -139,12 +155,16 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         return [200, []];
     }
 
+    /** A content id for the value, the same for the same value, in the shape the PDS would give. */
     private function cidOf(mixed $value): string
     {
         return 'bafyrei' . substr(strtr(hash('sha256', (string) json_encode($value)), '0189', 'abcd'), 0, 52);
     }
 
-    /** Change a post as stored, as somebody else on the site would while a sync waits for the PDS. The plugin's hooks see nothing: the sync under test is the only one. */
+    /**
+     * Change a post as stored, as somebody else on the site would while a sync waits for the PDS. The plugin's hooks see nothing: the sync
+     * under test is the only one.
+     */
     private function change(string $id, callable $change): void
     {
         $enabled = Idno::site()->config()->atmosphere_enabled;
@@ -160,6 +180,7 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         }
     }
 
+    /** Read a post as stored, with no access check. */
     private function storedPost(string $id): Entity
     {
         $before = Idno::site()->db()->setIgnoreAccess(true);
@@ -186,12 +207,17 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         Idno::site()->config()->atmosphere_enabled = true;
     }
 
+    /** The sync service under test, from the container. */
     private function sync(): EntitySync
     {
         return Idno::container()->get(EntitySync::class);
     }
 
-    /** @return list<array> the bodies of the requests to one XRPC method */
+    /**
+     * The bodies of the requests the fake PDS received for one XRPC method, in the order they came.
+     *
+     * @return list<array> the decoded JSON bodies
+     */
     private function sent(string $method): array
     {
         return array_values(array_map(
@@ -200,6 +226,7 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         ));
     }
 
+    /** Make an unsaved status with the given body and extra properties, public and published. */
     private function status(string $body, array $more = []): \IdnoPlugins\Status\Status
     {
         $status = new \IdnoPlugins\Status\Status();
@@ -214,7 +241,10 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         return $status;
     }
 
-    /** Save a post as a member would, with the plugin's hooks (once a test has registered them) seeing nothing: a test follows them on purpose, not by chance. */
+    /**
+     * Save a post as a member would, with the plugin's hooks (once a test has registered them) seeing nothing: a test follows them on purpose,
+     * not by chance.
+     */
     private function store(Entity $entity, bool $overrideAccess = false): void
     {
         $enabled = Idno::site()->config()->atmosphere_enabled;
@@ -488,10 +518,17 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $plugins = new class extends Plugins {
             public bool $videoOn = false;
 
+            /** Builds the plugin list without the parent's setup. */
             public function __construct()
             {
             }
 
+            /**
+             * Say a plugin is on only when it is Video and the test turned video on.
+             *
+             * @param string $plugin the plugin's name
+             * @return bool whether the plugin counts as enabled
+             */
             public function get($plugin)
             {
                 return $plugin === 'Video' && $this->videoOn;
@@ -545,7 +582,10 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $this->assertContains('live.voxport.podcast.episode', $deleted, 'a video is no episode of the series');
     }
 
-    /** A member who disconnects while a sync is waiting for the PDS stays disconnected: the sync does not write their old session back, and writes nothing more. */
+    /**
+     * A member who disconnects while a sync is waiting for the PDS stays disconnected: the sync does not write their old session back, and
+     * writes nothing more.
+     */
     public function testAMemberWhoDisconnectsDuringASyncStaysDisconnected(): void
     {
         $this->connect(true);
@@ -657,7 +697,10 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $this->assertSame(0, PendingRemovals::count(\Idno\Entities\User::getByID($this->user()->getID())), 'nothing is left waiting');
     }
 
-    /** A post hidden by a ban whose removal failed is taken off the account by the queued retry alone: a banned member writes nothing that would try it. */
+    /**
+     * A post hidden by a ban whose removal failed is taken off the account by the queued retry alone: a banned member writes nothing that
+     * would try it.
+     */
     public function testARemovalThatFailedDuringABanIsDoneByTheQueuedRetry(): void
     {
         $this->connect();
@@ -828,7 +871,10 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         }
     }
 
-    /** With the Video plugin off, a video writes nothing new (not a record, not a document), and what was written while it was on is still taken away when the video goes private. */
+    /**
+     * With the Video plugin off, a video writes nothing new (not a record, not a document), and what was written while it was on is still
+     * taken away when the video goes private.
+     */
     public function testAVideoWithThePluginOffWritesNothingNewButItsRecordsAreStillRemoved(): void
     {
         if (Idno::site()->plugins()->get('Video')) {
@@ -892,7 +938,10 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $this->assertSame(['site.standard.publication', 'site.standard.document'], array_column($this->sent('com.atproto.repo.putRecord'), 'collection'));
     }
 
-    /** Catches: a member's articles naming a publication record that was never written to their account, unless they had pressed "Sync all my posts". */
+    /**
+     * Catches: a member's articles naming a publication record that was never written to their account, unless they had pressed "Sync all my
+     * posts".
+     */
     public function testTheFirstDocumentWritesThePublicationItNamesAndLaterOnesDoNot(): void
     {
         $this->connect();
@@ -958,10 +1007,10 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
     }
 
     /**
-     * A published photo post of a member. `$pictures` are the sizes in bytes of the stored files of each picture: the picture, then its thumbnails (large
-     * first), as the Photo plugin keeps them.
+     * A published photo post of a member.
      *
-     * @param list<list<int>> $pictures
+     * @param list<list<int>> $pictures one list per picture, holding the sizes in bytes of its stored files: the picture, then its thumbnails (large
+     *     first), as the Photo plugin keeps them
      */
     private function photo(array $pictures, string $body = '<p>Shelves of <em>old</em> papers</p>'): \IdnoPlugins\Photo\Photo
     {
@@ -988,7 +1037,10 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         return $photo;
     }
 
-    /** A photo is written as a photo record, and for a member who chose Bluesky as a post whose pictures were uploaded from the site's own files: a picture too large for a post goes as its largest thumbnail that fits. */
+    /**
+     * A photo is written as a photo record, and for a member who chose Bluesky as a post whose pictures were uploaded from the site's own
+     * files: a picture too large for a post goes as its largest thumbnail that fits.
+     */
     public function testAPhotoIsWrittenAsAPhotoRecordAndAsABlueskyPostWithItsPicturesUploaded(): void
     {
         $this->connect(true);
@@ -1079,7 +1131,10 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $this->assertEmpty($this->storedPost($photo->getID())->standardsitesync_uri);
     }
 
-    /** A content type's photo pictures are checked: only pictures of a kind Bluesky shows and with a web address are written, at most four (a photo whose stored type is image/jpg or image/pjpeg keeps its picture), and a photo with none is written as a document, not lost. */
+    /**
+     * A content type's photo pictures are checked: only pictures of a kind Bluesky shows and with a web address are written, at most four (a
+     * photo whose stored type is image/jpg or image/pjpeg keeps its picture), and a photo with none is written as a document, not lost.
+     */
     public function testThePicturesAContentTypeNamesAreCheckedAndAPhotoWithNoneIsWrittenAsADocument(): void
     {
         $this->connect();
@@ -1369,7 +1424,10 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $this->assertNull($this->sync()->changesAt($open));
     }
 
-    /** A content type that answers with a kind nobody knows, or something that is not an array of values, or throws, writes nothing and breaks nothing. */
+    /**
+     * A content type that answers with a kind nobody knows, or something that is not an array of values, or throws, writes nothing and breaks
+     * nothing.
+     */
     public function testAContentTypeThatAnswersBadlyWritesNothingAndDoesNotThrow(): void
     {
         $this->connect(true);
@@ -1393,7 +1451,10 @@ final class EntitySyncTest extends \Tests\IdnoTestCase
         $this->assertSame([], $this->requests);
     }
 
-    /** A content type that fails while answering (throws, or gives no usable kind) leaves a post that already has its records alone: nothing is deleted, nothing is written, and a removal waiting for the post is kept and not tried. */
+    /**
+     * A content type that fails while answering (throws, or gives no usable kind) leaves a post that already has its records alone: nothing is
+     * deleted, nothing is written, and a removal waiting for the post is kept and not tried.
+     */
     public function testAContentTypeThatFailsWhileAnsweringKeepsTheRecordsItHad(): void
     {
         $this->connect(true);
@@ -1454,11 +1515,22 @@ final class SaysItIsAPost extends Entity
     /** @var \Closure(array): mixed */
     public static \Closure $gives;
 
+    /**
+     * The activity type this content type claims for itself.
+     *
+     * @return string the type name
+     */
     public function getActivityStreamsObjectType()
     {
         return 'note';
     }
 
+    /**
+     * Gives the source the test set in `$gives`.
+     *
+     * @param array $source the source the plugin built for the post
+     * @return array|null what the test wants the plugin to see, or null for no record
+     */
     public function asAtProtoSource(array $source): ?array
     {
         return (self::$gives)($source);

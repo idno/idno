@@ -75,7 +75,9 @@ final class PluginCommandLoaderTest extends TestCase
     }
 
     /**
-     * @return array{name: string, plugin: string, id: string, description: string, aliases: list<string>, hidden: bool}
+     * A plugin's claim on a command name, as the loader's map holds it.
+     *
+     * @return array{name: string, plugin: string, id: string, description: string, aliases: list<string>, hidden: bool} The claim, with no description or aliases, not hidden.
      */
     private function claim(string $plugin, string $name, string $id): array
     {
@@ -83,8 +85,10 @@ final class PluginCommandLoaderTest extends TestCase
     }
 
     /**
-     * @param list<array{name: string, plugin: string, id: string, description: string, aliases: list<string>, hidden: bool}> $map
-     * @param list<string>|null $enabled
+     * The command loader over a map of claims, with a stand-in for the plugin switch.
+     *
+     * @param list<array{name: string, plugin: string, id: string, description: string, aliases: list<string>, hidden: bool}> $map The claims the loader knows.
+     * @param list<string>|null $enabled The plugins that are on; null means all are.
      */
     private function loader(array $map, AbstractLogger $logger, ?array $enabled = null): PluginCommandLoader
     {
@@ -94,6 +98,7 @@ final class PluginCommandLoaderTest extends TestCase
             {
             }
 
+            /** Whether the plugin is among those the test switched on, or all are on. */
             public function isEnabled(string $plugin): bool
             {
                 return $this->enabled === null || in_array($plugin, $this->enabled, true);
@@ -103,12 +108,18 @@ final class PluginCommandLoaderTest extends TestCase
         return new PluginCommandLoader(new ServiceLocator([]), $map, $gate, $logger);
     }
 
+    /** A logger that keeps each message it is given in `lines`, whatever the level. */
     private function logger(): object
     {
         return new class extends AbstractLogger {
             /** @var list<string> */
             public array $lines = [];
 
+            /**
+             * Keeps the message.
+             *
+             * @param mixed $level The severity; not used.
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->lines[] = (string) $message;

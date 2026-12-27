@@ -47,7 +47,9 @@ final class AdminLegacyTablesTemplateTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $state
+     * Draws the legacy tables page's body with the given state, on a copy of the site's template engine.
+     *
+     * @param array<string, mixed> $state Template variables to force (`deletable`, `restored`); the rest get ordinary values.
      */
     private function draw(array $state): string
     {

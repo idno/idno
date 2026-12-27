@@ -86,6 +86,10 @@ final class LegacyEventNamesTest extends TestCase
     }
 
     /**
+     * Finds the event names a PHP file triggers or listens for.
+     *
+     * @param string $code the PHP source to read
+     * @param string $where the file the code is from, used in the messages about names that cannot be read
      * @return array<string, int> name => line
      */
     private static function eventNamesIn(string $code, string $where): array
@@ -151,7 +155,7 @@ final class LegacyEventNamesTest extends TestCase
     /**
      * The class a name in code stands for, from the file's namespace and imports.
      *
-     * @param array{int, string, int} $name
+     * @param array{int, string, int} $name the name token: its type, its text and its line
      * @param array<string, string> $imports lower-case alias => class
      */
     private static function className(array $name, string $namespace, array $imports, ?string $class): ?string

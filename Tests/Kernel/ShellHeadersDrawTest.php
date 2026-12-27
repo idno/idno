@@ -19,12 +19,14 @@ final class ShellHeadersDrawTest extends TestCase
 
     private mixed $previousUri = null;
 
+    /** Remembers the current page and request address. */
     protected function setUp(): void
     {
         $this->previousPage = Idno::site()->currentPage();
         $this->previousUri = $_SERVER['REQUEST_URI'] ?? null;
     }
 
+    /** Puts the current page and request address back. */
     protected function tearDown(): void
     {
         Idno::site()->setCurrentPage($this->previousPage ?: new BarePage());
@@ -35,6 +37,7 @@ final class ShellHeadersDrawTest extends TestCase
         }
     }
 
+    /** A template of the given type (such as json or rss). */
     private function template(string $type): DefaultTemplate
     {
         $template = new DefaultTemplate();
@@ -43,6 +46,7 @@ final class ShellHeadersDrawTest extends TestCase
         return $template;
     }
 
+    /** Makes the request address the given path and the current page a bare one. */
     private function pageAt(string $uri): void
     {
         $_SERVER['REQUEST_URI'] = $uri;

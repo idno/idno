@@ -33,6 +33,9 @@ final class JsonRecordStoreFailureTest extends TestCase
 
     private JsonRecordStore $store;
 
+    /**
+     * Opens an in-memory SQLite database whose statements the test can make fail, with the schema migrated, and saves one record.
+     */
     protected function setUp(): void
     {
         $this->failure = new FailingStatementMiddleware();
@@ -46,18 +49,28 @@ final class JsonRecordStoreFailureTest extends TestCase
         $this->assertSame('existing', $this->store->save('entities', ['_id' => 'existing', 'title' => 'Before', 'tags' => ['a', 'b'], 'created' => 1_700_000_000]));
     }
 
+    /**
+     * Closes the connection.
+     */
     protected function tearDown(): void
     {
         $this->connection->close();
     }
 
+    /**
+     * A store over the test connection, with the defaults and settings the site uses.
+     *
+     * @return JsonRecordStore The store.
+     */
     private function newStore(): JsonRecordStore
     {
         return new JsonRecordStore($this->connection, new SqliteDialect($this->connection), new FixedRecordDefaults(), new IdentityTypeMap(), new SchemaCatalog($this->connection), static fn (string $text): string => $text, true, false);
     }
 
     /**
-     * @return array<string, array{string, \Closure(JsonRecordStore): mixed}>
+     * The store's reading and deleting methods and the statement each runs.
+     *
+     * @return array<string, array{string, \Closure(JsonRecordStore): mixed}> Each case is a pattern for the statement to fail, and a call of the method on a store.
      */
     public static function failingReadsAndDeletes(): array
     {
@@ -77,7 +90,12 @@ final class JsonRecordStoreFailureTest extends TestCase
     }
 
     /**
+     * A database failure in any reading or deleting method is thrown, and the data and the connection are left as they were.
+     *
      * @dataProvider failingReadsAndDeletes
+     *
+     * @param string $statement A pattern matching the statement to make fail.
+     * @param \Closure $call Calls the method on the store it is given.
      */
     public function testADatabaseFailureIsThrown(string $statement, \Closure $call): void
     {
@@ -136,13 +154,19 @@ final class JsonRecordStoreFailureTest extends TestCase
     /**
      * The rows of `idno_entities`.
      *
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>> The rows, by id.
      */
     private function rows(): array
     {
         return $this->connection->fetchAllAssociative('select * from idno_entities order by id');
     }
 
+    /**
+     * Runs the call and catches what it throws.
+     *
+     * @param \Closure $call The call to run.
+     * @return \Throwable|null What the call threw, or null when it threw nothing.
+     */
     private static function thrown(\Closure $call): ?\Throwable
     {
         try {

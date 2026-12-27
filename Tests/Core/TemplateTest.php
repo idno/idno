@@ -4,8 +4,17 @@ namespace Tests\Core {
 
     use Idno\Core\DefaultTemplate;
 
+    /**
+     * The template's address parsing and data attributes: a web address in text becomes a link (with a line-break hint inside it),
+     * and the data attributes of an object type are printed escaped.
+     */
     class TemplateTest extends \Tests\IdnoTestCase
     {
+        /**
+         * Cases of text with web addresses in it.
+         *
+         * @return array<string, array{0: string, 1: string}> Each case by name: the markup expected and the text given to `parseURLs()`.
+         */
         function parseURLsProvider()
         {
             return [

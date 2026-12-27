@@ -18,12 +18,14 @@ final class SqliteConnectionSetupTest extends TestCase
 {
     private string $dir = '';
 
+    /** Makes the temporary folder for the database files. */
     protected function setUp(): void
     {
         $this->dir = sys_get_temp_dir() . '/idno-sqlite-setup-' . bin2hex(random_bytes(6));
         mkdir($this->dir, 0700);
     }
 
+    /** Deletes the database files and the folder. */
     protected function tearDown(): void
     {
         foreach (glob($this->dir . '/*') ?: [] as $file) {
@@ -35,7 +37,8 @@ final class SqliteConnectionSetupTest extends TestCase
     /**
      * Every setting SqliteConnectionSetup applies, as the connection reports it.
      *
-     * @return array<string, string>
+     * @param Connection $connection the connection to ask
+     * @return array<string, string> the value of `busy_timeout`, `journal_mode` and `foreign_keys`
      */
     private static function settings(Connection $connection): array
     {

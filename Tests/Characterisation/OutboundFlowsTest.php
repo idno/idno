@@ -21,6 +21,7 @@ final class OutboundFlowsTest extends CharacterisationTestCase
     private string $previousErrorLog = '';
     private string $errorLog = '';
 
+    /** Sends the log of this process to a file of its own, so that the debug lines of webmentions sent while fixtures are deleted stay out of the test output. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -30,6 +31,7 @@ final class OutboundFlowsTest extends CharacterisationTestCase
         $this->previousErrorLog = (string) ini_set('error_log', $this->errorLog);
     }
 
+    /** Deletes the fixtures, empties the sinks the test used and puts the error log setting back. */
     protected function tearDown(): void
     {
         try {
@@ -46,6 +48,7 @@ final class OutboundFlowsTest extends CharacterisationTestCase
         }
     }
 
+    /** Names a new sink (a place on the test web server that records the requests sent to it) and notes it for emptying in tearDown(). */
     private function sink(string $prefix): string
     {
         $name = $prefix . '-' . bin2hex(random_bytes(4));
@@ -57,7 +60,7 @@ final class OutboundFlowsTest extends CharacterisationTestCase
     /**
      * What a sink recorded, in order; the file is emptied.
      *
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>> The requests the sink received, oldest first.
      */
     private function recorded(string $name): array
     {
@@ -72,7 +75,7 @@ final class OutboundFlowsTest extends CharacterisationTestCase
      * save: the web server loads them on each request), and puts the stored configuration back as it
      * was, also when $work fails. Nothing in a configuration file or the environment changes.
      *
-     * @param array<string, mixed> $settings
+     * @param array<string, mixed> $settings The stored settings to change, by name, and the values to give them.
      */
     private function withStoredSettings(array $settings, callable $work): void
     {
@@ -88,6 +91,7 @@ final class OutboundFlowsTest extends CharacterisationTestCase
         }
     }
 
+    /** Posts the form to the Micropub endpoint as the test user and returns the address the new post was created at. */
     private function createdByMicropub(array $form): string
     {
         $token = $this->issueMicropubToken($this->user());

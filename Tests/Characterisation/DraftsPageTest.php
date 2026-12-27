@@ -23,11 +23,13 @@ final class DraftsPageTest extends PermalinkSiteCase
 
     private const ADAS = 'Ada\'s second draft, not yet published.';
 
+    /** Seeds no posts of Bob's content types: the tests need only the drafts. */
     protected function seedsOwnedPosts(): bool
     {
         return false;
     }
 
+    /** Seeds the shared site with Bob's twenty-six drafts and Ada's drafts, with fixed ids and times so the order on the page is known. */
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();

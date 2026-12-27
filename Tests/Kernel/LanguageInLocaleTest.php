@@ -8,6 +8,7 @@ use Idno\Core\Language;
 use PHPUnit\Framework\TestCase;
 use Tests\Fixtures\TestCatalogue;
 
+/** Doing work in another language (`Language::inLocale()`) and coming back to the requester's language afterwards. */
 final class LanguageInLocaleTest extends TestCase
 {
     // A mail drawn in the site's language must not leave the page that is answering the requester in that language: the swap is undone, also when the work throws.

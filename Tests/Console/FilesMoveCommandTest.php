@@ -30,6 +30,7 @@ final class FilesMoveCommandTest extends TestCase
     /** @var list<string> */
     private array $directories = [];
 
+    /** Removes the temporary directories the test made. */
     protected function tearDown(): void
     {
         foreach ($this->directories as $directory) {
@@ -43,6 +44,7 @@ final class FilesMoveCommandTest extends TestCase
         }
     }
 
+    /** Returns the path of a new temporary directory (made unless `$make` is false) that is removed after the test. */
     private function directory(bool $make = true): string
     {
         $directory = sys_get_temp_dir() . '/idno-files-move-test-' . bin2hex(random_bytes(6));
@@ -54,9 +56,15 @@ final class FilesMoveCommandTest extends TestCase
     }
 
     /**
-     * @param array<array-key, mixed> $environment
+     * Builds the move command over a source store holding a number of files, with a stand-in site configuration, ready to run.
      *
-     * @return array{0: CommandTester, 1: string, 2: TamperedFilesystem}
+     * @param int           $files       How many files to store in the source (each a different size, with its metadata).
+     * @param \Closure|null $onRead      Called by the source store on each read; see `TamperedFilesystem`.
+     * @param \Closure|null $onList      Called by the source store when a listing is asked for; see `TamperedFilesystem`.
+     * @param array<array-key, mixed> $environment The environment variables the command sees.
+     *
+     * @return array{0: CommandTester, 1: string, 2: TamperedFilesystem, 3: object} The tester, the source's directory, the source store, and the
+     *         stand-in configuration (whose `settled` flag says whether the site was asked to keep its files folder).
      */
     private function site(int $files, ?\Closure $onRead = null, ?\Closure $onList = null, array $environment = []): array
     {
@@ -68,6 +76,7 @@ final class FilesMoveCommandTest extends TestCase
         $config  = new class {
             public bool $settled = false;
 
+            /** The files folder name, as asked for by a site that is going to keep it: records that it was asked. */
             public function getFileBaseDirName(): string
             {
                 $this->settled = true;
@@ -75,6 +84,7 @@ final class FilesMoveCommandTest extends TestCase
                 return 'example.com';
             }
 
+            /** The files folder name, asked for without the site keeping it: leaves `settled` false. */
             public function getFileBaseDirNameWithoutSettling(): string
             {
                 return 'example.com';
@@ -86,6 +96,8 @@ final class FilesMoveCommandTest extends TestCase
     }
 
     /**
+     * Reads every file under a directory.
+     *
      * @return array<string, string> every file under a directory, by its path below it
      */
     private function tree(string $directory): array
@@ -105,9 +117,11 @@ final class FilesMoveCommandTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $options
+     * Runs the command with the given options, capturing its error output apart from its output.
      *
-     * @return array{0: int, 1: string, 2: string}
+     * @param array<string, mixed> $options The command's arguments and options, as `CommandTester::execute()` takes them.
+     *
+     * @return array{0: int, 1: string, 2: string} The exit code, what the command printed, and what it printed as errors.
      */
     private function invoke(CommandTester $tester, array $options, bool $verbose = false): array
     {

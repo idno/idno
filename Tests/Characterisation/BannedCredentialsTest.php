@@ -15,6 +15,7 @@ final class BannedCredentialsTest extends PrivateSiteTestCase
 {
     private const PASSWORD = 'correct-horse-battery-9';
 
+    /** Bans a member as the given administrator, in the site; true when the ban was saved. */
     private function ban(string $handle, string $by = 'ada'): bool
     {
         return (bool) $this->runInSite(
@@ -23,6 +24,7 @@ final class BannedCredentialsTest extends PrivateSiteTestCase
         );
     }
 
+    /** Lifts a member's ban, in the site, and asserts that it was saved. */
     private function unban(string $handle): void
     {
         $this->assertTrue((bool) $this->runInSite('$u = \Idno\Entities\User::getByHandle(' . $this->literal($handle) . '); $u->unban(); return (bool) $u->save(true);'));
@@ -37,6 +39,7 @@ final class BannedCredentialsTest extends PrivateSiteTestCase
         );
     }
 
+    /** The status the account settings page answers a request with the given cookie. */
     private function accountPage(string $cookie): int
     {
         return $this->site()->request('GET', 'account/settings/', ['Cookie' => $cookie])->status;

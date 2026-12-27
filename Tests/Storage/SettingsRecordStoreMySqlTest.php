@@ -23,12 +23,14 @@ final class SettingsRecordStoreMySqlTest extends SettingsRecordStoreContract
 {
     private static ?Connection $database = null;
 
+    /** Make the private database the tests share, which holds the site's tables. */
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
         self::$database = PrivateDatabase::mysql('settings');
     }
 
+    /** Drop the private database. */
     public static function tearDownAfterClass(): void
     {
         if (self::$database !== null) {
@@ -38,6 +40,7 @@ final class SettingsRecordStoreMySqlTest extends SettingsRecordStoreContract
         parent::tearDownAfterClass();
     }
 
+    /** Empty the site's tables in the private database and open a connection to it that goes through the failing-statement middleware. */
     protected function openDatabase(FailingStatementMiddleware $failure): Connection
     {
         self::assertNotNull(self::$database);
@@ -48,6 +51,7 @@ final class SettingsRecordStoreMySqlTest extends SettingsRecordStoreContract
         return DriverManager::getConnection(self::$database->getParams(), (new Configuration())->setMiddlewares([$failure]));
     }
 
+    /** A second connection to the same database, which waits one second at most for a lock so a test of two writers does not hang. */
     protected function openSecond(): Connection
     {
         self::assertNotNull(self::$database);
@@ -57,11 +61,13 @@ final class SettingsRecordStoreMySqlTest extends SettingsRecordStoreContract
         return $connection;
     }
 
+    /** Close the connection. */
     protected function closeDatabase(Connection $connection): void
     {
         $connection->close();
     }
 
+    /** The SQL dialect of the database: MySQL's. */
     protected function dialect(Connection $connection): Dialect
     {
         return new MySqlDialect();

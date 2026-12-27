@@ -23,6 +23,7 @@ final class CsrfTest extends CharacterisationTestCase
 
     private ?User $member = null;
 
+    /** Add a member with a password and an API key of its own, and have the fixture cleanup remove it. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -279,6 +280,7 @@ final class CsrfTest extends CharacterisationTestCase
         return $this->member;
     }
 
+    /** The title of the member as stored now, read past the entity cache. */
     private function titleOfMember(): string
     {
         $uuid = $this->member()->getUUID();
@@ -292,7 +294,7 @@ final class CsrfTest extends CharacterisationTestCase
     /**
      * The token fields of the settings form the member's session is given.
      *
-     * @return array<string, string>
+     * @return array<string, string> The hidden form token fields of the settings form, by field name
      */
     private function settingsToken(string $cookie): array
     {
@@ -303,7 +305,9 @@ final class CsrfTest extends CharacterisationTestCase
     }
 
     /**
-     * @param array<string, mixed> $token
+     * Post the account settings form, with these token fields, to change the member's name.
+     *
+     * @param array<string, mixed> $token The form token fields to send, as they were read or made up
      */
     private function postSettings(string $cookie, array $token, string $name): SiteResponse
     {
@@ -314,7 +318,7 @@ final class CsrfTest extends CharacterisationTestCase
      * The token the site made before the form token was the session's own: a keyed hash of the action, then the time,
      * then the session's id (the id of the cookie's session). No longer a token.
      *
-     * @return array<string, string>
+     * @return array<string, string> The three token fields (`__bTs`, `__bTk`, `__bTa`) of that old token
      */
     private function oldTokenFor(string $cookie, string $action, int $time): array
     {
@@ -325,6 +329,7 @@ final class CsrfTest extends CharacterisationTestCase
         return ['__bTs' => (string) $time, '__bTk' => hash_hmac('sha256', $sessionId, $hmac), '__bTa' => $action];
     }
 
+    /** Have the fixture cleanup remove the status with this body, if a test made one. */
     private function forgetStatus(string $body): void
     {
         $status = \IdnoPlugins\Status\Status::getOne(['body' => $body]);

@@ -26,6 +26,7 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
     /** @var list<User> */
     private array $members = [];
 
+    /** Deletes the members the test created. */
     protected function tearDown(): void
     {
         foreach ($this->members as $member) {
@@ -38,6 +39,7 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
         parent::tearDown();
     }
 
+    /** Creates and keeps a member with a random handle built from the given name, so the test can remove it afterwards. */
     private function member(string $name): User
     {
         $member = new User();
@@ -51,11 +53,13 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
         return $member;
     }
 
+    /** The service that issues and looks up IndieAuth tokens. */
     private function tokens(): Tokens
     {
         return Idno::container()->get(Tokens::class);
     }
 
+    /** The record store the site keeps its entities in. */
     private function records(): RecordStore
     {
         return Idno::container()->get(RecordStore::class);
@@ -70,6 +74,7 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
         $this->setPass(null);
     }
 
+    /** Stores a token in the member's own list of tokens, as earlier versions did, with no index entry. */
     private function plantInTheList(User $member, string $token, string $scope = 'create'): void
     {
         $member->indieauth_tokens = [$token => ['me' => 'https://member.example/', 'redirect_uri' => self::CLIENT . 'callback', 'scope' => $scope, 'client_id' => self::CLIENT, 'issued_at' => 1560000000]];
@@ -79,7 +84,7 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
     /**
      * Sets the stored state of the pass over earlier tokens (null: never made).
      *
-     * @param array<string, mixed>|null $state
+     * @param array<string, mixed>|null $state the pass record's fields to store; null stores no pass record
      */
     private function setPass(?array $state): void
     {
@@ -93,6 +98,8 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * The index records stored for a token.
+     *
      * @return list<array<string, mixed>> the index's entries for a token
      */
     private function entries(string $token): array
@@ -103,7 +110,7 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
     /**
      * What the token endpoint says of a token: its status and, when it knows the token, what it describes.
      *
-     * @return array{0: int, 1: array<string, string>}
+     * @return array{0: int, 1: array<string, string>} the HTTP status of the answer, and the fields it describes the token with (empty unless the status is 200)
      */
     private function verify(string $token): array
     {
@@ -113,6 +120,7 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
         return [(int) $answer['response'], (int) $answer['response'] === 200 ? $data : []];
     }
 
+    /** Issues a token to the member through the token service, with the given scope; returns the token. */
     private function issue(User $member, string $scope = 'create'): string
     {
         return $this->tokens()->issue($member, new Grant($member->getID(), self::CLIENT, self::CLIENT . 'callback', $scope));
@@ -272,10 +280,12 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
         $service = new Tokens(new class ($real, $removeAfterFirstPage) implements RecordStore {
             private bool $removed = false;
 
+            /** Wraps the record store the service reads and writes through; the victim record is the member removed during the pass. */
             public function __construct(private readonly RecordStore $inner, private readonly string $victim)
             {
             }
 
+            /** Saves through the wrapped store; when the pass saves a later page of its progress, removes the victim member first. */
             public function save(string $collection, array $record): string|false
             {
                 $saved = $this->inner->save($collection, $record);
@@ -287,41 +297,49 @@ final class IndieAuthTokenIndexTest extends \Tests\IdnoTestCase
                 return $saved;
             }
 
+            /** Passes the call to the wrapped store. */
             public function findById(string $collection, string $id): ?array
             {
                 return $this->inner->findById($collection, $id);
             }
 
+            /** Passes the call to the wrapped store. */
             public function findByUuid(string $collection, string $uuid): ?array
             {
                 return $this->inner->findByUuid($collection, $uuid);
             }
 
+            /** Passes the call to the wrapped store. */
             public function findLatest(string $collection): ?array
             {
                 return $this->inner->findLatest($collection);
             }
 
+            /** Passes the call to the wrapped store. */
             public function find(string $collection, Criteria $criteria, int $limit, int $offset): array
             {
                 return $this->inner->find($collection, $criteria, $limit, $offset);
             }
 
+            /** Passes the call to the wrapped store. */
             public function count(string $collection, Criteria $criteria): int
             {
                 return $this->inner->count($collection, $criteria);
             }
 
+            /** Passes the call to the wrapped store. */
             public function delete(string $collection, string $id): bool
             {
                 return $this->inner->delete($collection, $id);
             }
 
+            /** Passes the call to the wrapped store. */
             public function claim(string $collection, string $id): bool
             {
                 return $this->inner->claim($collection, $id);
             }
 
+            /** Passes the call to the wrapped store. */
             public function deleteAll(string $collection): bool
             {
                 return $this->inner->deleteAll($collection);

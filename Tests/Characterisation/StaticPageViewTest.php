@@ -14,6 +14,10 @@ final class StaticPageViewTest extends PrivateSiteTestCase
 {
     protected const SHARED_SITE = true;
 
+    /**
+     * Seeds three members and five static pages (plain, forwarding, forwarding to a script address, members-only, owner-only), once for the
+     * class.
+     */
     protected function seedSharedSite(): void
     {
         $this->addUser('ada', 'correct-horse-battery-9', null, true);

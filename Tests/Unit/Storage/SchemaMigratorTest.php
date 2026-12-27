@@ -43,6 +43,9 @@ final class SchemaMigratorTest extends TestCase
 
     private ?string $directory = null;
 
+    /**
+     * Deletes the temporary folder, if the test made one.
+     */
     protected function tearDown(): void
     {
         if ($this->directory !== null) {
@@ -54,6 +57,12 @@ final class SchemaMigratorTest extends TestCase
         }
     }
 
+    /**
+     * Makes a SQLite connection with no tables, in memory or at the given file.
+     *
+     * @param string|null $path The database file; null for an in-memory database.
+     * @return Connection The connection.
+     */
     private static function emptyDatabase(?string $path = null): Connection
     {
         $params = $path === null ? ['driver' => 'pdo_sqlite', 'memory' => true] : ['driver' => 'pdo_sqlite', 'path' => $path];

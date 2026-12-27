@@ -11,6 +11,7 @@ namespace Tests\Characterisation;
  */
 abstract class AnnotationLayoutSiteCase extends PermalinkSiteCase
 {
+    /** Creates the shared site's posts and the annotations stored under the addresses of the other layouts. */
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();
@@ -70,11 +71,13 @@ abstract class AnnotationLayoutSiteCase extends PermalinkSiteCase
 
     protected static string $twelve = '';
 
+    /** The path (with a leading slash) of Bob's public note that holds the annotations. */
     protected function post(): string
     {
         return '/' . $this->seedPermalinkContent()['bob-public'];
     }
 
+    /** The slug of Bob's public note: the last part of its path. */
     protected function slug(): string
     {
         return basename($this->post());

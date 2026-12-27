@@ -72,6 +72,7 @@ abstract class RenderedSiteTestCase extends PrivateSiteTestCase
     /** @var array<string, string> the golden files this process has written, with what: a golden two looks share must be written the same */
     private static array $captured = [];
 
+    /** Forgets what was seeded for this class's shared sites and runs the parent's class tear down. */
     public static function tearDownAfterClass(): void
     {
         foreach (array_keys(self::$seeded) as $key) {
@@ -82,6 +83,7 @@ abstract class RenderedSiteTestCase extends PrivateSiteTestCase
         parent::tearDownAfterClass();
     }
 
+    /** Refuses to capture goldens when CI is set, and clears the differences and files recorded by the last test. */
     protected function setUp(): void
     {
         if (self::capturing() && getenv('CI') !== false && getenv('CI') !== '') {
@@ -96,7 +98,7 @@ abstract class RenderedSiteTestCase extends PrivateSiteTestCase
     /**
      * Writes the site's content and returns the pages' addresses (paths below the site's URL), by name.
      *
-     * @return array<string, string>
+     * @return array<string, string> The addresses of the seeded pages (paths below the site's URL), by name, and the seeded ids under `ids`.
      */
     protected function seedSite(): array
     {
@@ -242,7 +244,7 @@ abstract class RenderedSiteTestCase extends PrivateSiteTestCase
     /**
      * Fetches a page (as the person whose cookie it is, if any) and compares it with its golden file.
      *
-     * @param array<string, string> $headers
+     * @param array<string, string> $headers Extra request headers to send, by name.
      * @param \Closure|null         $prepare given the body before it is compared: for a page that draws the time of the request (and no other)
      */
     protected function page(string $golden, string $path, int $status = 200, string $contentType = 'text/html', ?string $cookie = null, array $headers = [], ?\Closure $prepare = null): ?SiteResponse
@@ -484,7 +486,7 @@ abstract class RenderedSiteTestCase extends PrivateSiteTestCase
     /**
      * Draws every mail of MAIL_CASES in the site (HTML and plain text, each inside its shell), as the mail adapter does.
      *
-     * @return array<string, array{html: string, text: string}>
+     * @return array<string, array{html: string, text: string}> The HTML and the plain text of each mail, by the name of its case.
      */
     protected function drawMails(): array
     {
@@ -560,6 +562,7 @@ abstract class RenderedSiteTestCase extends PrivateSiteTestCase
         $this->written[] = $file;
     }
 
+    /** The first line of the actual text that differs from the expected text, with both lines shown, or a note that the page ends early. */
     private static function firstDifference(string $expected, string $actual): string
     {
         $a = explode("\n", $expected);

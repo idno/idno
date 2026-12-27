@@ -18,24 +18,39 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         private static $publicKey;
 
+        /**
+         * Makes the key pair of the test actor and keeps its public half.
+         */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
             self::$publicKey = self::makeActorKey();
         }
 
+        /**
+         * Starts serving the test actor document, with its public key, for the handler to fetch.
+         */
         protected function setUp(): void
         {
             parent::setUp();
             $this->serveActor(self::$publicKey);
         }
 
+        /**
+         * Stops serving the test actor document.
+         */
         protected function tearDown(): void
         {
             $this->stopServingActor();
             parent::tearDown();
         }
 
+        /**
+         * The JSON body of an activity from the test actor.
+         *
+         * @param string $type The activity type to put in the body.
+         * @return string The encoded activity.
+         */
         private function activity($type = 'Accept')
         {
             return json_encode(['type' => $type, 'id' => 'http://203.0.113.10/activity/1', 'actor' => self::$actor, 'object' => '']);
@@ -43,6 +58,11 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         /**
          * The request headers of a delivery, signed over the named headers.
+         *
+         * @param string $body The request body, which the digest is computed from.
+         * @param array $names The names of the headers to cover, in order; (request-target) stands for the POST and the inbox path.
+         * @param int $age How many seconds old the Date header is.
+         * @return array The headers, keyed by lower case name, with the Signature header.
          */
         private function delivery($body, array $names, $age = 0)
         {

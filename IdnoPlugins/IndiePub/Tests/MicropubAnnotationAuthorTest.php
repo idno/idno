@@ -25,6 +25,7 @@ final class MicropubAnnotationAuthorTest extends \Tests\IdnoTestCase
 
     private ?\IdnoPlugins\Status\Status $post = null;
 
+    /** Creates the member who holds the token and the member who owns the post, and issues the holder a Micropub token. */
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -40,6 +41,7 @@ final class MicropubAnnotationAuthorTest extends \Tests\IdnoTestCase
         static::$token = Idno::container()->get(Tokens::class)->issue(static::$holder, new Grant((string) static::$holder->getID(), 'http://client.example.com/', 'http://client.example.com/callback', 'create'));
     }
 
+    /** Deletes the two members. */
     public static function tearDownAfterClass(): void
     {
         foreach ([static::$holder, static::$other] as $user) {
@@ -49,6 +51,7 @@ final class MicropubAnnotationAuthorTest extends \Tests\IdnoTestCase
         parent::tearDownAfterClass();
     }
 
+    /** Publishes a public post owned by the other member for the annotation to answer. */
     protected function setUp(): void
     {
         if (!Idno::site()->plugins()->get('IndiePub') || !Idno::site()->plugins()->get('Status')) {
@@ -62,17 +65,23 @@ final class MicropubAnnotationAuthorTest extends \Tests\IdnoTestCase
         $this->post = $post;
     }
 
+    /** Deletes the post. */
     protected function tearDown(): void
     {
         $this->post?->delete();
     }
 
+    /** Address of a member's profile page. */
     private function profile(User $user): string
     {
         return Idno::site()->config()->getURL() . 'profile/' . $user->handle;
     }
 
-    /** @return array<string, string> */
+    /**
+     * Micropub fields for a reply to the post, written by a named reader with the given profile address.
+     *
+     * @return array<string, string> The fields of the request, by name.
+     */
     private function reply(string $userUrl): array
     {
         return [
@@ -86,7 +95,11 @@ final class MicropubAnnotationAuthorTest extends \Tests\IdnoTestCase
         ];
     }
 
-    /** @return array{status: int, body: string} */
+    /**
+     * Sends a form-encoded request to the Micropub endpoint with the holder's token and returns the status and body.
+     *
+     * @return array{status: int, body: string} The HTTP status code and the body of the answer.
+     */
     private function ask(array $fields): array
     {
         $curl = curl_init(Idno::site()->config()->getURL() . 'micropub/endpoint');

@@ -7,8 +7,10 @@ namespace Tests\Unit\Mail;
 use Idno\Mail\MailDesign;
 use PHPUnit\Framework\TestCase;
 
+/** The mail palette: its text and button colors stay readable in the light and the dark look. */
 final class MailDesignTest extends TestCase
 {
+    /** The relative luminance (0 to 1) of a `#rrggbb` color, as WCAG defines it. */
     private static function luminance(string $hex): float
     {
         $channels = [];
@@ -20,6 +22,7 @@ final class MailDesignTest extends TestCase
         return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
     }
 
+    /** The WCAG contrast ratio between two `#rrggbb` colors. */
     private static function contrast(string $a, string $b): float
     {
         $la = self::luminance($a);
@@ -29,7 +32,9 @@ final class MailDesignTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{int}>
+     * The two looks of the mail.
+     *
+     * @return iterable<string, array{int}> Each look's name, then its index in the palette's color pairs (0 light, 1 dark).
      */
     public static function looks(): iterable
     {

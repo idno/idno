@@ -23,11 +23,17 @@ namespace Tests\Core {
         /// The site's debug setting, to restore after each test
         private $debug;
 
+        /**
+         * Keeps the site's debug setting, to put back after the test.
+         */
         protected function setUp(): void
         {
             $this->debug = \Idno\Core\Idno::site()->config()->debug;
         }
 
+        /**
+         * Puts the site's debug setting back.
+         */
         protected function tearDown(): void
         {
             \Idno\Core\Idno::site()->config()->debug = $this->debug;
@@ -55,6 +61,8 @@ namespace Tests\Core {
 
         /**
          * Whatever the debug setting, nothing from the exception may reach the page as HTML.
+         *
+         * @param string $page The drawn error page to check.
          */
         private function assertNothingIsPrintedAsHTML($page)
         {

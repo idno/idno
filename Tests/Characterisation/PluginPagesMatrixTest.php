@@ -63,11 +63,16 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
     /** The address of the second server, which serves the same site as a private one. */
     private string $privateUrl = '';
 
+    /** Adds no variables to the site's environment. */
     protected function siteEnvironment(): array
     {
         return [];
     }
 
+    /**
+     * Seeds the shared site with two members (an administrator and a member, with fixed ids, keys and an access token), a note and a static page,
+     * logs both in, and loads each address once so that no cell of the matrix writes.
+     */
     protected function seedSharedSite(): void
     {
         $seeded = $this->runInSite(str_replace(
@@ -167,6 +172,7 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
         }
     }
 
+    /** Forgets what the seeding of this class made. */
     public static function tearDownAfterClass(): void
     {
         unset(self::$cookies[static::class], self::$tokens[static::class], self::$seeded[static::class]);
@@ -178,7 +184,7 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
      * with the form token is asked as (only where it changes nothing), `bearer` whether Bob's access token is a caller. A cell never changes the shared site (the fingerprint is
      * compared afterwards).
      *
-     * @return array<string, array{body?: array<string, mixed>, token?: list<string>, bearer?: bool}>
+     * @return array<string, array{body?: array<string, mixed>, token?: list<string>, bearer?: bool}> the settings of each address, by its label
      */
     private function addresses(): array
     {
@@ -242,6 +248,7 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
         ];
     }
 
+    /** Encodes text as base64 with the URL-safe alphabet and no padding, as the quote stamp address carries it. */
     private static function b64(string $text): string
     {
         return rtrim(strtr(base64_encode($text), '+/', '-_'), '=');
@@ -266,7 +273,7 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
     /**
      * The cells: each with its `key`, `site` (`open` or `private`), `form`, `path` (the label) and `caller`.
      *
-     * @return list<array<string, string>>
+     * @return list<array<string, string>> every combination of address, method form and caller the matrix asks
      */
     protected function matrixCells(): array
     {
@@ -306,11 +313,13 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
         $this->runAnswerMatrix();
     }
 
+    /** The file that holds the matrix the answers are compared with. */
     protected static function matrixFixture(): string
     {
         return __DIR__ . '/fixtures/plugin-pages-matrix.txt';
     }
 
+    /** The first line of the matrix file, saying what it holds. */
     protected static function matrixHeading(): string
     {
         return '# Who is let into every page of the bundled plugins: the status, type and redirect each caller gets with each method (PluginPagesMatrixTest).';
@@ -358,7 +367,7 @@ final class PluginPagesMatrixTest extends PrivateSiteTestCase
      * the session id of the other member's session (a visitor's or a signed caller's answer may hold neither member's), and Bob's access token unless it
      * is Bob's own page or his own request.
      *
-     * @return list<string>
+     * @return list<string> what each secret found is called (an empty list when none leaked)
      */
     private function leaksIn(SiteResponse $r, string $caller): array
     {

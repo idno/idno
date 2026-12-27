@@ -19,6 +19,7 @@ final class PhotoFailedSaveTest extends \Tests\IdnoTestCase
     private mixed $previousPage = null;
     private string $temporary = '';
 
+    /** Signs in as an administrator, remembers the current page and writes a temporary PNG to upload. */
     protected function setUp(): void
     {
         $this->previousPage = Idno::site()->currentPage();
@@ -27,6 +28,7 @@ final class PhotoFailedSaveTest extends \Tests\IdnoTestCase
         file_put_contents($this->temporary, base64_decode(self::PNG));
     }
 
+    /** Restores the current page, deletes the temporary PNG and discards queued session messages. */
     protected function tearDown(): void
     {
         Idno::site()->setCurrentPage($this->previousPage ?: new \Idno\Legacy\BarePage());
@@ -36,6 +38,7 @@ final class PhotoFailedSaveTest extends \Tests\IdnoTestCase
         Idno::site()->session()->getAndFlushMessages();
     }
 
+    /** Counts the stored files (with a .file name) under the upload path. */
     private function files(): int
     {
         $files = 0;
@@ -46,6 +49,7 @@ final class PhotoFailedSaveTest extends \Tests\IdnoTestCase
         return $files;
     }
 
+    /** A new photo post, with the current page set to a form that uploads the temporary PNG with a title and public access. */
     private function newPhoto(): Photo
     {
         $page = new \Idno\Legacy\BarePage();

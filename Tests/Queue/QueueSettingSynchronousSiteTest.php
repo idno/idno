@@ -10,11 +10,13 @@ namespace Tests\Queue;
  */
 final class QueueSettingSynchronousSiteTest extends QueueSettingSiteTest
 {
+    /** Starts the site with the synchronous event queue. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_EVENT_QUEUE' => 'SynchronousQueue'];
     }
 
+    /** This site's queue is not the asynchronous one. */
     protected function expectsAsynchronousQueue(): bool
     {
         return false;

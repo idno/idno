@@ -64,6 +64,7 @@ final class ReferenceConversionTest extends TestCase
     /** @var array<string, mixed> settings the 1.x configuration holds besides the usual ones */
     private array $worldSettings = [];
 
+    /** Makes a temporary directory with an uploads folder and picks a free port (never the rig's) for the site's address. */
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-references-' . bin2hex(random_bytes(6));
@@ -79,6 +80,7 @@ final class ReferenceConversionTest extends TestCase
         $this->url = 'http://127.0.0.1:' . $port . '/';
     }
 
+    /** Stops the web server, drops the private databases and deletes the temporary directory. */
     protected function tearDown(): void
     {
         $this->server?->stop();
@@ -765,7 +767,10 @@ final class ReferenceConversionTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $boot more of the boot configuration
+     * A copier of the 1.x data that reads the uploaded files from the fake S3 bucket instead of the uploads folder.
+     *
+     * @param \Tests\Unit\Storage\Files\FakeS3 $bucket The fake bucket that holds the uploaded files.
+     * @param array<string, mixed> $boot More of the boot configuration, over the defaults of the bucket's address and region.
      */
     private function bucketCopier(\Tests\Unit\Storage\Files\FakeS3 $bucket, array $boot = []): LegacyDataCopier
     {
@@ -793,6 +798,7 @@ final class ReferenceConversionTest extends TestCase
         return $reports;
     }
 
+    /** The MySQL checksum of the table in the world's database, to show a run left it unchanged. */
     private function checksum(string $table): string
     {
         $row = $this->db()->fetchNumeric('checksum table ' . $table . ' extended');
@@ -826,6 +832,7 @@ final class ReferenceConversionTest extends TestCase
         return ReferenceWorld::build($this->otherFixture, $this->url, $uploads);
     }
 
+    /** The connection to the world's private database, building the world first if needed. */
     private function db(): Connection
     {
         $this->world();
@@ -884,7 +891,11 @@ final class ReferenceConversionTest extends TestCase
     /**
      * Every record of the site as the database holds it, and the settings, in a form two sites can be compared by.
      *
-     * @return array<string, mixed>
+     * @param ReferenceWorld $world The site whose records are read.
+     * @param Connection|null $connection The database to read; the world's own when null.
+     * @param list<string> $extraFiles Ids of files to include besides the world's own.
+     *
+     * @return array<string, mixed> The files, entities, settings and unresolved references, with the administrator's address swapped for a fixed name.
      */
     private function dump(ReferenceWorld $world, ?Connection $connection = null, array $extraFiles = []): array
     {
@@ -911,7 +922,7 @@ final class ReferenceConversionTest extends TestCase
     /**
      * The stored document of a record of the world, by name.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The decoded stored document.
      */
     private function document(string $name): array
     {
@@ -921,6 +932,7 @@ final class ReferenceConversionTest extends TestCase
         return json_decode($data, true, 512, JSON_THROW_ON_ERROR);
     }
 
+    /** The server's log text for a failure message, or an empty string when there is none. */
     private function log(): string
     {
         $file = $this->directory . '/server.log';
@@ -928,17 +940,20 @@ final class ReferenceConversionTest extends TestCase
         return is_file($file) ? "\nserver log:\n" . substr((string) file_get_contents($file), -2500) : '';
     }
 
+    /** A stable record id made from a name, the same each time it is asked. */
     private function idOf(string $name): string
     {
         return substr(md5('reference-world-' . $name), 0, 24);
     }
 
+    /** A message bus that keeps the queued events sent to it. */
     private function bus(): object
     {
         return new class implements MessageBusInterface {
             /** @var list<QueuedEvent> */
             public array $sent = [];
 
+            /** Keeps the message if it is a queued event and returns it in an envelope. */
             public function dispatch(object $message, array $stamps = []): Envelope
             {
                 if ($message instanceof QueuedEvent) {
@@ -969,7 +984,7 @@ final class ReferenceConversionTest extends TestCase
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, string> The environment variables for the web server and the console: the database, the site's address, the upload path and a few more.
      */
     private function environment(): array
     {
@@ -987,7 +1002,11 @@ final class ReferenceConversionTest extends TestCase
     }
 
     /**
-     * @return array{0: int, 1: string, 2: string}
+     * Runs `bin/console` with the arguments in a subprocess with the site's environment.
+     *
+     * @param string ...$arguments The command and its arguments.
+     *
+     * @return array{0: int, 1: string, 2: string} The exit code, the standard output and the standard error.
      */
     private function console(string ...$arguments): array
     {
@@ -1009,7 +1028,12 @@ final class ReferenceConversionTest extends TestCase
     }
 
     /**
-     * @return array{status: int, headers: array<string, string>, body: string}
+     * A GET request to the site's address for the path, as a browser asking for a page, with the session cookie when there is one.
+     *
+     * @param string $path The address below the site's URL.
+     * @param string|null $cookie The session cookie to send (`name=value`), or none.
+     *
+     * @return array{status: int, headers: array<string, string>, body: string} The status, the response headers by lower-case name and the body.
      */
     private function get(string $path, ?string $cookie = null): array
     {
@@ -1017,9 +1041,14 @@ final class ReferenceConversionTest extends TestCase
     }
 
     /**
-     * @param list<string> $headers
+     * Sends a request to the site with curl, without following redirects, and returns what came back.
      *
-     * @return array{status: int, headers: array<string, string>, body: string}
+     * @param string $method The HTTP method.
+     * @param string $path The address below the site's URL.
+     * @param list<string> $headers The request header lines, such as `Accept: text/html`.
+     * @param string|null $body The request body, or none.
+     *
+     * @return array{status: int, headers: array<string, string>, body: string} The status, the response headers by lower-case name and the body.
      */
     private function send(string $method, string $path, array $headers = [], ?string $body = null): array
     {
@@ -1069,7 +1098,9 @@ final class ReferenceConversionTest extends TestCase
     }
 
     /**
-     * @param array{headers: array<string, string>} $answer
+     * The session cookie (`name=value`) that the answer sets, or null if it sets none or deletes it.
+     *
+     * @param array{headers: array<string, string>} $answer A response as get() or send() gives it.
      */
     private function cookie(array $answer): ?string
     {
@@ -1079,7 +1110,11 @@ final class ReferenceConversionTest extends TestCase
     }
 
     /**
-     * @return array<string, string>
+     * The three signed token fields of the login form in the page, by name.
+     *
+     * @param string $html The body of the login page.
+     *
+     * @return array<string, string> The `__bTs`, `__bTk` and `__bTa` values by name; the test fails when the form is not found.
      */
     private function token(string $html): array
     {

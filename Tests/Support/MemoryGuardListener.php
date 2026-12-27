@@ -18,11 +18,17 @@ final class MemoryGuardListener implements TestListener
 {
     use TestListenerDefaultImplementation;
 
+    /**
+     * Tells the memory guard which suite has started.
+     */
     public function startTestSuite(TestSuite $suite): void
     {
         MemoryGuard::suiteStarted($suite->getName());
     }
 
+    /**
+     * Drops the parsed translation catalogues so they do not pile up over the run, and tells the memory guard the suite has ended.
+     */
     public function endTestSuite(TestSuite $suite): void
     {
         // parsed catalogues do not pile up over the run: a class that needs one reads it again

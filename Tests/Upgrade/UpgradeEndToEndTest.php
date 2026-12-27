@@ -79,6 +79,9 @@ final class UpgradeEndToEndTest extends TestCase
     /** @var array<string, string> the subprocesses' environment beyond environment()'s */
     private array $extraEnvironment = [];
 
+    /**
+     * Makes a temporary directory for the test's files and picks a free port for the test server's address.
+     */
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-upgrade-e2e-' . bin2hex(random_bytes(6));
@@ -87,6 +90,9 @@ final class UpgradeEndToEndTest extends TestCase
         $this->url = 'http://127.0.0.1:' . $port . '/';
     }
 
+    /**
+     * Stops the server, drops or closes the private database, and removes the temporary directory.
+     */
     protected function tearDown(): void
     {
         $this->stopServer();
@@ -343,6 +349,12 @@ final class UpgradeEndToEndTest extends TestCase
         $this->assertContains('legacy_entities', $this->tables());
     }
 
+    /**
+     * Checks that the upgrade is held up, not stopped, while the tables are in use: the console gives up with the reason, and a step says it and stores no error. It ends by committing the holder's transaction, which frees the tables.
+     *
+     * @param Connection $holder The connection that holds the 1.x tables open in a transaction.
+     * @param string $notice The message that says the tables are in use.
+     */
     private function holdUpTheRename(Connection $holder, string $notice): void
     {
 
@@ -379,7 +391,7 @@ final class UpgradeEndToEndTest extends TestCase
      * server's message) never reaches the page or the JSON: they show the one generic sentence; the
      * detail is in the log and in `idno:upgrade --status`.
      *
-     * @return iterable<string, array{string, string}>
+     * @return iterable<string, array{string, string}> Each case is a trigger statement that makes the copy fail, and the detail of the failure that must stay private.
      */
     public static function privateFailures(): iterable
     {
@@ -390,7 +402,12 @@ final class UpgradeEndToEndTest extends TestCase
     }
 
     /**
+     * The page and the JSON of a failed upgrade give only the generic sentence; the detail is logged and shown by the console.
+     *
      * @dataProvider privateFailures
+     *
+     * @param string $trigger The statement that makes the copy fail.
+     * @param string $detail The text of the failure that must stay out of the page and the JSON.
      */
     public function testAFailuresDetailIsNeverPublic(string $trigger, string $detail): void
     {
@@ -431,7 +448,7 @@ final class UpgradeEndToEndTest extends TestCase
      * message. On an empty database (the 1.x tables renamed, nothing else) and on a migrated one with
      * no progress row.
      *
-     * @return iterable<string, array{bool}>
+     * @return iterable<string, array{bool}> Each case is whether the new schema was migrated first.
      */
     public static function renamedWithoutRecord(): iterable
     {
@@ -441,6 +458,8 @@ final class UpgradeEndToEndTest extends TestCase
 
     /**
      * @dataProvider renamedWithoutRecord
+     *
+     * @param bool $migrated Whether the new schema is migrated before the site is asked.
      */
     public function testRenamedOneXTablesWithoutARecordStopEverything(bool $migrated): void
     {
@@ -829,7 +848,7 @@ final class UpgradeEndToEndTest extends TestCase
      * written), the visitor gets the legacy database error page, and a step answers 503 `working`.
      * On an empty database, a 1.x one, and one whose copy is in progress.
      *
-     * @return iterable<string, array{string}>
+     * @return iterable<string, array{string}> Each case is the kind of database: empty, 1.x or copying.
      */
     public static function notCurrentDatabases(): iterable
     {
@@ -840,6 +859,8 @@ final class UpgradeEndToEndTest extends TestCase
 
     /**
      * @dataProvider notCurrentDatabases
+     *
+     * @param string $kind The kind of database the site is on: empty, 1.x or copying.
      */
     public function testAConnectionRefusedOnceNeverBootsTheSiteOnADatabaseThatIsNotCurrent(string $kind): void
     {
@@ -1181,9 +1202,9 @@ final class UpgradeEndToEndTest extends TestCase
     /**
      * A 1.x database with a realistic site at the test server's URL and $many more small records.
      *
+     * @param int $many How many small records to add besides the site's own.
      * @param list<string> $plugins the plugins its stored configuration enables
-     *
-     * @return array{user: string, handle: string, post: string, body: string}
+     * @return array{user: string, handle: string, post: string, body: string} The ids and texts of the member and the post the fixture made.
      */
     private function oneXSite(int $many, array $plugins = ['Status', 'Text']): array
     {
@@ -1214,6 +1235,11 @@ final class UpgradeEndToEndTest extends TestCase
         }
     }
 
+    /**
+     * The private database's connection; the test must have made one.
+     *
+     * @return Connection The connection.
+     */
     private function db(): Connection
     {
         self::assertNotNull($this->connection);
@@ -1230,7 +1256,9 @@ final class UpgradeEndToEndTest extends TestCase
     }
 
     /**
-     * @return list<string>
+     * The names of the tables the private database has.
+     *
+     * @return list<string> The table names.
      */
     private function tables(): array
     {
@@ -1241,7 +1269,7 @@ final class UpgradeEndToEndTest extends TestCase
      * Every table of the private database with its row count (and CHECKSUM TABLE on MySQL), to tell
      * that nothing was written.
      *
-     * @return array<string, string>
+     * @return array<string, string> The count (and checksum) of each table, by table name.
      */
     private function snapshot(): array
     {
@@ -1258,7 +1286,8 @@ final class UpgradeEndToEndTest extends TestCase
     /**
      * CHECKSUM TABLE of every 1.x table.
      *
-     * @return array<string, string>
+     * @param bool $renamed Whether to read the tables as renamed to `legacy_<name>`.
+     * @return array<string, string> The checksum of each table, by table name.
      */
     private function checksums(bool $renamed = false): array
     {
@@ -1272,6 +1301,9 @@ final class UpgradeEndToEndTest extends TestCase
         return $sums;
     }
 
+    /**
+     * The copier of the 1.x data, on the private database.
+     */
     private function copier(): LegacyDataCopier
     {
         return new LegacyDataCopier($this->db(), new MySqlDialect(), new AttributeTypeMap(), new UpgradeLock($this->db()));
@@ -1279,10 +1311,11 @@ final class UpgradeEndToEndTest extends TestCase
 
     /**
      * The runner the site builds, on the private database, in this process.
-     */
-    /**
-     * @param list<string>|null $plugins       the enabled plugins (alwaysplugins), instead of the rig's configuration
-     * @param string|null       $pluginsRoot   the plugins directory, instead of IdnoPlugins/
+     *
+     * @param list<string>|null $plugins the enabled plugins (alwaysplugins), instead of the rig's configuration
+     * @param string|null $pluginsRoot the plugins directory, instead of IdnoPlugins/
+     * @param float $lockWait How many seconds the runner waits for the upgrade lock before giving up.
+     * @return UpgradeRunner The runner.
      */
     private function runner(?array $plugins = null, ?string $pluginsRoot = null, float $lockWait = 60.0): UpgradeRunner
     {
@@ -1337,6 +1370,9 @@ final class UpgradeEndToEndTest extends TestCase
         $this->fail('The upgrade did not finish in ' . self::MAX_STEPS . ' steps: ' . implode(', ', $statuses));
     }
 
+    /**
+     * Starts the built-in web server on the test's port and private database, through a router that passes the test's settings on to the rig's.
+     */
     private function startServer(): void
     {
         $root = dirname(__DIR__, 2);
@@ -1358,6 +1394,9 @@ final class UpgradeEndToEndTest extends TestCase
         }
     }
 
+    /**
+     * Stops the web server, if one is running.
+     */
     private function stopServer(): void
     {
         $this->server?->stop();
@@ -1369,7 +1408,7 @@ final class UpgradeEndToEndTest extends TestCase
      * test server's URL, a closed proxy for any outbound request, and PATH, with the test's own
      * hooks over them ($extraEnvironment). Nothing else is inherited.
      *
-     * @return array<string, string>
+     * @return array<string, string> The variables, by name.
      */
     private function environment(): array
     {
@@ -1385,9 +1424,13 @@ final class UpgradeEndToEndTest extends TestCase
     }
 
     /**
-     * @param list<string> $headers
+     * Sends a request to the test server and reads the answer.
      *
-     * @return array{status: int, headers: array<string, string>, body: string}
+     * @param string $method The HTTP method.
+     * @param string $path The path, with any query.
+     * @param list<string> $headers Request header lines, such as `Accept: text/html`.
+     * @param string|null $body The request body; none by default.
+     * @return array{status: int, headers: array<string, string>, body: string} The status, the headers by lower case name (the last of each name), and the body.
      */
     private function request(string $method, string $path, array $headers = [], ?string $body = null): array
     {
@@ -1400,7 +1443,10 @@ final class UpgradeEndToEndTest extends TestCase
     /**
      * $count identical requests sent at the same time.
      *
-     * @return list<array{status: int, headers: array<string, string>, body: string}>
+     * @param int $count How many requests to send.
+     * @param string $method The HTTP method.
+     * @param string $path The path, with any query.
+     * @return list<array{status: int, headers: array<string, string>, body: string}> The answer to each request, as `request()` gives it.
      */
     private function parallel(int $count, string $method, string $path): array
     {
@@ -1427,7 +1473,13 @@ final class UpgradeEndToEndTest extends TestCase
     }
 
     /**
-     * @param list<string> $headers
+     * A curl handle for a request to the test server, set to return the headers with the body and never follow a redirect or use a proxy.
+     *
+     * @param string $method The HTTP method.
+     * @param string $path The path, with any query.
+     * @param list<string> $headers Request header lines.
+     * @param string|null $body The request body, or null for none.
+     * @return \CurlHandle The handle, not yet run.
      */
     private function curl(string $method, string $path, array $headers, ?string $body): \CurlHandle
     {
@@ -1452,7 +1504,11 @@ final class UpgradeEndToEndTest extends TestCase
     }
 
     /**
-     * @return array{status: int, headers: array<string, string>, body: string}
+     * Reads a finished curl request into its status, headers and body.
+     *
+     * @param \CurlHandle $handle The handle that ran.
+     * @param string $raw What it returned: the headers, then the body.
+     * @return array{status: int, headers: array<string, string>, body: string} The status, the headers by lower case name (the last of each name), and the body.
      */
     private function answer(\CurlHandle $handle, string $raw): array
     {
@@ -1490,7 +1546,10 @@ final class UpgradeEndToEndTest extends TestCase
     }
 
     /**
-     * @param array{headers: array<string, string>} $answer
+     * The session cookie an answer sets, ignoring one that deletes the cookie.
+     *
+     * @param array{headers: array<string, string>} $answer An answer as `request()` gives it.
+     * @return string|null The cookie as `name=value`, or null when the answer sets none.
      */
     private function sessionCookie(array $answer): ?string
     {
@@ -1503,7 +1562,9 @@ final class UpgradeEndToEndTest extends TestCase
     /**
      * The CSRF token fields of the form in $html whose action ends with $action.
      *
-     * @return array<string, string>
+     * @param string $html The page.
+     * @param string $action The end of the form's action address.
+     * @return array<string, string> The three token fields, by name.
      */
     private function formToken(string $html, string $action): array
     {
@@ -1527,6 +1588,7 @@ final class UpgradeEndToEndTest extends TestCase
     /**
      * Runs bin/console with the arguments on the private database.
      *
+     * @param string ...$arguments The command and its arguments.
      * @return array{0: int, 1: string, 2: string} the exit code, stdout and stderr
      */
     private function console(string ...$arguments): array
@@ -1550,6 +1612,8 @@ final class UpgradeEndToEndTest extends TestCase
 
     /**
      * The end of the server's log, for failure messages.
+     *
+     * @return string The last part of the log, headed by a label.
      */
     private function log(): string
     {
@@ -1558,6 +1622,11 @@ final class UpgradeEndToEndTest extends TestCase
         return "\nserver log:\n" . substr($log, -4000);
     }
 
+    /**
+     * Finds a port nothing is listening on, never the rig's.
+     *
+     * @return int The port.
+     */
     private static function freePort(): int
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0');

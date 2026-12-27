@@ -9,17 +9,25 @@ namespace IdnoPlugins\Moderation\Tests;
  */
 final class MailTest extends ModerationSiteTestCase
 {
-    /** @return list<array<string, mixed>> the mail to an address since the last call */
+    /**
+     * The mail sent to one address since the last call.
+     *
+     * @param string $address The recipient's address
+     *
+     * @return list<array<string, mixed>> The mail to that address, each as the mail catcher recorded it
+     */
     private function mailTo(string $address): array
     {
         return array_values(array_filter($this->mail(), fn (array $m): bool => ($m['to'][0]['address'] ?? '') === $address));
     }
 
+    /** The current revision of a case, which an action must send back to show what it saw. */
     private function revision(string $case): string
     {
         return (string) $this->inPlugin('return $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($case) . ')->revision;');
     }
 
+    /** The administrator acts on a case, with the revision the case has now. */
     private function act(string $case, string $action): void
     {
         $this->submit('admin1', 'admin/moderation/case/' . $case, 'admin/moderation/case/' . $case . '/action', ['action' => $action, 'revision' => $this->revision($case)]);

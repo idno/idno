@@ -37,6 +37,7 @@ trait MailTestSupport
     /** @var array<string, string|false> */
     private array $mailSavedEnvironment = [];
 
+    /** Destroys the test certificate authority. */
     public static function tearDownAfterClass(): void
     {
         self::$pki?->destroy();
@@ -44,11 +45,15 @@ trait MailTestSupport
         parent::tearDownAfterClass();
     }
 
+    /** The test certificate authority, made on first use. */
     protected static function pki(): TestPki
     {
         return self::$pki ??= TestPki::create();
     }
 
+    /**
+     * Saves the mail settings the tests change, sends PHP's error log to a temporary file, and gives the site a sender, a title and no SMTP server.
+     */
     protected function mailSetUp(): void
     {
         $this->mailErrorLog = (string) tempnam(sys_get_temp_dir(), 'idno-mail-log');
@@ -66,6 +71,9 @@ trait MailTestSupport
         TestMailTransportFactory::forget();
     }
 
+    /**
+     * Stops the scripted mail server, and puts back the environment variables, mail settings, mailer and error log that mailSetUp() and the test changed.
+     */
     protected function mailTearDown(): void
     {
         $this->smtp?->stop();
@@ -97,7 +105,7 @@ trait MailTestSupport
     /**
      * The stored mail settings, as an admin leaves them.
      *
-     * @param array<string, mixed> $settings
+     * @param array<string, mixed> $settings the settings to store, by name
      */
     protected function mailSettings(array $settings): void
     {
@@ -122,6 +130,7 @@ trait MailTestSupport
         return $this->smtp;
     }
 
+    /** Sets an environment variable (null removes it) for the process, remembering its earlier value to put back in mailTearDown(). */
     protected function mailEnvironment(string $name, ?string $value): void
     {
         $this->mailSavedEnvironment[$name] ??= isset($_SERVER[$name]) ? (string) $_SERVER[$name] : (getenv($name) === false ? false : (string) getenv($name));
@@ -134,6 +143,7 @@ trait MailTestSupport
         }
     }
 
+    /** What PHP has written to its error log since mailSetUp(). */
     protected function mailErrorLogContents(): string
     {
         return (string) file_get_contents($this->mailErrorLog);

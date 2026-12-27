@@ -22,11 +22,13 @@ final class FeedRecordTest extends TestCase
 
     private static $validator;
 
+    /** Makes the validator that reads the plugin's lexicons and the test fixtures. */
     public static function setUpBeforeClass(): void
     {
         self::$validator = new LexiconValidator([self::LEXICONS, self::FIXTURES]);
     }
 
+    /** Checks that the record has no problems under the lexicon validator, printing the record when it has. */
     private function assertValid(array $record): void
     {
         $this->assertSame([], self::$validator->validateRecord($record), json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));

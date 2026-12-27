@@ -12,6 +12,11 @@ namespace Tests\Queue;
  */
 final class WebmentionQueuedTest extends AsyncSiteTestCase
 {
+    /**
+     * Has the site fetch its webmention sources through the test stand-in address.
+     *
+     * @return array<string, string> Environment variables for the site, by name.
+     */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_REMOTE_STAND_IN' => '93.184.216.34:80'];
@@ -32,6 +37,11 @@ final class WebmentionQueuedTest extends AsyncSiteTestCase
         return [$permalink, $sink, (string) $id];
     }
 
+    /**
+     * Stores a source page that replies to the target and sends a webmention for it.
+     *
+     * @return int The status the webmention endpoint answered with (202 when it took the mention).
+     */
     private function mention(string $name, string $target, string $words = 'A reply.', int $status = 200): int
     {
         $html = '<!doctype html><html><body><div class="h-entry"><a class="u-url" href="http://93.184.216.34/' . $name . '">permalink</a><div class="p-author h-card"><a class="p-name u-url" href="https://remote.example/">Remote</a></div>'

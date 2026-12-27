@@ -34,6 +34,9 @@ final class ConsoleTest extends TestCase
         'version',
     ];
 
+    /**
+     * Builds the console application on the site's kernel.
+     */
     private function application(): Application
     {
         $kernel = Idno::container()->get('kernel');
@@ -43,8 +46,12 @@ final class ConsoleTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $env
-     * @return array{0: int, 1: string, 2: string}
+     * Runs a script in a new PHP process, pointed at the rig's site, and waits for it.
+     *
+     * @param string $script A path from the repository's root, or an absolute path
+     * @param array<string, string> $env More environment variables for the process, which win over the defaults
+     *
+     * @return array{0: int, 1: string, 2: string} The exit code, what the script wrote to its output and what it wrote to its error output
      */
     private function cli(string $script, array $args = [], array $env = []): array
     {

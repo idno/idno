@@ -8,20 +8,25 @@ use Idno\Http\TrustedProxies;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
+/** How the site decides a request is secure and which proxies it trusts, from the `trusted_proxies` setting. */
 final class TrustedProxiesTest extends TestCase
 {
+    /** Starts each test with no trusted proxies configured. */
     protected function setUp(): void
     {
         TrustedProxies::apply([]);
     }
 
+    /** Clears the trusted proxies that the test set. */
     protected function tearDown(): void
     {
         Request::setTrustedProxies([], 0);
     }
 
     /**
-     * @param array<string, string> $server
+     * Builds a request from this client address (203.0.113.9 unless the server values name another) with these server values.
+     *
+     * @param array<string, string> $server The `$_SERVER`-style values of the request, such as HTTPS, SERVER_PORT or HTTP_X_FORWARDED_PROTO.
      */
     private static function request(array $server): Request
     {
@@ -29,7 +34,7 @@ final class TrustedProxiesTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{array<string, string>, bool}>
+     * @return iterable<string, array{array<string, string>, bool}> Server values of a request, named for what is odd about them, and whether the request counts as secure.
      */
     public static function todaysRule(): iterable
     {
@@ -45,9 +50,11 @@ final class TrustedProxiesTest extends TestCase
     }
 
     /**
+     * Checks that with no setting a request is secure by the rule the site always used.
+     *
      * @dataProvider todaysRule
      *
-     * @param array<string, string> $server
+     * @param array<string, string> $server The server values of the request.
      */
     public function testWithoutTheSettingTodaysRuleStands(array $server, bool $secure): void
     {
@@ -98,7 +105,7 @@ final class TrustedProxiesTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * @return iterable<string, array{string}> Entries of `trusted_proxies` that are refused, named for why.
      */
     public static function badEntries(): iterable
     {
@@ -108,6 +115,8 @@ final class TrustedProxiesTest extends TestCase
     }
 
     /**
+     * Checks that a bad entry is refused with an error that names the setting and the entry.
+     *
      * @dataProvider badEntries
      */
     public function testABadEntryIsRefusedNamingTheSetting(string $entry): void

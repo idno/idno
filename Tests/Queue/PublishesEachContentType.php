@@ -16,7 +16,9 @@ use Tests\Acceptance\Browser;
 trait PublishesEachContentType
 {
     /**
-     * @return array<string, array{string}>
+     * Cases of content types: one for each key of `specs()`.
+     *
+     * @return array<string, array{string}> the type's name, twice
      */
     public static function contentTypes(): array
     {
@@ -27,7 +29,7 @@ trait PublishesEachContentType
      * Where each type is composed, the entity class it makes, whether a save of it can be a draft, and whether
      * an edit of it sends mentions (a check-in sends only when it is new).
      *
-     * @return array<string, array{page: string, class: class-string, draft: bool, editSends: bool, upload: ?array{field: string, name: string, type: string, bytes: string}, fields: \Closure(string): array<string, string>}>
+     * @return array<string, array{page: string, class: class-string, draft: bool, editSends: bool, upload: ?array{field: string, name: string, type: string, bytes: string}, fields: \Closure(string): array<string, string>}> for each type: the form's page, the entity class, whether a draft can be saved, whether an edit sends mentions, the file to upload if any, and the form's fields for a link
      */
     private static function specs(): array
     {
@@ -70,7 +72,9 @@ trait PublishesEachContentType
     }
 
     /**
-     * @param array<string, string> $extra
+     * Posts an edit of the post with the id, whose text links to $link; returns the response.
+     *
+     * @param array<string, string> $extra fields added to (or replacing) the form's
      */
     private function postEdit(string $type, string $cookie, string $id, string $link, array $extra = []): \Tests\Characterisation\SiteResponse
     {
@@ -80,7 +84,12 @@ trait PublishesEachContentType
     }
 
     /**
-     * @param array<string, string> $extra
+     * Open the form of a type as the member and submit it with the type's fields, including the upload when it has one.
+     *
+     * @param string $page the address of the form
+     * @param string $action the address the form is posted to
+     * @param array<string, string> $extra fields added to (or replacing) the form's
+     * @param bool $edit true for an edit of an existing post, false for a new one
      */
     private function postForm(string $type, string $page, string $action, string $cookie, string $link, array $extra, bool $edit = false): \Tests\Characterisation\SiteResponse
     {

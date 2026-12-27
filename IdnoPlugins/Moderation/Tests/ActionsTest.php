@@ -39,11 +39,13 @@ final class ActionsTest extends ModerationSiteTestCase
         );
     }
 
+    /** The fields of a case as stored now: its status, outcome, whether its content is removed, its notes and its revision. */
     private function case(string $caseId): array
     {
         return (array) $this->inPlugin('$k = $c(\IdnoPlugins\Moderation\Service\Records::class)->load(' . $this->literal($caseId) . '); return ["status" => $k->status, "outcome" => $k->outcome, "removed" => (bool) $k->content_removed, "notes" => $k->notes, "revision" => $k->revision];');
     }
 
+    /** The moderation status of a post ("" when it is neither hidden nor removed). */
     private function postStatus(string $postId): string
     {
         return (string) $this->inPlugin('return \Idno\Common\Entity::getByID(' . $this->literal($postId) . ')->getModerationStatus();');

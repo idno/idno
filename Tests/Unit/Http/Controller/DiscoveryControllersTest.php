@@ -32,9 +32,11 @@ final class DiscoveryControllersTest extends TestCase
     }
 
     /**
+     * A page of the discovery controllers is served at the paths declared for it, only to GET, HEAD and OPTIONS, with the declared page name and the declared setting for whether it is reachable on a private site.
+     *
      * @dataProvider endpoints
      *
-     * @param list<string> $paths
+     * @param list<string> $paths the route paths the action is declared with
      */
     public function testWhatTheControllerDeclares(string $controller, string $action, array $paths, string $name, bool $public): void
     {

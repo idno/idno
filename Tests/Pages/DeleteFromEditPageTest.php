@@ -18,6 +18,7 @@ final class DeleteFromEditPageTest extends PrivateSiteTestCase
     private string $bob = '';
     private string $carol = '';
 
+    /** Registers Bob (the first member, so an administrator), adds Carol and signs her in. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -26,7 +27,11 @@ final class DeleteFromEditPageTest extends PrivateSiteTestCase
         $this->carol = $this->loginCookie('carol', 'correct-horse-battery-9');
     }
 
-    /** @return array{0: string, 1: string} the post's id and the address of its edit page */
+    /**
+     * Creates a status post as Bob with the body, as a draft or published, and finds it in the database.
+     *
+     * @return array{0: string, 1: string} the post's id and the address of its edit page
+     */
     private function post(string $body, bool $draft): array
     {
         $form = $this->site()->request('GET', 'status/edit?body=x', ['Cookie' => $this->bob]);
@@ -38,6 +43,7 @@ final class DeleteFromEditPageTest extends PrivateSiteTestCase
         return [$id, 'status/edit/' . $id];
     }
 
+    /** Whether a post with the id still exists, whatever its access. */
     private function exists(string $id): bool
     {
         return (bool) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); return \Idno\Common\Entity::getByID(' . $this->literal($id) . ') !== false;');
@@ -46,7 +52,7 @@ final class DeleteFromEditPageTest extends PrivateSiteTestCase
     /**
      * Submits the delete form the edit page carries, as the browser does after the confirmation.
      *
-     * @return \Tests\Characterisation\SiteResponse
+     * @return \Tests\Characterisation\SiteResponse The site's answer to the delete form.
      */
     private function deleteFromTheEditPage(string $id, string $edit)
     {

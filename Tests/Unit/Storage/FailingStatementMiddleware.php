@@ -66,6 +66,7 @@ final class FailingStatementMiddleware implements Middleware
         $this->hook = $hook;
     }
 
+    /** Stops failing statements: the pattern is cleared. */
     public function disarm(): void
     {
         $this->pattern = null;
@@ -96,30 +97,36 @@ final class FailingStatementMiddleware implements Middleware
         };
     }
 
+    /** Wraps the driver so that every connection checks each statement (and BEGIN and COMMIT) against the middleware before running it. */
     public function wrap(Driver $driver): Driver
     {
         $middleware = $this;
 
         return new class ($driver, $middleware) extends AbstractDriverMiddleware {
+            /** Keeps the driver and the middleware that checks statements. */
             public function __construct(Driver $driver, private readonly FailingStatementMiddleware $middleware)
             {
                 parent::__construct($driver);
             }
 
+            /** Connects, and returns a connection that checks each statement against the middleware. */
             public function connect(#[\SensitiveParameter] array $params): DriverConnection
             {
                 return new class (parent::connect($params), $this->middleware) extends AbstractConnectionMiddleware {
+                    /** Keeps the connection and the middleware that checks statements. */
                     public function __construct(DriverConnection $connection, private readonly FailingStatementMiddleware $middleware)
                     {
                         parent::__construct($connection);
                     }
 
+                    /** Checks BEGIN against the middleware, then begins the transaction. */
                     public function beginTransaction(): void
                     {
                         $this->middleware->check('BEGIN');
                         parent::beginTransaction();
                     }
 
+                    /** Checks COMMIT against the middleware; when it fails, rolls the transaction back and rethrows, otherwise commits. */
                     public function commit(): void
                     {
                         try {
@@ -133,6 +140,7 @@ final class FailingStatementMiddleware implements Middleware
                         parent::commit();
                     }
 
+                    /** Checks the SQL against the middleware, then prepares the statement. */
                     public function prepare(string $sql): Statement
                     {
                         $this->middleware->check($sql);
@@ -140,6 +148,7 @@ final class FailingStatementMiddleware implements Middleware
                         return parent::prepare($sql);
                     }
 
+                    /** Checks the SQL against the middleware, then runs the query. */
                     public function query(string $sql): Result
                     {
                         $this->middleware->check($sql);
@@ -147,6 +156,7 @@ final class FailingStatementMiddleware implements Middleware
                         return parent::query($sql);
                     }
 
+                    /** Checks the SQL against the middleware, then executes the statement. */
                     public function exec(string $sql): int|string
                     {
                         $this->middleware->check($sql);

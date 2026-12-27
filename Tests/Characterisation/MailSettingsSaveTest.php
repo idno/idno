@@ -18,17 +18,20 @@ final class MailSettingsSaveTest extends PermalinkSiteCase
 {
     private const MAIL_PASSWORD = 'not-a-real-password';
 
+    /** Says the site needs no posts of Bob's content types, so it is seeded faster. */
     protected function seedsOwnedPosts(): bool
     {
         return false;
     }
 
+    /** Empties the log of mails the test transport recorded. */
     protected function setUp(): void
     {
         parent::setUp();
         RecordingMailTransport::drain();
     }
 
+    /** Empties the recorded mail log again and runs the parent's tear down. */
     protected function tearDown(): void
     {
         try {
@@ -39,6 +42,7 @@ final class MailSettingsSaveTest extends PermalinkSiteCase
         }
     }
 
+    /** Stores made-up SMTP settings (with the test password) in the site's configuration for the test to start from. */
     private function seedMail(): void
     {
         $settings = [

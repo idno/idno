@@ -125,7 +125,8 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
      * The worker's scope is the path of the site's address: `/blog/` for a site in a subdirectory, the path as written when it has no
      * trailing slash, and `/` for a site at the root. The golden pages draw one address only, so the exact lines are asserted here.
      *
-     * @return array<string, array{string, string, string}>
+     * @return array<string, array{string, string, string}> The site's address, the line the page is expected to register the worker with and
+     *         the scope it is expected to hold, by the kind of address
      */
     public static function serviceWorkerScopes(): array
     {
@@ -140,6 +141,8 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
     }
 
     /**
+     * Asserts that the service worker is registered with the path of the site's address as its scope.
+     *
      * @dataProvider serviceWorkerScopes
      */
     public function testTheServiceWorkerScopeIsThePathOfTheSite(string $url, string $register, string $scope): void
@@ -632,6 +635,9 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
         $this->assertStringNotContainsString('<script', $drawn);
     }
 
+    /**
+     * Asserts that the HTML of a member card made from hostile values opens no script element and has no `src` or `href` that runs a script.
+     */
     private function assertHostileCardIsInert(string $html): void
     {
         $dom = new \DOMDocument();
@@ -1083,8 +1089,11 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
      * Draws a mail in the site, as the mail adapter does: the HTML part and the plain text, each in its shell. The site has no
      * request (the queue worker has none either).
      *
-     * @param  array<string, mixed> $vars
-     * @return array{html: string, text: string, subject: string}
+     * @param string $template The name of the mail template
+     * @param array<string, mixed> $vars The variables the template is drawn with; they are passed to the site as JSON
+     * @param string $title The site's title for the mail
+     *
+     * @return array{html: string, text: string, subject: string} The HTML part, the plain text part and the subject the site made
      */
     private function drawMailInSite(string $template, array $vars, string $title = 'Fixture Site'): array
     {
@@ -1694,6 +1703,9 @@ final class TemplateEscapingTest extends RenderedSiteTestCase
         PHP));
     }
 
+    /**
+     * Gives the code that makes the site think it is serving a GET of the address: the request URI, the current page and a request on the stack.
+     */
     private function pageCode(string $uri): string
     {
         $uri = $this->literal($uri);

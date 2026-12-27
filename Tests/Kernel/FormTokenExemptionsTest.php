@@ -7,29 +7,35 @@ namespace Tests\Kernel;
 use Idno\Http\Page\SitePage;
 use PHPUnit\Framework\TestCase;
 
+/** A controller whose class says it takes requests without the form token, with routed actions and one method that is not an action. */
 #[SitePage('Fixture\ExemptionsClass', methods: ['GET', 'POST'], formTokenReplacedBy: 'a class-wide reason')]
 final class FormTokenExemptionsClassController
 {
+    /** An action that takes the class's exemption. */
     #[\Symfony\Component\Routing\Attribute\Route('/a')]
     public function first(): void
     {
     }
 
+    /** An action whose own page attribute replaces the class's. */
     #[\Symfony\Component\Routing\Attribute\Route('/b')]
     #[SitePage('Fixture\ExemptionsOther')]
     public function second(): void
     {
     }
 
+    /** A public method with no route, which takes no exemption. */
     public function notAnAction(): void
     {
     }
 }
 
+/** An invokable controller whose class-level route takes the class's exemption. */
 #[SitePage('Fixture\ExemptionsInvokable', methods: ['GET', 'POST'], formTokenReplacedBy: 'an invokable controller')]
 #[\Symfony\Component\Routing\Attribute\Route('/invokable')]
 final class FormTokenExemptionsInvokableController
 {
+    /** The action of the invokable controller. */
     public function __invoke(): void
     {
     }
@@ -39,6 +45,7 @@ final class FormTokenExemptionsInvokableController
 #[SitePage('Fixture\ExemptionsUnrouted', methods: ['GET', 'POST'], formTokenReplacedBy: 'a page with no route')]
 final class FormTokenExemptionsUnroutedController
 {
+    /** The only method of a page no route reaches. */
     public function show(): void
     {
     }
@@ -119,7 +126,9 @@ final class FormTokenExemptionsTest extends TestCase
      * The exempt actions of a class: a method with a `#[SitePage]` of its own that says so; the class's, for each method that is an action (it carries a
      * route), else for the invokable controller of a class-level route (`__invoke`), else, for a page no route reaches, for the class as a whole (`Class::*`).
      *
-     * @return array<string, string>
+     * @param class-string $class The controller class to read.
+     *
+     * @return array<string, string> Each exempt action as `Class::method` (or `Class::*`), with the reason it gives.
      */
     public static function exemptionsOf(string $class): array
     {
@@ -150,10 +159,10 @@ final class FormTokenExemptionsTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $found
-     * @param array<string, string> $listed
+     * @param array<string, string> $found  The exemptions the code has, as `Class::method` with the reason.
+     * @param array<string, string> $listed The exemptions the list file holds, in the same form.
      *
-     * @return list<string> what differs
+     * @return list<string> One sentence for each action that is unlisted, listed without being exempt, or given a different reason.
      */
     private static function differences(array $found, array $listed): array
     {
@@ -175,7 +184,7 @@ final class FormTokenExemptionsTest extends TestCase
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, string> The exemptions the list file holds, as `Class::method` with the reason.
      */
     private static function listed(): array
     {

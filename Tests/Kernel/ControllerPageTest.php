@@ -39,6 +39,9 @@ final class ControllerPageTest extends TestCase
 
     private ?\Closure $readyListener = null;
 
+    /**
+     * Remembers the current page, request address, template type and the two settings the tests change.
+     */
     protected function setUp(): void
     {
         $site = Idno::site();
@@ -49,6 +52,9 @@ final class ControllerPageTest extends TestCase
         $this->previousType = (string) $site->template()->getTemplateType();
     }
 
+    /**
+     * Stops the page/ready listener and puts back what setUp() remembered.
+     */
     protected function tearDown(): void
     {
         if ($this->readyListener !== null) {
@@ -67,6 +73,9 @@ final class ControllerPageTest extends TestCase
         }
     }
 
+    /**
+     * Starts counting `page/ready` events in `$ready`.
+     */
     private function listenForReady(): void
     {
         $this->ready = 0;
@@ -76,6 +85,16 @@ final class ControllerPageTest extends TestCase
         Idno::site()->events()->addListener('page/ready', $this->readyListener);
     }
 
+    /**
+     * Makes a controller page for a request built from the arguments.
+     *
+     * @param string $uri The request's address.
+     * @param string $method The request method.
+     * @param array $parameters Query or form parameters of the request.
+     * @param array $server Server variables of the request (headers appear as `HTTP_*`).
+     * @param SitePage|null $site The site page the context names; the home page when null.
+     * @return ControllerPage The page.
+     */
     private function page(string $uri = '/', string $method = 'GET', array $parameters = [], array $server = [], ?SitePage $site = null): ControllerPage
     {
         $request = Request::create($uri, $method, $parameters, [], [], $server);
@@ -291,6 +310,8 @@ final class ControllerPageTest extends TestCase
     }
 
     /**
+     * A page never answers 304 when it has no modification time to compare with the one the client sent.
+     *
      * @dataProvider timesThatAreNoDate
      */
     public function testTheGatekeeperNeverAsksWithoutADate(mixed $timestamp): void
@@ -304,7 +325,7 @@ final class ControllerPageTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: mixed}>
+     * @return array<string, array{0: mixed}> Values that are not a usable modification time: null, empty, zero, negative and text.
      */
     public static function timesThatAreNoDate(): array
     {
@@ -743,14 +764,23 @@ final class ControllerPageTest extends TestCase
 
 }
 
+/**
+ * A page class registered as an account route in the tests.
+ */
 final class ControllerPageRegisteredFixture extends \Idno\Common\Page
 {
 }
 
+/**
+ * A page class registered as an admin route in the tests.
+ */
 final class ControllerPageRegisteredAdminFixture extends \Idno\Common\Page
 {
 }
 
+/**
+ * A page class registered as a public route in the tests.
+ */
 final class ControllerPagePublicFixture extends \Idno\Common\Page
 {
 }

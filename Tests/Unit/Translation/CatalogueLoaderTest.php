@@ -8,6 +8,10 @@ use Idno\Translation\CatalogueLoader;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
+/**
+ * Reading translation catalogues from `.po` and `.mo` files: the order in which a locale is looked up, regional fallbacks, plural forms,
+ * review state, hostile or broken files, and how many parsed catalogues are kept.
+ */
 final class CatalogueLoaderTest extends TestCase
 {
     private const FIXTURES = __DIR__ . '/fixtures';
@@ -15,6 +19,7 @@ final class CatalogueLoaderTest extends TestCase
     /** @var list<string> */
     private array $temporary = [];
 
+    /** Deletes the copies of the fixtures and forgets the catalogues the loader kept. */
     protected function tearDown(): void
     {
         foreach ($this->temporary as $directory) {
@@ -24,6 +29,11 @@ final class CatalogueLoaderTest extends TestCase
         CatalogueLoader::forget();
     }
 
+    /**
+     * Delete a file, or a folder and everything in it.
+     *
+     * @param string $path the file or folder to delete
+     */
     private static function remove(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {
@@ -58,16 +68,28 @@ final class CatalogueLoaderTest extends TestCase
     }
 
     /**
-     * @return array{CatalogueLoader, \ArrayObject<int, array{string, string}>}
+     * A loader that logs to a list the test can read.
+     *
+     * @return array{CatalogueLoader, \ArrayObject<int, array{string, string}>} the loader and the list of what it logged, as level and message
      */
     private static function loader(): array
     {
         $log = new \ArrayObject();
         $logger = new class ($log) extends AbstractLogger {
+            /**
+             * Records every line logged, as the level and the message.
+             *
+             * @param \ArrayObject<int, array{string, string}> $log the list the lines are added to
+             */
             public function __construct(private readonly \ArrayObject $log)
             {
             }
 
+            /**
+             * Records the line.
+             *
+             * @param mixed $level the level the line was logged at
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->log[] = [(string) $level, (string) $message];
@@ -77,7 +99,10 @@ final class CatalogueLoaderTest extends TestCase
         return [new CatalogueLoader($logger), $log];
     }
 
-    /** Catches: a process that reads many languages in turn (mails, address lookups) keeping every parsed catalogue in memory for its life, while an evicted catalogue still reads back right. */
+    /**
+     * Catches: a process that reads many languages in turn (mails, address lookups) keeping every parsed catalogue in memory for its life,
+     * while an evicted catalogue still reads back right.
+     */
     public function testReadingManyLocalesInTurnKeepsABoundedNumberOfParsedCatalogues(): void
     {
         $directory = $this->copyOf('regional');
@@ -98,7 +123,10 @@ final class CatalogueLoaderTest extends TestCase
         $this->assertSame(1, CatalogueLoader::retained());
     }
 
-    /** Catches: the language list showing a reviewed language as machine translated (or the reverse), because the mark was read from the wrong place or a language fell back to another's. */
+    /**
+     * Catches: the language list showing a reviewed language as machine translated (or the reverse), because the mark was read from the wrong
+     * place or a language fell back to another's.
+     */
     public function testTheReviewStateIsTheHeadersAndAnEntryCannotFakeIt(): void
     {
         $directory = $this->copyOf('regional');
@@ -239,7 +267,10 @@ final class CatalogueLoaderTest extends TestCase
         $this->assertArrayHasKey("%d file\0%d files", $plurals);
     }
 
-    /** Catches: a reader in Taiwan, Hong Kong or Macau, or one who asked for the Traditional script, shown a Simplified catalogue they did not ask for; and a site's own Traditional catalogue refused. */
+    /**
+     * Catches: a reader in Taiwan, Hong Kong or Macau, or one who asked for the Traditional script, shown a Simplified catalogue they did not
+     * ask for; and a site's own Traditional catalogue refused.
+     */
     public function testATraditionalChineseReaderIsNotGivenSimplified(): void
     {
         $directory = sys_get_temp_dir() . '/idno-catalogue-' . bin2hex(random_bytes(6));
@@ -275,7 +306,10 @@ final class CatalogueLoaderTest extends TestCase
         $this->assertSame(['de_DE', 'fr_FR'], (new CatalogueLoader())->locales($directory, 'test'));
     }
 
-    /** Catches: a plural row of a compiled catalogue shown as "singular|plural" text; a row the loader cannot tell from a singular one is left out. */
+    /**
+     * Catches: a plural row of a compiled catalogue shown as "singular|plural" text; a row the loader cannot tell from a singular one is left
+     * out.
+     */
     public function testAMoFilePluralRowIsLeftOut(): void
     {
         [$loader, $log] = self::loader();

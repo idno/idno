@@ -19,6 +19,7 @@ final class WritePermissionTest extends PrivateSiteTestCase
 
     private const PATH = '/_test/site-page/write';
 
+    /** Adds `bob`, who may write, and `rae`, who is read only. */
     protected function seedSharedSite(): void
     {
         $this->addUser('bob');

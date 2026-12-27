@@ -15,16 +15,19 @@ final class AnnotationDeleteTest extends PermalinkSiteCase
     /** Bob's note with a reply, a like, a mention and a share (`PermalinkSiteCase`). */
     private const NOTE_ID = '0000000000004000800000000000006b';
 
+    /** The path of Bob's annotated note, with a leading slash. */
     private function note(): string
     {
         return '/' . $this->seedPermalinkContent()['bob-annotated'];
     }
 
+    /** The address the note's annotation of the given name is stored under (the name is hashed into the key). */
     private function keyOf(string $name): string
     {
         return $this->baseUrl() . ltrim($this->note(), '/') . '/annotations/' . md5($name);
     }
 
+    /** The path that deletes the annotation with the given permalink, in the form where the permalink is a query value. */
     private function byPermalink(string $permalink): string
     {
         return $this->note() . '/annotation/delete?permalink=' . \Idno\Core\Webservice::base64UrlEncode($permalink);
@@ -40,6 +43,7 @@ final class AnnotationDeleteTest extends PermalinkSiteCase
         return $keys;
     }
 
+    /** Sends a request as the post's owner, with the owner's form token in the body unless $token is false. */
     private function asOwner(string $method, string $path, array $headers = [], bool $token = true): SiteResponse
     {
         return $this->site()->request($method, $path, $this->asViewer('owner', $headers), $token ? ['__bTk' => $this->tokenOf('owner')] : []);

@@ -5,16 +5,21 @@ namespace Tests\Pages\Webmentions;
 use Idno\Core\Idno;
 use Idno\Entities\GenericDataItem;
 
+/**
+ * The webmention endpoint takes a mention one page of the site sends to another (or to itself) and answers with the status and error that fit it.
+ */
 class EndpointTest extends \Tests\IdnoTestCase
 {
     protected $toDelete = [];
 
+    /** Signs in as the test user, so that saving a post passes the edit check. */
     function setUp(): void
     {
         // Log in so that publish() -> save() passes the canEdit() check
         \Idno\Core\Idno::site()->session()->logUserOn($this->user());
     }
 
+    /** Signs the user out and deletes the entities the test made. */
     function tearDown(): void
     {
         \Idno\Core\Idno::site()->session()->logUserOff();
@@ -98,11 +103,13 @@ EOD;
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The language of the strings, always US English. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Returns the text unchanged. */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -121,7 +128,7 @@ EOD;
     /**
      * What the endpoint answers to a mention: the status and the error it names.
      *
-     * @return array{int, string}
+     * @return array{int, string} the status code, and the `error` of the answer's JSON (empty when it names none)
      */
     private function answerTo(string $source, string $target): array
     {

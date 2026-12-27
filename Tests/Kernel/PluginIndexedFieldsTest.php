@@ -31,6 +31,7 @@ final class PluginIndexedFieldsTest extends TestCase
 
     private int $previousLevel;
 
+    /** Skips unless the database is SQL, then sends the log to a file of its own at warning level and clears the session's messages. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -46,6 +47,7 @@ final class PluginIndexedFieldsTest extends TestCase
         Idno::site()->session()->flushMessages();
     }
 
+    /** Puts back the log file, the log level and the session's messages. */
     protected function tearDown(): void
     {
         if (isset($this->logFile)) {
@@ -57,6 +59,9 @@ final class PluginIndexedFieldsTest extends TestCase
         parent::tearDown();
     }
 
+    /**
+     * Creates the indexes the plugin's entity classes in the directory declare; true when it worked and false when it failed (the failure is logged).
+     */
     private static function reconcile(string $plugin, string $directory): bool
     {
         return (new LegacyExtensions())->reconcilePluginIndexes($plugin, $directory);
@@ -130,24 +135,29 @@ final class PluginIndexedFieldsTest extends TestCase
      * Runs $test with Idno::container() replaced by one that delegates to the site's container,
      * except for the services $overrides gives (a closure that throws, or returns the service).
      *
-     * @param array<string, \Closure(): mixed> $overrides
+     * @param array<string, \Closure(): mixed> $overrides What replaces a service, by service id: a closure that throws or returns the service.
+     * @param \Closure $test The code to run while the container is replaced.
      */
     private static function withContainer(array $overrides, \Closure $test): void
     {
         $original = Idno::container();
         $container = new class ($original, $overrides) implements ContainerInterface {
             /**
-             * @param array<string, \Closure(): mixed> $overrides
+             * A container that answers from its overrides first and from the inner container otherwise.
+             *
+             * @param array<string, \Closure(): mixed> $overrides What replaces a service, by service id.
              */
             public function __construct(private readonly ContainerInterface $inner, private readonly array $overrides)
             {
             }
 
+            /** The service of the id: the override when there is one, otherwise the site's own. */
             public function get(string $id): mixed
             {
                 return isset($this->overrides[$id]) ? ($this->overrides[$id])() : $this->inner->get($id);
             }
 
+            /** Whether the id is an override or a service of the site's container. */
             public function has(string $id): bool
             {
                 return isset($this->overrides[$id]) || $this->inner->has($id);

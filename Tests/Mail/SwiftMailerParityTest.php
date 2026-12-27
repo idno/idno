@@ -52,12 +52,14 @@ final class SwiftMailerParityTest extends IdnoTestCase
         'tls-scheme-host-and-ssl/implicit-server', 'tls-scheme-host-and-ssl/starttls-server',
     ];
 
+    /** Prepares the mail settings and the scripted SMTP server support. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->mailSetUp();
     }
 
+    /** Puts back the mail settings and stops the scripted servers. */
     protected function tearDown(): void
     {
         $this->mailTearDown();
@@ -81,10 +83,11 @@ final class SwiftMailerParityTest extends IdnoTestCase
      * says what the server saw and what the production factory built (before the test wiring changed the
      * address): the host and port the settings MEAN.
      *
-     * @param array<string, mixed> $settings
-     * @param array<string, mixed> $server
+     * @param array<string, mixed> $settings The stored mail settings to send with.
+     * @param array<string, mixed> $server   How the scripted SMTP server behaves (whether it speaks TLS first, offers STARTTLS, and so on).
      *
      * @return array{host: string, port: int, beganWithTls: bool, startTlsSent: bool, authMechanism: ?string, authAccepted: ?bool, mailFrom: ?string, rcptTo: list<string>, outcome: string, messages: list<string>}
+     *     The host and port the settings mean, what the server saw of the first connection, `sent` or `failed`, and the messages the server received.
      */
     private function observe(array $settings, array $server): array
     {
@@ -124,7 +127,9 @@ final class SwiftMailerParityTest extends IdnoTestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * The rows of the settings matrix that SwiftMailer delivered a mail on.
+     *
+     * @return iterable<string, array{string}> Each case is named for the row and holds its name.
      */
     public static function rowsSwiftMailerCouldDeliver(): iterable
     {
@@ -136,6 +141,9 @@ final class SwiftMailerParityTest extends IdnoTestCase
     }
 
     /**
+     * On each row SwiftMailer delivered on, the new transport connects to the same host and port, begins with TLS or STARTTLS as SwiftMailer did, sends
+     * the same sender and recipients, and delivers or fails as it did, except where a difference is listed and explained.
+     *
      * @dataProvider rowsSwiftMailerCouldDeliver
      */
     public function testTheNewTransportDoesWhatSwiftMailerDid(string $name): void
@@ -181,7 +189,7 @@ final class SwiftMailerParityTest extends IdnoTestCase
      * never connect, so there is nothing to be on a par with. The rule of the new code is that smtp_secure
      * decides, so such a row must look on the wire exactly like the row without the scheme.
      *
-     * @return iterable<string, array{string, string}>
+     * @return iterable<string, array{string, string}> Each case is named for the row and holds its name and its smtp_secure value (`tls` or `ssl`).
      */
     public static function schemeRows(): iterable
     {
@@ -191,6 +199,8 @@ final class SwiftMailerParityTest extends IdnoTestCase
     }
 
     /**
+     * With a scheme in the host and smtp_secure set, the connection is the one made without the scheme, and nothing is sent in the clear to the wrong kind of server.
+     *
      * @dataProvider schemeRows
      */
     public function testSmtpSecureDecidesWhenTheHostHasASchemeToo(string $name, string $secure): void

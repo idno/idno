@@ -19,6 +19,7 @@ namespace IdnoPlugins\Atmosphere\Tests {
         /** @var array<int, array{method: string, url: string, options: array}> */
         private $requests = [];
 
+        /** Clears the injected HTTP client and TXT resolver so no later test uses this test's mocks. */
         protected function tearDown(): void
         {
             ATProtoClient::useClient(null);
@@ -28,7 +29,7 @@ namespace IdnoPlugins\Atmosphere\Tests {
         /**
          * Use a mock client that answers with the given responses, in order, and records the requests.
          *
-         * @param MockResponse[] $responses
+         * @param MockResponse[] $responses The responses the client returns for successive requests, in order; a request after the last throws.
          */
         private function respondWith(array $responses): void
         {
@@ -44,11 +45,19 @@ namespace IdnoPlugins\Atmosphere\Tests {
             }));
         }
 
+        /**
+         * A mock response whose body is the JSON encoding of the data, with the given status and response headers.
+         *
+         * @param mixed $data The value to encode as the response body.
+         * @param int $status The HTTP status code of the response.
+         * @param array $headers Response headers to send, as name => value.
+         */
         private static function json($data, int $status = 200, array $headers = []): MockResponse
         {
             return new MockResponse(json_encode($data), ['http_code' => $status, 'response_headers' => $headers]);
         }
 
+        /** A mock response for a transport failure: the request fails before any response arrives. */
         private static function failure(): MockResponse
         {
             return new MockResponse('', ['error' => 'Connection refused']);
@@ -69,12 +78,18 @@ namespace IdnoPlugins\Atmosphere\Tests {
             return json_decode(base64_decode(strtr($parts[1], '-_', '+/')), true);
         }
 
+        /** The body of a recorded request, or an empty string when it had no string body. */
         private function body(int $request): string
         {
             $body = $this->requests[$request]['options']['body'] ?? '';
             return is_string($body) ? $body : '';
         }
 
+        /**
+         * A stored OAuth session with a fresh DPoP key pair and a token that has an hour left, with the given keys overriding the defaults.
+         *
+         * @param array $extra Session keys to set or replace.
+         */
         private static function session(array $extra = []): array
         {
             return array_merge([
@@ -94,25 +109,51 @@ namespace IdnoPlugins\Atmosphere\Tests {
             ], $extra);
         }
 
+        /** An entity with fixed id, title, body, description and URL, so the tests can check what a post sends. */
         private static function entity(): \Idno\Common\Entity
         {
             $entity = new class extends \Idno\Common\Entity {
+                /**
+                 * The fixed id of the stand-in entity.
+                 *
+                 * @return string The id, always the same.
+                 */
                 public function getID()
                 {
                     return 'abc123';
                 }
+                /**
+                 * The fixed title of the stand-in entity.
+                 *
+                 * @return string The title, always the same.
+                 */
                 public function getTitle()
                 {
                     return 'A title';
                 }
+                /**
+                 * The fixed HTML body of the stand-in entity.
+                 *
+                 * @return string The HTML body, always the same.
+                 */
                 public function getBody()
                 {
                     return '<p>Hello <b>world</b></p>';
                 }
+                /**
+                 * The fixed description of the stand-in entity.
+                 *
+                 * @return string The description, always the same.
+                 */
                 public function getDescription()
                 {
                     return 'A description';
                 }
+                /**
+                 * The fixed URL of the stand-in entity, under the site's address.
+                 *
+                 * @return string The address, under the site's own address.
+                 */
                 public function getURL()
                 {
                     return \Idno\Core\Idno::site()->config()->getDisplayURL() . 'entry/abc123/a-title';

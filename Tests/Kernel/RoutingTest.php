@@ -29,7 +29,11 @@ final class RoutingTest extends TestCase
     }
 
     /**
-     * @return array<string, string|null>
+     * Boots a kernel in a separate process and reads back its routes.
+     *
+     * @param string $environment The kernel environment.
+     * @param bool $debug True to boot in debug mode.
+     * @return array<string, string|null> The route paths by route name.
      */
     private function routesInCleanProcess(string $environment, bool $debug): array
     {
@@ -48,6 +52,7 @@ final class RoutingTest extends TestCase
         return $decoded;
     }
 
+    /** Deletes a folder with everything in it; does nothing when it does not exist. */
     private function removeDir(string $dir): void
     {
         if (!is_dir($dir)) {

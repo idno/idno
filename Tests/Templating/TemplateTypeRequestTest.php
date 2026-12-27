@@ -60,6 +60,11 @@ final class TemplateTypeRequestTest extends RenderedSiteTestCase
         $this->assertSame($this->describe(''), $this->describe('?_t[]=x'), 'the default type is used');
     }
 
+    /**
+     * Describes what a path answers with: its status, its content type and the kind of body (empty, html, xml, json, markup or text).
+     *
+     * @param string $path The path to ask for, with its query string.
+     */
     private function describe(string $path): string
     {
         $response = $this->site()->request('GET', $path);

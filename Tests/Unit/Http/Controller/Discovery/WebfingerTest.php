@@ -9,8 +9,10 @@ use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/DiscoveryDoubles.php';
 
+/** The WebFinger answer: the JRD document for a known account and the not-found answer for any other. */
 final class WebfingerTest extends TestCase
 {
+    /** The controller under test, over the given directory of accounts. */
     private function webfinger(FixedDirectory $directory): Webfinger
     {
         return new Webfinger($directory, DiscoveryDoubles::renderer(DiscoveryDoubles::drawer()));

@@ -37,6 +37,9 @@ final class MailpitDeliveryTest extends IdnoTestCase
 
     private string $ca = '';
 
+    /**
+     * Reads the Mailpit servers, their APIs and the certificate authority from the environment, and skips the test when they are not named.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -51,6 +54,9 @@ final class MailpitDeliveryTest extends IdnoTestCase
         $this->mailSetUp();
     }
 
+    /**
+     * Puts the mail settings and environment back, when the test ran.
+     */
     protected function tearDown(): void
     {
         if ($this->smtpServers !== []) {
@@ -60,7 +66,10 @@ final class MailpitDeliveryTest extends IdnoTestCase
     }
 
     /**
-     * @return array<string, string>
+     * Reads a `name=value,name=value` list.
+     *
+     * @param string $value The list, as the environment variable holds it.
+     * @return array<string, string> The value of each name.
      */
     private static function map(string $value): array
     {
@@ -74,7 +83,9 @@ final class MailpitDeliveryTest extends IdnoTestCase
     }
 
     /**
-     * @return iterable<string, array{string, int, string}>
+     * The three kinds of connection to Mailpit.
+     *
+     * @return iterable<string, array{string, int, string}> Each case is the server's name in the environment lists, the port, and the site's secure setting (empty, tls or ssl).
      */
     public static function connections(): iterable
     {
@@ -84,7 +95,13 @@ final class MailpitDeliveryTest extends IdnoTestCase
     }
 
     /**
+     * A password reset, an invitation and an error alert are delivered over the connection and read back from Mailpit with their subject, bodies and addresses.
+     *
      * @dataProvider connections
+     *
+     * @param string $kind The server's name in the environment lists: plain, starttls or tls.
+     * @param int $port The SMTP port the site's settings name.
+     * @param string $secure The site's secure setting for the connection.
      */
     public function testTheFourMailsAreDeliveredAndReadBack(string $kind, int $port, string $secure): void
     {
@@ -164,13 +181,21 @@ final class MailpitDeliveryTest extends IdnoTestCase
         $this->assertStringContainsString('Something broke', $alert['HTML']);
     }
 
+    /**
+     * Empties the mailbox of a Mailpit server.
+     *
+     * @param string $kind The server's name in the environment lists.
+     */
     private function deleteAll(string $kind): void
     {
         $this->api($kind, 'DELETE', '/api/v1/messages');
     }
 
     /**
-     * @return list<array<string, mixed>> the messages, each in full
+     * Every message in a Mailpit server's mailbox.
+     *
+     * @param string $kind The server's name in the environment lists.
+     * @return list<array<string, mixed>> The messages, each in full.
      */
     private function messages(string $kind): array
     {
@@ -184,7 +209,12 @@ final class MailpitDeliveryTest extends IdnoTestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * Calls a Mailpit server's API and decodes the answer.
+     *
+     * @param string $kind The server's name in the environment lists.
+     * @param string $method The HTTP method.
+     * @param string $path The API path, with any query.
+     * @return array<string, mixed> The decoded answer; empty when the answer is empty or just ok.
      */
     private function api(string $kind, string $method, string $path): array
     {

@@ -15,6 +15,7 @@ final class StaticPagesHomepageTest extends PrivateSiteTestCase
 {
     private string $pageId = '';
 
+    /** Adds an administrator, a public static page and a public note to the site, and keeps the page's id. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -28,6 +29,7 @@ final class StaticPagesHomepageTest extends PrivateSiteTestCase
         $this->assertNotSame('', $this->pageId);
     }
 
+    /** Makes the static page the home page, as the administrator. */
     private function setAsHomepage(): void
     {
         $this->assertTrue($this->runInSite(

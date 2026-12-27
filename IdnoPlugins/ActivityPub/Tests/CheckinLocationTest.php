@@ -21,7 +21,11 @@ final class CheckinLocationTest extends AsyncSiteTestCase
 
     private const LONG = '-1.2577456';
 
-    /** @return array{uuid: string, url: string} */
+    /**
+     * Saves a published public check-in by Alice at the test place and position, with the given anonymity.
+     *
+     * @return array{uuid: string, url: string} The saved check-in's id (`uuid`) and its address (`url`).
+     */
     private function checkin(string $anonymity, string $placename): array
     {
         $code = <<<'PHP'
@@ -51,6 +55,7 @@ final class CheckinLocationTest extends AsyncSiteTestCase
         return $answer;
     }
 
+    /** Asserts that a body names neither the place, its address, nor its position, which a vague check-in must not tell. */
     private function assertNothingOfThePlace(string $body, string $what): void
     {
         $this->assertStringNotContainsString(self::PLACE, $body, $what . ': the place name');

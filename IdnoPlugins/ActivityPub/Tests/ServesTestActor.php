@@ -24,6 +24,11 @@ namespace IdnoPlugins\ActivityPub\Tests {
         /// @var string[] "METHOD url" of each request the remote client was sent
         private $remoteRequests = [];
 
+        /**
+         * Make the key pair that signs the actor's deliveries: keeps the private key in self::$privateKey and returns the public key.
+         *
+         * @return string The public key in PEM form
+         */
         private static function makeActorKey()
         {
             $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
@@ -39,6 +44,8 @@ namespace IdnoPlugins\ActivityPub\Tests {
          * @param string      $pem     Its public key
          * @param string|null $keyId   The key's id (the actor's address and #main-key if null)
          * @param array       $changes Members of the document to replace
+         *
+         * @return array The actor document, ready to be served as JSON
          */
         private static function actorDocument($id, $pem, $keyId = null, array $changes = [])
         {
@@ -60,7 +67,8 @@ namespace IdnoPlugins\ActivityPub\Tests {
         /**
          * Make the remote client answer for the actor with the given public key.
          *
-         * @param array $changes Members of the actor document to replace (an `id` that is not its address, say)
+         * @param string $publicKeyPem The actor's public key in PEM form, which the inbox checks signatures with
+         * @param array  $changes      Members of the actor document to replace (an `id` that is not its address, say)
          */
         private function serveActor($publicKeyPem, array $changes = [])
         {
@@ -104,6 +112,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
             Webservice::useClient(new MockHttpClient(new MockResponse('', ['http_code' => 404])), $remote);
         }
 
+        /** Put the site's HTTP clients back, so later tests send nothing through the mocks. */
         private function stopServingActor()
         {
             Webservice::useClient(null);

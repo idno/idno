@@ -23,6 +23,7 @@ final class FileSessionSiteTest extends PrivateSiteTestCase
 
     private string $ownDirectory = '';
 
+    /** Names the site's own session directory, a new temporary one the first time. */
     protected function siteEnvironment(): array
     {
         $this->ownDirectory = $this->ownDirectory !== '' ? $this->ownDirectory : sys_get_temp_dir() . '/idno-own-sessions-' . bin2hex(random_bytes(6));
@@ -30,11 +31,13 @@ final class FileSessionSiteTest extends PrivateSiteTestCase
         return ['IDNO_SESSION_DIR' => $this->ownDirectory];
     }
 
+    /** Gives the site's server no session.save_path, as on a PHP that names no session directory. */
     protected function siteIni(): array
     {
         return ['session.save_path' => ''];
     }
 
+    /** Skips the test on a database site, which keeps its sessions in the database. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -43,6 +46,7 @@ final class FileSessionSiteTest extends PrivateSiteTestCase
         }
     }
 
+    /** Deletes the site's own session directory. */
     protected function tearDown(): void
     {
         if ($this->ownDirectory !== '') {
@@ -105,9 +109,10 @@ final class FileSessionSiteTest extends PrivateSiteTestCase
     /**
      * Runs PHP on the site with no session.save_path, so that the choice of a directory is the application's.
      *
-     * @param array{dir?: string, arguments?: list<string>, code?: string} $what
+     * @param array{dir?: string, arguments?: list<string>, code?: string} $what either `code`, PHP to run with -r, or `dir`, the path of the script to run, with
+     *                                                                           its `arguments`
      *
-     * @return array{0: int, 1: string, 2: string}
+     * @return array{0: int, 1: string, 2: string} the exit status, what the process wrote to standard output and what it wrote to standard error
      */
     private function commandLine(array $what): array
     {

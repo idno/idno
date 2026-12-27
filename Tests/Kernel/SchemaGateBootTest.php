@@ -34,6 +34,7 @@ final class SchemaGateBootTest extends TestCase
 
     private ?string $directory = null;
 
+    /** Makes a private, empty SQL database for the site to start on (MySQL or SQLite, as the site's own), or skips the test on any other database. */
     protected function setUp(): void
     {
         $family = ConnectionParameters::driverFamily(Idno::container()->get(BootConfig::class)->all());
@@ -53,6 +54,7 @@ final class SchemaGateBootTest extends TestCase
         }
     }
 
+    /** Drops or closes the private database and deletes its folder. */
     protected function tearDown(): void
     {
         if ($this->connection !== null) {
@@ -162,7 +164,7 @@ final class SchemaGateBootTest extends TestCase
     /**
      * The files of the checkout's `var/export/` (where `ghost-export` writes), each with its size and time: a checkout may hold real exports.
      *
-     * @return array<string, string>
+     * @return array<string, string> each file's path with its size and modification time
      */
     private static function exportFiles(): array
     {
@@ -261,6 +263,7 @@ final class SchemaGateBootTest extends TestCase
         $this->assertSame([], $this->tables(), 'nothing was created');
     }
 
+    /** The connection to the private database. */
     private function db(): Connection
     {
         self::assertNotNull($this->connection);
@@ -269,7 +272,9 @@ final class SchemaGateBootTest extends TestCase
     }
 
     /**
-     * @return list<string>
+     * The tables the private database holds.
+     *
+     * @return list<string> the table names; empty while the database is empty
      */
     private function tables(): array
     {
@@ -290,7 +295,7 @@ final class SchemaGateBootTest extends TestCase
     /**
      * Like script(), with more environment variables.
      *
-     * @param array<string, string> $environment
+     * @param array<string, string> $environment extra environment variables for the process, which override the rig's
      *
      * @return array{0: int, 1: string, 2: string} the exit code, stdout and stderr
      */

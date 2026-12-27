@@ -45,11 +45,17 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
     /** The address of the second server, which serves the same site as a private one. */
     private string $privateUrl = '';
 
+    /**
+     * Gives the site no extra environment variables.
+     */
     protected function siteEnvironment(): array
     {
         return [];
     }
 
+    /**
+     * Creates an administrator (ada) and a member (bob) with known API keys and a password, logs both in, reads their form tokens, and loads every page once so no later request writes first-load state.
+     */
     protected function seedSharedSite(): void
     {
         $seeded = $this->runInSite(str_replace(
@@ -105,6 +111,9 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         }
     }
 
+    /**
+     * Forgets the cookies and form tokens kept for this class.
+     */
     public static function tearDownAfterClass(): void
     {
         unset(self::$cookies[static::class], self::$tokens[static::class]);
@@ -116,7 +125,7 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
      * uses, with /admin/welcome/ and /admin/version/, which the table does not list. A pattern's sample path is the pattern without its trailing `/?`,
      * and a slash.
      *
-     * @return list<string>
+     * @return list<string> The sample paths, sorted, each ending in a slash
      */
     private function routes(): array
     {
@@ -136,7 +145,7 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
     /**
      * The cells: each with its `key`, `site` (`open` or `private`), `form`, `path` and `caller`.
      *
-     * @return list<array<string, string>>
+     * @return list<array<string, string>> One entry per request the matrix makes
      */
     protected function matrixCells(): array
     {
@@ -164,6 +173,9 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         return $cells;
     }
 
+    /**
+     * The name of a cell of the matrix: the form, the path and the caller, with `@private` added for the private site.
+     */
     private static function keyOf(string $site, string $form, string $path, string $caller): string
     {
         return $form . ' ' . $path . ' as ' . $caller . ($site === 'private' ? '@private' : '');
@@ -189,11 +201,17 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
         }
     }
 
+    /**
+     * The file the matrix is kept in.
+     */
     protected static function matrixFixture(): string
     {
         return __DIR__ . '/fixtures/settings-pages-matrix.txt';
     }
 
+    /**
+     * The first line of that file, saying what the matrix lists.
+     */
     protected static function matrixHeading(): string
     {
         return '# Who is let into every account and admin page: the status, type and redirect each caller gets in each form (SettingsPagesMatrixTest).';
@@ -235,7 +253,9 @@ final class SettingsPagesMatrixTest extends PrivateSiteTestCase
      * The seeded secrets an answer holds anywhere (status, every header, the body): both members' API keys, the password, a password hash, the form token and
      * the session id of the other member's session (a visitor's or a signed caller's answer may hold neither member's).
      *
-     * @return list<string>
+     * @param SiteResponse $r      The answer to search
+     * @param string       $caller Who made the request: which member, if any, owns the session whose token and cookie are allowed in it
+     * @return list<string> What was found, named as in the list above; empty when nothing leaked
      */
     private function leaksIn(SiteResponse $r, string $caller): array
     {

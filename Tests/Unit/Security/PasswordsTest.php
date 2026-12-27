@@ -7,8 +7,14 @@ namespace Tests\Unit\Security;
 use Idno\Security\Passwords;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * How passwords are hashed and checked: trimmed, hashed at the full cost by default, refused when empty or too long, and old hashes are checked and upgraded as the rules say.
+ */
 final class PasswordsTest extends TestCase
 {
+    /**
+     * A password hasher at the lowest cost, so tests are quick.
+     */
     private function passwords(): Passwords
     {
         return new Passwords(4);

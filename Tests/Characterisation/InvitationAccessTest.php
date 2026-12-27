@@ -19,6 +19,9 @@ final class InvitationAccessTest extends PrivateSiteTestCase
 
     private const OTHER_CODE = '0123456789abcdef0123456789abcd02';
 
+    /**
+     * Creates an administrator, a member and two invitations to dana@example.test, and closes open registration.
+     */
     private function seed(): void
     {
         $this->registerUser('admin');

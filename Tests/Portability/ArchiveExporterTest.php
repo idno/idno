@@ -32,12 +32,18 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  */
 final class ArchiveExporterTest extends PortabilityTestCase
 {
+    /**
+     * Signs in the administrator, since the export reads what an administrator may see.
+     */
     protected function setUp(): void
     {
         parent::setUp();
         $this->logOn($this->admin());
     }
 
+    /**
+     * Builds an exporter from the site's own services, with any of them replaced by the one given.
+     */
     private function exporter(?FileStore $store = null, ?RecordStore $records = null, ?HttpClientInterface $client = null, ?HttpClientInterface $remote = null, ?LoggerInterface $logger = null, ?BootConfig $boot = null): ArchiveExporter
     {
         $container = Idno::container();
@@ -56,7 +62,12 @@ final class ArchiveExporterTest extends PortabilityTestCase
     }
 
     /**
-     * @return array{0: string, 1: list<array<string, mixed>>} the folder an export made, and the entities.json it holds
+     * Exports the site into a new temporary folder and reads back the entities the export wrote.
+     *
+     * @param ArchiveExporter $exporter The exporter to run
+     * @param ExportReport|null $report Where the export notes what it skipped or could not read; null to keep no report
+     *
+     * @return array{0: string, 1: list<array<string, mixed>>} The folder the export made, and the non-empty entries of the entities.json it holds
      */
     private function exportAndRead(ArchiveExporter $exporter, ?ExportReport $report = null): array
     {
@@ -69,12 +80,20 @@ final class ArchiveExporterTest extends PortabilityTestCase
         return [$folder, array_values(array_filter(json_decode((string) file_get_contents($folder . '/entities.json'), true), static fn (array $e): bool => $e !== []))];
     }
 
+    /**
+     * Makes a logger that keeps each line it is given, with its level, in `$lines`.
+     */
     private function recordingLogger(): object
     {
         return new class() extends AbstractLogger {
             /** @var list<array{0: mixed, 1: string}> */
             public array $lines = [];
 
+            /**
+             * Keeps the level and the message of the line.
+             *
+             * @param mixed $level The level of the line, which the logger keeps as given
+             */
             public function log($level, \Stringable|string $message, array $context = []): void
             {
                 $this->lines[] = [$level, (string) $message];
@@ -92,9 +111,17 @@ final class ArchiveExporterTest extends PortabilityTestCase
         return array_values(array_filter(glob($temporary . '/idno-export-*') ?: [], static fn (string $path): bool => preg_match('~/idno-export-[0-9a-f]{32}$~', $path) === 1));
     }
 
+    /**
+     * Makes a file store whose every write fails as if the disk were full.
+     */
     private function failingStore(): FileStore
     {
         $adapter = new class() extends InMemoryFilesystemAdapter {
+            /**
+             * Always fails, as a full disk would.
+             *
+             * @param mixed $contents The stream that would have been written, which is never read
+             */
             public function writeStream(string $path, $contents, \League\Flysystem\Config $config): void
             {
                 throw UnableToWriteFile::atLocation($path, 'the disk is full');
@@ -230,46 +257,73 @@ final class ArchiveExporterTest extends PortabilityTestCase
             Idno::container()->get(EntityRepository::class),
             Idno::container()->get(FileStore::class),
             new class() implements RecordStore {
+                /**
+                 * Refuses to save a record: this store is never written to.
+                 */
                 public function save(string $collection, array $record): string|false
                 {
                     throw new \LogicException();
                 }
 
+                /**
+                 * Refuses to look a record up by its id: nothing is meant to.
+                 */
                 public function findById(string $collection, string $id): ?array
                 {
                     throw new \LogicException();
                 }
 
+                /**
+                 * Refuses to look a record up by its uuid: nothing is meant to.
+                 */
                 public function findByUuid(string $collection, string $uuid): ?array
                 {
                     throw new \LogicException();
                 }
 
+                /**
+                 * Fails as if the database had gone away.
+                 */
                 public function findLatest(string $collection): ?array
                 {
                     throw new \RuntimeException('the database went away');
                 }
 
+                /**
+                 * Refuses to search: nothing is meant to.
+                 */
                 public function find(string $collection, \Idno\Storage\Criteria $criteria, int $limit, int $offset): array
                 {
                     throw new \LogicException();
                 }
 
+                /**
+                 * Refuses to count: nothing is meant to.
+                 */
                 public function count(string $collection, \Idno\Storage\Criteria $criteria): int
                 {
                     throw new \LogicException();
                 }
 
+                /**
+                 * Refuses to delete a record: nothing is meant to.
+                 */
                 public function delete(string $collection, string $id): bool
                 {
                     throw new \LogicException();
                 }
 
+                /**
+                 * Refuses to claim a record: nothing is meant to.
+                 */
                 public function claim(string $collection, string $id): bool
                 {
                     throw new \LogicException();
                 }
 
+                /**
+                 * Refuses to delete a collection: nothing is meant to.
+                 */
                 public function deleteAll(string $collection): bool
                 {
                     throw new \LogicException();
@@ -396,11 +450,17 @@ final class ArchiveExporterTest extends PortabilityTestCase
     public function testFilesTheStoreCouldNotReadAreCountedOnceEachAndTheExportGoesOn(): void
     {
         $down = new class() extends InMemoryFilesystemAdapter {
+            /**
+             * Fails as if the file service did not answer.
+             */
             public function read(string $path): string
             {
                 throw UnableToReadFile::fromLocation($path, 'the service does not answer');
             }
 
+            /**
+             * Fails as if the file service could not be asked.
+             */
             public function fileExists(string $path): bool
             {
                 throw UnableToCheckExistence::forLocation($path);

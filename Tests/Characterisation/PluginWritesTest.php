@@ -37,11 +37,17 @@ final class PluginWritesTest extends PrivateSiteTestCase
     /** @var array<string, string> the form token of each member's session, by handle */
     private array $tokens = [];
 
+    /**
+     * Adds to the site's environment the address that stands in for the other site whose pages the tests fetch.
+     */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_TEST_REMOTE_STAND_IN' => '93.184.216.34:80'];
     }
 
+    /**
+     * Seeds the site with an administrator, a member, two static pages and a stored token, and logs both members in.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -230,6 +236,9 @@ final class PluginWritesTest extends PrivateSiteTestCase
         $this->assertSame([self::SEEDED_TOKEN], array_keys($this->tokensOf('bob')), 'the token revoked is gone, and only it');
     }
 
+    /**
+     * Fills the site with an administrator (Ada), a member (Bob) holding an older-style token, and two static pages; logs both in and keeps their cookies and form tokens. Stores two stand-in pages for the title tests.
+     */
     private function seed(): void
     {
         $this->runInSite(str_replace(
@@ -298,8 +307,8 @@ final class PluginWritesTest extends PrivateSiteTestCase
     /**
      * A POST of a member's session with the form token.
      *
-     * @param array<string, mixed>  $fields
-     * @param array<string, string> $headers
+     * @param array<string, mixed>  $fields Form fields to send; the token fields are added.
+     * @param array<string, string> $headers Request headers to send besides the member's cookie.
      */
     private function post(string $handle, string $path, array $fields = [], array $headers = []): SiteResponse
     {
@@ -307,6 +316,11 @@ final class PluginWritesTest extends PrivateSiteTestCase
     }
 
     /** @return array<string, string> */
+    /**
+     * The form token fields of a member's session, for a page address.
+     *
+     * @return array<string, string> The token, its time and the address it was made for, as the form carries them.
+     */
     private function tokenFields(string $handle, string $path): array
     {
         return ['__bTk' => $this->tokens[$handle], '__bTs' => (string) time(), '__bTa' => $this->baseUrl() . ltrim($path, '/')];
@@ -321,7 +335,7 @@ final class PluginWritesTest extends PrivateSiteTestCase
     /**
      * The static pages' settings, with the priority of the two seeded pages under `first` and `second`.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The settings, with the two priorities (null for a page that is gone).
      */
     private function staticPages(): array
     {
@@ -343,7 +357,7 @@ final class PluginWritesTest extends PrivateSiteTestCase
     /**
      * What every static page holds that a form sets, by title.
      *
-     * @return array<string, array<string, mixed>>
+     * @return array<string, array<string, mixed>> Each page's body, category, access, slug and publish status, sorted by title.
      */
     private function pages(): array
     {
@@ -362,6 +376,11 @@ final class PluginWritesTest extends PrivateSiteTestCase
     }
 
     /** @return array<string, array<string, mixed>> */
+    /**
+     * The IndieAuth tokens stored for a member.
+     *
+     * @return array<string, array<string, mixed>> Each token's stored details, by token; empty when there are none.
+     */
     private function tokensOf(string $handle): array
     {
         $tokens = $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->indieauth_tokens ?: [];');
@@ -370,6 +389,15 @@ final class PluginWritesTest extends PrivateSiteTestCase
     }
 
     /** @return array{array<string, string>, string} */
+    /**
+     * A multipart/form-data body with fields and one uploaded file.
+     *
+     * @param array<string, mixed> $fields The plain fields, by name.
+     * @param string $name The field name of the file.
+     * @param string $file The file name sent for it.
+     * @param string $bytes The file's content.
+     * @return array{array<string, string>, string} The header with the content type and boundary, and the body.
+     */
     private static function multipart(array $fields, string $name, string $file, string $bytes): array
     {
         $body = '';

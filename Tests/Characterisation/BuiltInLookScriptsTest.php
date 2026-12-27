@@ -123,7 +123,9 @@ namespace Tests\Characterisation {
         }
 
         /**
-         * @return iterable<string, array{string, string, string}>
+         * Cases of media posts: the file's MIME type, its name, and the HTML element that plays it.
+         *
+         * @return iterable<string, array{string, string, string}> the case's name and its three values
          */
         public static function mediaFiles(): iterable
         {
@@ -132,6 +134,8 @@ namespace Tests\Characterisation {
         }
 
         /**
+         * A media post plays in the browser's own player, with the file from the site's file route, and no jQuery or other player script.
+         *
          * @dataProvider mediaFiles
          */
         public function testAMediaPostPlaysInTheBrowsersOwnPlayerFromTheFileRoute(string $mime, string $name, string $element): void
@@ -217,6 +221,7 @@ namespace Tests\Characterisation {
             }
         }
 
+        /** Fail when a script of the page, or one of its inline event handlers, calls jQuery. */
         private function assertNoJquery(string $html): void
         {
             // Scripts only: the page's own text may say the word.

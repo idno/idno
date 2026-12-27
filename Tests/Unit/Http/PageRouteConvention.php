@@ -33,7 +33,10 @@ final class PageRouteConvention
     ];
 
     /**
-     * @return list<string> what a route of a site page has that the convention does not allow
+     * Checks every route of a site page against the convention: the path starts with `{lead}` and ends with `{slash}`, except the listed exemptions.
+     *
+     * @param RouteCollection $routes The routes to check.
+     * @return list<string> what a route of a site page has that the convention does not allow, each as the route's name and the fault
      */
     public static function violations(RouteCollection $routes): array
     {

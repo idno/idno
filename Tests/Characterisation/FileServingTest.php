@@ -15,6 +15,7 @@ namespace Tests\Characterisation {
         /** @var string[] ids of the files a test stored */
         private array $fileIds = [];
 
+        /** Delete the files the test stored. */
         protected function tearDown(): void
         {
             try {
@@ -43,6 +44,7 @@ namespace Tests\Characterisation {
             return $bytes;
         }
 
+        /** Store the fixture bytes as a file named name.txt and return its id. */
         private function storeFixtureFile(): string
         {
             $path = tempnam(sys_get_temp_dir(), 'idno-file-serving');

@@ -34,6 +34,7 @@ final class ExtensionsControllerTest extends TestCase
 
     private \Symfony\Component\Cache\Adapter\ArrayAdapter $restartSignal;
 
+    /** The plugins and themes controller over a fresh double of the site, with new recording drawer, messages and restart signal. */
     private function pages(): ExtensionsController
     {
         $this->site = new FakeExtensions();
@@ -57,11 +58,13 @@ final class ExtensionsControllerTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale is American English. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Gives the text back as it is. */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -392,21 +395,25 @@ final class FakeExtensions implements Extensions
     /** @var array<string, array<string, mixed>> */
     public array $storedPlugins = [];
 
+    /** The plugins the test stored. */
     public function storedPlugins(): array
     {
         return $this->storedPlugins;
     }
 
+    /** No plugin is loaded. */
     public function loadedPlugins(): array
     {
         return [];
     }
 
+    /** Whether the test listed the plugin as hidden. */
     public function pluginIsHidden(string $name): bool
     {
         return in_array($name, $this->hidden, true);
     }
 
+    /** Records the name and says whether the test listed it as an existing plugin. */
     public function pluginExists(string $name): bool
     {
         $this->asked[] = $name;
@@ -414,26 +421,31 @@ final class FakeExtensions implements Extensions
         return in_array($name, $this->plugins, true);
     }
 
+    /** Whether the test listed the plugin as stored. */
     public function pluginIsStored(string $name): bool
     {
         return in_array($name, $this->stored, true);
     }
 
+    /** Whether the test listed the plugin as always on. */
     public function pluginIsAlwaysOn(string $name): bool
     {
         return in_array($name, $this->alwaysOn, true);
     }
 
+    /** Whether the test listed the plugin as barred. */
     public function pluginIsBarred(string $name): bool
     {
         return in_array($name, $this->barred, true);
     }
 
+    /** Whether the test pinned a theme. */
     public function themeIsPinned(): bool
     {
         return $this->pinned;
     }
 
+    /** Records the change and says it worked. */
     public function enablePlugin(string $name): bool
     {
         $this->changes[] = ['enable', $name];
@@ -441,6 +453,7 @@ final class FakeExtensions implements Extensions
         return true;
     }
 
+    /** Records the change and answers with what the test set for disabling. */
     public function disablePlugin(string $name): bool
     {
         $this->changes[] = ['disable', $name];
@@ -448,6 +461,7 @@ final class FakeExtensions implements Extensions
         return $this->disables;
     }
 
+    /** Records the change and answers with what the test set for the indexes. */
     public function reconcilePluginIndexes(string $name, ?string $directory = null): bool
     {
         $this->changes[] = ['indexes', $name];
@@ -455,16 +469,19 @@ final class FakeExtensions implements Extensions
         return $this->indexesWork;
     }
 
+    /** No theme is stored. */
     public function storedThemes(): array
     {
         return [];
     }
 
+    /** No theme is current: the built-in look. */
     public function currentTheme(): string
     {
         return '';
     }
 
+    /** Records the name and says whether the test listed it as an existing theme. */
     public function themeExists(string $name): bool
     {
         $this->asked[] = $name;
@@ -472,6 +489,7 @@ final class FakeExtensions implements Extensions
         return in_array($name, $this->themes, true);
     }
 
+    /** Records the directory and says whether the test listed it as having a preview. */
     public function themeHasPreview(string $directory): bool
     {
         $this->asked[] = $directory;
@@ -479,6 +497,7 @@ final class FakeExtensions implements Extensions
         return in_array($directory, $this->previews, true);
     }
 
+    /** Records the theme chosen. */
     public function setTheme(string $name): void
     {
         $this->changes[] = ['theme', $name];

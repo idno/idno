@@ -9,7 +9,11 @@ use Tests\Templating\RenderedSiteTestCase;
 /** What an annotation a member makes on a post stores and publishes: their profile address and name, never their account email (a site of its own: the test writes). */
 final class AccountEmailInAnnotationTest extends RenderedSiteTestCase
 {
-    /** @return array<string, string> */
+    /**
+     * Request headers that sign the test in as the given kind of viewer, or no headers for a visitor.
+     *
+     * @return array<string, string> Request headers: a login cookie for a signed-in viewer, none for a visitor.
+     */
     private function as(string $viewer): array
     {
         $handle = ['visitor' => null, 'member' => 'bob', 'owner' => 'ada', 'admin' => 'ada'][$viewer];

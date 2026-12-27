@@ -7,6 +7,7 @@ namespace Tests\Kernel;
 use Idno\Kernel;
 use PHPUnit\Framework\TestCase;
 
+/** What booting the kernel without the legacy application does: its services, the error and exception handlers it leaves alone, and the cache directory it names and compiles into (the build number, a fingerprint of the code, a fallback without a version file). */
 final class KernelBootTest extends TestCase
 {
     private ?Kernel $kernel = null;
@@ -14,6 +15,7 @@ final class KernelBootTest extends TestCase
     /** @var array<string, int> */
     private array $mtimesToRestore = [];
 
+    /** Puts back the modified times the test changed, and shuts the kernel down. */
     protected function tearDown(): void
     {
         foreach ($this->mtimesToRestore as $file => $mtime) {
@@ -24,6 +26,7 @@ final class KernelBootTest extends TestCase
         $this->kernel = null;
     }
 
+    /** Boots a test kernel without the legacy application and returns it. */
     private function boot(): Kernel
     {
         $this->kernel = new Kernel('test', true, bootLegacy: false);
@@ -47,7 +50,11 @@ final class KernelBootTest extends TestCase
     }
 
     /**
-     * @return array{error_unchanged: bool, exception_unchanged: bool}
+     * Boots the kernel in a clean PHP process, with or without handlers set beforehand, and reads back whether the handlers were left alone.
+     *
+     * @param string $scenario `none` to set no handlers first, `custom` to set an error and an exception handler first.
+     *
+     * @return array{error_unchanged: bool, exception_unchanged: bool} Whether the error handler and the exception handler are what they were before the boot.
      */
     private function bootInCleanProcess(string $scenario): array
     {
@@ -66,6 +73,7 @@ final class KernelBootTest extends TestCase
         return $decoded;
     }
 
+    /** Deletes the directory with everything in it, if it exists. */
     private function removeDir(string $dir): void
     {
         if (!is_dir($dir)) {
@@ -147,11 +155,13 @@ final class KernelBootTest extends TestCase
         $_SERVER['IDNO_CACHE_DIR'] = $projectDir . '/cache';
         try {
             $make = static fn (): Kernel => new class ('test', true, false, $projectDir) extends Kernel {
+                /** Takes the same arguments as the kernel and a project directory to report. */
                 public function __construct(string $environment, bool $debug, bool $bootLegacy, private readonly string $dir)
                 {
                     parent::__construct($environment, $debug, $bootLegacy);
                 }
 
+                /** The project directory this kernel was given, in place of the repository's. */
                 public function getProjectDir(): string
                 {
                     return $this->dir;
@@ -195,6 +205,7 @@ final class KernelBootTest extends TestCase
         $this->assertSame(1, preg_match('/-[0-9a-f]{12}$/', $second));
     }
 
+    /** Boots the kernel in a clean PHP process and returns the cache directory it names. */
     private function cacheDirInCleanProcess(): string
     {
         $base = sys_get_temp_dir() . '/idno-test-fp-' . bin2hex(random_bytes(6));
@@ -221,11 +232,13 @@ final class KernelBootTest extends TestCase
         $_SERVER['IDNO_CACHE_DIR'] = $projectDir . '/cache';
         try {
             $kernel = new class ('test', true, false, $projectDir) extends Kernel {
+                /** Takes the same arguments as the kernel and a project directory to report. */
                 public function __construct(string $environment, bool $debug, bool $bootLegacy, private readonly string $dir)
                 {
                     parent::__construct($environment, $debug, $bootLegacy);
                 }
 
+                /** The project directory this kernel was given, in place of the repository's. */
                 public function getProjectDir(): string
                 {
                     return $this->dir;

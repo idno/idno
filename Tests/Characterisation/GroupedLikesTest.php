@@ -13,7 +13,7 @@ final class GroupedLikesTest extends PermalinkSiteCase
     /**
      * Stores likes from the named people (oldest first) and two comments, the first of them older than every like, on Bob's annotated note.
      *
-     * @param list<string> $people
+     * @param list<string> $people the names of the people who liked it, oldest like first
      */
     private function seed(array $people): string
     {
@@ -38,6 +38,7 @@ final class GroupedLikesTest extends PermalinkSiteCase
         return '/' . $paths['bob-annotated'];
     }
 
+    /** Fetches the page as the viewer and returns it parsed for XPath queries; the page must answer 200. */
     private function parsed(string $address, string $viewer = 'visitor'): \DOMXPath
     {
         $answer = $this->site()->request('GET', $address, $this->asViewer($viewer));
@@ -48,6 +49,7 @@ final class GroupedLikesTest extends PermalinkSiteCase
         return new \DOMXPath($document);
     }
 
+    /** An XPath condition that is true for an element whose class attribute lists the class as a whole word. */
     private static function hasClass(string $class): string
     {
         return 'contains(concat(" ", normalize-space(@class), " "), " ' . $class . ' ")';
@@ -115,7 +117,7 @@ final class GroupedLikesTest extends PermalinkSiteCase
     /**
      * Replaces the note's likes with likes from the named people.
      *
-     * @param list<string> $people
+     * @param list<string> $people the names of the people who liked it, oldest like first
      */
     private function seedLikes(string $note, array $people): string
     {

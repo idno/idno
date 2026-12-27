@@ -40,6 +40,7 @@ final class ConvertFieldCommandTest extends TestCase
 
     private Status $post;
 
+    /** Makes two members and a post that is not a member. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -48,6 +49,7 @@ final class ConvertFieldCommandTest extends TestCase
         $this->post = $this->note('A post that is not a member');
     }
 
+    /** Deletes everything the test made, and clears each deleted member's reserved handle so that the shared site is left as it was. */
     protected function tearDown(): void
     {
         $members = [];
@@ -74,7 +76,8 @@ final class ConvertFieldCommandTest extends TestCase
     /**
      * A record made by hand in the store (no entity, no events): a plugin's record as an earlier release stored it.
      *
-     * @param array<string, mixed> $extra
+     * @param array<string, mixed> $extra the fields of the record; the defaults (a public Status owned by Ada, created now) are used for any it leaves out
+     * @return string the new record's id
      */
     private function raw(array $extra): string
     {
@@ -85,6 +88,7 @@ final class ConvertFieldCommandTest extends TestCase
         return $id;
     }
 
+    /** The command under test, reading and writing the given store (the site's own when none is given). */
     private function command(?RecordStore $store = null): ConvertFieldCommand
     {
         $store ??= $this->store();
@@ -94,6 +98,7 @@ final class ConvertFieldCommandTest extends TestCase
         return new ConvertFieldCommand(static fn (): RecordStore => $store, static fn (): RecordResolver => $resolver, static fn () => $connection);
     }
 
+    /** Make and save a member with a random handle starting with the name. */
     private function member(string $name): User
     {
         $handle = $name . bin2hex(random_bytes(4));
@@ -108,6 +113,7 @@ final class ConvertFieldCommandTest extends TestCase
         return $member;
     }
 
+    /** Make and save a note owned by Ada, with the value as its `fav` field when one is given. */
     private function note(string $body, mixed $fav = null): Status
     {
         $note = new Status();
@@ -123,11 +129,13 @@ final class ConvertFieldCommandTest extends TestCase
         return $note;
     }
 
+    /** The site's address. */
     private function base(): string
     {
         return Idno::site()->config()->getURL();
     }
 
+    /** The site's record store. */
     private function store(): RecordStore
     {
         return Idno::container()->get(RecordStore::class);
@@ -149,9 +157,13 @@ final class ConvertFieldCommandTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $options
+     * Run the command on a field of the Status records and collect what it did.
      *
-     * @return array{0: int, 1: string, 2: string}
+     * @param array<string, mixed> $options the command's options, such as `--dry-run`, added to its class and field arguments
+     * @param string               $field   the field to convert
+     * @param RecordStore|null     $store   the store the command works on, or null for the site's own
+     *
+     * @return array{0: int, 1: string, 2: string} the exit code, what the command printed and what it printed as errors
      */
     private function convert(array $options = [], string $field = 'fav', ?RecordStore $store = null): array
     {
@@ -161,6 +173,7 @@ final class ConvertFieldCommandTest extends TestCase
         return [$exit, $tester->getDisplay(), $tester->getErrorOutput()];
     }
 
+    /** The stored value of one field of an entity, read straight from the store (null when absent). */
     private function stored(\Idno\Common\Entity $entity, string $field = 'fav'): mixed
     {
         return $this->store()->findById('entities', $entity->getID())[$field] ?? null;
@@ -190,7 +203,10 @@ final class ConvertFieldCommandTest extends TestCase
         }
     }
 
-    /** Catches: a field meant to name members "converted" to the id of a post that happened to be named, so the plugin would then treat a post as a member. */
+    /**
+     * Catches: a field meant to name members "converted" to the id of a post that happened to be named, so the plugin would then treat a post
+     * as a member.
+     */
     public function testAValueThatNamesARecordOfAnotherKindIsListedNotConverted(): void
     {
         $note = $this->note('wrong kind', [$this->post->publicId(), $this->bea->publicId()]);
@@ -299,7 +315,10 @@ final class ConvertFieldCommandTest extends TestCase
         $this->assertStringContainsString($address, $display);
     }
 
-    /** Catches: a record edited by a member while the command ran being overwritten with the old copy, and a refused write being counted as converted. */
+    /**
+     * Catches: a record edited by a member while the command ran being overwritten with the old copy, and a refused write being counted as
+     * converted.
+     */
     public function testARecordChangedMeanwhileOrRefusedIsLeftAndNotCounted(): void
     {
         $id = $this->raw(['fav' => $this->ada->publicId()]);
@@ -351,15 +370,18 @@ final class DelegatingStore implements RecordStore
 
     public bool $refuseSave = false;
 
+    /** Wraps the store the calls are passed on to. */
     public function __construct(private readonly RecordStore $inner)
     {
     }
 
+    /** Saves the record, or refuses when `refuseSave` is set. */
     public function save(string $collection, array $record): string|false
     {
         return $this->refuseSave ? false : $this->inner->save($collection, $record);
     }
 
+    /** Reads the record, after calling `beforeFind` with its id when that is set, so a test can change the record between the command's reads. */
     public function findById(string $collection, string $id): ?array
     {
         $found = $this->inner->findById($collection, $id);
@@ -372,36 +394,43 @@ final class DelegatingStore implements RecordStore
         return $found;
     }
 
+    /** Passed on to the wrapped store. */
     public function findByUuid(string $collection, string $uuid): ?array
     {
         return $this->inner->findByUuid($collection, $uuid);
     }
 
+    /** Passed on to the wrapped store. */
     public function findLatest(string $collection): ?array
     {
         return $this->inner->findLatest($collection);
     }
 
+    /** Passed on to the wrapped store. */
     public function find(string $collection, \Idno\Storage\Criteria $criteria, int $limit, int $offset): array
     {
         return $this->inner->find($collection, $criteria, $limit, $offset);
     }
 
+    /** Passed on to the wrapped store. */
     public function count(string $collection, \Idno\Storage\Criteria $criteria): int
     {
         return $this->inner->count($collection, $criteria);
     }
 
+    /** Passed on to the wrapped store. */
     public function delete(string $collection, string $id): bool
     {
         return $this->inner->delete($collection, $id);
     }
 
+    /** Passed on to the wrapped store. */
     public function claim(string $collection, string $id): bool
     {
         return $this->inner->claim($collection, $id);
     }
 
+    /** Passed on to the wrapped store. */
     public function deleteAll(string $collection): bool
     {
         return $this->inner->deleteAll($collection);

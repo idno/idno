@@ -32,7 +32,9 @@ final class DocumentCheckTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * JSON documents with a `created` value of many shapes, at the top level and nested.
+     *
+     * @return iterable<string, array{string}> Each case's name, then the JSON text.
      */
     public static function documents(): iterable
     {
@@ -64,6 +66,8 @@ final class DocumentCheckTest extends TestCase
     }
 
     /**
+     * The `created` time read from the text of a document is the one a full decode gives, or the fallback when the full decode finds none.
+     *
      * @dataProvider documents
      */
     public function testCreatedIsWhatDecodingTheWholeDocumentGives(string $json): void

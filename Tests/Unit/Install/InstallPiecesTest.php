@@ -23,19 +23,29 @@ final class InstallPiecesTest extends TestCase
 {
     use TemporaryRoot;
 
+    /**
+     * Makes the temporary root the installer works in.
+     */
     protected function setUp(): void
     {
         $this->makeRoot();
     }
 
+    /**
+     * Removes the temporary root.
+     */
     protected function tearDown(): void
     {
         $this->removeRoot();
     }
 
     /**
-     * @param array<string, mixed> $facts
-     * @return array<string, string> id => state
+     * Runs the server checks over the facts, with a healthy server as the default, and keeps each check's state.
+     *
+     * @param array<string, mixed> $facts What differs from a healthy server: the PHP version, the extension and writable tests, whether the
+     *         request is secure, the host
+     *
+     * @return array<string, string> The state of each check, by its id
      */
     private function states(array $facts): array
     {
@@ -118,7 +128,9 @@ final class InstallPiecesTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Gives values that are not a host name or address.
+     *
+     * @return array<string, array{string}> The value, in a list of one, by what is wrong with it
      */
     public static function notDomains(): array
     {
@@ -131,6 +143,8 @@ final class InstallPiecesTest extends TestCase
     }
 
     /**
+     * Asserts that a value that is not a host name or address is refused as a site address, in every way it is read.
+     *
      * @dataProvider notDomains
      */
     public function testWhatIsNotADomainIsRefused(string $typed): void
@@ -291,7 +305,9 @@ final class InstallPiecesTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, string}>
+     * Gives database server and name pairs that could add an option to the connection.
+     *
+     * @return array<string, array{string, string}> The server and the database name, by what is wrong with them
      */
     public static function notDatabaseServers(): array
     {
@@ -308,6 +324,8 @@ final class InstallPiecesTest extends TestCase
     }
 
     /**
+     * Asserts that a server or database name that could add an option to the connection string is refused before any connection is made.
+     *
      * @dataProvider notDatabaseServers
      */
     public function testAServerOrDatabaseNameThatCouldAddAnOptionToTheConnectionIsRefusedBeforeConnecting(string $host, string $name): void

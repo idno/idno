@@ -17,32 +17,38 @@ final class PhotoUploadErrorTest extends PrivateSiteTestCase
 
     private string $cookie = '';
 
+    /** Makes the site refuse uploads over 1 KB. */
     protected function siteIni(): array
     {
         return ['upload_max_filesize' => '1K'];
     }
 
+    /** Registers the member who posts. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->cookie = $this->registerUser('ada');
     }
 
+    /** The bytes of a valid one-pixel PNG, small enough to pass the upload limit. */
     private static function png(): string
     {
         return (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', true);
     }
 
+    /** An upload field description for a 4 KB image, over the upload limit. */
     private function bigFile(): array
     {
         return ['name' => 'baby.jpg', 'type' => 'image/jpeg', 'content' => str_repeat('x', 4096)];
     }
 
+    /** How many photo posts the site holds. */
     private function photoPosts(): int
     {
         return (int) $this->runInSite('return count(\IdnoPlugins\Photo\Photo::get([], [], 50) ?: []);');
     }
 
+    /** How many stored file records (`.file` files) are in the upload directory. */
     private function storedFiles(): int
     {
         $count = 0;

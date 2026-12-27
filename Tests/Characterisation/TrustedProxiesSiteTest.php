@@ -15,6 +15,7 @@ use Tests\Support\PrivateSiteTestCase;
  */
 final class TrustedProxiesSiteTest extends PrivateSiteTestCase
 {
+    /** Gives the test's site an https address, as a site behind a TLS terminator has. */
     protected function configuredScheme(): string
     {
         return 'https';
@@ -24,7 +25,7 @@ final class TrustedProxiesSiteTest extends PrivateSiteTestCase
      * The session cookie the login page sets, asked of the test's own server (no setting) or of one with the given
      * trusted proxies.
      *
-     * @param array<string, string> $headers
+     * @param array<string, string> $headers The headers to send with the request, such as `X-Forwarded-Proto`.
      */
     private function loginPageCookie(string $trustedProxies, array $headers): string
     {

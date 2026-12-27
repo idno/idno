@@ -126,7 +126,7 @@ abstract class RecordStoreContract extends TestCase
      * The collections the binding may write to freely. A binding on a database the running site
      * reads from must not list one the site would pick records up from.
      *
-     * @return list<string>
+     * @return list<string> The names of the collections the contract's records are saved in.
      */
     protected function collections(): array
     {
@@ -198,6 +198,7 @@ abstract class RecordStoreContract extends TestCase
         return 'contract-site';
     }
 
+    /** Gives the test a new marker for its records, and forgets the records of the test before. */
     protected function setUp(): void
     {
         $this->marker = 'contract-' . bin2hex(random_bytes(8));
@@ -205,6 +206,7 @@ abstract class RecordStoreContract extends TestCase
         $this->counter = 0;
     }
 
+    /** Deletes the records the test saved. */
     protected function tearDown(): void
     {
         foreach ($this->saved as [$collection, $id]) {
@@ -286,6 +288,8 @@ abstract class RecordStoreContract extends TestCase
     }
 
     /**
+     * The ids of this test's records that match the criteria.
+     *
      * @return list<string> ids of this test's records matching the criteria, newest first
      */
     protected function ids(array $criteria, string $collection = 'entities', int $limit = 100, int $offset = 0): array
@@ -1416,7 +1420,7 @@ abstract class RecordStoreContract extends TestCase
      * Three records at 2023-06-14 00:00:00, 00:00:01 and 12:30:45 (PHP default timezone, the
      * one `created` is formatted in), A, B and C.
      *
-     * @return array{array, array, array}
+     * @return array{array, array, array} The three saved records, A, B and C.
      */
     private function threeRecordsOnOneDay(): array
     {
@@ -1433,7 +1437,8 @@ abstract class RecordStoreContract extends TestCase
      * Literals MySQL accepts for a `created` operand, with what `=`, `$lt` and `$gt` find among
      * A (00:00:00), B (00:00:01) and C (12:30:45). A fraction is compared exactly (no rounding).
      *
-     * @return array<string, array{string, list<string>, list<string>, list<string>}>
+     * @return array<string, array{string, list<string>, list<string>, list<string>}> The cases by name: the literal, then the names (A, B, C) of the
+     *     records it equals, of those before it and of those after it.
      */
     public static function acceptedDatetimeLiterals(): array
     {
@@ -1449,11 +1454,14 @@ abstract class RecordStoreContract extends TestCase
     }
 
     /**
+     * A `created` operand written as the literal matches the records MySQL would match with `=`, `$lt`, `$gt` and `$in`.
+     *
      * @dataProvider acceptedDatetimeLiterals
      *
-     * @param list<string> $equal
-     * @param list<string> $less
-     * @param list<string> $greater
+     * @param string $literal The operand.
+     * @param list<string> $equal The names of the records equal to it.
+     * @param list<string> $less The names of the records before it.
+     * @param list<string> $greater The names of the records after it.
      */
     public function testCreatedAcceptsTheDatetimeLiteralsMysqlAccepts(string $literal, array $equal, array $less, array $greater): void
     {
@@ -1470,7 +1478,7 @@ abstract class RecordStoreContract extends TestCase
      * Literals MySQL rejects ("Incorrect TIMESTAMP value", error 1525) for a `created` operand:
      * the query fails, which the store reports as no records (count 0).
      *
-     * @return array<string, array{string|int|float|bool}>
+     * @return array<string, array{string|int|float|bool}> The cases by name: the operand MySQL refuses.
      */
     public static function rejectedDatetimeLiterals(): array
     {
@@ -1488,6 +1496,8 @@ abstract class RecordStoreContract extends TestCase
     }
 
     /**
+     * A `created` operand MySQL refuses finds no records.
+     *
      * @dataProvider rejectedDatetimeLiterals
      */
     public function testCreatedRejectsTheLiteralsMysqlRejects(string|int|float|bool $literal): void
@@ -1631,7 +1641,7 @@ abstract class RecordStoreContract extends TestCase
     /**
      * Terms longer than 5 bytes that MySQL's boolean-mode full-text parser rejects (error 1064).
      *
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> The cases by name: the search term.
      */
     public static function unparsableBooleanSearchTerms(): array
     {
@@ -1646,6 +1656,8 @@ abstract class RecordStoreContract extends TestCase
     }
 
     /**
+     * A search term the boolean-mode parser rejects fails the query where the store searches in boolean mode, and finds its record as plain text where it does not.
+     *
      * @dataProvider unparsableBooleanSearchTerms
      */
     public function testASearchTermTheBooleanParserRejectsFailsTheQuery(string $term): void

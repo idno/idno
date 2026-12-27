@@ -14,6 +14,12 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class ServerProbeController
 {
+    /**
+     * Answers with how the server is set up, never cached.
+     *
+     * @param Request $request The request, whose server variables name the environment and the debug flag.
+     * @return JsonResponse The environment, debug flag, whether opcache is on, and the session save path and temporary directory.
+     */
     #[Route('/_test/server', name: 'idno_test_server')]
     public function __invoke(Request $request): JsonResponse
     {

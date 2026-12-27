@@ -112,6 +112,8 @@ final class LinkIconsTest extends TestCase
     }
 
     /**
+     * A link icon finder whose HTTP client answers from the given responses, and records the addresses it was asked for in $asked.
+     *
      * @param array<string, MockResponse> $responses by address; any other address is a 404
      */
     private function icons(array $responses): LinkIcons
@@ -125,11 +127,13 @@ final class LinkIconsTest extends TestCase
         return new LinkIcons(static fn () => $client, new ArrayAdapter(), static fn () => new NullLogger());
     }
 
+    /** A 1x1 PNG image. */
     private static function png(): string
     {
         return (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
     }
 
+    /** A 1x1 icon file (ICO) that holds the PNG. */
     private static function ico(): string
     {
         // A 1x1 icon holding that PNG

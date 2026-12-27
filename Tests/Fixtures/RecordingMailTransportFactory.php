@@ -14,11 +14,13 @@ use Symfony\Component\Mailer\Transport\TransportInterface;
  */
 final class RecordingMailTransportFactory extends AbstractTransportFactory
 {
+    /** Makes the transport that records mail instead of sending it, for the given DSN. */
     public function create(Dsn $dsn): TransportInterface
     {
         return RecordingMailTransport::forDsn($dsn);
     }
 
+    /** The mail schemes this factory answers for: the ones the production factory reads. */
     protected function getSupportedSchemes(): array
     {
         return ['smtp', 'smtps'];

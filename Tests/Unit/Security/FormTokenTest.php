@@ -17,12 +17,18 @@ final class FormTokenTest extends TestCase
 {
     private mixed $sessionBefore = null;
 
+    /**
+     * Remembers the session as it was, since under the full bootstrap one may be active.
+     */
     protected function setUp(): void
     {
         // Under the full bootstrap a session is active and the token is kept in it: leave it as it was.
         $this->sessionBefore = $_SESSION ?? null;
     }
 
+    /**
+     * Puts the session back as it was.
+     */
     protected function tearDown(): void
     {
         if ($this->sessionBefore === null) {
@@ -32,6 +38,9 @@ final class FormTokenTest extends TestCase
         }
     }
 
+    /**
+     * Builds a form token over the session token storage, the way the site wires it.
+     */
     private function formToken(): FormToken
     {
         $storage = new SessionTokenStorage();
@@ -60,7 +69,9 @@ final class FormTokenTest extends TestCase
     }
 
     /**
-     * @return array<string, array{mixed}>
+     * Gives values that are not the token.
+     *
+     * @return array<string, array{mixed}> The submitted value in a list of one, by what it is
      */
     public static function refused(): array
     {
@@ -76,6 +87,8 @@ final class FormTokenTest extends TestCase
     }
 
     /**
+     * Asserts that anything but the token itself is refused, whatever its type.
+     *
      * @dataProvider refused
      */
     public function testAnythingElseIsRefused(mixed $submitted): void

@@ -93,7 +93,9 @@ final class ConnectionParametersTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Database file names an SQLite connection must refuse.
+     *
+     * @return array<string, array{string}> Each case is named for what is wrong with the name and holds the path.
      */
     public static function unusableSqliteNames(): array
     {
@@ -110,6 +112,8 @@ final class ConnectionParametersTest extends TestCase
     }
 
     /**
+     * An SQLite database named like a script or something a web server could serve is refused.
+     *
      * @dataProvider unusableSqliteNames
      */
     public function testAnSqliteDatabaseUnderAnExecutableOrServableNameIsRefused(string $path): void

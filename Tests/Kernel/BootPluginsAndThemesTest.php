@@ -29,7 +29,9 @@ final class BootPluginsAndThemesTest extends \Tests\Characterisation\Characteris
     /**
      * Runs boot_theme_context.php in a clean PHP process.
      *
-     * @return array<string,mixed>
+     * @param string ...$args The arguments the probe script is given.
+     *
+     * @return array<string,mixed> what the probe printed as JSON on its last line
      */
     private function probe(string ...$args): array
     {
@@ -86,7 +88,7 @@ final class BootPluginsAndThemesTest extends \Tests\Characterisation\Characteris
      * The plugin directories under the project root's IdnoPlugins/ (those with a plugin.ini or
      * package.json, minus any "antiplugins"), sorted as Plugins::getStored() sorts them.
      *
-     * @return list<string>
+     * @return list<string> the folder names of the plugins, sorted
      */
     private function pluginsUnderTheProjectRoot(): array
     {

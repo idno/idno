@@ -25,6 +25,7 @@ final class XhrForwardEndsRequestTest extends PrivateSiteTestCase
     /** @var array<string, string> the page's path by name */
     private const PAGES = ['a legacy page' => '/_test/legacy-forward', 'a controller page' => '/_test/site-page/forward'];
 
+    /** Enables the Legacy pages plugin, which serves the legacy page the tests use, and adds an administrator with an API key. */
     protected function seedSharedSite(): void
     {
         // (the legacy pages the controller's pages are held to are served by the Legacy pages plugin)

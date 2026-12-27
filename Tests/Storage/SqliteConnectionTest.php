@@ -27,12 +27,14 @@ final class SqliteConnectionTest extends TestCase
     /** @var array<string, mixed> $_SERVER entries this test changed, with their previous values (null: unset) */
     private array $serverBackup = [];
 
+    /** Makes a directory for the test's database files. */
     protected function setUp(): void
     {
         $this->dir = sys_get_temp_dir() . '/idno-sqlite-test-' . bin2hex(random_bytes(6));
         mkdir($this->dir);
     }
 
+    /** Shuts down the kernel, restores the `$_SERVER` entries the test changed and deletes the directory. */
     protected function tearDown(): void
     {
         $this->kernel?->shutdown();
@@ -48,6 +50,12 @@ final class SqliteConnectionTest extends TestCase
         self::removeDir($this->dir);
     }
 
+    /**
+     * Sets or unsets a `$_SERVER` entry, remembering the old value for tearDown().
+     *
+     * @param string $key The entry's name.
+     * @param string|null $value The new value, or null to unset it.
+     */
     private function setServer(string $key, ?string $value): void
     {
         if (!array_key_exists($key, $this->serverBackup)) {
@@ -60,6 +68,11 @@ final class SqliteConnectionTest extends TestCase
         }
     }
 
+    /**
+     * Deletes a file or directory and everything under it, without following links.
+     *
+     * @param string $path The file or directory to remove.
+     */
     private static function removeDir(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {

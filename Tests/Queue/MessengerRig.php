@@ -23,6 +23,12 @@ final class MessengerRig
 {
     public const TABLE = 'idno_messages';
 
+    /**
+     * A Doctrine transport on the messages table, with the table set up already and PHP's serializer.
+     *
+     * @param Connection $connection The database connection that holds the messages table
+     * @param string $queue The name of the queue the transport reads and writes
+     */
     public static function transport(Connection $connection, string $queue = 'idno'): DoctrineTransport
     {
         return new DoctrineTransport(
@@ -32,8 +38,10 @@ final class MessengerRig
     }
 
     /**
-     * @param array<class-string, list<callable>> $handlers
-     * @param list<MiddlewareInterface>           $middleware run before the handler
+     * A message bus whose only handlers are the ones given, behind the given middleware.
+     *
+     * @param array<class-string, list<callable>> $handlers   The handlers of each message class
+     * @param list<MiddlewareInterface>           $middleware Run before the handler, in order
      */
     public static function bus(array $handlers, array $middleware = []): MessageBus
     {

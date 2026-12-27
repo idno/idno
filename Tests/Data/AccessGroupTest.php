@@ -12,6 +12,14 @@ namespace Tests\Data {
         static $acl;
         static $testUserB;
 
+        /**
+         * A new, unsaved data item of the test datatype, owned by the owner and readable by the access given.
+         *
+         * @param \Idno\Entities\User $owner the user who owns the item
+         * @param string $access who may read it: PUBLIC, or the record id of an access group
+         *
+         * @return \Idno\Entities\GenericDataItem the item, not yet saved
+         */
         protected function newObject($owner, $access = 'PUBLIC')
         {
             $obj = new \Idno\Entities\GenericDataItem();
@@ -23,6 +31,7 @@ namespace Tests\Data {
             return $obj;
         }
 
+        /** Makes the access group and the second member (user B) the tests share. */
         public static function setUpBeforeClass():void
         {
             if (get_called_class() === 'Tests\Data\AccessGroupTest') {
@@ -169,6 +178,7 @@ namespace Tests\Data {
 
         }
 
+        /** Deletes the shared access group. */
         public static function tearDownAfterClass():void
         {
             self::$acl->delete();

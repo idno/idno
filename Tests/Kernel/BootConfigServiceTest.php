@@ -10,12 +10,14 @@ use Idno\Kernel;
 use Idno\Legacy\LegacySiteSettings;
 use PHPUnit\Framework\TestCase;
 
+/** The boot configuration as a service: built when the container is used from the environment, kept out of the compiled container cache, and the kernel secret and site settings it provides. */
 final class BootConfigServiceTest extends TestCase
 {
     private ?Kernel $kernel = null;
     private ?string $cacheDir = null;
     private mixed $previousCacheDir = null;
 
+    /** Unsets the variables the tests set, shuts the kernel down and removes its temporary cache directory. */
     protected function tearDown(): void
     {
         unset($_SERVER['IDNO_BOOTCONFIG_SENTINEL'], $_SERVER['APP_SECRET'], $_SERVER['IDNO_KERNEL_SECRET']);
@@ -32,6 +34,7 @@ final class BootConfigServiceTest extends TestCase
         }
     }
 
+    /** Deletes the directory with everything in it. */
     private function removeDir(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {
@@ -46,6 +49,7 @@ final class BootConfigServiceTest extends TestCase
         }
     }
 
+    /** Boots a test kernel (without the legacy application) that compiles its container into a new temporary cache directory, and returns it. */
     private function boot(): Kernel
     {
         // A fresh cache directory forces the container to be compiled during this test.

@@ -16,11 +16,13 @@ final class PrivateSiteFrontDoorTest extends PrivateSiteTestCase
 {
     use LogsIn;
 
+    /** The environment the site starts with: a private site (walled garden) with a title the refusal page names. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_WALLED_GARDEN' => '1', 'IDNO_TITLE' => 'Hidden Garden'];
     }
 
+    /** Adds an administrator and an ordinary member to the site. */
     protected function setUp(): void
     {
         parent::setUp();

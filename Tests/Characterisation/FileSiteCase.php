@@ -28,7 +28,7 @@ abstract class FileSiteCase extends PermalinkSiteCase
      * The ids of the seeded files, by name: `image`, `pdf`, `html`, `attached-public`, `attached-site`, `attached-owner`, `attached-draft`, `restricted`,
      * `site-export`, `recorded`.
      *
-     * @return array<string, string>
+     * @return array<string, string> The id of each seeded file, by the names above.
      */
     protected function seedFiles(): array
     {
@@ -105,7 +105,7 @@ abstract class FileSiteCase extends PermalinkSiteCase
     /**
      * A request whose path is sent exactly as written (the harness's client removes the slashes a path starts with, so it cannot ask for `//file/<id>`).
      *
-     * @param array<string, string> $headers
+     * @param array<string, string> $headers The request headers, by name.
      */
     protected function rawRequest(string $method, string $path, array $headers = []): SiteResponse
     {
@@ -138,6 +138,7 @@ abstract class FileSiteCase extends PermalinkSiteCase
         return '/file/' . $this->seedFiles()[$name] . $rest;
     }
 
+    /** Forgets the seeded files of this test class. */
     public static function tearDownAfterClass(): void
     {
         foreach (array_keys(self::$files) as $key) {

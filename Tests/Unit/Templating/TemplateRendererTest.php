@@ -22,6 +22,7 @@ final class TemplateRendererTest extends TestCase
     private TemplateRenderer $renderer;
     private PhpTemplateContext $context;
 
+    /** Writes the test templates into a temporary core directory and makes the renderer, its slots and a stand-in template context. */
     protected function setUp(): void
     {
         $root = sys_get_temp_dir() . '/idno-renderer-' . bin2hex(random_bytes(6));
@@ -50,11 +51,13 @@ final class TemplateRendererTest extends TestCase
             public string $type = 'default';
             public bool $fallback = true;
 
+            /** Answers the context itself. */
             public function withVars(array $vars): static
             {
                 return $this;
             }
 
+            /** Removes the named variables from the context's variables. */
             public function forgetVariables(array $names): void
             {
                 foreach ($names as $name) {
@@ -62,16 +65,30 @@ final class TemplateRendererTest extends TestCase
                 }
             }
 
+            /** The class a template runs as. */
             public function phpTemplateScope(): string
             {
                 return self::class;
             }
 
+            /**
+             * Answers an empty string.
+             *
+             * @param string $templateName The template asked for.
+             * @param bool $returnBlank Whether an empty result is acceptable.
+             * @return string an empty string
+             */
             public function draw($templateName, $returnBlank = true)
             {
                 return '';
             }
 
+            /**
+             * Answers an empty string.
+             *
+             * @param string $name The slot asked for.
+             * @return string an empty string
+             */
             public function drawSlot($name)
             {
                 return '';
@@ -79,6 +96,7 @@ final class TemplateRendererTest extends TestCase
         };
     }
 
+    /** Stops tracing and removes the temporary directory. */
     protected function tearDown(): void
     {
         TemplateRenderer::$trace = null;
@@ -90,7 +108,9 @@ final class TemplateRendererTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $vars
+     * Draws the template through the renderer with the test's context.
+     *
+     * @param array<string, mixed> $vars The variables the template is drawn with.
      */
     private function draw(string $name, string $type = 'default', array $vars = [], bool $contributions = true, bool $fallback = true, bool $replacements = true): ?string
     {
@@ -264,6 +284,10 @@ final class TemplateRendererTest extends TestCase
         ], $lines, 'a refused name is not traced');
     }
 
+    /**
+     * Draws with the variables, type and fallback read from the context each time they are asked for, as the site's own page does,
+     * after setting the context to the given type.
+     */
     private function drawLive(string $name, string $type = 'default'): ?string
     {
         $context = $this->context;
@@ -337,10 +361,16 @@ final class TemplateRendererTest extends TestCase
         $cascade->addBase($plugin);
         $lines = [];
         $logger = new class ($lines) extends \Psr\Log\AbstractLogger {
+            /** Keeps the list the lines go into. */
             public function __construct(public array &$lines)
             {
             }
 
+            /**
+             * Adds the level and message to the list, as `level: message`.
+             *
+             * @param mixed $level The severity of the line (a PSR-3 level name).
+             */
             public function log($level, \Stringable|string $message, array $context = []): void
             {
                 $this->lines[] = $level . ': ' . $message;
@@ -366,10 +396,16 @@ final class TemplateRendererTest extends TestCase
     {
         $lines = [];
         $logger = new class ($lines) extends \Psr\Log\AbstractLogger {
+            /** Keeps the list the lines go into. */
             public function __construct(public array &$lines)
             {
             }
 
+            /**
+             * Adds the level and message to the list, as `level: message`.
+             *
+             * @param mixed $level The severity of the line (a PSR-3 level name).
+             */
             public function log($level, \Stringable|string $message, array $context = []): void
             {
                 $this->lines[] = $level . ': ' . $message;
@@ -389,15 +425,23 @@ final class TemplateRendererTest extends TestCase
     }
 
     /**
-     * @param list<string> $lines
+     * A renderer that logs to the list, with the core directory unless a cascade is given.
+     *
+     * @param list<string> $lines The list the logged lines are added to, by reference, as `level: message`.
      */
     private function loggingRenderer(array &$lines, ?TemplateCascade $cascade = null): TemplateRenderer
     {
         $logger = new class ($lines) extends \Psr\Log\AbstractLogger {
+            /** Keeps the list the lines go into. */
             public function __construct(public array &$lines)
             {
             }
 
+            /**
+             * Adds the level and message to the list, as `level: message`.
+             *
+             * @param mixed $level The severity of the line (a PSR-3 level name).
+             */
             public function log($level, \Stringable|string $message, array $context = []): void
             {
                 $this->lines[] = $level . ': ' . $message;
@@ -527,6 +571,7 @@ final class TemplateRendererTest extends TestCase
     {
         file_put_contents($this->core . '/templates/default/t.html.twig', '{{ a }}');
         $engine = new class () implements \Idno\Templating\TemplateEngine {
+            /** Answers `twig:`, the template's logical name and the variables as JSON. */
             public function render(\Idno\Templating\LocatedTemplate $template, mixed $vars, PhpTemplateContext $context): string
             {
                 return 'twig:' . $template->logicalName . ':' . json_encode($vars);
@@ -547,6 +592,7 @@ final class TemplateRendererTest extends TestCase
         mkdir($this->core . '/templates/default/a', 0700, true);
         file_put_contents($this->core . '/templates/default/a/b.html.twig', '{{ a }}');
         $engine = new class () implements \Idno\Templating\TemplateEngine {
+            /** Fails: it must not be asked to render this name. */
             public function render(\Idno\Templating\LocatedTemplate $template, mixed $vars, PhpTemplateContext $context): string
             {
                 throw new \LogicException('the Twig engine is not offered a name the loader refuses');

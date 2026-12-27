@@ -22,6 +22,7 @@ final class KeepFailedMessageTest extends TestCase
 {
     use PrivateQueueDatabase;
 
+    /** Drops the private database. */
     protected function tearDown(): void
     {
         $this->releaseDatabase();
@@ -39,12 +40,19 @@ final class KeepFailedMessageTest extends TestCase
         return [$received->with(new ReceivedStamp('failed')), (int) $this->connection->fetchOne("select id from idno_messages where queue_name = 'failed'")];
     }
 
+    /**
+     * The event the worker raises when the retry of the received message failed again.
+     *
+     * @param Envelope $envelope The received message that failed.
+     */
     private function failure(Envelope $envelope): WorkerMessageFailedEvent
     {
         return new WorkerMessageFailedEvent($envelope->with(new ErrorDetailsStamp(\RuntimeException::class, 0, 'the retry failed again')), 'failed', new \RuntimeException('the retry failed again'));
     }
 
     /**
+     * A retry from the failure transport that fails again leaves one row, with the new error, written in the same transaction that deletes the received copy.
+     *
      * @dataProvider engines
      */
     public function testARetryThatFailsLeavesExactlyOneRowWithTheNewError(string $engine): void
@@ -67,6 +75,8 @@ final class KeepFailedMessageTest extends TestCase
     }
 
     /**
+     * When the new copy cannot be written, the error is thrown and the original row stays.
+     *
      * @dataProvider engines
      */
     public function testWhenTheNewCopyCannotBeWrittenTheOriginalIsStillThere(string $engine): void
@@ -74,6 +84,7 @@ final class KeepFailedMessageTest extends TestCase
         $this->database($engine, 'keepfailed');
         [$envelope, $original] = $this->received();
         $broken = new class implements SenderInterface {
+            /** Fails every send, as a transport that cannot write. */
             public function send(Envelope $envelope): Envelope
             {
                 throw new \RuntimeException('cannot write');
@@ -91,6 +102,8 @@ final class KeepFailedMessageTest extends TestCase
     }
 
     /**
+     * A failure of a message from another receiver changes nothing in the failure queue.
+     *
      * @dataProvider engines
      */
     public function testAFailureOfAnotherReceiverIsLeftAlone(string $engine): void

@@ -17,6 +17,7 @@ class ParseHashtagsTest extends \Tests\IdnoTestCase
     private $previousTemplateType;
     private $previousPage;
 
+    /** Remembers the template type and current page, and signs in as the administrator. */
     public function setUp(): void
     {
         $this->previousTemplateType = Idno::site()->template()->getTemplateType();
@@ -24,6 +25,7 @@ class ParseHashtagsTest extends \Tests\IdnoTestCase
         $this->swapUser($this->admin());
     }
 
+    /** Puts back the template type and current page, and deletes the entities the test made. */
     public function tearDown(): void
     {
         Idno::site()->template()->setTemplateType($this->previousTemplateType);
@@ -62,6 +64,11 @@ class ParseHashtagsTest extends \Tests\IdnoTestCase
         return $found;
     }
 
+    /**
+     * Markup carrying each spelling of a character that stands for markup, in an attribute value, in text, and next to a hashtag.
+     *
+     * @return array<string, array{string}> Each case's name, then the HTML that holds the spelling.
+     */
     public static function hostileEntityProvider(): array
     {
         $spellings = [
@@ -86,7 +93,11 @@ class ParseHashtagsTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * Hashtag linking changes no markup of HTML that holds escaped markup characters.
+     *
      * @dataProvider hostileEntityProvider
+     *
+     * @param string $html The HTML to run hashtag linking over.
      */
     public function testEntitiesThatStandForMarkupAreNotDecoded($html)
     {

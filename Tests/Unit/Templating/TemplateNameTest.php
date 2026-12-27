@@ -7,10 +7,15 @@ namespace Tests\Unit\Templating;
 use Idno\Templating\TemplateName;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Which template names are accepted, which are normalised to another form, and which are refused as unsafe.
+ */
 final class TemplateNameTest extends TestCase
 {
     /**
-     * @return array<string, array{string, string|null}>
+     * Template names with what normalising them gives.
+     *
+     * @return array<string, array{string, string|null}> one case per kind of name, named by it: the name, then the result (null when it is refused)
      */
     public static function names(): array
     {
@@ -36,6 +41,8 @@ final class TemplateNameTest extends TestCase
     }
 
     /**
+     * Normalising the name gives the expected result, or null when the name is refused.
+     *
      * @dataProvider names
      */
     public function testNormalise(string $name, ?string $expected): void

@@ -99,7 +99,12 @@ final class LegacyResponseTest extends TestCase
     }
 
     /**
-     * @return array{status: int, headers: array<string, string>, body: string}
+     * Starts PHP's built-in web server on a free port with the legacy response script, asks it for one scenario, and stops it.
+     *
+     * @param string $scenario Which scenario of the script to run.
+     * @param string $method   The HTTP method to request it with.
+     *
+     * @return array{status: int, headers: array<string, string>, body: string} What the server answered: status, headers by lowercase name, and body.
      */
     private function serve(string $scenario, string $method = 'GET'): array
     {
@@ -131,7 +136,12 @@ final class LegacyResponseTest extends TestCase
     }
 
     /**
-     * @return array{status: int, headers: array<string, string>, body: string}
+     * Requests a URL with curl and collects the answer.
+     *
+     * @param string $url    The address to request.
+     * @param string $method The HTTP method to request it with.
+     *
+     * @return array{status: int, headers: array<string, string>, body: string} What the server answered: status, headers by lowercase name, and body.
      */
     private function request(string $url, string $method): array
     {

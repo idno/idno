@@ -50,6 +50,7 @@ final class ImportTest extends PortabilityTestCase
     /** @var list<string> the requests of the mock remote client, as "GET <url>" */
     private array $requests = [];
 
+    /** Remembers which posts exist and who is signed in, so only what the test imports is looked at and removed; signs in the administrator. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -59,6 +60,7 @@ final class ImportTest extends PortabilityTestCase
         $this->knownUuids = $this->postUuids();
     }
 
+    /** Puts libxml's error handling back, and removes the posts the test imported and the files they point at. */
     protected function tearDown(): void
     {
         libxml_clear_errors();
@@ -84,6 +86,12 @@ final class ImportTest extends PortabilityTestCase
         });
     }
 
+    /**
+     * The imported media service, with the client (or the mock client) that fetches pictures.
+     *
+     * @param HttpClientInterface
+     * null $client The client to fetch pictures with; null for the mock one that records its requests and answers with a PNG.
+     */
     private function media(?HttpClientInterface $client = null): ImportedMedia
     {
         $client ??= $this->client();
@@ -96,7 +104,7 @@ final class ImportTest extends PortabilityTestCase
      * An importer built as the container builds it, but with the mock remote client; it shares the
      * container's ImportMode, which is what the places that would announce a post ask.
      *
-     * @param class-string<WordPressImporter|BloggerImporter> $class
+     * @param class-string<WordPressImporter|BloggerImporter> $class The importer to build.
      */
     private function importer(string $class, ?HttpClientInterface $client = null, ?\Idno\Portability\PostWriter $writer = null, ?\Psr\Log\LoggerInterface $logger = null): WordPressImporter|BloggerImporter
     {
@@ -112,7 +120,11 @@ final class ImportTest extends PortabilityTestCase
     }
 
     /**
-     * @return array{posts: int, comments: int, media: int, skipped: int}
+     * Imports a WordPress export file's text.
+     *
+     * @param string $xml The export file's text.
+     * @param HttpClientInterface|null $client The client to fetch pictures with; null for the mock one.
+     * @return array{posts: int, comments: int, media: int, skipped: int} How many posts, comments and pictures were imported, and how many items were skipped.
      */
     private function wordpress(string $xml, ?HttpClientInterface $client = null): array
     {
@@ -120,7 +132,11 @@ final class ImportTest extends PortabilityTestCase
     }
 
     /**
-     * @return array{posts: int, comments: int, media: int, skipped: int}
+     * Imports a Blogger export file's text.
+     *
+     * @param string $xml The export file's text.
+     * @param HttpClientInterface|null $client The client to fetch pictures with; null for the mock one.
+     * @return array{posts: int, comments: int, media: int, skipped: int} How many posts, comments and pictures were imported, and how many items were skipped.
      */
     private function blogger(string $xml, ?HttpClientInterface $client = null): array
     {
@@ -128,7 +144,11 @@ final class ImportTest extends PortabilityTestCase
     }
 
     /**
-     * @return array{posts: int, comments: int, media: int, skipped: int}
+     * Writes the text to a temporary file and runs the importer on it as the administrator.
+     *
+     * @param WordPressImporter|BloggerImporter $importer The importer to run.
+     * @param string $xml The export file's text.
+     * @return array{posts: int, comments: int, media: int, skipped: int} How many posts, comments and pictures were imported, and how many items were skipped.
      */
     private function runImporter(WordPressImporter|BloggerImporter $importer, string $xml): array
     {
@@ -139,6 +159,11 @@ final class ImportTest extends PortabilityTestCase
         return $importer->import($path, $this->admin()->getID());
     }
 
+    /**
+     * The contents of a fixture file of the tests.
+     *
+     * @param string $name The file's name in the `fixtures` directory.
+     */
     private static function fixture(string $name): string
     {
         return (string) file_get_contents(__DIR__ . '/fixtures/' . $name);
@@ -173,7 +198,9 @@ final class ImportTest extends PortabilityTestCase
     }
 
     /**
-     * @return list<string>
+     * The titles of the posts the test imported.
+     *
+     * @return list<string> The titles, sorted.
      */
     private function titlesImported(): array
     {
@@ -183,6 +210,11 @@ final class ImportTest extends PortabilityTestCase
         return $titles;
     }
 
+    /**
+     * The imported article with a title; fails the test if there is none.
+     *
+     * @param string $title The article's title.
+     */
     private function articleTitled(string $title): Entry
     {
         foreach ($this->importedPosts() as $post) {
@@ -194,6 +226,9 @@ final class ImportTest extends PortabilityTestCase
     }
 
     /**
+     * The ids of the stored files an HTML text points at.
+     *
+     * @param string $html The HTML.
      * @return list<string> the ids of the stored files the HTML points at
      */
     private function fileIdsIn(string $html): array
@@ -245,6 +280,8 @@ final class ImportTest extends PortabilityTestCase
     }
 
     /**
+     * A WordPress post is imported as a draft, or private to the importing member, whenever it was not public at its source.
+     *
      * @dataProvider statuses
      */
     public function testAWordPressPostIsNeverMorePublicThanItWasAtItsSource(string $status, string $extra, bool $draft, bool $private): void
@@ -291,7 +328,7 @@ final class ImportTest extends PortabilityTestCase
     }
 
     /**
-     * A post writer that fails for the item whose turn it is (the second), as a database error would.
+     * A post writer that fails on the write whose number is given (or, for the `comments` failure, on adding comments), as a database error would.
      */
     private function writerFailingOnThe(int $nth, string $failure = 'writer'): \Idno\Portability\PostWriter
     {
@@ -300,15 +337,31 @@ final class ImportTest extends PortabilityTestCase
         return new class($inner, $nth, $failure) implements \Idno\Portability\PostWriter {
             private int $writes = 0;
 
+            /**
+             * Keeps the writer the test wraps, which write the failure is thrown at, and the kind of failure.
+             *
+             * @param LegacyPostWriter $inner The real writer.
+             * @param int $nth Which write fails (1 for the first).
+             * @param string $failure `writer` to fail on that write, `comments` to fail adding comments.
+             */
             public function __construct(private readonly LegacyPostWriter $inner, private readonly int $nth, private readonly string $failure)
             {
             }
 
+            /** Whether the content types the import writes are installed, as the real writer says. */
             public function available(): bool
             {
                 return $this->inner->available();
             }
 
+            /**
+             * Writes the post as the real writer does, but throws on the write that is to fail.
+             *
+             * @param \Idno\Portability\ImportedPost $post The imported post.
+             * @param string $ownerUuid The member the post is written for.
+             * @return string
+             * null The record id of the post, as the real writer gives it.
+             */
             public function write(\Idno\Portability\ImportedPost $post, string $ownerUuid): ?string
             {
                 if (++$this->writes === $this->nth && $this->failure === 'writer') {
@@ -318,6 +371,13 @@ final class ImportTest extends PortabilityTestCase
                 return $this->inner->write($post, $ownerUuid);
             }
 
+            /**
+             * Adds the comments as the real writer does, or throws when the test asks for that failure.
+             *
+             * @param string $postUuid The post the comments are for.
+             * @param array $comments The imported comments.
+             * @return int How many comments were added.
+             */
             public function addComments(string $postUuid, array $comments): int
             {
                 if ($this->failure === 'comments') {
@@ -329,12 +389,18 @@ final class ImportTest extends PortabilityTestCase
         };
     }
 
+    /** A logger that keeps each line it is given as `level: message`. */
     private function recordingLogger(): \Psr\Log\AbstractLogger
     {
         return new class() extends \Psr\Log\AbstractLogger {
             /** @var list<string> */
             public array $lines = [];
 
+            /**
+             * Keeps the line.
+             *
+             * @param mixed $level The severity.
+             */
             public function log($level, \Stringable|string $message, array $context = []): void
             {
                 $this->lines[] = $level . ': ' . $message;
@@ -385,15 +451,31 @@ final class ImportTest extends PortabilityTestCase
         $inner = new LegacyPostWriter(Idno::site()->plugins(), Idno::site()->logging());
 
         return new class($inner, $fails, $calls) implements \Idno\Portability\PostWriter {
+            /**
+             * Keeps the real writer, the rule for which writes fail, and the count of calls.
+             *
+             * @param LegacyPostWriter $inner The real writer.
+             * @param \Closure $fails Given the number of the write, says whether it fails.
+             * @param int $calls Counts the writes, so the test can read the number.
+             */
             public function __construct(private readonly LegacyPostWriter $inner, private readonly \Closure $fails, private int &$calls)
             {
             }
 
+            /** Whether the content types the import writes are installed, as the real writer says. */
             public function available(): bool
             {
                 return $this->inner->available();
             }
 
+            /**
+             * Counts the write and throws if the rule says it fails, otherwise writes as the real writer does.
+             *
+             * @param \Idno\Portability\ImportedPost $post The imported post.
+             * @param string $ownerUuid The member the post is written for.
+             * @return string
+             * null The record id of the post, as the real writer gives it.
+             */
             public function write(\Idno\Portability\ImportedPost $post, string $ownerUuid): ?string
             {
                 if (($this->fails)(++$this->calls)) {
@@ -403,6 +485,13 @@ final class ImportTest extends PortabilityTestCase
                 return $this->inner->write($post, $ownerUuid);
             }
 
+            /**
+             * Adds the comments as the real writer does.
+             *
+             * @param string $postUuid The post the comments are for.
+             * @param array $comments The imported comments.
+             * @return int How many comments were added.
+             */
             public function addComments(string $postUuid, array $comments): int
             {
                 return $this->inner->addComments($postUuid, $comments);
@@ -597,6 +686,14 @@ final class ImportTest extends PortabilityTestCase
         $this->assertSame([self::WORDPRESS_DRAFT, self::WORDPRESS_DRAFT, self::LOW_TIDE, self::LOW_TIDE, self::TIDE_POOL, self::TIDE_POOL], $this->titlesImported(), 'nothing recognises a post that is already here');
     }
 
+    /**
+     * One comment of a WordPress export file.
+     *
+     * @param string $name The commenter's name.
+     * @param string $date The comment's date (GMT).
+     * @param string $extra More elements inside the comment; by default it is marked approved.
+     * @param string $url The commenter's web address.
+     */
     private function wxrComment(string $name, string $date, string $extra = '<wp:comment_approved>1</wp:comment_approved>', string $url = ''): string
     {
         return '<wp:comment><wp:comment_author>' . $name . '</wp:comment_author><wp:comment_author_url>' . $url . '</wp:comment_author_url><wp:comment_date_gmt>' . $date . '</wp:comment_date_gmt><wp:comment_content>Hello from ' . $name . '</wp:comment_content>' . $extra . '</wp:comment>';
@@ -789,7 +886,7 @@ final class ImportTest extends PortabilityTestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> The cases by name: the importer to use.
      */
     public static function importers(): array
     {
@@ -797,6 +894,8 @@ final class ImportTest extends PortabilityTestCase
     }
 
     /**
+     * An Idno export with private posts and drafts imports them as private and as drafts.
+     *
      * @dataProvider importers
      */
     public function testAnIdnoExportThatIncludesPrivatePostsAndDraftsImportsThemPrivateAndAsDraftsThroughBothImporters(string $importer): void
@@ -869,6 +968,9 @@ final class ImportTest extends PortabilityTestCase
     }
 
     /**
+     * The requests a sink has recorded, which empties it.
+     *
+     * @param string $sink The sink's name.
      * @return list<array<string, mixed>> the requests the sink recorded; it is emptied
      */
     private function delivered(string $sink): array
@@ -996,7 +1098,7 @@ final class ImportTest extends PortabilityTestCase
     // ------------------------------------------------------------------ what a bad file does
 
     /**
-     * @return array<string, array{string, string}>
+     * @return array<string, array{string, string}> The cases by name: the importer's method, and the text it is given.
      */
     public static function documentsWithNoPost(): array
     {
@@ -1014,6 +1116,8 @@ final class ImportTest extends PortabilityTestCase
     }
 
     /**
+     * An import of a text that holds no post returns false and creates nothing.
+     *
      * @dataProvider documentsWithNoPost
      */
     public function testAnImportThatCreatesNothingReturnsFalse(string $importer, string $xml): void
@@ -1023,7 +1127,7 @@ final class ImportTest extends PortabilityTestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> The cases by name: the text of a file that is no export.
      */
     public static function filesThatAreNoExport(): array
     {
@@ -1037,6 +1141,8 @@ final class ImportTest extends PortabilityTestCase
     }
 
     /**
+     * An importer given a file that is no export returns zero counts and creates nothing.
+     *
      * @dataProvider filesThatAreNoExport
      */
     public function testAnImporterThatFindsNothingReturnsZeroCountsAndCreatesNothing(string $xml): void
@@ -1086,11 +1192,21 @@ final class ImportTest extends PortabilityTestCase
         $this->assertSame($html, Migration::importImagesFromBodyHTML($html, 'wordpress.com'));
     }
 
+    /**
+     * The text of an Atom feed (as Blogger writes one) holding the entries.
+     *
+     * @param string $entries The entries' markup.
+     */
     private function atom(string $entries): string
     {
         return '<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom" xmlns:blogger="http://schemas.google.com/blogger/2008" xmlns:thr="http://purl.org/syndication/thread/1.0"><id>tag:x,1999:blog</id><title>Inline</title>' . $entries . '</feed>';
     }
 
+    /**
+     * The text of a WordPress export file holding the items.
+     *
+     * @param string $items The items' markup.
+     */
     private function wxr(string $items): string
     {
         return '<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0" xmlns:excerpt="http://wordpress.org/export/1.2/excerpt/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:wp="http://wordpress.org/export/1.2/"><channel><title>Inline</title>' . $items . '</channel></rss>';

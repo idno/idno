@@ -17,12 +17,21 @@ use Tests\Fixtures\LegacyPlainPage;
  */
 final class PageHandlerChoiceTest extends TestCase
 {
+    /**
+     * Builds a request with the given server variables.
+     *
+     * @param array $server The server variables, such as REQUEST_URI and REQUEST_METHOD
+     */
     private function request(array $server): Request
     {
         return new Request([], [], [], [], [], $server);
     }
 
-    /** @return array{}|array{class: string, pattern: string|int, arguments: list<string>, markdown: bool, path: string} */
+    /**
+     * The table's choice for a request to the address, with the given method.
+     *
+     * @return array{}|array{class: string, pattern: string|int, arguments: list<string>, markdown: bool, path: string} The chosen class, pattern, arguments and path; empty when no route takes the request
+     */
     private function choice(PageHandler $routes, string $uri, string $method = 'GET'): array
     {
         return PageHandler::choiceFor($routes, $this->request(['REQUEST_URI' => $uri, 'REQUEST_METHOD' => $method]));

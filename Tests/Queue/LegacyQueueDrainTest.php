@@ -28,11 +28,13 @@ final class LegacyQueueDrainTest extends TestCase
 
     private int $serial = 0;
 
+    /** Closes the private database. */
     protected function tearDown(): void
     {
         $this->releaseDatabase();
     }
 
+    /** The record store over the private database. */
     private function store(): RecordStore
     {
         return PrivateDatabase::recordStore($this->connection, null, new AttributeTypeMap());
@@ -44,10 +46,12 @@ final class LegacyQueueDrainTest extends TestCase
         $transport = MessengerRig::transport($this->connection);
 
         return new class ($transport) implements MessageBusInterface {
+            /** Keeps the transport the messages are sent to. */
             public function __construct(private readonly \Symfony\Component\Messenger\Transport\TransportInterface $transport)
             {
             }
 
+            /** Sends the message to the transport without handling it. */
             public function dispatch(object $message, array $stamps = []): Envelope
             {
                 return $this->transport->send(new Envelope($message, $stamps));
@@ -58,7 +62,7 @@ final class LegacyQueueDrainTest extends TestCase
     /**
      * Stores a record as the previous queue's enqueue() did.
      *
-     * @param array<string, mixed> $override
+     * @param array<string, mixed> $override fields that replace the defaults of the record (queue, event data, completion and so on)
      */
     private function legacyEvent(string $event, int $queuedTs, array $override = []): string
     {
@@ -95,6 +99,11 @@ final class LegacyQueueDrainTest extends TestCase
         return $messages;
     }
 
+    /**
+     * The ids of the records left in the entities table, sorted.
+     *
+     * @return list<string> ids of the stored records
+     */
     private function remaining(): array
     {
         $ids = array_column($this->connection->fetchAllAssociative('select id from idno_entities order by id'), 'id');
@@ -104,6 +113,8 @@ final class LegacyQueueDrainTest extends TestCase
     }
 
     /**
+     * Pending legacy events are sent as messages in the order they were queued, with their data and the person they ran as; unreadable records are left in place and reported without their data.
+     *
      * @dataProvider engines
      */
     public function testPendingLegacyEventsAreMovedAndABrokenOneIsLeftAndReported(string $engine): void
@@ -149,6 +160,8 @@ final class LegacyQueueDrainTest extends TestCase
     }
 
     /**
+     * Records already marked complete are not moved; the pending ones are.
+     *
      * @dataProvider engines
      */
     public function testCompletedLegacyRecordsAreNotMoved(string $engine): void
@@ -166,6 +179,8 @@ final class LegacyQueueDrainTest extends TestCase
     }
 
     /**
+     * When sending a message fails, the legacy record stays, no message is stored, the failure is logged without its details, and a later run moves it.
+     *
      * @dataProvider engines
      */
     public function testAFailedSendLeavesTheRecordAndNoMessage(string $engine): void
@@ -175,10 +190,12 @@ final class LegacyQueueDrainTest extends TestCase
         $connection = $this->connection;
         // A bus that writes the message and then fails: both the message and the delete are rolled back.
         $failing = new class ($connection) implements MessageBusInterface {
+            /** Keeps the connection the message is written through. */
             public function __construct(private readonly Connection $connection)
             {
             }
 
+            /** Writes the message to the transport, then throws, so the drain must roll the write back. */
             public function dispatch(object $message, array $stamps = []): Envelope
             {
                 MessengerRig::transport($this->connection)->send(new Envelope($message));
@@ -216,15 +233,18 @@ final class LegacyQueueDrainTest extends TestCase
         $store = $this->store();
         // After this worker READS the record, another one (here: the delete, committed) moves it.
         $racing = new class ($store, $connection) implements RecordStore {
+            /** Keeps the store to read through and the connection that deletes the record. */
             public function __construct(private readonly RecordStore $inner, private readonly Connection $connection)
             {
             }
 
+            /** Passes the call to the wrapped store. */
             public function save(string $collection, array $record): string|false
             {
                 return $this->inner->save($collection, $record);
             }
 
+            /** Reads the record through the wrapped store, then deletes the record from the table, as another worker would have done. */
             public function findById(string $collection, string $id): ?array
             {
                 $record = $this->inner->findById($collection, $id);
@@ -233,36 +253,43 @@ final class LegacyQueueDrainTest extends TestCase
                 return $record;
             }
 
+            /** Passes the call to the wrapped store. */
             public function findByUuid(string $collection, string $uuid): ?array
             {
                 return $this->inner->findByUuid($collection, $uuid);
             }
 
+            /** Passes the call to the wrapped store. */
             public function findLatest(string $collection): ?array
             {
                 return $this->inner->findLatest($collection);
             }
 
+            /** Passes the call to the wrapped store. */
             public function find(string $collection, \Idno\Storage\Criteria $criteria, int $limit, int $offset): array
             {
                 return $this->inner->find($collection, $criteria, $limit, $offset);
             }
 
+            /** Passes the call to the wrapped store. */
             public function count(string $collection, \Idno\Storage\Criteria $criteria): int
             {
                 return $this->inner->count($collection, $criteria);
             }
 
+            /** Passes the call to the wrapped store. */
             public function delete(string $collection, string $id): bool
             {
                 return $this->inner->delete($collection, $id);
             }
 
+            /** Passes the call to the wrapped store. */
             public function claim(string $collection, string $id): bool
             {
                 return $this->inner->claim($collection, $id);
             }
 
+            /** Passes the call to the wrapped store. */
             public function deleteAll(string $collection): bool
             {
                 return $this->inner->deleteAll($collection);
@@ -277,6 +304,8 @@ final class LegacyQueueDrainTest extends TestCase
     }
 
     /**
+     * Two workers started together move every record exactly once between them.
+     *
      * @dataProvider engines
      */
     public function testAMoveIsNotDoneTwiceWhenTwoWorkersStartTogether(string $engine): void
@@ -317,6 +346,8 @@ final class LegacyQueueDrainTest extends TestCase
     }
 
     /**
+     * A record whose data holds an object of a class that no longer exists is left and reported, without its data, and the others are moved.
+     *
      * @dataProvider engines
      */
     public function testARecordWhoseDataHoldsAClassThatNoLongerExistsIsLeftAndReported(string $engine): void
@@ -341,6 +372,8 @@ final class LegacyQueueDrainTest extends TestCase
     }
 
     /**
+     * When asked to stop, the drain stops between records; the rest stay pending and a later run moves them without sending any twice.
+     *
      * @dataProvider engines
      */
     public function testItStopsBetweenRecordsWhenAskedAndTheRestStayPending(string $engine): void
@@ -367,6 +400,8 @@ final class LegacyQueueDrainTest extends TestCase
     }
 
     /**
+     * Completed legacy records are removed a limited number at a time; pending records and other kinds of entity are not touched, and nothing is sent.
+     *
      * @dataProvider engines
      */
     public function testCompletedRecordsAreRemovedInBoundedBatchesAndPendingOnesAreNot(string $engine): void

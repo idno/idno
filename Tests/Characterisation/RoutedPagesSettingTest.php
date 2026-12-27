@@ -12,6 +12,7 @@ use Tests\Support\PrivateSiteTestCase;
  */
 final class RoutedPagesSettingTest extends PrivateSiteTestCase
 {
+    /** Turns on the page the test routes through the legacy table. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_ROUTED' => '1'];

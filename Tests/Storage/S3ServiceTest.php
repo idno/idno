@@ -47,6 +47,7 @@ final class S3ServiceTest extends TestCase
 
     private ?S3Client $admin = null;
 
+    /** Read the S3 service's address and keys from the environment (skip the test when they are missing), and make a bucket of its own. */
     protected function setUp(): void
     {
         $this->endpoint = (string) getenv('IDNO_TEST_S3_ENDPOINT');
@@ -63,6 +64,7 @@ final class S3ServiceTest extends TestCase
         $this->admin->createBucket(['Bucket' => $this->bucket])->resolve();
     }
 
+    /** Delete the objects and the bucket the test made, if they are still there. */
     protected function tearDown(): void
     {
         if ($this->admin === null) {
@@ -79,7 +81,9 @@ final class S3ServiceTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $extra
+     * A file store on the test bucket.
+     *
+     * @param array<string, mixed> $extra Settings that replace the defaults (the bucket path, the region, the endpoint and the keys)
      */
     private function store(array $extra = []): FileStore
     {
@@ -91,7 +95,11 @@ final class S3ServiceTest extends TestCase
         return new FileStore(FilesystemFactory::fromConfig($config), 'example.com');
     }
 
-    /** @return resource */
+    /**
+     * A readable stream of the bytes.
+     *
+     * @return resource An in-memory stream at its start
+     */
     private function stream(string $bytes)
     {
         $s = fopen('php://memory', 'w+');
@@ -247,6 +255,7 @@ final class S3ServiceTest extends TestCase
                 $store->storeAs($ids[$n], $this->stream($bytes), ['filename' => 'caf' . "\u{e9}" . $n . '.bin', 'access' => 'PUBLIC']);
             }
             $siteConfig = new class {
+                /** The name of the directory the site keeps its files under. */
                 public function getFileBaseDirName(): string
                 {
                     return 'example.com';

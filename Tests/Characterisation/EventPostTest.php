@@ -12,6 +12,9 @@ final class EventPostTest extends PermalinkSiteCase
 {
     private const EVENT = '00000000000040008000000000000067';
 
+    /**
+     * Parses the HTML of a page into something that can be queried with XPath.
+     */
     private function parsed(string $body): \DOMXPath
     {
         $document = new \DOMDocument();
@@ -20,12 +23,19 @@ final class EventPostTest extends PermalinkSiteCase
         return new \DOMXPath($document);
     }
 
+    /**
+     * An XPath condition that matches elements that have the given CSS class.
+     */
     private static function hasClass(string $class): string
     {
         return 'contains(concat(" ", normalize-space(@class), " "), " ' . $class . ' ")';
     }
 
-    /** @return array{string, array<string, string>} the address the answer form posts to and its hidden fields, as the page of a viewer draws them */
+    /**
+     * Reads the answer form of an event as a viewer sees it.
+     *
+     * @return array{string, array<string, string>} the address the answer form posts to and its hidden fields, as the page of a viewer draws them
+     */
     private function answerForm(string $event, string $viewer): array
     {
         $answer = $this->site()->request('GET', $event, $this->asViewer($viewer));

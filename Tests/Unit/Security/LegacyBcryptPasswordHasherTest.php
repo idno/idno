@@ -7,8 +7,17 @@ namespace Tests\Unit\Security;
 use Idno\Security\LegacyBcryptPasswordHasher;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The hasher for passwords stored by earlier versions: it verifies bcrypt hashes as PHP made them, including long and NUL-byte passwords, refuses to make new hashes, and says every hash needs replacing.
+ */
 final class LegacyBcryptPasswordHasherTest extends TestCase
 {
+    /**
+     * A bcrypt hash of the password as PHP makes it, at cost 10.
+     *
+     * @param string $plain The password.
+     * @return string The hash.
+     */
     private function phpHash(string $plain): string
     {
         return password_hash($plain, PASSWORD_BCRYPT, ['cost' => 10]);

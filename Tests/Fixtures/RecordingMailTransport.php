@@ -24,13 +24,16 @@ use Symfony\Component\Mime\Email;
 final class RecordingMailTransport extends AbstractTransport
 {
     /**
-     * @param array{scheme: string, host: string, port: ?int, user: ?string, require_tls: bool} $transport
+     * Records what the transport was configured with.
+     *
+     * @param array{scheme: string, host: string, port: ?int, user: ?string, require_tls: bool} $transport the DSN's parts, saved in each recorded message
      */
     public function __construct(private readonly array $transport)
     {
         parent::__construct();
     }
 
+    /** Builds the transport from a mail DSN, keeping the DSN's scheme, host, port, user and require_tls option (never the password). */
     public static function forDsn(Dsn $dsn): self
     {
         return new self([
@@ -42,11 +45,13 @@ final class RecordingMailTransport extends AbstractTransport
         ]);
     }
 
+    /** The name of the transport, naming the host it was configured for. */
     public function __toString(): string
     {
         return 'recording://' . $this->transport['host'];
     }
 
+    /** Appends the message and its envelope, as one JSON line, to the shared file instead of sending it. */
     protected function doSend(SentMessage $message): void
     {
         $original = $message->getOriginalMessage();
@@ -78,7 +83,7 @@ final class RecordingMailTransport extends AbstractTransport
     /**
      * The messages recorded so far, oldest first; the file is emptied.
      *
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>> the recorded messages, one record per message
      */
     public static function drain(): array
     {
@@ -101,6 +106,7 @@ final class RecordingMailTransport extends AbstractTransport
         return $messages;
     }
 
+    /** The path of the shared file the messages are recorded in, creating its directory when it does not exist. */
     private static function file(): string
     {
         $directory = rtrim(sys_get_temp_dir(), '/') . '/idno-test-mail-' . substr(hash('sha256', (string) realpath(dirname(__DIR__, 2))), 0, 12);

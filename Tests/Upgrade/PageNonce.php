@@ -11,6 +11,11 @@ namespace Tests\Upgrade;
  */
 final class PageNonce
 {
+    /**
+     * The body with the nonce that the policy names removed from it.
+     *
+     * @throws \InvalidArgumentException when the policy names no nonce
+     */
     public static function withoutNonce(string $body, string $contentSecurityPolicy): string
     {
         if (preg_match("/'nonce-([^']+)'/", $contentSecurityPolicy, $m) !== 1) {

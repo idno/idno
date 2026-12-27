@@ -298,6 +298,7 @@ final class AnnotationAndShortlinkPagesTest extends PermalinkSiteCase
         }
     }
 
+    /** Asserts that an annotation page either shows the reply (when the visitor may read it) or answers 410 without it. */
     private function assertAnswered(bool $reads, SiteResponse $answer, string $why): void
     {
         if ($reads) {

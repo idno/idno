@@ -19,11 +19,13 @@ final class ExternalPluginPageTest extends PrivateSiteTestCase
 
     private const PASSWORD = 'correct-horse-battery-9';
 
+    /** Points the site at the folder the fixture plugin is installed in. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
     }
 
+    /** Removes the fixture plugin's folder, also when the parent teardown fails. */
     protected function tearDown(): void
     {
         try {

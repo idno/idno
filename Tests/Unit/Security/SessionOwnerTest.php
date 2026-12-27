@@ -33,6 +33,8 @@ final class SessionOwnerTest extends TestCase
     private const FILES = ['index.php', 'bin/console', 'idno.php', 'known.php'];
 
     /**
+     * Finds the calls of PHP session functions, and the `ini_set()` calls for `session.` settings, in the source.
+     *
      * @return list<string> "file:line name()" for each call of a session function, or of ini_set() with a `session.` setting
      */
     public static function callsIn(string $source, string $file = 'source'): array
@@ -80,7 +82,9 @@ final class SessionOwnerTest extends TestCase
     }
 
     /**
-     * @param array<int, mixed> $tokens
+     * Finds the nearest token in a direction that is not whitespace or a comment.
+     *
+     * @param array<int, mixed> $tokens The tokens of the source, from `token_get_all()`.
      * @return array{int|string, string, int}|null the nearest token that is not whitespace or a comment: its kind, text and index
      */
     private static function neighbour(array $tokens, int $index, int $step, ?int $from = null): ?array

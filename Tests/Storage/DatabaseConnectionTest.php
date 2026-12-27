@@ -30,6 +30,7 @@ final class DatabaseConnectionTest extends TestCase
     /** @var array<string, mixed> $_SERVER entries this test changed, with their previous values (null: unset) */
     private array $serverBackup = [];
 
+    /** Skips every test of the class unless the site's database is MySQL or MariaDB. */
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -39,6 +40,7 @@ final class DatabaseConnectionTest extends TestCase
         }
     }
 
+    /** Shuts down the kernel, deletes its cache directory, restores the $_SERVER entries the test changed and drops the private database. */
     protected function tearDown(): void
     {
         $this->kernel?->shutdown();
@@ -72,6 +74,7 @@ final class DatabaseConnectionTest extends TestCase
         return $connection;
     }
 
+    /** Sets (or, with null, unsets) an entry of $_SERVER, remembering its first value for tearDown(). */
     private function setServer(string $key, mixed $value): void
     {
         if (!array_key_exists($key, $this->serverBackup)) {
@@ -97,6 +100,7 @@ final class DatabaseConnectionTest extends TestCase
         return $this->kernel;
     }
 
+    /** Deletes a file, link or directory with everything in it. */
     private static function removeDir(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {
@@ -164,7 +168,9 @@ final class DatabaseConnectionTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * Names of databases that are not SQL: the two spellings of MongoDB and a plugin's own backend class.
+     *
+     * @return array<string, array{string}> one case per kind, named by it, holding the `database` setting to give the site
      */
     public static function nonSqlDatabases(): array
     {

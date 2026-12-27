@@ -4,6 +4,10 @@ namespace Tests\Core {
 
     use Idno\Core\Webmention;
 
+    /**
+     * The syndicated copies of a post a reply answers (u-syndication and rel-syndication) are collected as extra targets, and the h-entry that stands for a post
+     * is found at the top level of a page, inside an h-feed, and by its address among several.
+     */
     class WebmentionTest extends \Tests\IdnoTestCase
     {
 

@@ -16,6 +16,7 @@ namespace Tests\Pages {
         /// Whether a test changed the saved site configuration and needs it restored
         private $pinnedFilePathHost = false;
 
+        /** Deletes the entities the test made, as an administrator, and restores the saved configuration if the test changed it. */
         public function tearDown(): void
         {
             $old = $this->swapUser($this->admin());

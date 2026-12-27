@@ -15,6 +15,7 @@ final class SapiGuardTest extends TestCase
 {
     private ?string $cacheDir = null;
 
+    /** Removes the cache directory a script run created. */
     protected function tearDown(): void
     {
         if ($this->cacheDir !== null && is_dir($this->cacheDir)) {
@@ -23,6 +24,7 @@ final class SapiGuardTest extends TestCase
         $this->cacheDir = null;
     }
 
+    /** The path of the `php-cgi` binary, or null when it is not installed. */
     private static function phpCgi(): ?string
     {
         $candidates = [dirname(PHP_BINARY) . '/php-cgi', trim((string) shell_exec('command -v php-cgi 2>/dev/null'))];
@@ -85,7 +87,9 @@ final class SapiGuardTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string}>
+     * The command-line scripts that must refuse to run under a web SAPI, each by its path.
+     *
+     * @return array<string, array{0: string}> each case by the script or variable, with it as the test's argument
      */
     public static function commandLineScripts(): array
     {
@@ -122,6 +126,8 @@ final class SapiGuardTest extends TestCase
     }
 
     /**
+     * Under the CGI SAPI a command-line script answers 404 with an empty body and creates no cache directory.
+     *
      * @dataProvider commandLineScripts
      */
     public function testCommandLineScriptExitsBeforeBootingUnderCgi(string $script): void
@@ -183,7 +189,9 @@ final class SapiGuardTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string}>
+     * Variables a web server sets, each by name.
+     *
+     * @return array<string, array{0: string}> each case by the script or variable, with it as the test's argument
      */
     public static function webServerVariables(): array
     {
@@ -193,7 +201,9 @@ final class SapiGuardTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string}>
+     * The console entry points, each by its path.
+     *
+     * @return array<string, array{0: string}> each case by the script or variable, with it as the test's argument
      */
     public static function consoleEntryPoints(): array
     {
@@ -201,7 +211,9 @@ final class SapiGuardTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string}>
+     * The scripts for PHP's built-in web server (routers), each by its path.
+     *
+     * @return array<string, array{0: string}> each case by the script or variable, with it as the test's argument
      */
     public static function builtInServerScripts(): array
     {
@@ -214,6 +226,8 @@ final class SapiGuardTest extends TestCase
     }
 
     /**
+     * A router for the built-in server prints nothing under the command line and answers 404 under the CGI SAPI.
+     *
      * @dataProvider builtInServerScripts
      */
     public function testBuiltInServerScriptRunsOnlyUnderTheBuiltInServer(string $script): void

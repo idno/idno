@@ -12,11 +12,13 @@ final class PrivateSiteProfileTest extends ProfileSiteCase
 {
     protected const SHARED_SITE = true;
 
+    /** Makes the test's site private (`IDNO_WALLED_GARDEN`). */
     protected function siteEnvironment(): array
     {
         return ['IDNO_WALLED_GARDEN' => '1'];
     }
 
+    /** Seeds the members and posts the profile tests ask about. */
     protected function seedSharedSite(): void
     {
         $this->seedProfiles();

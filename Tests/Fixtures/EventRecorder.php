@@ -20,6 +20,7 @@ final class EventRecorder
 {
     public const EVENTS = ['login/success', 'login/failure', 'login/failure/nouser', 'user/logon', 'user/logoff', 'logout/success', 'user/auth/success', 'user/auth/failure'];
 
+    /** Adds a listener for each authentication event that appends a line to the file named by IDNO_TEST_RECORD_EVENTS; adds nothing when it is unset. */
     public static function install(EventDispatcher $dispatcher): void
     {
         $file = getenv('IDNO_TEST_RECORD_EVENTS');

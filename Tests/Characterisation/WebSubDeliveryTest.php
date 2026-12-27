@@ -24,6 +24,7 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
     /** @var array<string, string> the ids of the members, by handle */
     private array $ids = [];
 
+    /** Makes the log file for recorded events, adds Ada, Bob and Carol, and sets up Bob's subscription to Ada's feed. */
     protected function setUp(): void
     {
         $this->eventsFile = (string) tempnam(sys_get_temp_dir(), 'idno-websub-delivery-');
@@ -34,12 +35,14 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
         $this->configure();
     }
 
+    /** Deletes the log file of recorded events and runs the parent's tear down. */
     protected function tearDown(): void
     {
         @unlink($this->eventsFile);
         parent::tearDown();
     }
 
+    /** The environment that makes the site record its WebSub events in the log file and use its own hub address. */
     protected function siteEnvironment(): array
     {
         // The site's own hub is set here, so that the page sends its hub and self Link headers whatever the default of the setting is
@@ -84,6 +87,7 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
         $this->ids = $ids;
     }
 
+    /** The path of the callback address of the subscription of the subscriber to the subscription's feed, by member handle. */
     private function address(string $subscriber = 'bob', string $subscription = 'ada'): string
     {
         return 'pubsub/callback/' . $this->ids[$subscriber] . '/' . $this->ids[$subscription];
@@ -98,7 +102,11 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
         return array_map(static fn (string $line): array => json_decode($line, true), $lines);
     }
 
-    /** @param array<string, string> $headers */
+    /**
+     * Sends a POST of the body to the subscription's callback address with the extra headers and returns the answer; the event log is emptied first.
+     *
+     * @param array<string, string> $headers Request headers to send besides the content type, such as the signature.
+     */
     private function deliver(array $headers = [], string $body = self::BODY, string $subscriber = 'bob', string $subscription = 'ada'): SiteResponse
     {
         $this->events();
@@ -106,6 +114,7 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
         return $this->site()->request('POST', $this->address($subscriber, $subscription), ['Content-Type' => 'application/atom+xml'] + $headers, $body);
     }
 
+    /** Sends a request to the callback address of Bob's subscription to Ada with the hub's mode, topic and challenge, and returns the answer. */
     private function verify(string $mode, string $topic = self::TOPIC, string $method = 'GET', string $challenge = 'challenge-1234'): SiteResponse
     {
         return $this->site()->request($method, $this->address() . '?' . http_build_query(['hub.mode' => $mode, 'hub.topic' => $topic, 'hub.challenge' => $challenge]));
@@ -117,7 +126,11 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
         return ['sha256' => ['sha256'], 'sha384' => ['sha384'], 'sha512' => ['sha512']];
     }
 
-    /** @dataProvider methods */
+    /**
+     * Delivers the feed with a valid signature made with the method and checks the site accepts it and triggers one event.
+     *
+     * @dataProvider methods
+     */
     public function testASignedDeliveryIsAcceptedAndTriggersOnce(string $method): void
     {
         $response = $this->deliver(['X-Hub-Signature' => $method . '=' . hash_hmac($method, self::BODY, self::SECRET)]);
@@ -147,7 +160,7 @@ final class WebSubDeliveryTest extends PrivateSiteTestCase
     /**
      * @dataProvider badSignatures
      *
-     * @param array<string, string> $headers
+     * @param array<string, string> $headers The request headers that carry the bad signature (none for a delivery with no signature).
      */
     public function testABadSignatureIsAnsweredAsAnAcceptedDeliveryAndTriggersNothing(array $headers): void
     {

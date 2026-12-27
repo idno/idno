@@ -39,6 +39,7 @@ final class LegacyDataCopierTest extends TestCase
     /** @var list<Connection> */
     private array $connections = [];
 
+    /** Closes the extra connections the test opened, and drops the private database the test made. */
     protected function tearDown(): void
     {
         foreach ($this->connections as $connection) {
@@ -475,7 +476,9 @@ final class LegacyDataCopierTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string, string}>
+     * A row in each table of the new schema, which stops a copy from starting.
+     *
+     * @return iterable<string, array{string, string}> The cases by name: the table, and the statement that inserts a row into it.
      */
     public static function rowsInTheNewTables(): iterable
     {
@@ -580,7 +583,9 @@ final class LegacyDataCopierTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{list<string>, ?list<string>}>
+     * The states a 1.x site's foreign keys may be in.
+     *
+     * @return iterable<string, array{list<string>, ?list<string>}> The cases by name: the tables given a unique `_id` key, and the constraints dropped (null: all).
      */
     public static function stateOfTheForeignKeys(): iterable
     {
@@ -602,8 +607,8 @@ final class LegacyDataCopierTest extends TestCase
      *
      * @dataProvider stateOfTheForeignKeys
      *
-     * @param list<string>      $unique
-     * @param list<string>|null $dropped
+     * @param list<string>      $unique The tables given a unique `_id` key.
+     * @param list<string>|null $dropped The names of the constraints dropped; null for all of them.
      */
     public function testAOneXSiteIsUpgradedWhateverStateItsForeignKeysAreIn(array $unique, ?array $dropped): void
     {
@@ -690,7 +695,9 @@ final class LegacyDataCopierTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{list<string>}>
+     * The 1.x tables a booting 1.x process may recreate beside a completed upgrade.
+     *
+     * @return iterable<string, array{list<string>}> The cases by name: the names of the recreated tables.
      */
     public static function recreatedInTheVerifyPass(): iterable
     {
@@ -712,7 +719,7 @@ final class LegacyDataCopierTest extends TestCase
      *
      * @dataProvider recreatedInTheVerifyPass
      *
-     * @param list<string> $recreated
+     * @param list<string> $recreated The names of the 1.x tables that were recreated.
      */
     public function testOneXTablesRecreatedInTheVerifyPassStopTheUpgradeAndKeepTheLegacyTables(array $recreated): void
     {
@@ -1089,7 +1096,9 @@ final class LegacyDataCopierTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * The renamed 1.x tables that may disappear while the upgrade runs.
+     *
+     * @return iterable<string, array{string}> The cases by name: the table's name.
      */
     public static function renamedSourcesThatVanish(): iterable
     {
@@ -1099,6 +1108,8 @@ final class LegacyDataCopierTest extends TestCase
     }
 
     /**
+     * A renamed source table that vanishes in the verify pass stops the upgrade.
+     *
      * @dataProvider renamedSourcesThatVanish
      */
     public function testASourceThatVanishesInTheVerifyPassStopsTheUpgrade(string $table): void
@@ -1778,7 +1789,9 @@ final class LegacyDataCopierTest extends TestCase
     // ------------------------------------------------------------------ 1.x tables converted to utf8mb4
 
     /**
-     * @return iterable<string, array{string}>
+     * The collations a 1.x table converted to utf8mb4 may have.
+     *
+     * @return iterable<string, array{string}> The cases by name: the collation.
      */
     public static function convertedCollations(): iterable
     {
@@ -1789,6 +1802,8 @@ final class LegacyDataCopierTest extends TestCase
     }
 
     /**
+     * Tables converted to utf8mb4, with any of the collations, are copied with their emoji and other four-byte characters kept.
+     *
      * @dataProvider convertedCollations
      */
     public function testOneXTablesConvertedToUtf8mb4AreCopied(string $collation): void
@@ -1913,6 +1928,7 @@ final class LegacyDataCopierTest extends TestCase
         return $this->fixture;
     }
 
+    /** The connection to the private database the 1.x tables were made in. */
     private function connection(): Connection
     {
         self::assertNotNull($this->fixture);
@@ -1934,6 +1950,16 @@ final class LegacyDataCopierTest extends TestCase
         return $this->connections[] = $connection;
     }
 
+    /**
+     * The data copier over a connection to the private database.
+     *
+     * @param Connection
+     * null $connection The connection to use; null for the fixture's own.
+     * @param \Psr\Log\LoggerInterface
+     * null $logger The logger to give it; null for one that keeps its messages.
+     * @param int
+     * null $packetLimit The size of the largest packet the copier may send, to try small limits; null for the default.
+     */
     private function copier(?Connection $connection = null, ?\Psr\Log\LoggerInterface $logger = null, ?int $packetLimit = null): LegacyDataCopier
     {
         $connection ??= $this->connection();
@@ -1941,6 +1967,12 @@ final class LegacyDataCopierTest extends TestCase
         return new LegacyDataCopier($connection, new MySqlDialect(), new AttributeTypeMap(), new UpgradeLock($connection), $logger ?? self::logger(), $packetLimit);
     }
 
+    /**
+     * Runs steps of the copier, each with a deadline far in the future, until the upgrade is complete; fails the test if it is not complete after thirty steps.
+     *
+     * @param LegacyDataCopier $copier The copier to run.
+     * @return UpgradeProgress The progress when complete.
+     */
     private function complete(LegacyDataCopier $copier): UpgradeProgress
     {
         for ($i = 0; $i < 30; ++$i) {
@@ -1952,18 +1984,23 @@ final class LegacyDataCopierTest extends TestCase
         self::fail('The upgrade did not complete: ' . json_encode($copier->progress()));
     }
 
+    /** The record store over the private database. */
     private function store(): RecordStore
     {
         return PrivateDatabase::recordStore($this->connection(), null, new AttributeTypeMap());
     }
 
+    /** The name of the lock the upgrade takes on the private database. */
     private function lockName(): string
     {
         return 'idno_upgrade_' . substr(sha1((string) $this->connection()->getDatabase()), 0, 16);
     }
 
     /**
-     * @return array<string, mixed>
+     * The upgrade's progress row of a collection.
+     *
+     * @param string $collection The collection's name.
+     * @return array<string, mixed> The row's columns by name.
      */
     private function progressRow(string $collection): array
     {
@@ -1974,7 +2011,9 @@ final class LegacyDataCopierTest extends TestCase
     }
 
     /**
-     * @return list<array{collection: string, legacy_uuid: string, legacy_id: string, reason: string, contents: string}>
+     * The records the upgrade set aside, in the order it did.
+     *
+     * @return list<array{collection: string, legacy_uuid: string, legacy_id: string, reason: string, contents: string}> The rejected records with the reason for each.
      */
     private function rejects(): array
     {
@@ -1982,9 +2021,11 @@ final class LegacyDataCopierTest extends TestCase
     }
 
     /**
-     * @param list<array{collection: string, legacy_uuid: string, legacy_id: string, reason: string, contents: string}> $rejects
+     * The rejected records ordered by collection and then legacy uuid.
      *
-     * @return list<array{collection: string, legacy_uuid: string, legacy_id: string, reason: string, contents: string}>
+     * @param list<array{collection: string, legacy_uuid: string, legacy_id: string, reason: string, contents: string}> $rejects The rejected records.
+     *
+     * @return list<array{collection: string, legacy_uuid: string, legacy_id: string, reason: string, contents: string}> The same records, sorted.
      */
     private static function sortRejects(array $rejects): array
     {
@@ -1994,9 +2035,11 @@ final class LegacyDataCopierTest extends TestCase
     }
 
     /**
-     * @param list<list<string>> $rows
+     * Rows in a fixed order, to compare lists whose order does not matter.
      *
-     * @return list<list<string>>
+     * @param list<list<string>> $rows The rows to sort.
+     *
+     * @return list<list<string>> The same rows, sorted.
      */
     private static function sortRows(array $rows): array
     {
@@ -2018,6 +2061,11 @@ final class LegacyDataCopierTest extends TestCase
         return $rows;
     }
 
+    /**
+     * Drops a table with foreign key checks off, so a table that others refer to can go.
+     *
+     * @param string $table The name of the table.
+     */
     private function dropTable(string $table): void
     {
         $this->connection()->executeStatement('set foreign_key_checks = 0');
@@ -2026,6 +2074,9 @@ final class LegacyDataCopierTest extends TestCase
     }
 
     /**
+     * The rows of every 1.x table there is, in table order.
+     *
+     * @param string $prefix A prefix the tables' names carry, such as `legacy_`; empty for none.
      * @return array<string, list<array<string, mixed>>> every 1.x table's rows, by table
      */
     private function legacyRows(string $prefix = ''): array
@@ -2040,6 +2091,7 @@ final class LegacyDataCopierTest extends TestCase
         return $rows;
     }
 
+    /** The number of foreign key constraints in the private database. */
     private function foreignKeyCount(): int
     {
         return (int) $this->connection()->fetchOne('select count(*) from information_schema.referential_constraints where constraint_schema = database()');
@@ -2048,7 +2100,7 @@ final class LegacyDataCopierTest extends TestCase
     /**
      * The row count of every table of the private database.
      *
-     * @return array<string, int>
+     * @return array<string, int> The number of rows, by table name.
      */
     private function rowCounts(): array
     {
@@ -2069,6 +2121,14 @@ final class LegacyDataCopierTest extends TestCase
         return array_map('strtolower', $this->connection()->fetchFirstColumn('select table_name from information_schema.tables where table_schema = database()'));
     }
 
+    /**
+     * The text the 1.x search table holds for a record, from the table the copier has renamed or the one it has not.
+     *
+     * @param string $collection The collection's name.
+     * @param string $id The record's `_id`.
+     * @param string $prefix The prefix of the table names, empty for none; when given it is used in place of the guess.
+     * @return string The search text.
+     */
     private function legacySearch(string $collection, string $id, string $prefix = ''): string
     {
         $table = $this->tables();
@@ -2083,10 +2143,10 @@ final class LegacyDataCopierTest extends TestCase
     /**
      * CHECKSUM TABLE of each table, keyed by the name in $as (default: the table's own).
      *
-     * @param list<string>      $tables
-     * @param list<string>|null $as
+     * @param list<string>      $tables The names of the tables.
+     * @param list<string>|null $as The names to key them by, in the same order; null to use the tables' own.
      *
-     * @return array<string, string>
+     * @return array<string, string> The checksum of each table, by name.
      */
     private function checksums(array $tables, ?array $as = null): array
     {
@@ -2103,7 +2163,7 @@ final class LegacyDataCopierTest extends TestCase
     /**
      * Every class under Idno/ and IdnoPlugins/ with its own #[AsEntity], and its collection.
      *
-     * @return array<class-string, string>
+     * @return array<class-string, string> The collection of each class.
      */
     private static function entityClasses(): array
     {
@@ -2131,6 +2191,11 @@ final class LegacyDataCopierTest extends TestCase
             /** @var list<string> */
             public array $messages = [];
 
+            /**
+             * Keeps the line as `level: message`.
+             *
+             * @param mixed $level The severity.
+             */
             public function log($level, \Stringable|string $message, array $context = []): void
             {
                 $this->messages[] = $level . ': ' . $message;

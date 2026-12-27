@@ -18,6 +18,7 @@ final class WebSubRecorder
 {
     public const EVENTS = ['websub/ping', 'websub/received'];
 
+    /** Registers, when `IDNO_TEST_RECORD_WEBSUB` names a file, the listeners that append a line to that file for each WebSub event. */
     public static function install(EventDispatcher $dispatcher): void
     {
         $file = getenv('IDNO_TEST_RECORD_WEBSUB');

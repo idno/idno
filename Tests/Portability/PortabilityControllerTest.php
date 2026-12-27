@@ -58,6 +58,9 @@ final class PortabilityControllerTest extends PortabilityTestCase
     /** @var list<string> */
     private array $temporary = [];
 
+    /**
+     * Signs in as the administrator and makes fresh doubles.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -81,11 +84,19 @@ final class PortabilityControllerTest extends PortabilityTestCase
             /** @var list<array{string, array<string, mixed>, string}> */
             public array $enqueued = [];
 
+            /**
+             * Says whether the queue works in the background, as set by the test.
+             */
             public function isAsynchronous(): bool
             {
                 return $this->async;
             }
 
+            /**
+             * Records the event offered to the queue and answers as the test set.
+             *
+             * @return bool True when the test has the queue accept jobs.
+             */
             public function enqueue(string $event, array $data, string $runAs): bool
             {
                 $this->enqueued[] = [$event, $data, $runAs];
@@ -97,6 +108,11 @@ final class PortabilityControllerTest extends PortabilityTestCase
             /** @var list<string> */
             public array $lines = [];
 
+            /**
+             * Keeps the message of each log call.
+             *
+             * @param mixed $level The severity the caller logged at; not kept.
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->lines[] = (string) $message;
@@ -104,6 +120,9 @@ final class PortabilityControllerTest extends PortabilityTestCase
         };
     }
 
+    /**
+     * Deletes the temporary upload files.
+     */
     protected function tearDown(): void
     {
         foreach ($this->temporary as $path) {
@@ -112,6 +131,11 @@ final class PortabilityControllerTest extends PortabilityTestCase
         parent::tearDown();
     }
 
+    /**
+     * Makes an archive exporter over the in-memory file store, whose zip support the test decides.
+     *
+     * @param bool $zip Whether the server can make a zip.
+     */
     private function exporter(bool $zip): ArchiveExporter
     {
         $container = Idno::container();
@@ -130,6 +154,11 @@ final class PortabilityControllerTest extends PortabilityTestCase
         );
     }
 
+    /**
+     * Makes the portability jobs over the doubles of the state, store and log.
+     *
+     * @param bool $zip Whether the server can make a zip.
+     */
     private function jobs(bool $zip = true): PortabilityJobs
     {
         $container = Idno::container();
@@ -146,6 +175,13 @@ final class PortabilityControllerTest extends PortabilityTestCase
         );
     }
 
+    /**
+     * Makes the portability pages' controller over the doubles, signed in as the requester.
+     *
+     * @param bool $zip Whether the server can make a zip.
+     * @param PortabilityJobs|null $jobs The jobs to use; ones over the doubles when null.
+     * @param FeedExporter|null $feeds The feed exporter to use; one over a fixed feed when null.
+     */
     private function pages(bool $zip = true, ?PortabilityJobs $jobs = null, ?FeedExporter $feeds = null): PortabilityController
     {
         $security = $this->createMock(\Symfony\Bundle\SecurityBundle\Security::class);
@@ -153,6 +189,9 @@ final class PortabilityControllerTest extends PortabilityTestCase
         $jobs ??= $this->jobs($zip);
         $archives = $this->exporter($zip);
         $feeds ??= new FeedExporter(Idno::container()->get(EntityRepository::class), new LegacySiteFacts(Idno::site()->config()), new class implements FeedShell {
+            /**
+             * Draws a fixed empty feed.
+             */
             public function render(string $title, string $description, string $baseUrl, bool $wxr): string
             {
                 return '<rss><channel></channel></rss>';
@@ -171,11 +210,17 @@ final class PortabilityControllerTest extends PortabilityTestCase
                     return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
                 }
 
+                /**
+                 * Always English.
+                 */
                 public function locale(): string
                 {
                     return 'en_US';
                 }
 
+                /**
+                 * Fills in the substitutions, if there are any.
+                 */
                 public function translate(string $text, array $subs = []): string
                 {
                     return $subs === [] ? $text : vsprintf($text, $subs);
@@ -189,6 +234,13 @@ final class PortabilityControllerTest extends PortabilityTestCase
         );
     }
 
+    /**
+     * Makes the context of a form post to the import page.
+     *
+     * @param array $fields The posted fields.
+     * @param UploadedFile|null $file A file uploaded with the post.
+     * @param string $name The form field the file comes in.
+     */
     private function page(array $fields = [], ?UploadedFile $file = null, string $name = 'import'): PageContext
     {
         $request = Request::create('/admin/import/', 'POST', $fields, [], $file === null ? [] : [$name => $file]);
@@ -196,6 +248,12 @@ final class PortabilityControllerTest extends PortabilityTestCase
         return new PageContext($request, new SitePage('Idno\Pages\Admin\Import', settingsPage: true, methods: ['POST']));
     }
 
+    /**
+     * Makes an uploaded file with the given content, kept in a temporary file the test deletes.
+     *
+     * @param string $content The file's bytes.
+     * @param string $name The file name the browser sent.
+     */
     private function upload(string $content, string $name = 'export.xml'): UploadedFile
     {
         $path = (string) tempnam(sys_get_temp_dir(), 'idno-pages-test-');
@@ -247,6 +305,9 @@ final class PortabilityControllerTest extends PortabilityTestCase
     public function testAFeedThatCannotBeBuiltIsAMessageAndARedirectNotADownload(): void
     {
         $failing = new FeedExporter(Idno::container()->get(EntityRepository::class), new LegacySiteFacts(Idno::site()->config()), new class implements FeedShell {
+            /**
+             * Fails as a feed shell that cannot build the feed does.
+             */
             public function render(string $title, string $description, string $baseUrl, bool $wxr): string
             {
                 throw new \RuntimeException('no shell');
@@ -310,6 +371,11 @@ final class PortabilityControllerTest extends PortabilityTestCase
     public function testAnUploadThatCannotBeKeptQueuesNothingAndLogsOnlyTheClass(): void
     {
         $adapter = new class() extends InMemoryFilesystemAdapter {
+            /**
+             * Fails as a store that cannot write the file does, with a message that holds a server path.
+             *
+             * @param resource $contents The stream the caller wanted written; not read.
+             */
             public function writeStream(string $path, $contents, \League\Flysystem\Config $config): void
             {
                 throw \League\Flysystem\UnableToWriteFile::atLocation($path, '/var/secret/uploads is full');

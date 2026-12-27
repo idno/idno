@@ -13,6 +13,8 @@ use PHPUnit\Framework\TestCase;
 final class OutputBuffersTest extends TestCase
 {
     /**
+     * Runs the code in a PHP process of its own, with the autoloader loaded and a time limit.
+     *
      * @return list<string> the lines the script printed
      */
     private function run_(string $code): array

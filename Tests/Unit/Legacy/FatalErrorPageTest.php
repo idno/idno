@@ -7,6 +7,9 @@ namespace Tests\Unit\Legacy;
 use Idno\Legacy\FatalErrorPage;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The request address the fatal error page shows: its query is redacted where the redactor is available and dropped where it is not.
+ */
 final class FatalErrorPageTest extends TestCase
 {
     public function testTheRedactorRedactsTheQueryWhenItIsAvailable(): void

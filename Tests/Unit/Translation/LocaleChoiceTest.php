@@ -9,6 +9,9 @@ use Idno\Translation\StandaloneTranslator;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
+/**
+ * How the language of a request is chosen: a member's own choice, then the site's, then the browser's list; invalid site values are ignored, and the console reads the environment.
+ */
 final class LocaleChoiceTest extends TestCase
 {
     /** Catches: a site that chose a language for everyone being shown in the language of whichever browser arrives. */

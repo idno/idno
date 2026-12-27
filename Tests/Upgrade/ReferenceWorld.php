@@ -44,6 +44,7 @@ final class ReferenceWorld
 
     public string $administratorPost = '';
 
+    /** Takes the fixture the records are written with, the site's address and the upload directory; `build()` is the way to make a world. */
     private function __construct(
         public readonly LegacyFixture $fixture,
         public readonly string $url,
@@ -53,9 +54,14 @@ final class ReferenceWorld
     }
 
     /**
+     * Build the world in a 1.x database: write every record of it.
+     *
+     * @param LegacyFixture $fixture the 1.x database to write to
      * @param string $url     the site's address (with its trailing slash): the public ids start with it
      * @param string $uploads the upload directory the files are written to, in the folder named after the site
+     * @param string $administratorPassword the administrator's password
      * @param array<string, mixed> $settings more settings of the 1.x configuration
+     * @return self the world that was written
      */
     public static function build(LegacyFixture $fixture, string $url, string $uploads, string $administratorPassword = self::PASSWORD, array $settings = []): self
     {
@@ -81,6 +87,7 @@ final class ReferenceWorld
         return str_replace('www.', '', (string) parse_url($this->url, PHP_URL_HOST));
     }
 
+    /** The file store of the site's folder in the upload directory. */
     public function files(): FileStore
     {
         return new FileStore(FilesystemFactory::fromConfig(['uploadpath' => $this->uploads]), $this->folder());
@@ -97,6 +104,12 @@ final class ReferenceWorld
         return str_replace([$this->administrator, $this->administratorPost], ['ADMINISTRATOR', 'ADMINISTRATOR-POST'], $text);
     }
 
+    /**
+     * Write the whole 1.x site: the administrator, the members, the group, the files, the posts and the other records.
+     *
+     * @param string $administratorPassword the administrator's password
+     * @param array<string, mixed> $settings more settings for the 1.x configuration
+     */
     private function write(string $administratorPassword, array $settings = []): void
     {
         $site = $this->fixture->insertSite($this->url, 'alice', ['Status', 'Text', 'Photo'], $administratorPassword, 'Twenty26', $settings);
@@ -204,7 +217,8 @@ final class ReferenceWorld
     /**
      * A WebSub pending list as the previous release stored it.
      *
-     * @param list<string> $subscribe
+     * @param list<string> $subscribe the entries (public ids of subscriptions) waiting on a hub's verification
+     * @return string the list, serialized
      */
     public static function pending(array $subscribe): string
     {
@@ -219,6 +233,11 @@ final class ReferenceWorld
         return serialize($pending);
     }
 
+    /**
+     * Insert a member of the world by handle, with an id made from the handle.
+     *
+     * @param string $handle the member's handle
+     */
     private function member(string $handle): void
     {
         $this->ids[$handle] = $this->id($handle);
@@ -238,7 +257,13 @@ final class ReferenceWorld
     }
 
     /**
-     * @param array<string, mixed> $fields
+     * Insert a post of the world.
+     *
+     * @param string $name the post's name in the world
+     * @param string $owner the owner's handle
+     * @param string $access the access the post is stored with: `PUBLIC`, `SITE`, or the public id of a group
+     * @param array<string, mixed> $fields the post's fields
+     * @param string $class the entity class stored for it
      */
     private function post(string $name, string $owner, string $access, array $fields, string $class = 'IdnoPlugins\\Status\\Status'): void
     {
@@ -246,8 +271,13 @@ final class ReferenceWorld
     }
 
     /**
-     * @param array<string, mixed> $fields
+     * Insert a record of the world, with the fields a 1.x entity had.
+     *
+     * @param string $name the record's name in the world
+     * @param string $class the entity class stored for it
+     * @param array<string, mixed> $fields the record's own fields, which replace the defaults of the same name
      * @param string               $owner     the name of the owner, or, when it holds a slash, the public id to store
+     * @param string $access the access the record is stored with
      */
     private function put(string $name, string $class, array $fields, string $owner = '', string $access = 'PUBLIC'): void
     {
@@ -268,7 +298,8 @@ final class ReferenceWorld
     /**
      * A change to a record already written (a rewrite of the stored document and its metadata rows).
      *
-     * @param array<string, mixed> $fields
+     * @param string $name the record's name in the world
+     * @param array<string, mixed> $fields the fields to set, over the ones the record has
      */
     private function update(string $name, array $fields): void
     {
@@ -306,7 +337,7 @@ final class ReferenceWorld
     /**
      * A moderation case as 1.9 stored it: the post it is about, the member it is about, who resolved it and who wrote a note.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> the fields of a case, to store with `put()`
      */
     public function caseFields(): array
     {
@@ -416,11 +447,23 @@ final class ReferenceWorld
         }
     }
 
+    /**
+     * An id for a record, the same each time for the same name.
+     *
+     * @param string $name the record's name in the world
+     * @return string a 24-character id
+     */
     private function id(string $name): string
     {
         return substr(md5('reference-world-' . $name), 0, 24);
     }
 
+    /**
+     * An id for a stored file, the same each time for the same name.
+     *
+     * @param string $name the file's name in the world
+     * @return string a 32-character id
+     */
     private function fileId(string $name): string
     {
         return md5('reference-world-file-' . $name);

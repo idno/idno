@@ -89,6 +89,9 @@ abstract class PrivateSiteTestCase extends TestCase
 
     private ?SiteClient $client = null;
 
+    /**
+     * Starts the test's site (or, for a shared site, starts it for the first test of the class and adopts it for the rest), seeding a shared site once.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -170,6 +173,7 @@ abstract class PrivateSiteTestCase extends TestCase
         return $this->directory . '/cache';
     }
 
+    /** A hash of everything that sets the site's environment, so that a shared site can tell whether a test asks for another one. */
     private function environmentKey(): string
     {
         return hash('sha256', json_encode([$this->siteEnvironment(), $this->additionalEnvironment(), $this->siteIni(), $this->configuredScheme()], JSON_THROW_ON_ERROR));
@@ -192,6 +196,7 @@ abstract class PrivateSiteTestCase extends TestCase
         $this->client = new HttpSiteClient($this->url);
     }
 
+    /** Makes the site's directory, database and port, runs the upgrade on the database and starts the web server. */
     private function start(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-site-' . bin2hex(random_bytes(6));
@@ -222,6 +227,10 @@ abstract class PrivateSiteTestCase extends TestCase
         $this->startServer($port);
     }
 
+    /**
+     * Stops the site's servers, drops its database and removes its directory (for a shared site only when a test changed it, else only empties its cache), then
+     * checks that the site wrote nothing into the rig's upload directory.
+     */
     protected function tearDown(): void
     {
         $changed = false;
@@ -263,6 +272,7 @@ abstract class PrivateSiteTestCase extends TestCase
         parent::tearDownAfterClass();
     }
 
+    /** Whether the shared site is no longer as it was after seeding. */
     private function sharedSiteChanged(): bool
     {
         $site = self::$shared[static::class] ?? null;
@@ -270,6 +280,7 @@ abstract class PrivateSiteTestCase extends TestCase
         return $site === null || $this->siteFingerprint() !== $site['fingerprint'];
     }
 
+    /** Stops the servers of the class's shared site, drops its database and removes its directory. */
     private static function release(string $class): void
     {
         $site = self::$shared[$class] ?? null;
@@ -384,9 +395,11 @@ abstract class PrivateSiteTestCase extends TestCase
     }
 
     /**
+     * Runs bin/console on the test site with the site's environment and the variables given.
+     *
      * @param array<string, string|null> $environment variables to set over the site's, null to remove one
      *
-     * @return array{0: int, 1: string, 2: string}
+     * @return array{0: int, 1: string, 2: string} the exit status, what the command wrote to standard output and what it wrote to standard error
      */
     protected function consoleWith(array $environment, string ...$arguments): array
     {
@@ -552,7 +565,7 @@ abstract class PrivateSiteTestCase extends TestCase
      * site's URL, the asynchronous queue and the test client's allowance for the site's own origin,
      * with siteEnvironment() and additionalEnvironment() over them. Nothing else is inherited but PATH and the test's TMPDIR.
      *
-     * @return array<string, string>
+     * @return array<string, string> the environment variables by name
      */
     protected function environment(): array
     {
@@ -592,7 +605,7 @@ abstract class PrivateSiteTestCase extends TestCase
      * Settings a base class adds to every site's environment (the queue's, for the sites with the asynchronous
      * queue), under siteEnvironment()'s; a test class overrides siteEnvironment() instead.
      *
-     * @return array<string, string>
+     * @return array<string, string> the environment variables to add, by name
      */
     protected function additionalEnvironment(): array
     {
@@ -605,7 +618,7 @@ abstract class PrivateSiteTestCase extends TestCase
      * request as made over TLS (HTTPS=on in $_SERVER), as a server behind a TLS terminator does; the
      * worker, a command-line process, never is.
      *
-     * @return array<string, string>
+     * @return array<string, string> the environment variables to add, by name
      */
     protected function siteEnvironment(): array
     {
@@ -613,10 +626,12 @@ abstract class PrivateSiteTestCase extends TestCase
     }
 
     /**
-     * @param list<string>               $command
+     * Runs a command in the project directory with the site's environment, killing it and failing the test if it runs too long.
+     *
+     * @param list<string>               $command     the program and its arguments
      * @param array<string, string|null> $environment variables to set over the site's, null to remove one
      *
-     * @return array{0: int, 1: string, 2: string}
+     * @return array{0: int, 1: string, 2: string} the exit status, what the command wrote to standard output and what it wrote to standard error
      */
     private function execute(array $command, array $environment = []): array
     {
@@ -651,6 +666,7 @@ abstract class PrivateSiteTestCase extends TestCase
         return [$status['exitcode'] >= 0 ? $status['exitcode'] : $exit, $stdout, $stderr];
     }
 
+    /** Starts the site's own web server on the port, with the test class's PHP settings and the server log in the site's directory. */
     private function startServer(int $port): void
     {
         $this->serverLog = $this->directory . '/server.log';
@@ -672,7 +688,7 @@ abstract class PrivateSiteTestCase extends TestCase
      * PHP settings (`-d name=value`) of the test site's own web server, read when it starts: a test class overrides this for a
      * site that needs one (startExtraServer() takes its own).
      *
-     * @return array<string, string>
+     * @return array<string, string> the PHP settings by name
      */
     protected function siteIni(): array
     {
@@ -699,8 +715,8 @@ abstract class PrivateSiteTestCase extends TestCase
      * Starts `php -S` on the port with the site's environment (and $environment over it) and waits until it listens. Its sessions are
      * files in the site's own directory (sessionDirectory(), unless $ini names another) and its temporary directory is the test's.
      *
-     * @param array<string, string> $environment
-     * @param array<string, string> $ini
+     * @param array<string, string> $environment variables added to the site's environment for this server
+     * @param array<string, string> $ini         PHP settings (`-d name=value`) of the server's process
      */
     private function launch(int $port, array $environment, array $ini, string $log): WebServer
     {
@@ -727,6 +743,7 @@ abstract class PrivateSiteTestCase extends TestCase
         }
     }
 
+    /** Stops the site's web server and every extra server. */
     private function stopServer(): void
     {
         $servers = $this->extraServers;
@@ -739,7 +756,9 @@ abstract class PrivateSiteTestCase extends TestCase
     }
 
     /**
-     * @param list<WebServer> $servers
+     * Stops the servers.
+     *
+     * @param list<WebServer> $servers the servers to stop
      */
     private static function stop(array $servers): void
     {
@@ -748,6 +767,7 @@ abstract class PrivateSiteTestCase extends TestCase
         }
     }
 
+    /** A TCP port on the loopback address with nothing listening, never 8089 (the rig's). */
     private static function freePort(): int
     {
         $socket = stream_socket_server('tcp://127.0.0.1:0');
@@ -761,6 +781,8 @@ abstract class PrivateSiteTestCase extends TestCase
     }
 
     /**
+     * Lists the files in a directory and its subdirectories.
+     *
      * @return list<string> the files below a directory (none when it is not there), sorted
      */
     private static function filesUnder(string $directory): array
@@ -779,6 +801,7 @@ abstract class PrivateSiteTestCase extends TestCase
         return $files;
     }
 
+    /** Deletes a file or link, or a directory with everything in it. */
     private static function removeTree(string $path): void
     {
         if (!file_exists($path) && !is_link($path)) {

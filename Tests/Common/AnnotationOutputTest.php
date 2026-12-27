@@ -22,17 +22,20 @@ class AnnotationOutputTest extends \Tests\IdnoTestCase
     /// The template type in use before the test started
     private $previousTemplateType;
 
+    /** Runs the parent class's setup for the whole class; this class adds nothing to it. */
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
     }
 
+    /** Remembers the template type in use and signs in as an administrator. */
     public function setUp(): void
     {
         $this->previousTemplateType = Idno::site()->template()->getTemplateType();
         $this->swapUser($this->admin());
     }
 
+    /** Puts the template type back, deletes the posts the test made and empties the list. */
     public function tearDown(): void
     {
         Idno::site()->template()->setTemplateType($this->previousTemplateType);
@@ -78,6 +81,12 @@ class AnnotationOutputTest extends \Tests\IdnoTestCase
         ];
     }
 
+    /**
+     * Every look combined with every set of hostile addresses and every annotation type.
+     *
+     * @return array<string, array{0: string, 1: string, 2: string, 3: string, 4: string}> Each case: look, owner address, owner image,
+     *     permalink, type.
+     */
     public static function lookAndUrlProvider(): array
     {
         $cases = [];
@@ -91,6 +100,11 @@ class AnnotationOutputTest extends \Tests\IdnoTestCase
         return $cases;
     }
 
+    /**
+     * Saves a new public status post, to be deleted at the end of the test.
+     *
+     * @return Status The post.
+     */
     private function post(): Status
     {
         $post = new Status();
@@ -137,6 +151,13 @@ class AnnotationOutputTest extends \Tests\IdnoTestCase
         );
     }
 
+    /**
+     * Draws a post's annotations as a visitor would see them.
+     *
+     * @param Status $post The post whose annotations are drawn.
+     * @param string $templateType The template type to draw in.
+     * @return string The HTML drawn.
+     */
     private function drawAnnotations(Status $post, string $templateType): string
     {
         // Drawn for a visitor: the owner also gets a delete link, which needs a page
@@ -188,7 +209,14 @@ class AnnotationOutputTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * A webmention whose addresses are hostile is drawn without any of them reaching the markup.
+     *
      * @dataProvider lookAndUrlProvider
+     * @param string $look The template type the annotations are drawn in.
+     * @param string $ownerUrl A hostile address for the annotation's owner.
+     * @param string $ownerImage A hostile address for the owner's image.
+     * @param string $permalink A hostile address for the annotation's own page.
+     * @param string $type The kind of annotation: reply, like, share, mention or rsvp.
      */
     public function testWebmentionWithHostileAddressesIsDrawnSafely($look, $ownerUrl, $ownerImage, $permalink, $type)
     {
@@ -202,7 +230,12 @@ class AnnotationOutputTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * An annotation added with hostile addresses is stored with only empty or http(s) addresses.
+     *
      * @dataProvider hostileUrls
+     * @param string $ownerUrl A hostile address for the annotation's owner.
+     * @param string $ownerImage A hostile address for the owner's image.
+     * @param string $permalink A hostile address for the annotation's own page.
      */
     public function testOnlyHttpAddressesAreStored($ownerUrl, $ownerImage, $permalink)
     {
@@ -317,6 +350,11 @@ class AnnotationOutputTest extends \Tests\IdnoTestCase
      * templates must not trust what is stored.
      *
      * @dataProvider lookAndUrlProvider
+     * @param string $look The template type the annotations are drawn in.
+     * @param string $ownerUrl A hostile address for the annotation's owner.
+     * @param string $ownerImage A hostile address for the owner's image.
+     * @param string $permalink A hostile address for the annotation's own page.
+     * @param string $type The kind of annotation: reply, like, share, mention or rsvp.
      */
     public function testStoredHostileAnnotationIsDrawnSafely($look, $ownerUrl, $ownerImage, $permalink, $type)
     {
@@ -349,6 +387,9 @@ class AnnotationOutputTest extends \Tests\IdnoTestCase
      * The page of a single annotation draws it through entity/annotations/shell.
      *
      * @dataProvider hostileUrls
+     * @param string $ownerUrl A hostile address for the annotation's owner.
+     * @param string $ownerImage A hostile address for the owner's image.
+     * @param string $permalink A hostile address for the annotation's own page.
      */
     public function testSingleAnnotationPageIsDrawnSafely($ownerUrl, $ownerImage, $permalink)
     {

@@ -15,6 +15,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'idno:test:probe', description: 'Test-only command proving #[AsCommand] discovery')]
 final class ProbeCommand extends Command
 {
+    /** Prints "probe ok" and succeeds. */
     public function __invoke(OutputInterface $output): int
     {
         $output->writeln('probe ok');

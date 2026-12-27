@@ -14,6 +14,11 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class MailLogController
 {
+    /**
+     * Returns the mail recorded since the last call as JSON, and empties the record.
+     *
+     * @return JsonResponse The recorded mail, oldest first, not to be cached.
+     */
     #[Route('/_test/mail/log', name: 'idno_test_mail_log')]
     public function __invoke(): JsonResponse
     {

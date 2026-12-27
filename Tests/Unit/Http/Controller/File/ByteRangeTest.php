@@ -19,7 +19,7 @@ final class ByteRangeTest extends TestCase
     /**
      * Ranges that can be satisfied: the header, then the first and last byte to expect.
      *
-     * @return array<string, array{string, int, int}>
+     * @return array<string, array{string, int, int}> Each case: the Range header, then the first and last byte `parse()` gives.
      */
     public static function satisfiableRanges(): array
     {
@@ -43,7 +43,7 @@ final class ByteRangeTest extends TestCase
     /**
      * Headers that are not a single range of bytes, and are ignored.
      *
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> Each case: the Range header.
      */
     public static function ignoredRanges(): array
     {
@@ -60,7 +60,7 @@ final class ByteRangeTest extends TestCase
     /**
      * Ranges that can't be satisfied.
      *
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> Each case: the Range header.
      */
     public static function unsatisfiableRanges(): array
     {
@@ -73,6 +73,8 @@ final class ByteRangeTest extends TestCase
     }
 
     /**
+     * A satisfiable range is read as the first and last byte it names, capped at the end of the file.
+     *
      * @dataProvider satisfiableRanges
      */
     public function testARangeIsReadAsItsFirstAndLastByte(string $range, int $first, int $last): void
@@ -81,6 +83,8 @@ final class ByteRangeTest extends TestCase
     }
 
     /**
+     * A header that is not one range of bytes is answered with null, so the whole file is sent.
+     *
      * @dataProvider ignoredRanges
      */
     public function testWhatIsNotOneRangeOfBytesIsIgnored(string $range): void
@@ -89,6 +93,8 @@ final class ByteRangeTest extends TestCase
     }
 
     /**
+     * A range that cannot be satisfied is answered with false, so the caller refuses it.
+     *
      * @dataProvider unsatisfiableRanges
      */
     public function testWhatCannotBeSatisfiedIsRefused(string $range): void

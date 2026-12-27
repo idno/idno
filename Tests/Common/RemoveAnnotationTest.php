@@ -15,6 +15,7 @@ final class RemoveAnnotationTest extends \Tests\IdnoTestCase
 {
     private ?Status $post = null;
 
+    /** Signs in as the administrator and saves a public post to annotate. */
     public function setUp(): void
     {
         $this->swapUser($this->admin());
@@ -24,12 +25,14 @@ final class RemoveAnnotationTest extends \Tests\IdnoTestCase
         $this->post->save();
     }
 
+    /** Deletes the post. */
     public function tearDown(): void
     {
         $this->post?->delete();
         $this->post = null;
     }
 
+    /** Makes the stored form of a remote annotation with the given words, whose permalink is always the same shared address. */
     private function annotation(string $words): array
     {
         return ['permalink' => 'https://remote.example/shared', 'owner_name' => 'A', 'owner_url' => 'https://remote.example/', 'owner_image' => '', 'content' => $words, 'time' => 1, 'title' => '', 'made_here' => false];

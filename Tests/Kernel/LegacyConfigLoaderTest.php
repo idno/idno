@@ -15,6 +15,12 @@ final class LegacyConfigLoaderTest extends TestCase
     /** @var list<string> */
     private array $dirs = [];
 
+    /**
+     * Makes a temporary project directory with a `configuration` folder and the given files.
+     *
+     * @param array<string, string> $files The contents of each file to write, by path relative to the project directory.
+     * @return string The path of the project directory.
+     */
     private function project(array $files = []): string
     {
         $dir = sys_get_temp_dir() . '/idno-config-test-' . bin2hex(random_bytes(6));
@@ -26,6 +32,7 @@ final class LegacyConfigLoaderTest extends TestCase
         return $dir;
     }
 
+    /** Removes the project directories the test made. */
     protected function tearDown(): void
     {
         foreach ($this->dirs as $dir) {
@@ -40,6 +47,13 @@ final class LegacyConfigLoaderTest extends TestCase
         $this->dirs = [];
     }
 
+    /**
+     * Loads the boot configuration from a project directory.
+     *
+     * @param string $dir The project directory.
+     * @param array $server Stand-in for the server variables.
+     * @param array $env Stand-in for the environment variables.
+     */
     private function load(string $dir, array $server = [], array $env = []): \Idno\Config\BootConfig
     {
         return (new LegacyConfigLoader())->load($dir, $server, $env);

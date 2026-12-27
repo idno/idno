@@ -13,11 +13,13 @@ namespace Tests\Queue;
  */
 final class QueueWorkerSiteUrlTest extends AsyncSiteTestCase
 {
+    /** The site's configured url is https. */
     protected function configuredScheme(): string
     {
         return 'https';
     }
 
+    /** Sets IDNO_DOMAIN as well, which the https url must win over. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_DOMAIN' => 'worker-domain.example'];

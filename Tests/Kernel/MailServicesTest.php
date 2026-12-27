@@ -18,6 +18,13 @@ use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
  */
 final class MailServicesTest extends TestCase
 {
+    /**
+     * Boots a kernel without the legacy application in the given environment, with a cache folder of its own.
+     *
+     * @param string $environment The kernel environment, `prod` or `test`.
+     * @param string|null $cacheDir Set to the temporary cache folder, for the caller to delete.
+     * @return \Symfony\Component\DependencyInjection\ContainerInterface The kernel's container.
+     */
     private static function container(string $environment, ?string &$cacheDir): \Symfony\Component\DependencyInjection\ContainerInterface
     {
         $previous = $_SERVER['IDNO_CACHE_DIR'] ?? null;
@@ -37,6 +44,9 @@ final class MailServicesTest extends TestCase
         return $kernel->getContainer();
     }
 
+    /**
+     * Deletes a file, link or folder, with everything in it.
+     */
     private static function remove(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {
@@ -72,20 +82,32 @@ final class MailServicesTest extends TestCase
     public function testTheProductionMailerFactoryBuildsAMailerOverThatTransport(): void
     {
         $settings = new class () implements \Idno\Config\SiteSettings {
+            /**
+             * Answers from a fixed set of SMTP settings, the default for any other.
+             */
             public function get(string $key, mixed $default = null): mixed
             {
                 return ['smtp_host' => 'mail.example.com', 'smtp_port' => 587, 'smtp_secure' => 'tls'][$key] ?? $default;
             }
 
+            /**
+             * Keeps nothing.
+             */
             public function set(string $key, mixed $value): void
             {
             }
 
+            /**
+             * Says no setting is overridden.
+             */
             public function isOverridden(string $key): bool
             {
                 return false;
             }
 
+            /**
+             * Saves nothing.
+             */
             public function save(): void
             {
             }

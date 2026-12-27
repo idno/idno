@@ -7,6 +7,9 @@ namespace Tests\Unit\Templating;
 use Idno\Templating\ShellHeaders;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The headers each template type's shell sent before they moved to one place, and how header calls are found in PHP source.
+ */
 final class ShellHeadersTest extends TestCase
 {
     private const CORS = [
@@ -33,9 +36,12 @@ final class ShellHeadersTest extends TestCase
     }
 
     /**
+     * Asserts that a core template type gets the headers its shell used to send.
+     *
      * @dataProvider coreTypes
      *
-     * @param list<array{0: string, 1: string}> $expected
+     * @param string $type The template type
+     * @param list<array{0: string, 1: string}> $expected The headers, as name and value, in the order they are sent
      */
     public function testEachCoreTypeHasTheHeadersItsShellSent(string $type, array $expected): void
     {
@@ -106,6 +112,8 @@ final class ShellHeadersTest extends TestCase
     }
 
     /**
+     * Asserts that header calls are found in PHP source by tokens: not in strings, methods or HTML text.
+     *
      * @dataProvider sources
      */
     public function testHeaderCallsAreFoundInPhpSourceByTokens(string $source, int $expected): void
@@ -113,7 +121,11 @@ final class ShellHeadersTest extends TestCase
         $this->assertCount($expected, self::headerCalls($source));
     }
 
-    /** @return list<int> the lines of the calls of the global function header() in a PHP source */
+    /**
+     * Finds the calls of the global function `header()` in PHP source, by its tokens.
+     *
+     * @return list<int> The line of each call
+     */
     private static function headerCalls(string $source): array
     {
         $tokens = token_get_all($source);

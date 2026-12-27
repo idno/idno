@@ -10,6 +10,7 @@ namespace Tests\Mail;
  */
 final class AdminEmailTestHostileReplyTest extends SmtpSiteTestCase
 {
+    /** Has the test mail server refuse the recipient with a reply that holds a script tag and direction-control characters. */
     protected function smtpOptions(): array
     {
         return ['failAt' => 'rcpt', 'rcptReply' => "550 5.1.1 <script>alert(1)</script> \u{202E}nope \u{2066}x"];

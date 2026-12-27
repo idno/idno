@@ -16,21 +16,25 @@ class LinkPreviewCardTest extends \Tests\IdnoTestCase
     /// The template type in use before the test started
     private $previousTemplateType;
 
+    /** Remembers the template type in use, so tearDown can put it back. */
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
     }
 
+    /** Remembers the template type in use before the test changes it. */
     public function setUp(): void
     {
         $this->previousTemplateType = Idno::site()->template()->getTemplateType();
     }
 
+    /** Puts the template type back to the one in use before the test. */
     public function tearDown(): void
     {
         Idno::site()->template()->setTemplateType($this->previousTemplateType);
     }
 
+    /** The template types the card is drawn in: the default look, and the rss type, which falls back to the classic copy of the card. */
     public static function lookProvider(): array
     {
         return [
@@ -40,6 +44,12 @@ class LinkPreviewCardTest extends \Tests\IdnoTestCase
         ];
     }
 
+    /**
+     * Draws the link preview card in a template type and returns its markup.
+     *
+     * @param array $preview The preview, as stored with a post or built by `LinkPreview`.
+     * @param string $templateType The template type to draw in (`default` or `rss`).
+     */
     private function drawCard(array $preview, string $templateType): string
     {
         $t = Idno::site()->template();
@@ -101,6 +111,9 @@ class LinkPreviewCardTest extends \Tests\IdnoTestCase
         return LinkPreview::buildPreviewFromData('https://evil.example/page', \ogp\Parser::parse($html));
     }
 
+    /**
+     * Cases of an unsafe image address in each template type: one that breaks out of the attribute, one that closes the tag, a `javascript:` and a `data:` address. Each case is the template type and the address.
+     */
     public static function hostileImageProvider(): array
     {
         $cases = [];
@@ -121,6 +134,8 @@ class LinkPreviewCardTest extends \Tests\IdnoTestCase
 
     /**
      * @dataProvider hostileImageProvider
+     * @param string $look The template type the card is drawn in.
+     * @param string $image The unsafe image address the page names.
      */
     public function testPreviewOfHostilePageIsDrawnSafely($look, $image)
     {
@@ -140,6 +155,8 @@ class LinkPreviewCardTest extends \Tests\IdnoTestCase
      * Previews that are already stored are not rewritten, so the card must not trust them.
      *
      * @dataProvider hostileImageProvider
+     * @param string $look The template type the card is drawn in.
+     * @param string $image The unsafe image address stored in the preview.
      */
     public function testStoredHostilePreviewIsDrawnSafely($look, $image)
     {
@@ -161,6 +178,9 @@ class LinkPreviewCardTest extends \Tests\IdnoTestCase
         $this->assertStringNotContainsString('alert(4)', $html);
     }
 
+    /**
+     * Cases of a link that is not an http or https address, or that breaks out of its attribute, in each template type. Each case is the template type and the address.
+     */
     public static function hostileLinkProvider(): array
     {
         $cases = [];
@@ -182,6 +202,8 @@ class LinkPreviewCardTest extends \Tests\IdnoTestCase
 
     /**
      * @dataProvider hostileLinkProvider
+     * @param string $look The template type the card is drawn in.
+     * @param string $link The address that is not a plain http or https one.
      */
     public function testCardIsNotDrawnForALinkThatIsNotHttp($look, $link)
     {
@@ -195,6 +217,7 @@ class LinkPreviewCardTest extends \Tests\IdnoTestCase
 
     /**
      * @dataProvider lookProvider
+     * @param string $look The template type the card is drawn in.
      */
     public function testOrdinaryPreviewIsDrawn($look)
     {
@@ -224,6 +247,7 @@ class LinkPreviewCardTest extends \Tests\IdnoTestCase
      * UrlValidator::httpUrl() once refused every host that begins with "s".
      *
      * @dataProvider lookProvider
+     * @param string $look The template type the card is drawn in.
      */
     public function testPreviewOfAPageOnAHostThatBeginsWithSIsDrawn($look)
     {

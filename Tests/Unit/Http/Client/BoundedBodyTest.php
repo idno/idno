@@ -9,10 +9,13 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
+/** Reading a response body up to a limit: whole when it fits, cut at the limit when it does not. */
 final class BoundedBodyTest extends TestCase
 {
     /**
-     * @param list<string> $chunks
+     * A client whose one response arrives in the given pieces.
+     *
+     * @param list<string> $chunks The pieces of the response body, in the order they arrive.
      */
     private function client(array $chunks): MockHttpClient
     {

@@ -69,8 +69,15 @@ abstract class IndexedFieldsContract extends TestCase
      */
     abstract protected function dropConnection(Connection $connection): void;
 
+    /**
+     * The SQL dialect of the database the connection is to.
+     *
+     * @param Connection $connection The test's connection.
+     * @return Dialect The dialect for that database.
+     */
     abstract protected function newDialect(Connection $connection): Dialect;
 
+    /** Opens a connection that records its statements and builds the schema catalog, the indexed fields and the record store over it. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -91,6 +98,7 @@ abstract class IndexedFieldsContract extends TestCase
         );
     }
 
+    /** Drops the connection's database. */
     protected function tearDown(): void
     {
         $this->dropConnection($this->connection);
@@ -120,7 +128,9 @@ abstract class IndexedFieldsContract extends TestCase
     }
 
     /**
-     * @param array<string, mixed>|Criterion $query a legacy search array, or one criterion
+     * Turns a query into criteria for the record store.
+     *
+     * @param array<string, mixed>|Criterion $query A legacy search array, or one criterion.
      */
     protected static function criteria(array|Criterion $query): Criteria
     {
@@ -128,7 +138,9 @@ abstract class IndexedFieldsContract extends TestCase
     }
 
     /**
-     * @param array<string, mixed>|Criterion $query a legacy search array, or one criterion
+     * Finds records and returns their ids only.
+     *
+     * @param array<string, mixed>|Criterion $query A legacy search array, or one criterion.
      *
      * @return list<string> the ids found, in the store's order
      */

@@ -9,17 +9,26 @@ use Idno\Core\Config;
 use Idno\Legacy\LegacySiteSettings;
 use Tests\IdnoTestCase;
 
+/**
+ * How the site's settings are read and written: what the boot configuration file overrides, and what is saved to the database.
+ */
 final class SiteSettingsTest extends IdnoTestCase
 {
     /** The stored config record as it was before the test; restored in tearDown. */
     private array|false $originalRecord = false;
 
+    /**
+     * Remembers the stored settings record.
+     */
     protected function setUp(): void
     {
         parent::setUp();
         $this->originalRecord = \Idno\Core\Idno::site()->db()->getAnyRecord('config');
     }
 
+    /**
+     * Puts the stored settings record back, because the web server shares the database.
+     */
     protected function tearDown(): void
     {
         // The web server shares this database, so always put the stored record back.

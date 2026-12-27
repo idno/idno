@@ -23,12 +23,18 @@ final class WebSubCallbackTest extends PermalinkSiteCase
 
     private static string $eventsFile = '';
 
+    /**
+     * Makes the file the site records the WebSub callback's events in.
+     */
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
         self::$eventsFile = (string) tempnam(sys_get_temp_dir(), 'idno-websub-');
     }
 
+    /**
+     * Removes the file of recorded events.
+     */
     public static function tearDownAfterClass(): void
     {
         if (self::$eventsFile !== '' && is_file(self::$eventsFile)) {
@@ -38,11 +44,17 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         parent::tearDownAfterClass();
     }
 
+    /**
+     * This page's tests need no content owned by a member, so the shared site is seeded without it.
+     */
     protected function seedsOwnedPosts(): bool
     {
         return false;
     }
 
+    /**
+     * Tells the site to record the callback's events in the events file, and to be a private community for the tests that ask for one.
+     */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_RECORD_WEBSUB' => self::$eventsFile] + (str_contains($this->getName(), 'PrivateSite') ? ['IDNO_WALLED_GARDEN' => '1'] : []);
@@ -52,8 +64,8 @@ final class WebSubCallbackTest extends PermalinkSiteCase
      * Writes Bob's pending list as the follow listener writes it. `$subscribe` and `$unsubscribe` hold `uuid`, `id` and `bob` (the followed user's
      * uuid, their id and Bob's own uuid); null leaves the list out. `$raw`, when given, is stored in place of the list.
      *
-     * @param list<string>|null $subscribe
-     * @param list<string>|null $unsubscribe
+     * @param list<string>|null $subscribe What to list under `subscribe`, as names of the values above; null leaves the list out
+     * @param list<string>|null $unsubscribe What to list under `unsubscribe`, named the same way; null leaves the list out
      */
     private function pend(?array $subscribe, ?array $unsubscribe, ?string $raw = null): void
     {
@@ -119,7 +131,11 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         return array_map(static fn (string $line): array => json_decode($line, true), $lines);
     }
 
-    /** @return string the callback's address for a subscriber and a subscription (default Bob and Ada) */
+    /**
+     * Builds the callback's address for a subscriber and a subscription (default Bob and Ada).
+     *
+     * @return string The address, with the query appended when there is one
+     */
     private function address(string $query = '', ?string $subscriber = null, ?string $subscription = null): string
     {
         $ids = $this->seedPermalinkContent()['ids'];
@@ -127,6 +143,9 @@ final class WebSubCallbackTest extends PermalinkSiteCase
         return 'pubsub/callback/' . ($subscriber ?? $ids['bob']) . '/' . ($subscription ?? $ids['ada']) . ($query === '' ? '' : '?' . $query);
     }
 
+    /**
+     * Builds the query a hub sends to verify a subscription, with the mode, topic, challenge and lease length, spelled with the given prefix.
+     */
     private function challenge(string $mode, string $challenge = self::CHALLENGE, string $topic = 'https://ada.example/feed', string $spelling = 'hub.'): string
     {
         return http_build_query([$spelling . 'mode' => $mode, $spelling . 'topic' => $topic, $spelling . 'challenge' => $challenge, $spelling . 'lease_seconds' => '3600']);

@@ -14,16 +14,25 @@ use League\Flysystem\UnableToListContents;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
+/**
+ * How the file store settles on the folder of the site's files when several unknown folders exist: one warning that names the setting to add, with a bounded, printable folder name.
+ */
 final class FilesFolderSettlerTest extends TestCase
 {
     private const ID = '0123456789abcdef0123456789abcdef';
 
+    /** A logger that keeps the messages it is given. */
     private static function log(): object
     {
         return new class extends AbstractLogger {
             /** @var list<string> */
             public array $lines = [];
 
+            /**
+             * Keeps the message.
+             *
+             * @param mixed $level the log level
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->lines[] = (string) $message;

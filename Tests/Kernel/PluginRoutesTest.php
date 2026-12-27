@@ -33,6 +33,7 @@ final class PluginRoutesTest extends TestCase
 {
     private static string $directory = '';
 
+    /** Write the plugin that sits outside the checkout, with its controllers, in a directory of its own. */
     public static function setUpBeforeClass(): void
     {
         self::$directory = sys_get_temp_dir() . '/idno-plugin-routes-' . bin2hex(random_bytes(6));
@@ -124,6 +125,7 @@ final class PluginRoutesTest extends TestCase
             PHP);
     }
 
+    /** Delete the directory the plugin was written in. */
     public static function tearDownAfterClass(): void
     {
         if (self::$directory !== '' && is_dir(self::$directory)) {

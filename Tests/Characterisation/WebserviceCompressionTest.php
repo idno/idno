@@ -22,6 +22,9 @@ final class WebserviceCompressionTest extends CharacterisationTestCase
     private string $previousErrorLog = '';
     private string $errorLog = '';
 
+    /**
+     * Sends PHP's error log to a file of its own and sets the largest download the Webservice accepts to one megabyte.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -31,6 +34,9 @@ final class WebserviceCompressionTest extends CharacterisationTestCase
         \Idno\Core\Idno::site()->config()->webservice_max_download = self::LIMIT;
     }
 
+    /**
+     * Puts the largest download setting and the error log back, and removes the log file.
+     */
     protected function tearDown(): void
     {
         \Idno\Core\Idno::site()->config()->webservice_max_download = $this->previousMaxDownload;

@@ -20,10 +20,10 @@ final class StoredPluginsTest extends TestCase
      * The plugins Config runs with these stored settings and this boot configuration: Config::init() (the defaults), then what Config::load() does
      * with the stored document it reads from the database, then the boot configuration over them (Config::loadIniFiles()).
      *
-     * @param array<string, mixed> $stored
-     * @param array<string, mixed> $boot
+     * @param array<string, mixed> $stored The stored settings document
+     * @param array<string, mixed> $boot The boot configuration
      *
-     * @return list<string>
+     * @return list<string> The names of the plugins the site runs
      */
     private static function running(array $stored, array $boot): array
     {
@@ -38,8 +38,11 @@ final class StoredPluginsTest extends TestCase
     }
 
     /**
-     * @param list<string> $expected
-     * @param list<string> $actual
+     * Asserts that two lists hold the same plugin names, whatever their order.
+     *
+     * @param list<string> $expected The names that should be there
+     * @param list<string> $actual The names found
+     * @param string $message What to say when they differ
      */
     private static function assertSameNames(array $expected, array $actual, string $message = ''): void
     {

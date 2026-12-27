@@ -39,8 +39,12 @@ final class AccountSettingsCurrentPasswordTest extends PrivateSiteTestCase
     }
 
     /**
+     * Checks that the change is refused, and nothing is stored, without the current password or with a wrong one, and is made with the right one,
+     * when the change asks for it; a name-only change is made without it.
+     *
      * @dataProvider changes
-     * @param array<string, string> $fields
+     * @param array<string, string> $fields The fields posted besides the name (the new email address, and the new password when there is one).
+     * @param bool $asksForIt Whether the change needs the current password.
      */
     public function testWithoutAWithAWrongAndWithTheRightCurrentPassword(array $fields, bool $asksForIt): void
     {
@@ -84,7 +88,10 @@ final class AccountSettingsCurrentPasswordTest extends PrivateSiteTestCase
     }
 
     /**
-     * @param array<string, string> $fields
+     * Posts the account settings form as the member, with a valid form token.
+     *
+     * @param string $cookie The member's session cookie.
+     * @param array<string, string> $fields The form fields to post.
      */
     private function post(string $cookie, array $fields): SiteResponse
     {
@@ -93,6 +100,7 @@ final class AccountSettingsCurrentPasswordTest extends PrivateSiteTestCase
         return $this->site()->request('POST', 'account/settings/', ['Cookie' => $cookie, 'Referer' => $this->baseUrl() . 'account/settings/'], self::formToken($page->body, 'account/settings/') + $fields);
     }
 
+    /** Loads the settings page after a post (which must have redirected), with the session cookie the answer set if it set one. */
     private function settings(string $cookie, SiteResponse $after): SiteResponse
     {
         $this->assertSame(302, $after->status);
@@ -100,6 +108,7 @@ final class AccountSettingsCurrentPasswordTest extends PrivateSiteTestCase
         return $this->site()->request('GET', 'account/settings/', ['Cookie' => self::sessionCookieOrNull($after) ?? $cookie]);
     }
 
+    /** The value of a field of the member, as stored on the site now; an empty string when there is no such member. */
     private function stored(string $handle, string $field): string
     {
         return (string) $this->runInSite('$u = \Idno\Entities\User::getByHandle(' . $this->literal($handle) . '); return $u ? $u->' . $field . ' : null;');

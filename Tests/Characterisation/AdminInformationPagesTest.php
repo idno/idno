@@ -22,11 +22,18 @@ final class AdminInformationPagesTest extends PermalinkSiteCase
         'the site secret' => 'site-secret-3d9a77e1',
     ];
 
+    /**
+     * This page's tests need no content owned by a member, so the shared site is seeded without it.
+     */
     protected function seedsOwnedPosts(): bool
     {
         return false;
     }
 
+    /**
+     * Seeds the shared site with the secrets the report must never print: the mail password, the site secret and the password inside a
+     * database address.
+     */
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();
@@ -132,7 +139,11 @@ final class AdminInformationPagesTest extends PermalinkSiteCase
         $this->assertStringNotContainsString(' - QAA-NOT-HTTPS', $report->body);
     }
 
-    /** @return list<string> every spelling a secret may be printed in: as it is, URL-encoded, escaped for JSON, and in base64 */
+    /**
+     * Gives every spelling a secret may be printed in.
+     *
+     * @return list<string> The secret as it is, URL-encoded, escaped for JSON, and in base64, without repeats
+     */
     private static function spellings(string $secret): array
     {
         return array_values(array_unique([$secret, rawurlencode($secret), urlencode($secret), trim((string) json_encode($secret, JSON_UNESCAPED_SLASHES), '"'), trim((string) json_encode($secret), '"'), base64_encode($secret)]));

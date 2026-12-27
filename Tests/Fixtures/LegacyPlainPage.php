@@ -12,6 +12,7 @@ use Idno\Common\Page;
  */
 class LegacyPlainPage extends Page
 {
+    /** Answers `plain` as plain text, or throws when `?throw=1` is asked, so that the legacy exception handler's page can be seen. */
     public function getContent()
     {
         // `?throw=1`: a legacy page that fails, for the legacy exception handler's own 500 page

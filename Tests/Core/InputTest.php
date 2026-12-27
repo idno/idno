@@ -2,10 +2,12 @@
 
 namespace Tests\Core {
 
+    /** A page with no behavior of its own, to call `getInput()` on. */
     class DummyPage extends \Idno\Common\Page
     {
     }
 
+    /** `getInput()`, on `Input` and on a page, answers the default given (null, false or true) when the request has no such input. */
     class InputTest extends \Tests\IdnoTestCase
     {
 

@@ -58,6 +58,7 @@ final class PhaseWalkthroughTest extends AsyncSiteTestCase
     /** @var list<string> */
     private array $scratch = [];
 
+    /** Starts the scripted mail server that demands a login, then the site, and opens a browser on it. */
     protected function setUp(): void
     {
         // The server the site's mail goes to demands a login: no mail is sent until the owner's settings are right.
@@ -66,6 +67,7 @@ final class PhaseWalkthroughTest extends AsyncSiteTestCase
         $this->browser = new Browser($this->site());
     }
 
+    /** Stops the scripted mail server and deletes the temporary directories and archives the test made. */
     protected function tearDown(): void
     {
         $this->smtp?->stop();
@@ -79,6 +81,7 @@ final class PhaseWalkthroughTest extends AsyncSiteTestCase
     /** A distinctive value for a BOOT secret of the site (an environment variable becomes a boot key). */
     private ?string $bootSecret = null;
 
+    /** Points the site's mail at the scripted server and gives it a boot secret to check that no page prints it. */
     protected function siteEnvironment(): array
     {
         $this->bootSecret ??= 'boot-secret-' . bin2hex(random_bytes(12));
@@ -414,9 +417,9 @@ final class PhaseWalkthroughTest extends AsyncSiteTestCase
      *
      * @template T
      *
-     * @param (callable(): T)|null $do
+     * @param (callable(): T)|null $do the work of the step, run once; null only records the label
      *
-     * @return T|null
+     * @return T|null what $do returned, or null when there was no $do
      */
     private function step(string $label, ?callable $do = null): mixed
     {
@@ -439,7 +442,7 @@ final class PhaseWalkthroughTest extends AsyncSiteTestCase
     /**
      * The mail the scripted server received whose subject starts with $subject, oldest first.
      *
-     * @return list<ReceivedMessage>
+     * @return list<ReceivedMessage> the matching mails, in the order the server received them
      */
     private function mailsWith(string $subject): array
     {
@@ -458,7 +461,7 @@ final class PhaseWalkthroughTest extends AsyncSiteTestCase
      * The articles of the site whatever their status (read in a process of the site: a draft has no public page),
      * ordered by title.
      *
-     * @return list<array{title: string, access: string, status: string, url: string, created: int}>
+     * @return list<array{title: string, access: string, status: string, url: string, created: int}> one row per article
      */
     private function articles(): array
     {
@@ -480,6 +483,7 @@ final class PhaseWalkthroughTest extends AsyncSiteTestCase
         return count(array_filter($this->queuedEvents(), static fn (array $e): bool => $e['event'] === $event));
     }
 
+    /** The part of an address of the site that follows the site's base address; the address must start with it. */
     private function path(string $url): string
     {
         $this->assertStringStartsWith($this->baseUrl(), $url);
@@ -506,6 +510,7 @@ final class PhaseWalkthroughTest extends AsyncSiteTestCase
         return $directory;
     }
 
+    /** Deletes a file or link, or a directory with everything in it; a path that does not exist is ignored. */
     private static function removeTree(string $path): void
     {
         if (is_file($path) || is_link($path)) {

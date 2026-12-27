@@ -96,7 +96,8 @@ final class SettingsMatrix
     /**
      * The message every row sends: one To and one Bcc recipient.
      *
-     * @return array{from: string, fromName: string, to: string, bcc: string, subject: string, html: string, text: string}
+     * @return array{from: string, fromName: string, to: string, bcc: string, subject: string, html: string, text: string} The sender's address and name,
+     *     the recipient, the blind copy recipient, the subject and the HTML and plain text bodies.
      */
     public static function message(): array
     {

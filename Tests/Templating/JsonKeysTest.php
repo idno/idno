@@ -115,13 +115,17 @@ final class JsonKeysTest extends RenderedSiteTestCase
         $this->assertGreaterThan(100, count($actual), 'the page lists were collected');
     }
 
+    /** A PHP single-quoted string literal for the value. */
     private static function quote(string $value): string
     {
         return "'" . addcslashes($value, "'\\") . "'";
     }
 
     /**
-     * @param list<string> $problems
+     * Reads the keys of a page's JSON answer, and notes the keys whose names look like secrets.
+     *
+     * @param list<string> $problems secret-looking keys found so far; the ones found in this answer are added (as `page: path`)
+     * @param string       $page the page the answer is from, used to look up the keys allowed on it
      *
      * @return list<string> the sorted top-level keys, or `#status <code>` (and the content type when it is not JSON)
      */
@@ -149,9 +153,12 @@ final class JsonKeysTest extends RenderedSiteTestCase
     }
 
     /**
-     * @param array<mixed>  $value
-     * @param list<string>  $path
-     * @param list<string>  $problems
+     * Walks a decoded JSON value and adds to $problems every key named like a secret that is not allowed on the page.
+     *
+     * @param array<mixed>  $value the object or list to walk
+     * @param list<string>  $path the keys leading to $value from the top of the answer (list positions as '0')
+     * @param list<string>  $problems keys found so far, added to as `page: path`
+     * @param string        $page the page the answer is from
      */
     private function scan(array $value, array $path, array &$problems, string $page): void
     {
@@ -167,7 +174,9 @@ final class JsonKeysTest extends RenderedSiteTestCase
     }
 
     /**
-     * @param list<string>     $path
+     * Tells whether a secret-named key is on the list of allowed ones, for every page or for this one.
+     *
+     * @param list<string>     $path the keys leading to the key, the key last; matched dotted, with `*` standing for one key name
      * @param array<mixed>     $siblings the object the key is in
      */
     private function allowed(string $page, array $path, array $siblings): bool

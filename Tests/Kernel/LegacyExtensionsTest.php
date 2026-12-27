@@ -22,17 +22,20 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
     $extensions = new \Idno\Legacy\LegacyExtensions();
     PHP;
 
+    /** Tells the test's site where to find the external fixture plugins. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
     }
 
+    /** Removes a fixture theme a killed run may have left. */
     protected function setUp(): void
     {
         parent::setUp();
         self::removeTheme(); // a run that was killed may have left it
     }
 
+    /** Removes the fixture theme and plugins the test wrote, whether or not the parent tear-down succeeded. */
     protected function tearDown(): void
     {
         try {
@@ -43,6 +46,7 @@ final class LegacyExtensionsTest extends PrivateSiteTestCase
         }
     }
 
+    /** Deletes the fixture theme's files and directory, if they exist. */
     private static function removeTheme(): void
     {
         $theme = dirname(__DIR__, 2) . '/Themes/' . self::THEME;

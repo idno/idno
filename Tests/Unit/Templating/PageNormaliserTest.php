@@ -16,6 +16,9 @@ final class PageNormaliserTest extends TestCase
 {
     private const BASE = 'http://127.0.0.1:55438/';
 
+    /**
+     * Normalises the body against the test site's base address.
+     */
     private function normalise(string $body): string
     {
         return PageNormaliser::normalise($body, self::BASE);
@@ -221,6 +224,9 @@ final class PageNormaliserTest extends TestCase
         $this->assertSame('&amp; &quot; "', PageNormaliser::normalise('&amp; &quot; "', self::BASE, false), 'only an HTML page is widened');
     }
 
+    /**
+     * Normalises the body as an HTML page, where white space around tags is widened.
+     */
     private function html(string $body): string
     {
         return PageNormaliser::normalise($body, self::BASE, true);

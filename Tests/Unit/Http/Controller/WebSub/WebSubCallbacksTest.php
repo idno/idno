@@ -63,6 +63,7 @@ final class WebSubCallbacksTest extends TestCase
 
     private WebSubCallbacks $callbacks;
 
+    /** Resets the doubles and builds the callback controller over them. */
     protected function setUp(): void
     {
         $this->users = ['bob' => $this->user('bob-uuid', 'bob'), self::ID => $this->user(self::UUID, self::ID)];
@@ -79,65 +80,78 @@ final class WebSubCallbacksTest extends TestCase
         $this->now = self::NOW;
         $test = $this;
         $subscriptions = new class($test) implements Subscriptions {
+            /** Takes the test whose doubles it answers from. */
             public function __construct(private readonly WebSubCallbacksTest $test)
             {
             }
 
+            /** The member with the id, or null when the test has none. */
             public function user(string $id): ?User
             {
                 return $this->test->users[$id] ?? null;
             }
 
+            /** The entity with the id, a member or another, or null when the test has none. */
             public function entity(string $id): ?Entity
             {
                 return $this->test->users[$id] ?? $this->test->entities[$id] ?? null;
             }
 
+            /** The test's pending subscription changes. */
             public function pending(User $subscriber): \stdClass
             {
                 return $this->test->pending;
             }
 
+            /** Records a copy of the saved changes. */
             public function savePending(User $subscriber, \stdClass $pending): void
             {
                 $this->test->saved[] = clone $pending;
             }
 
+            /** Records the event and its data. */
             public function trigger(string $event, array $data): void
             {
                 $this->test->triggered[] = [$event, $data];
             }
 
+            /** The topic the test set. */
             public function topic(Entity $subscription): string
             {
                 return $this->test->topic;
             }
 
+            /** Whether the test set the member as subscribed. */
             public function isSubscribed(User $subscriber, User $subscription): bool
             {
                 return $this->test->subscribed;
             }
 
+            /** The secret the test set. */
             public function secret(User $subscriber, User $subscription): string
             {
                 return $this->test->secret;
             }
 
+            /** Whether the test set the subscription as expecting a secret. */
             public function expectsSecret(User $subscription): bool
             {
                 return $this->test->secretExpected;
             }
 
+            /** The time the test set. */
             public function now(): int
             {
                 return $this->test->now;
             }
 
+            /** The largest body the test set. */
             public function maxBody(): int
             {
                 return $this->test->limit;
             }
 
+            /** Records the logged message. */
             public function log(string $message): void
             {
                 $this->test->logged[] = $message;
@@ -150,11 +164,13 @@ final class WebSubCallbacksTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale the page is drawn in. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** The text unchanged, as in English. */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -163,6 +179,13 @@ final class WebSubCallbacksTest extends TestCase
         $this->callbacks = new WebSubCallbacks($subscriptions, new PageRenderer(new WebSubDrawerDouble(), $translation));
     }
 
+    /**
+     * A member whose uuid and id are the given values, with no other state.
+     *
+     * @param string $uuid the member's uuid
+     * @param string $id the member's record id
+     * @return User the double
+     */
     private function user(string $uuid, string $id): User
     {
         $user = $this->getMockBuilder(User::class)->disableOriginalConstructor()->onlyMethods(['getUUID', 'getID'])->getMock();
@@ -172,18 +195,35 @@ final class WebSubCallbacksTest extends TestCase
         return $user;
     }
 
-    /** @param array<string, string> $query */
+    /**
+     * A page context for a request to the callback address.
+     *
+     * @param array<string, string> $query the query values
+     * @param string $method the request method
+     * @param string $body the request body
+     */
     private function context(array $query = [], string $method = 'GET', string $body = ''): PageContext
     {
         return new PageContext(Request::create('/pubsub/callback/bob/ada', $method, $query, [], [], [], $body), new SitePage('Idno\Pages\WebSub\Callback', methods: ['GET', 'POST'], formTokenReplacedBy: 'a test'));
     }
 
-    /** @param array<string, mixed> $query the hub's request; the topic of the subscription is added unless it is given */
+    /**
+     * Ask the callback to verify a hub's request.
+     *
+     * @param array<string, mixed> $query the hub's request; the topic of the subscription is added unless it is given
+     * @param bool $consume false for a HEAD request, which is answered as a GET is and removes nothing from the pending list
+     */
     private function verify(array $query, bool $consume = true): Response
     {
         return $this->callbacks->verify($this->context($query + ['hub_topic' => self::TOPIC]), 'bob', self::ID, $consume);
     }
 
+    /**
+     * Make the subscription changes the site holds pending: the ids a subscribe is waiting on and, when given, those an unsubscribe is.
+     *
+     * @param list<string>|null $subscribe the ids pending a subscribe; none when null
+     * @param list<string>|null $unsubscribe the ids pending an unsubscribe; none when null
+     */
     private function pend(?array $subscribe, ?array $unsubscribe = null): void
     {
         $this->pending = new \stdClass();
@@ -195,12 +235,25 @@ final class WebSubCallbacksTest extends TestCase
         }
     }
 
+    /**
+     * The signature header value for a body: the hash method, then the HMAC of the body.
+     *
+     * @param string $body the delivered body
+     * @param string $method the hash method, such as `sha256`
+     * @param string|null $secret the key to sign with; the test's secret when null
+     * @return string the header value
+     */
     private function signed(string $body, string $method = 'sha256', ?string $secret = null): string
     {
         return $method . '=' . hash_hmac($method, $body, $secret ?? $this->secret);
     }
 
-    /** @param array<string, string> $headers */
+    /**
+     * Deliver a body to the callback as a hub would.
+     *
+     * @param string $body the body of the delivery
+     * @param array<string, string> $headers the request headers to set, such as the signature
+     */
     private function deliver(string $body, array $headers = []): Response
     {
         $request = Request::create('/pubsub/callback/bob/ada', 'POST', [], [], [], [], $body);
@@ -283,7 +336,9 @@ final class WebSubCallbacksTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: array<string, mixed>}>
+     * Cases of requests that are not a verification: no mode, another mode, a mode that is not text, and nothing.
+     *
+     * @return array<string, array{0: array<string, mixed>}> the case's name and the query
      */
     public static function requestsThatAreNotVerified(): array
     {
@@ -298,7 +353,7 @@ final class WebSubCallbacksTest extends TestCase
     /**
      * @dataProvider requestsThatAreNotVerified
      *
-     * @param array<string, mixed> $query
+     * @param array<string, mixed> $query the request's query values
      */
     public function testARequestThatIsNotAVerificationIsDeniedAndChangesNothing(array $query): void
     {
@@ -511,7 +566,11 @@ final class WebSubCallbacksTest extends TestCase
         return ['sha256' => ['sha256'], 'sha384' => ['sha384'], 'sha512' => ['sha512']];
     }
 
-    /** @dataProvider methods */
+    /**
+     * A delivery signed with any of the three hash methods is accepted and triggers the site's event once.
+     *
+     * @dataProvider methods
+     */
     public function testASignedDeliveryIsAcceptedAndTriggersOnce(string $method): void
     {
         $this->secret = str_repeat('ab', 32);
@@ -544,7 +603,11 @@ final class WebSubCallbacksTest extends TestCase
         ];
     }
 
-    /** @dataProvider badSignatures */
+    /**
+     * A delivery with a missing or wrong signature is answered as an accepted one, so a sender learns nothing, and triggers nothing.
+     *
+     * @dataProvider badSignatures
+     */
     public function testABadSignatureAnswersAsAnAcceptedDeliveryDoesAndTriggersNothing(?string $signature): void
     {
         $this->secret = str_repeat('ab', 32);
@@ -598,40 +661,48 @@ final class WebSubCallbacksTest extends TestCase
 /** A double of the drawing: the page is a marker, a template its name. */
 final class WebSubDrawerDouble implements PageDrawer
 {
+    /** The page's template type. */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /** Says the request is not an API request. */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /** Does nothing. */
     public function finishSession(): void
     {
     }
 
+    /** No trace. */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /** A fixed address. */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /** The address unchanged. */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /** The template's name in angle brackets. */
     public function drawTemplate(string $name, array $vars): string
     {
         return '<' . $name . '>';
     }
 
+    /** A fixed drawn page. */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         return new DrawnPage('page', [['Content-type', 'text/html']]);

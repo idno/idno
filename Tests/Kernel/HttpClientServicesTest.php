@@ -25,6 +25,9 @@ final class HttpClientServicesTest extends TestCase
     private ?Kernel $own = null;
     private ?string $ownCacheDir = null;
 
+    /**
+     * Shuts down the shared kernel and removes its cache directory.
+     */
     public static function tearDownAfterClass(): void
     {
         self::$shared?->shutdown();
@@ -35,6 +38,9 @@ final class HttpClientServicesTest extends TestCase
         }
     }
 
+    /**
+     * Clears the proxy and allow-list environment settings and shuts down the test's own kernel, removing its cache directory.
+     */
     protected function tearDown(): void
     {
         unset($_SERVER['IDNO_PROXY_STRING'], $_SERVER['IDNO_TEST_HTTP_ALLOW'], $_SERVER['IDNO_HTTP_ALLOW_PRIVATE']);
@@ -46,6 +52,9 @@ final class HttpClientServicesTest extends TestCase
         }
     }
 
+    /**
+     * Deletes a file or link, or a directory with everything in it, without following links.
+     */
     private static function removeDir(string $path): void
     {
         if (is_dir($path) && !is_link($path)) {
@@ -60,6 +69,10 @@ final class HttpClientServicesTest extends TestCase
         }
     }
 
+    /**
+     * Boots a kernel without the legacy application, with a fresh cache directory so its container is compiled for the test; the
+     * directory's path goes into the second argument.
+     */
     private static function newKernel(string $environment, ?string &$cacheDir): Kernel
     {
         // A fresh cache directory forces the container to be compiled during this test.
@@ -80,6 +93,9 @@ final class HttpClientServicesTest extends TestCase
         return $kernel;
     }
 
+    /**
+     * Returns the kernel the tests share, booting it the first time.
+     */
     private function shared(): Kernel
     {
         return self::$shared ??= self::newKernel('test', self::$sharedCacheDir);
@@ -91,6 +107,9 @@ final class HttpClientServicesTest extends TestCase
         return $this->own = self::newKernel($environment, $this->ownCacheDir);
     }
 
+    /**
+     * Returns the HTTP client service with the id, which is the site's own client by default.
+     */
     private function client(string $id = 'idno.http_client'): HttpClientInterface
     {
         $client = $this->shared()->getContainer()->get($id);
@@ -99,6 +118,9 @@ final class HttpClientServicesTest extends TestCase
         return $client;
     }
 
+    /**
+     * Returns the site's address from the boot configuration, without the closing slash.
+     */
     private function siteUrl(): string
     {
         $url = $this->shared()->getContainer()->get(BootConfig::class)->get('url');
@@ -108,7 +130,9 @@ final class HttpClientServicesTest extends TestCase
     }
 
     /**
-     * @return array{headers: array<string, string>}
+     * Asks the site's echo endpoint what request the client sent.
+     *
+     * @return array{headers: array<string, string>} The request headers the endpoint saw, by name
      */
     private function echoed(HttpClientInterface $client): array
     {
@@ -297,6 +321,9 @@ final class HttpClientServicesTest extends TestCase
         $this->assertSame(['203.0.113.0/24'], self::property($remote, 'allowList'));
     }
 
+    /**
+     * Reads a property of an object, whatever its visibility.
+     */
     private static function property(object $object, string $name): mixed
     {
         return (new \ReflectionProperty($object, $name))->getValue($object);

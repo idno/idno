@@ -35,6 +35,7 @@ final class TakedownPagesTest extends PrivateSiteTestCase
         return $this->postId();
     }
 
+    /** The id of the post whose text holds the test's marker, or an empty string when there is none. */
     private function postId(): string
     {
         return (string) $this->runInSite(
@@ -51,7 +52,11 @@ final class TakedownPagesTest extends PrivateSiteTestCase
         ));
     }
 
-    /** @return array{status: ?string, access: mixed, body: ?string, moderation: string} what is stored of the post, whoever asks */
+    /**
+     * What is stored of the post with the id, read without access checks.
+     *
+     * @return array{status: ?string, access: mixed, body: ?string, moderation: string} what is stored of the post, whoever asks
+     */
     private function stored(string $id): array
     {
         return (array) $this->runInSite(
@@ -60,6 +65,16 @@ final class TakedownPagesTest extends PrivateSiteTestCase
         );
     }
 
+    /**
+     * Makes a request as one of the test's viewers (their cookie, if they have one), with any extra headers and body.
+     *
+     * @param string $viewer Which viewer: a key of the viewers' cookies.
+     * @param string $method The HTTP method.
+     * @param string $path The path on the site.
+     * @param array<string, string> $headers Extra request headers, by name.
+     * @param string|array<string, string>|null $body The body to send, or null for none.
+     * @return SiteResponse The site's answer.
+     */
     private function request(string $viewer, string $method, string $path, array $headers = [], string|array|null $body = null): SiteResponse
     {
         $cookie = $this->cookies[$viewer];
@@ -67,7 +82,11 @@ final class TakedownPagesTest extends PrivateSiteTestCase
         return $this->site()->request($method, $path, ($cookie === null ? [] : ['Cookie' => $cookie]) + $headers, $body);
     }
 
-    /** @return list<string> every address that lists, feeds, searches or shows the post */
+    /**
+     * Every address that lists, feeds, searches or shows the post.
+     *
+     * @return list<string> every address that lists, feeds, searches or shows the post
+     */
     private function addresses(string $permalink, string $id): array
     {
         return [
@@ -127,6 +146,7 @@ final class TakedownPagesTest extends PrivateSiteTestCase
         $this->assertStringNotContainsString('idno-moderated-banner', $this->request('author', 'GET', '/view/' . $this->seedOther())->body, 'control: a post that is up has no notice');
     }
 
+    /** Publishes a second post that stays up, as a control, and returns its id. */
     private function seedOther(): string
     {
         $this->publishStatus($this->cookies['author'], 'Another post, up');
@@ -144,6 +164,7 @@ final class TakedownPagesTest extends PrivateSiteTestCase
         return $this->postId();
     }
 
+    /** Issues Bob a Micropub token that may create, update and delete. */
     private function micropubToken(): string
     {
         return (string) $this->runInSite(
@@ -152,6 +173,7 @@ final class TakedownPagesTest extends PrivateSiteTestCase
         );
     }
 
+    /** The public address of the post with the id. */
     private function addressOf(string $id): string
     {
         return (string) $this->runInSite('\Idno\Core\Idno::site()->db()->setIgnoreAccess(true); $e = \Idno\Common\Entity::getByID(' . $this->literal($id) . '); return $e->getDisplayURL();');
@@ -257,11 +279,18 @@ final class TakedownPagesTest extends PrivateSiteTestCase
         $this->assertContains('carol', $mentions('admin'), 'and lists them for an administrator');
     }
 
+    /** The record id of the member with the handle. */
     private function idOfMember(string $handle): string
     {
         return (string) $this->runInSite('return \\Idno\\Entities\\User::getByHandle(' . $this->literal($handle) . ')->getID();');
     }
 
+    /**
+     * Fetches a form token for the viewer's session.
+     *
+     * @param string $viewer Which viewer: a key of the viewers' cookies.
+     * @return string The token, 64 hexadecimal characters.
+     */
     private function tokenFor(string $viewer): string
     {
         $answer = $this->request($viewer, 'GET', '/service/security/csrftoken/', ['X-Requested-With' => 'XMLHttpRequest']);

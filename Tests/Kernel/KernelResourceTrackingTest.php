@@ -8,10 +8,12 @@ use Idno\Kernel;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 
+/** Whether the kernel picks up a directory of routes created after its first boot, on a copy of the repository's configuration. */
 final class KernelResourceTrackingTest extends TestCase
 {
     private string $root;
 
+    /** Makes a temporary project root with the repository's configuration copied into it. */
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/idno-test-tracking-' . bin2hex(random_bytes(6));
@@ -22,11 +24,13 @@ final class KernelResourceTrackingTest extends TestCase
         $this->copyDir(dirname(__DIR__, 2) . '/config', $this->root . '/config');
     }
 
+    /** Deletes the temporary project root. */
     protected function tearDown(): void
     {
         $this->removeDir($this->root);
     }
 
+    /** Copies a directory and everything in it, leaving out `reference.php`. */
     private function copyDir(string $from, string $to): void
     {
         mkdir($to, 0777, true);
@@ -38,6 +42,7 @@ final class KernelResourceTrackingTest extends TestCase
         }
     }
 
+    /** Deletes a directory and everything in it; does nothing when it is not there. */
     private function removeDir(string $dir): void
     {
         if (!is_dir($dir)) {
@@ -52,26 +57,31 @@ final class KernelResourceTrackingTest extends TestCase
         @rmdir($dir);
     }
 
+    /** A kernel that uses the temporary root as its project, cache and log directory, without booting the legacy application. */
     private function kernel(): Kernel
     {
         $root = $this->root;
 
         return new class ('test', true, false, $root) extends Kernel {
+            /** Builds the kernel with the root it uses as its project directory. */
             public function __construct(string $environment, bool $debug, bool $bootLegacy, private readonly string $root)
             {
                 parent::__construct($environment, $debug, $bootLegacy);
             }
 
+            /** The temporary project root. */
             public function getProjectDir(): string
             {
                 return $this->root;
             }
 
+            /** The cache directory under the temporary root. */
             public function getCacheDir(): string
             {
                 return $this->root . '/var/cache/test';
             }
 
+            /** The log directory under the temporary root. */
             public function getLogDir(): string
             {
                 return $this->root . '/var/log';

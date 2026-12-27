@@ -26,6 +26,9 @@ final class CsrfAdapterTest extends CharacterisationTestCase
     /** @var array<string, mixed> */
     private array $requestBefore = [];
 
+    /**
+     * Makes a member with a known password and API key, and remembers the request variables.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -41,6 +44,9 @@ final class CsrfAdapterTest extends CharacterisationTestCase
         $this->member = $user;
     }
 
+    /**
+     * Puts back the request variables and ends stateless sign-in.
+     */
     protected function tearDown(): void
     {
         $_REQUEST = $this->requestBefore;
@@ -48,6 +54,9 @@ final class CsrfAdapterTest extends CharacterisationTestCase
         parent::tearDown();
     }
 
+    /**
+     * The member `setUp()` made.
+     */
     private function member(): User
     {
         $this->assertNotNull($this->member);

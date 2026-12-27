@@ -13,7 +13,12 @@ use PHPUnit\Framework\TestCase;
 final class ConsoleCompatibilityTest extends TestCase
 {
     /**
-     * @return array{0: int, 1: string}
+     * Runs a script from the repository's root in a new PHP process and waits for it.
+     *
+     * @param string $script The script's path from the repository's root
+     * @param string ...$args The arguments to give the script
+     *
+     * @return array{0: int, 1: string, 2: string} The exit code, what the script wrote to its output and what it wrote to its error output
      */
     private function runCli(string $script, string ...$args): array
     {

@@ -24,6 +24,7 @@ final class PermalinkWritesTest extends PermalinkSiteCase
 
     private const TEXT = 'Bob publishes a note anyone can read.';
 
+    /** Give the site an address to mail the alert of a failure to, so that a test can show nobody is mailed. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -31,11 +32,13 @@ final class PermalinkWritesTest extends PermalinkSiteCase
         $this->mailAlertsToAnAdministrator();
     }
 
+    /** Leave out the posts the base case seeds: the tests here use their own fixed ones. */
     protected function seedsOwnedPosts(): bool
     {
         return false;
     }
 
+    /** The address of Bob's public note, as a path. */
     private function note(): string
     {
         return '/' . $this->seedPermalinkContent()['bob-public'];

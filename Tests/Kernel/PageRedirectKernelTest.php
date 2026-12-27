@@ -16,12 +16,14 @@ final class PageRedirectKernelTest extends TestCase
 {
     private ?Kernel $kernel = null;
 
+    /** Shuts down the kernel the test started. */
     protected function tearDown(): void
     {
         $this->kernel?->shutdown();
         $this->kernel = null;
     }
 
+    /** Boots a kernel without the legacy application and answers a GET of the path through it. */
     private function handle(string $path): \Symfony\Component\HttpFoundation\Response
     {
         $this->kernel = new Kernel('test', true, bootLegacy: false);

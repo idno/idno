@@ -14,11 +14,17 @@ final class PrivateSiteFilesTest extends FileSiteCase
 {
     protected const SHARED_SITE = true;
 
+    /**
+     * Makes the shared site a private community: a walled garden.
+     */
     protected function siteEnvironment(): array
     {
         return ['IDNO_WALLED_GARDEN' => '1'];
     }
 
+    /**
+     * Seeds the files the tests ask for.
+     */
     protected function seedSharedSite(): void
     {
         $this->seedFiles();

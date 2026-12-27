@@ -21,11 +21,13 @@ final class FollowBookmarkletTest extends PermalinkSiteCase
 
     private const BOOKMARKLET = '/account/settings/following/bookmarklet/';
 
+    /** Seeds no posts of Bob's content types: the tests do not read them. */
     protected function seedsOwnedPosts(): bool
     {
         return false;
     }
 
+    /** Lets the site fetch pages from the public stand-in address, answered by the test's own remote-document page, and turns debug output off. */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_TEST_REMOTE_STAND_IN' => '93.184.216.34:80', 'IDNO_DEBUG' => 'false'];
@@ -40,18 +42,27 @@ final class FollowBookmarkletTest extends PermalinkSiteCase
         return self::REMOTE . $name;
     }
 
+    /** Opens the bookmarklet page as the member, for the address a person is on. */
     private function bookmarklet(string $address): SiteResponse
     {
         return $this->site()->request('GET', self::BOOKMARKLET . '?u=' . rawurlencode($address), $this->asViewer('member'));
     }
 
-    /** @param array<string, string> $fields */
+    /**
+     * Submits the bookmarklet's follow form as the member, from the page of the people she follows.
+     *
+     * @param array<string, string> $fields form fields to send, added to the form token
+     */
     private function follow(array $fields): SiteResponse
     {
         return $this->site()->request('POST', self::BOOKMARKLET, $this->asViewer('member', ['Referer' => $this->baseUrl() . 'account/settings/following/']), ['__bTk' => $this->tokenOf('member')] + $fields);
     }
 
-    /** @return list<string> the addresses of the people a form offers to follow, in order */
+    /**
+     * Reads the people a bookmarklet page offers to follow.
+     *
+     * @return list<string> the addresses of the people a form offers to follow, in order
+     */
     private static function offered(string $body): array
     {
         preg_match_all('~<input type="hidden" name="urls\[\]" value="([^"]*)"~', $body, $m);

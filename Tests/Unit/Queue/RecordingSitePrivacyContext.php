@@ -13,6 +13,7 @@ final class RecordingSitePrivacyContext implements SitePrivacyContext
 {
     public int $refreshed = 0;
 
+    /** Count one more read of the setting. */
     public function refresh(): void
     {
         $this->refreshed++;

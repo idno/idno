@@ -322,7 +322,11 @@ final class PortfolioPagesTest extends PortfoliosSiteTestCase
         $this->assertStringContainsString('500 posts at most', $this->get('profile/alice/portfolio/full', 'alice')->body);
     }
 
-    /** @return array<string, array{string}> */
+    /**
+     * The ways a post stops being visible.
+     *
+     * @return array<string, array{string}> Each case is named for the change and holds its kind: private (the owner makes it private) or removed (a moderator removes it).
+     */
     public static function waysAPostStopsBeingVisible(): array
     {
         return ['it turns private' => ['private'], 'a moderator takes it down' => ['removed']];
@@ -330,7 +334,11 @@ final class PortfolioPagesTest extends PortfoliosSiteTestCase
 
     // Catches: a post that was fine when it was added and has since gone private or been taken down still being listed, counted or named for a visitor, in
     // the page or in the JSON, JSONP and RSS forms (which print what the page was given), or in the tags in the head of the page.
-    /** @dataProvider waysAPostStopsBeingVisible */
+    /**
+     * A post that stops being visible (turned private, or taken down by a moderator) is gone from every form of the portfolio page.
+     *
+     * @dataProvider waysAPostStopsBeingVisible
+     */
     public function testAPostThatStopsBeingVisibleLeavesEveryFormOfThePage(string $change): void
     {
         $this->member('alice');

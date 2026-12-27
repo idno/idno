@@ -26,6 +26,7 @@ final class WebSubPendingTest extends IdnoTestCase
     /** @var list<array{string, string, string}> the requests the mock client was sent: method, address, body */
     private array $requests = [];
 
+    /** Sends the error log to a scratch file so the test can read what the site logged, and forgets earlier requests. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -34,6 +35,7 @@ final class WebSubPendingTest extends IdnoTestCase
         $this->requests = [];
     }
 
+    /** Puts back the error log and removes the scratch file. */
     protected function tearDown(): void
     {
         Webservice::useClient(null);
@@ -42,6 +44,7 @@ final class WebSubPendingTest extends IdnoTestCase
         parent::tearDown();
     }
 
+    /** Makes a member that saves nothing, with an id and address from the given id, and optionally a stored list of pending subscriptions. */
     private function member(string $id, ?string $pending = null): User
     {
         $user = new UnsavedMember();
@@ -64,7 +67,12 @@ final class WebSubPendingTest extends IdnoTestCase
         return $user;
     }
 
-    /** @param array<string, mixed>|null $subscribeAnswer what the hub answers a request that is not a page fetch (the options of a MockResponse), 202 with no body by default */
+    /**
+     * Plays the hub and the followed site with a mock client, which also records each request it is sent.
+     *
+     * @param string                    $hub             The address of the hub the feed and the page name.
+     * @param array<string, mixed>|null $subscribeAnswer What the hub answers a request that is not a page fetch (the options of a MockResponse), 202 with no body by default.
+     */
     private function hubIs(string $hub, ?array $subscribeAnswer = null): void
     {
         $client = new MockHttpClient(function (string $method, string $url, array $options) use ($hub, $subscribeAnswer): MockResponse {
@@ -81,11 +89,13 @@ final class WebSubPendingTest extends IdnoTestCase
         Webservice::useClient($client, $client);
     }
 
+    /** Fires the follow event as the member following the other user. */
     private function follow(User $user, User $following): void
     {
         Idno::site()->events()->triggerEvent('follow', ['user' => $user, 'following' => $following]);
     }
 
+    /** Fires the unfollow event as the member, with the other user as a followed user that has a hub. */
     private function unfollow(User $user, User $following): void
     {
         $following->pubsub_hub = 'https://hub.invalid/';
@@ -93,7 +103,11 @@ final class WebSubPendingTest extends IdnoTestCase
         Idno::site()->events()->triggerEvent('unfollow', ['user' => $user, 'following' => $following]);
     }
 
-    /** @return array<string, array{0: string|null}> every shape the stored list has had, or could have */
+    /**
+     * Shapes the stored list of pending subscriptions has had, or could have.
+     *
+     * @return array<string, array{0: string|null}> Each case is named for the shape and holds the stored text, or null for nothing stored.
+     */
     public static function storedShapes(): array
     {
         $legacy = new \stdClass();
@@ -114,7 +128,11 @@ final class WebSubPendingTest extends IdnoTestCase
         ];
     }
 
-    /** @dataProvider storedShapes */
+    /**
+     * Following someone adds the subscription to the pending list, whatever the stored list looked like.
+     *
+     * @dataProvider storedShapes
+     */
     public function testAFollowReadsAnyStoredListWithoutThrowing(?string $stored): void
     {
         $user = $this->member('ws-follower', $stored);
@@ -126,7 +144,11 @@ final class WebSubPendingTest extends IdnoTestCase
         $this->assertArrayHasKey('subscribe:ws-followed', $pending->at);
     }
 
-    /** @dataProvider storedShapes */
+    /**
+     * Unfollowing someone reads the pending list without error, whatever the stored list looked like.
+     *
+     * @dataProvider storedShapes
+     */
     public function testAnUnfollowReadsAnyStoredListWithoutThrowing(?string $stored): void
     {
         $user = $this->member('ws-unfollower', $stored);
@@ -194,13 +216,21 @@ final class WebSubPendingTest extends IdnoTestCase
         $this->assertNotSame($user->pubsub_secrets['ws-secret-d'], $user->pubsub_secrets['ws-secret-e']);
     }
 
-    /** @return array<string, array{int}> */
+    /**
+     * Statuses a hub can answer a subscription with to send it elsewhere.
+     *
+     * @return array<string, array{int}> Each case is named for the status and holds it.
+     */
     public static function redirectStatuses(): array
     {
         return ['a 307' => [307], 'a 308' => [308], 'a 301' => [301], 'a 302' => [302]];
     }
 
-    /** @dataProvider redirectStatuses */
+    /**
+     * A subscription is not sent on when the hub answers with a redirect to http, so the secret is sent once, only to the https address, and never logged.
+     *
+     * @dataProvider redirectStatuses
+     */
     public function testAHubThatRedirectsAnHttpsSubscriptionToHttpIsNeverSentTheSecretTwice(int $status): void
     {
         $user = $this->member('ws-redirect-a');
@@ -223,7 +253,11 @@ final class WebSubPendingTest extends IdnoTestCase
         $this->assertArrayNotHasKey('ws-redirect-b', (array) $user->pubsub_secrets, 'no subscription was made, so no secret is kept for it');
     }
 
-    /** @dataProvider redirectStatuses */
+    /**
+     * A subscription the hub answered with a redirect is logged as not made and does not wait for verification.
+     *
+     * @dataProvider redirectStatuses
+     */
     public function testARedirectedSubscriptionIsSaidToHaveFailedAndIsNoLongerPending(int $status): void
     {
         $user = $this->member('ws-failed-a');
@@ -276,6 +310,13 @@ final class WebSubPendingTest extends IdnoTestCase
 /** A member that stores nothing: the listeners save the member, and these tests are not to write to the site's database. */
 final class UnsavedMember extends User
 {
+    /**
+     * Pretends to save, so no test writes to the database.
+     *
+     * @param bool $overrideAccess Ignored.
+     *
+     * @return bool Always true.
+     */
     public function save($overrideAccess = true)
     {
         return true;

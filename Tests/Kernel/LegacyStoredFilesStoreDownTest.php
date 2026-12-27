@@ -20,6 +20,9 @@ final class LegacyStoredFilesStoreDownTest extends IdnoTestCase
 
     private string $data = '';
 
+    /**
+     * Makes the stored file's data readable again and deletes the file.
+     */
     protected function tearDown(): void
     {
         if ($this->data !== '' && file_exists($this->data)) {

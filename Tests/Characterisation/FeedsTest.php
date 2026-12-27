@@ -2,6 +2,9 @@
 
 namespace Tests\Characterisation {
 
+    /**
+     * The site's feeds: the RSS feed at each of its addresses, an item linking to its post's permalink, the JSON feed, and the home page advertising the feed.
+     */
     class FeedsTest extends CharacterisationTestCase
     {
 

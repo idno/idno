@@ -22,6 +22,11 @@ use Tests\Storage\PrivateDatabase;
  */
 final class ResilientTransportTest extends TestCase
 {
+    /**
+     * A database driver failure with the message, to put inside the failures the tests throw.
+     *
+     * @param string $message The failure's message.
+     */
     private static function driverFailure(string $message): AbstractException
     {
         return new class($message) extends AbstractException {
@@ -44,6 +49,8 @@ final class ResilientTransportTest extends TestCase
     }
 
     /**
+     * A read that finds the database busy or gone returns nothing, logs one warning, and closes the connection only when it was lost.
+     *
      * @dataProvider ridableFailures
      */
     public function testAReadThatFindsTheDatabaseBusyOrGoneReturnsNothing(\Throwable $failure, bool $lost): void
@@ -132,15 +139,19 @@ final class ResilientTransportTest extends TestCase
     }
 }
 
+/** A transport that throws a failure when it is read from, acknowledged, rejected or sent to, or gives the messages it was given. */
 final class ThrowingTransport implements TransportInterface
 {
     /**
-     * @param list<Envelope> $envelopes
+     * Keeps the failure to throw and the messages to give.
+     *
+     * @param list<Envelope> $envelopes The messages `get()` gives when there is no failure.
      */
     public function __construct(private readonly ?\Throwable $failure, private readonly array $envelopes = [])
     {
     }
 
+    /** Throws the failure, or gives the messages, as set. */
     public function get(): iterable
     {
         if ($this->failure !== null) {
@@ -150,16 +161,19 @@ final class ThrowingTransport implements TransportInterface
         return $this->envelopes;
     }
 
+    /** Throws the failure. */
     public function ack(Envelope $envelope): void
     {
         throw $this->failure;
     }
 
+    /** Throws the failure. */
     public function reject(Envelope $envelope): void
     {
         throw $this->failure;
     }
 
+    /** Throws the failure. */
     public function send(Envelope $envelope): Envelope
     {
         throw $this->failure;

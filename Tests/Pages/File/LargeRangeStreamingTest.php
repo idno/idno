@@ -15,6 +15,7 @@ namespace Tests\Pages\File {
         private string $file;
         private string $fullHash;
 
+        /** Writes a large file whose every megabyte differs, and records the hash of the whole. */
         public function setUp(): void
         {
             $this->directory = sys_get_temp_dir() . '/idno-range-' . bin2hex(random_bytes(6));
@@ -33,12 +34,20 @@ namespace Tests\Pages\File {
             $this->fullHash = hash_final($hash);
         }
 
+        /** Deletes the file and its directory. */
         public function tearDown(): void
         {
             @unlink($this->file);
             @rmdir($this->directory);
         }
 
+        /**
+         * Streams a byte range of the file in a separate PHP process under a 32M memory limit.
+         *
+         * @param int $start The first byte of the range.
+         * @param int $end The last byte of the range.
+         * @return array<string, mixed> What the process reported about the bytes it sent.
+         */
         private function serve(int $start, int $end): array
         {
             $command = [PHP_BINARY, '-d', 'memory_limit=32M', '-d', 'error_reporting=22527',
@@ -77,6 +86,8 @@ namespace Tests\Pages\File {
         }
 
         /**
+         * Streams the file through nested output buffers in a separate PHP process under a 32M memory limit.
+         *
          * @return array{0: string, 1: int, 2: array<string, int>} the first bytes, the byte count after "BEFORE", the report
          */
         private function serveBuffered(string $mode): array
@@ -112,6 +123,8 @@ namespace Tests\Pages\File {
         }
 
         /**
+         * A large file is sent whole, whatever output buffers are open, and the buffers are all ended.
+         *
          * @dataProvider modes
          */
         public function testALargeFileIsStreamedThroughNestedOutputBuffers(string $mode): void
@@ -126,7 +139,9 @@ namespace Tests\Pages\File {
         }
 
         /**
-         * @return array<string, array{string}>
+         * The ways the file is asked for.
+         *
+         * @return array<string, array{string}> The ways the file is asked for: whole, or a range.
          */
         public static function modes(): array
         {

@@ -56,28 +56,35 @@ final class PluginListenerPassTest extends TestCase
     }
 }
 
+/** A plugin gate that has every plugin enabled. */
 final class OpenGate implements PluginGate
 {
+    /** Always true. */
     public function isEnabled(string $plugin): bool
     {
         return true;
     }
 }
 
+/** An event subscriber that belongs to a plugin and listens to `fixture/event`. */
 final class PluginSubscriber implements EventSubscriberInterface
 {
+    /** Listens to `fixture/event` with the method `onFixture` at priority 5. */
     public static function getSubscribedEvents(): array
     {
         return ['fixture/event' => ['onFixture', 5]];
     }
 
+    /** The listener of `fixture/event`; does nothing. */
     public function onFixture(): void
     {
     }
 }
 
+/** A listener of the core (not a plugin's) that is invoked as a class. */
 final class CoreListener
 {
+    /** The listener's default method; does nothing. */
     public function __invoke(): void
     {
     }

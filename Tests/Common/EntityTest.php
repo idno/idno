@@ -6,15 +6,21 @@ use Idno\Entities\GenericDataItem;
 use Idno\Core\Idno;
 use Idno\Core\Webservice;
 
+/**
+ * Entity behavior against the test site's storage: slug preparation, saving and updating long multi-byte bodies, and the annotations a received
+ * webmention becomes (replies, likes, mentions, photos, remote and local feeds).
+ */
 class EntityTest extends \Tests\IdnoTestCase
 {
 
+    /** Turns off the test user's email notifications so a saved post sends none. */
     public function setUp(): void
     {
         $this->user()->notifications['email'] = 'none';
         $this->user()->save();
     }
 
+    /** Deletes the entities a test collected in `toDelete`. */
     function tearDown(): void
     {
         if (isset($this->toDelete)) {
@@ -24,6 +30,11 @@ class EntityTest extends \Tests\IdnoTestCase
         }
     }
 
+    /**
+     * Titles and the slugs made from them.
+     *
+     * @return array<string, array{string, string, int, int}> Each case's name, then the title, the slug expected, and the most words and most characters the slug may have.
+     */
     public function slugProvider()
     {
 
@@ -44,6 +55,11 @@ class EntityTest extends \Tests\IdnoTestCase
 
     }
 
+    /**
+     * Makes and publishes a post of the test user that the webmention tests receive mentions of.
+     *
+     * @return GenericDataItem The published post.
+     */
     public function webmentionEntityProvider()
     {
         $entity = new GenericDataItem();

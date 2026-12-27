@@ -19,7 +19,9 @@ use Symfony\Component\Mailer\Transport\Smtp\Stream\SocketStream;
 final class SmtpTransportFactoryTest extends \PHPUnit\Framework\TestCase
 {
     /**
-     * @return iterable<string, array{array<string, mixed>, string, int, bool, bool, bool}>
+     * The cases: the mail settings, then what the transport made from them connects to and how it secures the connection.
+     *
+     * @return iterable<string, array{array<string, mixed>, string, int, bool, bool, bool}> Settings, host, port, implicit TLS, STARTTLS when offered and STARTTLS required, by case
      */
     public static function mappings(): iterable
     {
@@ -43,7 +45,9 @@ final class SmtpTransportFactoryTest extends \PHPUnit\Framework\TestCase
     }
 
     /**
-     * @param array<string, mixed> $settings
+     * The transport the factory makes from the mail settings has the host, port and TLS behavior the case gives.
+     *
+     * @param array<string, mixed> $settings The mail settings of the case
      * @dataProvider mappings
      */
     public function testTheTransportTheSettingsGive(array $settings, string $host, int $port, bool $implicitTls, bool $autoTls, bool $requireTls): void

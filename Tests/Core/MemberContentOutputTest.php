@@ -22,11 +22,13 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
     private $previousTemplateType;
     private $previousPage;
 
+    /** Nothing of its own to prepare before the class's tests. */
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
     }
 
+    /** Remember the template type and page in use, and act as the administrator. */
     public function setUp(): void
     {
         $this->previousTemplateType = Idno::site()->template()->getTemplateType();
@@ -34,6 +36,7 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
         $this->swapUser($this->admin());
     }
 
+    /** Put back the template type and page, and delete the entities the test saved. */
     public function tearDown(): void
     {
         Idno::site()->template()->setTemplateType($this->previousTemplateType);
@@ -44,6 +47,7 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
         $this->toDelete = [];
     }
 
+    /** The looks a page is drawn in: the site's own templates (`default`) and the `classic` ones a feed or mail draws (`rss`); each case is a template type. */
     public static function lookProvider(): array
     {
         return [
@@ -53,6 +57,15 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
         ];
     }
 
+    /**
+     * Draw a template with the given variables in one template type and return the markup.
+     *
+     * @param string $template     The template to draw, such as `entity/Like`
+     * @param array  $vars         The variables the template is given, by name
+     * @param string $templateType The template type to draw in (`default`, `rss`)
+     *
+     * @return string The markup the template printed
+     */
     private function draw(string $template, array $vars, string $templateType): string
     {
         $t = Idno::site()->template();
@@ -107,6 +120,8 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
 
     /**
      * @dataProvider hostileImageAddressProvider
+     *
+     * @param string $body Text that holds an image address with markup or a quote in it
      */
     public function testEmbeddedImageAddressIsEscaped($body)
     {
@@ -169,6 +184,9 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
      * A bookmark that is already stored with a hostile address.
      *
      * @dataProvider hostileBookmarkProvider
+     *
+     * @param string $look    The template type to draw in
+     * @param string $address The address stored as the bookmark's body
      */
     public function testStoredBookmarkAddressIsDrawnSafely($look, $address)
     {
@@ -187,6 +205,8 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
 
     /**
      * @dataProvider lookProvider
+     *
+     * @param string $look The template type to draw in
      */
     public function testOrdinaryBookmarkIsDrawn($look)
     {
@@ -200,6 +220,7 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
         $this->assertStringContainsString('href="https://example.com/a?b=1&amp;c=2"', $html);
     }
 
+    /** Input a member might send for a bookmark, each case a map of form fields to values where an address is not an http or https one or carries markup. */
     public static function hostileBookmarkInputProvider(): array
     {
         return [
@@ -213,6 +234,8 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
 
     /**
      * @dataProvider hostileBookmarkInputProvider
+     *
+     * @param array<string, string> $input The form fields sent for the bookmark, by name
      */
     public function testBookmarkOfAnAddressThatIsNotHttpIsNotSaved($input)
     {
@@ -240,6 +263,7 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
         Idno::site()->session()->getAndFlushMessages();
     }
 
+    /** The kinds of post that can reply to an address: a status update and an article, each case a post class. */
     public static function replyingPostProvider(): array
     {
         return [
@@ -322,6 +346,9 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
 
     /**
      * @dataProvider bookmarkOnAnSHostProvider
+     *
+     * @param string $input The form field the address is sent in
+     * @param string $field The property of the bookmark that holds it once saved
      */
     public function testBookmarkOfAHostThatBeginsWithSIsSavedAndDrawn($input, $field)
     {
@@ -371,6 +398,9 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
 
     /**
      * @dataProvider hostilePlaceProvider
+     *
+     * @param string $look  The template type to draw in
+     * @param string $place The place name, with markup or a quote in it
      */
     public function testPlaceNameIsEscaped($look, $place)
     {
@@ -393,6 +423,8 @@ class MemberContentOutputTest extends \Tests\IdnoTestCase
 
     /**
      * @dataProvider lookProvider
+     *
+     * @param string $look The template type to draw in
      */
     public function testOrdinaryPlaceNameIsShown($look)
     {

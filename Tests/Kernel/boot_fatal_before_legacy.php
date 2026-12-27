@@ -23,6 +23,9 @@ $_SERVER['SERVER_NAME'] = 'probe.test';
 $_SERVER['REQUEST_URI'] = '/probe';
 
 $kernel = new class ('prod', false) extends \Idno\Kernel {
+    /**
+     * Fails at once, before the legacy application exists, as a kernel that cannot boot does.
+     */
     public function boot(): void
     {
         throw new \RuntimeException('the kernel failed to boot');

@@ -10,6 +10,9 @@ namespace Tests\Characterisation;
  */
 final class AdminSiteSettingsTest extends PermalinkSiteCase
 {
+    /**
+     * Says this test needs none of Bob's posts, so its site is seeded faster.
+     */
     protected function seedsOwnedPosts(): bool
     {
         return false;

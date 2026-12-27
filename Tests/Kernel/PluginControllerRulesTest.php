@@ -28,7 +28,7 @@ final class PluginControllerRulesTest extends TestCase
     /**
      * The plugins the repository ships in a folder (`IdnoPlugins`, `ConsolePlugins`): its `!<folder>/<Name>` lines of .gitignore.
      *
-     * @return list<string>
+     * @return list<string> The plugin folder names, in the order of the .gitignore.
      */
     private static function bundled(string $folder): array
     {
@@ -38,7 +38,7 @@ final class PluginControllerRulesTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string}>
+     * @return array<string, array{0: string}> Each PHP file of a bundled plugin's checked folders, by its path in the repository.
      */
     public static function files(): array
     {
@@ -71,6 +71,8 @@ final class PluginControllerRulesTest extends TestCase
     }
 
     /**
+     * A bundled plugin's controller or service file does not end the request, send headers or read the globals.
+     *
      * @dataProvider files
      */
     public function testNoControllerOrServiceEndsTheRequestSendsHeadersOrReadsTheGlobals(string $file): void
@@ -87,7 +89,9 @@ final class PluginControllerRulesTest extends TestCase
     }
 
     /**
-     * @return list<string> each as `line: what`
+     * Finds the calls and variables a controller must not use.
+     *
+     * @return list<string> What was found, each as `line: what`; empty when the source is clean.
      */
     private static function violations(string $source): array
     {

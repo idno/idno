@@ -29,6 +29,7 @@ final class LegacyFileSystemTest extends IdnoTestCase
     /** @var list<array{level: mixed, message: string}> */
     private array $logged = [];
 
+    /** Makes a fresh upload directory, remembers the configured upload path and empties the list of logged messages. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -38,6 +39,7 @@ final class LegacyFileSystemTest extends IdnoTestCase
         $this->logged             = [];
     }
 
+    /** Puts the upload path back and deletes the upload directory. */
     protected function tearDown(): void
     {
         Idno::site()->config()->uploadpath = $this->originalUploadPath;
@@ -45,6 +47,11 @@ final class LegacyFileSystemTest extends IdnoTestCase
         parent::tearDown();
     }
 
+    /**
+     * Deletes a file or directory and everything under it, without following links.
+     *
+     * @param string $path The file or directory to remove; nothing happens when it does not exist.
+     */
     private function removeTree(string $path): void
     {
         if (!file_exists($path) && !is_link($path)) {
@@ -76,6 +83,11 @@ final class LegacyFileSystemTest extends IdnoTestCase
             {
             }
 
+            /**
+             * Records the level and message of each line logged.
+             *
+             * @param mixed $level The log level the message was sent at.
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->logged[] = ['level' => $level, 'message' => (string) $message];
@@ -109,6 +121,8 @@ final class LegacyFileSystemTest extends IdnoTestCase
     }
 
     /**
+     * The filesystem service is the local one or the configured class according to the filesystem and upload path settings.
+     *
      * @dataProvider filesystemSettings
      */
     public function testTheFilesystemServiceFollowsTheSettings(?string $setting, string $uploadPath, bool $expected): void
@@ -370,6 +384,11 @@ final class LegacyFileSystemTest extends IdnoTestCase
             /** @var list<string> */
             public array $errors = [];
 
+            /**
+             * Records each line logged as `level: message`.
+             *
+             * @param mixed $level The log level the message was sent at.
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->errors[] = $level . ': ' . $message;
@@ -396,7 +415,7 @@ final class LegacyFileSystemTest extends IdnoTestCase
      * A filesystem whose store is built when first used, as the container's is, and whose logger records
      * what it is told.
      *
-     * @param \Closure(): FileStore $store
+     * @param \Closure(): FileStore $store Builds the file store when the filesystem first needs it.
      */
     private function filesystemOver(\Closure $store, ?object &$logger = null): FlysystemFileSystem
     {
@@ -404,6 +423,11 @@ final class LegacyFileSystemTest extends IdnoTestCase
             /** @var list<string> */
             public array $errors = [];
 
+            /**
+             * Records each line logged as `level: message`.
+             *
+             * @param mixed $level The log level the message was sent at.
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->errors[] = $level . ': ' . $message;
@@ -510,7 +534,11 @@ final class LegacyFileSystemTest extends IdnoTestCase
         fclose($stream);
     }
 
-    /** The bytes FileStream::streamRange() writes for a range, collected. */
+    /**
+     * The bytes FileStream::streamRange() writes for a range, collected.
+     * @param resource $stream The stream to read from.
+     * @return string The bytes written.
+     */
     private function streamed($stream, int $start, int $end): string
     {
         $out = '';
@@ -587,6 +615,12 @@ final class LegacyFileSystemTest extends IdnoTestCase
         $this->assertStringNotContainsString('s3:', $path);
     }
 
+    /**
+     * The folder the HTML purifier is told to keep its cache in.
+     *
+     * @param \Idno\Core\Purifier $purifier The purifier, started by this call.
+     * @return string The configured serializer path.
+     */
     private function purifierSerializerPath(\Idno\Core\Purifier $purifier): string
     {
         $purifier->init();
@@ -608,6 +642,15 @@ final class NonSeekableStream
 
     private int $position = 0;
 
+    /**
+     * Opens the stream at its start.
+     *
+     * @param string $path The address opened.
+     * @param string $mode The mode it is opened in.
+     * @param int $options Flags the stream layer passes.
+     * @param string|null $opened_path Set to the path actually opened; not used.
+     * @return bool Always true.
+     */
     public function stream_open(string $path, string $mode, int $options, ?string &$opened_path): bool
     {
         $this->position = 0;
@@ -615,6 +658,11 @@ final class NonSeekableStream
         return true;
     }
 
+    /**
+     * Reads up to the number of bytes from the current position.
+     *
+     * @param int $count The most bytes to return.
+     */
     public function stream_read(int $count): string|false
     {
         $chunk = substr(self::$contents, $this->position, $count);
@@ -623,18 +671,22 @@ final class NonSeekableStream
         return $chunk;
     }
 
+    /** Whether the whole string has been read. */
     public function stream_eof(): bool
     {
         return $this->position >= strlen(self::$contents);
     }
 
+    /** Refuses every seek, as a stream read over HTTP does. */
     public function stream_seek(int $offset, int $whence): bool
     {
         return false;
     }
 
     /**
-     * @return array<string, int>
+     * Gives no stat information.
+     *
+     * @return array<string, int> Always empty.
      */
     public function stream_stat(): array
     {
@@ -647,21 +699,37 @@ final class StalledStream
 {
     public $context;
 
+    /**
+     * Opens the stream.
+     *
+     * @param string $path The address opened.
+     * @param string $mode The mode it is opened in.
+     * @param int $options Flags the stream layer passes.
+     * @param string|null $opened Set to the path actually opened; not used.
+     * @return bool Always true.
+     */
     public function stream_open(string $path, string $mode, int $options, ?string &$opened): bool
     {
         return true;
     }
 
+    /**
+     * Returns nothing, however much is asked for.
+     *
+     * @param int $count The most bytes asked for.
+     */
     public function stream_read(int $count): string|false
     {
         return '';
     }
 
+    /** Never at the end. */
     public function stream_eof(): bool
     {
         return false;
     }
 
+    /** Gives no stat information. */
     public function stream_stat(): array|false
     {
         return [];

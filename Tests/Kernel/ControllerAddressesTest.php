@@ -17,7 +17,11 @@ use Symfony\Component\Routing\RouterInterface;
  */
 final class ControllerAddressesTest extends TestCase
 {
-    /** @param list<string> $enabled the plugins that are on */
+    /**
+     * The controller addresses the router gives, with a stand-in for the plugin switch.
+     *
+     * @param list<string> $enabled the plugins that are on
+     */
     private function addresses(array $enabled = []): ControllerAddresses
     {
         $plugins = $this->createStub(PluginGate::class);

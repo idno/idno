@@ -24,6 +24,9 @@ final class RemoteFetchTest extends CharacterisationTestCase
     private string $previousErrorLog = '';
     private string $errorLog = '';
 
+    /**
+     * Sends the site's error log to a file of this test, so what the site logs can be read.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -31,6 +34,9 @@ final class RemoteFetchTest extends CharacterisationTestCase
         $this->previousErrorLog = (string) ini_set('error_log', $this->errorLog);
     }
 
+    /**
+     * Reads the log of every sink the test used (which empties it) and puts the error log back.
+     */
     protected function tearDown(): void
     {
         try {
@@ -45,6 +51,13 @@ final class RemoteFetchTest extends CharacterisationTestCase
         }
     }
 
+    /**
+     * Reads the requests a sink has recorded since the last read, and so empties it.
+     *
+     * Makes a name for a sink that records the requests made to it, and remembers it to be emptied at the end.
+     *
+     * @return string The sink's name.
+     */
     private function sink(string $prefix): string
     {
         $name = $prefix . '-' . bin2hex(random_bytes(4));
@@ -54,7 +67,8 @@ final class RemoteFetchTest extends CharacterisationTestCase
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * @param string $name The sink's name, as `sink()` made it.
+     * @return list<array<string, mixed>> The requests the sink recorded, oldest first.
      */
     private function recorded(string $name): array
     {
@@ -64,6 +78,12 @@ final class RemoteFetchTest extends CharacterisationTestCase
         return $response->json();
     }
 
+    /**
+     * Makes a post through the Micropub endpoint as the test user and returns its address.
+     *
+     * @param array<string, mixed> $form The form fields of the Micropub request.
+     * @return string The address the endpoint sent the client to.
+     */
     private function createdByMicropub(array $form): string
     {
         $token = $this->issueMicropubToken($this->user());
@@ -132,7 +152,7 @@ final class RemoteFetchTest extends CharacterisationTestCase
     /**
      * Every request a sink recorded was made by the remote client, and there was at least one.
      *
-     * @param list<array<string, mixed>> $requests
+     * @param list<array<string, mixed>> $requests The requests a sink recorded.
      */
     private function assertAllRemote(array $requests): void
     {
@@ -142,6 +162,9 @@ final class RemoteFetchTest extends CharacterisationTestCase
         }
     }
 
+    /**
+     * The address of a sink, which records requests made to it.
+     */
     private function sinkUrl(string $name): string
     {
         return $this->site()->baseUrl() . '_test/sink/' . $name;

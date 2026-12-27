@@ -13,6 +13,9 @@ final class BundledConsoleCommandsTest extends PrivateSiteTestCase
 {
     private string $directory = '';
 
+    /**
+     * Adds an administrator with three text posts and a status update, and a temporary folder for the export files.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -36,6 +39,9 @@ final class BundledConsoleCommandsTest extends PrivateSiteTestCase
         mkdir($this->directory, 0700);
     }
 
+    /**
+     * Deletes the export files and their folder.
+     */
     protected function tearDown(): void
     {
         try {

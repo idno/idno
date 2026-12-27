@@ -49,8 +49,10 @@ final class KernelExceptionTest extends TestCase
     }
 
     /**
-     * @param list<string> $lines
-     * @return list<string>
+     * Keeps the log lines that are in the Symfony log format.
+     *
+     * @param list<string> $lines The log lines the subprocess wrote.
+     * @return list<string> The lines that match the Symfony log line pattern, in order.
      */
     private static function symfonyLines(array $lines): array
     {

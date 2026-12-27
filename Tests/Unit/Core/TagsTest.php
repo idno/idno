@@ -7,6 +7,10 @@ namespace Tests\Unit\Core;
 use Idno\Core\Tags;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * How a tag is stored (as plain text, with control characters and bidirectional controls removed, a list made unique and each cut to its limit)
+ * and how its address is made.
+ */
 final class TagsTest extends TestCase
 {
     /** A tag is stored as the plain text that was sent: markup is kept as text (and escaped where it is printed), `<3` and joined emoji survive, control characters go. */

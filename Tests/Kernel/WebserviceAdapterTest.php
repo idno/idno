@@ -31,6 +31,9 @@ final class WebserviceAdapterTest extends IdnoTestCase
     /** @var list<array{string, string, array<string, mixed>}> */
     private array $seen = [];
 
+    /**
+     * Points the error log at a temporary file, remembers the download limit and clears what the client saw.
+     */
     protected function setUp(): void
     {
         parent::setUp();
@@ -40,6 +43,9 @@ final class WebserviceAdapterTest extends IdnoTestCase
         $this->seen = [];
     }
 
+    /**
+     * Removes the installed client, puts the download limit and the error log back, and deletes the temporary files.
+     */
     protected function tearDown(): void
     {
         Webservice::useClient(null);
@@ -56,7 +62,8 @@ final class WebserviceAdapterTest extends IdnoTestCase
      * A client that answers each request with the next response of $responses (a response, a callable
      * given the method, URL and options, or an exception to throw), and remembers what it was sent.
      *
-     * @param list<MockResponse|\Throwable|callable> $responses
+     * @param list<MockResponse|\Throwable|callable> $responses What the client answers to each request in turn: a response, a callable that
+     *        builds one from the method, URL and options, or an exception to throw; once they run out it answers 200 with no body
      */
     private function client(array $responses): MockHttpClient
     {
@@ -74,13 +81,21 @@ final class WebserviceAdapterTest extends IdnoTestCase
         });
     }
 
+    /**
+     * Returns what the adapter has written to the error log.
+     */
     private function log(): string
     {
         return (string) file_get_contents($this->errorLog);
     }
 
     /**
-     * @param array<string, mixed> $options
+     * Reads the value of a request header out of the options the client was given.
+     *
+     * @param array<string, mixed> $options The request options the client received, with `normalized_headers`
+     * @param string $name The header's name, in any letter case
+     *
+     * @return string|null The header's first value; null when the request had none
      */
     private function headerOf(array $options, string $name): ?string
     {
@@ -93,6 +108,9 @@ final class WebserviceAdapterTest extends IdnoTestCase
         return null;
     }
 
+    /**
+     * Writes the contents to a temporary file that is deleted after the test, and returns its path.
+     */
     private function tempFile(string $contents): string
     {
         $path = (string) tempnam(sys_get_temp_dir(), 'idno-adapter-');
@@ -316,7 +334,9 @@ final class WebserviceAdapterTest extends IdnoTestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * Gives addresses of hosts on the private network.
+     *
+     * @return iterable<string, array{string}> The address, by kind of host
      */
     public static function privateTargets(): iterable
     {
@@ -408,7 +428,9 @@ final class WebserviceAdapterTest extends IdnoTestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * Gives addresses that carry a secret in the query or the user information, in several malformed and well-formed shapes.
+     *
+     * @return iterable<string, array{string}> The address, by what is odd about it
      */
     public static function addressesCarryingSecrets(): iterable
     {
@@ -419,6 +441,8 @@ final class WebserviceAdapterTest extends IdnoTestCase
     }
 
     /**
+     * Asserts that no line the adapter logs for a failed request holds the secrets of the address or of the exception message.
+     *
      * @dataProvider addressesCarryingSecrets
      */
     public function testNoLogLineHoldsTextTakenFromAnAddressOrAnExceptionMessage(string $address): void
@@ -534,7 +558,11 @@ final class WebserviceAdapterTest extends IdnoTestCase
         return ['301' => [301], '302' => [302], '303' => [303], '307' => [307], '308' => [308]];
     }
 
-    /** @dataProvider redirectStatuses */
+    /**
+     * Asserts that a request told to follow no redirect sends its body once, and that a redirect it notices is a failure.
+     *
+     * @dataProvider redirectStatuses
+     */
     public function testARequestThatFollowsNoRedirectSendsItsBodyOnceAndANoticedRedirectIsAFailure(int $status): void
     {
         $client = $this->client([

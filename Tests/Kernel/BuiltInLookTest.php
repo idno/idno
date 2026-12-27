@@ -19,6 +19,7 @@ final class BuiltInLookTest extends RenderedSiteTestCase
     /** @var list<string> directories this test made under the project, removed in tearDown() */
     private array $made = [];
 
+    /** Removes the themes the test made and puts back the parent teardown. */
     protected function tearDown(): void
     {
         foreach ($this->made as $directory) {
@@ -31,7 +32,7 @@ final class BuiltInLookTest extends RenderedSiteTestCase
     /**
      * The site's environment: a theme pinned in the environment for the cases that need one, read when the site starts.
      *
-     * @return array<string, string>
+     * @return array<string, string> The environment variables the site starts with: the pinned theme, or none.
      */
     protected function siteEnvironment(): array
     {
@@ -533,6 +534,7 @@ final class BuiltInLookTest extends RenderedSiteTestCase
         return \Tests\Acceptance\Browser::cookieOr($response, $cookie) ?? $cookie;
     }
 
+    /** Saves a theme name as the site's stored theme setting, in the running configuration and in storage. */
     private function setStoredTheme(string $theme): void
     {
         $name = $this->literal($theme);
@@ -552,7 +554,8 @@ final class BuiltInLookTest extends RenderedSiteTestCase
     /**
      * Makes a theme under Themes/ (removed in tearDown()) with the given files: path below the theme => contents.
      *
-     * @param array<string, string> $files
+     * @param string                $name  The folder name of the theme.
+     * @param array<string, string> $files The files to write, by path below the theme folder, with their contents.
      */
     private function makeTheme(string $name, array $files): void
     {
@@ -571,6 +574,7 @@ final class BuiltInLookTest extends RenderedSiteTestCase
         }
     }
 
+    /** Makes a theme under Themes/ (removed in tearDown()) that extends the pagination shell template with an extension of its own. */
     private function makeFixtureTheme(): void
     {
         $theme = dirname(__DIR__, 2) . '/Themes/ZzFixtureTheme';
@@ -585,6 +589,7 @@ final class BuiltInLookTest extends RenderedSiteTestCase
         file_put_contents($theme . '/templates/default/zzfixture/extension.tpl.php', '<!--zz-theme-extension-->');
     }
 
+    /** Deletes a directory and everything below it; does nothing when it does not exist. */
     private static function removeDirectory(string $path): void
     {
         if (!is_dir($path)) {

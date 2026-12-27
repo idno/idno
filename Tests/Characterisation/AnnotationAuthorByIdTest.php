@@ -36,11 +36,13 @@ final class AnnotationAuthorByIdTest extends PermalinkSiteCase
         return '/' . $paths['bob-annotated'];
     }
 
+    /** Posts the deletion of one seeded annotation (named by the text its key was made from) as the given viewer, with the viewer's form token. */
     private function removeAs(string $viewer, string $note, string $name, array $headers = []): SiteResponse
     {
         return $this->site()->request('POST', $note . '/annotations/' . md5($name) . '/delete', $this->asViewer($viewer, $headers), ['__bTk' => $this->tokenOf($viewer)]);
     }
 
+    /** Fetches the annotations list of a note as the given viewer and returns its body. */
     private function listBody(string $note, string $viewer = 'visitor'): string
     {
         return $this->site()->request('GET', $note . '/annotations/', $this->asViewer($viewer))->body;

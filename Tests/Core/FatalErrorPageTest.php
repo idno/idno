@@ -39,6 +39,8 @@ namespace Tests\Core {
 
         /**
          * The page a visitor may see when the details are withheld: nothing about the error.
+         *
+         * @param string $page The page the site answered with
          */
         private function assertPageHasNoDetails($page)
         {
@@ -62,6 +64,8 @@ namespace Tests\Core {
 
         /**
          * The details of the error, written to the error log by the page, once.
+         *
+         * @param string $logged What the page wrote to the error log
          */
         private function assertLogHasDetails($logged)
         {

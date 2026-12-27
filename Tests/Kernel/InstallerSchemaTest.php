@@ -27,6 +27,7 @@ final class InstallerSchemaTest extends TestCase
 {
     private ?Connection $connection = null;
 
+    /** Skips the test unless the site is on MySQL or MariaDB; otherwise makes an empty private database. */
     protected function setUp(): void
     {
         $config = Idno::container()->get(BootConfig::class)->all();
@@ -36,6 +37,7 @@ final class InstallerSchemaTest extends TestCase
         $this->connection = PrivateDatabase::mysql('installer', migrate: false);
     }
 
+    /** Drops the private database. */
     protected function tearDown(): void
     {
         if ($this->connection !== null) {
@@ -44,6 +46,7 @@ final class InstallerSchemaTest extends TestCase
         }
     }
 
+    /** The installer's database choice, for the site's project directory. */
     private static function choice(): DatabaseChoice
     {
         return new DatabaseChoice(new InstallPaths((string) Idno::container()->getParameter('kernel.project_dir')));
@@ -60,7 +63,11 @@ final class InstallerSchemaTest extends TestCase
     }
 
     /**
-     * @return array<string, string>
+     * The details of the private database as the installer's form sends them.
+     *
+     * @param string|null $name The database name to give, or null for the private database's own.
+     *
+     * @return array<string, string> The name, user, password and host fields.
      */
     private function input(?string $name = null): array
     {
@@ -152,6 +159,11 @@ final class InstallerSchemaTest extends TestCase
             /** @var list<array{level: mixed, message: string}> */
             public array $records = [];
 
+            /**
+             * Keeps what the installer logs.
+             *
+             * @param mixed $level The log level.
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->records[] = ['level' => $level, 'message' => (string) $message];

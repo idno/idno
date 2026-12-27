@@ -53,6 +53,7 @@ final class UpgradeRunnerTest extends TestCase
     /** @var list<Connection> */
     private array $others = [];
 
+    /** Make a directory of the test's own and a connection to a SQLite file in it, recording statements. */
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-upgrade-runner-' . bin2hex(random_bytes(6));
@@ -61,6 +62,7 @@ final class UpgradeRunnerTest extends TestCase
         $this->connection = $this->connect($this->recorder);
     }
 
+    /** Close the connections and delete the directory. */
     protected function tearDown(): void
     {
         foreach ([...$this->others, $this->connection] as $connection) {
@@ -500,11 +502,13 @@ final class UpgradeRunnerTest extends TestCase
         $state = new SchemaState(
             new BootConfig(['database' => 'mysql'], false),
             static fn (): object => new class () {
+                /** Throws as a database that refuses the login does. */
                 public function getServerVersion(): string
                 {
                     throw new \RuntimeException('SQLSTATE[HY000] [1045] Access denied for user \'secret\'@\'host\'');
                 }
 
+                /** Says the connection is not open. */
                 public function isConnected(): bool
                 {
                     return false;
@@ -614,6 +618,8 @@ final class UpgradeRunnerTest extends TestCase
     }
 
     /**
+     * An upgrade runner on the test database, with the fixture plugin directory and a logger that records its messages in $this->logged.
+     *
      * @param list<string> $plugins the enabled plugins (always loaded), of the fixture plugin directory
      */
     private function runner(?SchemaState $state = null, float $lockWait = 60.0, array $plugins = [], ?string $core = null): UpgradeRunner
@@ -637,6 +643,11 @@ final class UpgradeRunnerTest extends TestCase
             {
             }
 
+            /**
+             * Record the level and message in the log of the test.
+             *
+             * @param mixed $level The severity of the message (a Psr\Log\LogLevel string)
+             */
             public function log($level, \Stringable|string $message, array $context = []): void
             {
                 $this->logged[] = $level . ': ' . $message;
@@ -662,17 +673,19 @@ final class UpgradeRunnerTest extends TestCase
     /**
      * A SchemaState for a MySQL site whose server, tables and 1.x version are fakes.
      *
-     * @param list<string> $tables
+     * @param list<string> $tables The tables the catalog finds
      */
     private function fakeState(array $tables, ?int $legacyVersion = null, string $server = '8.0.46', bool $complete = false): SchemaState
     {
         return new SchemaState(
             new BootConfig(['database' => 'mysql'], false),
             static fn (): object => new class ($server) {
+                /** Takes the server version to report. */
                 public function __construct(private readonly string $server)
                 {
                 }
 
+                /** The server version given. */
                 public function getServerVersion(): string
                 {
                     return $this->server;
@@ -690,31 +703,40 @@ final class UpgradeRunnerTest extends TestCase
                     return $this->tables;
                 }
 
+                /** Nothing to forget: the tables are fixed. */
                 public function forget(): void
                 {
                 }
             },
             static fn (): object => new class ($complete) {
+                /** Takes whether the upgrade is complete. */
                 public function __construct(private readonly bool $complete)
                 {
                 }
 
-                /** @return array{pending: bool, incomplete: bool, complete: bool} */
+                /**
+                 * What the upgrade tables say.
+                 *
+                 * @return array{pending: bool, incomplete: bool, complete: bool} Whether work is pending, and whether the upgrade is incomplete or complete
+                 */
                 public function probe(?string $progressTable = null): array
                 {
                     return ['pending' => !$this->complete, 'incomplete' => false, 'complete' => $this->complete && $progressTable !== null];
                 }
             },
             static fn (): object => new class ($legacyVersion) {
+                /** Takes the 1.x schema version to report. */
                 public function __construct(private readonly ?int $version)
                 {
                 }
 
+                /** The 1.x schema version given. */
                 public function legacySchemaVersion(): ?int
                 {
                     return $this->version;
                 }
 
+                /** The upgrade's completion is not known. */
                 public function completion(): ?bool
                 {
                     return null;
@@ -723,6 +745,7 @@ final class UpgradeRunnerTest extends TestCase
         );
     }
 
+    /** A connection to the SQLite file of the test, with the connection setup of the site, the recorder and a failing statement as asked. */
     private function connect(?StatementRecorder $recorder = null, ?FailingStatementMiddleware $failing = null): Connection
     {
         $middlewares = [new SqliteConnectionSetup()];
@@ -736,6 +759,7 @@ final class UpgradeRunnerTest extends TestCase
         return DriverManager::getConnection(['driver' => 'pdo_sqlite', 'path' => $this->directory . '/site.sqlite'], (new Configuration())->setMiddlewares($middlewares));
     }
 
+    /** The connection of the test, which must be open. */
     private function db(): Connection
     {
         self::assertNotNull($this->connection);
@@ -743,6 +767,7 @@ final class UpgradeRunnerTest extends TestCase
         return $this->connection;
     }
 
+    /** The recorder of the statements the connection ran. */
     private function recorder(): StatementRecorder
     {
         self::assertNotNull($this->recorder);

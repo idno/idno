@@ -12,18 +12,23 @@ use Idno\Storage\RecordStore;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
+/**
+ * What the command that repairs photo posts does to the records and stored files of a site: which posts it fills with a picture, which it leaves alone, and that a second run changes nothing.
+ */
 final class RepairPhotoAttachmentsCommandTest extends TestCase
 {
     private const PHOTO = 'IdnoPlugins\Photo\Photo';
 
     private string $directory = '';
 
+    /** Makes a temporary directory for the file store. */
     protected function setUp(): void
     {
         $this->directory = sys_get_temp_dir() . '/idno-photo-repair-' . bin2hex(random_bytes(6)) . '/';
         mkdir($this->directory, 0700);
     }
 
+    /** Deletes the files the test stored. */
     protected function tearDown(): void
     {
         foreach (glob($this->directory . 'example.test/*/*/*/*/*') ?: [] as $file) {
@@ -33,7 +38,11 @@ final class RepairPhotoAttachmentsCommandTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $metadata
+     * Stores a file in the file store under an id, with its metadata.
+     *
+     * @param string $id the id the file is stored under
+     * @param string $bytes the content of the file
+     * @param array<string, mixed> $metadata what is kept about the file (name, MIME type and so on)
      */
     private function put(FileStore $files, string $id, string $bytes, array $metadata): void
     {
@@ -45,6 +54,8 @@ final class RepairPhotoAttachmentsCommandTest extends TestCase
     }
 
     /**
+     * A record store that holds the given records in memory, for the command to read and update.
+     *
      * @param array<string, array<string, mixed>> $records the `entities` records, by id
      */
     private function recordStore(array $records): RecordStore
@@ -55,6 +66,7 @@ final class RepairPhotoAttachmentsCommandTest extends TestCase
             {
             }
 
+            /** Stores the record by its id. */
             public function save(string $collection, array $record): string|false
             {
                 $this->records[$record['_id']] = $record;
@@ -62,21 +74,27 @@ final class RepairPhotoAttachmentsCommandTest extends TestCase
                 return $record['_id'];
             }
 
+            /** Reads a record of the `entities` collection by id; null for any other collection or an unknown id. */
             public function findById(string $collection, string $id): ?array
             {
                 return $collection === 'entities' ? ($this->records[$id] ?? null) : null;
             }
 
+            /** Always finds nothing; the test needs no lookup by UUID. */
             public function findByUuid(string $collection, string $uuid): ?array
             {
                 return null;
             }
 
+            /** Always finds nothing; the test needs no latest-record lookup. */
             public function findLatest(string $collection): ?array
             {
                 return null;
             }
 
+            /**
+             * Returns the records of the `entities` collection that have the entity subtype the criteria ask for, a page at a time; nothing for other collections.
+             */
             public function find(string $collection, Criteria $criteria, int $limit, int $offset): array
             {
                 if ($collection !== 'entities') {
@@ -88,21 +106,25 @@ final class RepairPhotoAttachmentsCommandTest extends TestCase
                 return array_slice($matching, $offset, $limit);
             }
 
+            /** Always counts zero; the test needs no count. */
             public function count(string $collection, Criteria $criteria): int
             {
                 return 0;
             }
 
+            /** Always refuses; the test needs no deletion. */
             public function delete(string $collection, string $id): bool
             {
                 return false;
             }
 
+            /** Always refuses; the test needs no claim. */
             public function claim(string $collection, string $id): bool
             {
                 return false;
             }
 
+            /** Always refuses; the test needs no deletion. */
             public function deleteAll(string $collection): bool
             {
                 return false;

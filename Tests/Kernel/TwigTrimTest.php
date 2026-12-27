@@ -27,6 +27,7 @@ final class TwigTrimTest extends TestCase
 
     private mixed $previousCacheDir = null;
 
+    /** Shuts down the kernel the test booted and removes its cache directory, putting back the cache directory setting. */
     protected function tearDown(): void
     {
         $this->kernel?->shutdown();
@@ -43,13 +44,21 @@ final class TwigTrimTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * The two kernels the tests look at.
+     *
+     * @return array<string, array{string}> The cases by name: the kernel's environment (`test` or `prod`).
      */
     public static function kernels(): array
     {
         return ['test (PHPUnit\'s kernel)' => ['test'], 'prod (freshly compiled)' => ['prod']];
     }
 
+    /**
+     * The kernel the test looks at.
+     *
+     * @param string $environment `test` for the kernel PHPUnit already booted, or `prod` for a new one, booted with a cache directory of its own and without the legacy application.
+     * @return Kernel The kernel, booted.
+     */
     private function kernel(string $environment): Kernel
     {
         if ($environment === 'test') {
@@ -68,6 +77,8 @@ final class TwigTrimTest extends TestCase
     }
 
     /**
+     * Of the console commands, only the ones that check and describe Twig templates are there.
+     *
      * @dataProvider kernels
      */
     public function testOnlyLintTwigAndDebugTwigAreRegistered(string $environment): void
@@ -101,6 +112,8 @@ final class TwigTrimTest extends TestCase
     }
 
     /**
+     * The container builds none of the Twig error renderer, the Twig mail body renderer, the mail listener or the filesystem template loader.
+     *
      * @dataProvider kernels
      */
     public function testNothingOfTheErrorRendererOrTheMailerIsRegistered(string $environment): void
@@ -138,6 +151,8 @@ final class TwigTrimTest extends TestCase
     }
 
     /**
+     * The command that describes Twig runs without booting the legacy application.
+     *
      * @dataProvider kernels
      */
     public function testDebugTwigRunsWithoutTheLegacyApplication(string $environment): void
@@ -161,6 +176,8 @@ final class TwigTrimTest extends TestCase
     }
 
     /**
+     * The Twig functions the command lists leave out the ones that draw another request's page into a template; routing's path() stays.
+     *
      * @dataProvider kernels
      */
     public function testTheHttpKernelExtensionIsGone(string $environment): void
@@ -180,6 +197,8 @@ final class TwigTrimTest extends TestCase
     }
 
     /**
+     * The container uses the tolerant template cache and its own cache warmer, and not the bundle's warmer.
+     *
      * @dataProvider kernels
      */
     public function testTheCompiledTemplateCacheIsTheTolerantOneAndTheBundlesWarmerIsGone(string $environment): void
@@ -193,6 +212,8 @@ final class TwigTrimTest extends TestCase
     }
 
     /**
+     * The event dispatcher has no listener for mail messages.
+     *
      * @dataProvider kernels
      */
     public function testNoMailListenerIsRegistered(string $environment): void

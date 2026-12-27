@@ -25,6 +25,7 @@ namespace Tests\API {
         /// File holding the cookies of the logged-in browser
         private static $cookies;
 
+        /** Creates a member with a known password and API key, and a file to hold the browser cookies. */
         public static function setUpBeforeClass(): void
         {
             parent::setUpBeforeClass();
@@ -43,6 +44,7 @@ namespace Tests\API {
             static::$cookies = tempnam(sys_get_temp_dir(), 'idno-api-account-test-');
         }
 
+        /** Deletes the member's entities and the cookie file. */
         public static function tearDownAfterClass(): void
         {
             if (static::$member) {
@@ -207,11 +209,21 @@ namespace Tests\API {
         // Helpers
         // -----------------------------------------------------------------
 
+        /**
+         * Makes a unique text to put into a form field so a change can be found again.
+         *
+         * @return string A new random marker.
+         */
         private function marker()
         {
             return 'apiaccountmarker' . md5(rand() . microtime(true));
         }
 
+        /**
+         * Loads the test member again from storage, to see what the requests changed.
+         *
+         * @return \Idno\Common\Entity|false The member as stored now, or false when there is none.
+         */
         private function freshMember()
         {
             return User::getByUUID(static::$member->getUUID(), false);
@@ -265,6 +277,12 @@ namespace Tests\API {
             return ['status' => $status, 'headers' => substr($response, 0, $headerSize), 'body' => substr($response, $headerSize)];
         }
 
+        /**
+         * Reads the form token fields from a page.
+         *
+         * @param string $page The HTML of a page with a form.
+         * @return array<string, string> The token fields found in the page, by name, ready to send back.
+         */
         private function formFields($page)
         {
             $fields = [];
@@ -277,6 +295,7 @@ namespace Tests\API {
             return $fields;
         }
 
+        /** Logs the test member on through the login form, keeping the session cookie. */
         private function logIn()
         {
             $form = $this->request('GET', '/session/login', null, [], true);

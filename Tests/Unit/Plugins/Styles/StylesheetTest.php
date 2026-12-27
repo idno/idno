@@ -7,6 +7,9 @@ namespace Tests\Unit\Plugins\Styles;
 use IdnoPlugins\Styles\Service\Stylesheet;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The version of a stylesheet, which names its address.
+ */
 final class StylesheetTest extends TestCase
 {
     /**

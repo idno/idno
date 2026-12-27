@@ -16,6 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class EchoController
 {
+    /** Answers with the description of the request (method, headers, body), uncached. */
     #[Route('/_test/echo', name: 'idno_test_echo')]
     public function __invoke(Request $request): JsonResponse
     {

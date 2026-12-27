@@ -50,6 +50,8 @@ final class AuthMatrixTest extends CharacterisationTestCase
     }
 
     /**
+     * Checks that each kind of caller gets the status, and the redirect target if any, the matrix lists for the page.
+     *
      * @dataProvider cells
      */
     public function testWhatEachCallerReaches(string $method, string $path, string $caller, int $status, ?string $location): void
@@ -129,7 +131,9 @@ final class AuthMatrixTest extends CharacterisationTestCase
     }
 
     /**
-     * @return array<string, string>
+     * The request headers that make a caller of the given kind: a session cookie, a signed API request, or none.
+     *
+     * @return array<string, string> The headers to send with the request
      */
     private function headersFor(string $caller, string $path): array
     {

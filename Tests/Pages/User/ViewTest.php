@@ -4,6 +4,7 @@ namespace Tests\Pages\User {
 
     use Idno\Core\Idno;
 
+    /** A webmention sent to a member's profile address is found by the router and accepted. */
     class ViewTest extends \Tests\IdnoTestCase
     {
         function testWebmentionContent()

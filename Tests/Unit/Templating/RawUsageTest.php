@@ -78,6 +78,8 @@ final class RawUsageTest extends TestCase
     }
 
     /**
+     * Finds the `t_html(` calls in a Twig source whose text is not a plain string.
+     *
      * @return list<string> the start of the first argument of each `t_html(` call whose first argument is not a plain string literal
      */
     private static function nonLiteralTHtmlArguments(string $source): array
@@ -120,6 +122,8 @@ final class RawUsageTest extends TestCase
     }
 
     /**
+     * Finds the `js_string()` calls that sit inside a `<script>` element of a Twig source.
+     *
      * @return list<string> each `js_string(...)` call inside the body of a `<script>` element
      */
     private static function jsStringCallsInScripts(string $source): array
@@ -162,6 +166,8 @@ final class RawUsageTest extends TestCase
     }
 
     /**
+     * Lists the Twig files that are checked.
+     *
      * @return array<string, string> the Twig files of core and the bundled plugins (every type): project-relative path => path
      */
     private static function twigFiles(string $root): array
@@ -188,7 +194,7 @@ final class RawUsageTest extends TestCase
      * without a call, any white space around the bar), `{% autoescape false %}`, `{% filter raw %}` and `{% apply ... raw %}`, and
      * each `source(...)` call, which prints a file as it is. White space is one space; comments are not read.
      *
-     * @return list<string>
+     * @return list<string> The text of each such expression found, in the order they appear.
      */
     private static function rawExpressions(string $source): array
     {

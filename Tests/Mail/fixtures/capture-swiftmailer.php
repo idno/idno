@@ -87,6 +87,11 @@ final class RecordingStreamBuffer extends Swift_Transport_StreamBuffer
     /** @var list<array<string, mixed>> */
     public static array $attempts = [];
 
+    /**
+     * Records the connection that was asked for, then connects to the test server's port instead.
+     *
+     * @param array<string, mixed> $params The connection parameters SwiftMailer built: protocol, host, port, tls and timeout.
+     */
     public function initialize(array $params)
     {
         self::$attempts[] = [
@@ -112,7 +117,7 @@ Swift_DependencyContainer::getInstance()
  * The transport-building part of Idno\Core\Email::send() at revision OLD_REVISION, the settings read
  * from $config instead of Idno::site()->config().
  *
- * @param array<string, mixed> $config
+ * @param array<string, mixed> $config The mail settings by name (`smtp_host`, `smtp_username`, `smtp_password` and the like).
  */
 function oldTransport(array $config): Swift_SmtpTransport
 {

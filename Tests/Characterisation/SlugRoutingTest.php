@@ -12,7 +12,7 @@ namespace Tests\Characterisation;
 final class SlugRoutingTest extends CharacterisationTestCase
 {
     /**
-     * @return array<string, array{string}>
+     * @return array<string, array{string}> Each case named for what is unusual in the title: the title of an article.
      */
     public static function titles(): array
     {
@@ -25,6 +25,8 @@ final class SlugRoutingTest extends CharacterisationTestCase
     }
 
     /**
+     * Publishes an article with the title and checks its address is served as the site writes it and as the title is typed, and that an address that is none is not found.
+     *
      * @dataProvider titles
      */
     public function testAPostIsServedAtItsOwnAddress(string $title): void

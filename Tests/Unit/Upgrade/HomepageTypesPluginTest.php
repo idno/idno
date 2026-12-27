@@ -8,6 +8,9 @@ use Idno\Core\Config;
 use Idno\Upgrade\HomepageTypesPlugin;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The upgrade of the 1.x choice of home page content into the plugin that reads it, leaving the rest of the settings as they were.
+ */
 final class HomepageTypesPluginTest extends TestCase
 {
     /**

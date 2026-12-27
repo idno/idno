@@ -7,6 +7,7 @@ namespace Tests\Unit\Upgrade;
 use Idno\Upgrade\References\AttachedFiles;
 use PHPUnit\Framework\TestCase;
 
+/** Which stored files an upgraded post names: a photo post its image and every thumbnail, and a post of another type only its attachments. */
 final class AttachedFilesTest extends TestCase
 {
     // Catches: a photo's thumbnails left without their post's access rule after the upgrade, so that a members-only photo is served in a smaller size to anyone.

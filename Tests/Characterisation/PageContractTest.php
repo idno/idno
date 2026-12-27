@@ -20,17 +20,20 @@ final class PageContractTest extends PrivateSiteTestCase
     /** The file the site records the page events in: one for the class, so that its environment is the same for every test. */
     private static string $recordFile = '';
 
+    /** Settle the file the site records page events in before the site starts, so every test of the class uses the same one. */
     protected function setUp(): void
     {
         self::$recordFile = self::$recordFile !== '' ? self::$recordFile : sys_get_temp_dir() . '/idno-pages-' . bin2hex(random_bytes(6));
         parent::setUp();
     }
 
+    /** Add ada, an administrator, to the site the tests share. */
     protected function seedSharedSite(): void
     {
         $this->addUser('ada', 'correct-horse-battery-9', null, true);
     }
 
+    /** Delete the file the page events were recorded in. */
     public static function tearDownAfterClass(): void
     {
         if (self::$recordFile !== '' && is_file(self::$recordFile)) {
@@ -40,6 +43,7 @@ final class PageContractTest extends PrivateSiteTestCase
         parent::tearDownAfterClass();
     }
 
+    /** The site's environment: where it records page events. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_RECORD_PAGES' => self::$recordFile];
@@ -48,9 +52,9 @@ final class PageContractTest extends PrivateSiteTestCase
     /**
      * Requests a page and returns the events it recorded, in order (the file is emptied first).
      *
-     * @param array<string, string> $headers
+     * @param array<string, string> $headers Request headers to send, by name
      *
-     * @return array{0: \Tests\Characterisation\SiteResponse, 1: list<array<string, mixed>>}
+     * @return array{0: \Tests\Characterisation\SiteResponse, 1: list<array<string, mixed>>} The answer, and each recorded event as the site wrote it
      */
     private function recorded(string $method, string $path, array $headers = []): array
     {

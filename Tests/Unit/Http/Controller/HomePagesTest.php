@@ -39,6 +39,7 @@ final class HomePagesTest extends TestCase
 
     private ProfileReceiverDouble $profileReceiver;
 
+    /** Builds the home pages over the doubles of the stream, the drawing, the log and the events. */
     protected function setUp(): void
     {
         $this->stream = new HomeStreamDouble();
@@ -52,11 +53,13 @@ final class HomePagesTest extends TestCase
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
             }
 
+            /** The locale: `en_US`. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Returns the text unchanged. */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -71,10 +74,16 @@ final class HomePagesTest extends TestCase
     private function account(): User
     {
         $user = new class extends User {
+            /** Builds a member without loading anything. */
             public function __construct()
             {
             }
 
+            /**
+             * The member's handle: `ada`.
+             *
+             * @return string The handle.
+             */
             public function getHandle()
             {
                 return 'ada';
@@ -84,6 +93,12 @@ final class HomePagesTest extends TestCase
         return $user;
     }
 
+    /**
+     * The page context of a request for the address.
+     *
+     * @param string $uri The address requested.
+     * @return PageContext The request with the home page's attributes.
+     */
     private function context(string $uri = '/'): PageContext
     {
         return new PageContext(Request::create($uri), new SitePage('Idno\Pages\Homepage'));
@@ -99,6 +114,12 @@ final class HomePagesTest extends TestCase
         return new PageContext(new Request($query, [], [], [], [], ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => $uri, 'SCRIPT_NAME' => '/index.php', 'SCRIPT_FILENAME' => '/srv/index.php', 'PHP_SELF' => '/index.php', 'HTTP_HOST' => 'localhost']), new SitePage('Idno\Pages\Homepage'));
     }
 
+    /**
+     * A stand-in for a stream item with the time it was updated.
+     *
+     * @param int $updated The Unix time of the last change.
+     * @return \stdClass The item.
+     */
     private static function item(int $updated): \stdClass
     {
         $item = new \stdClass();
@@ -134,7 +155,9 @@ final class HomePagesTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: mixed}>
+     * Answers of an event listener that must not be taken for a response.
+     *
+     * @return array<string, array{0: mixed}> Answers a listener may give that are not a response.
      */
     public static function nonsense(): array
     {
@@ -142,6 +165,8 @@ final class HomePagesTest extends TestCase
     }
 
     /**
+     * An answer that is not a response is ignored and the page is drawn.
+     *
      * @dataProvider nonsense
      */
     public function testANonResponseAnswerIsIgnored(mixed $answer): void
@@ -361,6 +386,8 @@ final class HomePagesTest extends TestCase
     }
 
     /**
+     * The search page redirects to the home page with the query encoded.
+     *
      * @dataProvider searches
      */
     public function testSearchRedirectsWithTheQueryEncoded(string $queryString, string $expected): void
@@ -393,6 +420,8 @@ final class HomePagesTest extends TestCase
     }
 
     /**
+     * The tag page reads the raw path and decodes it as `urldecode()` does.
+     *
      * @dataProvider tagPaths
      */
     public function testTagReadsTheRawPathAndDecodesItLikeUrldecode(string $path, string $subject): void
@@ -461,6 +490,15 @@ final class HomePagesTest extends TestCase
         $this->assertSame(503, $this->pages->tag($this->sent('/tag/books'))->getStatusCode());
     }
 
+    /**
+     * A received webmention for the tests.
+     *
+     * @param string $source The address that mentions the page.
+     * @param string $target The address mentioned.
+     * @param array<string, mixed> $response The fetched response of the source.
+     * @param array<string, mixed> $mf2 The microformats parsed from the source.
+     * @return ReceivedWebmention The webmention.
+     */
     private function mention(string $source = 'https://a.example/post', string $target = 'https://example.com/', array $response = [], array $mf2 = []): ReceivedWebmention
     {
         return new ReceivedWebmention($source, $target, $response, $mf2);
@@ -605,31 +643,37 @@ final class HomeStreamDouble implements HomeStream
     /** @var list<array<int, mixed>> */
     public array $calls = [];
 
+    /** Whether the test says the site has members. */
     public function siteHasUsers(): bool
     {
         return $this->hasUsers;
     }
 
+    /** The owner the test sets. */
     public function singleUserOwner(): ?User
     {
         return $this->owner;
     }
 
+    /** Whether the test says the site is single-user. */
     public function isSingleUser(): bool
     {
         return $this->single;
     }
 
+    /** The first administrator the test sets. */
     public function firstAdministrator(): ?User
     {
         return $this->administrator;
     }
 
+    /** The site's address: `https://example.com/`. */
     public function siteAddress(): string
     {
         return 'https://example.com/';
     }
 
+    /** Records the call and returns the types the test sets. */
     public function types(?string $friendly, string|array|null $query, string|array|null $requested): array
     {
         $this->calls[] = ['types', $friendly, $query, $requested];
@@ -637,6 +681,7 @@ final class HomeStreamDouble implements HomeStream
         return $this->resolved;
     }
 
+    /** Records the call and returns the items and count the test sets. */
     public function page(array $types, string|array|null $query, int $offset): array
     {
         $this->calls[] = ['page', $types, $query, $offset];
@@ -644,22 +689,26 @@ final class HomeStreamDouble implements HomeStream
         return ['items' => $this->items, 'count' => $this->count];
     }
 
+    /** The types the member may create, as the test sets them. */
     public function creatableTypes(): array|false
     {
         return $this->create;
     }
 
+    /** The title and description the test sets. */
     public function titles(): array
     {
         return $this->titles;
     }
 
+    /** A fixed text made from the time. */
     public function lastModified(int $timestamp): string
     {
         return 'RFC2616(' . $timestamp . ')';
     }
 }
 
+/** Stands in for the site's drawing: records the templates and pages drawn and the sessions ended. */
 final class HomeDrawerDouble implements PageDrawer
 {
     /** @var list<array{0: string, 1: array<string, mixed>}> */
@@ -670,36 +719,43 @@ final class HomeDrawerDouble implements PageDrawer
 
     public int $finished = 0;
 
+    /** The template type the page is drawn in: always `default`. */
     public function templateType(): string
     {
         return 'default';
     }
 
+    /** Never an API request. */
     public function isApiRequest(): bool
     {
         return false;
     }
 
+    /** Counts the times the session was ended. */
     public function finishSession(): void
     {
         ++$this->finished;
     }
 
+    /** Gives no forward trace. */
     public function forwardTrace(?array $frames): ?string
     {
         return null;
     }
 
+    /** The site's address: `https://example.com/`. */
     public function displayUrl(): string
     {
         return 'https://example.com/';
     }
 
+    /** Returns the address unchanged. */
     public function urlWithVar(string $name, string $value, string $url): string
     {
         return $url;
     }
 
+    /** Records the template and its variables, and returns the template's name in angle brackets. */
     public function drawTemplate(string $name, array $vars): string
     {
         $this->templates[] = [$name, $vars];
@@ -707,6 +763,7 @@ final class HomeDrawerDouble implements PageDrawer
         return '<' . $name . '>';
     }
 
+    /** Records the variables, status and shell, and returns a page made of the title and body. */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage
     {
         $this->pages[] = [$vars, $status, $shell];
@@ -715,17 +772,24 @@ final class HomeDrawerDouble implements PageDrawer
     }
 }
 
+/** A logger that keeps the level and message of each line. */
 final class HomeLogger extends AbstractLogger
 {
     /** @var list<array{0: string, 1: string}> */
     public array $lines = [];
 
+    /**
+     * Keeps the level and message.
+     *
+     * @param mixed $level The log level the message was sent at.
+     */
     public function log($level, string|\Stringable $message, array $context = []): void
     {
         $this->lines[] = [(string) $level, (string) $message];
     }
 }
 
+/** Stands in for the event trigger: records each event, and answers what the test sets or throws what it sets. */
 final class HomeEvents implements \Idno\Queue\EventTrigger
 {
     /** @var list<array{0: string, 1: array<mixed>}> */
@@ -738,6 +802,7 @@ final class HomeEvents implements \Idno\Queue\EventTrigger
     /** @var list<?\Closure> */
     public array $guards = [];
 
+    /** Records the event, its data and the guard, then throws or answers as the test sets. */
     public function trigger(string $event, array $data, ?\Closure $keepResponse = null): mixed
     {
         $this->calls[] = [$event, $data];
@@ -763,6 +828,7 @@ final class ProfileReceiverDouble implements ReceivesWebmentions
     /** @var list<array{0: string, 1: list<string>, 2: ReceivedWebmention}> */
     public array $received = [];
 
+    /** Records the route and arguments asked about and answers whether the test says the page exists. */
     public function accepts(string $route, array $arguments): bool
     {
         $this->asked[] = [$route, $arguments];
@@ -770,11 +836,13 @@ final class ProfileReceiverDouble implements ReceivesWebmentions
         return $this->exists;
     }
 
+    /** Only the profile route receives webmentions. */
     public function receivesFor(string $route): bool
     {
         return $route === 'idno_profile';
     }
 
+    /** Records the webmention and answers whether the test accepts it. */
     public function receiveWebmention(string $route, array $arguments, ReceivedWebmention $mention): bool
     {
         $this->received[] = [$route, $arguments, $mention];

@@ -7,17 +7,23 @@ namespace Tests\Kernel;
 use Idno\Core\Themes;
 use Tests\IdnoTestCase;
 
+/**
+ * What the site does with a theme setting that names a theme that is gone: it uses the built-in look, saves that for an administrator and
+ * tells them once, and leaves a theme that merely cannot be found alone.
+ */
 final class ThemeFallbackTest extends IdnoTestCase
 {
     /** The stored config record as it was before the test; restored in tearDown. */
     private array|false $originalRecord = false;
 
+    /** Keeps the site's stored configuration record. */
     protected function setUp(): void
     {
         parent::setUp();
         $this->originalRecord = \Idno\Core\Idno::site()->db()->getAnyRecord('config');
     }
 
+    /** Puts the stored configuration record back, as the probe process may have saved it. */
     protected function tearDown(): void
     {
         // The probe subprocess may save the config, and the rig's web server shares this
@@ -31,13 +37,21 @@ final class ThemeFallbackTest extends IdnoTestCase
         }
     }
 
-    /** @return array<string,array{string}> */
+    /**
+     * The names of the retired themes.
+     *
+     * @return array<string,array{string}> each name, keyed by itself
+     */
     public static function retired(): array
     {
         return array_combine(Themes::RETIRED, array_map(static fn (string $n): array => [$n], Themes::RETIRED));
     }
 
-    /** @dataProvider retired */
+    /**
+     * Every retired theme name resolves to no theme, which is the built-in look.
+     *
+     * @dataProvider retired
+     */
     public function testRetiredThemeResolvesToTheBuiltInLook(string $name): void
     {
         $this->assertSame('', Themes::resolve($name), 'no theme is loaded: the look is the built-in one');
@@ -72,7 +86,10 @@ final class ThemeFallbackTest extends IdnoTestCase
     /**
      * Runs boot_theme_fallback.php in a clean PHP process.
      *
-     * @return array<string,mixed>
+     * @param string $configured the theme setting the site starts with
+     * @param string $who whether the site is loaded for an `anonymous` visitor or an `admin`
+     * @param string $pinned `pinned` to set the theme in the configuration file, as a site owner would, empty otherwise
+     * @return array<string,mixed> what the script reported: the theme, the themes loaded, what was stored and the messages shown
      */
     private function probe(string $configured, string $who, string $pinned = ''): array
     {
@@ -178,6 +195,7 @@ final class ThemeFallbackTest extends IdnoTestCase
         $this->assertGreaterThan(strpos($source, 'tryAuthUser()'), strpos($source, 'announceRetiredTheme()'));
     }
 
+    /** Skip the test when the site has a stored theme. */
     private function requireNoStoredTheme(): void
     {
         if ((string)($this->originalRecord['theme'] ?? '') !== '') {

@@ -117,6 +117,7 @@ final class TemplateServicesTest extends TestCase
     public function testASubclassThatDoesNotCallTheParentConstructorStillRegistersAndDraws(): void
     {
         $template = new class () extends DefaultTemplate {
+            /** Does not call the parent constructor, to show the template still works without it. */
             public function __construct()
             {
             }
@@ -131,6 +132,7 @@ final class TemplateServicesTest extends TestCase
         $this->assertSame(['x' => ['*' => ['e']]], $template->extensions);
         $this->assertSame('<c>', (clone $template)->draw('x'));
         $this->assertSame([], (new class () extends DefaultTemplate {
+            /** Does not call the parent constructor, to show the template still works without it. */
             public function __construct()
             {
             }

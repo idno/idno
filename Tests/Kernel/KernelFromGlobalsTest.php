@@ -16,6 +16,7 @@ final class KernelFromGlobalsTest extends TestCase
     /** @var array<string, mixed> */
     private array $saved = [];
 
+    /** Saves the process's APP_ENV and APP_DEBUG values, which the tests change. */
     protected function setUp(): void
     {
         foreach (['APP_ENV', 'APP_DEBUG'] as $name) {
@@ -25,6 +26,7 @@ final class KernelFromGlobalsTest extends TestCase
         }
     }
 
+    /** Puts the saved APP_ENV and APP_DEBUG values back, and removes them where there were none. */
     protected function tearDown(): void
     {
         unset($_SERVER['APP_ENV'], $_SERVER['APP_DEBUG']);
@@ -34,7 +36,9 @@ final class KernelFromGlobalsTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string|null, 1: bool}>
+     * The values APP_DEBUG can have, and whether each turns debugging on.
+     *
+     * @return array<string, array{0: string|null, 1: bool}> per case: the value (null: not set) and whether debugging is expected
      */
     public static function debugValues(): array
     {
@@ -51,6 +55,8 @@ final class KernelFromGlobalsTest extends TestCase
     }
 
     /**
+     * The kernel built from the globals is in debug mode exactly when APP_DEBUG says so.
+     *
      * @dataProvider debugValues
      */
     public function testDebugFlag(?string $value, bool $expected): void

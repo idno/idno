@@ -7,6 +7,9 @@ namespace Tests\Unit\Http\Controller\Admin;
 use Idno\Http\Controller\Admin\ReleaseVersion;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Reading the version file the project publishes: its version and build are read, and nothing a remote server controls is passed on unchecked.
+ */
 final class ReleaseVersionTest extends TestCase
 {
     /** Catches: the notice that a newer version exists being shown for a version file in the format the project publishes (quoted version, ten-digit build). */

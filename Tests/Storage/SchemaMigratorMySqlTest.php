@@ -40,11 +40,13 @@ final class SchemaMigratorMySqlTest extends TestCase
 
     private ?Connection $connection = null;
 
+    /** Makes a private MySQL database with the migrations run. */
     protected function setUp(): void
     {
         $this->connection = PrivateDatabase::mysql('schema');
     }
 
+    /** Drops the private database. */
     protected function tearDown(): void
     {
         if ($this->connection !== null) {
@@ -53,6 +55,7 @@ final class SchemaMigratorMySqlTest extends TestCase
         }
     }
 
+    /** The connection to the private database. */
     private function connection(): Connection
     {
         self::assertNotNull($this->connection);
@@ -61,6 +64,8 @@ final class SchemaMigratorMySqlTest extends TestCase
     }
 
     /**
+     * The columns of a table in the private database.
+     *
      * @return array<string, array{type: string, collation: ?string}> per column of the table, in order: its
      *                                                              data type (no display width, which MariaDB reports) and collation
      */
@@ -256,24 +261,29 @@ final class SchemaMigratorMySqlTest extends TestCase
         $counter = new class implements Middleware {
             public int $statements = 0;
 
+            /** Wraps the driver in one that counts the statements its connections run. */
             public function wrap(Driver $driver): Driver
             {
                 $counter = $this;
 
                 return new class ($driver, $counter) extends AbstractDriverMiddleware {
+                    /** Keeps the counter the connections report to. */
                     public function __construct(Driver $driver, private readonly object $counter)
                     {
                         parent::__construct($driver);
                     }
 
+                    /** Connects as the driver does, and wraps the connection in one that counts. */
                     public function connect(#[\SensitiveParameter] array $params): DriverConnection
                     {
                         return new class (parent::connect($params), $this->counter) extends AbstractConnectionMiddleware {
+                            /** Keeps the counter that each statement is added to. */
                             public function __construct(DriverConnection $connection, private readonly object $counter)
                             {
                                 parent::__construct($connection);
                             }
 
+                            /** Counts the statement, then prepares it. */
                             public function prepare(string $sql): Statement
                             {
                                 $this->counter->statements++;
@@ -281,6 +291,7 @@ final class SchemaMigratorMySqlTest extends TestCase
                                 return parent::prepare($sql);
                             }
 
+                            /** Counts the statement, then runs the query. */
                             public function query(string $sql): Result
                             {
                                 $this->counter->statements++;
@@ -288,6 +299,7 @@ final class SchemaMigratorMySqlTest extends TestCase
                                 return parent::query($sql);
                             }
 
+                            /** Counts the statement, then executes it. */
                             public function exec(string $sql): int|string
                             {
                                 $this->counter->statements++;

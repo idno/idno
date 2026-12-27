@@ -69,6 +69,7 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
     /** The address of the same site served as a private one (`walled_garden`). */
     private string $privateUrl = '';
 
+    /** Seed the site the tests of this class share: the permalink content, the member who may read and not write, and for each member a session, a form token and (for two) the API key. */
     protected function seedSharedSite(): void
     {
         $this->seedPermalinkContent();
@@ -96,6 +97,7 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
         return $cookie;
     }
 
+    /** Forget the sessions, tokens and keys this class kept. */
     public static function tearDownAfterClass(): void
     {
         unset(self::$cookies[static::class], self::$tokens[static::class], self::$keys[static::class]);
@@ -106,7 +108,7 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
      * The addresses, each with whether a signed member's POST to it is refused before anything is written (Bob's post's edit and delete addresses and
      * his photo's file).
      *
-     * @return array<string, bool>
+     * @return array<string, bool> Each address, true where a signed member's POST to it is refused before anything is written
      */
     private static function addresses(): array
     {
@@ -132,6 +134,7 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
         ];
     }
 
+    /** Every cell of the table: each address asked in each form and as each caller, on the open site, and on the site served as a private one for a visitor. */
     protected function matrixCells(): array
     {
         $cells = [];
@@ -215,7 +218,7 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
      * The seeded secrets an answer holds anywhere: the signing members' API keys, the password, a password hash, and the form token and session id of any
      * session but the caller's own.
      *
-     * @return list<string>
+     * @return list<string> What of those secrets the answer holds, each named as "the API key of bob" or "a password hash"; empty when none leaked
      */
     private function leaksIn(SiteResponse $r, ?string $own): array
     {
@@ -238,11 +241,13 @@ final class ContentPagesMatrixTest extends PermalinkSiteCase
         return $found;
     }
 
+    /** The file the table of answers is kept in. */
     protected static function matrixFixture(): string
     {
         return __DIR__ . '/fixtures/content-pages-matrix.txt';
     }
 
+    /** The line at the top of the table file that says what the table records. */
     protected static function matrixHeading(): string
     {
         return '# Who is let into every page that edits, deletes or uploads content: the status, type and redirect each caller gets in each form (ContentPagesMatrixTest).';

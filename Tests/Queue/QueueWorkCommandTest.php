@@ -12,6 +12,11 @@ namespace Tests\Queue;
  */
 final class QueueWorkCommandTest extends AsyncSiteTestCase
 {
+    /**
+     * Runs the worker once with the options.
+     *
+     * @return array{exit: int, output: string, lines: list<string>} the exit status, all its output, and the non-blank lines of it after the banner
+     */
     private function worker(string ...$options): array
     {
         [$exit, $stdout, $stderr] = $this->consoleWith([], 'service-event-queue', '--once', ...$options);
@@ -19,6 +24,7 @@ final class QueueWorkCommandTest extends AsyncSiteTestCase
         return ['exit' => $exit, 'output' => $stdout . $stderr, 'lines' => array_values(array_filter(preg_split('/\R/', $stdout . $stderr) ?: [], static fn (string $line): bool => $line !== '' && !str_starts_with($line, 'Idno (')))];
     }
 
+    /** Queues an event on the default queue and returns its message id. */
     private function enqueue(string $event = 'idno/queue/probe'): string
     {
         $id = $this->runInSite('return \Idno\Core\Idno::site()->queue()->enqueue("default", ' . $this->literal($event) . ', ["a" => 1], null);');

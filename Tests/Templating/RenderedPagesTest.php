@@ -18,6 +18,7 @@ final class RenderedPagesTest extends RenderedSiteTestCase
 {
     private string $traceFile = '';
 
+    /** Makes the file the site records its template draws in. */
     protected function setUp(): void
     {
         $this->traceFile = sys_get_temp_dir() . '/idno-template-trace-' . bin2hex(random_bytes(6));
@@ -25,6 +26,7 @@ final class RenderedPagesTest extends RenderedSiteTestCase
         parent::setUp();
     }
 
+    /** Removes the template trace file after the parent teardown. */
     protected function tearDown(): void
     {
         parent::tearDown();
@@ -33,6 +35,7 @@ final class RenderedPagesTest extends RenderedSiteTestCase
         }
     }
 
+    /** Names the theme the site is started with and where it records template draws. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_THEME' => 'Twenty26', 'IDNO_TEST_TEMPLATE_TRACE' => $this->traceFile];
@@ -58,7 +61,7 @@ final class RenderedPagesTest extends RenderedSiteTestCase
     }
 
     /**
-     * @param array<string, list<array{string, string}>> $derived
+     * @param array<string, list<array{string, string}>> $derived The `classic` template draws seen in the trace, by kind of output.
      */
     private function assertFallbackTrace(array $derived): void
     {

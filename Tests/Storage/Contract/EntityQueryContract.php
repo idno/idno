@@ -70,17 +70,21 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
      * Entities of the given types (class names, '!' to exclude), matching the search, as the binding's
      * find returns them.
      *
-     * @param list<string>          $types
-     * @param array<string, mixed>  $search
-     * @param list<string>          $readGroups
+     * @param list<string>          $types Entity class names to find; a name starting with '!' excludes that class.
+     * @param array<string, mixed>  $search Field conditions the entities must match.
+     * @param int                   $limit The most entities to return.
+     * @param int                   $offset How many matching rows to skip first.
+     * @param list<string>          $readGroups Extra access values the caller may read, besides the signed-in user's own.
      *
-     * @return list<mixed>
+     * @return list<mixed> The entities the caller may see, newest first.
      */
     abstract protected function findEntities(array $types, array $search, int $limit = 10, int $offset = 0, array $readGroups = []): array;
 
     /**
-     * @param list<string>         $types
-     * @param array<string, mixed> $search
+     * Counts the entities of the given types that match the search, as the binding's count does.
+     *
+     * @param list<string>         $types Entity class names to count; a name starting with '!' excludes that class.
+     * @param array<string, mixed> $search Field conditions the entities must match.
      */
     abstract protected function countEntities(array $types, array $search): int;
 
@@ -89,6 +93,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
      */
     abstract protected function findOneById(string $id): ?Entity;
 
+    /** Skips the class unless the site's database is MySQL or SQLite. */
     public static function setUpBeforeClass(): void
     {
         parent::setUpBeforeClass();
@@ -99,6 +104,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
         }
     }
 
+    /** Remembers the signed-in user and the ignore-access flag, and creates the fixtures the first time. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -109,6 +115,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
         }
     }
 
+    /** Puts back the ignore-access flag and the signed-in user. */
     protected function tearDown(): void
     {
         Idno::site()->db()->setIgnoreAccess($this->previousIgnoreAccess);
@@ -116,6 +123,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
         parent::tearDown();
     }
 
+    /** Deletes the fixtures, access groups and the other user (failing if any is still stored) and restores the session. */
     public static function tearDownAfterClass(): void
     {
         $ignore = Idno::site()->db()->setIgnoreAccess(true);
@@ -154,6 +162,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
         }
     }
 
+    /** Creates the other user, the two access groups and the eight fixture entities, ten seconds apart, owned by the regular test user. */
     private function createFixtures(): void
     {
         self::$marker = 'eqc-' . bin2hex(random_bytes(8));
@@ -206,7 +215,9 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
     }
 
     /**
-     * @param list<string> $readers
+     * Saves an access group owned by the owner that the given members can read.
+     *
+     * @param list<string> $readers The ids of the members the group lets read.
      */
     private function group(User $owner, array $readers): AccessGroup
     {
@@ -226,20 +237,25 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
     // ------------------------------------------------ helpers
 
     /**
-     * @return array<string, mixed>
+     * The search narrowed to the fixtures by their marker field, with the extra conditions added.
+     *
+     * @return array<string, mixed> The search, with the marker condition first.
      */
     protected function mine(array $search = []): array
     {
         return [self::MARKER => self::$marker] + $search;
     }
 
+    /** The id of the named fixture entity. */
     protected function uuid(string $name): string
     {
         return (string) self::$entities[$name]->getID();
     }
 
     /**
-     * @return list<string>
+     * The ids of the named fixtures, in the order named.
+     *
+     * @return list<string> The ids, in the order the names were given.
      */
     protected function names(string ...$names): array
     {
@@ -247,10 +263,11 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
     }
 
     /**
-     * @param list<mixed> $results
+     * @param list<mixed> $results What a find returned.
      *
-     * @return list<string>
+     * @return list<string> The id of each result, in order.
      */
+    /** The id of each entity in the results, or a note naming the type of a result that is not an entity. */
     protected function uuids(array $results): array
     {
         return array_map(
@@ -259,30 +276,35 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
         );
     }
 
+    /** Signs no one in. */
     protected function asAnonymous(): void
     {
         $this->swapUser(false);
         $this->assertFalse(Idno::site()->session()->isLoggedIn());
     }
 
+    /** Signs in the regular test user, who owns the fixtures and is not an administrator. */
     protected function asOwner(): void
     {
         $this->swapUser($this->user());
         $this->assertFalse(Idno::site()->session()->isAdmin());
     }
 
+    /** Signs in the member who owns nothing here and reads access group G. */
     protected function asOther(): void
     {
         $this->swapUser(self::$other);
         $this->assertFalse(Idno::site()->session()->isAdmin());
     }
 
+    /** Signs in the administrator. */
     protected function asAdmin(): void
     {
         $this->swapUser($this->admin());
         $this->assertTrue(Idno::site()->session()->isAdmin());
     }
 
+    /** Makes the site's database ignore access checks. */
     protected function ignoringAccess(): void
     {
         Idno::site()->db()->setIgnoreAccess(true);
@@ -479,7 +501,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
     }
 
     /**
-     * @return array<string, array{array<string, mixed>}>
+     * @return array<string, array{array<string, mixed>}> A condition that excludes nothing, for each case.
      */
     public static function emptyConditions(): array
     {
@@ -495,7 +517,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
      *
      * @dataProvider emptyConditions
      *
-     * @param array<string, mixed> $condition
+     * @param array<string, mixed> $condition The caller's condition on `access`.
      */
     public function testAnEmptyCallerAccessCondition(array $condition): void
     {
@@ -512,7 +534,7 @@ abstract class EntityQueryContract extends \Tests\IdnoTestCase
      *
      * @dataProvider emptyConditions
      *
-     * @param array<string, mixed> $condition
+     * @param array<string, mixed> $condition The caller's condition on `entity_subtype`.
      */
     public function testAnEmptyCallerTypeCondition(array $condition): void
     {

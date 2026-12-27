@@ -9,12 +9,19 @@ use Idno\Http\Page\HttpDate;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 
+/**
+ * When a request that asks for the page only if it changed (If-Modified-Since) is answered as not modified: the date, an unparseable date, If-None-Match and the request method.
+ */
 final class ConditionalRequestTest extends TestCase
 {
     private const CHANGE = 1700000000;
 
     /**
-     * @param array<string, string> $headers
+     * A request for a page with the headers set.
+     *
+     * @param array<string, string> $headers The request headers, by name.
+     * @param string $method The request method.
+     * @return Request The request.
      */
     private function request(array $headers, string $method = 'GET'): Request
     {
@@ -26,6 +33,13 @@ final class ConditionalRequestTest extends TestCase
         return $request;
     }
 
+    /**
+     * A request whose If-Modified-Since header holds the time.
+     *
+     * @param int $timestamp The Unix time the client says its copy is from.
+     * @param string $method The request method.
+     * @return Request The request.
+     */
     private function since(int $timestamp, string $method = 'GET'): Request
     {
         return $this->request(['If-Modified-Since' => HttpDate::format($timestamp)], $method);

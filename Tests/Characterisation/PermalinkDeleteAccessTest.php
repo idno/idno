@@ -24,6 +24,7 @@ final class PermalinkDeleteAccessTest extends PermalinkSiteCase
         return $found === true;
     }
 
+    /** Carol's API key, which a signed request as Carol is made with. */
     private function carolsKey(): string
     {
         $key = $this->runInSite('return \Idno\Entities\User::getByHandle(\'carol\')->getAPIkey();');

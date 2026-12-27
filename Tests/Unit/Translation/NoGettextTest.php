@@ -24,6 +24,8 @@ final class NoGettextTest extends TestCase
     private const DIRECTORIES = ['Idno', 'IdnoPlugins', 'ConsolePlugins', 'Themes', 'templates'];
 
     /**
+     * Finds the calls of the gettext functions in the source.
+     *
      * @return list<string> "file:line name" for each call of a gettext function in the source
      */
     public static function callsIn(string $source, string $file = 'source', ?array $functions = null): array
@@ -55,7 +57,9 @@ final class NoGettextTest extends TestCase
     }
 
     /**
-     * @param array<int, mixed> $tokens
+     * Finds the nearest token in a direction that is not whitespace or a comment.
+     *
+     * @param array<int, mixed> $tokens The tokens of the source, from `token_get_all()`.
      * @return array{int|string, string}|null the nearest token that is not whitespace or a comment
      */
     private static function neighbour(array $tokens, int $index, int $step): ?array
@@ -151,6 +155,8 @@ PHP;
     private const ALLOWED_STRINGS = [];
 
     /**
+     * Finds the string literals that name a gettext function, which could be called through them.
+     *
      * @return list<string> "file:line 'name'" for each string literal that is the name of a gettext function
      */
     public static function stringsNamingGettextIn(string $source, string $file = 'source'): array

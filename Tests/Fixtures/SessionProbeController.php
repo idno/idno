@@ -14,6 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class SessionProbeController
 {
+    /** Reports the PHP session module, save path and garbage collection settings this request runs with. */
     #[Route('/_test/session', name: 'idno_test_session')]
     public function __invoke(): JsonResponse
     {

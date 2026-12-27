@@ -10,6 +10,7 @@ namespace Tests\Characterisation;
  */
 final class BlockedAddressSignInTest extends SignInSiteCase
 {
+    /** Puts Bob's email address on the site's blocklist, or empties the blocklist again when $blocked is false. */
     private function blockBobs(bool $blocked): void
     {
         $code = '$c = \\Idno\\Core\\Idno::site()->config(); ' . ($blocked ? '$c->addBlockedEmail("bob@example.com");' : '$c->blocked_emails = [];') . ' $c->save(); return true;';

@@ -23,12 +23,18 @@ final class StaleSaveTest extends \Tests\IdnoTestCase
 
     private ?User $before = null;
 
+    /**
+     * Remembers the user who is logged on, to put back afterwards.
+     */
     protected function setUp(): void
     {
         $current = Idno::site()->session()->currentUser();
         $this->before = $current instanceof User ? $current : null;
     }
 
+    /**
+     * Deletes the posts and members the test made and logs the earlier user back on.
+     */
     protected function tearDown(): void
     {
         $this->swapUser($this->admin());
@@ -44,6 +50,11 @@ final class StaleSaveTest extends \Tests\IdnoTestCase
         $this->swapUser($this->before);
     }
 
+    /**
+     * Saves a new member with a random handle and keeps it for removal.
+     *
+     * @param bool $admin Whether the member is an administrator
+     */
     private function member(bool $admin = false): User
     {
         $user = new User();
@@ -58,6 +69,9 @@ final class StaleSaveTest extends \Tests\IdnoTestCase
         return $user;
     }
 
+    /**
+     * Reads a fresh copy of a member from storage.
+     */
     private function load(User $user): User
     {
         $copy = User::getByID((string) $user->getID());
@@ -108,6 +122,11 @@ final class StaleSaveTest extends \Tests\IdnoTestCase
         $this->assertFalse($this->load($member)->isBanned());
     }
 
+    /**
+     * Logs the owner on and saves a new status update by them, keeping it for removal.
+     *
+     * @param User $owner The member who writes the post
+     */
     private function post(User $owner): Status
     {
         $this->swapUser($owner);
@@ -119,6 +138,9 @@ final class StaleSaveTest extends \Tests\IdnoTestCase
         return $post;
     }
 
+    /**
+     * Reads a post from storage with access checks off, so a taken-down post is found too.
+     */
     private function storedPost(Entity $post): Entity
     {
         Idno::site()->db()->setIgnoreAccess(true);

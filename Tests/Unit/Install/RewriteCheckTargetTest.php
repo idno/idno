@@ -27,6 +27,9 @@ final class RewriteCheckTargetTest extends TestCase
 
     private string $root;
 
+    /**
+     * Takes the project's root as the place the configuration files are read from.
+     */
     protected function setUp(): void
     {
         $this->root = dirname(__DIR__, 3);

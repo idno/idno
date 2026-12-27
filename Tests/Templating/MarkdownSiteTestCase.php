@@ -15,13 +15,16 @@ abstract class MarkdownSiteTestCase extends RenderedSiteTestCase
     protected bool $compareGoldens = false;
 
     /**
-     * @param array<string, string> $headers
+     * Requests the path from the site.
+     *
+     * @param array<string, string> $headers The request headers to send.
      */
     protected function get(string $path, array $headers = []): SiteResponse
     {
         return $this->site()->request('GET', $path, $headers);
     }
 
+    /** Names the kind of a response from its Content-Type: `markdown`, `html`, or the lower-cased header itself. */
     protected function kind(SiteResponse $response): string
     {
         $type = strtolower((string) $response->header('Content-Type'));
@@ -33,6 +36,7 @@ abstract class MarkdownSiteTestCase extends RenderedSiteTestCase
         };
     }
 
+    /** Asserts that the response is a complete Markdown page: status 200, Markdown content type, `Vary: Accept` when it varies, no sniffing, a canonical link header and front matter. */
     protected function assertMarkdown(SiteResponse $response, string $canonical, bool $variesByAccept = true): void
     {
         $this->assertSame(200, $response->status, substr($response->body, 0, 300));
@@ -48,6 +52,8 @@ abstract class MarkdownSiteTestCase extends RenderedSiteTestCase
     }
 
     /**
+     * Splits a Markdown document into its front matter and its text, failing the test when there is no front matter.
+     *
      * @return array{array<string, mixed>, string} the front matter, read by a YAML parser, and the Markdown after it
      */
     protected function parse(string $document): array
@@ -60,6 +66,8 @@ abstract class MarkdownSiteTestCase extends RenderedSiteTestCase
     }
 
     /**
+     * Finds the links and pictures in a Markdown text.
+     *
      * @return list<string> the addresses of the Markdown links and pictures of a document
      */
     protected function addresses(string $markdown): array

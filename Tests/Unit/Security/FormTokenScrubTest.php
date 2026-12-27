@@ -7,6 +7,7 @@ namespace Tests\Unit\Security;
 use Idno\Security\FormToken;
 use PHPUnit\Framework\TestCase;
 
+/** The variables of a page are scrubbed of the session's form token: a `csrf` key and any value that holds the token are removed, at any depth. */
 final class FormTokenScrubTest extends TestCase
 {
     private const TOKEN = 'ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12ab12';

@@ -12,6 +12,7 @@ use Psr\Log\LoggerInterface;
  */
 final class LoggerConsumer
 {
+    /** Takes the logger that autowiring provides and keeps it for the test to inspect. */
     public function __construct(public readonly LoggerInterface $logger)
     {
     }

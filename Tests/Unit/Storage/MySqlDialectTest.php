@@ -24,11 +24,14 @@ use PHPUnit\Framework\TestCase;
 final class MySqlDialectTest extends TestCase
 {
     /**
-     * @param class-string<DriverException> $class
+     * A driver exception built here with the MySQL error code, as DBAL's converter would class it, with no database.
+     *
+     * @param class-string<DriverException> $class The DBAL exception class to build, which the converter gives that code.
      */
     private static function error(int $code, string $class = DriverException::class, string $message = ''): DriverException
     {
         $driverError = new class ('SQLSTATE[HY000]: error ' . $code . ($message === '' ? '' : ' ' . $message), $code) extends \Exception implements DriverError {
+            /** The SQL state of the stand-in driver error: always `HY000`. */
             public function getSQLState(): ?string
             {
                 return 'HY000';

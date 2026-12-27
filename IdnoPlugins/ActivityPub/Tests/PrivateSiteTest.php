@@ -14,6 +14,7 @@ use Tests\Queue\AsyncSiteTestCase;
  */
 final class PrivateSiteTest extends AsyncSiteTestCase
 {
+    /** The environment variables the test site starts with: a walled garden (private site), except for the test that checks a public site. */
     protected function siteEnvironment(): array
     {
         // (read when the site starts, before the test body runs: the control test names itself)

@@ -21,6 +21,7 @@ abstract class ModerationSiteTestCase extends PrivateSiteTestCase
     /** @var array<string, string> handle => session cookie */
     private array $cookies = [];
 
+    /** Enables the Moderation plugin, gives the site a sender address and a mail transport that records, and forgets earlier sessions. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -39,6 +40,7 @@ abstract class ModerationSiteTestCase extends PrivateSiteTestCase
         return $this->idOf($handle);
     }
 
+    /** The record id of the member with the handle. */
     protected function idOf(string $handle): string
     {
         return (string) $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getID();');

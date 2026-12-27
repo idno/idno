@@ -22,54 +22,105 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         private const EDITED = 1700003600;
 
+        /** Builds a post with the given stored times and fixed answers for what the activity builder reads from it. */
         private function entity(?int $created, ?int $updated): Entity
         {
             $entity = new class () extends Entity {
+                /**
+                 * The type of object the post is drawn as.
+                 *
+                 * @return string The object type name.
+                 */
                 public function getActivityStreamsObjectType()
                 {
                     return 'note';
                 }
 
+                /**
+                 * The post's fixed public address.
+                 *
+                 * @return string Always the same address.
+                 */
                 public function getUUID()
                 {
                     return 'https://example.com/view/1';
                 }
 
+                /**
+                 * The post's fixed permalink.
+                 *
+                 * @return string Always the same address.
+                 */
                 public function getURL()
                 {
                     return 'https://example.com/2023/note';
                 }
 
+                /**
+                 * The post has no owner.
+                 *
+                 * @return null Always null.
+                 */
                 public function getOwner()
                 {
                     return null;
                 }
 
+                /**
+                 * The address of the author's actor.
+                 *
+                 * @return string Always the same actor address.
+                 */
                 public function getActivityPubActorID()
                 {
                     return 'https://example.com/actor/ada';
                 }
 
+                /**
+                 * The post's rendered content.
+                 *
+                 * @return string Always the same short paragraph.
+                 */
                 public function getFormattedContent()
                 {
                     return '<p>Hello</p>';
                 }
 
+                /**
+                 * The post is public.
+                 *
+                 * @return bool Always true.
+                 */
                 public function isPublic()
                 {
                     return true;
                 }
 
+                /**
+                 * The post has no hashtags.
+                 *
+                 * @return array Always empty.
+                 */
                 public function getHashTagObjects()
                 {
                     return [];
                 }
 
+                /**
+                 * The post has no attachments.
+                 *
+                 * @return array Always empty.
+                 */
                 public function getFormattedAttachments()
                 {
                     return [];
                 }
 
+                /**
+                 * The post is not a reply.
+                 *
+                 * @return bool Always false.
+                 */
                 public function isReply()
                 {
                     return false;
@@ -85,6 +136,13 @@ namespace IdnoPlugins\ActivityPub\Tests {
             return $entity;
         }
 
+        /**
+         * Formats a Unix time the way the activity builder writes times.
+         *
+         * @param int $time Unix time to format.
+         *
+         * @return string The time as RFC 3339 text.
+         */
         private function rfc3339(int $time): string
         {
             return date(\DateTime::RFC3339, $time);

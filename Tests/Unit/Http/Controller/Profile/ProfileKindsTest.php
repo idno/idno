@@ -16,7 +16,11 @@ use PHPUnit\Framework\TestCase;
  */
 final class ProfileKindsTest extends TestCase
 {
-    /** @param array<string, int> $counts posts the viewer may read, by the first class of a kind */
+    /**
+     * The profile's row of kinds, built over a stand-in for the site with the two kinds and the counts given.
+     *
+     * @param array<string, int> $counts posts the viewer may read, by the first class of a kind
+     */
     private function kinds(array $counts): ProfileKinds
     {
         $kinds = [
@@ -27,16 +31,19 @@ final class ProfileKindsTest extends TestCase
         };
 
         return new ProfileKinds($profiles, new class implements TemplateTranslation {
+            /** Always answers with the plural form. */
             public function plural(string $singular, string $plural, int $count, array $subs = []): string
             {
                 return $plural;
             }
 
+            /** Always answers `en_US`. */
             public function locale(): string
             {
                 return 'en_US';
             }
 
+            /** Gives the text back as it is. */
             public function translate(string $text, array $subs = []): string
             {
                 return $text;
@@ -44,6 +51,7 @@ final class ProfileKindsTest extends TestCase
         });
     }
 
+    /** A member made without running the constructor, so no site is needed. */
     private function user(): User
     {
         return (new \ReflectionClass(User::class))->newInstanceWithoutConstructor();
@@ -70,77 +78,97 @@ final class ProfileKindsTest extends TestCase
     }
 }
 
+/** A stand-in for the profile service's view of the site: the kinds and the post counts the test gives it, and nothing else. */
 abstract class ProfilesStub implements Profiles
 {
-    /** @param list<ProfileKind> $kinds @param array<string, int> $counts */
+    /**
+     * Keeps the kinds and the counts.
+     *
+     * @param list<ProfileKind> $kinds The kinds the stand-in offers.
+     * @param array<string, int> $counts The posts the viewer may read, by the first class of a kind.
+     */
     public function __construct(private array $kinds, private array $counts)
     {
     }
 
+    /** The kinds the test gave the stand-in. */
     public function kinds(): array
     {
         return $this->kinds;
     }
 
+    /** The number of posts the test set for the first class asked for, or zero. */
     public function countPosts(User $user, array $classes): int
     {
         return $this->counts[$classes[0]] ?? 0;
     }
 
+    /** A fixed profile address. */
     public function url(User $user): string
     {
         return 'https://example.com/profile/ada';
     }
 
+    /** Finds no account. */
     public function byHandle(string $handle): ?User
     {
         return null;
     }
 
+    /** Lists no types. */
     public function typesFor(?string $friendly): array
     {
         return [];
     }
 
+    /** Streams no posts. */
     public function stream(User $user, array $types, int $offset): array
     {
         return ['items' => [], 'count' => 0];
     }
 
+    /** An empty title. */
     public function title(User $user): string
     {
         return '';
     }
 
+    /** An empty site title. */
     public function siteTitle(): string
     {
         return '';
     }
 
+    /** Zero: no date. */
     public function updated(User $user): int
     {
         return 0;
     }
 
+    /** An empty handle. */
     public function handle(User $user): string
     {
         return '';
     }
 
+    /** Saves nothing. */
     public function saveFromInput(User $user): bool
     {
         return false;
     }
 
+    /** Does nothing. */
     public function releaseSession(): void
     {
     }
 
+    /** Never lets anyone edit. */
     public function canEdit(User $user): bool
     {
         return false;
     }
 
+    /** An empty referrer. */
     public function referrer(\Idno\Http\Page\PageContext $page): string
     {
         return '';

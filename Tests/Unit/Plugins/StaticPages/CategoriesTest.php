@@ -9,8 +9,17 @@ use IdnoPlugins\StaticPages\Service\CategoryPages;
 use IdnoPlugins\StaticPages\Service\Categories;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Renaming, deleting, adding and moving the categories of static pages: what is stored, which pages move with a rename, and the names that are
+ * refused.
+ */
 final class CategoriesTest extends TestCase
 {
+    /**
+     * Site settings that hold the static pages' categories (one per line) and a home page choice, counting how often they are saved.
+     *
+     * @param string $stored the stored list of categories, one per line
+     */
     private function settings(string $stored = "Docs\nAbout"): SiteSettings
     {
         return new class($stored) implements SiteSettings {
@@ -18,26 +27,31 @@ final class CategoriesTest extends TestCase
             public array $values;
             public int $saves = 0;
 
+            /** Starts the settings with the given categories and a home page choice. */
             public function __construct(string $stored)
             {
                 $this->values = ['staticPages' => ['categories' => $stored, 'homepage' => 'abc']];
             }
 
+            /** The value held for the key, or the default when there is none. */
             public function get(string $key, mixed $default = null): mixed
             {
                 return $this->values[$key] ?? $default;
             }
 
+            /** Holds the value for the key. */
             public function set(string $key, mixed $value): void
             {
                 $this->values[$key] = $value;
             }
 
+            /** Says no setting is overridden by the environment. */
             public function isOverridden(string $key): bool
             {
                 return false;
             }
 
+            /** Counts the save. */
             public function save(): void
             {
                 $this->saves++;
@@ -45,12 +59,14 @@ final class CategoriesTest extends TestCase
         };
     }
 
+    /** A stand-in for the pages of the categories that records every move of pages from one category to another. */
     private function pages(): CategoryPages
     {
         return new class implements CategoryPages {
             /** @var list<array{string, string}> */
             public array $moves = [];
 
+            /** Records the move. */
             public function move(string $from, string $to): void
             {
                 $this->moves[] = [$from, $to];
@@ -58,7 +74,12 @@ final class CategoriesTest extends TestCase
         };
     }
 
-    /** @return list<string> */
+    /**
+     * The categories held in the settings.
+     *
+     * @param SiteSettings $settings the settings to read
+     * @return list<string> the stored names, in order
+     */
     private static function stored(SiteSettings $settings): array
     {
         return explode("\n", (string) $settings->get('staticPages')['categories']);

@@ -17,17 +17,28 @@ final class PluginCommandsTest extends PrivateSiteTestCase
 
     private const HELLO = 'FixtureHello';
 
+    /**
+     * Has the site look for plugins in a temporary folder of this test.
+     *
+     * @return array<string, string> Environment variables for the site, by name.
+     */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_EXTERNAL_PLUGIN_PATH' => $this->externalPluginPath()];
     }
 
+    /**
+     * Starts the site and adds an administrator.
+     */
     protected function setUp(): void
     {
         parent::setUp();
         $this->addUser('owner', admin: true);
     }
 
+    /**
+     * Deletes the temporary plugins.
+     */
     protected function tearDown(): void
     {
         try {
@@ -40,7 +51,10 @@ final class PluginCommandsTest extends PrivateSiteTestCase
     /**
      * A command that extends `Command`, and one that is invokable.
      *
-     * @return array<string, string>
+     * @param string $plugin The plugin's name, used in its namespace.
+     * @param string $name The name of the command that extends `Command`.
+     * @param string $invoked The name of the invokable command.
+     * @return array<string, string> The file contents by path inside the plugin's folder.
      */
     private static function helloFiles(string $plugin = self::HELLO, string $name = 'fixture:hello', string $invoked = 'fixture:invoked'): array
     {
@@ -93,6 +107,9 @@ final class PluginCommandsTest extends PrivateSiteTestCase
         ];
     }
 
+    /**
+     * Turns a plugin on in the site.
+     */
     private function enable(string $plugin): void
     {
         $this->assertTrue($this->runInSite('return \Idno\Core\Idno::site()->plugins()->enable(' . $this->literal($plugin) . ');'));

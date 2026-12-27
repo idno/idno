@@ -16,7 +16,9 @@ use Tests\Support\PrivateSiteTestCase;
 final class RecordsOfClassesThatNoLongerExistTest extends PrivateSiteTestCase
 {
     /**
-     * @return array{bob: string, ids: array<string, string>}
+     * Creates an administrator, Bob with a published note and a draft, and records of removed feed reader classes.
+     *
+     * @return array{bob: string, ids: array<string, string>} Bob's UUID, and the id of each stored record by `collection.class`.
      */
     private function seed(): array
     {

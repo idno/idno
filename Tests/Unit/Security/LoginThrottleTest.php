@@ -12,8 +12,19 @@ use Symfony\Component\Cache\PruneableInterface;
 use Symfony\Component\Cache\Adapter\AdapterInterface;
 use Symfony\Component\Clock\MockClock;
 
+/**
+ * The login throttle: how many attempts it accepts in its window, when the window ends, what clears it, how its keys are made and when its
+ * pool is pruned.
+ */
 final class LoginThrottleTest extends TestCase
 {
+    /**
+     * A throttle over an in-memory pool.
+     *
+     * @param MockClock|null $clock The clock the pool forgets expired state by, or null for the real one.
+     * @param ArrayAdapter|null $pool Set to the pool the throttle was given.
+     * @return LoginThrottle The throttle.
+     */
     private function throttle(?MockClock $clock = null, ?ArrayAdapter &$pool = null): LoginThrottle
     {
         // The limiter reads the real clock for its counting; the pool's clock decides when a window's state is forgotten.
@@ -22,6 +33,13 @@ final class LoginThrottleTest extends TestCase
         return new LoginThrottle($pool, static fn (): int => 0);
     }
 
+    /**
+     * Makes the attempts against the key, one after the other.
+     *
+     * @param LoginThrottle $throttle The throttle.
+     * @param string $key The key attempts are counted under.
+     * @param int $times How many attempts to make.
+     */
     private function attempts(LoginThrottle $throttle, string $key, int $times): void
     {
         for ($i = 0; $i < $times; $i++) {
@@ -117,6 +135,11 @@ final class LoginThrottleTest extends TestCase
         $pool = new class () extends ArrayAdapter implements PruneableInterface {
             public int $pruned = 0;
 
+            /**
+             * Counts the calls and says it pruned.
+             *
+             * @return bool Always true.
+             */
             public function prune(): bool
             {
                 $this->pruned++;

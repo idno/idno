@@ -18,6 +18,9 @@ final class ContentTypeWebmentionsSynchronousTest extends PrivateSiteTestCase
     /** @var list<string> */
     private array $sinks = [];
 
+    /**
+     * Reads each sink's log, so the sinks the test used are cleared.
+     */
     protected function tearDown(): void
     {
         foreach ($this->sinks as $name) {
@@ -27,6 +30,8 @@ final class ContentTypeWebmentionsSynchronousTest extends PrivateSiteTestCase
     }
 
     /**
+     * The request that saves a post of each content type sends its webmention to the target at once.
+     *
      * @dataProvider contentTypes
      */
     public function testTheWebmentionIsSentDuringTheRequest(string $type): void

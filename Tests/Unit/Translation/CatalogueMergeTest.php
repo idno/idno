@@ -9,16 +9,24 @@ use Idno\Translation\PoEntry;
 use Idno\Translation\PoFile;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * How `build-lang` merges a regenerated template into a catalogue: translations and review marks are kept, new strings arrive empty, and strings the code no longer has are dropped.
+ */
 final class CatalogueMergeTest extends TestCase
 {
     private const TEMPLATE_HEADER = "msgid \"\"\nmsgstr \"\"\n\"Project-Id-Version: idno\\n\"\n\"POT-Creation-Date: 2026-01-01 00:00+0000\\n\"\n\"Content-Type: text/plain; charset=UTF-8\\n\"\n\n";
 
+    /** A template file made of the standard header and the given entries. */
     private function template(string $entries): PoFile
     {
         return PoFile::parse(self::TEMPLATE_HEADER . $entries);
     }
 
-    /** @return array<string, PoEntry> by msgid */
+    /**
+     * The entries of a catalogue file, keyed by their message text.
+     *
+     * @return array<string, PoEntry> by msgid
+     */
     private function byId(PoFile $file): array
     {
         $entries = [];

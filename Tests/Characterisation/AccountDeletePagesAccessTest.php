@@ -18,6 +18,7 @@ final class AccountDeletePagesAccessTest extends PermalinkSiteCase
 {
     use MailsAlerts;
 
+    /** Gives the site an address for the alert of a failure, so that a test of "nothing was mailed" can fail. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -34,7 +35,7 @@ final class AccountDeletePagesAccessTest extends PermalinkSiteCase
      * Every delete page that takes an id: the two above and each delete address a content type registered with the site (read from the route table, so a
      * content type added later is held to the same rule), as the address up to the id.
      *
-     * @return list<string>
+     * @return list<string> The delete addresses, each up to the id (for example `/delete/`).
      */
     private function routes(): array
     {
@@ -57,11 +58,13 @@ final class AccountDeletePagesAccessTest extends PermalinkSiteCase
         return array_values(array_unique([...self::OTHER_ROUTES, ...$registered]));
     }
 
+    /** Whether the site still stores an entity with this id. */
     private function stored(string $id): bool
     {
         return $this->runInSite('return \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById(\'entities\', ' . $this->literal($id) . ') !== null;') === true;
     }
 
+    /** The API key of the member with this handle. */
     private function keyOf(string $handle): string
     {
         $key = $this->runInSite('return \Idno\Entities\User::getByHandle(' . $this->literal($handle) . ')->getAPIkey();');

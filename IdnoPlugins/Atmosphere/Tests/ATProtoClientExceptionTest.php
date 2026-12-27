@@ -16,12 +16,18 @@ namespace IdnoPlugins\Atmosphere\Tests {
         /// The site's debug setting, to restore after each test
         private $debug;
 
+        /**
+         * Turns debug off so exceptions carry the messages a visitor would see, remembering the setting.
+         */
         protected function setUp(): void
         {
             $this->debug = \Idno\Core\Idno::site()->config()->debug;
             \Idno\Core\Idno::site()->config()->debug = false;
         }
 
+        /**
+         * Puts the debug setting back.
+         */
         protected function tearDown(): void
         {
             \Idno\Core\Idno::site()->config()->debug = $this->debug;

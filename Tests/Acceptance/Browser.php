@@ -19,17 +19,21 @@ final class Browser
 {
     use LogsIn;
 
+    /** A browser for the given test site. */
     public function __construct(private readonly SiteClient $site)
     {
     }
 
+    /** The client the shared login helpers send their requests through. */
     protected function site(): SiteClient
     {
         return $this->site;
     }
 
     /**
-     * @param array<string, string> $headers
+     * Fetches a page with GET, as the person whose cookie it is, or as a visitor with no cookie.
+     *
+     * @param array<string, string> $headers extra request headers, added to the cookie header
      */
     public function get(string $path, ?string $cookie = null, array $headers = []): SiteResponse
     {
@@ -40,7 +44,7 @@ final class Browser
      * Posts the signed form of the page at $path (the form whose action ends with $action) with $fields, as the
      * person whose cookie it is; a visitor's cookie is the one the page started.
      *
-     * @param array<string, string> $fields
+     * @param array<string, string> $fields form fields to send, added to the signed-form token fields (these win on the same name)
      */
     public function submit(string $path, string $action, array $fields, ?string $cookie): SiteResponse
     {
@@ -54,8 +58,8 @@ final class Browser
     /**
      * As submit(), with a file: a multipart body with the fields and one file part.
      *
-     * @param array<string, string>                                         $fields
-     * @param array{field: string, name: string, type: string, bytes: string} $file
+     * @param array<string, string>                                         $fields form fields sent with the file
+     * @param array{field: string, name: string, type: string, bytes: string} $file the file part: the form field it goes in, its file name, its MIME type and its content
      */
     public function upload(string $path, string $action, array $fields, array $file, string $cookie): SiteResponse
     {
@@ -110,6 +114,7 @@ final class Browser
         return self::sessionCookie($response);
     }
 
+    /** The session cookie a response sets as `name=value`, or the default when it sets none. */
     public static function cookieOr(SiteResponse $response, ?string $default): ?string
     {
         return self::sessionCookieOrNull($response) ?? $default;
@@ -118,7 +123,7 @@ final class Browser
     /**
      * The signed-form token fields of the form in $html whose action ends with $action.
      *
-     * @return array<string, string>
+     * @return array<string, string> the token field names and values to send with the form
      */
     public static function token(string $html, string $action): array
     {

@@ -21,6 +21,11 @@ namespace Tests\Core {
         /**
          * What a new PHP process, which has loaded nothing but the autoloader, prints for a line of code. The code reads
          * the class names it is given as $argv[2] and $argv[3].
+         *
+         * @param string $code   the PHP code to run
+         * @param string $first  the name passed to the code as $argv[2]
+         * @param string $second the name passed to the code as $argv[3]
+         * @return string what the code printed, trimmed
          */
         private function inNewProcess($code, $first, $second = '')
         {

@@ -57,11 +57,13 @@ final class HomepageTypesPluginTest extends PrivateSiteTestCase
         return urlencode(strtolower(str_replace(' ', '', $found[1])));
     }
 
+    /** Stores the given content-type slugs as the site's default feed content. */
     private function storeChoice(string ...$slugs): void
     {
         $this->runInSite('$config = \Idno\Core\Idno::site()->config(); $config->default_feed_content = json_decode(' . $this->literal(json_encode($slugs, JSON_THROW_ON_ERROR)) . ', true); $config->save(); return true;');
     }
 
+    /** Registers the administrator "ada" and a second member, and turns the HomepageTypes plugin on. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -70,6 +72,7 @@ final class HomepageTypesPluginTest extends PrivateSiteTestCase
         $this->assertTrue($this->post('/admin/plugins/', ['plugin' => 'HomepageTypes', 'plugin_action' => 'install'])->json()['status'] ?? false, 'the plugin is enabled');
     }
 
+    /** The form token of a signed-in person's account settings page. */
     private function token(string $cookie): string
     {
         $page = $this->site()->request('GET', '/account/settings/', ['Cookie' => $cookie]);
@@ -77,7 +80,13 @@ final class HomepageTypesPluginTest extends PrivateSiteTestCase
         return self::formToken($page->body, '/account/settings/')['__bTk'] ?? '';
     }
 
-    /** @param array<string, mixed> $fields */
+    /**
+     * Posts to a page of the site.
+     *
+     * @param array<string, mixed> $fields form fields to send, added to the form token
+     * @param string|null          $cookie session cookie of the person posting; the administrator's when null
+     * @param bool                 $withToken whether to add the cookie's form token (false sends the post without one)
+     */
     private function post(string $path, array $fields, ?string $cookie = null, bool $withToken = true): SiteResponse
     {
         $cookie ??= $this->admin;

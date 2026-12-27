@@ -13,10 +13,17 @@ use Idno\Translation\SheetCsv;
 use Idno\Translation\SiteLanguages;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * The sheet a translation reviewer corrects: what its rows say, which corrections are applied to the catalogues, and which are refused (a changed
+ * English, a lost placeholder, a control character, a file that is not a sheet or is for another language).
+ */
 final class ReviewSheetTest extends TestCase
 {
     private string $root;
 
+    /**
+     * Writes a small tree of source and German catalogues, a plugin's catalogue and an email template, in a temporary directory.
+     */
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/idno-sheet-' . bin2hex(random_bytes(6));
@@ -48,6 +55,9 @@ final class ReviewSheetTest extends TestCase
         . "msgid \"Cancel\"\nmsgstr \"Abbruch\"\n");
     }
 
+    /**
+     * Removes the temporary directory.
+     */
     protected function tearDown(): void
     {
         $remove = static function (string $path) use (&$remove): void {
@@ -74,12 +84,23 @@ final class ReviewSheetTest extends TestCase
         ];
     }
 
+    /**
+     * The review sheet service, over the catalogue check.
+     *
+     * @return ReviewSheet The service.
+     */
     private function sheet(): ReviewSheet
     {
         return new ReviewSheet(new CatalogueCheck());
     }
 
     /** @return list<list<string>> */
+    /**
+     * Reads a sheet's CSV into rows.
+     *
+     * @param string $csv The CSV text of a sheet.
+     * @return list<list<string>> The rows, the header row first.
+     */
     private function rows(string $csv): array
     {
         return SheetCsv::read($csv);
@@ -112,6 +133,14 @@ final class ReviewSheetTest extends TestCase
         return SheetCsv::write($rows);
     }
 
+    /**
+     * The translation a catalogue holds for a message.
+     *
+     * @param string $file The catalogue's path, relative to the temporary directory.
+     * @param string $msgid The English text of the message.
+     * @param int $form The plural form to read; 0 for the singular.
+     * @return string|null The translation, or null when the catalogue has none for it.
+     */
     private function translation(string $file, string $msgid, int $form = 0): ?string
     {
         foreach (PoFile::parse((string) file_get_contents($this->root . '/' . $file))->entries as $entry) {

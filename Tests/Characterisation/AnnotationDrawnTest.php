@@ -41,11 +41,24 @@ final class AnnotationDrawnTest extends PrivateSiteTestCase
         PHP));
     }
 
+    /**
+     * Logs the member in with the tests' common password.
+     *
+     * @param string $handle The member's handle.
+     * @return string The cookie header of the session.
+     */
     private function cookieOf(string $handle): string
     {
         return $this->loginCookie($handle, 'correct-horse-battery-9');
     }
 
+    /**
+     * Asks the site for the form token of a session.
+     *
+     * @param HttpSiteClient $client The client to ask through.
+     * @param string $cookie The cookie header of the session the token belongs to.
+     * @return string The form token.
+     */
     private function tokenFor(HttpSiteClient $client, string $cookie): string
     {
         $answer = $client->request('GET', '/service/security/csrftoken/', ['Cookie' => $cookie, 'X-Requested-With' => 'XMLHttpRequest']);

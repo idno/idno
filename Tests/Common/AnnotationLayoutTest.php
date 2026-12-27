@@ -14,6 +14,7 @@ use IdnoPlugins\Status\Status;
  */
 final class AnnotationLayoutTest extends \Tests\IdnoTestCase
 {
+    /** A status dated 2026-03-14 with the slug `a-note`, whose address is `/2026/a-note`. */
     private function post(): Status
     {
         $post = new Status();
@@ -24,6 +25,7 @@ final class AnnotationLayoutTest extends \Tests\IdnoTestCase
         return $post;
     }
 
+    /** The site's address, which an annotation's address starts with. */
     private function base(): string
     {
         return Idno::site()->config()->getURL();
@@ -47,6 +49,8 @@ final class AnnotationLayoutTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * The post gives back the address an annotation's stored address has under the post's current layout.
+     *
      * @dataProvider addresses
      */
     public function testAnAnnotationsOwnAddressIsTheOneThePostHasNow(string $stored, string $now): void

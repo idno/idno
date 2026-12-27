@@ -16,6 +16,7 @@ final class UploadedFilesTest extends PrivateSiteTestCase
 
     private string $cookie = '';
 
+    /** Registers the member who uploads, and keeps their session cookie. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -23,10 +24,12 @@ final class UploadedFilesTest extends PrivateSiteTestCase
     }
 
     /**
-     * @param array<string, string> $fields
-     * @param array<string, array{name: string, type: string, content: string}> $files
+     * Builds a multipart/form-data body.
      *
-     * @return array{array<string, string>, string}
+     * @param array<string, string> $fields the plain form fields, by name
+     * @param array<string, array{name: string, type: string, content: string}> $files the uploaded files by form field name, each with its file name, media type and bytes
+     *
+     * @return array{array<string, string>, string} the Content-Type header (with the boundary) and the body
      */
     private static function multipart(array $fields, array $files): array
     {
@@ -41,14 +44,17 @@ final class UploadedFilesTest extends PrivateSiteTestCase
         return [['Content-Type' => 'multipart/form-data; boundary=' . self::BOUNDARY], $body . '--' . self::BOUNDARY . "--\r\n"];
     }
 
+    /** The bytes of a valid one-pixel PNG picture. */
     private static function png(): string
     {
         return (string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', true);
     }
 
     /**
-     * @param array<string, string> $fields
-     * @param array<string, array{name: string, type: string, content: string}> $files
+     * Posts a multipart form to the path as the member, with the session's form token added.
+     *
+     * @param array<string, string> $fields the plain form fields, by name
+     * @param array<string, array{name: string, type: string, content: string}> $files the uploaded files by form field name, each with its file name, media type and bytes
      */
     private function post(string $path, array $fields, array $files): SiteResponse
     {
@@ -61,6 +67,7 @@ final class UploadedFilesTest extends PrivateSiteTestCase
         return $this->site()->request('POST', $path, ['Cookie' => $this->cookie] + $headers, $body);
     }
 
+    /** The body of the home page as the member sees it. */
     private function homePage(): string
     {
         return $this->site()->request('GET', '/', ['Cookie' => $this->cookie])->body;

@@ -7,6 +7,10 @@ namespace Tests\Unit\Upgrade;
 use Idno\Upgrade\References\EmptiedAttachments;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * Finding the photo posts of 1.x whose picture was lost, and the file that was the picture: the one the post's process made just before its
+ * first thumbnail.
+ */
 final class EmptiedAttachmentsTest extends TestCase
 {
     private const PHOTO = 'IdnoPlugins\Photo\Photo';
@@ -18,7 +22,9 @@ final class EmptiedAttachmentsTest extends TestCase
     private const POST = '580623e2bed7de835208c64c';
 
     /**
-     * @return array<string, mixed>
+     * A photo post as 1.x left it when its picture was lost: one empty attachment and the thumbnails' ids.
+     *
+     * @return array<string, mixed> the stored record
      */
     private function emptiedPost(): array
     {

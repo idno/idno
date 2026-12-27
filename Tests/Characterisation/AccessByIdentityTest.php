@@ -16,7 +16,7 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
     /**
      * A member's post, made by site code with the member signed in (for a group, in a group of the member's with another member in it), and its address.
      *
-     * @return array{path: string, id: string}
+     * @return array{path: string, id: string} the post's address path and record id
      */
     private function postFor(string $owner, string $access, string $body, ?string $member = null): array
     {
@@ -98,7 +98,7 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
      * writes them yet), in a group of the owner's with another member in it whose lists hold ids too. A file stored for it, and an optional state
      * ('draft' or a closed owner).
      *
-     * @return array{path: string, id: string, file: string, owner: string, access: string}
+     * @return array{path: string, id: string, file: string, owner: string, access: string} the post's address path, record id, stored file, owner and access
      */
     private function postByIds(string $owner, string $member, string $body, string $state = ''): array
     {
@@ -260,7 +260,11 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         $this->assertSame([true, 0], $left, 'the account is gone and so is the post it owned by record id');
     }
 
-    /** @return string the record id of a group the owner made, with the member in it */
+    /**
+     * Makes a group of the owner's with the member in it.
+     *
+     * @return string the record id of a group the owner made, with the member in it
+     */
     private function groupOf(string $owner, string $member, string $title): string
     {
         return (string) $this->runInSite(<<<PHP
@@ -276,7 +280,11 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         PHP);
     }
 
-    /** @return string what is stored as the access of the post with the words */
+    /**
+     * Reads the access value stored for the post whose body is these words.
+     *
+     * @return string what is stored as the access of the post with the words
+     */
     private function storedAccessOf(string $words): string
     {
         return (string) $this->runInSite(<<<PHP
@@ -324,7 +332,11 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         }
     }
 
-    /** @return array<string, mixed> the stored record of the post with the words (read through the store, as written) */
+    /**
+     * Reads the stored record of the post whose body is these words, through the record store.
+     *
+     * @return array<string, mixed> the stored record of the post with the words (read through the store, as written)
+     */
     private function storedRecordOf(string $words): array
     {
         return (array) $this->runInSite(<<<PHP
@@ -457,7 +469,12 @@ final class AccessByIdentityTest extends PrivateSiteTestCase
         $this->assertSame(200, $this->site()->request('GET', $post['path'], ['Cookie' => $this->loginCookie('ada', self::PASSWORD)])->status, 'the member reads it');
     }
 
-    /** @return array{path: string, id: string, owner: string, group: string} a post of ada's, shared with a group bea is in, then stored as the test says (a stored value rewritten as it is saved: the site's own writers never leave one) */
+    /**
+     * Makes a post of ada's, shared with a group bea is in, then stores it as the test says (a stored value rewritten as it is saved: the site's own
+     * writers never leave one).
+     *
+     * @return array{path: string, id: string, owner: string, group: string} the post's address path and record id, and the record ids of its owner and group
+     */
     private function postStoredAs(string $owner, string $access, string $reads, string $words): array
     {
         return $this->runInSite(<<<PHP

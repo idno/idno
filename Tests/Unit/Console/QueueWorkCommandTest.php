@@ -62,12 +62,14 @@ final class QueueWorkCommandTest extends TestCase
     /** @var list<string> */
     private array $drainSends = [];
 
+    /** Opens an in-memory database and has the worker's memory reading say zero. */
     protected function setUp(): void
     {
         $this->connection = PrivateDatabase::sqliteMemory();
         $this->memoryUsage = static fn (): int => 0;
     }
 
+    /** Stores a queued event of the old kind (number n) in the database, complete or not. */
     private function legacyRecord(int $n, bool $complete = false): void
     {
         $id = sprintf('00000000-0000-4000-8000-%012d', $n);
@@ -78,21 +80,28 @@ final class QueueWorkCommandTest extends TestCase
         ]));
     }
 
+    /** The number of records the database stores. */
     private function pending(): int
     {
         return (int) $this->connection->fetchOne('select count(*) from idno_entities');
     }
 
     /**
-     * @param \Closure(): TransportInterface $transport
+     * Builds the worker command over the test's database, with a bus that records what it moves and a queue of the old kind.
+     *
+     * @param \Closure(): TransportInterface $transport Makes the transport the worker reads from.
+     * @param bool $signalOnFirstSend Whether to tell the worker to stop as soon as the first record has been moved.
+     * @param float $busyGiveUp Seconds the worker may wait on a busy queue before giving up.
      */
     private function command(\Closure $transport, bool $signalOnFirstSend = false, float $busyGiveUp = 30.0): QueueWorkCommand
     {
         $drainBus = new class($this, $signalOnFirstSend) implements MessageBusInterface {
+            /** Keeps the test to report to and whether to stop the worker at the first record moved. */
             public function __construct(private readonly QueueWorkCommandTest $test, private readonly bool $signal)
             {
             }
 
+            /** Reports the event moved to the test instead of queueing it. */
             public function dispatch(object $message, array $stamps = []): Envelope
             {
                 $this->test->sent($message->event, $this->signal);
@@ -103,50 +112,60 @@ final class QueueWorkCommandTest extends TestCase
         $store = PrivateDatabase::recordStore($this->connection, null, new AttributeTypeMap());
         if ($this->deleteFails) {
             $store = new class($store) implements RecordStore {
+                /** Wraps the real store. */
                 public function __construct(private readonly RecordStore $inner)
                 {
                 }
 
+                /** Passes the call to the real store. */
                 public function save(string $collection, array $record): string|false
                 {
                     return $this->inner->save($collection, $record);
                 }
 
+                /** Passes the call to the real store. */
                 public function findById(string $collection, string $id): ?array
                 {
                     return $this->inner->findById($collection, $id);
                 }
 
+                /** Passes the call to the real store. */
                 public function findByUuid(string $collection, string $uuid): ?array
                 {
                     return $this->inner->findByUuid($collection, $uuid);
                 }
 
+                /** Passes the call to the real store. */
                 public function findLatest(string $collection): ?array
                 {
                     return $this->inner->findLatest($collection);
                 }
 
+                /** Passes the call to the real store. */
                 public function find(string $collection, \Idno\Storage\Criteria $criteria, int $limit, int $offset): array
                 {
                     return $this->inner->find($collection, $criteria, $limit, $offset);
                 }
 
+                /** Passes the call to the real store. */
                 public function count(string $collection, \Idno\Storage\Criteria $criteria): int
                 {
                     return $this->inner->count($collection, $criteria);
                 }
 
+                /** Fails every delete, with a message that names a secret detail. */
                 public function delete(string $collection, string $id): bool
                 {
                     throw new \RuntimeException('the database refused: secret-detail');
                 }
 
+                /** Passes the call to the real store. */
                 public function claim(string $collection, string $id): bool
                 {
                     return $this->inner->claim($collection, $id);
                 }
 
+                /** Passes the call to the real store. */
                 public function deleteAll(string $collection): bool
                 {
                     return $this->inner->deleteAll($collection);
@@ -178,7 +197,11 @@ final class QueueWorkCommandTest extends TestCase
         );
     }
 
-    /** @internal for the bus above */
+    /**
+     * Records that the bus moved this event, and stops the worker when told to after the first one.
+     *
+     * @internal for the bus above
+     */
     public function sent(string $event, bool $signal): void
     {
         $this->drainSends[] = $event;
@@ -228,10 +251,12 @@ final class QueueWorkCommandTest extends TestCase
             $this->command?->handleSignal(\SIGTERM);
 
             return new class($reads) implements TransportInterface {
+                /** Counts the reads the transport is asked for. */
                 public function __construct(private int &$reads)
                 {
                 }
 
+                /** Counts the read and returns a message to handle. */
                 public function get(): iterable
                 {
                     ++$this->reads;
@@ -239,14 +264,17 @@ final class QueueWorkCommandTest extends TestCase
                     return [new Envelope(new QueuedEvent('idno', 'e', [], null))];
                 }
 
+                /** Does nothing: nothing is kept to acknowledge. */
                 public function ack(Envelope $envelope): void
                 {
                 }
 
+                /** Does nothing: nothing is kept to reject. */
                 public function reject(Envelope $envelope): void
                 {
                 }
 
+                /** Returns the envelope as given. */
                 public function send(Envelope $envelope): Envelope
                 {
                     return $envelope;
@@ -279,7 +307,7 @@ final class QueueWorkCommandTest extends TestCase
     }
 
     /**
-     * @return array<string, array{array<string, mixed>}>
+     * @return array<string, array{array<string, mixed>}> Boot configurations with no absolute `url`, each named for what is wrong.
      */
     public static function bootConfigurationsWithoutAUsableUrl(): array
     {
@@ -291,9 +319,11 @@ final class QueueWorkCommandTest extends TestCase
     }
 
     /**
+     * Checks that the worker will not start, and neither drains nor consumes, without an absolute url in its boot configuration.
+     *
      * @dataProvider bootConfigurationsWithoutAUsableUrl
      *
-     * @param array<string, mixed> $boot
+     * @param array<string, mixed> $boot The boot configuration to run the worker with.
      */
     public function testItRefusesToStartWithoutAnExplicitAbsoluteUrlBeforeDrainingOrConsuming(array $boot): void
     {
@@ -335,10 +365,12 @@ final class QueueWorkCommandTest extends TestCase
             return new class($limit, $onRead) implements TransportInterface {
                 private int $reads = 0;
 
+                /** Sets how many reads are allowed and what to call at each. */
                 public function __construct(private readonly int $limit, private readonly ?\Closure $onRead)
                 {
                 }
 
+                /** Returns no messages; fails the test when read more often than allowed. */
                 public function get(): iterable
                 {
                     if (++$this->reads > $this->limit) {
@@ -351,14 +383,17 @@ final class QueueWorkCommandTest extends TestCase
                     return [];
                 }
 
+                /** Does nothing: nothing is kept to acknowledge. */
                 public function ack(Envelope $envelope): void
                 {
                 }
 
+                /** Does nothing: nothing is kept to reject. */
                 public function reject(Envelope $envelope): void
                 {
                 }
 
+                /** Returns the envelope as given. */
                 public function send(Envelope $envelope): Envelope
                 {
                     return $envelope;
@@ -434,7 +469,7 @@ final class QueueWorkCommandTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string|false, int}>
+     * @return array<string, array{string|false, int}> Each `memory_limit` setting (false for none) and the limit in bytes the worker should take from it.
      */
     public static function memoryLimits(): array
     {
@@ -455,6 +490,8 @@ final class QueueWorkCommandTest extends TestCase
     }
 
     /**
+     * Checks the worker's memory limit against PHP's setting.
+     *
      * @dataProvider memoryLimits
      */
     public function testTheMemoryLimitFollowsPhpsAndNeverExceedsTheCeiling(string|false $ini, int $expected): void

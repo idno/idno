@@ -35,6 +35,7 @@ final class EntityRepositoryCriteriaTest extends TestCase
 
     private RecordingStore $store;
 
+    /** Fills an in-memory store with the seven records of the table above, behind a store that remembers the criteria it was last asked. */
     protected function setUp(): void
     {
         $this->store = new RecordingStore(new InMemoryRecordStore(new FixedRecordDefaults()));
@@ -60,13 +61,16 @@ final class EntityRepositoryCriteriaTest extends TestCase
         }
     }
 
+    /** How many records the viewer's access counts for the query. */
     private function countFor(FixedAccessContext $access, EntityQuery $query): int
     {
         return (new EntityRepository($this->store, $access))->count($query);
     }
 
     /**
-     * @return array<int|string, mixed>
+     * The criteria the store was last asked for, as the legacy query array.
+     *
+     * @return array<int|string, mixed> the criteria as a legacy query array
      */
     private function lastCriteria(): array
     {
@@ -75,21 +79,25 @@ final class EntityRepositoryCriteriaTest extends TestCase
         return $this->store->lastCriteria->toLegacyArray();
     }
 
+    /** A visitor who is not signed in. */
     private static function anonymous(): FixedAccessContext
     {
         return new FixedAccessContext();
     }
 
+    /** The owner of the records, who reads public, site-wide and their own. */
     private static function owner(): FixedAccessContext
     {
         return new FixedAccessContext('u-owner', false, ['PUBLIC', 'SITE', 'u-owner']);
     }
 
+    /** A member who reads public, site-wide, their own and the records of `group-1`. */
     private static function member(): FixedAccessContext
     {
         return new FixedAccessContext('u-member', false, ['PUBLIC', 'SITE', 'u-member', 'group-1']);
     }
 
+    /** An administrator. */
     private static function admin(): FixedAccessContext
     {
         return new FixedAccessContext('u-admin', true, ['PUBLIC', 'SITE', 'u-admin']);
@@ -200,7 +208,9 @@ final class EntityRepositoryCriteriaTest extends TestCase
     }
 
     /**
-     * @return array<string, array{array<string, mixed>}>
+     * Caller conditions that exclude nothing.
+     *
+     * @return array<string, array{array<string, mixed>}> each condition by what it is
      */
     public static function emptyConditions(): array
     {
@@ -215,7 +225,7 @@ final class EntityRepositoryCriteriaTest extends TestCase
      *
      * @dataProvider emptyConditions
      *
-     * @param array<string, mixed> $condition
+     * @param array<string, mixed> $condition A condition the caller gives that excludes nothing (such as a `$not` of an empty list).
      */
     public function testAnEmptyCallerAccessConditionKeepsTheReadGroups(array $condition): void
     {
@@ -228,7 +238,7 @@ final class EntityRepositoryCriteriaTest extends TestCase
      *
      * @dataProvider emptyConditions
      *
-     * @param array<string, mixed> $condition
+     * @param array<string, mixed> $condition A condition the caller gives that excludes nothing (such as a `$not` of an empty list).
      */
     public function testAnEmptyCallerTypeConditionKeepsTheTypes(array $condition): void
     {
@@ -258,6 +268,11 @@ final class EntityRepositoryCriteriaTest extends TestCase
             /** @var list<array{mixed, string}> */
             public array $records = [];
 
+            /**
+             * Keeps the level and message of each line logged.
+             *
+             * @param mixed $level The severity of the line (a PSR-3 level name).
+             */
             public function log($level, string|\Stringable $message, array $context = []): void
             {
                 $this->records[] = [$level, (string) $message];

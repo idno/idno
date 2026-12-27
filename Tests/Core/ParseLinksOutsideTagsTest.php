@@ -37,6 +37,12 @@ class ParseLinksOutsideTagsTest extends \Tests\IdnoTestCase
         return $found;
     }
 
+    /**
+     * Runs the mention, hashtag and link parsers over the HTML, one after the other, as a post's body goes through them.
+     *
+     * @param string $html The HTML to parse
+     * @return string The HTML after parsing
+     */
     private function parseAll(string $html): string
     {
         $t = Idno::site()->template();
@@ -44,6 +50,9 @@ class ParseLinksOutsideTagsTest extends \Tests\IdnoTestCase
         return $t->parseURLs($t->parseHashtags($t->parseUsers($html)));
     }
 
+    /**
+     * Markup where a link, hashtag or mention shows up inside a tag, an attribute, a script or a comment, each of which must be left as it is.
+     */
     public static function attributeProvider(): array
     {
         return [
@@ -67,7 +76,10 @@ class ParseLinksOutsideTagsTest extends \Tests\IdnoTestCase
     }
 
     /**
+     * Checks that parsing adds nothing inside tags, attributes, scripts and comments, and leaves the markup as it was.
+     *
      * @dataProvider attributeProvider
+     * @param string $html The HTML to parse
      */
     public function testNothingIsAddedInsideTags($html)
     {

@@ -18,7 +18,11 @@ use Symfony\Component\Routing\Attribute\Route;
 final class HomepageControllerTest extends TestCase
 {
     /**
-     * @return array{0: Route, 1: SitePage}
+     * The route and page attributes of one action of the home page controller.
+     *
+     * @param string $action The name of the controller's method.
+     *
+     * @return array{0: Route, 1: SitePage} The action's route and its site page attribute, as objects.
      */
     private static function declared(string $action): array
     {

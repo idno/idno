@@ -13,6 +13,7 @@ namespace Tests\Queue;
  */
 final class QueuedDeliveryBehindTlsTest extends AsyncSiteTestCase
 {
+    /** Makes the web server present every request as made over TLS. */
     protected function siteEnvironment(): array
     {
         return ['IDNO_TEST_SERVER_HTTPS' => '1'];

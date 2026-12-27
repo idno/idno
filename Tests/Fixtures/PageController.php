@@ -15,6 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class PageController
 {
+    /** Answers with a page that advertises the sink of this name for webmentions, and as its RSS feed when `feed=1` is asked. */
     #[Route('/_test/page/{name}', name: 'idno_test_page', requirements: ['name' => '[a-z0-9-]{1,40}'])]
     public function __invoke(Request $request, string $name): Response
     {

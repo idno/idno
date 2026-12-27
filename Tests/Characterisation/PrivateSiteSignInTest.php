@@ -13,6 +13,11 @@ final class PrivateSiteSignInTest extends SignInSiteCase
 {
     protected const SHARED_SITE = true;
 
+    /**
+     * Makes the site private (a walled garden).
+     *
+     * @return array<string, string> Environment variables for the site, by name.
+     */
     protected function siteEnvironment(): array
     {
         return ['IDNO_WALLED_GARDEN' => '1'];

@@ -28,6 +28,7 @@ namespace Tests\Characterisation {
             return htmlspecialchars($french, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         }
 
+        /** Requests the all-content page as a logged-in member, with the given Accept-Language header, or none when null. */
         private function page(?string $acceptLanguage): \Tests\Characterisation\SiteResponse
         {
             $this->cookie ??= $this->logIn($this->user()); // a site with a user serves its pages instead of the registration redirect

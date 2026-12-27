@@ -16,7 +16,9 @@ use PHPUnit\Framework\TestCase;
 final class TemplateLinkersTest extends TestCase
 {
     /**
-     * @return array<string, list<string>>
+     * Markup with addresses, hashtags and mentions in places that must never be linked.
+     *
+     * @return array<string, list<string>> per case: the HTML, which the linkers must give back unchanged
      */
     public static function inertHtml(): array
     {
@@ -42,6 +44,8 @@ final class TemplateLinkersTest extends TestCase
     }
 
     /**
+     * The three linkers, alone and together, leave the HTML exactly as it was.
+     *
      * @dataProvider inertHtml
      */
     public function testNothingInsideATagOrALinkOrAScriptIsLinked(string $html): void
@@ -100,7 +104,9 @@ final class TemplateLinkersTest extends TestCase
     }
 
     /**
-     * @return array<string, list<string>>
+     * Character references for the quote, the less-than, the greater-than, the ampersand, the apostrophe and the backtick, in each spelling.
+     *
+     * @return array<string, list<string>> per case: one character reference, keyed by itself
      */
     public static function structuralEntities(): array
     {
@@ -113,6 +119,8 @@ final class TemplateLinkersTest extends TestCase
     }
 
     /**
+     * The hashtag linker keeps the character reference as written beside a linked hashtag.
+     *
      * @dataProvider structuralEntities
      */
     public function testAnEntityForAMarkupCharacterIsNeverDecoded(string $entity): void
@@ -146,7 +154,7 @@ final class TemplateLinkersTest extends TestCase
     /**
      * Each element as `name[attribute=value,...]` (attributes by name), in document order, as an HTML5 parser reads the markup.
      *
-     * @return list<string>
+     * @return list<string> one entry per element, in document order
      */
     private static function shape(string $html): array
     {

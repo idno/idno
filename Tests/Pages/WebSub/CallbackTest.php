@@ -22,6 +22,8 @@ namespace Tests\Pages\WebSub {
         /**
          * Record whether the test user is waiting for a hub to verify a subscription to the
          * test admin's feed.
+         *
+         * @param bool $isPending True to wait for the hub to verify the subscription and record the admin's feed as its topic; false to clear both
          */
         private function setPendingSubscription($isPending)
         {
@@ -40,6 +42,8 @@ namespace Tests\Pages\WebSub {
 
         /**
          * Ask the callback to verify the subscription, as a hub (or a link in a browser) would.
+         *
+         * @return array<string, mixed> The result of the request, as `Webservice::get()` gives it: the response code, the header and the content
          */
         private function requestVerification()
         {
@@ -52,6 +56,11 @@ namespace Tests\Pages\WebSub {
 
         /**
          * The values of one header in a response.
+         *
+         * @param array<string, mixed> $result The result of a request, with the raw response headers under `header`
+         * @param string $name The header's name, in any letter case
+         *
+         * @return list<string> The value of each line that has the header; empty when it has none
          */
         private function headerValues($result, $name)
         {
@@ -60,6 +69,9 @@ namespace Tests\Pages\WebSub {
             return $matches[1];
         }
 
+        /**
+         * Ends the pending subscription of the test user.
+         */
         protected function tearDown(): void
         {
             $this->setPendingSubscription(false);

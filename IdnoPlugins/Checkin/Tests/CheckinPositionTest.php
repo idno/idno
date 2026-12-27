@@ -26,6 +26,7 @@ final class CheckinPositionTest extends PrivateSiteTestCase
         ];
     }
 
+    /** Posts the check-in form as the member with the cookie, with a fresh form token and the given fields added, and returns the answer. */
     private function post(string $cookie, array $fields): \Tests\Characterisation\SiteResponse
     {
         $form = $this->site()->request('GET', 'checkin/edit/', ['Cookie' => $cookie]);
@@ -34,11 +35,13 @@ final class CheckinPositionTest extends PrivateSiteTestCase
         return $this->site()->request('POST', 'checkin/edit/', ['Cookie' => $cookie], ['__bTk' => $m[1], 'publish_status' => 'published'] + $fields);
     }
 
+    /** The path (relative to the site) of the page the answer redirects to. */
     private function pathOf(\Tests\Characterisation\SiteResponse $answer): string
     {
         return ltrim(substr((string) $answer->header('Location'), strlen($this->baseUrl())), '/');
     }
 
+    /** How many check-ins the site holds. */
     private function stored(): int
     {
         return (int) $this->runInSite('return count(\IdnoPlugins\Checkin\Checkin::get([], [], 20) ?: []);');
@@ -46,7 +49,11 @@ final class CheckinPositionTest extends PrivateSiteTestCase
 
     // Catches: `51°30'N` (or one of the two numbers) being saved as the position, so the check-in has no map and no geo data though the member gave one
     /**
+     * A latitude and longitude that are not both numbers in range are refused with the form drawn again, and no check-in is stored.
+     *
      * @dataProvider positionsThatAreNotPositions
+     * @param string $latitude  The latitude as typed into the form.
+     * @param string $longitude The longitude as typed into the form.
      */
     public function testAPositionThatIsNotOneIsRefusedWithWhatWasTypedAndNothingIsStored(string $latitude, string $longitude): void
     {

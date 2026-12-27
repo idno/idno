@@ -14,6 +14,11 @@ final class StaticPageWebmentionTest extends PrivateSiteTestCase
 {
     private const SOURCES = 'http://93.184.216.34/';
 
+    /**
+     * Has the site fetch its webmention sources through the test stand-in address.
+     *
+     * @return array<string, string> Environment variables for the site, by name.
+     */
     protected function siteEnvironment(): array
     {
         return parent::siteEnvironment() + ['IDNO_TEST_REMOTE_STAND_IN' => '93.184.216.34:80'];
@@ -44,7 +49,11 @@ final class StaticPageWebmentionTest extends PrivateSiteTestCase
         return $address;
     }
 
-    /** @return array<mixed> the page's annotations as the record holds them */
+    /**
+     * Reads a static page's annotations from the stored record.
+     *
+     * @return array<mixed> the page's annotations as the record holds them
+     */
     private function annotationsOf(string $id): array
     {
         $stored = $this->runInSite('return \Idno\Core\Idno::container()->get(\Idno\Storage\RecordStore::class)->findById(\'entities\', ' . $this->literal($id) . ')[\'annotations\'] ?? [];');

@@ -17,12 +17,14 @@ final class PluginCodeCheckTest extends TestCase
 {
     private string $root = '';
 
+    /** Makes a scratch directory for the plugins. */
     protected function setUp(): void
     {
         $this->root = sys_get_temp_dir() . '/idno-codecheck-' . bin2hex(random_bytes(6));
         mkdir($this->root);
     }
 
+    /** Removes the scratch directory and everything in it. */
     protected function tearDown(): void
     {
         foreach (new \RecursiveIteratorIterator(
@@ -38,7 +40,7 @@ final class PluginCodeCheckTest extends TestCase
      * A plugin outside the checkout, with a name of its own (classes stay declared for the rest of the process), whose files are given as
      * path => code (`NAME` in the code is replaced by the plugin's name).
      *
-     * @param array<string, string> $files
+     * @param array<string, string> $files The plugin's files: path below the plugin folder => code.
      */
     private function plugin(array $files): InstalledPlugin
     {

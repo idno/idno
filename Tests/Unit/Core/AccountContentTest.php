@@ -15,7 +15,9 @@ use PHPUnit\Framework\TestCase;
 final class AccountContentTest extends TestCase
 {
     /**
-     * @param array<string, mixed> $record
+     * Whether a record goes with the account that owns it.
+     *
+     * @param array<string, mixed> $record The stored record, as its `entity_subtype` and other fields.
      */
     private static function deleted(array $record): bool
     {
@@ -61,10 +63,12 @@ final class AccountContentTest extends TestCase
     }
 }
 
+/** A class a test registers as site content that is kept when an account is deleted. */
 class AccountContentSiteFixture
 {
 }
 
+/** A class registered as site content by its subclass, to show that subclasses are kept too. */
 final class AccountContentSiteSubclassFixture extends AccountContentSiteFixture
 {
 }

@@ -26,6 +26,7 @@ final class WebserviceWireTest extends CharacterisationTestCase
     /** @var mixed */
     private $previousMaxDownload;
 
+    /** Sends the client's debug log to a temporary file and remembers the download limit the test may change. */
     protected function setUp(): void
     {
         parent::setUp();
@@ -35,6 +36,7 @@ final class WebserviceWireTest extends CharacterisationTestCase
         $this->previousMaxDownload = \Idno\Core\Idno::site()->config()->webservice_max_download;
     }
 
+    /** Puts back the download limit and the error log, and deletes the log and the temporary files the test made. */
     protected function tearDown(): void
     {
         \Idno\Core\Idno::site()->config()->webservice_max_download = $this->previousMaxDownload;
@@ -46,6 +48,7 @@ final class WebserviceWireTest extends CharacterisationTestCase
         parent::tearDown();
     }
 
+    /** The address on the test site of a path. */
     private function url(string $path): string
     {
         return $this->site()->baseUrl() . ltrim($path, '/');
@@ -54,8 +57,8 @@ final class WebserviceWireTest extends CharacterisationTestCase
     /**
      * What /_test/echo received, from a Webservice result.
      *
-     * @param array<string, mixed> $result
-     * @return array<string, mixed>
+     * @param array<string, mixed> $result the result of a Webservice request to the echo route
+     * @return array<string, mixed> the decoded JSON the route answered
      */
     private function echoed(array $result): array
     {
@@ -67,7 +70,9 @@ final class WebserviceWireTest extends CharacterisationTestCase
     }
 
     /**
-     * @param array<string, mixed> $echoed
+     * The request body the echo route reports, decoded from its base64 form.
+     *
+     * @param array<string, mixed> $echoed what the echo route reported, from echoed()
      */
     private function bodyOf(array $echoed): string
     {
@@ -75,7 +80,9 @@ final class WebserviceWireTest extends CharacterisationTestCase
     }
 
     /**
-     * @param array<string, mixed> $echoed
+     * The value of a request header as the echo route received it, or null when it did not receive that header.
+     *
+     * @param array<string, mixed> $echoed what the echo route reported, from echoed()
      */
     private function header(array $echoed, string $name): ?string
     {
@@ -96,6 +103,7 @@ final class WebserviceWireTest extends CharacterisationTestCase
         return '/_test/redirect/' . $status . '?to=' . rawurlencode($to);
     }
 
+    /** Writes the contents to a new temporary file, deleted in tearDown(), and returns its path. */
     private function tempFile(string $contents): string
     {
         $path = (string) tempnam(sys_get_temp_dir(), 'idno-wire-');
@@ -355,7 +363,7 @@ final class WebserviceWireTest extends CharacterisationTestCase
      * 301, 302 and 303 turn a POST into a GET with no body (and no content type or length), and a PUT
      * keeps its method and Content-Type but sends no body. 307 and 308 send the same method and body.
      *
-     * @return iterable<string, array{int}>
+     * @return iterable<string, array{int}> one case per redirect status, named by it, holding the status
      */
     public static function redirectStatuses(): iterable
     {
@@ -365,6 +373,8 @@ final class WebserviceWireTest extends CharacterisationTestCase
     }
 
     /**
+     * A POST that the server redirects with this status reaches the second address with the method and body that status calls for.
+     *
      * @dataProvider redirectStatuses
      */
     public function testAPostThatIsRedirected(int $status): void
