@@ -128,7 +128,7 @@ namespace Idno\Core {
          * Every registered account, keyed by service. Other code can add or remove accounts through
          * the `syndication/accounts/get` event.
          *
-         * @return array<string, array[]>
+         * @return array<string, array[]> Each service's name with its accounts; empty when none is registered
          */
         function getServiceAccountsByService()
         {
@@ -239,7 +239,7 @@ namespace Idno\Core {
          * Every registered account as a `service::username` string, the form the syndication
          * buttons send back.
          *
-         * @return string[]
+         * @return string[] One `service::username` string per account; empty when none is registered
          */
         function getServiceAccountStrings()
         {
@@ -259,7 +259,7 @@ namespace Idno\Core {
          * Every registered account as a `uid` (the `service::username` string) and a display `name`
          * such as "Ben on Mastodon", for building the choices on the posting form.
          *
-         * @return list<array{uid: string, name: string}>
+         * @return list<array{uid: string, name: string}> One entry per account; empty when none is registered
          */
         function getServiceAccountData()
         {
@@ -285,6 +285,7 @@ namespace Idno\Core {
          * registered. False for a service that was never registered.
          *
          * @param  string $service The name of the service
+         * @return bool True when the service's checker says the signed-in member has it enabled, false when it does not or the service was never registered
          */
         function has($service)
         {

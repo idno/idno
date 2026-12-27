@@ -18,6 +18,8 @@ namespace IdnoPlugins\Status {
 
         /**
          * The first few words of the text, followed by "..." when there is more, or "Status update" when the text is empty.
+         *
+         * @return string The first words of the text, or "Status update" when it is empty
          */
         function getTitle()
         {
@@ -31,6 +33,8 @@ namespace IdnoPlugins\Status {
 
         /**
          * The post as HTML for feeds and other sites: the text, with an empty `u-in-reply-to` link for each address it replies to or that those pages copy to.
+         *
+         * @return string The text with the empty reply links in front of it
          */
         function getDescription()
         {
@@ -52,6 +56,8 @@ namespace IdnoPlugins\Status {
 
         /**
          * A status update is a `note` in the activity stream.
+         *
+         * @return string Always `note`
          */
         function getActivityStreamsObjectType()
         {
@@ -60,6 +66,9 @@ namespace IdnoPlugins\Status {
 
         /**
          * A status update is written to the member's AT Protocol account as its text, with the addresses it replies to.
+         *
+         * @param array $source What the site writes for any post, which this adds the `status` values to
+         * @return array The values to write: `$source` with `kind`, `text` and `reply_to` set
          */
         function asAtProtoSource(array $source): ?array
         {
@@ -72,6 +81,8 @@ namespace IdnoPlugins\Status {
 
         /**
          * Marks the feed item as a status, or as a reply (with the addresses) when it has any.
+         *
+         * @return array<string, mixed> The feed metadata: `type` is `status`, or `reply` with `in-reply-to` set when the post replies to something
          */
         function getMetadataForFeed()
         {
@@ -90,6 +101,8 @@ namespace IdnoPlugins\Status {
          * when the text is empty. The addresses it replies to are kept only when they are http or https
          * ones, and the pages they name are asked where they are copied to. A public post is announced to
          * those pages by webmention.
+         *
+         * @return bool True when the post was saved or published; false when the text is empty or saving failed
          */
         function saveDataFromInput()
         {

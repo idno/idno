@@ -46,6 +46,8 @@ namespace IdnoPlugins\HomepageTypes {
 
         /**
          * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         *
+         * @return string The Lucide icon name
          */
         function getAdminIcon()
         {
@@ -58,7 +60,7 @@ namespace IdnoPlugins\HomepageTypes {
          * type, and is stored as the English slug the next time the form is saved.
          *
          * @param  mixed $stored the stored choice: a list of content type slugs, or anything else for no choice
-         * @return array<int, string>
+         * @return array<int, string> The content type class names the stored slugs name, without repeats; empty for no choice
          */
         static function chosenClasses($stored): array
         {

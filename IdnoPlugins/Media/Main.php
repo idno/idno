@@ -67,6 +67,8 @@ namespace IdnoPlugins\Media {
 
         /**
          * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         *
+         * @return string The icon name, `film`
          */
         function getAdminIcon()
         {

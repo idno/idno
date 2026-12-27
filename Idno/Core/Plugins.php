@@ -103,7 +103,7 @@ namespace Idno\Core {
          * The plugins the kernel left out (name => reason): none when the site runs without the kernel's container, or with one that
          * does not have the list.
          *
-         * @return array<string, string>
+         * @return array<string, string> The reason each left-out plugin was refused, by plugin name; empty when there is no list
          */
         private function brokenPlugins(): array
         {
@@ -154,6 +154,7 @@ namespace Idno\Core {
          * Whether a plugin is loaded, for `isset($plugins->Photo)`.
          *
          * @param  string $name The plugin's name.
+         * @return bool True when a plugin of that name is loaded
          */
         public function __isset($name)
         {
@@ -193,6 +194,7 @@ namespace Idno\Core {
          * Whether the plugin may be shown on the plugins page: false only when it is in the `hiddenplugins` setting.
          *
          * @param  string $plugin The plugin's name.
+         * @return bool True when the plugin may be listed; false when it is hidden
          */
         public function isVisible($plugin)
         {
@@ -242,6 +244,7 @@ namespace Idno\Core {
          * Whether the plugin may be loaded: not in `antiplugins`, unless it is also in `prerequisiteplugins` or `alwaysplugins`.
          *
          * @param  string $plugin The plugin's name.
+         * @return bool True when the plugin may be loaded; false when `antiplugins` bars it
          */
         public function isAllowed($plugin)
         {
@@ -355,6 +358,7 @@ namespace Idno\Core {
          * plugins the kernel discovers. A name that is not letters and digits starting with a letter is never a plugin.
          *
          * @param  string $plugin The plugin's name.
+         * @return bool True when the plugin is installed; false when it is not or the name is not a plugin name
          */
         public function exists($plugin)
         {

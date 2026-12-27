@@ -18,6 +18,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The event's name, or "Untitled" when it has none.
+         *
+         * @return string The title, or "Untitled"
          */
         function getTitle()
         {
@@ -27,6 +29,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The description of the event as HTML, or an empty string.
+         *
+         * @return string The body as sanitized HTML, or an empty string
          */
         function getDescription()
         {
@@ -36,6 +40,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The address of the event: an address set on it, its canonical one, or `/event/<id>/<title>` on this site.
+         *
+         * @return string The address of the event
          */
         function getURL()
         {
@@ -56,6 +62,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * An event is an `event` in the activity stream.
+         *
+         * @return string Always `event`
          */
         function getActivityStreamsObjectType()
         {
@@ -67,6 +75,9 @@ namespace IdnoPlugins\Event {
          * (`community.lexicon.calendar.event`), which calendar apps there read: its name, what it is about, its start and end, and its page. A
          * place that is a web address makes it a virtual event at that address; a place in words (the lexicon's address needs a country) is
          * written as a link to the event's page that is named by the place. An event with no name is not written.
+         *
+         * @param  array $source What the site writes for any post ('url' and 'created_at' are read)
+         * @return array|null The calendar event record to write, with the rest of $source; null for an event with no name
          */
         function asAtProtoSource(array $source): ?array
         {
@@ -107,6 +118,9 @@ namespace IdnoPlugins\Event {
 
         /**
          * An event goes to other servers as an Event with its name, its start and end, its place and its description.
+         *
+         * @param  array $object What the site sends for any post
+         * @return array|null The object, as an Event; never null
          */
         function asActivityPubObject(array $object): ?array
         {
@@ -130,6 +144,8 @@ namespace IdnoPlugins\Event {
         /**
          * When the event starts: the time its author typed, read in the event's time zone (the site's when the event has none
          * or names one that does not exist). Null when there is no time or it cannot be read.
+         *
+         * @return \DateTimeImmutable|null The start, or null
          */
         function startsAt(): ?\DateTimeImmutable
         {
@@ -138,6 +154,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * When the event ends, read as startsAt() reads the start.
+         *
+         * @return \DateTimeImmutable|null The end, or null when there is none or it cannot be read
          */
         function endsAt(): ?\DateTimeImmutable
         {
@@ -164,6 +182,8 @@ namespace IdnoPlugins\Event {
         /**
          * When the event ends for a calendar: its end, or an hour after its start when it has none (or one that is not after the start).
          * Null when the event has no start.
+         *
+         * @return \DateTimeImmutable|null The end, or null when the event has no start
          */
         function calendarEnd(): ?\DateTimeImmutable
         {
@@ -178,6 +198,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * What a calendar is told about the event besides its name, time and place: the summary, then the event's address.
+         *
+         * @return string The summary as plain text, then the address of the event
          */
         private function calendarDetails(): string
         {
@@ -190,7 +212,7 @@ namespace IdnoPlugins\Event {
          * The addresses that add the event to a calendar on the web, by service (`google`, `outlook`, `office365`, `yahoo`).
          * Empty when the event has no start.
          *
-         * @return array<string, string>
+         * @return array<string, string> The address that adds the event to each service's calendar, by service name; empty when the event has no start
          */
         function calendarLinks(): array
         {
@@ -217,6 +239,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The event as an iCalendar file (RFC 5545), for Apple Calendar and any other calendar that opens one. Null when the event has no start.
+         *
+         * @return string|null The iCalendar text, or null when the event has no start
          */
         function asICalendar(): ?string
         {
@@ -265,6 +289,9 @@ namespace IdnoPlugins\Event {
 
         /**
          * The RSVP a member has made to this event on this site, the newest when there are several; null for no member or no RSVP.
+         *
+         * @param  mixed $user The member whose RSVP is wanted; anything that is not a User gives null
+         * @return RSVP|null The member's newest RSVP, or null
          */
         function rsvpOf(mixed $user): ?RSVP
         {
@@ -279,6 +306,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * An event is an `h-event` in microformats.
+         *
+         * @return string Always `h-event`
          */
         function getMicroformats2ObjectType()
         {
@@ -291,6 +320,8 @@ namespace IdnoPlugins\Event {
          * Returns true when the event was saved or published, and false, with an error message for the
          * member, when there is no description. Whatever the member typed stays on the object, so the form
          * is drawn again with it. A public event is announced to the sites it links to by webmention.
+         *
+         * @return bool True when the event was saved or published; false when there is no description or the save failed
          */
         function saveDataFromInput()
         {

@@ -108,6 +108,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * @param \Closure(): LoggerInterface  $logger       the site's logger, fetched at first use
      * @param string|null                  $databaseName what getDatabase() returns (the `dbname` setting)
      * @param \Closure(): \Idno\Security\NativeSession $nativeSession the owner of PHP's session (the one Idno\Core\Session uses), fetched when the handler is installed
+     * @param LegacySqlMaintenance           $maintenance  the table maintenance the concierge's optimize() runs (its default needs no setup)
      */
     public function __construct(
         private readonly string $family,
@@ -202,6 +203,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * one session overwrite each other, so on SQLite this installs nothing and returns null:
      * Idno\Core\Session goes on to its `sessions_storage` step and then to PHP's file sessions, which
      * PHP locks.
+     *
+     * @return null Always null: nothing comes back, whether the handler was installed (MySQL) or not (SQLite)
      */
     function handleSession()
     {
@@ -216,6 +219,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * `idno_sessions` table, with the legacy backend's options and an advisory lock per session, on
      * the shared connection's PDO.
      *
+     * @return PdoSessionHandler The handler for the `idno_sessions` table
      * @throws \LogicException on an SQLite site, whose sessions are files (see handleSession())
      */
     public function sessionHandler(): PdoSessionHandler
@@ -249,6 +253,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
 
     /**
      * Returns the database name
+     *
+     * @return string|null The database name (the `dbname` setting), or null when none was given
      */
     function getDatabase()
     {
@@ -266,7 +272,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * the session handler (handleSession() builds it once, on the PDO of that moment; it is not
      * rebuilt).
      *
-     * @return \PDO
+     * @return \PDO The native PDO of the shared connection, as the connection holds it now
      */
     function getClient()
     {
@@ -338,6 +344,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
 
     /**
      * Whether the code that is running is inside atomically(): a write that meets a lock wait or a deadlock there is a DatabaseBusyException.
+     *
+     * @return bool True while an atomically() step is running, false otherwise
      */
     function inAtomicStep(): bool
     {
@@ -763,7 +771,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * The search array as Criteria, or null when it cannot be read: logged as one warning
      * naming the method and the query's shape.
      *
-     * @param array<int|string, mixed> $search
+     * @param string $method The name of the calling method, named in the warning
+     * @param array<int|string, mixed> $search The legacy search array to read
+     * @return Criteria|null The search as Criteria, or null when it could not be read
      */
     private function criteria(string $method, array $search): ?Criteria
     {
@@ -779,6 +789,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * The keys and operator names of a search array, without any value: a scalar is `_`, a list is
      * `[]` when empty and `[…]` otherwise; control characters are replaced and the text is bounded.
+     *
+     * @param array<int|string, mixed> $search The legacy search array to describe
+     * @return string The keys and operator names of the search without its values, bounded in length
      */
     public static function shape(array $search): string
     {
@@ -809,6 +822,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Logs a database error as the legacy backend did: its message (the PDOException's, where the
      * driver raised one).
+     *
+     * @param DbalException|\PDOException $e The database error to log
      */
     private function logError(DbalException|\PDOException $e): void
     {
@@ -818,6 +833,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * The PDOException the driver raised, which is what the legacy backend saw (and logged), or the
      * exception itself when there is none: DBAL wraps the driver's exception in its own.
+     *
+     * @param \Throwable $e The exception to look inside
+     * @return \Throwable The first PDOException in the exception's chain, or the exception itself when there is none
      */
     private static function driverException(\Throwable $e): \Throwable
     {
@@ -833,6 +851,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Whether a value can be an id or uuid. The legacy backend bound anything it was given; a value
      * that is neither a scalar nor null made the statement fail (false).
+     *
+     * @param mixed $value The value to check
+     * @return bool True when the value is a scalar or null, false for anything else
      */
     private static function isKey(mixed $value): bool
     {
@@ -842,7 +863,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * getObjects()'s $subtypes as EntityQuery types: empty is every type, a string is one type.
      *
-     * @return array<int|string, mixed>
+     * @param mixed $subtypes What the caller gave as the entity types: empty for every type, a string for one, or a list
+     * @return array<int|string, mixed> The types to query: an empty array for every type
      */
     private static function types(mixed $subtypes): array
     {
@@ -854,7 +876,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     }
 
     /**
-     * @return array<int|string, mixed>
+     * @param mixed $readGroups What the caller gave as the read groups: empty for none, one value, or a list
+     * @return array<int|string, mixed> The read groups to query: an empty array for none
      */
     private static function readGroups(mixed $readGroups): array
     {
@@ -867,6 +890,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
 
     /**
      * The connection string the legacy backend's error page showed in debug mode.
+     *
+     * @return string The PDO connection string for the configured database
      */
     private function connectionString(): string
     {

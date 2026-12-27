@@ -125,6 +125,8 @@ namespace Idno\Core {
          *
          * @param string $name  The setting's name.
          * @param mixed  $value The new value.
+         *
+         * @return mixed The value that was set.
          */
 
         function __set($name, $value)
@@ -465,6 +467,8 @@ namespace Idno\Core {
         /**
          * The site's address with the scheme of the current request: `https:` when the request is secure, `http:` when it is
          * not, so the pages never mix schemes.
+         *
+         * @return string The site's address with `http:` or `https:` as its scheme.
          */
         function getDisplayURL()
         {
@@ -501,6 +505,8 @@ namespace Idno\Core {
 
         /**
          * The folder uploads are written to (the `uploadpath` setting).
+         *
+         * @return string The upload folder's path.
          */
         function getUploadPath()
         {
@@ -509,6 +515,8 @@ namespace Idno\Core {
 
         /**
          * The folder Idno is installed in.
+         *
+         * @return string The installation folder's path.
          */
         function getPath()
         {
@@ -567,6 +575,8 @@ namespace Idno\Core {
          * The site's address without the scheme or the trailing slash: `example.com`.
          *
          * @param  bool $preceding_slashes True to keep the leading `//` instead (`//example.com`).
+         *
+         * @return string The address without its scheme and trailing slash (with a leading `//` when `$preceding_slashes` is true).
          */
         function getSchemelessURL($preceding_slashes = false)
         {
@@ -587,6 +597,8 @@ namespace Idno\Core {
         /**
          * The address that static files (scripts, styles, images) are served from: the `static_url` setting, or the site's own
          * address when there is none.
+         *
+         * @return string The address static files are served from.
          */
         function getStaticURL()
         {
@@ -675,6 +687,8 @@ namespace Idno\Core {
 
         /**
          * The name of the site, or the empty string when it has none.
+         *
+         * @return string The site's title; empty when none is set.
          */
         function getTitle()
         {
@@ -687,6 +701,8 @@ namespace Idno\Core {
 
         /**
          * The description of the site, or the empty string when it has none.
+         *
+         * @return string The site's description; empty when none is set.
          */
         function getDescription()
         {
@@ -877,6 +893,8 @@ namespace Idno\Core {
 
         /**
          * The site's host without a `www.`, for use in file paths and the like.
+         *
+         * @return string The host name with every `www.` removed.
          */
         function pathHost()
         {
@@ -886,6 +904,8 @@ namespace Idno\Core {
         /**
          * Whether the site's content is open to visitors who are not members. False for a site that is a walled garden
          * (the `walled_garden` setting).
+         *
+         * @return bool True when the site is open to visitors; false when it is a walled garden.
          */
         function isPublicSite()
         {
@@ -898,6 +918,8 @@ namespace Idno\Core {
 
         /**
          * Whether a member can connect several accounts of one syndication service (the `multi_syndication` setting).
+         *
+         * @return mixed The `multi_syndication` setting as stored, or false when it is not set.
          */
         function multipleSyndicationAccounts()
         {
@@ -910,6 +932,8 @@ namespace Idno\Core {
 
         /**
          * Can new users be added to the site? Yes unless a listener of `users/add/check` says no.
+         *
+         * @return mixed The event's answer: true unless a listener changed it.
          */
         function canAddUsers()
         {
@@ -922,6 +946,8 @@ namespace Idno\Core {
 
         /**
          * Can the site administrator make this site private? Yes unless a listener of `site/walledgarden/check` says no.
+         *
+         * @return mixed The event's answer: true unless a listener changed it.
          */
         function canMakeSitePrivate()
         {
@@ -935,6 +961,8 @@ namespace Idno\Core {
         /**
          * Whether the site has no configuration yet: neither a boot configuration nor stored settings were found. That
          * is what sends a visitor to the installer.
+         *
+         * @return bool True when the site is still on its default configuration; false when it has one.
          */
         function isDefaultConfig()
         {
@@ -976,6 +1004,8 @@ namespace Idno\Core {
          * The WebSub hub the site advertises (in the `Link` header, the head of every page, the feeds) and pings: the `hub` setting when it is a plain web
          * address (`UrlValidator::hubUrl()`), else ''. A value stored before the settings checked it is not used, and one warning a process says so
          * (it names the setting, never the value).
+         *
+         * @return string The hub's address, or the empty string when none is usable.
          */
         function getHub()
         {
@@ -999,6 +1029,8 @@ namespace Idno\Core {
 
         /**
          * How many posts a page lists: the `items_per_page` setting, from 1 to MAX_ITEMS_PER_PAGE (a setting that is no number above zero is the default, 10).
+         *
+         * @return int The number of posts per page, from 1 to MAX_ITEMS_PER_PAGE.
          */
         function getItemsPerPage()
         {

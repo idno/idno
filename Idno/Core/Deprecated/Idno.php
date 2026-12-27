@@ -18,6 +18,7 @@ namespace Idno\Core\Deprecated {
          * @param      string $pattern The pattern to match
          * @param      string $handler The name of the Page class that will serve this route
          * @param      bool   $public  If set to true, this page is always public, even on non-public sites
+         * @return     null Nothing: the routes service gives nothing back
          */
         function addPageHandler($pattern, $handler, $public = false)
         {
@@ -34,6 +35,7 @@ namespace Idno\Core\Deprecated {
          * @param      string $pattern The pattern to match
          * @param      string $handler The name of the Page class that will serve this route
          * @param      bool   $public  If set to true, this page is always public, even on non-public sites
+         * @return     null Nothing: the routes service gives nothing back
          */
         function hijackPageHandler($pattern, $handler, $public = false)
         {
@@ -47,6 +49,7 @@ namespace Idno\Core\Deprecated {
          *
          * @deprecated
          * @param      string $class The name of the page class, or of the site page, to leave open
+         * @return     null Nothing: the routes service gives nothing back
          */
         function addPublicPageHandler($class)
         {
@@ -126,6 +129,7 @@ namespace Idno\Core\Deprecated {
          * @param      callable $listener What to call when the event is triggered
          * @param      int      $priority Where the listener stands in the chain: the higher, the earlier
          * @deprecated
+         * @return     null Nothing: the events service gives nothing back
          */
         function addEventHook($event, $listener, $priority = 0)
         {

@@ -39,7 +39,7 @@ final class FileStream
      * fewer when the stream ends first, or a read returns nothing or fails: it never waits for bytes
      * that do not come.
      *
-     * @param resource                    $stream the stream, positioned at the byte at $start
+     * @param resource                    $stream the stream, positioned at the first byte to write
      * @param int                         $start  the position of the first byte to write, counted from 0
      * @param int                         $end    the position of the last byte to write
      * @param (callable(string): mixed)|null $write Called with each piece; null echoes it

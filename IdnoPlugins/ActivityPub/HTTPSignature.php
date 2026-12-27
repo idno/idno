@@ -251,6 +251,7 @@ class HTTPSignature
      *
      * @param string $header The Digest header value
      * @param string $body   Raw request body
+     * @return bool True when at least one SHA-256 or SHA-512 digest is listed and every one of those matches the body
      */
     public static function digestMatchesBody(string $header, string $body): bool
     {
@@ -303,7 +304,8 @@ class HTTPSignature
     /**
      * The headers of a request, by lower-case name, each as one string.
      *
-     * @return array<string, string>
+     * @param Request $request The request whose headers are read
+     * @return array<string, string> Each header's values joined with ", ", by lower-case header name
      */
     public static function headersOf(Request $request): array
     {

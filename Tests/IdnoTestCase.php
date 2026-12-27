@@ -14,7 +14,7 @@ namespace Tests {
         /**
          * Return a test user, creating it if necessary.
          *
-         * @return \Idno\Entities\User
+         * @return \Idno\Entities\User The regular member (handle `testuser`), kept for later calls
          */
         protected function &user()
         {
@@ -48,7 +48,7 @@ namespace Tests {
         /**
          * Return an admin test user, creating it if necessary.
          *
-         * @return \Idno\Entities\User
+         * @return \Idno\Entities\User The administrator (handle `testadmin`), kept for later calls
          */
         protected function &admin()
         {

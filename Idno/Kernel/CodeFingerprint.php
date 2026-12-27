@@ -58,6 +58,8 @@ final class CodeFingerprint
      *
      * @param string                $projectDir the project's root directory
      * @param list<InstalledPlugin> $plugins   the installed plugins, whose code counts too
+     *
+     * @return string The first 12 hex characters of a SHA-1 over the names, sizes and modification times of those files and the plugin names; it changes when any of them does
      */
     public static function compute(string $projectDir, array $plugins = []): string
     {
@@ -148,7 +150,9 @@ final class CodeFingerprint
      * The PHP files under $root, each as its path after $root (starting with a slash). A root that does not exist or cannot be
      * read gives none; a subdirectory that cannot be read is skipped.
      *
-     * @return list<string>
+     * @param string $root The directory to scan, without a trailing slash
+     *
+     * @return list<string> The paths of the PHP files, each after $root and starting with a slash
      */
     private static function phpFiles(string $root): array
     {

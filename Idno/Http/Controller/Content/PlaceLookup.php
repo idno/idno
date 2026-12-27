@@ -58,9 +58,11 @@ final class PlaceLookup
     private readonly \Closure $now;
 
     /**
-     * @param \Closure(): HttpClientInterface    $client gives the client that asks the server, when a lookup first needs it
-     * @param \Closure(): CacheItemPoolInterface $pool   gives the cache that keeps answers and the lookup limits
-     * @param \Closure(): LoggerInterface        $logger gives the logger
+     * @param Geocoding                          $geocoding The place lookup's settings (the addresses to ask) and the member who is asking
+     * @param \Closure(): HttpClientInterface    $client    gives the client that asks the server, when a lookup first needs it
+     * @param \Closure(): CacheItemPoolInterface $pool      gives the cache that keeps answers and the lookup limits
+     * @param \Closure(): LoggerInterface        $logger    gives the logger
+     * @param \Closure(): int|null               $now       gives the time in seconds; null uses the clock (a test passes its own)
      */
     public function __construct(
         private readonly Geocoding $geocoding,
@@ -80,7 +82,9 @@ final class PlaceLookup
      * The place at a position. `status` is `ok` (with `name` and `display_name`), `off` (no lookup is configured, or none can be made), `busy` (a lookup
      * was made a moment ago: try again) or `unavailable` (the server gave no place). The position must already be a valid latitude and longitude.
      *
-     * @return array{status: string, name?: string, display_name?: string}
+     * @param  float $latitude  The latitude in degrees, between -90 and 90
+     * @param  float $longitude The longitude in degrees, between -180 and 180
+     * @return array{status: string, name?: string, display_name?: string} The status, and the place's name and full name when it is `ok`
      */
     public function at(float $latitude, float $longitude): array
     {
@@ -100,7 +104,9 @@ final class PlaceLookup
      * `longitude`, `name` and `display_name`; or `off`, `busy` or `unavailable` as at() says. The text is trimmed, cut to `MAX_QUERY` characters and
      * kept under its normalised form (case and spaces folded), so the same words asked again ask no one.
      *
-     * @return array{status: string, latitude?: float, longitude?: float, name?: string, display_name?: string}
+     * @param  string $text The place as the member typed it
+     * @return array{status: string, latitude?: float, longitude?: float, name?: string, display_name?: string} The status, and the position and names of
+     *                                                                                                       the first result when it is `ok`
      */
     public function search(string $text): array
     {
@@ -120,9 +126,9 @@ final class PlaceLookup
     /**
      * What the pool keeps for a key, else (when this member and the site may ask someone) what `$ask` finds, which is then kept.
      *
-     * @param \Closure(): array<mixed> $ask finds the answer when none is kept
-     *
-     * @return array<mixed>
+     * @param  string                   $key The cache key the answer is kept under
+     * @param  \Closure(): array<mixed> $ask finds the answer when none is kept
+     * @return array<mixed> The kept or found answer, or a `busy` or `off` status when the member or the site may not ask now
      */
     private function kept(string $key, \Closure $ask): array
     {
@@ -161,6 +167,8 @@ final class PlaceLookup
     /**
      * The address to ask: the setting, or the public server's while it is not set; null when the lookup is off (the setting is empty) or the setting is not
      * a web address.
+     *
+     * @return string|null The address, or null when the lookup is off
      */
     private function endpoint(): ?string
     {
@@ -172,6 +180,8 @@ final class PlaceLookup
     /**
      * The address of the search: the `geocoder_search_url` setting when it is set, else the reverse address with its last part `reverse` made `search` (the
      * public server's and a Nominatim's own are laid out so), else none. An empty `geocoder_url` switches both off.
+     *
+     * @return string|null The address, or null when there is none
      */
     private function searchEndpoint(): ?string
     {
@@ -217,6 +227,9 @@ final class PlaceLookup
     /**
      * Takes the one place a second: false when another lookup was made less than a second ago, or when this site's cache cannot keep the count (the pool
      * answers a miss for what was just saved).
+     *
+     * @param  CacheItemPoolInterface $pool The cache holding the gate
+     * @return bool True when this caller has taken the place and may ask
      */
     private function mayAsk(CacheItemPoolInterface $pool): bool
     {
@@ -236,6 +249,10 @@ final class PlaceLookup
     /**
      * Counts a lookup that would reach another server against the member who asks: at most `PER_MEMBER_PER_MINUTE` in any minute, so one member cannot use
      * the whole site's rate or fill the cache. The count is the member's own item in the pool (the times of their last lookups).
+     *
+     * @param  CacheItemPoolInterface $pool  The cache holding the member's count
+     * @param  bool                   $spend True to count this lookup against the member, false only to check whether they are under the limit
+     * @return bool True when the member may make another lookup now
      */
     private function memberMayAsk(CacheItemPoolInterface $pool, bool $spend): bool
     {
@@ -263,7 +280,12 @@ final class PlaceLookup
     }
 
     /**
-     * @return array{status: string, name?: string, display_name?: string}
+     * The place at a position, asked of the server.
+     *
+     * @param  string $endpoint  The address to ask
+     * @param  float  $latitude  The latitude in degrees
+     * @param  float  $longitude The longitude in degrees
+     * @return array{status: string, name?: string, display_name?: string} `ok` with the place's names, or `unavailable` when the server gave no place
      */
     private function ask(string $endpoint, float $latitude, float $longitude): array
     {
@@ -306,7 +328,10 @@ final class PlaceLookup
     /**
      * The position of the first place the search found.
      *
-     * @return array{status: string, latitude?: float, longitude?: float, name?: string, display_name?: string}
+     * @param  string $endpoint The search address to ask
+     * @param  string $query    The words to search for
+     * @return array{status: string, latitude?: float, longitude?: float, name?: string, display_name?: string} `ok` with the position and names, or
+     *                                                                                                       `unavailable` when nothing usable was found
      */
     private function find(string $endpoint, string $query): array
     {
@@ -338,7 +363,13 @@ final class PlaceLookup
         return ['status' => 'ok', 'latitude' => $latitude, 'longitude' => $longitude, 'name' => $this->text($place['name'] ?? null), 'display_name' => $this->text($place['display_name'] ?? null)];
     }
 
-    /** A latitude or longitude another server sent: a finite number within the range, to six decimal places (about a tenth of a metre), else null. */
+    /**
+     * A latitude or longitude another server sent: a finite number within the range, to six decimal places (about a tenth of a metre), else null.
+     *
+     * @param  mixed $value The value the server sent
+     * @param  int   $limit The largest absolute value allowed (90 for a latitude, 180 for a longitude)
+     * @return float|null The number in degrees, or null when it is not a number in range
+     */
     private function degrees(mixed $value, int $limit): ?float
     {
         if (!(is_string($value) || is_int($value) || is_float($value)) || !is_numeric($value) || !is_finite((float) $value) || abs((float) $value) > $limit) {
@@ -349,9 +380,9 @@ final class PlaceLookup
     }
 
     /**
-     * @param array<mixed> $found a kept or fresh answer, which is checked before it is returned
-     *
-     * @return array{status: string, latitude?: float, longitude?: float, name?: string, display_name?: string}
+     * @param  array<mixed> $found a kept or fresh answer, which is checked before it is returned
+     * @return array{status: string, latitude?: float, longitude?: float, name?: string, display_name?: string} The answer with only the keys it may have and
+     *                                                                                                       their values cleaned; `unavailable` when it is not valid
      */
     private function answer(array $found): array
     {
@@ -375,7 +406,12 @@ final class PlaceLookup
         return ['status' => 'unavailable'];
     }
 
-    /** A value from another server as text: a string only, with control characters and text-direction overrides taken out, cut to a length. */
+    /**
+     * A value from another server as text: a string only, with control characters and text-direction overrides taken out, cut to a length.
+     *
+     * @param  mixed $value The value the server sent
+     * @return string The cleaned text, empty when the value is not a string
+     */
     private function text(mixed $value): string
     {
         if (!is_string($value)) {

@@ -228,7 +228,8 @@ namespace IdnoPlugins\IndiePub\Tests {
         /**
          * The headers of a signed API request for the address of the endpoint: the member's handle and the signature made with their API key.
          *
-         * @return string[]
+         * @param User $member The member who signs the request
+         * @return string[] The two header lines, as `Name: value`
          */
         private function signedHeaders(User $member)
         {
@@ -457,6 +458,9 @@ namespace IdnoPlugins\IndiePub\Tests {
 
         /**
          * The form token fields on a page
+         *
+         * @param string $page The HTML of the page
+         * @return array<string, string> The value of each form token field found, by field name
          */
         private function formFields($page)
         {

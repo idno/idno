@@ -37,6 +37,7 @@ namespace Idno\Core\Templating {
          *
          * @param  string $text  The text to take a snippet of; may contain tags
          * @param  int $words    Most words to keep
+         * @return string The first words of the text without tags, followed by ` ...` when the text was cut
          */
         function sampleText($text, $words = 32)
         {
@@ -58,6 +59,7 @@ namespace Idno\Core\Templating {
          * @param  string $text  The text to take a snippet of; may contain tags
          * @param  int    $chars Most characters to keep
          * @param  string $dots  What to add after a cut
+         * @return string The text without tags, cut to the character limit with $dots added; the whole text when it is short enough
          */
         function sampleTextChars($text, $chars = 250, $dots = '...')
         {

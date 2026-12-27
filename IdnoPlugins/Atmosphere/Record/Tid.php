@@ -43,6 +43,7 @@ final class Tid
      *
      * @param  int    $created  When the entity was made (seconds since the UNIX epoch)
      * @param  string $entityId The entity's id
+     * @return string The 13-character TID key for the entity's record
      */
     public static function forEntity(int $created, string $entityId): string
     {
@@ -53,6 +54,7 @@ final class Tid
 
     /**
      * @param  mixed $tid The value to test; anything that is not a string is not a TID
+     * @return bool True when the value is a well-formed TID, false when it is not
      */
     public static function isValid($tid): bool
     {
@@ -63,6 +65,7 @@ final class Tid
      * The microseconds a TID holds.
      *
      * @param  string $tid A valid TID
+     * @return int The TID's time in microseconds since the UNIX epoch
      */
     public static function microseconds(string $tid): int
     {

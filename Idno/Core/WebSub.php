@@ -47,6 +47,7 @@ namespace Idno\Core {
          *
          * @param  \Idno\Entities\User $subscriber The member who follows
          * @param  \Idno\Entities\User $following  The member who is followed
+         * @return string The callback address for that pair of members
          */
         static function callbackUrl($subscriber, $following)
         {

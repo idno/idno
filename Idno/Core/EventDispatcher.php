@@ -40,6 +40,7 @@ namespace Idno\Core {
          * The name an event has now: the name given, unless that event was renamed, in which case the new name.
          *
          * @param  string $event An event name, an earlier one or its current one
+         * @return string The current name of the event
          */
         static function currentName($event)
         {

@@ -46,7 +46,7 @@ namespace Idno\Core\Bonita {
          * Get the directories templates are looked for in, apart from the main Bonita path: the added ones, the last
          * added first, and core's directory last
          *
-         * @return string[]
+         * @return string[] The template directories, in the order they are searched
          */
         static function getAdditionalPaths()
         {
@@ -56,7 +56,7 @@ namespace Idno\Core\Bonita {
         /**
          * Gets all saved paths: the directories `getAdditionalPaths()` returns, then the main Bonita path (which is usually empty).
          *
-         * @return string[]
+         * @return string[] The template directories followed by the main Bonita path
          */
         static function getPaths()
         {

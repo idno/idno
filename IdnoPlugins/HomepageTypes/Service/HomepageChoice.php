@@ -16,7 +16,7 @@ final class HomepageChoice
      *
      * @param  mixed        $posted the field as the form sent it
      * @param  list<string> $known  the category slugs of the content types the site has
-     * @return list<string>
+     * @return list<string> The category slugs that were chosen, each once; empty when there is no valid choice
      */
     public static function kept(mixed $posted, array $known): array
     {

@@ -22,7 +22,10 @@ final class FlysystemFile extends \Idno\Files\File
     public ?int $lastModified = null;
 
     /**
-     * @param \Closure(): \Psr\Log\LoggerInterface $logger
+     * @param FileStore                            $store            The file store the bytes are read from and deleted in
+     * @param StoredFile                           $stored           The file's record: its id, metadata, size and last write time
+     * @param string                               $internalFilename The absolute path of the file on a local upload directory; '' on any other filesystem
+     * @param \Closure(): \Psr\Log\LoggerInterface $logger           Gives the logger that failures to read or delete are written to
      */
     public function __construct(
         private readonly FileStore $store,
@@ -43,6 +46,8 @@ final class FlysystemFile extends \Idno\Files\File
     /**
      * This file's contents as a string, or null when they cannot be read. The whole file is held in memory, so for a large file read
      * a stream with getResource() instead.
+     *
+     * @return string|null The file's bytes; null when they cannot be read
      */
     public function getBytes()
     {
@@ -58,6 +63,8 @@ final class FlysystemFile extends \Idno\Files\File
 
     /**
      * The size of the file in bytes.
+     *
+     * @return int The size in bytes, as the store recorded it
      */
     public function getSize()
     {
@@ -81,7 +88,7 @@ final class FlysystemFile extends \Idno\Files\File
     /**
      * A stream of the file's bytes, or false.
      *
-     * @return resource|false
+     * @return resource|false A readable stream of the file's bytes, which the caller closes; false when the store cannot read the file (logged)
      */
     public function getResource()
     {
@@ -98,7 +105,10 @@ final class FlysystemFile extends \Idno\Files\File
      * A stream of the bytes from position `$from` to position `$to` (both inclusive, counted from 0), or false: on object storage one request
      * for that range.
      *
-     * @return resource|false
+     * @param int $from The first byte to read, counted from 0
+     * @param int $to   The last byte to read, counted from 0
+     *
+     * @return resource|false A readable stream of those bytes, which the caller closes; false when the store cannot read the range (logged)
      */
     public function getRangeResource(int $from, int $to)
     {
@@ -113,6 +123,8 @@ final class FlysystemFile extends \Idno\Files\File
 
     /**
      * Deletes the file and its metadata from the store. Returns false (and logs it) when the store refuses.
+     *
+     * @return bool True when the file was deleted, false when the store refused
      */
     public function delete()
     {
@@ -129,6 +141,10 @@ final class FlysystemFile extends \Idno\Files\File
 
     /**
      * Copies the file's bytes to the local path $path. Returns false when the file cannot be read or the path cannot be written.
+     *
+     * @param string $path The local path to write the bytes to
+     *
+     * @return bool True when all the bytes were copied, false when the file cannot be read or the path cannot be written
      */
     public function write($path)
     {
@@ -150,6 +166,8 @@ final class FlysystemFile extends \Idno\Files\File
 
     /**
      * The file's filename: the one in its metadata, else the name of its stored file.
+     *
+     * @return string The file's name
      */
     public function getFilename()
     {

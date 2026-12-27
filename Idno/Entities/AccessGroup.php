@@ -43,6 +43,7 @@ namespace Idno\Entities {
          * With no member given and nobody signed in, only a public group can be read.
          *
          * @param  string $user_id The member's record id (optional)
+         * @return bool True when the member owns the group, is on its read list, or the group is public
          */
         function canRead($user_id = '')
         {
@@ -71,6 +72,7 @@ namespace Idno\Entities {
          *
          * @param  string $user_id The member's record id (optional: the signed-in member)
          * @param  string $access  Which list to look in: `read` (the default), `write` or `admin`
+         * @return bool True when the record id is on the chosen list; false when nobody is given or signed in
          */
         function isMember($user_id = '', $access = 'read')
         {
@@ -93,6 +95,7 @@ namespace Idno\Entities {
          * `write` list. With nobody signed in the answer is false.
          *
          * @param  string $user_id The member's record id (optional)
+         * @return bool True when the member owns the group or is on its write list
          */
         function canPublish($user_id = '')
         {
@@ -147,6 +150,7 @@ namespace Idno\Entities {
          * anyone on the `admin` list. With nobody signed in the answer is false.
          *
          * @param  string $user_id The member's record id (optional)
+         * @return bool True when the member owns the group or is on its admin list
          */
         function canEdit($user_id = '')
         {

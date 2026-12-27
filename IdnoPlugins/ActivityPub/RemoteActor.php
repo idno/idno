@@ -50,6 +50,7 @@ class RemoteActor
      *
      * @param mixed $one   An address; anything but a non-empty string is never the same as another address
      * @param mixed $other The address to compare it with
+     * @return bool True when both are non-empty and equal once their fragments are left out
      */
     public static function isSameAddress($one, $other): bool
     {
@@ -70,6 +71,7 @@ class RemoteActor
      *
      * @param array  $document What fetchJson() returned
      * @param string $address  The address that was asked for
+     * @return bool True when the document's id is the address asked for, or the address the request ended at
      */
     private static function isDocumentOf(array $document, string $address): bool
     {
@@ -145,6 +147,8 @@ class RemoteActor
      * The parts of an actor document that the plugin uses
      *
      * @param array $data The document
+     * @return array The actor's `id`, `inbox`, `sharedInbox`, `outbox`, `preferredUsername`, `name`, `handle` (name@host), `icon` (an address), `summary`,
+     *               `url`, `publicKey`, `followers` and `following`, each null when the document lacks it
      */
     private static function describe(array $data): array
     {

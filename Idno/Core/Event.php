@@ -43,6 +43,8 @@ namespace Idno\Core {
         /**
          * Returns the data the event was triggered with, by reference, so a listener can change it for the listeners after it
          * and for the caller.
+         *
+         * @return array<string, mixed> The event's data, by reference
          */
         function &data()
         {
@@ -51,6 +53,8 @@ namespace Idno\Core {
 
         /**
          * Returns the response held so far, by reference: the default the event was triggered with until a listener sets another.
+         *
+         * @return mixed The response held so far, by reference
          */
         function &response()
         {
@@ -92,6 +96,7 @@ namespace Idno\Core {
          * An event has no such array, so this always returns false.
          *
          * @param  string $name The name of the property that was asked about
+         * @return bool Always false: an event has no attributes
          */
 
         function __isset($name)

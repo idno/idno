@@ -52,7 +52,7 @@ namespace Idno\Common {
         /**
          * Return an array of \Symfony\Component\Console\Input\InputArgument defining the parameters to use.
          *
-         * @return array<int, \Symfony\Component\Console\Input\InputArgument>
+         * @return array<int, \Symfony\Component\Console\Input\InputArgument> The command's arguments, in the order they are typed; empty when it takes none
          */
         abstract function getParameters();
 

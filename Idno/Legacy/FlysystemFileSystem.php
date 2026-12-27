@@ -42,7 +42,7 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
      * Find a file.
      *
      * @param  string|array<string, mixed> $id the id, or an array holding it as `_id`
-     * @return FlysystemFile|false
+     * @return FlysystemFile|false The file; false when it is not there or the store could not be asked (logged)
      */
     public function findOne($id)
     {
@@ -60,7 +60,7 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
      * credentials refused), which is not the same answer. The file page asks this way; every other caller uses findOne(), which never throws.
      *
      * @param  string|array<string, mixed> $id the id, or an array holding it as `_id`
-     * @return FlysystemFile|false
+     * @return FlysystemFile|false The file; false when it is not there
      * @throws FileStoreException|FilesystemException|\LogicException|TechnicalException
      */
     public function findOneOrThrow($id)
@@ -164,6 +164,8 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
 
     /**
      * Logs a failed upload and tells the member (and an administrator, how to fix the upload directory) in the session messages.
+     *
+     * @param \Throwable $e The failure to log
      */
     private function storeFailed(\Throwable $e): void
     {

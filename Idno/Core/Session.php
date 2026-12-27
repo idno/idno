@@ -88,6 +88,8 @@ namespace Idno\Core {
 
         /**
          * The owner of PHP's session (the container's one): every call this class makes to PHP's session goes through it.
+         *
+         * @return \Idno\Security\NativeSession The container's owner of PHP's session
          */
         private function native(): \Idno\Security\NativeSession
         {
@@ -99,7 +101,7 @@ namespace Idno\Core {
         /**
          * Where file sessions are kept (see Idno\Security\SessionDirectory); the line saying one cannot be used is throttled in the site's cache (Idno\Security\SessionDirectoryReport).
          *
-         * @return array{path: ?string, own: bool, problem: ?string}
+         * @return array{path: ?string, own: bool, problem: ?string} The directory chosen (null when none), whether Idno made it, and what is wrong with it, if anything
          */
         private function sessionDirectory(): array
         {
@@ -258,6 +260,9 @@ namespace Idno\Core {
 
         /**
          * A value taken from a request, for a log line: control characters replaced and at most 200 bytes.
+         *
+         * @param mixed $value The request value to print
+         * @return string The value as text, safe to put in a log line
          */
         private static function forLog($value)
         {
@@ -305,6 +310,9 @@ namespace Idno\Core {
          * password, never the replacement of an old hash of the same password by a new one). Nothing of the password
          * or its hash: the marker is random. A user who has never changed their password since the marker was introduced
          * has none, and the fingerprint is that of an empty one.
+         *
+         * @param \Idno\Entities\User $user The member whose session is checked
+         * @return string A hash of the member's password marker
          */
         private function passwordFingerprint(User $user)
         {
@@ -323,6 +331,8 @@ namespace Idno\Core {
         /**
          * The record id of the currently logged-in user, or null when nobody is: the value the session, the sign-in throttle and queued
          * work name a member by.
+         *
+         * @return string|null The record id, or null when nobody is signed in
          */
         function currentUserId(): ?string
         {
@@ -357,6 +367,7 @@ namespace Idno\Core {
         /**
          * The same as isLoggedIn().
          *
+         * @return bool True when someone is signed in
          * @see    Idno\Core\Session::isLoggedIn()
          */
 
@@ -367,6 +378,8 @@ namespace Idno\Core {
 
         /**
          * Is anyone signed in for this request: a member of the session, or the user a stateless credential authenticated?
+         *
+         * @return bool True when someone is signed in
          */
         function isLoggedIn()
         {
@@ -379,6 +392,8 @@ namespace Idno\Core {
 
         /**
          * Whether someone is signed in and is an administrator.
+         *
+         * @return bool True when the signed-in user is an administrator, false when nobody is signed in
          */
         function isAdmin()
         {
@@ -430,6 +445,7 @@ namespace Idno\Core {
          *
          * @param  string $message      The text of the message, as HTML: it is drawn as it is, so escape any text a visitor wrote
          * @param  string $message_type The type of message: `alert-info` (the default), `alert-success`, `alert-warning` or `alert-danger`
+         * @return string The message as HTML
          */
         function drawMessage($message, $message_type = 'alert-info')
         {
@@ -442,6 +458,7 @@ namespace Idno\Core {
          * Draws a message that is already a structure (see getStructuredMessage()), as HTML.
          *
          * @param  array $message `message` and `message_type`, as getMessages() returns them.
+         * @return string The message as HTML
          */
         function drawStructuredMessage($message)
         {
@@ -455,7 +472,7 @@ namespace Idno\Core {
          *
          * @param  string $message      The text of the message
          * @param  string $message_type The type of message, such as `alert-info`
-         * @return array{message: string, message_type: string}
+         * @return array{message: string, message_type: string} The message and its type
          */
         function getStructuredMessage($message, $message_type = 'alert-info')
         {
@@ -956,6 +973,8 @@ namespace Idno\Core {
         /**
          * Is this request an API request: one that a stateless credential (a signed request, a bearer token, a
          * plugin's hook) authenticated, rather than the browser session? Such a request skips the form token.
+         *
+         * @return bool True when a stateless credential authenticated this request
          */
         function isAPIRequest()
         {

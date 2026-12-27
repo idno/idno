@@ -18,6 +18,8 @@ namespace IdnoPlugins\Text {
 
         /**
          * The title, or an empty string when the post has none.
+         *
+         * @return string The title
          */
         function getTitle()
         {
@@ -28,6 +30,8 @@ namespace IdnoPlugins\Text {
 
         /**
          * The body as HTML for feeds and other sites, with an empty `u-in-reply-to` link for each address the post replies to.
+         *
+         * @return string The body as HTML, with the empty links in front of it
          */
         function getDescription()
         {
@@ -49,6 +53,8 @@ namespace IdnoPlugins\Text {
 
         /**
          * The address of the post: an address set on it, its canonical one, or `/entry/<id>/<title>` on this site.
+         *
+         * @return string The address of the post
          */
         function getURL()
         {
@@ -72,6 +78,8 @@ namespace IdnoPlugins\Text {
 
         /**
          * A long-form post is an `article` in the activity stream.
+         *
+         * @return string Always `article`
          */
         function getActivityStreamsObjectType()
         {
@@ -80,6 +88,8 @@ namespace IdnoPlugins\Text {
 
         /**
          * Marks the feed item as an entry, with the addresses it replies to when it has any.
+         *
+         * @return array<string, mixed> The type `entry`, and `in-reply-to` when the post replies to something
          */
         function getMetadataForFeed()
         {
@@ -92,6 +102,8 @@ namespace IdnoPlugins\Text {
 
         /**
          * The first picture in the post's body, or the default icon when there is none.
+         *
+         * @return string The address of the picture, or of the default icon
          */
         function getIcon()
         {
@@ -120,6 +132,8 @@ namespace IdnoPlugins\Text {
          * when the body is empty. The addresses it replies to are kept only when they are http or https
          * ones, and the pages they name are asked where they are copied to. A public post is announced to
          * the sites it links to by webmention.
+         *
+         * @return bool True when the post was saved or published; false when the body is empty or the save failed
          */
         function saveDataFromInput()
         {
@@ -209,6 +223,9 @@ namespace IdnoPlugins\Text {
 
         /**
          * The post as a schema.org `BlogPosting`.
+         *
+         * @param  array $params Options the caller passes along; not used
+         * @return array The JSON-LD description of the post
          */
         public function jsonLDSerialise(array $params = array())
         {

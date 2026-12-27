@@ -19,26 +19,38 @@ if (!interface_exists('SessionHandlerInterface')) {
 
         /**
          * Called when a session is destroyed.
+         *
+         * @param string $session_id The id of the session to destroy
          */
         public function destroy($session_id);
 
         /**
          * Called now and then to delete sessions older than $maxlifetime seconds.
+         *
+         * @param int $maxlifetime The age in seconds past which a session is deleted
          */
         public function gc($maxlifetime);
 
         /**
          * Called when a session starts.
+         *
+         * @param string $save_path Where the session store keeps its data
+         * @param string $name The session's name
          */
         public function open($save_path, $name);
 
         /**
          * Called to load a session's saved data.
+         *
+         * @param string $session_id The id of the session to load
          */
         public function read($session_id);
 
         /**
          * Called to save a session's data.
+         *
+         * @param string $session_id The id of the session to save
+         * @param string $session_data The session's serialized data
          */
         public function write($session_id, $session_data);
     }
@@ -52,6 +64,7 @@ if (!function_exists('xmlrpc_decode')) {
     /**
      * Stand-in for xmlrpc_decode(): ignores its argument and returns false (nothing decoded).
      *
+     * @param mixed $this_will_be_ignored The XML-RPC text to decode, which is not read
      * @return bool Always false
      */
     function xmlrpc_decode($this_will_be_ignored)
@@ -70,7 +83,7 @@ if (!function_exists('http_parse_headers')) {
      * header above it. A status line (`HTTP/1.1 200 OK`) is stored under the key 0.
      *
      * @param  string $raw_headers The headers, one per line
-     * @return array<int|string, string|array<int, string>>
+     * @return array<int|string, string|array<int, string>> The headers by name, a name sent more than once holding a list of its values; the status line is under 0
      */
     function http_parse_headers($raw_headers)
     {

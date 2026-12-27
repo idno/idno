@@ -46,6 +46,8 @@ namespace Idno\Entities {
         /**
          * The address of the person's profile on their own site. When none is stored, the address this site gave the stub record
          * (`/view/<id>`), or an empty string for a record that is not saved yet.
+         *
+         * @return string The profile address; an empty string when there is no stored address and the record is not saved
          */
         public function getURL()
         {

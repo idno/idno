@@ -54,6 +54,7 @@ final class LinkIcons
 
     /**
      * @param \Closure(): HttpClientInterface $remoteClient the remote client, fetched at each fetch (it is not shared: its DNS cache must not outlive a fetch)
+     * @param CacheItemPoolInterface          $cache        the cache pool the fetched icons (and the sites found to have none) are kept in
      * @param \Closure(): LoggerInterface     $logger       the site's logger, fetched when something is logged: it needs the legacy application
      */
     public function __construct(
@@ -70,7 +71,8 @@ final class LinkIcons
      * The icon of the site at an origin (`https://werd.io`, `http://example.org:8080`): from the cache, else fetched and kept. Null when the site has none
      * the profile may show.
      *
-     * @return array{type: string, bytes: string}|null
+     * @param string $origin The site's scheme, host and port, with no path
+     * @return array{type: string, bytes: string}|null The image type and the bytes of the icon, or null when the site has none to show
      */
     public function icon(string $origin): ?array
     {
@@ -95,6 +97,9 @@ final class LinkIcons
 
     /**
      * The type of a picture by its own bytes, when it is one the profile shows (at most MAX_ICON_PIXELS wide and tall); null for anything else.
+     *
+     * @param string $bytes The bytes of the picture to inspect
+     * @return string|null The image type (such as `image/png`), or null when the bytes are no picture the profile shows
      */
     public static function imageType(string $bytes): ?string
     {
@@ -113,7 +118,9 @@ final class LinkIcons
      * The addresses of the icons a home page names, best first, at most three: the first two `<link>`s whose `rel` has the word `icon` (and are not
      * SVG), then the first `apple-touch-icon`, made absolute against the page's own address (or its `<base href>`); only http and https addresses.
      *
-     * @return list<string>
+     * @param string $html The source of the home page
+     * @param string $base The address of the page, which relative addresses are read against unless the page has a `<base href>`
+     * @return list<string> The icon addresses, best first; empty when the page names none
      */
     public static function iconLinks(string $html, string $base): array
     {
@@ -159,6 +166,10 @@ final class LinkIcons
     /**
      * An address as a page at `$base` means it: an absolute http or https address as it is, a scheme-relative one with the page's scheme, a path from the
      * page's origin or its directory. Null for any other scheme (`data:`, `javascript:`) or a base that is not an http or https address.
+     *
+     * @param string $href The address as the page wrote it
+     * @param string $base The address of the page
+     * @return string|null The absolute http or https address, or null when the address or the base has another scheme
      */
     public static function absolute(string $href, string $base): ?string
     {
@@ -194,6 +205,7 @@ final class LinkIcons
      * The first picture that is an image among the icons the site's home page names and its `/favicon.ico`; null when there is none or
      * the time ran out.
      *
+     * @param string $origin The site's scheme, host and port, with no path
      * @return array{type: string, bytes: string}|null the image type and the bytes of the picture
      */
     private function fetch(string $origin): ?array
@@ -228,7 +240,10 @@ final class LinkIcons
      * The body of a successful answer to a GET, and the address that answered (after redirects); null for any other answer, a body over the limit, or a
      * failure of the fetch (logged at debug level, by its class only).
      *
-     * @return array{body: string, url: string}|null
+     * @param HttpClientInterface $client The client to fetch with
+     * @param string $address The address to fetch
+     * @param int $limit The most bytes of the body to read; a page is cut at the limit, a picture over it is refused
+     * @return array{body: string, url: string}|null The body and the address that answered, or null when there is no usable answer
      */
     private function get(HttpClientInterface $client, string $address, int $limit): ?array
     {
@@ -274,6 +289,7 @@ final class LinkIcons
     }
 
     /**
+     * @param mixed $value What the cache held for the site
      * @return array{type: string, bytes: string}|null the kept icon; null when the value is not one, or its bytes are not of the type it names
      */
     private static function fromCache(mixed $value): ?array

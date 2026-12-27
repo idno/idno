@@ -44,6 +44,8 @@ namespace Idno\Core {
          *
          * @param array<string, bool> $registered lower-case class names without a leading backslash
          * @param \Idno\Http\Page\SitePage $page The page a controller serves, which carries the class name it stands for
+         *
+         * @return bool True when the page's class name is in $registered
          */
         private function anyRegistered(array $registered, \Idno\Http\Page\SitePage $page): bool
         {
@@ -55,6 +57,8 @@ namespace Idno\Core {
          * user's password, email address, API key and access tokens are managed.
          *
          * @param  string $pattern A route pattern, as it is given to addRoute()
+         *
+         * @return bool True when the pattern is /account or a path under it
          */
         static function isAccountPattern(string $pattern) : bool
         {
@@ -69,6 +73,8 @@ namespace Idno\Core {
          * A page a controller serves (\Idno\Legacy\ControllerPage) is one when its #[SitePage] says so.
          *
          * @param  string|object $class A page class name, or the page itself
+         *
+         * @return bool True when the page is an account page
          */
         function isAccountPage($class) : bool
         {
@@ -89,6 +95,8 @@ namespace Idno\Core {
          * tokens, passwords) in their forms.
          *
          * @param  string $pattern A route pattern, as it is given to addRoute()
+         *
+         * @return bool True when the pattern is /account or /admin or a path under either
          */
         static function isSettingsPattern(string $pattern) : bool
         {
@@ -103,6 +111,8 @@ namespace Idno\Core {
          * page is a settings page, as a route under /account/ is).
          *
          * @param  string|object $class A page class name, or the page itself
+         *
+         * @return bool True when the page is a settings page or an account page
          */
         function isSettingsPage($class) : bool
         {
@@ -125,7 +135,8 @@ namespace Idno\Core {
          * unmatched middle one empty; named groups are not used by any registered pattern and arrive positionally). The ONE implementation of the lookup: `routedFor()` reads it.
          *
          * @param  iterable $routes pattern => handler, also readable as an array
-         * @return array{handler: mixed, pattern: string|int, matches: array}|null
+         * @param  string   $path   The request path to look up
+         * @return array{handler: mixed, pattern: string|int, matches: array}|null The handler, the pattern that matched and its matches; null when no pattern matches
          */
         private static function matchFor($routes, string $path): ?array
         {
@@ -150,6 +161,8 @@ namespace Idno\Core {
          * nothing and the path without the suffix routes to one (that route, `markdown` true, `path` the path without the suffix). Pure over its arguments.
          *
          * @param  iterable $routes pattern => handler, also readable as an array
+         * @param  string   $method The real HTTP method of the request
+         * @param  string   $path   The request path to route
          * @return array{class: string, pattern: string|int, arguments: list<string>, markdown: bool, path: string}|null null when nothing matches
          */
         public static function routedFor($routes, string $method, string $path): ?array
@@ -219,6 +232,10 @@ namespace Idno\Core {
          * path as the server gave it (percent-encoded, with the site's subdirectory and any doubled slash), which is what the registered patterns are
          * matched against. (Once Symfony's `Request::getPathInfo()` has been called, the server bag's `REQUEST_URI` is the path-only form: an
          * absolute-form target and a fragment are taken off.)
+         *
+         * @param \Symfony\Component\HttpFoundation\Request $request The request whose server values give the path
+         *
+         * @return string The path the route table is asked about
          */
         public static function toroPath(\Symfony\Component\HttpFoundation\Request $request): string
         {
@@ -236,7 +253,8 @@ namespace Idno\Core {
          * when the router has no page for it.
          *
          * @param  iterable $routes pattern => handler, also readable as an array
-         * @return array{}|array{class: string, pattern: string|int, arguments: list<string>, markdown: bool, path: string}
+         * @param  \Symfony\Component\HttpFoundation\Request $request The request being served, which also holds the kept answer
+         * @return array{}|array{class: string, pattern: string|int, arguments: list<string>, markdown: bool, path: string} What routedFor() answers for the request; empty when the router has no page for it
          */
         public static function choiceFor($routes, \Symfony\Component\HttpFoundation\Request $request): array
         {
@@ -257,7 +275,9 @@ namespace Idno\Core {
          * The choice `choiceFor()` recorded on the request for this table, when it is still the router's for the request's method and path; null when none was
          * recorded (the router is then asked as it always was).
          *
-         * @return array{}|array{class: string, pattern: string|int, arguments: list<string>, markdown: bool, path: string}|null
+         * @param  iterable $routes pattern => handler, also readable as an array
+         * @param  \Symfony\Component\HttpFoundation\Request $request The request being served, which holds the recorded choice
+         * @return array{}|array{class: string, pattern: string|int, arguments: list<string>, markdown: bool, path: string}|null The recorded choice (empty when the router has no page for the request); null when none was recorded or it is for another request or table
          */
         public static function recordedChoice($routes, \Symfony\Component\HttpFoundation\Request $request): ?array
         {
@@ -356,6 +376,10 @@ namespace Idno\Core {
         /**
          * The content type a pattern was registered for with addContentEditRoute() or addContentDeleteRoute(), the pattern as the router's table keys it (what it matched); null for
          * any other pattern.
+         *
+         * @param string $pattern The pattern as the router's table keys it
+         *
+         * @return string|null The class of the content type, or null
          */
         function contentTypeForPattern(string $pattern): ?string
         {
@@ -364,6 +388,10 @@ namespace Idno\Core {
 
         /**
          * The key a pattern given to addRoute() has in the table: under the site's subdirectory, with the route tokens replaced.
+         *
+         * @param string $pattern The pattern as given to addRoute()
+         *
+         * @return string The key the pattern has in the route table
          */
         private function keyOf(string $pattern): string
         {
@@ -448,6 +476,8 @@ namespace Idno\Core {
          * page itself; a page a controller serves (\Idno\Legacy\ControllerPage) is public when its #[SitePage] says so.
          *
          * @param  string|object $class A page class name, or the page itself
+         *
+         * @return bool True when the page stays open on a private site
          */
         function isRoutePublic(string|object $class) : bool
         {

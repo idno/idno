@@ -57,6 +57,7 @@ namespace Idno\Core {
          *
          * @param  mixed  $value   The value a request sent
          * @param  string $default What to return when the value is not a text or a number
+         * @return string The value as text, or $default when it is neither a string nor a number
          */
         public static function text($value, $default = '')
         {

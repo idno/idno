@@ -44,6 +44,8 @@ abstract class EventQueue extends \Idno\Common\Component
     /**
      * Whether events are queued for a worker to run later (true) or run at once, in the caller's
      * request (false). A plugin that needs the worker (ActivityPub) asks this.
+     *
+     * @return bool True when events wait for a worker, false when they run at once (this base class answers false)
      */
     function isAsynchronous()
     {

@@ -106,6 +106,7 @@ namespace Idno\Core {
          * Given the XML source of a feed (Blogger's Atom, or the RSS Idno exports), imports each post as the signed-in user.
          *
          * @deprecated Use Idno\Portability\BloggerImporter::import(), which reads a file.
+         * @param  string $xml The XML source of the feed.
          * @return bool True when at least one post was imported. False when nobody is signed in or nothing was imported.
          */
         static function importFeedXML(string $xml): bool
@@ -132,6 +133,7 @@ namespace Idno\Core {
          * Given the XML source of a Blogger export, imports each post into Idno as the signed-in user.
          *
          * @deprecated Use Idno\Portability\BloggerImporter::import(), which reads a file.
+         * @param  string $xml The XML source of the Blogger export.
          * @return bool True when at least one post was imported.
          */
         static function importBloggerXML(string $xml): bool
@@ -143,6 +145,7 @@ namespace Idno\Core {
          * Given the XML source of a WordPress export, imports each post into Idno as the signed-in user.
          *
          * @deprecated Use Idno\Portability\WordPressImporter::import(), which reads a file.
+         * @param  string $xml The XML source of the WordPress export.
          * @return bool True when at least one post was imported.
          */
         static function importWordPressXML(string $xml): bool
@@ -168,7 +171,10 @@ namespace Idno\Core {
          * Writes the XML to a private temporary file, runs the importer on it as the logged-in user, and
          * removes the file.
          *
+         * @param string $xml The XML source to import.
          * @param class-string<WordPressImporter|BloggerImporter> $importer The importer service to run
+         *
+         * @return bool True when at least one post was imported. False when nobody is signed in, no temporary file could be made, or nothing was imported.
          */
         private static function importString(string $xml, string $importer): bool
         {

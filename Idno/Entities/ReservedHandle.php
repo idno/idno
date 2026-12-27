@@ -41,6 +41,7 @@ namespace Idno\Entities {
          * Only an administrator may read a reserved handle.
          *
          * @param  string $user_id The member's record id (optional)
+         * @return bool True when the member is an administrator
          */
         function canRead($user_id = '')
         {
@@ -51,6 +52,7 @@ namespace Idno\Entities {
          * Only an administrator may release (delete) a reserved handle.
          *
          * @param  string $user_id The member's record id (optional)
+         * @return bool True when the member is an administrator
          */
         function canEdit($user_id = '')
         {
@@ -61,6 +63,7 @@ namespace Idno\Entities {
          * Is the member (or the signed-in member) an administrator?
          *
          * @param  string $user_id The member's record id (optional: the signed-in member)
+         * @return bool True when the member is an administrator
          */
         protected static function isAdministrator($user_id = '')
         {
@@ -85,6 +88,8 @@ namespace Idno\Entities {
 
         /**
          * The handle as the deleted account wrote it.
+         *
+         * @return string The handle with the capitals and punctuation the account used
          */
         function getTitle()
         {
@@ -103,6 +108,8 @@ namespace Idno\Entities {
 
         /**
          * A reserved handle has no page of its own, so its address is the administrators' Users page.
+         *
+         * @return string The address of the Users page of the admin area
          */
         function getURL()
         {
@@ -158,7 +165,7 @@ namespace Idno\Entities {
          *
          * @param  int $limit  How many to return (at least 1)
          * @param  int $offset How many to skip
-         * @return ReservedHandle[]
+         * @return ReservedHandle[] The reservations of the page; empty when there are none
          */
         static function page($limit, $offset)
         {
@@ -168,6 +175,8 @@ namespace Idno\Entities {
         /**
          * How many handles are reserved, as the viewer may count them: `count()` applies the viewer's access and ignores the ignore-access flag, so this
          * is the administrators' view (the Users page, which only an administrator reaches); for anyone else it is 0 although `page()` lists rows.
+         *
+         * @return int The number of reserved handles the viewer can count
          */
         static function total(): int
         {
@@ -178,6 +187,7 @@ namespace Idno\Entities {
          * Whether an account with this record id was deleted and its handle is still reserved (the one lookup that is not by handle).
          *
          * @param  string $id The deleted account's record id
+         * @return bool True when a reservation holds that account id; false for anything but a non-empty string
          */
         static function hasDeletedAccount($id)
         {

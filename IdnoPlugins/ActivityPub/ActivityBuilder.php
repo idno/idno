@@ -66,6 +66,8 @@ class ActivityBuilder
      * have none). On a private site (`walled_garden`) no post is federated.
      *
      * @param mixed $entity The record to test; anything that is not a post is not federated
+     *
+     * @return bool True when federation is on and the post is public, published, by a member in good standing, and of a type that is announced; false otherwise
      */
     public static function isFederated($entity): bool
     {
@@ -106,6 +108,8 @@ class ActivityBuilder
      * (isFederated()), and whether its type is announced at all is the type's (Entity::asActivityPubObject()).
      *
      * @param mixed $entity The value to test; anything that is not an Entity is not a post
+     *
+     * @return bool True when the record is of a content type; false for a member, a follower, a queued event or any other kind of record
      */
     public static function isPost($entity): bool
     {
@@ -127,6 +131,8 @@ class ActivityBuilder
      * or its address. It is buildObject() and the context that deliveries carry, and nothing
      * else, so that a server that fetches a post reads exactly what a server that was sent it
      * read.
+     *
+     * @param Entity $entity The post to describe
      *
      * @return array|null null when the post's type is not announced to other servers
      */
@@ -173,6 +179,10 @@ class ActivityBuilder
     /**
      * The object every post is, before its content type has a say: a Note, or an Article when the type is an article, with the post's content, tags, the images in
      * its body, what it replies to and where it is.
+     *
+     * @param Entity $entity The post to describe
+     *
+     * @return array The object: id, type, url, attributedTo, published, addressing, content and the rest of the post's fields
      */
     private static function genericObject(Entity $entity): array
     {
@@ -255,6 +265,10 @@ class ActivityBuilder
     /**
      * A member as an ActivityPub actor. This is the only place a member is turned into one:
      * the actor's own address and the member's profile, asked for as ActivityPub, both use it.
+     *
+     * @param User $user The member to describe
+     *
+     * @return array The Person document for the member
      */
     public static function buildActor(User $user): array
     {
@@ -584,6 +598,8 @@ class ActivityBuilder
      * @param Entity $quoted            The quoted post, which is this site's
      * @param string $interactingObject The URI of the quoting post
      * @param string $id                The stamp's address, as it was given out
+     *
+     * @return array The QuoteAuthorization document, with the quoted post's author as `attributedTo`
      */
     public static function buildQuoteAuthorization(Entity $quoted, string $interactingObject, string $id): array
     {
@@ -601,6 +617,8 @@ class ActivityBuilder
      * Unpadded base64url (RFC 4648, section 5): letters, digits, "-" and "_" only
      *
      * @param string $value The raw value to encode
+     *
+     * @return string The value as unpadded base64url text
      */
     public static function base64UrlEncode(string $value): string
     {

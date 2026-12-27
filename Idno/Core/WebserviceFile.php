@@ -37,7 +37,7 @@ namespace Idno\Core {
          * The file in the form curl's multipart option takes: a CURLFile where the class exists,
          * otherwise the old `@path;filename=...;type=...` string.
          *
-         * @return \CURLFile|string
+         * @return \CURLFile|string A CURLFile for the file, or the old `@` string where CURLFile does not exist
          */
         function getCurlParameters()
         {
@@ -52,6 +52,8 @@ namespace Idno\Core {
         /**
          * The file as a part of a multipart body, for the HTTP client. An empty name or type
          * is left for the library to work out from the path.
+         *
+         * @return \Symfony\Component\Mime\Part\DataPart The file as a body part
          *
          * @throws \InvalidArgumentException when the file cannot be read
          */

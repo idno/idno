@@ -113,6 +113,9 @@ namespace Idno\Core {
 
         /**
          * The four registration properties are always set, as the arrays they were
+         *
+         * @param  string $name The property asked about
+         * @return bool True for `extensions`, `prepends`, `replacements` and `rendered_extensions`, false for any other name
          */
         function __isset($name)
         {
@@ -122,7 +125,7 @@ namespace Idno\Core {
         /**
          * The registrations, made when first needed (a subclass need not call this class's constructor)
          *
-         * @return \Idno\Templating\SlotRegistry
+         * @return \Idno\Templating\SlotRegistry The registry this template keeps its registrations in
          */
         private function slots()
         {
@@ -142,7 +145,7 @@ namespace Idno\Core {
         /**
          * The renderer that does the drawing, working with this template's registrations.
          *
-         * @return \Idno\Templating\TemplateRenderer
+         * @return \Idno\Templating\TemplateRenderer The parent's renderer, set to use this template's registrations
          */
         protected function renderer()
         {
@@ -257,7 +260,7 @@ namespace Idno\Core {
          *                                    drawn), for a caller that sends them to see what the draw does to them (`header_remove()`)
          * @param  bool          $exactShell  Draw a page of the `default` type in the shell named, whatever its address (a page under `/account/` that a visitor
          *                                    sees); every other type is chosen as for any page
-         * @return array{body: string, headers: list<array{0: string, 1: string}>}
+         * @return array{body: string, headers: list<array{0: string, 1: string}>} The drawn page, and the headers it is answered with
          */
         function renderPage(int $status, $shell = 'shell', ?callable $sendHeaders = null, bool $exactShell = false)
         {
@@ -308,6 +311,10 @@ namespace Idno\Core {
          * The shell a page is drawn in: the override is for web pages: JSON, a feed or any other type has the shell of its own
          * type. JSONP keeps the override, as it always had: its shell is a script that any site can load, and these pages hold
          * the account's and the site's settings, so they are never drawn as one.
+         *
+         * @param  string $shell      The shell asked for
+         * @param  bool   $exactShell True to keep $shell as it is for a page of the `default` type, whatever its address
+         * @return string The shell to draw the page in
          */
         private function shellForPage($shell, bool $exactShell = false)
         {
@@ -376,6 +383,8 @@ namespace Idno\Core {
         /**
          * The status the page being drawn is answered with: the page's own for a page a controller serves (the process's status
          * is not set for it), else the one PHP has.
+         *
+         * @return int The HTTP status
          */
         private function pageStatus(): int
         {
@@ -402,6 +411,8 @@ namespace Idno\Core {
          * the roots that have a shell of their own (`admin`, `account`: addUrlShellOverride()), or its class was registered
          * for a route under `/account/`. These pages hold stored secrets (keys, tokens, passwords) in their forms and, in
          * the older templates another type falls back to, in their text.
+         *
+         * @return bool True when the current page is a settings page
          */
         function isSettingsPage()
         {
@@ -426,6 +437,8 @@ namespace Idno\Core {
         /**
          * The address of a page that is not a permalink, for the Markdown form's canonical link and front matter: the page's own
          * address WITHOUT its query string and fragment (a reset code, an email address or a search in the address is not echoed).
+         *
+         * @return string The address up to its query string or fragment
          */
         function markdownPageAddress()
         {
@@ -484,6 +497,7 @@ namespace Idno\Core {
          * @param  int   $count          Number of items in total (across all pages)
          * @param  int   $items_per_page Number of items you're displaying per page
          * @param  array $vars           Additional template variables
+         * @return string The drawn pagination, empty when everything fits on one page
          */
         function drawPagination($count, $items_per_page = null, array $vars = [])
         {

@@ -127,6 +127,7 @@ namespace Idno\Core\Bonita {
          * A copy of this template whose variables are the given ones
          *
          * @param  array $vars The variables the copy has instead of this template's
+         * @return static The copy; this template is left unchanged
          */
         function withVars(array $vars): static
         {
@@ -150,6 +151,8 @@ namespace Idno\Core\Bonita {
         /**
          * The class template files are bound to: this one, so that `$this` in a template reaches what a Bonita
          * template always reached
+         *
+         * @return string The class name (this class), used as the scope of template files
          */
         function phpTemplateScope(): string
         {
@@ -159,7 +162,7 @@ namespace Idno\Core\Bonita {
         /**
          * The renderer that finds and draws template files
          *
-         * @return \Idno\Templating\TemplateRenderer
+         * @return \Idno\Templating\TemplateRenderer The container's renderer for template files
          */
         protected function renderer()
         {
@@ -234,6 +237,7 @@ namespace Idno\Core\Bonita {
          * Does the specified template type exist?
          *
          * @param  string $templateType Name of the template type
+         * @return bool True when the name is text and a template type of that name exists; false otherwise
          */
         function templateTypeExists($templateType)
         {

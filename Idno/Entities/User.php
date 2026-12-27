@@ -181,6 +181,8 @@ namespace Idno\Entities {
          * Retrieve the URI to this user's avatar icon image: one a plugin supplies through the `icon` event, the
          * member's stored picture, or else a default drawn from the member's name
          * (if none has been saved, a default is returned)
+         *
+         * @return string The address of the avatar image
          */
         function getIcon()
         {
@@ -201,6 +203,8 @@ namespace Idno\Entities {
         /**
          * Retrieve the avatar as an ActivityPub `Image` object: `url`, `type` and `mediaType`
          * (`mediaType` is false when the picture is not a file this site stores)
+         *
+         * @return array{url: string, type: string, mediaType: string|false} The avatar as an ActivityPub `Image` object
          */
         function getIconObject()
         {
@@ -223,6 +227,8 @@ namespace Idno\Entities {
 
         /**
          * A friendly alias for getTitle.
+         *
+         * @return string The member's name (the entity title)
          */
         function getName()
         {
@@ -233,6 +239,7 @@ namespace Idno\Entities {
          * A friendly alias for setTitle().
          *
          * @param string $name The name to show for the member
+         * @return null Always null: setTitle() returns nothing
          */
         function setName($name)
         {
@@ -242,6 +249,8 @@ namespace Idno\Entities {
         /**
          * Get the profile URL for this user: the address stored for a remote member, otherwise
          * `profile/<handle>` on this site
+         *
+         * @return string The address of the member's profile page
          */
         function getURL()
         {
@@ -255,6 +264,8 @@ namespace Idno\Entities {
         /**
          * Get the ActivityPub actor ID for this user: `actor/<handle>` on this site, even when the profile
          * address is something else
+         *
+         * @return string The address of the member's ActivityPub actor
          */
         function getActivityPubActorID()
         {
@@ -266,6 +277,8 @@ namespace Idno\Entities {
         /**
          * Get the IndieAuth identity URL for this user: the site's home address on a single-user site,
          * otherwise the member's profile address
+         *
+         * @return string The address that identifies the member to IndieAuth
          */
         function getIndieAuthURL()
         {
@@ -278,6 +291,8 @@ namespace Idno\Entities {
 
         /**
          * Wrapper for getURL for consistency
+         *
+         * @return string The address of the member's profile page, the same as getURL()
          */
         function getDisplayURL()
         {
@@ -297,6 +312,8 @@ namespace Idno\Entities {
 
         /**
          * The ActivityPub `endpoints` object for this user: the site's shared inbox
+         *
+         * @return array{sharedInbox: string} The address of the site's shared inbox
          */
 
         function getActivityPubEndpoints()
@@ -306,6 +323,8 @@ namespace Idno\Entities {
 
         /**
          * Get the ActivityPub followers collection URL for this user
+         *
+         * @return string The address of the member's ActivityPub followers collection
          */
         function getActivityPubFollowersURL()
         {
@@ -334,6 +353,8 @@ namespace Idno\Entities {
 
         /**
          * A user is its own owner.
+         *
+         * @return static The member itself
          */
         function getOwner()
         {
@@ -505,6 +526,8 @@ namespace Idno\Entities {
         /**
          * Returns this user's public key as the `publicKey` part of an ActivityPub actor: `id`, `owner` and
          * `publicKeyPem`. A key pair is made first if the member has none.
+         *
+         * @return array{id: string, owner: string, publicKeyPem: string} The key's id, the actor that owns it and the public key in PEM form
          */
         function getPublicKey()
         {
@@ -524,6 +547,8 @@ namespace Idno\Entities {
         /**
          * Returns this user's PublicKeyPem for ActivityPub, and generates a new one if they don't
          * have one yet
+         *
+         * @return string The public key in PEM form
          */
         function getPublicKeyPem()
         {
@@ -537,6 +562,8 @@ namespace Idno\Entities {
         /**
          * Returns this user's PrivateKey for ActivityPub, and generates a new one if they don't
          * have one yet
+         *
+         * @return string The private key in PEM form
          */
         public function getPrivateKey()
         {
@@ -590,6 +617,8 @@ namespace Idno\Entities {
 
         /**
          * Is this user an admin? Always false for a request signed with an API key, whoever the member is.
+         *
+         * @return bool True when the member is an administrator and the request is not signed with an API key
          */
         function isAdmin()
         {
@@ -620,6 +649,8 @@ namespace Idno\Entities {
         /**
          * How many administrators the site has. The one place the count is made: administrators who cannot sign in
          * (an account that is being deleted, see isClosed(), or that is banned) are not counted.
+         *
+         * @return int The number of administrators who can sign in
          */
         static function countAdministrators()
         {
@@ -640,6 +671,7 @@ namespace Idno\Entities {
          * the `canEdit/user` event can allow anyone else.
          *
          * @param  string $user_id A member's record id; empty for the signed-in member
+         * @return bool True when the signed-in or given member may edit this member
          */
 
         function canEdit($user_id = '')
@@ -663,6 +695,8 @@ namespace Idno\Entities {
 
         /**
          * Retrieve the URL required to edit this user's profile
+         *
+         * @return string The address of the member's profile edit page
          */
         function getEditURL()
         {
@@ -717,6 +751,8 @@ namespace Idno\Entities {
         /**
          * Whether this object has changed the user's password and not yet saved it: a save of it is the change of the password
          * (the session that makes it takes the new fingerprint).
+         *
+         * @return bool True when the password was changed on this object and not yet saved
          */
         function hasUnsavedPasswordChange()
         {
@@ -756,6 +792,8 @@ namespace Idno\Entities {
 
         /**
          * The password service: the container's, or one built directly where there is no container
+         *
+         * @return \Idno\Security\Passwords The password service
          */
         private static function passwords()
         {
@@ -831,6 +869,7 @@ namespace Idno\Entities {
          * Is this the user's current recovery code (made less than three hours ago, and not used)?
          *
          * @param  mixed $code What was typed or sent
+         * @return bool True when the code is the member's current recovery code; false for anything else
          */
         function passwordRecoveryCodeMatches($code)
         {
@@ -871,6 +910,8 @@ namespace Idno\Entities {
         /**
          * Does this user have everything they need to be a fully-fledged
          * Idno member? This method checks that a handle and a name are filled in.
+         *
+         * @return bool True when the member has both a handle and a name
          */
 
         function isComplete()
@@ -886,6 +927,8 @@ namespace Idno\Entities {
 
         /**
          * Count the number of posts this user has made, across all the registered content types
+         *
+         * @return int The number of posts the member owns
          */
         function countPosts()
         {
@@ -938,7 +981,7 @@ namespace Idno\Entities {
         /**
          * Get a list of the record ids of the people this user marks as following (one whose record is gone is left out)
          *
-         * @return string[]
+         * @return string[] The record ids of the people followed; empty when none
          */
         function getFollowingIDs()
         {
@@ -967,7 +1010,7 @@ namespace Idno\Entities {
          * Get a list of the public ids of the users that this user marks as following
          *
          * @deprecated Use getFollowingIDs(): the people followed are named by their record ids.
-         * @return string[]
+         * @return string[] The public ids of the people followed; empty when none
          */
         function getFollowingUUIDs()
         {
@@ -1059,6 +1102,7 @@ namespace Idno\Entities {
          * Is the given user following this user?
          *
          * @param  \Idno\Entities\User $user The member who may follow this one
+         * @return bool True when the given member follows this one; false for anything that is not a member
          */
         function isFollowedBy($user)
         {
@@ -1075,6 +1119,7 @@ namespace Idno\Entities {
          * Does this user follow the given user?
          *
          * @param  \Idno\Entities\User $user Anything but a user answers false
+         * @return bool True when this member follows the given member
          */
         function isFollowing($user)
         {
@@ -1088,6 +1133,8 @@ namespace Idno\Entities {
         /**
          * Array of access group IDs that this user can *read* entities
          * from: `PUBLIC`, `SITE`, their own record id, and every access group that lists them as a reader
+         *
+         * @return string[] The ids of the access groups the member can read from
          */
 
         function getReadAccessGroupIDs()
@@ -1100,6 +1147,7 @@ namespace Idno\Entities {
          * the list through the `permission:<permission>:ids` event.
          *
          * @param  string $permission Permission type, such as `read` or `write`
+         * @return string[] The ids of the access groups the member has the permission for, after the permission event has changed the list
          */
         function getXAccessGroupIDs($permission)
         {
@@ -1126,6 +1174,8 @@ namespace Idno\Entities {
         /**
          * Array of access group IDs that this user can *write* entities
          * to: `PUBLIC`, `SITE`, their own record id, and every access group that lists them as a writer
+         *
+         * @return string[] The ids of the access groups the member can write to
          */
 
         function getWriteAccessGroupIDs()
@@ -1138,6 +1188,7 @@ namespace Idno\Entities {
          * the member; they are not the same as being an administrator.
          *
          * @param string $permission The name of the permission
+         * @return bool True when the permission is among those granted to the member
          */
         function hasPermission($permission)
         {
@@ -1215,6 +1266,8 @@ namespace Idno\Entities {
 
         /**
          * Return the total size of all files owned by this user. It is not implemented and always answers 0.
+         *
+         * @return int The number of bytes of files the member owns (always 0)
          */
         function getFileUsage()
         {
@@ -1238,6 +1291,8 @@ namespace Idno\Entities {
 
         /**
          * Get the "Restricted processing" status of this user.
+         *
+         * @return bool True when the member is flagged for restricted processing
          */
         public function getRestrictedProcessing()
         {
@@ -1261,6 +1316,7 @@ namespace Idno\Entities {
 
         /**
          * @deprecated Notifications have been removed. Always returns 0.
+         * @return int Always 0
          */
         public function countUnreadNotifications()
         {
@@ -1383,6 +1439,8 @@ namespace Idno\Entities {
          * may sign in or act: a closed account cannot log on (a password, a session, a signed request, a bearer token, a queued event run as it), has no
          * API key, and its profile and posts answer as missing to everyone but an administrator. It is the first stored step of delete(), made before
          * anything is removed.
+         *
+         * @return bool True when the account is closed
          */
         function isClosed()
         {
@@ -1393,6 +1451,8 @@ namespace Idno\Entities {
          * Whether this member is banned (the stored `banned` is set: by ban() here, or by Idno 1.x). A banned member cannot sign in, and no session, API key
          * or token of theirs is accepted, from the very next request (`Session` refuses them wherever it refuses a closed account); nothing is delivered in their
          * name to other servers, and their actor is gone. What they published stays where it was unless it is taken down (`Entity::moderate()`).
+         *
+         * @return bool True when the member is banned
          */
         function isBanned()
         {
@@ -1437,6 +1497,7 @@ namespace Idno\Entities {
          * kind a ban means anything for (a member of another site) is never banned.
          *
          * @param  string $by_id The record id of the administrator who would ban
+         * @return bool True when the member with that record id may ban this member
          */
         function canBeBannedBy($by_id)
         {
@@ -1486,6 +1547,8 @@ namespace Idno\Entities {
         /**
          * Is this member banned in a way that hides their profile from everyone but the administrators? The profile page then answers as if there were no
          * such member.
+         *
+         * @return bool True when the member is banned and their profile is hidden
          */
         function isHiddenByBan()
         {
@@ -1508,6 +1571,8 @@ namespace Idno\Entities {
 
         /**
          * How many administrators the site has who can sign in: not banned, and their account not being deleted (the one place the count is made).
+         *
+         * @return int The number of administrators who can sign in
          */
         static function countUnbannedAdmins()
         {
@@ -1519,6 +1584,7 @@ namespace Idno\Entities {
          * does not depend on the cache.
          *
          * @param  string $id The account's record id
+         * @return bool True when the id is a string naming a closed account
          */
         static function isClosedId($id)
         {
@@ -1626,6 +1692,7 @@ namespace Idno\Entities {
          * A closed account's profile is for administrators alone, and nobody else reads its record.
          *
          * @param  string $user_id A member's record id; empty for the signed-in member
+         * @return bool True when the member may read this record; for a closed account only an administrator may
          */
         function canRead($user_id = '')
         {
@@ -1842,6 +1909,9 @@ namespace Idno\Entities {
         /**
          * Takes a removed account out of the read, write and admin lists of every access group that has it, saving each group. A group that
          * cannot be changed is passed over.
+         *
+         * @param \Idno\Storage\RecordStore $store The record store the access groups are found in
+         * @param string $id The record id of the removed account
          */
         private function removeFromAccessGroups(\Idno\Storage\RecordStore $store, $id)
         {
@@ -1865,6 +1935,8 @@ namespace Idno\Entities {
          * many members never makes the removal wait for it: with the asynchronous queue it is the event `account/forget` (a worker, which tries it again when a
          * page fails); otherwise it is done at once from the command line, and after the response from a page. Where nothing can retry it (the synchronous queue),
          * a failure is logged, and the entry it could not remove names no one (a person whose record is gone is no one to follow).
+         *
+         * @param string $id The record id of the removed account
          */
         private function forgetInFollowLists($id)
         {
@@ -2006,7 +2078,10 @@ namespace Idno\Entities {
         /**
          * The next page of member records after the place given, by `created` (newest first) and then `_id`; the first page when there is none.
          *
-         * @return list<array<string, mixed>>
+         * @param \Idno\Storage\RecordStore $store The record store the members are read from
+         * @param array{created: int, id: string}|null $after The place the last page reached (the `created` time and record id of the last member read); null for the first page
+         * @param int $batch The most records to return
+         * @return list<array<string, mixed>> The member records of the page; empty when there are none after the place
          */
         private static function membersAfter(\Idno\Storage\RecordStore $store, $after, $batch)
         {
@@ -2033,6 +2108,9 @@ namespace Idno\Entities {
 
         /**
          * Deletes the invitations a removed account owns or sent.
+         *
+         * @param \Idno\Storage\RecordStore $store The record store the invitations are found in
+         * @param string $id The record id of the removed account
          */
         private function removeInvitations(\Idno\Storage\RecordStore $store, $id)
         {
@@ -2236,6 +2314,7 @@ namespace Idno\Entities {
          * when they may.
          *
          * @param  string $by_id The record id of the administrator who asks
+         * @return string `self` for the administrator's own account, `last` for the last administrator, an empty string when removal is allowed
          */
         function whyNotRemovableBy($by_id)
         {
@@ -2253,6 +2332,8 @@ namespace Idno\Entities {
         /**
          * The member as the JSON a page or the API prints: what an entity prints, without `updated` and `published`, and with the picture
          * (`image`) and the address of their profile elsewhere (`sameAs`) when they have listed one. It never includes the email address or the password.
+         *
+         * @return array<string, mixed> The member as an entity prints it, without `updated` and `published`
          */
         public function jsonSerialize(): mixed
         {

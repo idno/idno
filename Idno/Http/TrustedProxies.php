@@ -91,6 +91,8 @@ final class TrustedProxies
 
     /**
      * Whether the site is set to trust any proxy, so forwarded headers from it are believed.
+     *
+     * @return bool True when at least one trusted proxy is set
      */
     public static function configured(): bool
     {
@@ -101,6 +103,9 @@ final class TrustedProxies
      * Whether the request was made over HTTPS. With the setting: the server's own word, or `X-Forwarded-Proto`
      * from a trusted proxy alone. Without it: `HTTPS` `1` or `on`, port 443, or `X-Forwarded-Proto: https` from
      * anyone.
+     *
+     * @param Request $request The request to check
+     * @return bool True when the request was made over HTTPS
      */
     public static function isSecure(Request $request): bool
     {
@@ -124,6 +129,9 @@ final class TrustedProxies
     /**
      * Whether a forwarded port is believed: from a trusted proxy alone when the setting is given, from anyone
      * when it is not.
+     *
+     * @param Request $request The request carrying the forwarded port
+     * @return bool True when the forwarded port can be believed
      */
     public static function believesForwardedPort(Request $request): bool
     {
@@ -139,6 +147,7 @@ final class TrustedProxies
      *           `isSecure()`, and never reads `$_SERVER`
      *
      * @param array<string, mixed> $server the server variables, as `$_SERVER` holds them
+     * @return Request A request built from the server variables; the same object while they have not changed
      */
     public static function requestFor(array $server): Request
     {

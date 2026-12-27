@@ -56,7 +56,12 @@ final class UsersController
     {
     }
 
-    /** The page: a page of the members, and the rest of what an administrator manages. */
+    /**
+     * The page: a page of the members, and the rest of what an administrator manages.
+     *
+     * @param PageContext $page The request's context; its inputs `offset`, `limit` and `reserved_offset` choose the page of members
+     * @return Response The Users page
+     */
     #[Route('/{lead}admin/users{slash}', name: 'idno_admin_users', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Users', settingsPage: true)]
     public function list(PageContext $page): Response
@@ -72,7 +77,12 @@ final class UsersController
         ]);
     }
 
-    /** The members that match `query` (a name, or an email address), a page of them, as `{count, rendered}`. */
+    /**
+     * The members that match `query` (a name, or an email address), a page of them, as `{count, rendered}`.
+     *
+     * @param PageContext $page The request's context; its inputs `query`, `sort`, `order`, `limit`, `offset` and `template` choose what is searched and how it is drawn
+     * @return Response The matching members as JSON, or a 400 JSON error for a sort or order the page does not have
+     */
     #[Route('/{lead}search/users{slash}', name: 'idno_search_users', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Search\User', settingsPage: true, defaultType: 'json')]
     public function search(PageContext $page): Response
@@ -103,13 +113,24 @@ final class UsersController
         return (new JsonResponse(null, 200, ['X-Content-Type-Options' => 'nosniff']))->setEncodingOptions(JSON_INVALID_UTF8_SUBSTITUTE)->setData($found);
     }
 
-    /** The administrator who is signed in, as the firewall knows them (never from the request: the class asks for an administrator's browser session). */
+    /**
+     * The administrator who is signed in, as the firewall knows them (never from the request: the class asks for an administrator's browser session).
+     *
+     * @return string The record id of the administrator, or an empty string when the firewall knows nobody
+     */
     private function actingMember(): string
     {
         return (string) $this->security->getUser()?->getUserIdentifier();
     }
 
-    /** A field of the request as text, or the default when the request has none. */
+    /**
+     * A field of the request as text, or the default when the request has none.
+     *
+     * @param PageContext $page The request's context
+     * @param string $name The input's name
+     * @param string $default What to return when the request has no such input
+     * @return string The input as text, or the default when it is missing
+     */
     private function field(PageContext $page, string $name, string $default): string
     {
         return $page->input($name) === null ? $default : $page->text($name);
@@ -120,13 +141,23 @@ final class UsersController
         return new JsonResponse(['error' => 'invalid_request', 'message' => $message], 400, ['X-Content-Type-Options' => 'nosniff']);
     }
 
-    /** What a request supplied, cut short for an answer that repeats it. */
+    /**
+     * What a request supplied, cut short for an answer that repeats it.
+     *
+     * @param string $value The text a request supplied
+     * @return string The text, cut to 40 characters and ended with `...` when it was longer
+     */
     private static function shortened(string $value): string
     {
         return mb_strlen($value) > 40 ? mb_substr($value, 0, 40) . '...' : $value;
     }
 
-    /** Does what the form asks, and goes back to the page. */
+    /**
+     * Does what the form asks, and goes back to the page.
+     *
+     * @param PageContext $page The request's context; its `action` input names what to do and the other fields give what it needs
+     * @return Response A redirect to the Users page
+     */
     #[Route('/{lead}admin/users{slash}', name: 'idno_admin_users_save', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Users', settingsPage: true, methods: ['POST'])]
     public function act(PageContext $page): Response
@@ -182,7 +213,12 @@ final class UsersController
         }
     }
 
-    /** An invitation is named by an id of letters, digits and hyphens: any other value is no invitation. */
+    /**
+     * An invitation is named by an id of letters, digits and hyphens: any other value is no invitation.
+     *
+     * @param string $id The invitation id a request supplied
+     * @return bool True when the id is made only of letters, digits and hyphens
+     */
     private function isInvitationId(string $id): bool
     {
         return preg_match('/^[A-Za-z0-9-]+$/', $id) === 1;
@@ -206,7 +242,12 @@ final class UsersController
         }
     }
 
-    /** What a block or an unblock did: how many addresses it found. */
+    /**
+     * What a block or an unblock did: how many addresses it found.
+     *
+     * @param int $count How many addresses the block or unblock found
+     * @param string $what `blocked` or `unblocked`, which picks the wording of the message
+     */
     private function blocked(int $count, string $what): void
     {
         if ($count === 0) {
@@ -223,7 +264,9 @@ final class UsersController
     /**
      * A translated sentence with values in it, as markup: whatever a person supplied is escaped.
      *
+     * @param string $text The English sentence to translate, with its placeholders
      * @param list<string|int> $values what the translated sentence's placeholders are filled with, in order
+     * @return string The translated sentence as markup, with the values escaped
      */
     private function escaped(#[TranslatedText] string $text, array $values): string
     {

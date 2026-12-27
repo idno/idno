@@ -28,6 +28,8 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * The title for whoever is signed in for this request
+         *
+         * @return string "Checked into" and the place name, or "somewhere nearby" when this viewer may not be told it
          */
         function getTitle()
         {
@@ -37,6 +39,8 @@ namespace IdnoPlugins\Checkin {
         /**
          * The title for a visitor who is not signed in: the one for the check-in's address, the one
          * that is stored (which search looks in) and for anything sent to another server.
+         *
+         * @return string "Checked into" and the public place name, or "somewhere nearby"
          */
         function getPublicTitle()
         {
@@ -45,6 +49,7 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * @param  array $location What locationFor() returned for the reader
+         * @return string "Checked into" and the place name in $location, or "somewhere nearby" when it has none
          */
         protected function titleFor(array $location)
         {
@@ -55,6 +60,8 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * The text the author wrote with the check-in, or a single space when there is none.
+         *
+         * @return string The body as sanitized HTML, or a single space
          */
         function getDescription()
         {
@@ -66,6 +73,8 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * The location of this check-in as the feed items carry it, with the exact position only for viewers who may see it.
+         *
+         * @return array<string, mixed> The type `checkin`, and the latitude, longitude, place name and address this viewer may be told
          */
         function getMetadataForFeed()
         {
@@ -82,6 +91,8 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * A check-in is a `place` in the activity stream.
+         *
+         * @return string Always `place`
          */
         function getActivityStreamsObjectType()
         {
@@ -92,6 +103,9 @@ namespace IdnoPlugins\Checkin {
          * A check-in is written to the member's AT Protocol account as a record of Idno's own lexicon (`co.idno.feed.checkin`): what the member
          * wrote, the page, and the place as a visitor may be told it (publicLocation()), so a protected location is written without its name and
          * address and with the inexact position. The position is a location of the shared community lexicon.
+         *
+         * @param  array $source What the site writes for any post ('url', 'created_at', 'tags' and the rest)
+         * @return array|null The `record` to write, with a `changes_at` time while the location is protected, and the rest of $source; never null
          */
         function asAtProtoSource(array $source): ?array
         {
@@ -128,6 +142,9 @@ namespace IdnoPlugins\Checkin {
         /**
          * A check-in goes to other servers as its title ("Checked into ...") and what the member wrote. The title is the public one, so
          * a place that is kept from visitors is not named here either (the location itself is the generic object's, from publicLocation()).
+         *
+         * @param  array $object What the site sends for any post
+         * @return array|null The object, with the title put before its content; never null
          */
         function asActivityPubObject(array $object): ?array
         {
@@ -138,6 +155,8 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * Whether the author asked to protect the location. See `isLocationProtected()` for whether the protection is still running.
+         *
+         * @return bool True when the author asked for protection
          */
         function isAnonymous() : bool
         {
@@ -148,6 +167,8 @@ namespace IdnoPlugins\Checkin {
          * Is the location of this check-in being kept from visitors now? It is when its
          * author asked for that ("Protect my location for 24 hours") and the check-in is less
          * than 24 hours old. This says nothing about who is asking: see locationFor().
+         *
+         * @return bool True while the protection is running
          */
         function isLocationProtected() : bool
         {
@@ -165,6 +186,8 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * The page of a check-in whose location was protected changes when the protection ends, with no save: from then on a visitor is told the place.
+         *
+         * @return int The time of the last change as a Unix timestamp, or when the protection ends if that is later
          */
         function lastChangedAt(): int
         {
@@ -236,6 +259,8 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * May whoever is signed in for this request see where exactly this check-in was made?
+         *
+         * @return bool True when this viewer may be told the exact position
          */
         function canSeePreciseLocation() : bool
         {
@@ -245,6 +270,11 @@ namespace IdnoPlugins\Checkin {
         /**
          * Whether a stored latitude or longitude is a number in range (`$limit`: 90 for a latitude, 180 for a longitude): one that is not (a value a member or
          * another site sent with the check-in, or an old record's) is no coordinate, so that the map script of the post can only ever hold a position.
+         *
+         * @param mixed $value The stored value
+         * @param float $limit The largest absolute value: 90 for a latitude, 180 for a longitude
+         *
+         * @return bool True when the value is a finite number within the limit
          */
         private static function isCoordinate($value, float $limit) : bool
         {
@@ -255,6 +285,11 @@ namespace IdnoPlugins\Checkin {
          * A latitude or longitude as a plain decimal number ("51.5033", "-0.1195", "0"), or null when it is none: a number in range, which may be written in
          * any form PHP reads as one (a Micropub client's float arrives as text such as "1.0E-5" or with many decimals), is stored as the number it is, to at
          * most 15 decimals. Words, degrees and minutes, hexadecimal and a value out of range are none.
+         *
+         * @param string $value The text to read as a coordinate
+         * @param float  $limit The largest absolute value: 90 for a latitude, 180 for a longitude
+         *
+         * @return string|null The plain decimal number, or null when the text is not a coordinate in range
          */
         public static function plainCoordinate(string $value, float $limit) : ?string
         {
@@ -278,6 +313,11 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * Whether what a member typed is a position: a latitude from -90 to 90 and a longitude from -180 to 180, each a number (see `plainCoordinate()`).
+         *
+         * @param string $latitude  The latitude as typed
+         * @param string $longitude The longitude as typed
+         *
+         * @return bool True when both are coordinates in range
          */
         public static function isPosition(string $latitude, string $longitude) : bool
         {
@@ -286,6 +326,8 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * The latitude this viewer may be told, as a float, or null when the check-in has none.
+         *
+         * @return float|null The latitude in degrees, or null
          */
         function lat() : ?float
         {
@@ -294,6 +336,8 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * The longitude this viewer may be told, as a float, or null when the check-in has none.
+         *
+         * @return float|null The longitude in degrees, or null
          */
         function long() : ?float
         {
@@ -302,6 +346,8 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * The post as JSON, with the latitude and longitude this viewer may be told added as text.
+         *
+         * @return array<string, mixed> The post's JSON values with `latitude` and `longitude` added; an empty string for a position the viewer has none of
          */
         function jsonSerialize(): mixed
         {
@@ -399,6 +445,9 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * The check-in as a schema.org `CheckInAction` with a `Place` (name, address and coordinates the viewer may see).
+         *
+         * @param  array $params Options the caller passes along; not used
+         * @return array The JSON-LD description of the check-in
          */
         public function jsonLDSerialise(array $params = array())
         {

@@ -17,6 +17,9 @@ namespace Idno\Core {
          * This is used to limit access to certain api endpoints to local services (event queue, cron etc).
          *
          * @TODO: Find a cleaner way.
+         *
+         * @return bool True when the request carries the signature for the current URL; a missing or wrong signature throws instead
+         * @throws \RuntimeException When the signature header is missing or does not match
          */
         public static function gatekeeper()
         {
@@ -120,6 +123,7 @@ namespace Idno\Core {
          * Returns true if given system call is available (i.e. not in disable_functions).
          *
          * @param  string $func Name of the PHP function
+         * @return bool True when the function is callable and not listed in `disable_functions`
          */
         public static function isFunctionAvailable($func)
         {

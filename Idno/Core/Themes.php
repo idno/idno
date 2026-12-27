@@ -132,6 +132,8 @@ namespace Idno\Core {
          * theme is loaded for web requests but not on the console, which has no Host header.
          * (It used to be tested by whether a multi-tenant host constant, defined from the Host
          * header, existed.)
+         *
+         * @return bool True when the request has a non-empty Host header; false on the console.
          */
         private function requestHasHostHeader()
         {

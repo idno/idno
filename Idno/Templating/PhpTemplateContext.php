@@ -14,7 +14,9 @@ interface PhpTemplateContext
     /**
      * A copy of the context whose template variables are $vars.
      *
-     * @param array<string, mixed> $vars
+     * @param array<string, mixed> $vars The template variables of the copy, by name
+     *
+     * @return static The copy; this object is not changed
      */
     public function withVars(array $vars): static;
 
@@ -24,7 +26,7 @@ interface PhpTemplateContext
      * done, so that what it was given does not reach what the page draws next: a Twig control does the same here, and it does
      * nothing when it is drawn on the copy another Twig template made.
      *
-     * @param list<string> $names
+     * @param list<string> $names The names of the template variables to remove
      */
     public function forgetVariables(array $names): void;
 
@@ -32,7 +34,7 @@ interface PhpTemplateContext
      * The class a template file is bound to: inside the file, what `$this` can reach is what that class can (the
      * private members of a subclass are not reachable, so a variable may have any name).
      *
-     * @return class-string
+     * @return class-string The name of the class the template files are bound to
      */
     public function phpTemplateScope(): string;
 

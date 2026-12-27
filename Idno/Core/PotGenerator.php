@@ -287,7 +287,8 @@ class PotGenerator
      * names of the marked parameters (a `translate($text)` call on one of them is the helper's own, not a string that cannot be extracted).
      *
      * @param array $tokens The file's tokens
-     * @return array{helpers: array<string, int>, parameters: array<string, true>}
+     * @return array{helpers: array<string, int>, parameters: array<string, true>} `helpers` maps each marked method's lower-case name to the position of its marked
+     *     parameter; `parameters` holds the names of the marked parameters as keys
      */
     private function markedHelpers(array $tokens): array
     {
@@ -343,6 +344,8 @@ class PotGenerator
      * The index of the nearest token before `$index` that is not whitespace or a comment, or null.
      *
      * @param array $tokens The file's tokens
+     * @param int $index The index of the token to look back from
+     * @return int|null The index of that earlier token; null when there is none
      */
     private function previousToken(array $tokens, int $index): ?int
     {
@@ -469,6 +472,9 @@ class PotGenerator
      * The second argument of a `plural('one', 'other', ...)` call when it too is a string literal (`$first` is the index of the first one), else null.
      *
      * @param array $tokens The file's tokens
+     * @param int $first The index of the first argument's token
+     * @param int $count The number of tokens in the file
+     * @return string|null The decoded second argument; null when it is not a string literal that ends the argument
      */
     private function pluralArgument(array $tokens, int $first, int $count): ?string
     {
@@ -490,7 +496,7 @@ class PotGenerator
      * each with the line it ends on, its position among the tokens and its text, a line to each entry.
      *
      * @param array $tokens The file's tokens
-     * @return list<array{end: int, index: int, lines: list<string>, block: bool}>
+     * @return list<array{end: int, index: int, lines: list<string>, block: bool}> The notes, in file order; `block` is true for a `/* ... *\/` note
      */
     private function phpNotes(array $tokens): array
     {
@@ -529,7 +535,12 @@ class PotGenerator
         return $notes;
     }
 
-    /** @return list<string> The non-empty lines of a note's text, without the comment markers */
+    /**
+     * The non-empty lines of a note's text, without the comment markers.
+     *
+     * @param string $text The text of the note after `translators:`
+     * @return list<string> The trimmed lines that are not empty
+     */
     private function noteLines(string $text): array
     {
         $lines = [];
@@ -547,6 +558,8 @@ class PotGenerator
      * The note above the call on `$line` (the note ends on the line above it, or a block note before it on the same line). A note covers the first call that asks for it.
      *
      * @param list<array{end: int, index: int, lines: list<string>, block: bool}> $notes The file's translators' notes (see phpNotes())
+     * @param int $line The line the call is on
+     * @param int $index The position of the call's token among the file's tokens; only a note before it can cover it
      * @return list<string> The lines of the note that covers the call; empty when none does
      */
     private function notesFor(array $notes, int $line, int $index): array
@@ -565,7 +578,8 @@ class PotGenerator
     /**
      * The `{# translators: ... #}` comments of a Twig template (the lexer drops comments), each with the line it ends on.
      *
-     * @return list<array{end: int, lines: list<string>}>
+     * @param string $source The template's source
+     * @return list<array{end: int, lines: list<string>}> The notes, in order, with the line each one ends on and its lines of text
      */
     private function twigNotes(string $source): array
     {
@@ -580,7 +594,10 @@ class PotGenerator
     }
 
     /**
+     * The note that covers the call on `$line`, if any. A note covers the first call that asks for it.
+     *
      * @param list<array{end: int, lines: list<string>}> $notes The template's translators' notes (see twigNotes())
+     * @param int $line The line the call is on
      * @return list<string> The lines of the note that covers the call on `$line`; empty when none does
      */
     private function twigNotesFor(array $notes, int $line): array
@@ -646,7 +663,7 @@ class PotGenerator
     /**
      * Get all extracted strings.
      *
-     * @return array<string, array<array{file: string, line: int}>>
+     * @return array<string, array<array{file: string, line: int}>> Each extracted string with the places it was found, keyed by the string
      */
     public function getStrings(): array
     {
@@ -656,7 +673,7 @@ class PotGenerator
     /**
      * The calls that could not be extracted because their first argument is not one string literal.
      *
-     * @return list<array{file: string, line: int}>
+     * @return list<array{file: string, line: int}> The file and line of each such call; empty when none was skipped
      */
     public function getSkipped(): array
     {
@@ -722,7 +739,7 @@ class PotGenerator
     /**
      * The keys of the extracted strings, in the order of their first reference (the file, then the line).
      *
-     * @return list<string>
+     * @return list<string> The extracted strings, ordered by file path and then line
      */
     private function sortedKeys(): array
     {
@@ -811,6 +828,8 @@ class PotGenerator
      * between), so a local variable of a method, an assignment to `$this->title` and a `self::$title` are not.
      *
      * @param array $tokens The file's tokens
+     * @param int $index The index of the variable token
+     * @return bool True when the variable is declared as a property
      */
     private function isPropertyDeclaration(array $tokens, int $index): bool
     {

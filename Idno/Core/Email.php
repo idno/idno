@@ -56,6 +56,8 @@ namespace Idno\Core {
 
         /**
          * Replaces the mailer every Email sends through (null restores the container's). For tests.
+         *
+         * @param MailerInterface|null $mailer The mailer to send through, or null to use the container's again
          */
         public static function useMailer(?MailerInterface $mailer): void
         {
@@ -69,7 +71,7 @@ namespace Idno\Core {
          * `transport` (anything else: the mail could not be delivered). Null after a send that worked,
          * or before any.
          *
-         * @return string|null
+         * @return string|null The failure code, or null when the last send worked or none has happened
          */
         function lastFailure()
         {
@@ -82,6 +84,8 @@ namespace Idno\Core {
          * not answer), `sender` (it would not send from the From address), `rejected` (it refused the message), `temporary`
          * (try again later) or `unknown`; `unconfigured` when there is no From address to send from, and `message` when an
          * address or name of the message was refused. Empty after a send that worked, and for a refused setting.
+         *
+         * @return string The failure kind, or an empty string
          */
         function failureKind()
         {
@@ -93,6 +97,8 @@ namespace Idno\Core {
          * the mail server's own reply when it gave one, with the user name and password taken out and cut short. It never holds
          * the text of an exception, a user name, a password or the connection string. Show it to administrators only. Empty
          * after a send that worked.
+         *
+         * @return string The explanation, or an empty string
          */
         function explanation()
         {
@@ -108,6 +114,8 @@ namespace Idno\Core {
         /**
          * Has the site been given a mail service to send through: a server and an address to send from? Without a server Idno
          * still tries one on this machine (port 25), which is rarely there, so pages that send mail warn when this is false.
+         *
+         * @return bool True when a mail server and a valid From address are set
          */
         static function isConfigured()
         {
@@ -118,6 +126,8 @@ namespace Idno\Core {
 
         /**
          * The stored security setting as one of the keys of SECURITY_PORTS
+         *
+         * @return string 'tls' or 'ssl', or an empty string when no secure connection is set
          */
         static function security()
         {
@@ -128,6 +138,8 @@ namespace Idno\Core {
 
         /**
          * The name mail is sent from: the from_name setting, or the site's name
+         *
+         * @return string The sender name, on one line
          */
         static function fromName()
         {
@@ -193,6 +205,10 @@ namespace Idno\Core {
         /**
          * Runs a change to the message; an address or name the message refuses (a line break in an
          * address, one that is not an address) is remembered, and send() then sends nothing.
+         *
+         * @param callable $change The change to make to the message
+         *
+         * @return mixed What $change returns, or the message when it was refused
          */
         private function change(callable $change)
         {
@@ -208,7 +224,9 @@ namespace Idno\Core {
         /**
          * Set the subject of the message
          *
-         * @param $subject The subject; a line break in it becomes a space
+         * @param mixed $subject The subject; a line break in it becomes a space
+         *
+         * @return mixed The message, also when the subject was refused (send() then sends nothing)
          */
         function setSubject($subject)
         {
@@ -219,8 +237,8 @@ namespace Idno\Core {
         /**
          * Set the "From" address of the message
          *
-         * @param  $email The email address of the account
-         * @param  $name  The name of the account
+         * @param  mixed $email The email address of the account
+         * @param  mixed $name  The name of the account
          * @return mixed The message, also when the address was refused (send() then sends nothing)
          */
         function setFrom($email, $name = '')
@@ -243,7 +261,7 @@ namespace Idno\Core {
         /**
          * Adds an email to the BCC list
          *
-         * @param  $email The email address of the recipient
+         * @param  mixed $email The email address of the recipient
          * @return mixed The message, also when the address was refused (send() then sends nothing)
          */
         function addBcc($email)
@@ -254,7 +272,7 @@ namespace Idno\Core {
         /**
          * Add a "reply to" message
          *
-         * @param  $email The email address replies go to
+         * @param  mixed $email The email address replies go to
          * @param  string $name The name replies go to (optional)
          * @return mixed The message, also when the address was refused (send() then sends nothing)
          */
@@ -269,7 +287,7 @@ namespace Idno\Core {
          * mail with mail_describe() (the line a mail client shows beside the subject, and why the reader got it) goes to the
          * shell; setTextBodyFromTemplate() then gives the text the same reason.
          *
-         * @param  $template_name The name of a template of templates/email/
+         * @param  string $template_name The name of a template of templates/email/
          * @param  array $vars Variables for the template
          * @param  array $shellVars Variables for the shell; they win over what the template says
          * @return mixed The message
@@ -294,7 +312,7 @@ namespace Idno\Core {
         /**
          * Sets the HTML body of the message (optionally setting it inside the email pageshell as defined by the email template)
          *
-         * @param  $body      The formatted HTML body text of the message
+         * @param  mixed $body      The formatted HTML body text of the message
          * @param  bool  $shell     Should the message be placed inside the pageshell? Default: true
          * @param  array $shellVars Variables to pass to the page shell template: 'title' (the subject, when it is not set on the
          *                          message yet), 'preheader' and 'reason', all plain text
@@ -355,7 +373,7 @@ namespace Idno\Core {
          *
          * @param  string $template_name The name of a template that exists in both folders
          * @param  array  $vars          Variables for both templates
-         * @return $this
+         * @return $this This message, with its subject and both bodies set
          */
         function setBodyFromTemplate($template_name, array $vars = [])
         {
@@ -406,6 +424,11 @@ namespace Idno\Core {
         /**
          * A body inside the HTML shell (templates/email/shell). Template variables stay set between draws, so every one the
          * shell reads is given.
+         *
+         * @param string               $body      The HTML body of the mail
+         * @param array<string, mixed> $shellVars Variables for the shell: 'title', 'preheader', 'reason'
+         *
+         * @return string The whole HTML mail
          */
         private static function wrapHtml(string $body, array $shellVars): string
         {
@@ -431,6 +454,11 @@ namespace Idno\Core {
         /**
          * A plain-text body followed by the text footer (templates/email-text/shell): why the reader got the mail, and the
          * site's name and address.
+         *
+         * @param string               $body      The plain text of the mail
+         * @param array<string, mixed> $shellVars Variables for the footer; only 'reason' is read
+         *
+         * @return string The body with the footer
          */
         private static function wrapText(string $body, array $shellVars): string
         {
@@ -503,6 +531,8 @@ namespace Idno\Core {
         /**
          * Works out the kind and the explanation of a failure of send(). It must never throw: it runs where a mail is sent from
          * an error handler.
+         *
+         * @param \Throwable $e The exception that made send() fail
          */
         private function explain(\Throwable $e): void
         {
@@ -557,7 +587,7 @@ namespace Idno\Core {
         /**
          * The host and port mail is sent to, as the settings give them (what the DSN the mailer is built from holds)
          *
-         * @return array{0: string, 1: int}
+         * @return array{0: string, 1: int} The host name and the port number
          */
         private function serverAddress(): array
         {

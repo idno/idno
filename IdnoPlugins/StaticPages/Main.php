@@ -98,6 +98,8 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * The id of the static page that is the home page, or false when none is.
+         *
+         * @return string|false The page's id, or false when no static page is the home page
          */
         function getCurrentHomepageId()
         {
@@ -137,6 +139,8 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         *
+         * @return string The icon's name
          */
         function getAdminIcon()
         {

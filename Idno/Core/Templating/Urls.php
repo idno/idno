@@ -18,6 +18,7 @@ namespace Idno\Core\Templating {
          * variables stay.
          *
          * @param  string $variable_name Name of the query variable to remove
+         * @return string The current page's address without that variable
          */
         function getCurrentURLWithoutVar($variable_name)
         {
@@ -42,6 +43,8 @@ namespace Idno\Core\Templating {
         /**
          * Returns the address of the page being served, on the site's own address (its display URL, then the request's path and
          * query). It is the request's text as it arrived, not escaped for HTML: escape it where you print it.
+         *
+         * @return string The full address of the page being served
          */
         function getCurrentURL()
         {
@@ -67,6 +70,7 @@ namespace Idno\Core\Templating {
          *
          * @param  string $url           The address to change; the current page's when empty
          * @param  string $variable_name Name of the query variable to remove
+         * @return string The address without that variable
          */
         function getURLWithoutVar($url, $variable_name)
         {
@@ -96,6 +100,7 @@ namespace Idno\Core\Templating {
          *
          * @param  string $variable_name Name of the query variable to set
          * @param  mixed  $value         The value to give it
+         * @return string The current page's address with the variable set
          */
         function getCurrentURLWithVar($variable_name, $value)
         {
@@ -122,6 +127,7 @@ namespace Idno\Core\Templating {
          * @param  string $variable_name  Name of the query variable to set
          * @param  string $variable_value The value to give it
          * @param  string $url            The address to change; the current page's when empty
+         * @return string The address with the variable set
          */
         function getURLWithVar($variable_name, $variable_value, $url = '')
         {
@@ -158,7 +164,7 @@ namespace Idno\Core\Templating {
          *
          * @param  string $variable_name Name of the query variable to read
          * @param  string $url           The address to read; the current page's when empty
-         * @return string|array|null
+         * @return string|array|null The variable's value from the query string; null when the address has no such variable
          */
         function getCurrentURLVar($variable_name, $url = '')
         {
@@ -202,6 +208,7 @@ namespace Idno\Core\Templating {
          *
          * @param  string $url        The address to change
          * @param  bool   $match_host If set to true (default), only changes the URI if the host matches the site's host
+         * @return string The address with its scheme replaced, or unchanged when the host does not match
          */
         function makeDisplayURL($url, $match_host = true)
         {
@@ -224,6 +231,7 @@ namespace Idno\Core\Templating {
          * (http, https, mailto, tel and a few others) or with `@` is returned as it is, and anything else gets `http://` in front.
          *
          * @param  string $url The address, with or without a scheme
+         * @return string The address, with `http://` in front when it had none of the allowed schemes
          */
         function fixURL($url)
         {
@@ -253,6 +261,8 @@ namespace Idno\Core\Templating {
         /**
          * The tag the current page is for: the part of the address after `tag/`, as found in the body classes. An empty
          * string on any other page.
+         *
+         * @return string The tag's name, or an empty string when the page is not a tag page
          */
         function getTag()
         {
@@ -266,6 +276,8 @@ namespace Idno\Core\Templating {
 
         /**
          * Meant to return the page number of a list; it always returns 0.
+         *
+         * @return int Always 0
          */
         function getPageNumber()
         {

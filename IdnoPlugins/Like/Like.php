@@ -22,6 +22,8 @@ namespace IdnoPlugins\Like {
 
         /**
          * The title of the page, or the stored address when the page has no title.
+         *
+         * @return string The page title, or the body with its tags stripped
          */
         function getTitle()
         {
@@ -33,6 +35,8 @@ namespace IdnoPlugins\Like {
 
         /**
          * The address followed by the member's note, as the post's text.
+         *
+         * @return string The address, then the note when there is one
          */
         function getDescription()
         {
@@ -45,6 +49,8 @@ namespace IdnoPlugins\Like {
 
         /**
          * The address of the post: an address set on it, its canonical one, or `/bookmark/<id>/<title>` on this site.
+         *
+         * @return string The address of the post
          */
         function getURL()
         {
@@ -65,7 +71,7 @@ namespace IdnoPlugins\Like {
 
         /**
          * Like objects have type 'bookmark'
-         * @return 'bookmark'
+         * @return 'bookmark' The object type of a like, repost or bookmark
          */
         function getActivityStreamsObjectType()
         {
@@ -76,6 +82,9 @@ namespace IdnoPlugins\Like {
          * A bookmark is written to the member's AT Protocol account as a bookmark of the shared community lexicon
          * (`community.lexicon.bookmarks.bookmark`): the address and the tags. A like or a repost is not written there: those records point at a
          * record, and a web page is not one.
+         *
+         * @param  array $source What the site writes for any post (its `tags` and `created_at` are used here)
+         * @return array|null The record to write, or null when the post has no address or is a like or a repost
          */
         function asAtProtoSource(array $source): ?array
         {
@@ -93,6 +102,9 @@ namespace IdnoPlugins\Like {
 
         /**
          * A bookmark, like or repost goes to other servers as what the member wrote about it and a link to the page, named by the page's title.
+         *
+         * @param  array $object What the site sends for any post; its `content` is replaced
+         * @return array|null The object to send
          */
         function asActivityPubObject(array $object): ?array
         {
@@ -125,6 +137,8 @@ namespace IdnoPlugins\Like {
 
         /**
          * Return metadata for feeds.
+         *
+         * @return array The kind of post (`type`: repost, like or bookmark) and the address it is of, under `repost-of`, `like-of` or `bookmark-of`
          */
         function getMetadataForFeed()
         {
@@ -150,7 +164,7 @@ namespace IdnoPlugins\Like {
          * When bookmarking a local url, this method will attempt to find an object context
          * to attach to the 'like' entry.
          * @param string $url the address to look up
-         * @return false|\Idno\Common\Entity
+         * @return false|\Idno\Common\Entity The post of this site the address names, or false when it names none the reader may see
          */
         protected function findObjectByUrl($url)
         {
@@ -166,6 +180,8 @@ namespace IdnoPlugins\Like {
          * member, when there is no address, when the address is not an http or https one, or when no title
          * was given and none could be fetched from the page. A public bookmark is announced to the page's
          * site by webmention.
+         *
+         * @return bool True when the bookmark was saved or published, false when it was refused
          */
         function saveDataFromInput()
         {
@@ -275,6 +291,8 @@ namespace IdnoPlugins\Like {
 
         /**
          * A like, a repost or a bookmark of the page whose address it holds.
+         *
+         * @return array<string, list<string>> The property (`like-of`, `repost-of` or `bookmark-of`) with the page's address, empty when the body is no address
          */
         function responseProperties(): array
         {

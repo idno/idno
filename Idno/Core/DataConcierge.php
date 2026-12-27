@@ -120,6 +120,8 @@ namespace Idno\Core {
 
         /**
          * Whether access checks are being ignored (see setIgnoreAccess()).
+         *
+         * @return bool True when access checks are being ignored
          */
         function getIgnoreAccess()
         {
@@ -133,6 +135,7 @@ namespace Idno\Core {
          * access to. Nothing is hidden while access controls are being ignored.
          *
          * @param  \Idno\Common\Entity|false $object The record just read; false (nothing read) is never hidden
+         * @return bool True when the record is an unpublished entity the current user may not see
          */
         protected function isHiddenByPublishStatus($object)
         {
@@ -213,6 +216,8 @@ namespace Idno\Core {
 
         /**
          * Makes a new random id (a version 4 UUID) for a record.
+         *
+         * @return string The new id
          */
         function generateID() : string
         {

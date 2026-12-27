@@ -89,6 +89,7 @@ namespace Idno\Entities {
          * Only an administrator may read an invitation, whether the member is given or is the signed-in one.
          *
          * @param  string $user_id The member's record id (optional)
+         * @return bool True when that member (or the signed-in one) is an administrator
          */
         function canRead($user_id = '')
         {
@@ -99,6 +100,7 @@ namespace Idno\Entities {
          * Only an administrator may change or delete an invitation.
          *
          * @param  string $user_id The member's record id (optional)
+         * @return bool True when that member (or the signed-in one) is an administrator
          */
         function canEdit($user_id = '')
         {
@@ -109,6 +111,7 @@ namespace Idno\Entities {
          * Is the member (or the signed-in member) an administrator?
          *
          * @param  string $user_id The member's record id (optional: the signed-in member)
+         * @return bool True when the member is an administrator; false for no one signed in or a member who is not one
          */
         protected static function isAdministrator($user_id = '')
         {
@@ -123,6 +126,8 @@ namespace Idno\Entities {
 
         /**
          * An invitation is no content: it is never federated, never in a feed, never titled.
+         *
+         * @return false Always false: an invitation has no object type
          */
         function getActivityStreamsObjectType()
         {
@@ -151,6 +156,8 @@ namespace Idno\Entities {
 
         /**
          * An invitation has no page of its own, so its address is the administrators' Users page.
+         *
+         * @return string The address of the admin users page
          */
         function getURL()
         {
@@ -173,7 +180,7 @@ namespace Idno\Entities {
          * Every invitation (up to 1000), newest first, for an administrator's list. Any found with a looser access setting from an earlier version
          * are made administrators-only as they are read.
          *
-         * @return Invitation[]
+         * @return Invitation[] The invitations, newest first; empty when there are none
          */
         static function all()
         {
@@ -188,6 +195,8 @@ namespace Idno\Entities {
 
         /**
          * Nothing of an invitation is serialised: its code is a credential.
+         *
+         * @return array An empty array
          */
         public function jsonSerialize(): mixed
         {
@@ -215,6 +224,8 @@ namespace Idno\Entities {
 
         /**
          * Days a new invitation can be used for: the invitation_lifetime_days setting, or 14 when it is not a positive number.
+         *
+         * @return int The number of days
          */
         static function lifetimeDays()
         {
@@ -265,7 +276,7 @@ namespace Idno\Entities {
          * Each is made administrators-only if it was stored with a looser access setting.
          *
          * @param  mixed $email The address to look for
-         * @return Invitation[]
+         * @return Invitation[] The invitations to that address; empty when there are none or $email is not text
          */
         static function allForEmail($email)
         {
@@ -355,7 +366,7 @@ namespace Idno\Entities {
          *
          * @param  mixed $email The address from the link
          * @param  mixed $code  The code from the link
-         * @return Invitation|false
+         * @return Invitation|false The invitation, or false when there is none, the code is wrong, or it has expired
          */
         static function getByEmailAndCode($email, $code)
         {
@@ -402,6 +413,8 @@ namespace Idno\Entities {
         /**
          * When this invitation stops working (a timestamp). Invitations made before they expired count from the day
          * they were made.
+         *
+         * @return int The Unix timestamp when it stops working
          */
         function getExpiry()
         {
@@ -414,6 +427,8 @@ namespace Idno\Entities {
 
         /**
          * Has the invitation's time run out?
+         *
+         * @return bool True when its expiry time has passed
          */
         function isExpired()
         {
@@ -459,6 +474,8 @@ namespace Idno\Entities {
 
         /**
          * Is it stored as an administrator's invitation?
+         *
+         * @return bool True when the invitation's role is administrator
          */
         function isForAdministrator()
         {
@@ -469,6 +486,8 @@ namespace Idno\Entities {
          * Does using it make an administrator? Only if it is stored as an administrator's and the member who sent it
          * is still an administrator whose account is not being deleted: an invitation is issued by an administrator, so one whose sender has since lost
          * their rights (or their account) is a member's.
+         *
+         * @return bool True when using the invitation makes an administrator
          */
         function makesAnAdministrator()
         {
@@ -483,6 +502,8 @@ namespace Idno\Entities {
 
         /**
          * The name of the administrator who made the invitation, as plain text
+         *
+         * @return string The administrator's name; empty when none is stored
          */
         function getInviterName()
         {
@@ -491,6 +512,8 @@ namespace Idno\Entities {
 
         /**
          * The address the invited person opens to join, on the site's configured address (Email::siteAddress(): a link in a mail never follows the request)
+         *
+         * @return string The registration address with the invited email address and the code in its query
          */
         function getLink()
         {

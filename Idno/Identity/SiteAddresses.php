@@ -54,6 +54,8 @@ final class SiteAddresses
      * @param array<string, mixed> $bootConfig the boot configuration (`BootConfig::all()`)
      * @param string               $currentUrl the address the site is served at now
      *
+     * @return self the site's addresses: the current one and the previous ones the configuration names
+     *
      * @throws \LogicException for an entry of `previous_addresses` that is not an absolute http or https address
      */
     public static function fromBootConfig(array $bootConfig, string $currentUrl): self
@@ -105,6 +107,10 @@ final class SiteAddresses
     /**
      * The path of the address under the site's address it is on, as the site's own router sees it: it starts with `/`, and is `/` for the site's address itself.
      * Null when the address is on none of the site's addresses. The query and the fragment are not part of it.
+     *
+     * @param string $address The address to look up, in any spelling the site's hosts allow
+     *
+     * @return string|null The path under the site's address (starting with `/`), or null when the address is on none of the site's addresses
      */
     public function pathOn(string $address): ?string
     {
@@ -120,7 +126,9 @@ final class SiteAddresses
     /**
      * The same address, as the parts a request for it is made of (`TargetHosts::locate()`), when it is on one of the site's addresses.
      *
-     * @return array{scheme: string, host: string, port: int|null, path: string, query: string|null, directory: string}|null
+     * @param string $address The address to look up
+     *
+     * @return array{scheme: string, host: string, port: int|null, path: string, query: string|null, directory: string}|null The scheme, host, port, path, query and directory of the address, or null when it is on none of the site's addresses
      */
     public function locate(string $address): ?array
     {
@@ -132,7 +140,9 @@ final class SiteAddresses
      * the site. The site's own router knows only the directory it is served from now, so this is the address to route (`/blog/s/abc` of a site once served from
      * `/blog/` is `/s/abc` of one served from `/`). An address on the current address is as `locate()` gives it.
      *
-     * @return array{scheme: string, host: string, port: int|null, path: string, query: string|null, directory: string}|null
+     * @param string $address The address to look up, possibly one the site was served at before
+     *
+     * @return array{scheme: string, host: string, port: int|null, path: string, query: string|null, directory: string}|null The parts as `locate()` gives them, rewritten onto the current address; null when the address is on none of the site's addresses
      */
     public function locateOnCurrent(string $address): ?array
     {
@@ -151,6 +161,10 @@ final class SiteAddresses
 
     /**
      * Whether the address is on the host of one of the site's addresses, in any spelling and whatever its scheme, port or path (`TargetHosts::isOnSiteHost()`).
+     *
+     * @param string $address The address to check
+     *
+     * @return bool True when the address is on the host of one of the site's addresses; false otherwise
      */
     public function isOnSiteHost(string $address): bool
     {
@@ -160,7 +174,7 @@ final class SiteAddresses
     /**
      * The site's addresses, the current one first, each with its trailing slash.
      *
-     * @return list<string>
+     * @return list<string> The current address first, then the previous ones
      */
     public function all(): array
     {

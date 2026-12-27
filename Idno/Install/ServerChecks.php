@@ -22,10 +22,11 @@ final class ServerChecks
     public const DATABASE_EXTENSIONS = ['pdo_sqlite', 'pdo_mysql'];
 
     /**
+     * @param InstallPaths $paths The folders the installation writes to, checked for being writable
      * @param array{php?: string, extension?: callable(string): bool, writable?: callable(string): bool, secure?: bool, host?: string, basePath?: string, cacheInTemp?: bool, web?: bool, objectStorage?: bool} $facts
      *        `web` false leaves out what only a browser install needs (a secure connection, the base path); `objectStorage` true means the upload path is
      *        object storage, so the upload folder of this server is not needed
-     * @return list<CheckResult> the results of the checks
+     * @return list<CheckResult> The results of the checks, one for each thing checked
      */
     public static function run(InstallPaths $paths, array $facts = []): array
     {
@@ -132,6 +133,7 @@ final class ServerChecks
      * Whether a failed check stops the installation.
      *
      * @param list<CheckResult> $results the results of `run()`
+     * @return bool True when at least one check failed, so the installation cannot go on; false otherwise
      */
     public static function blocking(array $results): bool
     {

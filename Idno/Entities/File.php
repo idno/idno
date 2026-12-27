@@ -289,7 +289,8 @@ namespace Idno\Entities {
         /**
          * Determines whether a file is an image PHP can read the size of (so an SVG, which has no pixel size, is not).
          *
-         * @param string $file_path The path to a file
+         * @param  string $file_path The path to a file
+         * @return bool True when PHP can read the file's image size, false when it is not an image or the path is empty
          */
         public static function isImage($file_path)
         {
@@ -358,6 +359,7 @@ namespace Idno\Entities {
          *
          * @param  string $file_path          The path of the file (not used)
          * @param  string $original_file_path The name or path the file had when it was uploaded
+         * @return bool True when that name ends in `.svg`
          */
         public static function isSVG($file_path, $original_file_path)
         {

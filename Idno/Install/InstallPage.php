@@ -23,9 +23,15 @@ final class InstallPage
     public const STEPS = 4;
 
     /**
-     * @param list<CheckResult> $checks  The results of the server checks
-     * @param string            $rewrite What the browser found when it asked for a page address: 'ok', 'fail' or '' (not checked)
-     * @param string            $uploads What the browser found when it asked for a file in the upload folder: 'refused', 'served' or '' (not checked)
+     * @param TemplateTranslation $t        The translation the page is drawn in
+     * @param list<CheckResult>   $checks   The results of the server checks
+     * @param string              $token    The installer's form token, checked when the form is posted back
+     * @param string              $nonce    The nonce of the response's Content-Security-Policy, put on the page's style and script
+     * @param string              $rewrite  What the browser found when it asked for a page address: 'ok', 'fail' or '' (not checked)
+     * @param Message|null        $notice   A message shown at the top of the page (why the person is back at this step), or null for none
+     * @param string              $uploads  What the browser found when it asked for a file in the upload folder: 'refused', 'served' or '' (not checked)
+     *
+     * @return string The page as one complete HTML document
      */
     public static function checks(TemplateTranslation $t, array $checks, string $token, string $nonce, string $rewrite = '', ?Message $notice = null, string $uploads = ''): string
     {
@@ -100,8 +106,13 @@ JS;
     }
 
     /**
+     * @param TemplateTranslation                  $t      The translation the page is drawn in
      * @param array{title: string, domain: string} $values The title and domain the form shows
      * @param array<string, Message>               $errors field => message
+     * @param string                               $token  The installer's form token, checked when the form is posted back
+     * @param string                               $nonce  The nonce of the response's Content-Security-Policy, put on the page's style and script
+     *
+     * @return string The page as one complete HTML document
      */
     public static function site(TemplateTranslation $t, array $values, array $errors, string $token, string $nonce): string
     {
@@ -115,12 +126,17 @@ JS;
     }
 
     /**
+     * @param TemplateTranslation $t The translation the page is drawn in
      * @param array{title: string, domain: string, database: string, mysql_name: string, mysql_user: string, mysql_host: string} $values
      *        What the form shows: the site's title and domain, the database choice, and the MySQL database name, user and server
      * @param array<string, Message>           $errors    field => message
      * @param array{sqlite: bool, mysql: bool} $available Which choices this server can offer
      * @param bool                             $existing  Whether the chosen database already holds an Idno site (asks for the confirmation)
+     * @param string                           $token     The installer's form token, checked when the form is posted back
+     * @param string                           $nonce     The nonce of the response's Content-Security-Policy, put on the page's style and script
      * @param bool                             $codeAsked Whether the code from the server is asked for (an earlier site's signs, or adopting one)
+     *
+     * @return string The page as one complete HTML document
      */
     public static function database(TemplateTranslation $t, array $values, array $errors, array $available, bool $existing, string $token, string $nonce, bool $codeAsked = false): string
     {
@@ -166,9 +182,15 @@ JS;
     }
 
     /**
-     * @param array{name: string, handle: string, email: string} $values The name, username and email address the form shows
-     * @param array<string, Message>                             $errors field => message
+     * @param TemplateTranslation                                $t       The translation the page is drawn in
+     * @param array{name: string, handle: string, email: string} $values  The name, username and email address the form shows
+     * @param array<string, Message>                             $errors  field => message
+     * @param string                                             $field   The installer's form token, carried in the form's hidden `token` field
+     * @param string                                             $action  The address the form is posted to
      * @param string                                             $siteUrl The site's address, for the hint of the username
+     * @param string                                             $nonce   The nonce of the response's Content-Security-Policy, put on the page's style and script
+     *
+     * @return string The page as one complete HTML document
      */
     public static function account(TemplateTranslation $t, array $values, array $errors, string $field, string $action, string $siteUrl, string $nonce): string
     {
@@ -200,6 +222,11 @@ JS;
     /**
      * What everyone but the person installing sees between the settings being saved and the
      * administrator existing.
+     *
+     * @param TemplateTranslation $t     The translation the page is drawn in
+     * @param string              $nonce The nonce of the response's Content-Security-Policy, put on the page's style
+     *
+     * @return string The page as one complete HTML document
      */
     public static function pending(TemplateTranslation $t, string $nonce): string
     {
@@ -216,6 +243,11 @@ JS;
     /**
      * For a site whose configuration file exists and cannot be read: it is installed, and never
      * offered the installer.
+     *
+     * @param TemplateTranslation $t     The translation the page is drawn in
+     * @param string              $nonce The nonce of the response's Content-Security-Policy, put on the page's style
+     *
+     * @return string The page as one complete HTML document
      */
     public static function unreadableConfiguration(TemplateTranslation $t, string $nonce): string
     {
@@ -232,6 +264,10 @@ JS;
     /**
      * The `Content-Security-Policy` header the installer's pages are sent with: nothing loads from anywhere except the
      * page's own styles and script (named by the nonce), requests to the site itself and forms that post back to it.
+     *
+     * @param string $nonce The nonce the page's style and script carry
+     *
+     * @return string The header's value
      */
     public static function contentSecurityPolicy(string $nonce): string
     {
@@ -240,6 +276,10 @@ JS;
 
     /**
      * Escapes text for use inside HTML, in an element or in a quoted attribute.
+     *
+     * @param string $text The text to escape
+     *
+     * @return string The text with `&`, `<`, `>` and both quotes made safe
      */
     public static function e(string $text): string
     {
@@ -249,6 +289,10 @@ JS;
     /**
      * A sentence of the page as the content of an element: `<`, `>` and `&` are escaped, a quote is not (it means nothing there, and the
      * English page's bytes stay as they were). Never for a value in an attribute: that is e().
+     *
+     * @param string $text The sentence to escape
+     *
+     * @return string The sentence with `&`, `<` and `>` escaped
      */
     private static function text(string $text): string
     {
@@ -279,7 +323,10 @@ JS;
     }
 
     /**
+     * @param TemplateTranslation    $t      The translation the page is drawn in
      * @param array<string, Message> $errors field => message
+     *
+     * @return string The box listing what needs another look, or the empty string when there are no errors
      */
     private static function summary(TemplateTranslation $t, array $errors): string
     {
@@ -296,6 +343,8 @@ JS;
 
     /**
      * @param array<string, string> $values The fields to carry forward, by name
+     *
+     * @return string One hidden input for each field
      */
     private static function hidden(array $values): string
     {
@@ -308,8 +357,15 @@ JS;
     }
 
     /**
+     * @param TemplateTranslation    $t          The translation the error message is drawn in
+     * @param string                 $name       The field's name, also the key of its error and the base of its id (`field-<name>`)
+     * @param string                 $label      The text of the field's label
+     * @param string                 $hint       Help shown under the label; empty for none
+     * @param string                 $value      The value the input starts with (never printed for a password input)
      * @param array<string, Message> $errors     field => message
      * @param array<string, string>  $attributes The HTML attributes of the input, by name
+     *
+     * @return string The field: its label, hint, error and input
      */
     private static function field(TemplateTranslation $t, string $name, string $label, string $hint, string $value, array $errors, array $attributes = []): string
     {
@@ -345,6 +401,10 @@ JS;
     /**
      * The `lang` of a page: the locale of the translation (`en` for any English one), as a language tag. That is the locale the request asked
      * for once it is known to be a locale and a catalogue of its language, with something in it, is there; English when none is.
+     *
+     * @param TemplateTranslation $t The translation the page is drawn in
+     *
+     * @return string The language tag for the page's `lang` attribute
      */
     private static function language(TemplateTranslation $t): string
     {

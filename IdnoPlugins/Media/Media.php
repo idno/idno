@@ -19,6 +19,8 @@ namespace IdnoPlugins\Media {
 
         /**
          * The title, or "Untitled" when it has none.
+         *
+         * @return string The post's title, or the translated word "Untitled"
          */
         function getTitle()
         {
@@ -31,6 +33,8 @@ namespace IdnoPlugins\Media {
 
         /**
          * The description of the post, as HTML.
+         *
+         * @return string|null The post's body, as HTML
          */
         function getDescription()
         {
@@ -39,6 +43,8 @@ namespace IdnoPlugins\Media {
 
         /**
          * An audio or video post is a `media` in the activity stream.
+         *
+         * @return string The object type, always `media`
          */
         function getActivityStreamsObjectType()
         {
@@ -47,6 +53,9 @@ namespace IdnoPlugins\Media {
 
         /**
          * An audio or video post is written to the member's AT Protocol account with its title, its description and its file.
+         *
+         * @param array $source What the site writes for any post
+         * @return array The values to write, with the kind `media` and the post's first file when it has one
          */
         function asAtProtoSource(array $source): ?array
         {
@@ -65,6 +74,9 @@ namespace IdnoPlugins\Media {
 
         /**
          * An audio or video post goes to other servers as its title and description with its file attached, as Audio or as Video.
+         *
+         * @param array $object What the site sends for any post
+         * @return array The object with the title put before its content and the first file attached
          */
         function asActivityPubObject(array $object): ?array
         {
@@ -106,6 +118,8 @@ namespace IdnoPlugins\Media {
          * message for the member, when there is no file, the file is refused (it is not one of the
          * accepted audio or video types, or PHP did not receive all of it), or the save fails. A public
          * post is announced by webmention.
+         *
+         * @return bool True when the post was saved and published; false when there is no file, the file is refused, or the save fails
          */
         function saveDataFromInput()
         {
@@ -284,6 +298,9 @@ namespace IdnoPlugins\Media {
 
         /**
          * The post as a schema.org `AudioObject` or `VideoObject`, with the file's address as `contentUrl`.
+         *
+         * @param array $params Unused
+         * @return array The schema.org description of the post
          */
         public function jsonLDSerialise(array $params = array())
         {

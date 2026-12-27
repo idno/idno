@@ -52,6 +52,7 @@ PATTERN;
      * Text that can go into a record: valid UTF-8, with "\n" for every line ending.
      *
      * @param  mixed $text Anything; a value that is not text gives an empty string
+     * @return string The text, cleaned
      */
     public static function clean($text): string
     {
@@ -68,7 +69,7 @@ PATTERN;
      * The graphemes of a text: what a reader takes for its characters.
      *
      * @param  string $text Valid UTF-8
-     * @return string[]
+     * @return string[] The graphemes in order; empty for an empty text
      */
     public static function graphemes(string $text): array
     {
@@ -80,6 +81,9 @@ PATTERN;
     }
 
     /**
+     * The number of graphemes in a text.
+     *
+     * @param  string $text Valid UTF-8
      * @return int The number of graphemes
      */
     public static function length(string $text): int
@@ -169,6 +173,10 @@ PATTERN;
 
     /**
      * Add the text of a node and of what is in it.
+     *
+     * @param \DOMNode                                              $node  The node whose children are read
+     * @param string                                                $out   The text gathered so far; the node's text is added to its end
+     * @param list<array{start: int, end: int, uri: string}>        $links The links found so far, as byte offsets into $out; the node's links are added
      */
     private static function walk(\DOMNode $node, string &$out, array &$links): void
     {
@@ -388,6 +396,12 @@ PATTERN;
     /**
      * Where to cut a text so that what is kept has at most so many graphemes and bytes:
      * a byte offset that is between two graphemes and not inside a facet.
+     *
+     * @param string $text         The text to cut
+     * @param array  $facets       The facets of the text, as facets() gives them; the cut is never inside one
+     * @param int    $maxGraphemes The most graphemes to keep
+     * @param int    $maxBytes     The most bytes to keep
+     * @return int The byte offset to cut at; the text's length when all of it fits
      */
     private static function cutPoint(string $text, array $facets, int $maxGraphemes, int $maxBytes): int
     {
@@ -426,6 +440,7 @@ PATTERN;
      * An address as it is shown in a post: without its scheme, and not long.
      *
      * @param  string $url The address to shorten
+     * @return string The address without `http://` or `https://` and a trailing slash, cut to 31 graphemes and "…" when longer than 32
      */
     public static function shortUrl(string $url): string
     {
@@ -441,6 +456,7 @@ PATTERN;
      * Whether a word can be a hashtag: not only digits, and not too long.
      *
      * @param  mixed $tag The tag without "#"
+     * @return bool True when it is text that is not only digits and underscores and is within the length limits
      */
     public static function isTag($tag): bool
     {
@@ -462,6 +478,9 @@ PATTERN;
 
     /**
      * An address found in text, without the punctuation of the sentence around it.
+     *
+     * @param string $url The address as found, with any punctuation that followed it
+     * @return string The address without trailing punctuation, and without a closing parenthesis that has no opening one in it
      */
     private static function withoutTrailingPunctuation(string $url): string
     {

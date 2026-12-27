@@ -68,6 +68,7 @@ namespace Idno\Core\Bonita {
          *
          * @param string     $action Ignored.
          * @param int|string $time   Ignored.
+         * @return string The token: 64 lower-case hexadecimal characters
          */
         public static function token($action, $time)
         {
@@ -85,6 +86,8 @@ namespace Idno\Core\Bonita {
 
         /**
          * The session's form token service.
+         *
+         * @return \Idno\Security\FormToken The service that holds the session's token
          */
         private static function formToken(): \Idno\Security\FormToken
         {

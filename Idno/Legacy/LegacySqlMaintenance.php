@@ -25,6 +25,9 @@ final class LegacySqlMaintenance
      * `pragma optimize`. Not `optimize table`: on InnoDB that rebuilds the whole table (a copy that
      * holds up writes, and with the full-text index and the generated columns of the collection
      * tables a long one). A failure is written to PHP's error log and ends the work. Always returns false.
+     *
+     * @param \PDO $client The database connection to work on
+     * @return false Always false
      */
     public function optimize(\PDO $client)
     {
@@ -50,6 +53,7 @@ final class LegacySqlMaintenance
      * must already be sanitised. Values are quoted by the same PDO. False, logged through $logger,
      * when a statement fails (a table that does not exist, for example).
      *
+     * @param \PDO                     $client  the database connection the rows are read from, and whose quoting is used for the values
      * @param string                   $table   the sanitised table name
      * @param list<string>             $columns the columns to export
      * @param int                      $limit   how many rows the page holds
@@ -107,6 +111,9 @@ final class LegacySqlMaintenance
      * (a long-running worker can outlive the server's wait_timeout), closes it so that DBAL opens a
      * new one. Returns the native PDO to use from now on (the same one when the connection was alive).
      * A failure to reconnect is thrown.
+     *
+     * @param Connection $connection The database connection to check
+     * @return \PDO The native connection to use from now on
      */
     public function reconnectIfNeeded(Connection $connection): \PDO
     {

@@ -194,6 +194,7 @@ PATTERN;
      * an IPv6 one (`::ffff:127.0.0.1`) is judged as the IPv4 address.
      *
      * @param string $ip IPv4 or IPv6 address
+     * @return bool True when the address is publicly routable; false when it is reserved or is not an IP address at all
      */
     public static function isPublicIp(string $ip): bool
     {

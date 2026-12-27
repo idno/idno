@@ -47,6 +47,7 @@ namespace Idno\Core {
          * Is this exception's message a technical one, that visitors should not be shown?
          *
          * @param  \Throwable $exception The exception to classify
+         * @return bool True when the message is for the maintainer and not for visitors
          */
         public static function isTechnical(\Throwable $exception)
         {
@@ -87,6 +88,7 @@ namespace Idno\Core {
          * translated one.
          *
          * @param  \Throwable $exception The exception that stopped the page
+         * @return string The plain-text message to show
          */
         public static function forVisitor(\Throwable $exception)
         {
@@ -110,6 +112,7 @@ namespace Idno\Core {
          * Is this file part of a library: is it in a vendor directory?
          *
          * @param  string|false $file A file's path; false or empty (as for a class with no file) is not a library
+         * @return bool True when the file is inside a vendor directory
          */
         private static function isLibraryFile($file)
         {

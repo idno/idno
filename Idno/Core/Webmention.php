@@ -29,7 +29,7 @@ namespace Idno\Core {
         /**
          * Get the MentionClient singleton (initializes on first use).
          *
-         * @return \Idno\Core\MentionClient
+         * @return \Idno\Core\MentionClient The shared client, with the site's proxy applied when one is configured
          */
         private static function mentionClient()
         {
@@ -141,6 +141,8 @@ namespace Idno\Core {
          * Whether an address is one of this site's own: such a page is never sent a webmention.
          *
          * @param mixed $address The address to check; anything that is not text is not an address of this site
+         *
+         * @return bool True when the address is text that is on one of the site's own hosts; false otherwise.
          */
         static function isOwnAddress($address): bool
         {
@@ -206,6 +208,11 @@ namespace Idno\Core {
 
         /**
          * A post of this site as the Microformats entry another page would read from its address: what addWebmentions() takes.
+         *
+         * @param \Idno\Common\Entity $source  The post of this site that responds.
+         * @param string               $pageURL The address of that post, given as its `url`.
+         *
+         * @return array The Microformats item (`type` h-entry and its `properties`: url, published, name, author, content and the post's response properties).
          */
         private static function responseItem(\Idno\Common\Entity $source, string $pageURL): array
         {

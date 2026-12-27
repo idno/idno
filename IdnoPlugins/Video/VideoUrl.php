@@ -360,7 +360,7 @@ final class VideoUrl
      * The names of the services whose videos can be posted.
      *
      * @param  bool $open Whether to name the open services (PeerTube, Loops) too
-     * @return string[]
+     * @return string[] The names of the services, as people know them
      */
     public static function supportedServices(bool $open = false): array
     {
@@ -473,6 +473,9 @@ final class VideoUrl
 
     /**
      * The time in a fragment such as "t=1m30s".
+     *
+     * @param string $fragment The part of the address after the `#`
+     * @return string|null The time text (`1m30s`), or null when the fragment is not a time
      */
     private static function timeInFragment(string $fragment): ?string
     {
@@ -483,6 +486,7 @@ final class VideoUrl
      * A start time ("90", "90s", "1m30s", "1h2m3s") in seconds; 0 when it is not one.
      *
      * @param  mixed $time The text of a start time
+     * @return int The start time in seconds; 0 when it is not a start time or is out of range
      */
     private static function seconds($time): int
     {
@@ -518,6 +522,8 @@ final class VideoUrl
 
     /**
      * The video's id on its service, such as the eleven characters of a YouTube address.
+     *
+     * @return string The video's id on its service
      */
     public function getId(): string
     {

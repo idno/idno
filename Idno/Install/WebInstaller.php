@@ -41,6 +41,8 @@ final class WebInstaller
      * What the page says for every failure to connect to a MySQL or MariaDB database: the installer of
      * an uninstalled site is open to anyone, who must not learn from it whether a host on the server's
      * network answers, whether a user exists or whether a database is there. The reason is logged.
+     *
+     * @return Message The one message shown to the visitor
      */
     public static function connectionFailed(): Message
     {
@@ -48,8 +50,10 @@ final class WebInstaller
     }
 
     /**
-     * @param string $cacheDir The kernel's cache directory (to say when it is a temporary one)
-     * @param ?BootConfig $config The boot configuration, for the language it names (none: the browser's)
+     * @param InstallPaths    $paths    The project's folders and files the installer looks at and writes to
+     * @param string          $cacheDir The kernel's cache directory (to say when it is a temporary one)
+     * @param LoggerInterface $logger   Where the installer's warnings go (the reason a step failed, which the visitor is not told)
+     * @param ?BootConfig     $config   The boot configuration, for the language it names (none: the browser's)
      */
     public function __construct(
         private readonly InstallPaths $paths,
@@ -63,6 +67,10 @@ final class WebInstaller
     /**
      * Answers one request of the installer: the next page of the steps, or, after the last step, the redirect to the
      * site. Every response is sent with headers that keep it out of caches and search engines.
+     *
+     * @param Request $request The request to the installer
+     *
+     * @return Response The page of the step, or the redirect to the site once it is installed
      */
     public function handle(Request $request): Response
     {
@@ -137,6 +145,10 @@ final class WebInstaller
     /**
      * What a form of the browser holding this cookie carries, so that another site cannot post the
      * installer's forms for it.
+     *
+     * @param string $cookie The value of the installer cookie (64 hexadecimal characters)
+     *
+     * @return string The token the forms of that browser must carry
      */
     public static function fieldFor(string $cookie): string
     {
@@ -146,6 +158,10 @@ final class WebInstaller
     /**
      * Whether the browser reached the site over HTTPS: the connection itself, or what the server
      * in front of Idno says (X-Forwarded-Proto), as the site itself decides it.
+     *
+     * @param Request $request The request to check
+     *
+     * @return bool True when the request came in over HTTPS
      */
     public static function secure(Request $request): bool
     {
@@ -153,6 +169,8 @@ final class WebInstaller
     }
 
     /**
+     * @param Request $request The request to the installer, for its host, base path and protocol
+     *
      * @return list<CheckResult> the results of the server checks, for this request
      */
     private function checks(Request $request): array
@@ -171,6 +189,8 @@ final class WebInstaller
     /**
      * The `s3://` upload path the environment (or the boot configuration) names, or null: the installer never takes a path from a request, and an
      * upload path that is object storage is only ever the administrator's own setting.
+     *
+     * @return string|null The path, or null when none is set or it is not object storage
      */
     private function objectStoragePath(): ?string
     {
@@ -192,7 +212,10 @@ final class WebInstaller
     /**
      * The last step: every check again, then the database, the configuration and the setup token.
      *
+     * @param InstallForm       $form    The submitted form
      * @param list<CheckResult> $checks the results of the server checks
+     * @param Request           $request The request to the installer
+     * @param string            $cookie  The value of the installer cookie, which also becomes the setup token
      * @return Response|array<string, Message> The redirect to the site, or what is wrong by field
      *                                        (`existing`: the database holds a site and the form
      *                                        must confirm using it)
@@ -333,6 +356,12 @@ final class WebInstaller
      * written (or kept, while it is valid); nothing else is. `existing` asks for the box that adopts the database's site as well,
      * `earlier` for the code alone.
      *
+     * @param InstallCode $code    The code that is written to a file on the server
+     * @param InstallForm $form    The submitted form
+     * @param Request    $request The request to the installer
+     * @param Message    $why     Why the code is needed
+     * @param bool       $adopts  True when the database already holds a site (asks for the box that adopts it), false for the code alone
+     *
      * @return array<string, Message> field => message: under `existing` or `earlier`, why the code is needed and where to read it (or that it
      *                                could not be written); also under `install_code` when a wrong code was typed
      */
@@ -355,6 +384,11 @@ final class WebInstaller
 
     /**
      * The field a refusal belongs to: the one a "setting ..." message names, else the database choice.
+     *
+     * @param string $message The text of the configuration problem
+     * @param string $type    The chosen database, `sqlite` or `mysql`
+     *
+     * @return string The name of the form field: one of the MySQL fields, else `database`
      */
     private static function fieldOf(string $message, string $type): string
     {

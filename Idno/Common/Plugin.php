@@ -21,6 +21,8 @@ namespace Idno\Common {
         /**
          * Registers the plugin's content types and adds the plugin's folder to the template search path, so its `templates/` are found.
          * A subclass that overrides this should call the parent first.
+         *
+         * @return null Nothing useful: the parent's start-up hook returns nothing
          */
         function init()
         {
@@ -65,6 +67,8 @@ namespace Idno\Common {
          * the default is 0.
          *
          * @param  string|bool $user A member's record id to count only that member's files, or false for everyone
+         *
+         * @return int The number of bytes of files the plugin stores; 0 for a plugin that stores none
          */
         function getFileUsage($user = false)
         {
@@ -95,6 +99,7 @@ namespace Idno\Common {
         /**
          * Returns the plugin's version, the `version` entry of its `plugin.ini`.
          *
+         * @return string The version text from `plugin.ini`
          * @throws \Idno\Exceptions\ConfigurationException When `plugin.ini` has no version
          */
         public function getVersion()
@@ -111,6 +116,8 @@ namespace Idno\Common {
         /**
          * Returns a Lucide icon name for the admin navigation sidebar.
          * Override in plugin subclasses to provide a custom icon.
+         *
+         * @return string The Lucide icon name; `box` unless a subclass overrides it
          */
         function getAdminIcon()
         {
