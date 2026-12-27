@@ -14,11 +14,11 @@
 <link rel="apple-touch-icon" sizes="72x72" href="{site}/gfx/logos/apple-icon-72x72.png" />
 <link rel="apple-touch-icon" sizes="114x114" href="{site}/gfx/logos/apple-icon-114x114.png" />
 <link rel="apple-touch-icon" sizes="144x144" href="{site}/gfx/logos/apple-icon-144x144.png" />
-<link rel="shortcut icon" type="image/png" href="{site}/gfx/users/default-04.png">
+<link rel="shortcut icon" type="image/png" href="{site}/gfx/users/default-04.png?v={version}">
 <!-- Make this an "app" when saved to an ios device's home screen -->
-<link rel="apple-touch-icon-precomposed" href="{site}/gfx/users/default-04.png">
+<link rel="apple-touch-icon-precomposed" href="{site}/gfx/users/default-04.png?v={version}">
 <!-- Make this an "app" when saved to an ios device's home screen -->
-<link rel="apple-touch-icon" href="{site}/gfx/users/default-04.png">
+<link rel="apple-touch-icon" href="{site}/gfx/users/default-04.png?v={version}">
 <!-- <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 -->
@@ -27,7 +27,7 @@
 <meta property="og:type" content="article" />
 <meta property="og:title" content="Checked into The Library" />
 <meta property="og:site_name" content="Fixture Site" />
-<meta property="og:image" content="{site}/gfx/users/default-04.png" />
+<meta property="og:image" content="{site}/gfx/users/default-04.png?v={version}" />
 <meta property="og:description" content="A quiet afternoon with a book." />
 <meta property="og:url" content="{site}/2026/checked-into-the-library" />
 <!-- JSON+LD Structured Data -->
@@ -57,7 +57,7 @@
 <meta name="DC.description" content="A quiet afternoon with a book.">
 <meta name="DC.creator" content="Ada Admin">
 <meta name="DC.date" content="2026-03-11T12:00:00+00:00">
-<meta name="DC.identifier" content="{site}/2026/checked-into-the-library"><link rel="stylesheet" href="{site}/css/idno-2026.min.css" />
+<meta name="DC.identifier" content="{site}/2026/checked-into-the-library"><link rel="stylesheet" href="{site}/css/idno-2026.min.css?v={version}" />
 <link rel="alternate" type="application/activity+json" href="{site}/view/00000000-0000-4000-8000-000000000021" />
 <!-- To silo is human, to syndicate divine -->
 <link rel="alternate" type="application/rss+xml" title="Checked into The Library"
@@ -119,7 +119,7 @@ Fixture Site
             >
 <div class="idno-entry-header p-author h-card">
 <a href="{site}/profile/ada" class="u-url">
-<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-04.png"
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-04.png?v={version}"
                          alt="Ada Admin" />
 </a>
 <div>
@@ -140,8 +140,8 @@ Ada Admin
 </span>
 <p class="idno-checkin-address"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="idno-checkin-address-icon"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
 <span>1 Library Road, Springfield</span></p>
-<div class="idno-checkin-map" id="map_00000000-0000-4000-8000-000000000021" data-latitude="51.5072" data-longitude="-0.1276" data-checkin-map data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png" data-credit="© %s contributors" data-leaflet-css="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.min.css" data-leaflet-js="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.js"></div>
-<script src="{site}/IdnoPlugins/Checkin/checkin-map.js"></script>
+<div class="idno-checkin-map" id="map_00000000-0000-4000-8000-000000000021" data-latitude="51.5072" data-longitude="-0.1276" data-checkin-map data-tiles="https://tile.openstreetmap.org/{z}/{x}/{y}.png" data-credit="© %s contributors" data-leaflet-css="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.min.css?v={version}" data-leaflet-js="{site}/IdnoPlugins/Checkin/external/leaflet/leaflet.js?v={version}"></div>
+<script src="{site}/IdnoPlugins/Checkin/checkin-map.js?v={version}"></script>
 <div class="idno-entry-body e-content entry-content">
 <p>A quiet afternoon with a book.</p>
 <i class="fa fa-tag"></i><a href="{site}/tag/%23books" class="p-category" rel="tag">#books</a>
@@ -207,7 +207,7 @@ Search
 </div>
 </div>
 </div>
-<script type="module" src="{site}/js/idno-2026.min.js" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>
+<script type="module" src="{site}/js/idno-2026.min.js?v={version}" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>
 <div class="blank-footer">
 </div></body>
 </html>

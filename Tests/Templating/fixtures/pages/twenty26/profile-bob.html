@@ -14,11 +14,11 @@
 <link rel="apple-touch-icon" sizes="72x72" href="{site}/gfx/logos/apple-icon-72x72.png" />
 <link rel="apple-touch-icon" sizes="114x114" href="{site}/gfx/logos/apple-icon-114x114.png" />
 <link rel="apple-touch-icon" sizes="144x144" href="{site}/gfx/logos/apple-icon-144x144.png" />
-<link rel="shortcut icon" type="image/png" href="{site}/gfx/users/default-01.png">
+<link rel="shortcut icon" type="image/png" href="{site}/gfx/users/default-01.png?v={version}">
 <!-- Make this an "app" when saved to an ios device's home screen -->
-<link rel="apple-touch-icon-precomposed" href="{site}/gfx/users/default-01.png">
+<link rel="apple-touch-icon-precomposed" href="{site}/gfx/users/default-01.png?v={version}">
 <!-- Make this an "app" when saved to an ios device's home screen -->
-<link rel="apple-touch-icon" href="{site}/gfx/users/default-01.png">
+<link rel="apple-touch-icon" href="{site}/gfx/users/default-01.png?v={version}">
 <!-- <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 -->
@@ -27,7 +27,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Bob Member" />
 <meta property="og:site_name" content="Fixture Site" />
-<meta property="og:image" content="{site}/gfx/users/default-01.png" />
+<meta property="og:image" content="{site}/gfx/users/default-01.png?v={version}" />
 <meta property="og:description" content="The Fixture Site profile for Bob Member" />
 <meta property="og:url" content="{site}/profile/bob" />
 <!-- JSON+LD Structured Data -->
@@ -36,14 +36,14 @@
     "@context": "http://schema.org",
     "@type": "Person",
     "name": "Bob Member",
-    "image": "{site}/gfx/users/default-01.png",
+    "image": "{site}/gfx/users/default-01.png?v={version}",
     "url": "{site}/profile/bob"
 }    
 </script>
 <!-- Dublin Core -->
 <link rel="schema.DC" href="http://purl.org/dc/elements/1.1/">
 <meta name="DC.title" content="Bob Member">
-<meta name="DC.description" content="The Fixture Site profile for Bob Member"><link rel="stylesheet" href="{site}/css/idno-2026.min.css" />
+<meta name="DC.description" content="The Fixture Site profile for Bob Member"><link rel="stylesheet" href="{site}/css/idno-2026.min.css?v={version}" />
 <link rel="alternate" type="application/activity+json" href="{site}/actor/bob" />
 <!-- To silo is human, to syndicate divine -->
 <link rel="alternate" type="application/rss+xml" title="Bob Member"
@@ -63,8 +63,8 @@
 <link href="{site}/webmention/" rel="webmention"/>
 <link rel="authorization_endpoint" href="{site}/indieauth/auth">
 <link rel="token_endpoint" href="{site}/indieauth/token">
-<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css">
-<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js" defer></script>
+<link rel="micropub" href="{site}/micropub/endpoint"><link rel="stylesheet" href="{site}/IdnoPlugins/Portfolios/css/portfolios.css?v={version}">
+<script src="{site}/IdnoPlugins/Portfolios/js/portfolios.js?v={version}" defer></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body class="idno_pages_user_view page-profile page-profile-bob logged-out">
@@ -106,7 +106,7 @@ Fixture Site
 <div class="idno-profile h-card">
 <div class="idno-profile-header">
 <a href="{site}/profile/bob" class="u-url">
-<img class="idno-profile-avatar u-photo" src="{site}/gfx/users/default-01.png"
+<img class="idno-profile-avatar u-photo" src="{site}/gfx/users/default-01.png?v={version}"
                  alt="Bob Member" />
 </a>
 <div class="idno-profile-heading">
@@ -141,7 +141,7 @@ Bob Member
             >
 <div class="idno-entry-header p-author h-card">
 <a href="{site}/profile/bob" class="u-url">
-<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png"
+<img class="idno-entry-avatar u-photo" src="{site}/gfx/users/default-01.png?v={version}"
                          alt="Bob Member" />
 </a>
 <div>
@@ -216,7 +216,7 @@ Search
 </div>
 </div>
 </div>
-<script type="module" src="{site}/js/idno-2026.min.js" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>
+<script type="module" src="{site}/js/idno-2026.min.js?v={version}" data-confirm-ok="OK" data-confirm-cancel="Cancel"></script>
 <div class="blank-footer">
 </div></body>
 </html>

@@ -63,6 +63,10 @@ final class PageNormaliser
         // the time the checkout was made.
         $body = preg_replace('#\b(js|css)/\d{9,10}/#', '$1/{built}/', $body) ?? $body;
 
+        // The version `static_url()` adds to the address of a shipped file (`css/idno-2026.min.css?v=3f9a0c1d2e`): a hash of the file's
+        // content, which changes whenever the stylesheet or a script is edited, whatever the page that links it.
+        $body = preg_replace('#(\.[A-Za-z0-9]{1,8})\?v=[0-9a-f]{10}(?![0-9a-f])#', '$1?v={version}', $body) ?? $body;
+
         // The code in the link of a password reset mail (32 random hex digits), whether the `&` of its query is written as it is (the text part) or as `&amp;` (the HTML part).
         $body = preg_replace('/(account\/password\/reset\/\?email=[^&"\s]*&(?:amp;)?code=)[0-9a-f]{32}/', '$1{reset-code}', $body) ?? $body;
 

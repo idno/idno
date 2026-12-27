@@ -45,7 +45,7 @@
     "statusesCount": 14,
     "icon": {
         "type": "Image",
-        "url": "{site}/gfx/users/default-04.png",
+        "url": "{site}/gfx/users/default-04.png?v={version}",
         "mediaType": "image/png"
     }
 }
