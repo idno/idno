@@ -262,9 +262,10 @@ namespace Idno\Core {
 
                         return;
                     }
+                    // The context is the site's own copy of another page, and no server is sent it: storing it is no edit of the post
                     $stored[$url] = $context;
                     $entity->reply_context = $stored;
-                    $entity->save(true);
+                    $entity->saveLocalChange(true);
 
                     $event->setResponse(['status' => 'ok', 'context' => $context]);
                 }

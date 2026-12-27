@@ -113,8 +113,9 @@ class Main extends Plugin
             // An import brings in history, not news: nothing it imports is federated
             if (\Idno\Core\Idno::announcementsSuppressed()) return;
 
-            // A like, a reply or a webmention is no change of the post (the activity does not carry them): followers are not told of an Update
-            if (!empty($eventdata['annotations_only'])) return;
+            // A like, a reply or a webmention is no change of the post (the activity does not carry them), nor is what the site keeps for itself (a link
+            // preview): followers are not told of an Update
+            if (!empty($eventdata['annotations_only']) || !empty($eventdata['local_only'])) return;
 
             $wasPublic = $eventdata['was_public'] ?? null;
             $federated = ActivityBuilder::isFederated($object) && $object->getPublishStatus() === 'published';
