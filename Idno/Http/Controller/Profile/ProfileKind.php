@@ -11,7 +11,10 @@ namespace Idno\Http\Controller\Profile;
 final class ProfileKind
 {
     /**
-     * @param list<string> $classes
+     * @param string       $slug    The kind as it is written in a profile's address: letters and hyphens, e.g. `photos`
+     * @param string       $label   The name shown to people for the kind (the category title of the content type)
+     * @param string       $icon    The name of the kind's icon, empty when it has none
+     * @param list<string> $classes the entity classes the kind lists
      */
     public function __construct(
         public readonly string $slug,

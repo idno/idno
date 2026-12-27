@@ -16,6 +16,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 #[Autoconfigure(public: true)]
 final class Removal
 {
+    /**
+     * Takes the service that finds and changes portfolios.
+     */
     public function __construct(private readonly Portfolios $portfolios)
     {
     }

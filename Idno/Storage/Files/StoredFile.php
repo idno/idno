@@ -10,7 +10,9 @@ namespace Idno\Storage\Files;
 final class StoredFile
 {
     /**
-     * @param array<string, mixed> $metadata
+     * Holds what the file store knows of a file.
+     *
+     * @param array<string, mixed> $metadata What the store recorded about the file (its name, type and other properties), by key.
      */
     public function __construct(
         public readonly string $id,

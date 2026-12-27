@@ -32,6 +32,9 @@ final class EntityClassFinder
     private const ROOT_NAMESPACES = ['Idno', 'IdnoPlugins'];
 
     /**
+     * Finds the entity classes in a directory by reading its PHP files and loading the classes that mention the attributes.
+     *
+     * @param  string $directory The directory to search, with its subdirectories
      * @return list<class-string> the classes under $directory carrying #[AsEntity] or #[IndexedField], sorted
      */
     public static function in(string $directory): array

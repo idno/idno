@@ -26,6 +26,9 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  */
 final class LegacyPageLifecycle implements PageLifecycle
 {
+    /**
+     * Keeps the queue the page's headers are sent through (PHP's own by default).
+     */
     public function __construct(private readonly HeaderQueue $php = new PhpHeaders())
     {
     }

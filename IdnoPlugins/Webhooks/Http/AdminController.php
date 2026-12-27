@@ -28,6 +28,9 @@ final class AdminController
 {
     private const SETTING = 'webhook_syndication';
 
+    /**
+     * Takes what draws pages, the site settings that hold the hooks, the translator, the session's messages and the site's addresses.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly SiteSettings $settings,
@@ -48,6 +51,9 @@ final class AdminController
         return $page->request()->isMethod('POST') ? $this->save($page) : $this->form($page);
     }
 
+    /**
+     * Draws the form listing the stored webhooks.
+     */
     private function form(PageContext $page): Response
     {
         $webhooks = $this->settings->get(self::SETTING);
@@ -58,6 +64,9 @@ final class AdminController
         ]);
     }
 
+    /**
+     * Saves the submitted hooks unless the setting is fixed by the site's configuration, reports each refused address, and redirects back to the form.
+     */
     private function save(PageContext $page): Response
     {
         $form = WebhookList::fromForm($page->input('webhooks'), $page->input('titles'));

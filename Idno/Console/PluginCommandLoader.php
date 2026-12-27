@@ -20,6 +20,8 @@ use Symfony\Component\Console\Command\LazyCommand;
 final class PluginCommandLoader
 {
     /**
+     * Keeps the command map, the locator that builds each command, the plugin gate and the logger.
+     *
      * @param list<array{name: string, plugin: string, id: string, description: string, aliases: list<string>, hidden: bool}> $map the commands, in the order of their plugins' names: name, plugin, service id, description, aliases and whether hidden
      */
     public function __construct(
@@ -38,7 +40,7 @@ final class PluginCommandLoader
      *
      * @param (callable(string): bool)|null $isTaken whether the application already has a command of that name (core's), which a plugin's never replaces
      *
-     * @return list<LazyCommand>
+     * @return list<LazyCommand> the commands to register, in the order of the map; empty when no plugin command is on
      */
     public function enabledCommands(?callable $isTaken = null): array
     {

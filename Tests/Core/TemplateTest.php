@@ -25,8 +25,8 @@ namespace Tests\Core {
         }
 
         /**
-         * @param        type $expected
-         * @param        type $text
+         * @param        string $expected the text with its addresses made into links
+         * @param        string $text     the text of a post body
          * @dataProvider parseURLsProvider
          */
         function testParseURLs($expected, $text)

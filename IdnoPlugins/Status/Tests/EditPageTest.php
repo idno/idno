@@ -64,6 +64,8 @@ namespace IdnoPlugins\Status\Tests {
 
         /**
          * Query strings for the form, and the text the form should hold.
+         *
+         * @return array<string, array{string, string}> Each case's query string and the text the form's field should then hold
          */
         public static function queries(): array
         {
@@ -78,6 +80,9 @@ namespace IdnoPlugins\Status\Tests {
 
         /**
          * @dataProvider queries
+         *
+         * @param string $query The query string to add to the form's address
+         * @param string $text  The text the form's text field should hold
          */
         public function testFormLoads($query, $text)
         {
@@ -94,6 +99,8 @@ namespace IdnoPlugins\Status\Tests {
          * A note posted with an address to reply to is a status update that is a reply (its feeds, its markup and what is
          * federated read the address); one whose text starts with "@" and names no address is a plain status update.
          * Catches: a reply from the status form stored as another kind of post, or a mention taken for a reply.
+         *
+         * @return array<string, array{array<string, mixed>, bool}> Each case's form fields and whether the saved post should be a reply
          */
         public static function posts(): array
         {
@@ -105,6 +112,9 @@ namespace IdnoPlugins\Status\Tests {
 
         /**
          * @dataProvider posts
+         *
+         * @param array<string, mixed> $fields  The fields posted to the form
+         * @param bool                 $isReply Whether the saved post should be a reply
          */
         public function testANoteWithAnAddressToReplyToIsAStatusUpdateThatIsAReply($fields, $isReply)
         {
@@ -143,7 +153,7 @@ namespace IdnoPlugins\Status\Tests {
         /**
          * Make a request as a browser would, keeping cookies between requests.
          *
-         * @param  string $method
+         * @param  string $method the HTTP method
          * @param  string $path   Path below the site's address, with any query string
          * @param  array  $body   Form fields
          * @return array 'status' and 'body'

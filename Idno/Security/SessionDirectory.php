@@ -20,6 +20,14 @@ use Idno\Kernel\CacheDirResolver;
 final class SessionDirectory
 {
     /**
+     * Chooses the directory session files are kept in.
+     *
+     * @param string|null $configured The boot setting `session_path`; when not empty it is used as given
+     * @param string $iniPath PHP's `session.save_path`; a non-empty directory name leaves PHP's own in use
+     * @param string|null $override The `IDNO_SESSION_DIR` environment variable, which must be an absolute path
+     * @param string $projectDir The project's root directory, where `var/sessions` is
+     * @param string $temporaryDirectory The system's temporary directory, the last place tried
+     *
      * @return array{path: ?string, own: bool, problem: ?string} `path` null means PHP's own (none to set); `own` is true for a
      *                                                           directory of Idno's own, whose garbage collection Idno switches on;
      *                                                           `problem` is a sentence for the log (never a path outside the project),
@@ -74,6 +82,11 @@ final class SessionDirectory
         return ['path' => null, 'own' => false, 'problem' => implode(' ', $problems)];
     }
 
+    /**
+     * Whether a path is absolute, on a Unix or a Windows drive.
+     *
+     * @param string $path The path to test
+     */
     private static function isAbsolute(string $path): bool
     {
         return str_starts_with($path, '/') || preg_match('~^[A-Za-z]:[\\/]~', $path) === 1;

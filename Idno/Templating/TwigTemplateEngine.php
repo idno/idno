@@ -29,7 +29,9 @@ final class TwigTemplateEngine implements TemplateEngine
     private const WRAPPED_MESSAGE = 'An exception has been thrown during the rendering of a template';
 
     /**
-     * @param \Closure(): Environment $environment
+     * Takes a closure that builds the Twig environment when the first Twig template is drawn.
+     *
+     * @param \Closure(): Environment $environment Returns the Twig environment; called when a template is first loaded
      */
     public function __construct(private readonly \Closure $environment)
     {
@@ -72,6 +74,9 @@ final class TwigTemplateEngine implements TemplateEngine
         }
     }
 
+    /**
+     * The compiled Twig template for the located file; the list of remembered templates is emptied first when it is full.
+     */
     private function load(LocatedTemplate $template): \Twig\Template
     {
         if (count($this->loaded) >= self::REMEMBER_LIMIT) {

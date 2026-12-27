@@ -16,6 +16,7 @@ use Idno\Queue\UserContext;
  */
 final class LegacyUserContext implements UserContext
 {
+    /** Takes the legacy session that signs members on and off. */
     public function __construct(private readonly Session $session)
     {
     }

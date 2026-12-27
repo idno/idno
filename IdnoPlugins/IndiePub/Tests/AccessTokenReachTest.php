@@ -293,6 +293,9 @@ namespace IdnoPlugins\IndiePub\Tests {
         /**
          * The token must have changed nothing about the answer: the request is answered as
          * the same request without a token is.
+         *
+         * @param array $anonymous The answer to the request made without a token (`status`, `headers`, `body`)
+         * @param array $result The answer to the request made with the token, in the same form
          */
         private function assertSameAnswer(array $anonymous, array $result)
         {
@@ -328,6 +331,8 @@ namespace IdnoPlugins\IndiePub\Tests {
         /**
          * Get an access token as a Micropub client does: the user approves the client in
          * their browser, and the client exchanges the code it is given for a token.
+         *
+         * @return string The access token the token endpoint issued
          */
         private function obtainToken()
         {
@@ -368,10 +373,10 @@ namespace IdnoPlugins\IndiePub\Tests {
         /**
          * Make a request as a browser would, keeping cookies between requests.
          *
-         * @param  string       $method
+         * @param  string       $method  the HTTP method
          * @param  string       $path    Path below the site's address, with any query string
          * @param  array|string $body    Form fields, or a raw body
-         * @param  string[]     $headers
+         * @param  string[]     $headers header lines to send, as `Name: value`
          * @param  bool         $cookies Whether to send (and keep) the browser's cookies
          * @return array 'status', 'headers' and 'body'
          */
@@ -403,6 +408,9 @@ namespace IdnoPlugins\IndiePub\Tests {
 
         /**
          * The form token fields in a page, or in part of one
+         *
+         * @param string $page The HTML of the page, or of part of it
+         * @return array<string, string> The value of each form token field found, by field name
          */
         private function formFields($page)
         {

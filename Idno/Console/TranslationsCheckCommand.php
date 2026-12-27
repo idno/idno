@@ -32,6 +32,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 #[AsCommand('idno:translations:check', 'Checks the translation catalogues for mistakes that would break a page')]
 final class TranslationsCheckCommand extends Command
 {
+    /**
+     * Takes the project directory the catalogues are read from.
+     */
     public function __construct(
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
@@ -40,6 +43,9 @@ final class TranslationsCheckCommand extends Command
         parent::__construct();
     }
 
+    /**
+     * Declares the optional locale argument and the `--complete` option.
+     */
     protected function configure(): void
     {
         $this
@@ -47,6 +53,9 @@ final class TranslationsCheckCommand extends Command
             ->addOption('complete', null, InputOption::VALUE_NONE, 'Also require every string to be translated and none to be marked fuzzy');
     }
 
+    /**
+     * Checks the shipped catalogues, prints each problem, and fails when there is any or the locale is not valid.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $locale = $input->getArgument('locale');

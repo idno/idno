@@ -135,6 +135,19 @@ final class VideoUrl
     private string $cid;
     private float $ratio;
 
+    /**
+     * Holds the parts of a video's address that were already checked; only the parsing methods of this class make one.
+     *
+     * @param string $provider the provider key, one of PROVIDERS or OPEN_PROVIDERS
+     * @param string $id the video's id on that provider, which matched the provider's pattern
+     * @param int $start the seconds into the video at which to start; 0 for the beginning
+     * @param string $key the key of an unlisted Vimeo video, or an empty string
+     * @param bool $portrait whether the video is taller than it is wide
+     * @param string $host the host of an open service, or an empty string for a service with fixed hosts
+     * @param string $did the AT Protocol identity whose post a Bluesky video is in, or an empty string
+     * @param string $cid the content id of a Bluesky video, or an empty string
+     * @param float $ratio the width over the height when it is known; otherwise 0
+     */
     private function __construct(string $provider, string $id, int $start, string $key, bool $portrait, string $host, string $did = '', string $cid = '', float $ratio = 0.0)
     {
         $this->host = $host;
@@ -233,7 +246,7 @@ final class VideoUrl
     /**
      * Take an address apart, refusing anything that is not a plain https address.
      *
-     * @param  mixed $address
+     * @param  mixed $address What a member typed
      * @return array|null 'host' (lower case), 'segments' (the parts of the path), 'query' and 'start'
      */
     private static function read($address): ?array
@@ -360,7 +373,7 @@ final class VideoUrl
      * The names of the services whose videos can be posted.
      *
      * @param  bool $open Whether to name the open services (PeerTube, Loops) too
-     * @return string[]
+     * @return string[] The names of the services, as people know them
      */
     public static function supportedServices(bool $open = false): array
     {
@@ -377,7 +390,7 @@ final class VideoUrl
     /**
      * Find the id of the video in a provider's address.
      *
-     * @param  string   $provider
+     * @param  string   $provider A key of PROVIDERS
      * @param  string   $host     Lower case
      * @param  string[] $segments The parts of the path
      * @param  array    $query    The query string, parsed
@@ -473,6 +486,9 @@ final class VideoUrl
 
     /**
      * The time in a fragment such as "t=1m30s".
+     *
+     * @param string $fragment The part of the address after the `#`
+     * @return string|null The time text (`1m30s`), or null when the fragment is not a time
      */
     private static function timeInFragment(string $fragment): ?string
     {
@@ -482,8 +498,8 @@ final class VideoUrl
     /**
      * A start time ("90", "90s", "1m30s", "1h2m3s") in seconds; 0 when it is not one.
      *
-     * @param  mixed $time
-     * @return int
+     * @param  mixed $time The text of a start time
+     * @return int The start time in seconds; 0 when it is not a start time or is out of range
      */
     private static function seconds($time): int
     {
@@ -519,6 +535,8 @@ final class VideoUrl
 
     /**
      * The video's id on its service, such as the eleven characters of a YouTube address.
+     *
+     * @return string The video's id on its service
      */
     public function getId(): string
     {

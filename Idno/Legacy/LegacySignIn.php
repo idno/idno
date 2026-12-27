@@ -26,6 +26,9 @@ final class LegacySignIn implements SignIn
         return $user instanceof User ? $user : null;
     }
 
+    /**
+     * Whether the request is a signed API request rather than a browser's.
+     */
     public function isApiRequest(): bool
     {
         return (bool) Idno::site()->session()->isAPIRequest();
@@ -41,6 +44,9 @@ final class LegacySignIn implements SignIn
         return $user instanceof User ? $user : null;
     }
 
+    /**
+     * Whether the password is the account's password.
+     */
     public function checkPassword(User $user, #[\SensitiveParameter] string $password): bool
     {
         return (bool) $user->checkPassword($password);
@@ -88,6 +94,9 @@ final class LegacySignIn implements SignIn
         Idno::site()->events()->triggerEvent($event, $data);
     }
 
+    /**
+     * The template type of the request: `default`, `json`, and so on.
+     */
     public function templateType(): string
     {
         return (string) Idno::site()->template()->getTemplateType();
@@ -101,11 +110,17 @@ final class LegacySignIn implements SignIn
         return Page::isSSL();
     }
 
+    /**
+     * The site's title.
+     */
     public function siteTitle(): string
     {
         return (string) Idno::site()->config()->title;
     }
 
+    /**
+     * The name the member is shown by.
+     */
     public function userTitle(User $user): string
     {
         return (string) $user->getTitle();

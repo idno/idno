@@ -138,7 +138,10 @@ namespace Idno\Core {
         /**
          * The result of a request that failed or was refused: nothing arrived to give back.
          *
-         * @return array{header: string, content: string, response: int, effective_url: string, error: string}
+         * @param  int    $status The HTTP status to report: the status of a refused answer, or 0 when nothing was answered
+         * @param  string $url    The address the failure happened at, reported as `effective_url`
+         * @param  string $error  The message saying what went wrong
+         * @return array{header: string, content: string, response: int, effective_url: string, error: string} The result array of send(), with no header or content
          */
         private static function failure(int $status, string $url, string $error): array
         {
@@ -155,6 +158,14 @@ namespace Idno\Core {
          * Make the request, following redirects one request at a time, and return the result array.
          * It never throws for a transport failure: that is a result with response 0 and the failure's
          * message in `error`.
+         *
+         * @param  bool       $remote          True to use the remote client, which refuses addresses inside the server's own network
+         * @param  string     $verb            The HTTP verb: post, put, delete or head; any other is sent as GET
+         * @param  string     $endpoint        The address to request
+         * @param  mixed      $params          An array of parameters (the query for GET and HEAD, the body for the other verbs) or the raw body text
+         * @param  array|null $headers         Headers to send: a header name as the key, or a full 'Name: value' line as a value
+         * @param  bool       $followRedirects False to treat a redirect as a failure instead of following it
+         * @return array The result array: `header`, `content`, `response` (the status), `effective_url` and `error`
          */
         private static function dispatch(bool $remote, $verb, $endpoint, $params, ?array $headers, bool $followRedirects = true): array
         {
@@ -390,6 +401,9 @@ namespace Idno\Core {
         /**
          * The HTTP client for a request: the replacement given to useClient(), else the container's,
          * fetched now (never kept: the container may rebuild it).
+         *
+         * @param  bool $remote True for the client used for addresses a remote party supplied, false for the plain site client
+         * @return HttpClientInterface The client to send the request with
          */
         private static function client(bool $remote): HttpClientInterface
         {
@@ -406,7 +420,8 @@ namespace Idno\Core {
          * and a header with no value ('Expect:', which curl used to read as "remove this header"), are
          * not sent.
          *
-         * @return list<array{string, string}>
+         * @param  mixed $headers The caller's headers; anything but a non-empty array gives no pairs
+         * @return list<array{string, string}> The header names and values, trimmed
          */
         private static function headerPairs($headers): array
         {
@@ -444,7 +459,8 @@ namespace Idno\Core {
          * The fields of a multipart body: text for a scalar, a part for a WebserviceFile, nested
          * arrays kept (name[key]).
          *
-         * @return array<array-key, mixed>
+         * @param  array $params The parameters of the request, by field name
+         * @return array<array-key, mixed> The fields to build the multipart body from; a value that cannot be sent as text is left out
          */
         private static function formFields(array $params): array
         {
@@ -468,6 +484,10 @@ namespace Idno\Core {
 
         /**
          * The status line and headers of a response, as it sent them, ending with a blank line.
+         *
+         * @param  ResponseInterface $response The response to read the headers of
+         * @param  int               $status   The response's status, used to make the status line when the client gave none
+         * @return string The header block, lines ended with CRLF
          */
         private static function headerBlock(ResponseInterface $response, int $status): string
         {
@@ -496,6 +516,9 @@ namespace Idno\Core {
          * address that is already encoded is unchanged. The scheme and the authority (user information, host and
          * port) are left byte for byte, so the client turns an internationalised host into its punycode form
          * itself. A string with no `scheme://authority` is encoded whole.
+         *
+         * @param  string $url The address to request
+         * @return string The address with every byte outside ASCII after the authority percent-encoded
          */
         private static function wireUrl(string $url): string
         {
@@ -512,7 +535,11 @@ namespace Idno\Core {
          * The request line and headers Idno sent, rebuilt for getLastRequest(). The value of a
          * credential header is never in it.
          *
-         * @param list<string> $lines
+         * @param  string       $method The HTTP method of the request
+         * @param  string       $url    The address requested
+         * @param  list<string> $lines  The headers sent, as 'Name: value' lines
+         * @param  string|null  $body   The body sent, or null when there was none
+         * @return string The request line and headers, ended with a blank line
          */
         private static function describeRequest(string $method, string $url, array $lines, ?string $body): string
         {
@@ -539,6 +566,9 @@ namespace Idno\Core {
          * One error line for a failed request: a fixed reason (or the class of the exception, never its
          * message, which can quote the address with its query and credentials) and the URL as scheme,
          * host and path only. Never a header or a body.
+         *
+         * @param string $url    The address that failed
+         * @param string $reason A fixed reason, or the class of the exception
          */
         private static function logFailure(string $url, string $reason): void
         {
@@ -548,6 +578,9 @@ namespace Idno\Core {
         /**
          * The URL reduced to scheme, host and path (no port, query, fragment or credentials), control
          * characters replaced, at most 200 bytes; '[unparseable address]' when it has no scheme and host.
+         *
+         * @param  string $url The address to log
+         * @return string The address that is safe to log
          */
         private static function loggableUrl(string $url): string
         {
@@ -562,6 +595,9 @@ namespace Idno\Core {
 
         /**
          * "scheme://host:port" of a URL, lower case, the port by default for the scheme.
+         *
+         * @param  string $url The address to take the origin of
+         * @return string The origin, such as `https://example.com:443`
          */
         private static function origin(string $url): string
         {
@@ -573,6 +609,10 @@ namespace Idno\Core {
 
         /**
          * The URL a Location header points to, from the URL that answered with it.
+         *
+         * @param  string $base     The address that answered with the redirect
+         * @param  string $location The value of its Location header, absolute or relative, without its fragment
+         * @return string The address to request next
          */
         private static function resolveRedirect(string $base, string $location): string
         {
@@ -677,7 +717,7 @@ namespace Idno\Core {
          * Essentially a wrapper for self::get(). Use safeFileGetContents() for an address someone
          * else supplied.
          *
-         * @param  string $url
+         * @param  string $url The address to fetch
          * @return string|false The body, or false when the request failed.
          */
         static function file_get_contents($url)
@@ -695,7 +735,7 @@ namespace Idno\Core {
          * Exactly file_get_contents(), for a URL a remote party supplied or a member typed: the request
          * goes through the client that refuses private networks on every redirect (see safeSend()).
          *
-         * @param  string $url
+         * @param  string $url The address to fetch
          * @return string|false The body, or false when the request failed or was refused
          */
         public static function safeFileGetContents($url)
@@ -714,7 +754,7 @@ namespace Idno\Core {
          * Redirects are followed by send(); a request that fails (too many redirects included) is its
          * failed result, never an exception.
          *
-         * @param  string $url
+         * @param  string $url The address to fetch
          * @return array The same result array as send().
          */
         static function file_get_contents_ex($url)
@@ -741,7 +781,7 @@ namespace Idno\Core {
          * Take a URL, check for a schema and add one if necessary: `example.com/page` becomes
          * `http://example.com/page`. A value that already holds a colon or `//` is returned as it is.
          *
-         * @param  string $url
+         * @param  string $url An address, with or without a scheme
          * @return string|false False for an empty value.
          */
         static function sanitizeURL($url)
@@ -760,7 +800,7 @@ namespace Idno\Core {
         /**
          * Takes a query array and flattens it for use in a POST request (etc)
          *
-         * @param  array|string $params
+         * @param  array|string $params The parameters to send, as an array of names and values or as ready-made text
          * @return string The query string for a non-empty array, or the value as given for anything else.
          */
         static function flattenArrayToQuery($params)
@@ -777,7 +817,7 @@ namespace Idno\Core {
          * Idno sent, rebuilt (not a byte-exact copy of the wire). The value of an Authorization,
          * Proxy-Authorization, Cookie or Signature header is replaced by [redacted].
          *
-         * @return string
+         * @return string The request line and headers, empty when the request could not be built
          */
         static function getLastRequest()
         {
@@ -787,7 +827,7 @@ namespace Idno\Core {
         /**
          * Retrieves the body of the last HTTP response the service client received
          *
-         * @return string
+         * @return string The body, empty when there was none or the request failed
          */
         static function getLastResponse()
         {
@@ -798,7 +838,8 @@ namespace Idno\Core {
          * Converts an "@" formatted file string (`@/path/file.jpg;filename=a.jpg;type=image/jpeg`)
          * into a CurlFile.
          *
-         * @param  string $fileuploadstring
+         * @param  string $fileuploadstring The `@` string: the path after the "@", then optional `filename=` and `type=`
+         *                                parts, separated by semicolons
          * @return \CURLFile|false False when the string does not start with "@" or the file does not exist.
          * @throws \Idno\Exceptions\ConfigurationException When PHP has no CURLFile class.
          */
@@ -846,8 +887,8 @@ namespace Idno\Core {
          * This way if we change the algorithm, there's no need to change the whole codebase.
          * Today it is URL-safe base64 (see base64UrlEncode()).
          *
-         * @param  string $string
-         * @return string
+         * @param  string $string The value to encode
+         * @return string The encoded value
          */
         static function encodeValue($string)
         {
@@ -859,8 +900,8 @@ namespace Idno\Core {
          * This way if we change the algorithm, there's no need to change the whole codebase.
          * The reverse of encodeValue().
          *
-         * @param  string $string
-         * @return string
+         * @param  string $string A value made by encodeValue()
+         * @return string The original value
          */
         static function decodeValue($string)
         {
@@ -872,8 +913,8 @@ namespace Idno\Core {
          * Note the padding character is a comma, not the `=` or omission other URL-safe base64 uses, so
          * the output is read back only by base64UrlDecode().
          *
-         * @param  string $string
-         * @return string
+         * @param  string $string The value to encode
+         * @return string The encoded value
          */
         static function base64UrlEncode($string)
         {
@@ -883,8 +924,8 @@ namespace Idno\Core {
         /**
          * Utility method to decode URL safe base64 encoding made by base64UrlEncode().
          *
-         * @param  string $string
-         * @return string
+         * @param  string $string A value made by base64UrlEncode()
+         * @return string The decoded value
          */
         static function base64UrlDecode($string)
         {
@@ -894,6 +935,9 @@ namespace Idno\Core {
         /**
          * The key HSTS state is kept under: the URL's host in lower case; null when there is no host, or it
          * is an IP address (IPv4, or IPv6 in brackets), which HSTS never applies to (RFC 6797, 8.1).
+         *
+         * @param  mixed $url The address to take the host of
+         * @return string|null The lower case host, or null when HSTS does not apply
          */
         private static function hstsHost($url): ?string
         {
@@ -915,8 +959,8 @@ namespace Idno\Core {
          * send() rewrites such an address to https before it asks. An IP address never has HSTS.
          *
          * @todo   Handle includeSubDomains
-         * @param  string $url
-         * @return bool
+         * @param  string $url The address that is about to be requested
+         * @return bool True when the host has a valid HSTS record, so the request should go over https
          */
         public static function isHSTS($url)
         {

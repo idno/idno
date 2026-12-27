@@ -50,6 +50,9 @@ final class Version20261115000000 extends AbstractMigration
         . ' when \'real\' then (case when json_extract("data", \'$."access"\') = 0 then \'0\' else ("data" -> \'$."access"\') end)'
         . ' end)';
 
+    /**
+     * The text the migration list shows for this migration.
+     */
     public function getDescription(): string
     {
         return 'The baseline schema: collections as JSON documents, settings, sessions and the upgrade bookkeeping.';
@@ -78,11 +81,17 @@ final class Version20261115000000 extends AbstractMigration
         $this->upSqlite();
     }
 
+    /**
+     * Refuses to undo the migration: the baseline schema is never removed.
+     */
     public function down(Schema $schema): void
     {
         $this->throwIrreversibleMigrationException('The baseline schema cannot be removed by a migration.');
     }
 
+    /**
+     * Queues the statements that create the baseline tables and their indexes in MySQL's and MariaDB's SQL.
+     */
     private function upMySql(): void
     {
         $access = $this->mySqlAccessValue();
@@ -226,6 +235,9 @@ final class Version20261115000000 extends AbstractMigration
             . ' else if(' . $text . ' + 0 = 0, \'0\', ' . $text . ') end end';
     }
 
+    /**
+     * Queues the statements that create the baseline tables and their indexes in SQLite's SQL.
+     */
     private function upSqlite(): void
     {
         $this->addSql(<<<'SQL'

@@ -23,6 +23,8 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * The page's title, or "Untitled" when it has none.
+         *
+         * @return string the title
          */
         function getTitle()
         {
@@ -35,6 +37,8 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * The page's body as HTML, cleaned the way a post's is, because feeds, JSON and the page's description are made from it.
+         *
+         * @return string the cleaned HTML, or an empty string when the page has no body
          */
         function getDescription()
         {
@@ -48,6 +52,8 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * The page's place in its category: a higher number comes first. A page that was never put in order has 0.
+         *
+         * @return int|string the stored priority, or 0 when there is none
          */
         function getPriority()
         {
@@ -60,6 +66,8 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * The address that makes this page the home page.
+         *
+         * @return string the address
          */
         function getSetAsHomepageURL()
         {
@@ -68,6 +76,8 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * The address that stops this page being the home page.
+         *
+         * @return string the address
          */
         function getClearHomepageURL()
         {
@@ -76,6 +86,8 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * Whether this page is the site's home page now.
+         *
+         * @return bool true when the home page is this page
          */
         function isHomepage()
         {
@@ -87,6 +99,8 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * A static page is an `article` in the activity stream.
+         *
+         * @return string always `article`
          */
         function getActivityStreamsObjectType()
         {
@@ -111,6 +125,8 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * The address of the page: one set on it, its canonical one, or `/pages/<slug>`. A page that has no slug yet answers with the address of its form (the edit form for a new page, or its `view` address).
+         *
+         * @return string the address
          */
         function getURL()
         {
@@ -147,6 +163,9 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * Only administrators can change a static page.
+         *
+         * @param string $user_id the record id of the member to check; the signed-in member when empty
+         * @return bool true when the member is an administrator
          */
         function canEdit($user_id = '')
         {
@@ -170,6 +189,8 @@ namespace IdnoPlugins\StaticPages {
          *
          * Returns true when it was saved. It returns false, with a message for the administrator, when the category is not
          * in the site's list (or "No Category"). Whatever was typed stays on the page, so the form is drawn again with it.
+         *
+         * @return bool true when the page was saved, false when it was not
          */
         function saveDataFromInput()
         {

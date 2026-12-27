@@ -129,6 +129,14 @@ final class PostRecord
 
     /**
      * What a post shows besides its text.
+     *
+     * @param string $kind        The kind of post: `status`, `video`, `media` or `photo`
+     * @param array  $source      The values build() was given (quote, image_blobs, video_url, thumb, fallback_title)
+     * @param string $title       The title of the post, empty when it has none
+     * @param string $description The text of the post, which a card uses as its description
+     * @param string $url         The address of the post on this site, empty when there is none
+     *
+     * @return array|null The embed record, or null when the post shows nothing besides its text
      */
     private static function embed(string $kind, array $source, string $title, string $description, string $url): ?array
     {
@@ -170,7 +178,9 @@ final class PostRecord
     /**
      * The pictures of a photo, as the embed names them: those that are uploaded pictures, at most four.
      *
-     * @return list<array{image: array, alt: string, aspectRatio?: array{width: int, height: int}}>
+     * @param mixed $uploaded The `image_blobs` of the source: a list of uploaded pictures with their alt text and size; anything else gives none
+     *
+     * @return list<array{image: array, alt: string, aspectRatio?: array{width: int, height: int}}> The pictures, in order, each with its alt text and, when the size is known, its aspect ratio
      */
     private static function images(mixed $uploaded): array
     {
@@ -191,8 +201,9 @@ final class PostRecord
     /**
      * A moment as the AT Protocol writes it: RFC 3339, in UTC, with milliseconds.
      *
-     * @param  mixed $time Seconds since the UNIX epoch
-     * @return string
+     * @param  mixed $time Seconds since the UNIX epoch; the current time when it is not a positive number
+     *
+     * @return string The moment as an RFC 3339 text in UTC
      */
     public static function datetime($time): string
     {
@@ -200,7 +211,7 @@ final class PostRecord
     }
 
     /**
-     * @param  mixed $ref
+     * @param  mixed $ref The value to test
      * @return bool Whether this names a record and its version (com.atproto.repo.strongRef)
      */
     public static function isStrongRef($ref): bool
@@ -210,13 +221,19 @@ final class PostRecord
             && is_string($ref['cid'] ?? null) && preg_match(self::CID_PATTERN, $ref['cid']);
     }
 
+    /**
+     * The reference to a record and its version, reduced to the `uri` and `cid` keys.
+     *
+     * @param array<string, mixed> $ref A reference that has a `uri` and a `cid` (see isStrongRef())
+     * @return array{uri: mixed, cid: mixed} The same `uri` and `cid`, with nothing else
+     */
     private static function strongRef(array $ref): array
     {
         return ['uri' => $ref['uri'], 'cid' => $ref['cid']];
     }
 
     /**
-     * @param  mixed $blob
+     * @param  mixed $blob The value to test
      * @param  int   $max  The largest size it may have: a card's picture by default
      * @return bool Whether this is a picture a card can have, as uploadBlob returns one
      */
@@ -230,7 +247,7 @@ final class PostRecord
     }
 
     /**
-     * @param  mixed $langs
+     * @param  mixed $langs A language tag or a list of them; a tag that is not valid is left out
      * @return string[] At most three language tags
      */
     public static function langs($langs): array
@@ -249,9 +266,10 @@ final class PostRecord
     /**
      * The tags of the post that are not already hashtags in its text.
      *
-     * @param  mixed $tags
-     * @param  array $facets
-     * @return string[]
+     * @param  mixed $tags   A tag or a list of the post's tags
+     * @param  array $facets The facets of the post's text; a tag that is a hashtag in one of them is left out
+     * @param  int   $max    The most tags to keep
+     * @return string[] The tags without a leading hash, in order, at most $max
      */
     public static function tags($tags, array $facets, int $max = self::MAX_TAGS): array
     {
@@ -280,8 +298,9 @@ final class PostRecord
     /**
      * A title as plain text on one line.
      *
-     * @param  mixed $text
-     * @return string
+     * @param  mixed $text The title, which may hold markup and character references
+     *
+     * @return string The title with the markup removed and white space collapsed to single spaces
      */
     public static function plain($text): string
     {

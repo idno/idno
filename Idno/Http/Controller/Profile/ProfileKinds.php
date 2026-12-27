@@ -18,6 +18,7 @@ use Idno\Templating\TemplateTranslation;
  */
 final class ProfileKinds
 {
+    /** Takes the profile service that names the kinds of post and builds the links, and the translation. */
     public function __construct(
         private readonly Profiles $profiles,
         private readonly TemplateTranslation $translation,
@@ -26,11 +27,13 @@ final class ProfileKinds
     }
 
     /**
+     * The links to draw for this member's profile: "All", then one for each kind of post the viewer may see at least one of.
+     *
      * @param list<string> $current the kinds named in the address of the page being shown (the parts of its friendly path)
      * @param int|null $total the number of posts the viewer may read of every kind, when the caller has just counted them (the profile's own stream, when it lists everything):
      *                        with none there is no kind to count, and once the kinds counted add up to it the others have none
      *
-     * @return list<ProfileKindLink>
+     * @return list<ProfileKindLink> The links in display order; the kinds named in `$current` are always among them
      */
     public function links(User $user, array $current = [], ?int $total = null): array
     {

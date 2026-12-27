@@ -21,7 +21,7 @@ final class PluginAutoloader
      * Adds the plugins outside the checkout to the loader, registering it the first time. Calling it again (another kernel
      * in the same process) adds only names it does not know yet: a name keeps the folder it was first given.
      *
-     * @param list<InstalledPlugin> $plugins
+     * @param list<InstalledPlugin> $plugins The installed plugins; only those with the origin `external` or `direct` are added
      */
     public static function register(array $plugins): void
     {
@@ -37,6 +37,9 @@ final class PluginAutoloader
         }
     }
 
+    /**
+     * Loads a class of an `IdnoPlugins\\<Name>\\...` namespace from the folder registered for that plugin, when its file exists.
+     */
     private static function load(string $class): void
     {
         if (!str_starts_with($class, 'IdnoPlugins\\')) {

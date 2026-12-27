@@ -52,8 +52,8 @@ final class LegacyPageRouting
     /**
      * The table and the configuration are service closures: they need the legacy application, which is asked for first.
      *
-     * @param \Closure(): PageHandler $routes
-     * @param \Closure(): Config      $config
+     * @param \Closure(): PageHandler $routes Fetches the table of routes the old router matches against
+     * @param \Closure(): Config      $config Fetches the site's configuration
      */
     public function __construct(
         #[Autowire(service: 'kernel')]
@@ -171,7 +171,8 @@ final class LegacyPageRouting
      * are: the path Symfony matched with the subdirectory in front, raw and decoded once, and what the old router is given, each also with runs of
      * slashes made one (a pattern's `^/?` allows one leading slash).
      *
-     * @return list<string>
+     * @param Request $request The request being routed
+     * @return list<string> The distinct paths to look for in the table, without duplicates
      */
     public static function spellingsOf(Request $request): array
     {

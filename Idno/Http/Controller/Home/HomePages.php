@@ -29,6 +29,10 @@ use Symfony\Component\HttpFoundation\Response;
 final class HomePages implements ReceivesWebmentions
 {
     /**
+     * Builds the home page's logic from the stream it draws and the services it uses.
+     *
+     * @param HomeStream $stream the home page's posts and the site facts around them
+     * @param PageRenderer $renderer draws the page and the refusals
      * @param \Closure(): LoggerInterface $logger the site's logger, fetched when something is logged: it needs the legacy application, which a
      *                                          kernel that did not boot it does not have
      * @param \Closure(): EventTrigger $events the site's events, fetched when the home page asks for a replacement (the same reason)
@@ -148,6 +152,13 @@ final class HomePages implements ReceivesWebmentions
         ]);
     }
 
+    /**
+     * Draws the stream of the content types the friendly path names, or the search, from the request's `offset`; a site with no user gets the "being set up" page.
+     *
+     * @param PageContext $page the request being answered
+     * @param string|null $friendly the friendly path of content types (`note/article`, `all`), or null for the home page's default types
+     * @param string|null $search the query to search for in place of the request's `q`, or null to use `q`
+     */
     private function serve(PageContext $page, ?string $friendly, ?string $search = null): Response
     {
         $query = $search ?? $page->input('q');

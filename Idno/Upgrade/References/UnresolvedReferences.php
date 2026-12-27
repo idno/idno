@@ -21,6 +21,9 @@ final class UnresolvedReferences
     /** The longest value kept, in bytes: a public id is at most 255 characters. */
     private const MAX_VALUE_BYTES = 1000;
 
+    /**
+     * @param Connection $connection The database the list is kept in
+     */
     public function __construct(private readonly Connection $connection)
     {
     }
@@ -61,7 +64,9 @@ final class UnresolvedReferences
     /**
      * The first rows, oldest first, with what a person may read: the values have control characters replaced and a bounded length.
      *
-     * @return list<array{collection: string, record_id: string, field: string, value: string}>
+     * @param  int $limit  How many rows to give, from 1 to 1000
+     * @param  int $offset How many rows to skip
+     * @return list<array{collection: string, record_id: string, field: string, value: string}> The rows, with each value made printable; empty when there are none
      */
     public function first(int $limit, int $offset = 0): array
     {
@@ -97,6 +102,9 @@ final class UnresolvedReferences
         return mb_strcut($text, 0, max(0, $bytes - 3), 'UTF-8') . '...';
     }
 
+    /**
+     * The value cut to the longest kept, at a character boundary, with invalid UTF-8 replaced.
+     */
     private static function bounded(string $value): string
     {
         if (!mb_check_encoding($value, 'UTF-8')) {

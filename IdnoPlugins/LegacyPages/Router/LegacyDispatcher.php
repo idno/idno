@@ -18,6 +18,7 @@ use Idno\Core\PageHandler;
  */
 final class LegacyDispatcher
 {
+    /** Takes the legacy route table and the site's configuration. */
     public function __construct(private PageHandler $routes, private Config $config)
     {
     }
@@ -60,7 +61,7 @@ final class LegacyDispatcher
      * `$choice` is what `LegacyPageRouting` decided for this request (`PageHandler::choiceFor()`): Toro is given the one entry it chose, so the table is
      * looked up once for the request. Without one it is given the whole table.
      *
-     * @param array<string, mixed>|null $choice
+     * @param array<string, mixed>|null $choice The one route entry (with its `pattern`) chosen for this request; an empty array chooses none, so every address is a 404; null gives Toro the whole table
      */
     public function dispatch(?array $choice = null): void
     {

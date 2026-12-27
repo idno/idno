@@ -27,6 +27,9 @@ use Doctrine\Migrations\AbstractMigration;
  */
 final class Version20261121000000 extends AbstractMigration
 {
+    /**
+     * The text the migration list shows for this migration.
+     */
     public function getDescription(): string
     {
         return 'The queue of events: the table Messenger\'s Doctrine transport uses.';
@@ -78,6 +81,9 @@ final class Version20261121000000 extends AbstractMigration
         $this->addSql('CREATE INDEX IF NOT EXISTS idno_messages_queue_available ON idno_messages (queue_name, available_at, delivered_at, id)');
     }
 
+    /**
+     * Refuses to undo the migration: the table of the queue is never removed.
+     */
     public function down(Schema $schema): void
     {
         $this->throwIrreversibleMigrationException('The queue of events is not removed by a migration.');

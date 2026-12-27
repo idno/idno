@@ -42,21 +42,25 @@ final class LegacyPermalinks implements Permalinks
         return $entity instanceof Entity ? $entity : null;
     }
 
+    /** Whether the signed-in member (or a visitor) may read the entity. */
     public function canRead(Entity $entity): bool
     {
         return (bool) $entity->canRead();
     }
 
+    /** Whether the signed-in member may edit the entity. */
     public function canEdit(Entity $entity): bool
     {
         return (bool) $entity->canEdit();
     }
 
+    /** Whether a member is signed in. */
     public function isLoggedIn(): bool
     {
         return (bool) Idno::site()->session()->isLoggedIn();
     }
 
+    /** Whether the visitor may write to the site at all. */
     public function canWrite(): bool
     {
         return (bool) Idno::site()->canWrite();
@@ -72,16 +76,19 @@ final class LegacyPermalinks implements Permalinks
         return $session->isLoggedIn() && $session->currentUser()->isAdmin();
     }
 
+    /** Whether the entity is a member's account. */
     public function isUser(Entity $entity): bool
     {
         return $entity instanceof User;
     }
 
+    /** The address a person sees for the entity. */
     public function displayUrl(Entity $entity): string
     {
         return (string) $entity->getDisplayURL();
     }
 
+    /** The member who owns the entity, or null when it has no owner that is a member. */
     public function owner(Entity $entity): ?User
     {
         $owner = $entity->getOwner();
@@ -89,6 +96,7 @@ final class LegacyPermalinks implements Permalinks
         return $owner instanceof User ? $owner : null;
     }
 
+    /** The entity's title. */
     public function title(Entity $entity): string
     {
         return (string) $entity->getTitle();
@@ -115,11 +123,13 @@ final class LegacyPermalinks implements Permalinks
         return $entity->lastChangedAt();
     }
 
+    /** Makes the request's template type Markdown when the request asks for the Markdown form. */
     public function selectMarkdownIfWanted(PageContext $page): void
     {
         Idno::site()->currentPage()->selectMarkdownIfWanted();
     }
 
+    /** Whether the request asks for the Markdown form of the post. */
     public function wantsMarkdown(PageContext $page): bool
     {
         return (bool) Idno::site()->currentPage()->wantsMarkdown();
@@ -186,6 +196,7 @@ final class LegacyPermalinks implements Permalinks
         return (bool) $entity->addWebmentions($mention->source, $mention->target, $mention->sourceResponse, $mention->sourceMf2);
     }
 
+    /** The address the entity has as an object: what a webmention from the post itself is recognised by. */
     public function objectUrl(Entity $entity): string
     {
         return (string) $entity->getObjectURL();

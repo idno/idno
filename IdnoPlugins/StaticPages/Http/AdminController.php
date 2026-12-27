@@ -27,6 +27,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class AdminController
 {
+    /** Takes the page renderer, the translation, the site's addresses, the categories, the stored pages and the home page setting. */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly TemplateTranslation $translation,
@@ -168,6 +169,7 @@ final class AdminController
         return $this->backToTheAdministration($page);
     }
 
+    /** Redirects to the administration page, with the query string added when there is one. */
     private function backToTheAdministration(PageContext $page, string $query = ''): Response
     {
         return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/staticpages/' . $query);

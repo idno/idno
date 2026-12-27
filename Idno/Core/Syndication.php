@@ -16,6 +16,9 @@
 
 namespace Idno\Core {
 
+    /**
+     * The registry of services a post can be copied to, and of the member accounts connected to them; it queues one event per chosen service when a post is published.
+     */
     class Syndication extends \Idno\Common\Component
     {
 
@@ -106,7 +109,7 @@ namespace Idno\Core {
          * The service an account string belongs to. An account string is `service::username`, as the
          * syndication buttons on the posting form send it.
          *
-         * @param  string $account_string
+         * @param  string $account_string The `service::username` string
          * @return string|false The service name, or false when no registered account matches.
          */
         function getServiceByAccountString($account_string)
@@ -128,7 +131,7 @@ namespace Idno\Core {
          * Every registered account, keyed by service. Other code can add or remove accounts through
          * the `syndication/accounts/get` event.
          *
-         * @return array<string, array[]>
+         * @return array<string, array[]> Each service's name with its accounts; empty when none is registered
          */
         function getServiceAccountsByService()
         {
@@ -146,7 +149,7 @@ namespace Idno\Core {
         /**
          * The username part of an account string (`service::username`).
          *
-         * @param  string $account_string
+         * @param  string $account_string The `service::username` string
          * @return string|false False when no registered account matches.
          */
         function getAccountFromAccountString($account_string)
@@ -210,8 +213,8 @@ namespace Idno\Core {
          * Lets an already registered service syndicate one more content type. Does nothing if no
          * service has registered that content type yet, or the service already has it.
          *
-         * @param string $service
-         * @param string $content_type
+         * @param string $service      The name of the registered service
+         * @param string $content_type The content type to add, for example `note`
          */
         function addServiceContentType($service, $content_type)
         {
@@ -223,7 +226,7 @@ namespace Idno\Core {
         /**
          * The accounts registered for a service.
          *
-         * @param  string $service
+         * @param  string $service The name of the service
          * @return array[]|false False when the service has no accounts.
          */
         function getServiceAccounts($service)
@@ -239,7 +242,7 @@ namespace Idno\Core {
          * Every registered account as a `service::username` string, the form the syndication
          * buttons send back.
          *
-         * @return array
+         * @return string[] One `service::username` string per account; empty when none is registered
          */
         function getServiceAccountStrings()
         {
@@ -259,7 +262,7 @@ namespace Idno\Core {
          * Every registered account as a `uid` (the `service::username` string) and a display `name`
          * such as "Ben on Mastodon", for building the choices on the posting form.
          *
-         * @return array
+         * @return list<array{uid: string, name: string}> One entry per account; empty when none is registered
          */
         function getServiceAccountData()
         {
@@ -284,8 +287,8 @@ namespace Idno\Core {
          * Whether the signed-in member has a service enabled, by asking the checker the service
          * registered. False for a service that was never registered.
          *
-         * @param  string $service
-         * @return bool
+         * @param  string $service The name of the service
+         * @return bool True when the service's checker says the signed-in member has it enabled, false when it does not or the service was never registered
          */
         function has($service)
         {

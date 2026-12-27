@@ -194,7 +194,7 @@ PATTERN;
      * an IPv6 one (`::ffff:127.0.0.1`) is judged as the IPv4 address.
      *
      * @param string $ip IPv4 or IPv6 address
-     * @return bool
+     * @return bool True when the address is publicly routable; false when it is reserved or is not an IP address at all
      */
     public static function isPublicIp(string $ip): bool
     {
@@ -237,7 +237,7 @@ PATTERN;
      * is returned as it is. An empty array means the name did not resolve.
      *
      * @param string $host Hostname, IPv4 literal or bracketed IPv6 literal
-     * @return string[]
+     * @return string[] The IP addresses the host points at
      */
     protected static function resolveHost(string $host): array
     {
@@ -271,9 +271,8 @@ PATTERN;
     /**
      * Logs why an address was refused.
      *
-     * @param string $reason
-     * @param string $url
-     * @return void
+     * @param string $reason What was wrong with the address
+     * @param string $url    The address that was refused
      */
     private static function reject(string $reason, string $url): void
     {

@@ -41,13 +41,23 @@ final class Video extends \Idno\Common\Entity
         return Idno::container()->get(VideoSettings::class);
     }
 
-    /** Whether videos on open services (PeerTube, Loops), which run on any host, may be posted and played. */
+    /**
+     * Whether videos on open services (PeerTube, Loops), which run on any host, may be posted and played.
+     *
+     * @return bool True when the administrator allows open services; false when only the fixed list of services is accepted
+     */
     public static function openServicesAllowed(): bool
     {
         return self::settings()->openServicesAllowed();
     }
 
-    /** Whether the site's administrator has blocked a host (or the domain it is under). */
+    /**
+     * Whether the site's administrator has blocked a host (or the domain it is under).
+     *
+     * @param string $host The host name to look up, such as the host of a PeerTube server
+     *
+     * @return bool True when the host or a domain above it is blocked; false otherwise
+     */
     public static function isBlockedHost(string $host): bool
     {
         return self::settings()->isBlockedHost($host);
@@ -56,14 +66,18 @@ final class Video extends \Idno\Common\Entity
     /**
      * The names of the services a member can post a video from, as the site is set up.
      *
-     * @return list<string>
+     * @return list<string> The services' names, longer when open services are allowed
      */
     public static function serviceNames(): array
     {
         return VideoUrl::supportedServices(self::openServicesAllowed());
     }
 
-    /** The title the member gave or, without one, the kind of video this is. */
+    /**
+     * The title the member gave or, without one, the kind of video this is.
+     *
+     * @return string The title with markup removed, or "Video on <service>" or "Video" when none was given
+     */
     function getTitle()
     {
         if (!empty($this->title) && is_string($this->title)) {
@@ -80,6 +94,8 @@ final class Video extends \Idno\Common\Entity
 
     /**
      * The description of the post as HTML, or an empty string.
+     *
+     * @return string The post's body, or the empty string when it has none
      */
     function getDescription()
     {
@@ -89,7 +105,7 @@ final class Video extends \Idno\Common\Entity
     /**
      * Video posts have type 'video', which federates as a Note.
      *
-     * @return 'video'
+     * @return 'video' The type name of a video post
      */
     function getActivityStreamsObjectType()
     {
@@ -99,6 +115,10 @@ final class Video extends \Idno\Common\Entity
     /**
      * A video post is written to the member's AT Protocol account with its title, its description and the address of the video. A video in a
      * Bluesky post is written as a quote of that post, and one on YouTube with the video's own picture.
+     *
+     * @param array $source What the site writes for any post
+     *
+     * @return array|null The values to write: `kind` set to `video`, `video_url`, and where known `provider`, `quote_of` and `thumb_url`; never null for a video
      */
     public function asAtProtoSource(array $source): ?array
     {
@@ -157,7 +177,11 @@ final class Video extends \Idno\Common\Entity
         return is_string($this->video_url) ? UrlValidator::httpUrl($this->video_url) : '';
     }
 
-    /** Why the last address given to setVideoAddress() was refused, or an empty string. */
+    /**
+     * Why the last address given to setVideoAddress() was refused, or an empty string.
+     *
+     * @return string The reason in words for the member; the empty string when the address was accepted or no reason was given
+     */
     public function getRefusal(): string
     {
         return $this->refusal;
@@ -167,6 +191,8 @@ final class Video extends \Idno\Common\Entity
      * Set the video from its address on a supported service. Nothing is changed when the address is not recognised. For an address that has the
      * form of one on an open service (PeerTube, Loops) or of a Bluesky post, the host is asked whether it has the video, through the remote client;
      * that is the only case in which a request is made.
+     *
+     * @param mixed $address The address the member gave; anything that is not text is not recognised
      *
      * @return bool Whether the address was recognised
      */
@@ -245,7 +271,11 @@ final class Video extends \Idno\Common\Entity
         return (string) preg_replace('/\R+/', '', $content);
     }
 
-    /** The post as JSON, with the address of the video. */
+    /**
+     * The post as JSON, with the address of the video.
+     *
+     * @return mixed The post's fields as an array, with `formattedContent` (the cleaned description) and, when there is one, `video`
+     */
     public function jsonSerialize(): mixed
     {
         $object = parent::jsonSerialize();
@@ -260,7 +290,11 @@ final class Video extends \Idno\Common\Entity
         return $object;
     }
 
-    /** Return metadata for feeds. */
+    /**
+     * Return metadata for feeds.
+     *
+     * @return array The feed metadata: `type` set to `video`, and `video` with the address when the post has one
+     */
     function getMetadataForFeed()
     {
         $meta = ['type' => 'video'];
@@ -275,7 +309,8 @@ final class Video extends \Idno\Common\Entity
     /**
      * Saves changes to this object based on user input.
      *
-     * @return bool
+     * @return bool True when the post was saved or published. False when the address is not a video that can be shown (with an error
+     *              message for the member) or the post could not be saved
      */
     function saveDataFromInput()
     {

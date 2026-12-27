@@ -13,6 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class PageEnded extends \RuntimeException
 {
+    /**
+     * Builds the exception with its fixed message.
+     */
     public function __construct()
     {
         parent::__construct('The page ended where it forwarded a request that cannot be redirected.');

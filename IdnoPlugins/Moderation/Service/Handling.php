@@ -32,7 +32,9 @@ final class Handling
     /**
      * The administrators who handle a case
      *
-     * @return list<User>
+     * @param ModerationCase $case The case to be handled
+     *
+     * @return list<User> The administrators who may handle it, up to 1000 of them
      */
     public function adminsFor(ModerationCase $case): array
     {

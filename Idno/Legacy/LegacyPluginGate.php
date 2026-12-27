@@ -26,7 +26,9 @@ final class LegacyPluginGate implements PluginGate
     private bool $warned = false;
 
     /**
-     * @param \Closure(): LoggerInterface $logger
+     * Takes the kernel, the list of plugins that failed to load, the logger and the kernel's cache folder.
+     *
+     * @param \Closure(): LoggerInterface $logger Fetched when the warning is written, because the site's logger exists only once the legacy application has booted
      */
     public function __construct(
         #[Autowire(service: 'kernel')]

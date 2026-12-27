@@ -38,6 +38,9 @@ final class Tokens
     /** After how many seconds without a sign of life a pass is taken to have died, and is taken over. */
     private const STALE = 120;
 
+    /**
+     * Keeps the record store the token index lives in and the logger.
+     */
     public function __construct(
         private readonly RecordStore $records,
         private readonly LoggerInterface $logger,
@@ -174,7 +177,9 @@ final class Tokens
     }
 
     /**
-     * @return list<array<string, mixed>>
+     * The index entries stored for a token (found by the hash of the token), at most ten.
+     *
+     * @return list<array<string, mixed>> The stored entity records of the entries; empty when the token is not indexed
      */
     private function entriesOf(string $token): array
     {
@@ -186,7 +191,7 @@ final class Tokens
      * or a list that does not hold the token); null when the member's record is there but could not be read as an open member, so that nothing is
      * known and the entry is kept.
      *
-     * @param array<string, mixed> $entry
+     * @param array<string, mixed> $entry The stored index entry; its `user_id` names the member
      */
     private function confirm(array $entry, string $token): TokenOwner|false|null
     {
@@ -219,7 +224,9 @@ final class Tokens
     }
 
     /**
-     * @param array<string, mixed> $entry
+     * Whether the entry names the member the owner is.
+     *
+     * @param array<string, mixed> $entry The stored index entry
      */
     private function sameMember(array $entry, TokenOwner $owner): bool
     {
@@ -229,7 +236,7 @@ final class Tokens
     /**
      * The member an entry names: by record id (`user_id`). An entry that has none names nobody.
      *
-     * @param array<string, mixed> $entry
+     * @param array<string, mixed> $entry The stored index entry
      */
     private static function memberOf(array $entry): mixed
     {
@@ -237,7 +244,9 @@ final class Tokens
     }
 
     /**
-     * @param array<string, mixed> $entry
+     * Deletes an index entry from the record store.
+     *
+     * @param array<string, mixed> $entry The stored index entry; one with no `_id` is left alone
      */
     private function forget(array $entry): void
     {
@@ -247,7 +256,9 @@ final class Tokens
     }
 
     /**
-     * @return array<int|string, mixed>
+     * The tokens the member has authorised, by token; empty when there are none.
+     *
+     * @return array<int|string, mixed> Each token's details (app, scope, time)
      */
     private function tokensOf(User $member): array
     {
@@ -260,9 +271,9 @@ final class Tokens
      * The next page of members after the one the pass last read, newest first by `created` and then `_id`: the place is a member, not a count, so a member
      * removed meanwhile makes nobody else move up and be skipped.
      *
-     * @param array{created: int, id: string}|null $after
+     * @param array{created: int, id: string}|null $after The `created` time and `_id` of the last member the previous page ended with; null for the first page
      *
-     * @return list<User>
+     * @return list<User> Up to one page of members, newest first; empty when there are no more
      */
     private function membersAfter(?array $after): array
     {

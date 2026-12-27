@@ -16,6 +16,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 #[Autoconfigure(public: true)]
 final class Reporting
 {
+    /**
+     * Keeps the services a report is filed with: the stored cases and reports, the reportable targets, the reasons, the handling, settings, notices and translation.
+     */
     public function __construct(
         private readonly Records $records,
         private readonly Targets $targets,

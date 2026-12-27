@@ -228,7 +228,8 @@ namespace IdnoPlugins\IndiePub\Tests {
         /**
          * The headers of a signed API request for the address of the endpoint: the member's handle and the signature made with their API key.
          *
-         * @return string[]
+         * @param User $member The member who signs the request
+         * @return string[] The two header lines, as `Name: value`
          */
         private function signedHeaders(User $member)
         {
@@ -421,10 +422,10 @@ namespace IdnoPlugins\IndiePub\Tests {
         /**
          * Make a request as a browser would, keeping cookies between requests.
          *
-         * @param  string       $method
+         * @param  string       $method  the HTTP method
          * @param  string       $path    Path below the site's address, with any query string
          * @param  array|string $body    Form fields (sent as multipart if one is a file), or a raw body
-         * @param  string[]     $headers
+         * @param  string[]     $headers header lines to send, as `Name: value`
          * @param  bool         $cookies Whether to send (and keep) the browser's cookies
          * @return array 'status', 'headers' and 'body'
          */
@@ -457,6 +458,9 @@ namespace IdnoPlugins\IndiePub\Tests {
 
         /**
          * The form token fields on a page
+         *
+         * @param string $page The HTML of the page
+         * @return array<string, string> The value of each form token field found, by field name
          */
         private function formFields($page)
         {

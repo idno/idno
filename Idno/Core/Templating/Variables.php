@@ -40,7 +40,7 @@ namespace Idno\Core\Templating {
         /**
          * Should we render as `h-feed`? True on the home page, content lists and tag pages, judged from the body classes.
          *
-         * @return bool|int
+         * @return bool True when the body classes name the home page, a content list or a tag page
          */
         public function isHFeed()
         {
@@ -52,7 +52,7 @@ namespace Idno\Core\Templating {
          * Whether this page is the refusal a visitor of a private site is given (the site's 403 page, for someone who is not signed in): nothing it
          * links to is something that visitor can use.
          *
-         * @return bool
+         * @return bool True when the site is private, nobody is signed in and the page is a 403
          */
         function visitorIsRefused()
         {

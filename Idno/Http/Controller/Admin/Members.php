@@ -27,7 +27,7 @@ interface Members
      * What the page lists, as its template's variables: `items` (a page of the site's members), `invitations`, `mail_configured`, `invitation_days`,
      * `invitation_batch`, `count`, `items_per_page`, `reserved_handles` (each `handle` and `at`), `reserved_total`, `reserved_offset` and `reserved_per_page`.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The template variables named above, keyed by name
      */
     public function listing(int $limit, int $offset, int $reservedOffset): array;
 
@@ -67,7 +67,7 @@ interface Members
      * One page of the members that match a search, in the order `$sort` (`created` or `name`) and `$order` (`asc` or `desc`) ask for, drawn as rows by
      * `$template`, and how many match.
      *
-     * @return array{count: int, rendered: string}
+     * @return array{count: int, rendered: string} `count`: how many members match in all; `rendered`: the markup of the rows of the requested page
      */
     public function search(string $query, int $limit, int $offset, string $sort, string $order, string $template): array;
 }

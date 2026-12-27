@@ -49,10 +49,17 @@ final class UpgradeProgress
     public const COMPLETE = 'complete';
 
     /**
-     * @param array<string, array{source: int, copied: int, rejected: int, done: bool}> $collections
-     * @param self::NOT_STARTED|self::COPYING|self::VERIFYING|self::CONVERTING|self::COMPLETE $phase
-     * @param array<string, array{position: ?string, verify_cursor: ?string, convert_cursor: ?string}> $cursors
-     * @param list<string>                                                                    $reports
+     * Holds how far the upgrade is; each value is described in the class comment above.
+     *
+     * @param array<string, array{source: int, copied: int, rejected: int, done: bool}> $collections Each 1.x collection's row counts and whether it is done
+     * @param bool $complete Whether the upgrade has finished
+     * @param string|null $error What stopped the last step, as text that is safe to show; null when nothing did
+     * @param self::NOT_STARTED|self::COPYING|self::VERIFYING|self::CONVERTING|self::COMPLETE $phase Which stage the upgrade is in
+     * @param bool $noLegacyDatabase Whether there is no 1.x database to upgrade
+     * @param string|null $errorDetail The private detail of the error, for the log and the command only
+     * @param array<string, array{position: ?string, verify_cursor: ?string, convert_cursor: ?string}> $cursors Each collection's copy, verify and convert positions
+     * @param string|null $notice Why the last step could not move on although nothing is wrong, as text; null when there is no such reason
+     * @param list<string>                                                                    $reports Lines the step has to say besides the counts, for the command
      */
     public function __construct(
         public readonly array $collections,
@@ -71,7 +78,9 @@ final class UpgradeProgress
     /**
      * The same progress with the lines of the step that made it.
      *
-     * @param list<string> $reports
+     * @param list<string> $reports The lines the step has to say besides the counts
+     *
+     * @return self A copy of this progress with these reports
      */
     public function withReports(array $reports): self
     {
@@ -83,7 +92,9 @@ final class UpgradeProgress
      * share (the page's script repeats it): `1500 of 12000 copied`, `, 3 not carried over` when
      * there are rejects.
      *
-     * @param array{source: int, copied: int, rejected: int} $counts
+     * @param array{source: int, copied: int, rejected: int} $counts One collection's row counts: rows in the source, rows copied, rows rejected
+     *
+     * @return string The counts as one phrase
      */
     public static function countText(array $counts): string
     {
@@ -94,7 +105,10 @@ final class UpgradeProgress
     /**
      * The progress line of one collection: `entities: 1500 of 12000 copied`.
      *
-     * @param array{source: int, copied: int, rejected: int} $counts
+     * @param string $collection The collection's name
+     * @param array{source: int, copied: int, rejected: int} $counts One collection's row counts: rows in the source, rows copied, rows rejected
+     *
+     * @return string The collection's name, a colon and the counts' phrase
      */
     public static function line(string $collection, array $counts): string
     {

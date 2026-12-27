@@ -31,6 +31,9 @@ final class TemplateLocator
     /** The most answers remembered: names reach locate() from requests, so a long-lived process must not keep them all. */
     public const REMEMBER_LIMIT = 2000;
 
+    /**
+     * Takes the cascade of template directories to look in, and how many answers to remember at most.
+     */
     public function __construct(private readonly TemplateCascade $cascade, private readonly int $rememberLimit = self::REMEMBER_LIMIT)
     {
     }
@@ -66,6 +69,9 @@ final class TemplateLocator
         return $this->remembered[$key];
     }
 
+    /**
+     * Forgets every remembered answer when a directory has been added to the cascade since they were found.
+     */
     private function forgetWhenTheCascadeChanged(): void
     {
         if ($this->rememberedGeneration !== $this->cascade->generation()) {
@@ -75,6 +81,9 @@ final class TemplateLocator
         }
     }
 
+    /**
+     * Whether `<base>/templates/<type>` is a directory; the answer is remembered.
+     */
     private function hasTypeDirectory(string $base, string $type): bool
     {
         $key = $base . "\0" . $type;
@@ -88,6 +97,9 @@ final class TemplateLocator
         return $this->directories[$key];
     }
 
+    /**
+     * Looks for the template file in each type of the chain and each directory of the cascade, a Twig file before a `.tpl.php` one; null when none exists.
+     */
     private function find(string $name, string $type, bool $fallbackToDefault): ?LocatedTemplate
     {
         $types = $fallbackToDefault ? TypeChain::for($type) : [$type];

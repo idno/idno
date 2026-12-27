@@ -13,7 +13,9 @@ use Idno\Entities\User;
 final class TokenOwner
 {
     /**
-     * @param array<string, mixed> $stored
+     * Holds the member, the app, the scope and the stored entry of the token.
+     *
+     * @param array<string, mixed> $stored The token's entry in the member's list of tokens, as it is stored.
      */
     public function __construct(
         public readonly User $user,

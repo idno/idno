@@ -20,11 +20,16 @@ namespace IdnoPlugins\StaticPages {
     class HomepageReplacement
     {
 
+        /**
+         * Keeps the plugin, which knows which static page is the home page.
+         */
         public function __construct(private readonly Main $plugin)
         {
         }
 
         /**
+         * Draws the static page chosen as the home page for this viewer.
+         *
          * @return Response|null the home page, or null when no static page is chosen (the stream is the home page)
          */
         public function respond(PageContext $page, PageRenderer $renderer): ?Response

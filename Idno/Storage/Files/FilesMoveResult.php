@@ -94,7 +94,9 @@ final class FilesMoveResult
     }
 
     /**
-     * @return list<string>
+     * The names remembered for a kind of outcome.
+     *
+     * @return list<string> The names noted under the kind, at most the first few; empty when none was noted
      */
     public function names(string $kind): array
     {

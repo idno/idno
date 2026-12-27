@@ -29,6 +29,9 @@ final class AdminController
 {
     private const SETTING = 'default_feed_content';
 
+    /**
+     * Takes what draws pages, the site settings that hold the choice, the translator, the session's messages and the site's addresses.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly SiteSettings $settings,
@@ -49,6 +52,9 @@ final class AdminController
         return $page->request()->isMethod('POST') ? $this->save($page) : $this->form($page);
     }
 
+    /**
+     * Draws the form listing every registered content type, with the ones now chosen ticked (all of them when none is chosen).
+     */
     private function form(PageContext $page): Response
     {
         $types = array_values(array_filter((array) ContentType::getRegistered(), static fn ($type) => $type instanceof ContentType));
@@ -62,6 +68,9 @@ final class AdminController
         ]);
     }
 
+    /**
+     * Saves the chosen content types unless the setting is fixed by the site's configuration, says so on success, and redirects back to the form.
+     */
     private function save(PageContext $page): Response
     {
         $kept = HomepageChoice::kept($page->input(self::SETTING), ContentType::getRegisteredCategorySlugs());

@@ -25,28 +25,28 @@ namespace Idno\Core {
         /**
          * Extension-aware version of the template drawing function
          *
-         * @param  string $templateName
+         * @param  string $templateName Name of the template, such as 'entity/note'
          * @param  bool   $returnBlank  Should we return a blank string if the template doesn't exist? (Defaults to true)
          * @param  bool   $replacements Should we honor template replacements? (Defaults to true)
-         * @return false|string the drawn output; a template that does not exist gives '' when $returnBlank is true
+         * @return false|string the drawn output; a template that does not exist gives '' when $returnBlank is true, false otherwise
          */
         function draw($templateName, $returnBlank = true, $replacements = true);
 
         /**
          * Draws the page shell.
          *
-         * @param  bool $echo
+         * @param  bool $echo Print the page (true) or return it (false)
          * @param  string $shell Optional override of the page shell template to be used
-         * @return false|string
+         * @return false|string The drawn page when not echoing
          */
         function drawPage($echo = true, $shell = 'shell');
 
         /**
          * Draw syndication buttons relating to a particular content type
          *
-         * @param  string $content_type
+         * @param  string $content_type Content type (such as 'note') whose syndication services are drawn
          * @param  array  $posse_links  containing Entity::getPosseLinks()
-         * @return false|string
+         * @return false|string The drawn buttons
          */
         function drawSyndication($content_type, $posse_links = []);
 
@@ -56,7 +56,7 @@ namespace Idno\Core {
          * @param  int   $count          Number of items in total (across all pages)
          * @param  int   $items_per_page Number of items you're displaying per page
          * @param  array $vars           Additional template variables
-         * @return string
+         * @return string The drawn pagination, or '' when everything fits on one page
          */
         function drawPagination($count, $items_per_page = null, array $vars = []);
 
@@ -66,8 +66,8 @@ namespace Idno\Core {
          * $template->draw('plugin/atemplate') will be automatically appended to
          * the end of the results of $template->draw('core/atemplate').
          *
-         * @param string $templateName
-         * @param string $extensionTemplateName
+         * @param string $templateName          The template that is extended
+         * @param string $extensionTemplateName The template whose output is added after it
          * @param bool   $to_front              If set, this will add the template to the beginning of the template queue
          * @param string $templateType          The template type (such as 'default' or 'json') this applies to; '*' for all
          */
@@ -75,12 +75,12 @@ namespace Idno\Core {
 
         /**
          * Prepend a template with another template. eg, template "plugin/atemplate"
-         * could extend "core/atemplate"; if this is the case, the results of
-         * $template->draw('plugin/atemplate') will be automatically prepended to
-         * the end of the results of $template->draw('core/atemplate').
+         * could prepend "core/atemplate"; if this is the case, the results of
+         * $template->draw('plugin/atemplate') will be automatically placed in front of
+         * the results of $template->draw('core/atemplate').
          *
-         * @param string $templateName
-         * @param string $prependTemplateName
+         * @param string $templateName        The template that is prepended to
+         * @param string $prependTemplateName The template whose output is placed in front of it
          * @param bool   $to_front            If set, this will add the template to the beginning of the template queue
          */
         function prependTemplate($templateName, $prependTemplateName, $to_front = false);
@@ -93,8 +93,8 @@ namespace Idno\Core {
          * templates automatically if you create one in your plugin with the same name -
          * but this function enables conditional replacements.
          *
-         * @param string $templateName
-         * @param string $replacementTemplateName
+         * @param string $templateName            The template that is replaced
+         * @param string $replacementTemplateName The template drawn instead
          * @param string $templateType  The template type this applies to; '*' for all
          */
         function replaceTemplate($templateName, $replacementTemplateName, $templateType = '*');
@@ -103,15 +103,15 @@ namespace Idno\Core {
          * Extends a given template with pre-rendered content. All pre-rendered content will be drawn after
          * template-driven content.
          *
-         * @param string $templateName
-         * @param string $content
+         * @param string $templateName The template that is extended
+         * @param string $content      The pre-rendered output to add
          */
         function extendTemplateWithContent($templateName, $content);
 
         /**
          * Sets the current template type
          *
-         * @param string $template The name of the template you wish to use
+         * @param string $templateType The name of the template type you wish to use, such as 'default' or 'json'
          */
         function setTemplateType($templateType);
 

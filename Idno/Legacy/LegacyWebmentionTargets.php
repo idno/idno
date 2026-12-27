@@ -47,8 +47,10 @@ final class LegacyWebmentionTargets implements WebmentionTargets
     private readonly LegacyRouteLookup $routes;
 
     /**
-     * @param \Closure(): PageHandler     $routes
-     * @param \Closure(): LoggerInterface $logger
+     * Builds the lookup of the pages a webmention can name.
+     *
+     * @param \Closure(): PageHandler     $routes gives the legacy route table
+     * @param \Closure(): LoggerInterface $logger gives the site's logger, for the warning that no site address is set
      */
     public function __construct(
         RouterInterface $router,
@@ -93,7 +95,7 @@ final class LegacyWebmentionTargets implements WebmentionTargets
     /**
      * A page a controller serves, when the service that receives its mentions takes this route.
      *
-     * @param list<string> $arguments
+     * @param list<string> $arguments the parts of the address that the route matched
      */
     private function receivedBy(string $page, string $route, array $arguments): ?WebmentionTarget
     {

@@ -39,6 +39,7 @@ final class ActorController
 
     private const FOLLOWERS_PAGE = 40;
 
+    /** Takes the federation service that answers and refuses ActivityPub requests, and the page renderer. */
     public function __construct(
         private readonly Federation $federation,
         private readonly PageRenderer $renderer,
@@ -72,6 +73,7 @@ final class ActorController
         return $this->ofMember($page, $handle, fn (User $user): Response => $this->outboxOf($page, $user));
     }
 
+    /** Answers for a member's outbox: the collection's total and first-page link, or one page of their Create activities. */
     private function outboxOf(PageContext $page, User $user): Response
     {
         $outboxUrl = $user->getActivityPubActorID() . '/outbox';
@@ -114,6 +116,7 @@ final class ActorController
         return $this->ofMember($page, $handle, fn (User $user): Response => $this->followersOf($page, $user));
     }
 
+    /** Answers for a member's followers: the collection's total and first-page link, or one page of their followers' actor addresses. */
     private function followersOf(PageContext $page, User $user): Response
     {
         $followersUrl = $user->getActivityPubActorID() . '/followers';
@@ -163,10 +166,13 @@ final class ActorController
      * One page of a collection: the page's own address, the collection it is part of, its items, and the link to the next page when this one is full
      * and to the previous one when this is not the first.
      *
-     * @param list<mixed> $items
+     * @param string      $url     The address of the whole collection.
+     * @param int         $number  The page's number, from 1.
+     * @param list<mixed> $items   What the page lists.
+     * @param int         $size    How many items a full page holds.
      * @param int|null    $fetched How many records the page's query returned, when some of them were left out of `$items`: the next page is decided from this
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The `OrderedCollectionPage` document, with `next` when the page is full and `prev` when it is not the first.
      */
     private function collectionPage(string $url, int $number, array $items, int $size, ?int $fetched = null): array
     {
@@ -191,7 +197,9 @@ final class ActorController
      * The answer of an address of a member: the federation's refusal first, then the member's handle names no one (the site's 404 page), or an account
      * that is being deleted or a member who is banned (410: the actor is gone), else what `$answer` makes of the member.
      *
-     * @param \Closure(User): Response $answer
+     * @param PageContext              $page   The request's page context.
+     * @param string                   $handle The member's handle from the address.
+     * @param \Closure(User): Response $answer Makes the response for a member who exists and whose account is open.
      */
     private function ofMember(PageContext $page, string $handle, \Closure $answer): Response
     {

@@ -25,6 +25,8 @@ final class TolerantTwigCache implements CacheInterface, RemovableCacheInterface
     private bool $warned = false;
 
     /**
+     * Sets the folder the compiled templates are written to and the way to fetch the logger.
+     *
      * @param \Closure(): LoggerInterface $logger fetched when the first write fails (the site's logger needs the legacy application)
      */
     public function __construct(private readonly string $directory, private readonly \Closure $logger)
@@ -48,6 +50,9 @@ final class TolerantTwigCache implements CacheInterface, RemovableCacheInterface
         return $this->directory;
     }
 
+    /**
+     * The path of the compiled file for a template and its class (Twig's own file cache decides it).
+     */
     public function generateKey(string $name, string $className): string
     {
         return $this->files->generateKey($name, $className);
@@ -73,11 +78,17 @@ final class TolerantTwigCache implements CacheInterface, RemovableCacheInterface
         }
     }
 
+    /**
+     * Includes the compiled file at the key, when it exists.
+     */
     public function load(string $key): void
     {
         $this->files->load($key);
     }
 
+    /**
+     * When the compiled file at the key was last written; 0 when there is none.
+     */
     public function getTimestamp(string $key): int
     {
         return $this->files->getTimestamp($key);

@@ -28,7 +28,10 @@ final class ReferenceMap
     private const MAX_LENGTH = 255;
 
     /**
+     * Holds the answers found.
+     *
      * @param array<string, array{id: string, type: string}> $found by the exact value
+     * @param MemberDirectory|null $members the members by handle, for memberIdForProfileUrl(); null when profile addresses are not resolved
      */
     private function __construct(private readonly array $found, private readonly ?MemberDirectory $members = null)
     {
@@ -37,7 +40,7 @@ final class ReferenceMap
     /**
      * A map of known answers, for a test: value => ['id' => record id, 'type' => `type` column of the record].
      *
-     * @param array<string, array{id: string, type: string}> $found
+     * @param array<string, array{id: string, type: string}> $found the answers, by the exact value that names each record
      */
     public static function of(array $found, ?MemberDirectory $members = null): self
     {
@@ -47,7 +50,7 @@ final class ReferenceMap
     /**
      * Looks the values up in `idno_entities`.
      *
-     * @param list<string> $values
+     * @param list<string> $values the references to look up; a value that is too long, not UTF-8 or an access word is skipped
      * @param ?MemberDirectory $members the members by handle, for memberIdForProfileUrl()
      */
     public static function lookUp(Connection $db, array $values, ?MemberDirectory $members = null): self
@@ -101,7 +104,7 @@ final class ReferenceMap
      * which runs on SQLite too). The same rule as lookUp(): only an exact match, of the right kind, names a record. Pass the run's StoreLookups so that a value
      * asked before is not asked again; without one, each value is asked for in this call only.
      *
-     * @param list<string> $values
+     * @param list<string> $values the references to look up
      * @param ?MemberDirectory $members the members by handle, for memberIdForProfileUrl()
      */
     public static function lookUpInStore(RecordStore $store, array $values, ?StoreLookups $lookups = null, ?MemberDirectory $members = null): self

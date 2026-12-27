@@ -46,7 +46,9 @@ final class PluginRouteLoader extends Loader
     public const TYPE = 'idno_plugins';
 
     /**
-     * @param \Closure(): LoggerInterface $logger
+     * Takes the project directory, the boot configuration, the list of broken plugins and the site's logger.
+     *
+     * @param \Closure(): LoggerInterface $logger The site's logger, fetched when something is logged: it exists only once the legacy application has booted
      */
     public function __construct(
         #[Autowire(param: 'kernel.project_dir')]
@@ -141,6 +143,9 @@ final class PluginRouteLoader extends Loader
         return $routes;
     }
 
+    /**
+     * Logs a warning through the site's logger, or does nothing when the logger does not exist yet.
+     */
     private function warn(string $message): void
     {
         try {

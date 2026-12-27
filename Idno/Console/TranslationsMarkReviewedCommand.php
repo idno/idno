@@ -33,6 +33,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 #[AsCommand('idno:translations:mark-reviewed', 'Marks a language\'s catalogues as checked by a native speaker (or, with --machine, as not)')]
 final class TranslationsMarkReviewedCommand extends Command
 {
+    /**
+     * @param string $projectDir The project's root folder, where the shipped catalogues are found
+     */
     public function __construct(
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
@@ -41,6 +44,9 @@ final class TranslationsMarkReviewedCommand extends Command
         parent::__construct();
     }
 
+    /**
+     * Declares the `locale` argument and the `--machine` option.
+     */
     protected function configure(): void
     {
         $this
@@ -48,6 +54,13 @@ final class TranslationsMarkReviewedCommand extends Command
             ->addOption('machine', null, InputOption::VALUE_NONE, 'Mark the catalogues as machine translated and not yet checked');
     }
 
+    /**
+     * Writes the review state into the header of each of the locale's catalogues that is not already in it.
+     *
+     * @param  InputInterface  $input  The locale and the `--machine` option
+     * @param  OutputInterface $output Where the result is reported
+     * @return int Command::SUCCESS, or Command::FAILURE when the locale is not one or has no catalogue
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $locale = $input->getArgument('locale');

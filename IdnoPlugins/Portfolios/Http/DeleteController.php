@@ -25,6 +25,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class DeleteController
 {
+    /**
+     * Takes the renderer and the services that find members and portfolios, translate text, store session messages and give the site's addresses.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,

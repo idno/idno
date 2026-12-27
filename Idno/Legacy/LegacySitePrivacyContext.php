@@ -14,6 +14,9 @@ use Idno\Queue\SitePrivacyContext;
  */
 final class LegacySitePrivacyContext implements SitePrivacyContext
 {
+    /**
+     * Takes the site settings, which say whether the boot configuration fixes `walled_garden`.
+     */
     public function __construct(private readonly SiteSettings $settings)
     {
     }

@@ -42,6 +42,9 @@ final class ExtensionsController
     /** What a plugin or theme name is made of. */
     private const NAME = '/\A[a-zA-Z0-9]+\z/';
 
+    /**
+     * Keeps the services the administration pages for plugins and themes use.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Extensions $extensions,
@@ -57,6 +60,9 @@ final class ExtensionsController
     /**
      * The plugins: each with its description and a button that enables or disables it (a plugin the configuration keeps on has none), and the plugins
      * that could not be loaded, each with the reason (no button enables one; one on the stored list can be switched off).
+     *
+     * @param PageContext $page The request's page context
+     * @return Response The plugins page
      */
     #[Route('/{lead}admin/plugins{slash}', name: 'idno_admin_plugins', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Plugins', settingsPage: true)]
@@ -83,7 +89,7 @@ final class ExtensionsController
     /**
      * The plugins that could not be loaded and that the site does not hide: name => the reason, written for the administrator.
      *
-     * @return array<string, string>
+     * @return array<string, string> The reason each plugin could not be loaded, by plugin name; empty when none failed
      */
     private function brokenPlugins(): array
     {
@@ -94,9 +100,9 @@ final class ExtensionsController
      * The names of the listed plugins for which `$fact` is true: the page shows those with a note in place of a button.
      *
      * @param array<string, array<string, mixed>> $stored what `Extensions::storedPlugins()` gave
-     * @param \Closure(string): bool $fact
+     * @param \Closure(string): bool $fact the test of a plugin, given its short name
      *
-     * @return list<string>
+     * @return list<string> The short names of the plugins for which the test is true, in the order of `$stored`
      */
     private function pluginsWhere(array $stored, \Closure $fact): array
     {
@@ -116,7 +122,7 @@ final class ExtensionsController
      *
      * @param array<string, array<string, mixed>> $stored what `Extensions::storedPlugins()` gave
      *
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>> The stored description of each listed plugin, with its `shortname` added
      */
     public function visiblePlugins(array $stored): array
     {
@@ -136,6 +142,9 @@ final class ExtensionsController
      * Enables or disables a plugin for the page's script, which reads the answer: JSON `{"action", "status"[, "message"]}`, always a 200, with status
      * true when the plugin was switched and false when nothing was (a name that is no plugin's, an action that is none, a plugin that was not enabled).
      * The administrator is told on the next page. The script's own request is never redirected.
+     *
+     * @param PageContext $page The request's page context; its `plugin` input names the plugin and `plugin_action` is `install` or `uninstall`
+     * @return Response The JSON answer
      */
     #[Route('/{lead}admin/plugins{slash}', name: 'idno_admin_plugins_save', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Plugins', settingsPage: true, methods: ['POST'])]
@@ -181,7 +190,13 @@ final class ExtensionsController
         return new JsonResponse(['action' => $action, 'status' => false], 200, ['X-Content-Type-Options' => 'nosniff']);
     }
 
-    /** A change the server's configuration forbids: nothing is stored, and the answer and the next page say why. */
+    /**
+     * A change the server's configuration forbids: nothing is stored, and the answer and the next page say why.
+     *
+     * @param string|null $action The action that was asked for, repeated in the answer
+     * @param string $message Why the change is refused, shown to the administrator
+     * @return JsonResponse The JSON answer, with status false and the message
+     */
     private function refused(?string $action, string $message): JsonResponse
     {
         $this->messages->addError($message);
@@ -189,6 +204,9 @@ final class ExtensionsController
         return new JsonResponse(['action' => $action, 'status' => false, 'message' => $message], 200, ['X-Content-Type-Options' => 'nosniff']);
     }
 
+    /**
+     * The JSON answer for a change that worked: it repeats the action, has status true and the message, which is also kept for the next page.
+     */
     private function answer(?string $action, string $message): JsonResponse
     {
         $this->messages->add($message);
@@ -196,7 +214,12 @@ final class ExtensionsController
         return new JsonResponse(['action' => $action, 'status' => true, 'message' => $message], 200, ['X-Content-Type-Options' => 'nosniff']);
     }
 
-    /** The themes: the active one first, each with a button that chooses it. */
+    /**
+     * The themes: the active one first, each with a button that chooses it.
+     *
+     * @param PageContext $page The request's page context
+     * @return Response The themes page
+     */
     #[Route('/{lead}admin/themes{slash}', name: 'idno_admin_themes', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Themes', settingsPage: true)]
     public function themes(PageContext $page): Response
@@ -222,7 +245,7 @@ final class ExtensionsController
      *
      * @param array<string, array<string, mixed>> $stored what `Extensions::storedThemes()` gave
      *
-     * @return list<string>
+     * @return list<string> The names of the themes with a preview picture (`default` is never among them)
      */
     public function themesWithPreview(array $stored): array
     {
@@ -243,6 +266,9 @@ final class ExtensionsController
      * Chooses a theme and returns to the themes page. `install` chooses the named theme (`default`, or no name at all, is the built-in look) and
      * `uninstall` goes back to the built-in look; a name that is no theme's, a name that is not text and an action that is none change nothing. A theme
      * the configuration pins cannot be chosen from the page: the request is refused with a message and nothing is stored.
+     *
+     * @param PageContext $page The request's page context; its `theme` input names the theme and `action` is `install` or `uninstall`
+     * @return Response A redirect to the themes page
      */
     #[Route('/{lead}admin/themes{slash}', name: 'idno_admin_themes_save', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Themes', settingsPage: true, methods: ['POST'])]

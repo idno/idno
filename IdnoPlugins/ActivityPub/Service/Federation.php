@@ -19,6 +19,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class Federation
 {
+    /**
+     * Takes the renderer that answers a request the site does not federate.
+     */
     public function __construct(private readonly PageRenderer $renderer)
     {
     }
@@ -54,7 +57,10 @@ final class Federation
      * A JSON document as the federation sends it: pretty-printed with the slashes left as they are, in the type given (`application/activity+json`
      * for an ActivityStreams document).
      *
-     * @param array<string, mixed> $document
+     * @param PageContext          $page     The request being answered
+     * @param array<string, mixed> $document The document to send, which is encoded as JSON
+     * @param string               $type     The `Content-Type` of the answer
+     * @param int                  $status   The status code of the answer
      */
     public function document(PageContext $page, array $document, string $type = 'application/activity+json', int $status = 200): Response
     {

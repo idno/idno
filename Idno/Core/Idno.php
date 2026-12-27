@@ -198,7 +198,7 @@ namespace Idno\Core {
         /**
          * The database layer of this site.
          *
-         * @return \Idno\Core\DataConcierge
+         * @return DataConcierge|null The database layer; null before the site has set it up.
          */
         function &db() : ?DataConcierge
         {
@@ -208,7 +208,7 @@ namespace Idno\Core {
         /**
          * The event dispatcher: triggers events and registers listeners.
          *
-         * @return \Idno\Core\EventDispatcher
+         * @return EventDispatcher|null The dispatcher; null before the site has set it up.
          */
         function &events() : ?EventDispatcher
         {
@@ -218,7 +218,7 @@ namespace Idno\Core {
         /**
          * The queue that runs events later, outside the request, by the worker.
          *
-         * @return \Idno\Core\EventQueue
+         * @return EventQueue|null The event queue; null before the site has set it up.
          */
         function &queue() : ?EventQueue
         {
@@ -228,7 +228,7 @@ namespace Idno\Core {
         /**
          * The file store: where uploaded files and attachments are kept.
          *
-         * @return \Idno\Files\FileSystem
+         * @return \Idno\Files\FileSystem|null The file store; null before the site has set it up.
          */
         function &filesystem() : ? \Idno\Files\FileSystem
         {
@@ -238,7 +238,7 @@ namespace Idno\Core {
         /**
          * The site's logger, which honours the configured log level.
          *
-         * @return \Idno\Core\Logging
+         * @return Logging|null The logger; null before the site has set it up.
          */
         function &logging() : ?Logging
         {
@@ -248,7 +248,7 @@ namespace Idno\Core {
         /**
          * The cache, for values worth keeping between requests.
          *
-         * @return \Idno\Caching\PersistentCache
+         * @return \Idno\Caching\PersistentCache|null The cache; null before the site has set it up.
          */
         function &cache() : ?\Idno\Caching\PersistentCache
         {
@@ -258,7 +258,7 @@ namespace Idno\Core {
         /**
          * The collector that records timings and counters for the site.
          *
-         * @return \Idno\Stats\StatisticsCollector
+         * @return \Idno\Stats\StatisticsCollector|null The statistics collector; null before the site has set it up.
          */
         function &statistics() : ?\Idno\Stats\StatisticsCollector
         {
@@ -268,7 +268,7 @@ namespace Idno\Core {
         /**
          * The route table: register or look up the page for an address.
          *
-         * @return \Idno\Core\PageHandler
+         * @return PageHandler|null The route table; null before the site has set it up.
          */
         function &routes() : ?PageHandler
         {
@@ -294,7 +294,7 @@ namespace Idno\Core {
         /**
          * The syndication service: the accounts the site can post to and the posts it has sent out.
          *
-         * @return \Idno\Core\Syndication
+         * @return Syndication|null The syndication service; null before the site has set it up.
          */
         function &syndication() : ?Syndication
         {
@@ -304,7 +304,7 @@ namespace Idno\Core {
         /**
          * The session: who is signed in, and the messages waiting for the next page.
          *
-         * @return \Idno\Core\Session
+         * @return Session|null The session; null before the site has set it up.
          */
         function &session() : ?Session
         {
@@ -314,7 +314,7 @@ namespace Idno\Core {
         /**
          * The plugin manager. Null until the plugins have loaded during start-up.
          *
-         * @return \Idno\Core\Plugins
+         * @return Plugins|null The plugin manager; null until the plugins have loaded.
          */
         function &plugins() : ?Plugins
         {
@@ -325,7 +325,7 @@ namespace Idno\Core {
          * Hands the site its plugin manager. The manager calls this once it has loaded the plugins, before it
          * triggers `plugins/loaded`, so a listener of that event can ask for the plugins.
          *
-         * @param \Idno\Core\Plugins $plugins
+         * @param Plugins $plugins The plugin manager that has loaded the plugins.
          */
         function setPlugins(Plugins $plugins): void
         {
@@ -335,7 +335,7 @@ namespace Idno\Core {
         /**
          * The theme manager.
          *
-         * @return \Idno\Core\Themes
+         * @return Themes|null The theme manager; null before the site has set it up.
          */
         function &themes() : ?Themes
         {
@@ -345,7 +345,7 @@ namespace Idno\Core {
         /**
          * The template engine that draws pages and fragments.
          *
-         * @return \Idno\Core\Template
+         * @return Template|null The template engine; null before the site has set it up.
          */
 
         function &template() : ?Template
@@ -356,7 +356,7 @@ namespace Idno\Core {
         /**
          * The language service that translates text. A plain one is created if none was set yet.
          *
-         * @return \Idno\Core\Language
+         * @return Language|null The language service.
          */
         function &language() : ?Language
         {
@@ -370,7 +370,7 @@ namespace Idno\Core {
         /**
          * The helper that draws signed links and forms (see Actions).
          *
-         * @return \Idno\Core\Actions
+         * @return Actions|null The helper; null before the site has set it up.
          */
         function &actions() : ?Actions
         {
@@ -385,7 +385,8 @@ namespace Idno\Core {
          * configured `url`'s, never the request's. A console process (the queue's worker, a command) never creates the
          * record, and answers null when the site has none for it. Saving the first record needs a session.
          *
-         * @return Site|null
+         * @return Site|null The site's stored record; null when there is none and none could be made (a console process, or no session).
+         *
          * @throws \Idno\Exceptions\TechnicalException When a new record could not be created.
          */
         function &site_details() : ? Site
@@ -437,7 +438,7 @@ namespace Idno\Core {
         /**
          * Records which page is being served, so code far from the page (the icons, the embedded mode) can ask for it.
          *
-         * @param \Idno\Common\Page $page
+         * @param \Idno\Common\Page $page The page being served.
          */
         function setCurrentPage(\Idno\Common\Page $page)
         {
@@ -561,8 +562,8 @@ namespace Idno\Core {
          * Always returns true at the moment, but might be a good way to build
          * walled garden functionality.
          *
-         * @param  string $user_id
-         * @return true|false
+         * @param  string $user_id Record id of the user, or empty for the signed-in one. Not used.
+         * @return true Always
          */
         function canRead($user_id = '')
         {
@@ -617,7 +618,7 @@ namespace Idno\Core {
          * A page asked for with `?embedded` turns the mode on for the rest of the session, and `?unembed` turns it off.
          * Needs a current page, so it is for web requests only.
          *
-         * @return bool
+         * @return bool True when the session is in embedded mode; false when it is not.
          */
         function embedded()
         {
@@ -696,7 +697,7 @@ namespace Idno\Core {
          * Sets the service container the legacy services are fetched from.
          * Called by \Idno\Legacy\LegacyBootstrap before the site is constructed.
          *
-         * @param \Psr\Container\ContainerInterface $c
+         * @param \Psr\Container\ContainerInterface $c The kernel's service container.
          */
         public static function setContainer(\Psr\Container\ContainerInterface $c): void
         {
@@ -707,7 +708,8 @@ namespace Idno\Core {
          * Returns the service container. New code should have its services injected
          * rather than fetching them from here.
          *
-         * @return \Psr\Container\ContainerInterface
+         * @return \Psr\Container\ContainerInterface The kernel's service container.
+         *
          * @throws \LogicException When the container has not been set, which means Idno was not started through the kernel.
          */
         public static function container(): \Psr\Container\ContainerInterface
@@ -724,7 +726,7 @@ namespace Idno\Core {
          * runs, nothing is federated, syndicated, sent as a webmention or pinged to a hub for it. Every place
          * that would announce a post asks this (Idno\Portability\ImportMode is the flag).
          *
-         * @return bool
+         * @return bool True while an import is running; false otherwise.
          */
         public static function importInProgress(): bool
         {
@@ -736,7 +738,7 @@ namespace Idno\Core {
          * news; the removal of an account is announced once (the account's followers are sent one `Delete` of the actor when it is closed). Every place that
          * would announce a post, or its deletion, asks this: importInProgress() and AccountContent::removalInProgress() are its two reasons.
          *
-         * @return bool
+         * @return bool True while an import or an account removal is running; false otherwise.
          */
         public static function announcementsSuppressed(): bool
         {
@@ -805,7 +807,7 @@ namespace Idno\Core {
         /**
          * The human readable version of this Idno, such as `2.0.0-dev` (see Version).
          *
-         * @return boolean|string
+         * @return boolean|string False when the file has no version.
          */
         public function getVersion()
         {
@@ -817,7 +819,7 @@ namespace Idno\Core {
      * Helper function that returns the current site object
      *
      * @deprecated Use \Idno\Core\Idno::site()
-     * @return     \Idno\Core\Idno $site
+     * @return     \Idno\Core\Idno The running site
      */
     function &site() : Idno
     {

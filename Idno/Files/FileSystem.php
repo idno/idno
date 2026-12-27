@@ -16,7 +16,7 @@ namespace Idno\Files {
         /**
          * Looks a stored file up by the id the store gave it.
          *
-         * @param  mixed $_id
+         * @param  mixed $_id The id the store gave the file
          * @return mixed A Idno\Files\File, or a false value when there is no such file
          */
         abstract function findOne($_id);
@@ -27,7 +27,7 @@ namespace Idno\Files {
          * @param  string $file_path The file to store
          * @param  array  $metadata  What to record about it (name, content type and so on)
          * @param  array  $options   Store-specific options
-         * @return mixed The id the store gave the file
+         * @return mixed The id the store gave the file, or false when it could not be stored
          */
         abstract function storeFile($file_path, $metadata, $options = []);
 
@@ -37,7 +37,7 @@ namespace Idno\Files {
          * @param  string $content  The file's bytes
          * @param  array  $metadata What to record about it (name, content type and so on)
          * @param  array  $options  Store-specific options
-         * @return mixed The id the store gave the file
+         * @return mixed The id the store gave the file, or false when it could not be stored
          */
         abstract function storeContent($content, $metadata, $options = []);
 
@@ -46,8 +46,8 @@ namespace Idno\Files {
          * Filesystems that can't update metadata may leave this default in
          * place, in which case entity-based file access control is not applied.
          *
-         * @param  string $id
-         * @param  array  $metadata
+         * @param  string $id       The id of the stored file
+         * @param  array  $metadata The metadata values to set
          * @return bool True if the metadata is stored (or was already current)
          */
         public function updateMetadata($id, array $metadata)

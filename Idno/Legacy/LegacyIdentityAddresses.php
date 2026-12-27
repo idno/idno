@@ -21,6 +21,9 @@ final class LegacyIdentityAddresses
 
     private ?SiteAddresses $addresses = null;
 
+    /**
+     * @param BootConfig $config The boot configuration, where `previous_addresses` is read from
+     */
     public function __construct(private readonly BootConfig $config)
     {
     }

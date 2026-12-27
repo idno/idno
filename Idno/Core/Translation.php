@@ -37,7 +37,7 @@ namespace Idno\Core {
          * Can this object provide the given language. Here that means it is exactly the language it was created for.
          *
          * @param  string $language A locale such as `fr_FR`
-         * @return bool
+         * @return bool True when the language is the one this object was created for
          */
         public function canProvide($language)
         {
@@ -48,8 +48,8 @@ namespace Idno\Core {
          * Return the translation of a string. The key is the English source text. Implementations differ in what they return when
          * they have no translation: the key itself, or nothing. `Language` treats both as "not translated".
          *
-         * @param  string $key
-         * @return string|null
+         * @param  string $key The English source text
+         * @return string|null The translation, or null (or the key itself) when there is none
          */
         abstract public function getString($key);
 
@@ -57,9 +57,9 @@ namespace Idno\Core {
          * The forms of a counted string (one for each form of the language, in the order of its rule), or null when this
          * translation has none: a translation that does not override this is asked for no plural and the English rule applies.
          *
-         * @param  string $singular
-         * @param  string $plural
-         * @return string[]|null
+         * @param  string $singular The English text for one
+         * @param  string $plural   The English text for more than one
+         * @return string[]|null The forms, or null when this translation has none
          */
         public function getPluralForms(string $singular, string $plural): ?array
         {
@@ -69,7 +69,7 @@ namespace Idno\Core {
         /**
          * The locales this translation has strings for. Empty when it cannot tell.
          *
-         * @return string[]
+         * @return string[] The locale codes this translation has strings for
          */
         public function locales(): array
         {
@@ -79,7 +79,7 @@ namespace Idno\Core {
         /**
          * A digest that changes when what this translation holds changes, or null when it cannot tell (what is built from it is then not kept).
          *
-         * @return string|null
+         * @return string|null The digest, or null when it cannot tell
          */
         public function fingerprint(): ?string
         {

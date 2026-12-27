@@ -26,6 +26,9 @@ final class StaticPageWebmentions implements ReceivesWebmentions
     private readonly \Closure $logger;
 
     /**
+     * Builds the receiver with the finder of static pages and the way to get the logger.
+     *
+     * @param Permalinks                  $permalinks Finds and reads pages and adds their webmentions
      * @param \Closure(): LoggerInterface $logger the site's logger, fetched when something is logged: it needs the legacy application
      */
     public function __construct(
@@ -81,7 +84,10 @@ final class StaticPageWebmentions implements ReceivesWebmentions
     }
 
     /**
-     * @param list<string> $arguments
+     * The static page the route's arguments name.
+     *
+     * @param  list<string> $arguments The route's arguments, whose first is the page's id
+     * @return StaticPage|null The page; null when the id is empty or names no static page
      */
     private function pageOf(array $arguments): ?StaticPage
     {

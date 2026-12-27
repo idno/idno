@@ -18,7 +18,12 @@ final class MailFailure
     public const REPLY_LENGTH = 300;
 
     /**
-     * @return array{kind: string, variant: string, code: int}
+     * Sorts a failed send into a kind and a variant, from the exception's text and code, without handing the text on.
+     *
+     * @param \Throwable $e The exception the mail transport threw
+     * @param string $security The connection security the mail settings use (`ssl` makes a TLS failure a handshake failure)
+     *
+     * @return array{kind: string, variant: string, code: int} The reply code (0 when none), the kind and the variant:
      *   kind: auth, tls, connect, sender, rejected, temporary or unknown;
      *   variant: for tls 'certificate', 'starttls' or 'handshake'; for connect 'unknown-host', 'refused' or 'no-answer'; else ''
      */
@@ -116,6 +121,13 @@ final class MailFailure
         return $e->getCode() >= 400 && $e->getCode() < 600 ? (int) $e->getCode() : 0;
     }
 
+    /**
+     * The server's own message from an exception text that quotes a reply code, as written.
+     *
+     * @param string $raw The exception's message
+     *
+     * @return string The quoted reply message, or an empty string when the text has none
+     */
     private static function rawReply(string $raw): string
     {
         return preg_match('/got code "\d{3}", with message "(.*?)"/s', $raw, $match) ? $match[1] : '';

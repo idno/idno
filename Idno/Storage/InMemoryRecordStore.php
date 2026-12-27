@@ -100,6 +100,8 @@ final class InMemoryRecordStore implements RecordStore
     private readonly \Closure $uncurl;
 
     /**
+     * Keeps the source of ids and addresses for new records, the search-text normaliser and the names of the collections that exist.
+     *
      * @param (callable(string): string)|null $uncurl      the quote-normalising function applied to search
      *                                                      text (QuoteNormaliser::normalise()); none by default
      * @param list<string>                    $existing    the names of the collections that exist
@@ -113,6 +115,9 @@ final class InMemoryRecordStore implements RecordStore
         $this->uncurl = $uncurl === null ? static fn (string $text): string => $text : $uncurl(...);
     }
 
+    /**
+     * Stores the record in memory under its `_id` (filling in `_id`, `siteid` and `uuid` when missing), replacing the one with that id; false for an unknown collection.
+     */
     public function save(string $collection, array $record): string|false
     {
         $name = $this->resolve($collection);
@@ -166,6 +171,9 @@ final class InMemoryRecordStore implements RecordStore
         return $id;
     }
 
+    /**
+     * The stored record with this `_id`, or null when there is none or the collection does not exist.
+     */
     public function findById(string $collection, string $id): ?array
     {
         $name = $this->resolve($collection);
@@ -173,6 +181,9 @@ final class InMemoryRecordStore implements RecordStore
         return $name === null ? null : ($this->collections[$name][$id]['record'] ?? null);
     }
 
+    /**
+     * The stored record with this `uuid`, or null when there is none or the collection does not exist.
+     */
     public function findByUuid(string $collection, string $uuid): ?array
     {
         $name = $this->resolve($collection);
@@ -183,6 +194,9 @@ final class InMemoryRecordStore implements RecordStore
         return $this->collections[$name][$this->uuids[$name][$uuid]]['record'];
     }
 
+    /**
+     * The record with the newest `created` in the collection, or null when it is empty or does not exist.
+     */
     public function findLatest(string $collection): ?array
     {
         $name = $this->resolve($collection);
@@ -197,6 +211,9 @@ final class InMemoryRecordStore implements RecordStore
         return $latest['record'] ?? null;
     }
 
+    /**
+     * One page of the records that match the criteria, newest first (as the SQL stores order them); none for a query the SQL stores could not answer.
+     */
     public function find(string $collection, Criteria $criteria, int $limit, int $offset): array
     {
         if ($limit <= 0 || $offset < 0) {
@@ -211,11 +228,17 @@ final class InMemoryRecordStore implements RecordStore
         ));
     }
 
+    /**
+     * How many records match the criteria, as find() would return without paging.
+     */
     public function count(string $collection, Criteria $criteria): int
     {
         return count($this->matching($collection, $criteria));
     }
 
+    /**
+     * Removes the record; true even when there was none, false only for a collection that does not exist.
+     */
     public function delete(string $collection, string $id): bool
     {
         $name = $this->resolve($collection);
@@ -230,6 +253,9 @@ final class InMemoryRecordStore implements RecordStore
         return true;
     }
 
+    /**
+     * Removes the record and says whether it was there to remove: false when it was not or the collection does not exist.
+     */
     public function claim(string $collection, string $id): bool
     {
         $name = $this->resolve($collection);
@@ -240,6 +266,9 @@ final class InMemoryRecordStore implements RecordStore
         return $this->delete($collection, $id);
     }
 
+    /**
+     * Removes every record of the collection; false when the collection does not exist.
+     */
     public function deleteAll(string $collection): bool
     {
         $name = $this->resolve($collection);
@@ -264,7 +293,9 @@ final class InMemoryRecordStore implements RecordStore
     }
 
     /**
-     * @return list<array{record: array<int|string, mixed>, columns: array<string, string|null>, values: array<string, list<string>>, search: string}>
+     * The stored entries of the collection that match the criteria, in no particular order; none when the criteria could not be run on MySQL.
+     *
+     * @return list<array{record: array<int|string, mixed>, columns: array<string, string|null>, values: array<string, list<string>>, search: string}> Each entry holds the record, its column values, its query values by field and its search text
      */
     private function matching(string $collection, Criteria $criteria): array
     {
@@ -313,7 +344,9 @@ final class InMemoryRecordStore implements RecordStore
     }
 
     /**
-     * @param array{record: array<int|string, mixed>, columns: array<string, string|null>, values: array<string, list<string>>, search: string} $entry
+     * Whether the entry satisfies the criterion (and, for a group, all or any of its children).
+     *
+     * @param array{record: array<int|string, mixed>, columns: array<string, string|null>, values: array<string, list<string>>, search: string} $entry The stored entry to test
      */
     private function matches(Criterion $criterion, array $entry): bool
     {
@@ -357,8 +390,8 @@ final class InMemoryRecordStore implements RecordStore
      * The order of find(): newest `created` first, then the greater _id first (compared as text
      * ignoring case).
      *
-     * @param array{columns: array<string, string|null>} $a
-     * @param array{columns: array<string, string|null>} $b
+     * @param array{columns: array<string, string|null>} $a An entry to order
+     * @param array{columns: array<string, string|null>} $b The entry to compare it with
      */
     private static function newestFirst(array $a, array $b): int
     {
@@ -369,9 +402,9 @@ final class InMemoryRecordStore implements RecordStore
     /**
      * The values the record has for a field: its column, or its query values (by the field's exact name).
      *
-     * @param array{record: array<int|string, mixed>, columns: array<string, string|null>, values: array<string, list<string>>, search: string} $entry
+     * @param array{record: array<int|string, mixed>, columns: array<string, string|null>, values: array<string, list<string>>, search: string} $entry The stored entry
      *
-     * @return list<string>
+     * @return list<string> The values as text; empty when the record has none for the field
      */
     private static function valuesOf(array $entry, string $field): array
     {
@@ -385,8 +418,8 @@ final class InMemoryRecordStore implements RecordStore
      * Whether some value satisfies the test against the operand. A null operand is SQL NULL:
      * nothing is ever equal, unequal, less or greater.
      *
-     * @param list<string>                      $values
-     * @param callable(string, string): bool    $test
+     * @param list<string>                      $values The values the record has for the field
+     * @param callable(string, string): bool    $test   Given a value and the operand's text, says whether they satisfy the criterion
      */
     private static function any(array $values, ?string $text, callable $test): bool
     {
@@ -403,8 +436,10 @@ final class InMemoryRecordStore implements RecordStore
     }
 
     /**
-     * @param list<string>     $values
-     * @param list<?string>    $texts
+     * SQL's `in`: whether some value equals some operand of the list.
+     *
+     * @param list<string>     $values The values the record has for the field
+     * @param list<?string>    $texts  The operands as text; null is SQL NULL, which equals nothing
      */
     private static function matchesIn(array $values, array $texts): bool
     {
@@ -422,8 +457,8 @@ final class InMemoryRecordStore implements RecordStore
     /**
      * SQL's `not in`: a NULL in the list makes it unknown for every value that is not in the list.
      *
-     * @param list<string>     $values
-     * @param list<?string>    $texts
+     * @param list<string>     $values The values the record has for the field
+     * @param list<?string>    $texts  The operands as text; null is SQL NULL
      */
     private static function matchesNotIn(array $values, array $texts): bool
     {
@@ -462,11 +497,17 @@ final class InMemoryRecordStore implements RecordStore
         return $field === 'created' && $text !== null ? (MySqlSemantics::datetime($text) ?? $text) : $text;
     }
 
+    /**
+     * Whether two texts are equal as MySQL compares them.
+     */
     private static function equal(string $a, string $b): bool
     {
         return MySqlSemantics::compare($a, $b) === 0;
     }
 
+    /**
+     * Orders two texts as MySQL compares them: negative, zero or positive.
+     */
     private static function compare(string $a, string $b): int
     {
         return MySqlSemantics::compare($a, $b);

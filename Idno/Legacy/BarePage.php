@@ -13,6 +13,9 @@ use Idno\Common\Page;
  */
 final class BarePage extends Page
 {
+    /**
+     * The class name this page reports for itself: the home page's.
+     */
     public function pageClassName(): string
     {
         return 'Idno\Pages\Homepage';

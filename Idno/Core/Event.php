@@ -44,7 +44,7 @@ namespace Idno\Core {
          * Returns the data the event was triggered with, by reference, so a listener can change it for the listeners after it
          * and for the caller.
          *
-         * @return mixed
+         * @return array<string, mixed> The event's data, by reference
          */
         function &data()
         {
@@ -54,7 +54,7 @@ namespace Idno\Core {
         /**
          * Returns the response held so far, by reference: the default the event was triggered with until a listener sets another.
          *
-         * @return mixed
+         * @return mixed The response held so far, by reference
          */
         function &response()
         {
@@ -67,7 +67,7 @@ namespace Idno\Core {
          * When the event was triggered with a rule for the response it keeps (`keepResponseWhen()`) and the response set so far is one the rule
          * accepts, nothing is set and the KEPT response is returned; otherwise the value set is returned.
          *
-         * @param  mixed $value
+         * @param  mixed $value The response to hold
          * @return mixed the response now held (the value given, or the kept one)
          */
         function setResponse($value)
@@ -95,8 +95,8 @@ namespace Idno\Core {
          * Copied from the entity classes: answers isset() and empty() on an undeclared property from an `$attributes` array.
          * An event has no such array, so this always returns false.
          *
-         * @param  string $name
-         * @return bool
+         * @param  string $name The name of the property that was asked about
+         * @return bool Always false: an event has no attributes
          */
 
         function __isset($name)

@@ -48,9 +48,9 @@ class RemoteActor
     /**
      * Whether two addresses are the same, leaving out the fragment of each.
      *
-     * @param mixed $one
-     * @param mixed $other
-     * @return bool
+     * @param mixed $one   An address; anything but a non-empty string is never the same as another address
+     * @param mixed $other The address to compare it with
+     * @return bool True when both are non-empty and equal once their fragments are left out
      */
     public static function isSameAddress($one, $other): bool
     {
@@ -61,6 +61,9 @@ class RemoteActor
         return self::withoutFragment($one) === self::withoutFragment($other);
     }
 
+    /**
+     * The address with its `#fragment`, if any, cut off.
+     */
     private static function withoutFragment(string $address): string
     {
         return (string) preg_replace('/#.*$/s', '', $address);
@@ -71,7 +74,7 @@ class RemoteActor
      *
      * @param array  $document What fetchJson() returned
      * @param string $address  The address that was asked for
-     * @return bool
+     * @return bool True when the document's id is the address asked for, or the address the request ended at
      */
     private static function isDocumentOf(array $document, string $address): bool
     {
@@ -147,7 +150,8 @@ class RemoteActor
      * The parts of an actor document that the plugin uses
      *
      * @param array $data The document
-     * @return array
+     * @return array The actor's `id`, `inbox`, `sharedInbox`, `outbox`, `preferredUsername`, `name`, `handle` (name@host), `icon` (an address), `summary`,
+     *               `url`, `publicKey`, `followers` and `following`, each null when the document lacks it
      */
     private static function describe(array $data): array
     {
@@ -272,7 +276,7 @@ class RemoteActor
     /**
      * Get a local user whose key signs outbound requests that are made for the site: never one who is banned, or whose account is closed.
      *
-     * @return User|null
+     * @return User|null The logged-in member if there is one, else the newest member with a key; null when no member can sign
      */
     private static function getSigningUser(): ?User
     {

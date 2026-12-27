@@ -29,6 +29,10 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class SessionPages
 {
+    /**
+     * Takes what the sign-in pages draw with and ask: the renderer, the site's sign-in, the session's messages, the site's addresses, the login attempt counter,
+     * the passwords service and the translator. `$spendVerification` replaces the work done for an unknown name, so a test can watch it.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly SignIn $signIn,
@@ -157,6 +161,9 @@ final class SessionPages
         return $this->renderer->redirect($page, $this->addresses->back($page));
     }
 
+    /**
+     * Answers with a redirect to the login page, which then shows the message waiting in the session; `$fwd` is the page to go on to after signing in.
+     */
     private function toTheLoginPage(PageContext $page, string $fwd): Response
     {
         return $this->renderer->redirect($page, $this->signIn->loginAddress($fwd));

@@ -40,6 +40,9 @@ final class InboxController
     /** The shared inbox is the inbox of no one member. */
     private const SHARED = ['lead' => '', 'slash' => '', 'handle' => ''];
 
+    /**
+     * Builds the inbox with the federation service, the renderer of its answers, the site's addresses and the logger.
+     */
     public function __construct(
         private readonly Federation $federation,
         private readonly PageRenderer $renderer,

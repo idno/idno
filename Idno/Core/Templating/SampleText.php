@@ -13,9 +13,9 @@ namespace Idno\Core\Templating {
          * Given HTML text, attempts to return text from the first $paras paragraphs. The paragraphs are joined with no
          * separator. The text must contain at least that many `<p>` elements: asking for more than it has is an error.
          *
-         * @param  string $html_text
+         * @param  string $html_text HTML containing `<p>` elements
          * @param  int $paras     Number of paragraphs to return; defaults to 1
-         * @return string
+         * @return string The text of those paragraphs, without tags
          */
         function sampleParagraph($html_text, $paras = 1)
         {
@@ -35,9 +35,9 @@ namespace Idno\Core\Templating {
          * Returns a snippet of plain text: the text with tags removed, cut to the first $words words, with ` ...` added when
          * something was cut.
          *
-         * @param  string $text
-         * @param  int $words
-         * @return string
+         * @param  string $text  The text to take a snippet of; may contain tags
+         * @param  int $words    Most words to keep
+         * @return string The first words of the text without tags, followed by ` ...` when the text was cut
          */
         function sampleText($text, $words = 32)
         {
@@ -56,10 +56,10 @@ namespace Idno\Core\Templating {
          * characters (or at $chars when there is no space), with $dots added when something was cut. Text that is already
          * short enough comes back without tags and without $dots.
          *
-         * @param  string $text
+         * @param  string $text  The text to take a snippet of; may contain tags
          * @param  int    $chars Most characters to keep
          * @param  string $dots  What to add after a cut
-         * @return string
+         * @return string The text without tags, cut to the character limit with $dots added; the whole text when it is short enough
          */
         function sampleTextChars($text, $chars = 250, $dots = '...')
         {

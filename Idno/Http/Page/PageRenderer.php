@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class PageRenderer
 {
+    /** Takes the drawer of pages and templates, the translation, and the drawer for pages in an exact shell (null when the site has none). */
     public function __construct(
         private readonly PageDrawer $drawer,
         private readonly TemplateTranslation $translation,
@@ -51,7 +52,7 @@ final class PageRenderer
      * One template drawn so that its variables are on no object a page prints (see `ExactShellDrawer::drawTemplateOnACopy()`): for a value that is a
      * credential.
      *
-     * @param array<string, mixed> $vars
+     * @param array<string, mixed> $vars The template variables (`title`, `body`, ...); they are set on the copy only
      */
     public function templateOnACopy(string $name, array $vars): string
     {
@@ -59,7 +60,9 @@ final class PageRenderer
     }
 
     /**
-     * @param \Closure(int): DrawnPage $draw
+     * Makes the response for a drawn page: settles the status, copies the drawn headers, and answers a `Location` header with a redirect status.
+     *
+     * @param \Closure(int): DrawnPage $draw Draws the page for the status it is given and returns the body, headers and any status it set itself
      * @param bool                      $withLength whether the answer says its length: a page a legacy page drew directly (`echo`, then `exit`) never did
      */
     private function respond(PageContext $context, int $status, \Closure $draw, bool $withLength): Response
@@ -93,7 +96,7 @@ final class PageRenderer
     /**
      * One template, drawn with the variables set on the site's template object.
      *
-     * @param array<string, mixed> $vars
+     * @param array<string, mixed> $vars The template variables to draw it with
      */
     public function template(string $name, array $vars): string
     {

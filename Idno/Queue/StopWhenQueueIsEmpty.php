@@ -25,6 +25,9 @@ final class StopWhenQueueIsEmpty implements EventSubscriberInterface
 
     private readonly \Closure $clock;
 
+    /**
+     * Takes the transport the worker reads, how long a run of interrupted reads lasts before the worker gives up, and a clock (the current time in seconds).
+     */
     public function __construct(
         private readonly TransportInterface $transport,
         private readonly float $giveUpAfterSeconds = 30.0,

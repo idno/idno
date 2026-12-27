@@ -16,6 +16,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 #[Autoconfigure(public: true)]
 final class Takedowns
 {
+    /**
+     * Takes the event dispatcher, the moderation records and the test of what counts as a post.
+     */
     public function __construct(
         private readonly EventDispatcher $events,
         private readonly Records $records,
@@ -103,6 +106,9 @@ final class Takedowns
         });
     }
 
+    /**
+     * Applies `$change` to each post of the member, a hundred at a time, and returns how many it changed (the calls that returned true).
+     */
     private function eachPostBy(User $member, callable $change): int
     {
         $id = (string) $member->getID();

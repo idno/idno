@@ -9,6 +9,12 @@ namespace IdnoPlugins\IndiePub\Service;
  */
 final class MicropubError extends \RuntimeException
 {
+    /**
+     * @param int $status The HTTP status to answer with
+     * @param string $error The Micropub error code
+     * @param string $description What is wrong, for the client
+     * @param string|null $scope For `insufficient_scope`, the scope the client should ask for
+     */
     public function __construct(
         public readonly int $status,
         public readonly string $error,
@@ -29,6 +35,8 @@ final class MicropubError extends \RuntimeException
 
     /**
      * The refusal of an access token that was not approved for what the request asks: `$scope` is the one the client should ask for.
+     *
+     * @param string $scope The scope the client should ask for
      */
     public static function insufficientScope(string $scope): self
     {

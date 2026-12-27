@@ -43,7 +43,15 @@ final class ExtensionsControllerTest extends TestCase
         $this->drawer = DiscoveryDoubles::drawer();
 
         return new ExtensionsController(DiscoveryDoubles::renderer($this->drawer), $this->site, new class implements \Idno\Templating\TemplateTranslation {
-            /** The English rule, the count alone when no values are given. */
+            /**
+             * The English rule, the count alone when no values are given.
+             *
+             * @param string $singular The text used when the count is 1 or -1
+             * @param string $plural The text used for any other count
+             * @param int $count The number the text is about
+             * @param array<int, mixed> $subs The values put into the text; the count alone when empty
+             * @return string The chosen text with the values put in
+             */
             public function plural(string $singular, string $plural, int $count, array $subs = []): string
             {
                 return vsprintf($count === 1 || $count === -1 ? $singular : $plural, $subs === [] ? [$count] : $subs);
@@ -61,7 +69,13 @@ final class ExtensionsControllerTest extends TestCase
         }, $this->messages, new FixedAddresses(), new BrokenPlugins(new ContainerBag(new Container(new ParameterBag(['idno.broken_plugins' => []])))), new \Idno\Queue\WorkerRestart($this->restartSignal));
     }
 
-    /** @param array<string, mixed> $fields */
+    /**
+     * A POST request to a plugins page, as the page's context.
+     *
+     * @param string $uri The address that is posted to
+     * @param array<string, mixed> $fields The posted form fields
+     * @return PageContext The page context of the request
+     */
     private static function posted(string $uri, array $fields): PageContext
     {
         return new PageContext(Request::create($uri, 'POST', $fields), new SitePage('Idno\Pages\Admin\Plugins', settingsPage: true, methods: ['POST']));
@@ -202,8 +216,6 @@ final class ExtensionsControllerTest extends TestCase
     /**
      * Choosing a theme stores the name the card posts (`default` for the built-in look), uninstalling goes back to the built-in look, and a name that is
      * no theme's, a list or an action that is none stores nothing. Catches: a request that is no theme's name switching the site to the built-in look.
-     *
-     * @return void
      */
     public function testChoosingATheme(): void
     {

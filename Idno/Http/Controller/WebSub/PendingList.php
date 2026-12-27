@@ -20,6 +20,10 @@ final class PendingList
 
     /**
      * The pending list a stored value holds. Anything that is not the list this class makes gives a new, empty one. Never throws.
+     *
+     * @param mixed $stored The value stored on the member (`pubsub_pending`): a serialized object, or anything else
+     *
+     * @return \stdClass The stored list, or a new empty one when the value is not one
      */
     public static function read(mixed $stored): \stdClass
     {
@@ -33,6 +37,11 @@ final class PendingList
 
     /**
      * Adds an entry (once), starts the list when it is missing, and drops the entries of both lists that have expired.
+     *
+     * @param \stdClass $pending The pending list, changed in place
+     * @param string    $mode    The list to add to: `subscribe` or `unsubscribe`
+     * @param string    $entry   The id of the user the subscription is for
+     * @param int       $now     The current time as a Unix timestamp, the time the entry is recorded at
      */
     public static function add(\stdClass $pending, string $mode, string $entry, int $now): void
     {
@@ -51,7 +60,12 @@ final class PendingList
     /**
      * Whether one of the entries is in the mode's list and has not expired.
      *
-     * @param list<string> $entries
+     * @param \stdClass    $pending The pending list
+     * @param string       $mode    The list to look in: `subscribe` or `unsubscribe`
+     * @param list<string> $entries the entries to look for
+     * @param int          $now     The current time as a Unix timestamp, against which an entry's lease is judged
+     *
+     * @return bool True when one of the entries is listed and its lease has not run out
      */
     public static function isPending(\stdClass $pending, string $mode, array $entries, int $now): bool
     {
@@ -71,7 +85,9 @@ final class PendingList
     /**
      * Removes the entries from the mode's list, and their times.
      *
-     * @param list<string> $entries
+     * @param \stdClass    $pending The pending list, changed in place
+     * @param string       $mode    The list to remove from: `subscribe` or `unsubscribe`
+     * @param list<string> $entries the entries to remove
      */
     public static function remove(\stdClass $pending, string $mode, array $entries): void
     {
@@ -86,6 +102,12 @@ final class PendingList
         }
     }
 
+    /**
+     * Removes from the pending list every entry whose lease ran out, with its recorded time.
+     *
+     * @param \stdClass $pending the pending list, changed in place
+     * @param int $now the current time as a Unix timestamp, to measure each entry's age against
+     */
     private static function dropExpired(\stdClass $pending, int $now): void
     {
         $at = self::times($pending);
@@ -105,7 +127,11 @@ final class PendingList
         }
     }
 
-    /** @return array<string, int> */
+    /**
+     * @param \stdClass $pending The pending list
+     *
+     * @return array<string, int> the time each entry was added, by `<mode>:<entry>`
+     */
     private static function times(\stdClass $pending): array
     {
         $at = $pending->at ?? null;
@@ -113,6 +139,12 @@ final class PendingList
         return is_array($at) ? array_filter($at, 'is_int') : [];
     }
 
+    /**
+     * Whether an entry has waited longer than the lease.
+     *
+     * @param mixed $time when the entry was added, as a Unix timestamp (anything else, including null, is never expired)
+     * @param int $now the current time as a Unix timestamp
+     */
     private static function expired(mixed $time, int $now): bool
     {
         return is_int($time) && $now - $time > self::LEASE_SECONDS;

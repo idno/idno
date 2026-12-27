@@ -48,6 +48,12 @@ final class PendingRemovals
 
     private ?\Throwable $firstFailure = null;
 
+    /**
+     * Builds the service from the logger and the queue that runs the retries.
+     *
+     * @param LoggerInterface $logger the site's logger
+     * @param EventQueue $queue the queue the later retry is scheduled on
+     */
     public function __construct(private readonly LoggerInterface $logger, private readonly EventQueue $queue)
     {
     }
@@ -218,6 +224,9 @@ final class PendingRemovals
         return count(self::listOf($user));
     }
 
+    /**
+     * Queues a retry of the member's removals after the pause, which is never less than a minute.
+     */
     private function scheduleRetry(User $user, int $seconds): void
     {
         // (where events run at once there is no later: the next write of the member tries again)
@@ -230,13 +239,18 @@ final class PendingRemovals
         return self::FIRST_PAUSE * (4 ** max(0, $tries));
     }
 
+    /**
+     * Whether the failure is the PDS saying the record is not there.
+     */
     private static function isGone(\Throwable $e): bool
     {
         return $e instanceof XrpcException && ($e->getErrorName() === 'RecordNotFound' || $e->getStatus() === 404);
     }
 
     /**
-     * @param array{did: string, collection: string, rkey: string} $entry
+     * The key that makes an entry the same removal as another: the account, the collection and the record key.
+     *
+     * @param array{did: string, collection: string, rkey: string} $entry the removal's entry
      */
     private static function keyOf(array $entry): string
     {
@@ -246,7 +260,7 @@ final class PendingRemovals
     /**
      * What the member has stored, cut to what the entries are (anything else in the field is dropped).
      *
-     * @return list<array{did: string, collection: string, rkey: string, entity: string, tries: int, at: int, after: int}>
+     * @return list<array{did: string, collection: string, rkey: string, entity: string, tries: int, at: int, after: int}> the waiting removals, one for each record
      */
     private static function listOf(User $user): array
     {
@@ -274,7 +288,9 @@ final class PendingRemovals
     }
 
     /**
-     * @param list<array{did: string, collection: string, rkey: string, entity?: string, tries?: int, at?: int, after?: int}> $list
+     * Keeps one entry for each record and no more than MAX_ENTRIES of them, dropping the oldest.
+     *
+     * @param list<array{did: string, collection: string, rkey: string, entity?: string, tries?: int, at?: int, after?: int}> $list the entries, oldest first
      * @return list<array<string, mixed>> the newest entries, one for each record
      */
     private static function bounded(array $list): array

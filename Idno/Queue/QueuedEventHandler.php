@@ -14,6 +14,9 @@ use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 #[AsMessageHandler]
 final class QueuedEventHandler
 {
+    /**
+     * Builds the handler with what triggers events, signs in a user, sets the site's language and rereads whether the site is private.
+     */
     public function __construct(
         private readonly EventTrigger $events,
         private readonly UserContext $users,

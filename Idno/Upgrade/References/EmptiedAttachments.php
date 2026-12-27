@@ -35,7 +35,7 @@ final class EmptiedAttachments
     /**
      * Whether the document is a photo post with one attachment entry that names no file: neither an id nor an address.
      *
-     * @param array<int|string, mixed> $document
+     * @param array<int|string, mixed> $document the stored post
      */
     public static function isEmptied(array $document): bool
     {
@@ -54,9 +54,9 @@ final class EmptiedAttachments
     /**
      * The file or record the search starts from, or null when the post has nothing with the time of its upload in it.
      *
-     * @param array<int|string, mixed> $document
+     * @param array<int|string, mixed> $document the stored post
      *
-     * @return array{id: string, kind: string}|null
+     * @return array{id: string, kind: string}|null the ObjectId to search from, lower case, and which kind it is (`THUMBNAIL` or `POST`); null when there is none
      */
     public static function anchor(array $document): ?array
     {
@@ -77,9 +77,9 @@ final class EmptiedAttachments
     /**
      * The ids a picture of this anchor can have: from the lowest id of the earliest second to the anchor's own (which is not one of them).
      *
-     * @param array{id: string, kind: string} $anchor
+     * @param array{id: string, kind: string} $anchor the anchor the search starts from, as `anchor()` gives it
      *
-     * @return array{from: string, before: string}
+     * @return array{from: string, before: string} the lowest id a picture can have (inclusive) and the anchor's own id (exclusive)
      */
     public static function range(array $anchor): array
     {
@@ -92,7 +92,7 @@ final class EmptiedAttachments
     /**
      * The picture among the files that may be one, or null when the rule names none (or, for a post with no thumbnail, more than one).
      *
-     * @param array{id: string, kind: string} $anchor
+     * @param array{id: string, kind: string} $anchor the anchor the search starts from, as `anchor()` gives it
      * @param list<string>                    $candidates ids of files that may be the picture, in any order
      */
     public static function pick(array $anchor, array $candidates): ?string
@@ -123,9 +123,9 @@ final class EmptiedAttachments
     /**
      * Every ObjectId written in a record, wherever it is (a field, a key, inside an address): the files a record names are among them.
      *
-     * @param array<int|string, mixed> $document
+     * @param array<int|string, mixed> $document the stored record to search
      *
-     * @return list<string>
+     * @return list<string> the distinct ObjectIds found, lower case
      */
     public static function idsNamedIn(array $document): array
     {
@@ -140,13 +140,16 @@ final class EmptiedAttachments
     /**
      * The attachment entry of a picture, as a post made today stores one (the address is made from the id when it is read).
      *
-     * @return array{_id: string, mime-type: string, length: int, filename: string}
+     * @return array{_id: string, mime-type: string, length: int, filename: string} the entry to store in the post's `attachments`
      */
     public static function entry(string $fileId, string $mimeType, int $length, string $filename): array
     {
         return ['_id' => $fileId, 'mime-type' => $mimeType, 'length' => $length, 'filename' => $filename];
     }
 
+    /**
+     * Whether the text is an ObjectId: 24 lower case hex digits.
+     */
     public static function isObjectId(string $id): bool
     {
         return preg_match('/^[a-f0-9]{24}\z/', $id) === 1;

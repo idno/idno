@@ -13,6 +13,9 @@
 
 namespace Idno\Common {
 
+    /**
+     * A kind of post a member can make, with the entity class that stores it, its title and icon, and its form.
+     */
     class ContentType extends Component
     {
 
@@ -60,7 +63,7 @@ namespace Idno\Common {
         /**
          * Whether the site's form of this content type is drawn inside the edit wrapper (`entity/editwrapper`).
          *
-         * @return bool
+         * @return bool True when the form is drawn inside the wrapper
          */
         function drawsFormInEditWrapper()
         {
@@ -70,8 +73,8 @@ namespace Idno\Common {
         /**
          * The title of the site's form of this content type for a post: a new one, or one that is stored.
          *
-         * @param  \Idno\Common\Entity $entity
-         * @return string
+         * @param  \Idno\Common\Entity $entity The post the form is for; it is a new post when it has no `_id`
+         * @return string The translated title: "New <type>" for a new post, "Edit <type>" for a stored one
          */
         function formTitle(\Idno\Common\Entity $entity)
         {
@@ -86,9 +89,9 @@ namespace Idno\Common {
          * The variables the site's form of this content type is drawn with (`entity/<class>/edit`): the post, and whatever the content type fills the
          * form with from the request (`$input(name)` is a field of the request as text, or null when it has none).
          *
-         * @param  \Idno\Common\Entity $entity
-         * @param  \Closure             $input
-         * @return array
+         * @param  \Idno\Common\Entity $entity The post the form is for
+         * @param  \Closure             $input  Takes a field's name and gives the request's value for it as text, or null
+         * @return array The variables, by name
          */
         function formVariables(\Idno\Common\Entity $entity, \Closure $input)
         {
@@ -99,7 +102,7 @@ namespace Idno\Common {
          * A new post of this content type, which the site's form describes before it is saved. It is also built when a form is posted, so it must have NO
          * side effect (nothing fetched, nothing stored): whatever fills the form from the request belongs in formVariables(), which only drawing the form calls.
          *
-         * @return \Idno\Common\Entity|false
+         * @return \Idno\Common\Entity|false The new entity, or false when the entity class does not exist
          */
         function newEntity()
         {
@@ -114,8 +117,8 @@ namespace Idno\Common {
          * (nothing is kept by the value asked for), and lets the catalogues go; a later miss is answered from the map, which the cache pool keeps
          * (under a key made of the content types and the catalogue files, so a request for a name that is not one reads no catalogue).
          *
-         * @param  mixed $name
-         * @return ContentType|null
+         * @param  mixed $name A name or the address form of one; anything but valid UTF-8 text finds nothing
+         * @return ContentType|null The content type, or null when none has that name
          */
         private static function findByName($name)
         {
@@ -155,7 +158,7 @@ namespace Idno\Common {
          * The key of the kept map of names (see namesInEveryLanguage()): a digest of the registered types and their names and of every catalogue
          * file, so a change makes a new key. Null when a registered translation cannot tell what it holds: nothing is then kept.
          *
-         * @return string|null
+         * @return string|null The cache key, or null when nothing can be kept
          */
         public static function namesCacheKey()
         {
@@ -175,8 +178,9 @@ namespace Idno\Common {
          * Every registered content type's names (and aliases) in each language a catalogue ships, normalised, to the type (the first
          * in registration order, then in locale order, keeps a name two types share). Built once for the process.
          *
-         * @param  array<int, mixed> $registered
-         * @return array<string, ContentType>
+         * @param  array<int, mixed> $registered The registered content types, by position
+         * @param  callable          $normalise  Takes a name and returns it in the form used as a key of the map (lower case, no spaces)
+         * @return array<string, ContentType> The content type for each normalised name
          */
         private static function namesInEveryLanguage($registered, callable $normalise)
         {
@@ -231,7 +235,8 @@ namespace Idno\Common {
         /**
          * The names this content type answers to: its English source and aliases, or the same in the reader's language.
          *
-         * @return array<int, string>
+         * @param  bool $translated True for the names in the reader's language, false for the English source names
+         * @return array<int, string> The names, not yet normalised
          */
         private function addressNames($translated)
         {
@@ -249,7 +254,7 @@ namespace Idno\Common {
         /**
          * The English title that is this content type's address: its category title, else its title, untranslated.
          *
-         * @return string
+         * @return string The untranslated category title, or the title when there is none
          */
         private function categoryTitleSource()
         {
@@ -259,8 +264,8 @@ namespace Idno\Common {
         /**
          * Turns a title into the form used in an address: lower case, spaces removed, percent-encoded.
          *
-         * @param  mixed $title
-         * @return string
+         * @param  mixed $title The title to turn into an address
+         * @return string The title in lower case with spaces removed, percent-encoded
          */
         private static function slugOf($title)
         {
@@ -270,7 +275,7 @@ namespace Idno\Common {
         /**
          * Gets all ContentType objects registered with the site, in registration order.
          *
-         * @return array<int, ContentType>
+         * @return array<int, ContentType> The registered content types
          */
         static function getRegistered()
         {
@@ -281,7 +286,7 @@ namespace Idno\Common {
          * Returns a version of this content type's category title suitable for including in a URL.
          * It is built from the untranslated title, so it is the same in every language.
          *
-         * @return string
+         * @return string The address form of the category title
          */
         function getCategoryTitleSlug()
         {
@@ -292,7 +297,7 @@ namespace Idno\Common {
          * Describes this content type as a category (eg "photos"), translated: the `category_title` property when the
          * type sets one, otherwise its title.
          *
-         * @return string
+         * @return string The translated category title
          */
         function getCategoryTitle()
         {
@@ -306,7 +311,7 @@ namespace Idno\Common {
         /**
          * The name of this content type in the site's language (for example "Photo").
          *
-         * @return string
+         * @return string The translated title
          */
         function getTitle()
         {
@@ -317,7 +322,7 @@ namespace Idno\Common {
          * Returns a short human-readable description for the content type picker.
          * Override in plugin ContentType subclasses.
          *
-         * @return string
+         * @return string The description, empty by default
          */
         function getDescription()
         {
@@ -329,7 +334,7 @@ namespace Idno\Common {
          * This is separate from getIcon(), which returns drawn markup.
          * Override in plugin ContentType subclasses.
          *
-         * @return string
+         * @return string The icon's name
          */
         function getIconName()
         {
@@ -340,7 +345,7 @@ namespace Idno\Common {
          * Gets the name of the entity class that stores a post of this content type.
          *
          * @param  bool $convert_slashes If true, backslashes become forward slashes, the form used in template names (false by default)
-         * @return string
+         * @return string The entity class name
          */
         function getEntityClass($convert_slashes = false)
         {
@@ -381,7 +386,7 @@ namespace Idno\Common {
         /**
          * The entity classes this content type lists: its entity class, then the classes it lists beside it.
          *
-         * @return array<int, string>
+         * @return array<int, string> The entity class names, the type's own first
          */
         function getEntityClasses()
         {
@@ -398,7 +403,7 @@ namespace Idno\Common {
         /**
          * Given a content type category name (or one of a content type's aliases for it), the entity classes that content type lists.
          *
-         * @param  string $title
+         * @param  string $title The category name, or one of its aliases
          * @return array<int, string> none when no content type has the name
          */
         static function categoryTitleToClasses($title)
@@ -415,7 +420,7 @@ namespace Idno\Common {
          * Given a content type category name (the form used in addresses such as `/content/photos`), gets the
          * type's entity class.
          *
-         * @param  string $friendly_name
+         * @param  string $friendly_name The category name as it appears in the address
          * @return bool|string The class name, or false when no content type has that name or the value is not text
          */
         static function categoryTitleToClass($friendly_name)
@@ -449,7 +454,7 @@ namespace Idno\Common {
         /**
          * Gets the entity classes of every registered content type (each type's entity class and the classes it lists beside it), without duplicates.
          *
-         * @return array<int, string>
+         * @return array<int, string> The entity class names of every registered content type
          */
         static function getRegisteredClasses()
         {
@@ -472,7 +477,7 @@ namespace Idno\Common {
         /**
          * Gets the address form of the category title of every registered content type.
          *
-         * @return array<int, string>
+         * @return array<int, string> The category slugs, in registration order
          */
         static function getRegisteredCategorySlugs()
         {
@@ -492,7 +497,7 @@ namespace Idno\Common {
          * Given an IndieWeb post type ('note', 'reply', 'rsvp', etc), finds the first registered content type that
          * lists it in its `indieWebContentType` property.
          *
-         * @param  string $type
+         * @param  string $type The IndieWeb post type
          * @return \Idno\Common\ContentType|false The content type, or false when none claims the post type
          */
         static function getRegisteredForIndieWebPostType($type)
@@ -528,7 +533,7 @@ namespace Idno\Common {
         /**
          * Returns the namespace-free entity class associated with this content type
          *
-         * @return string
+         * @return string The class name without its namespace
          */
         function getEntityClassName()
         {
@@ -557,7 +562,7 @@ namespace Idno\Common {
          * Gets the address of the form that creates a new post of this content type, for example
          * `https://example.com/note/edit` for the Note plugin.
          *
-         * @return string
+         * @return string The address of the new-post form
          */
         function getEditURL()
         {

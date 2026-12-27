@@ -32,7 +32,12 @@ interface ObjectReader
      * The bytes of a file from position `$from` to position `$to` (both inclusive; null: to the end), asked of the service as a range, so that
      * nothing before `$from` and nothing after `$to` is sent.
      *
-     * @return resource
+     * @param string $path The file's path in the store
+     * @param int $from The first byte to send, counting from 0
+     * @param int|null $to The last byte to send; null means to the end of the file
+     *
+     * @return resource A readable stream of just those bytes
+     *
      * @throws FilesystemException when the file is not there or cannot be read
      */
     public function readRange(string $path, int $from, ?int $to);

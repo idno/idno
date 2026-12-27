@@ -60,6 +60,8 @@ final class IndexedField
     }
 
     /**
+     * Checks that a name can be declared as an indexed field: 1 to 48 lower-case letters, digits or underscores, and not a field the store already keeps in a column.
+     *
      * @throws \InvalidArgumentException when the name is not a valid indexed field name
      */
     public static function assertValidName(string $name): void

@@ -21,6 +21,9 @@ use Doctrine\Migrations\AbstractMigration;
  */
 final class Version20261115000001 extends AbstractMigration
 {
+    /**
+     * What the migration is, as shown when migrations are listed.
+     */
     public function getDescription(): string
     {
         return 'An empty migration of the indexed fields (no SQL; it was the one the upgrade held back until the indexes existed, while it was the newest).';
@@ -34,11 +37,17 @@ final class Version20261115000001 extends AbstractMigration
         return false;
     }
 
+    /**
+     * Does nothing: the migration only marks the indexed fields as reconciled.
+     */
     public function up(Schema $schema): void
     {
         // Nothing (see the class comment).
     }
 
+    /**
+     * Refuses to undo the migration.
+     */
     public function down(Schema $schema): void
     {
         $this->throwIrreversibleMigrationException('A marker of reconciled indexes is not undone.');

@@ -136,7 +136,7 @@ final class HtmlToMarkdown
     /**
      * The elements under the root that match the selector, as a plain list.
      *
-     * @return list<\Dom\Element>
+     * @return list<\Dom\Element> The matching elements in document order; empty when none match
      */
     private function all(\Dom\Element $root, string $selector): array
     {
@@ -223,7 +223,7 @@ final class HtmlToMarkdown
      * The address as an absolute one in one of the schemes, or null: an empty one, a fragment of the page, one with a control
      * character or a backslash in it, and any other scheme (`javascript:`, `data:`).
      *
-     * @param list<string> $schemes
+     * @param list<string> $schemes The lowercase schemes an address may have (an address with another scheme gives null)
      */
     private function absolute(string $address, array $schemes): ?string
     {

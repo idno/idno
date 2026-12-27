@@ -29,6 +29,17 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class MemberController
 {
+    /**
+     * @param PageRenderer $renderer draws the page and the redirect
+     * @param Members $members finds the signed-in administrator and the member
+     * @param Records $records reads the member's reports and moderation log
+     * @param Handling $handling decides which members an administrator may look into
+     * @param CaseViews $views turns cases, bans and log entries into what the page shows
+     * @param Bans $bans bans a member and lifts a ban
+     * @param TemplateTranslation $translation translates the page's messages
+     * @param SessionMessages $messages leaves a message for the next page the administrator sees
+     * @param SiteAddresses $addresses the site's own addresses, which the redirect is built on
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,
@@ -93,6 +104,14 @@ final class MemberController
         ]);
     }
 
+    /**
+     * Bans the member or lifts the ban, as the posted `action` says, leaves a message about the result, and sends the administrator back to the
+     * member's record (or to the list of banned members when `back` is `banned`).
+     *
+     * @param PageContext $page the request being answered
+     * @param \Idno\Entities\User $admin the administrator who acts
+     * @param \Idno\Entities\User $member the member the action is about
+     */
     private function change(PageContext $page, \Idno\Entities\User $admin, \Idno\Entities\User $member): Response
     {
         $result = match ($page->text('action')) {

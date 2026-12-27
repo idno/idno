@@ -10,6 +10,11 @@
 namespace {
 
     if (!function_exists('application')) {
+        /**
+         * Gives a legacy console plugin the console application, by reference to the global `$console`.
+         *
+         * @return mixed the console application (null before Idno\Console\Application has set it)
+         */
         function &application()
         {
             global $console;

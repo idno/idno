@@ -34,6 +34,8 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ProfileController implements ReceivesWebmentions
 {
     /**
+     * Takes what draws and finds profiles, and the site's logger.
+     *
      * @param \Closure(): LoggerInterface $logger the site's logger, fetched when something is logged: it needs the legacy application
      */
     public function __construct(
@@ -151,6 +153,9 @@ final class ProfileController implements ReceivesWebmentions
         return $route === 'idno_profile';
     }
 
+    /**
+     * Whether this route and its arguments name an account that takes webmentions: the profile route with the handle of an existing member.
+     */
     public function accepts(string $route, array $arguments): bool
     {
         $handle = (string) ($arguments[0] ?? '');
@@ -192,6 +197,9 @@ final class ProfileController implements ReceivesWebmentions
         return true;
     }
 
+    /**
+     * The member whose profile the request names, from the handle in the route's first argument; null when there is no handle or no such member.
+     */
     private function userOf(PageContext $page): ?\Idno\Entities\User
     {
         $handle = $page->arguments()[0] ?? '';

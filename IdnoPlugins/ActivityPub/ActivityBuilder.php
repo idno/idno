@@ -65,8 +65,9 @@ class ActivityBuilder
      * A post with no publish status counts as published (posts from before there were drafts
      * have none). On a private site (`walled_garden`) no post is federated.
      *
-     * @param mixed $entity
-     * @return bool
+     * @param mixed $entity The record to test; anything that is not a post is not federated
+     *
+     * @return bool True when federation is on and the post is public, published, by a member in good standing, and of a type that is announced; false otherwise
      */
     public static function isFederated($entity): bool
     {
@@ -106,8 +107,9 @@ class ActivityBuilder
      * another kind (a link preview, a token)? Whether the post is public or published is another question
      * (isFederated()), and whether its type is announced at all is the type's (Entity::asActivityPubObject()).
      *
-     * @param mixed $entity
-     * @return bool
+     * @param mixed $entity The value to test; anything that is not an Entity is not a post
+     *
+     * @return bool True when the record is of a content type; false for a member, a follower, a queued event or any other kind of record
      */
     public static function isPost($entity): bool
     {
@@ -130,7 +132,8 @@ class ActivityBuilder
      * else, so that a server that fetches a post reads exactly what a server that was sent it
      * read.
      *
-     * @param Entity $entity
+     * @param Entity $entity The post to describe
+     *
      * @return array|null null when the post's type is not announced to other servers
      */
     public static function buildDocument(Entity $entity): ?array
@@ -177,8 +180,9 @@ class ActivityBuilder
      * The object every post is, before its content type has a say: a Note, or an Article when the type is an article, with the post's content, tags, the images in
      * its body, what it replies to and where it is.
      *
-     * @param Entity $entity
-     * @return array
+     * @param Entity $entity The post to describe
+     *
+     * @return array The object: id, type, url, attributedTo, published, addressing, content and the rest of the post's fields
      */
     private static function genericObject(Entity $entity): array
     {
@@ -262,8 +266,9 @@ class ActivityBuilder
      * A member as an ActivityPub actor. This is the only place a member is turned into one:
      * the actor's own address and the member's profile, asked for as ActivityPub, both use it.
      *
-     * @param User $user
-     * @return array
+     * @param User $user The member to describe
+     *
+     * @return array The Person document for the member
      */
     public static function buildActor(User $user): array
     {
@@ -513,8 +518,8 @@ class ActivityBuilder
     /**
      * The id of something that is given as an id or as an object with one
      *
-     * @param mixed $value
-     * @return string
+     * @param mixed $value A string (taken as the id) or an array with a string `id`; anything else has no id
+     * @return string The id, or an empty string when there is none
      */
     public static function idOf($value): string
     {
@@ -557,9 +562,9 @@ class ActivityBuilder
      * The address of a stamp as it was made before stamps had the address above. Stamps
      * with such an address were given out and are still asked for; their id stays as it was.
      *
-     * @param string $interactionTarget
-     * @param string $interactingObject
-     * @return string
+     * @param string $interactionTarget The URI of the quoted post
+     * @param string $interactingObject The URI of the quoting post
+     * @return string The stamp URL
      */
     public static function buildLegacyQuoteStampUrl(string $interactionTarget, string $interactingObject): string
     {
@@ -572,8 +577,8 @@ class ActivityBuilder
     /**
      * The HMAC that makes a stamp's address one that only this site can have made
      *
-     * @param string $interactionTarget
-     * @param string $interactingObject
+     * @param string $interactionTarget The URI of the quoted post
+     * @param string $interactingObject The URI of the quoting post
      * @return string 64 hex characters
      */
     public static function quoteStampSignature(string $interactionTarget, string $interactingObject): string
@@ -593,7 +598,8 @@ class ActivityBuilder
      * @param Entity $quoted            The quoted post, which is this site's
      * @param string $interactingObject The URI of the quoting post
      * @param string $id                The stamp's address, as it was given out
-     * @return array
+     *
+     * @return array The QuoteAuthorization document, with the quoted post's author as `attributedTo`
      */
     public static function buildQuoteAuthorization(Entity $quoted, string $interactingObject, string $id): array
     {
@@ -610,8 +616,9 @@ class ActivityBuilder
     /**
      * Unpadded base64url (RFC 4648, section 5): letters, digits, "-" and "_" only
      *
-     * @param string $value
-     * @return string
+     * @param string $value The raw value to encode
+     *
+     * @return string The value as unpadded base64url text
      */
     public static function base64UrlEncode(string $value): string
     {
@@ -619,7 +626,7 @@ class ActivityBuilder
     }
 
     /**
-     * @param string $value
+     * @param string $value Unpadded base64url text
      * @return string|null The decoded value, or null if this is not unpadded base64url
      */
     public static function base64UrlDecode(string $value): ?string
@@ -641,7 +648,7 @@ class ActivityBuilder
      * @param string    $type   Activity type (Create, Update, Delete, etc.)
      * @param User|null $actor  The actor performing the activity
      * @param array     $object The object of the activity
-     * @param string    $id     Activity ID
+     * @param string    $id     Activity ID; one is made from the actor's address when empty
      * @param string    $published When the activity was published, as RFC 3339; the time of the call when empty
      * @return array ActivityPub activity
      */

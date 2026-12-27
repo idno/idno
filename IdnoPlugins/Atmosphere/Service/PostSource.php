@@ -78,6 +78,14 @@ final class PostSource
     /** @var \WeakMap<Entity, true> the entities whose content type has been reported for answering badly */
     private \WeakMap $reported;
 
+    /**
+     * Builds the service from the settings and services it reads.
+     *
+     * @param Config $config the site's configuration, for the site's address and its attachment addresses
+     * @param Language $language the site's language, which the record's `langs` come from
+     * @param Plugins $plugins the plugins, asked whether the Video plugin is on
+     * @param LoggerInterface $logger the site's logger
+     */
     public function __construct(
         private readonly Config $config,
         private readonly Language $language,
@@ -109,6 +117,8 @@ final class PostSource
     }
 
     /**
+     * What the entity is written as, when it is written as a record at all.
+     *
      * @return string|null "status", "video", "media" or "photo"; null for anything that is not written as a record (a document, a post that is not written
      *                     at all, and a video while the Video plugin is off)
      */
@@ -136,6 +146,8 @@ final class PostSource
     }
 
     /**
+     * The source the entity gives for its record, when it is written as one.
+     *
      * @return array<string, mixed>|null The source of the entity's record; null when it is not a kind written as a record (see `kind()`)
      */
     public function fromEntity(Entity $entity): ?array
@@ -157,7 +169,7 @@ final class PostSource
      * The source the entity gives, checked and in one shape; null when it is not written to the member's account: it says so, or it has not said
      * (`isUnknown()`), and either way nothing is written for it. Free of side effects: it may be asked as often as needed.
      *
-     * @return array<string, mixed>|null
+     * @return array<string, mixed>|null the source: its kind, address, times, tags, languages and the values that kind needs; null when nothing is written for the entity
      */
     public function source(Entity $entity): ?array
     {
@@ -167,6 +179,8 @@ final class PostSource
     }
 
     /**
+     * Asks the entity's content type how the post is written and checks the answer, or builds the generic document source when it gives none.
+     *
      * @return array<string, mixed>|null|false false when the content type did not say
      */
     private function answer(Entity $entity): array|null|false
@@ -205,6 +219,9 @@ final class PostSource
         return $checked;
     }
 
+    /**
+     * Logs once for each entity that its content type failed to say how the post is written.
+     */
     private function report(Entity $entity, string $what): void
     {
         if (isset($this->reported[$entity])) {
@@ -217,8 +234,8 @@ final class PostSource
     /**
      * What an entity gave, in the shape the builders take: the values of its kind and no others, each of the type it must be.
      *
-     * @param array<string, mixed> $given
-     * @param array<string, mixed> $generic
+     * @param array<string, mixed> $given what the entity's content type answered
+     * @param array<string, mixed> $generic the document source made from the post's own fields, used for the values the answer leaves out
      *
      * @return array<string, mixed>|null null when what was given is not a source: no kind, or one this plugin does not know
      */
@@ -307,7 +324,7 @@ final class PostSource
     /**
      * The record a content type gives in full: its collection, its fields, and the fields to fill in when it is written.
      *
-     * @param array<string, mixed> $given
+     * @param array<string, mixed> $given what the entity's content type answered, with its `collection` and `record`
      *
      * @return array{collection: string, record: array<string, mixed>, refs: array<string, mixed>, blobs: array<string, string>}|null null when it is
      *         not a record: no collection a content type may name, or fields that are not an object of JSON of a reasonable size
@@ -345,6 +362,7 @@ final class PostSource
     /**
      * The file of a Media post: its address on this site, its type and its size.
      *
+     * @param mixed $file what the content type gave for the file: an array with the `url`, `type` and `length`
      * @return array{url: string, type: string, length: int}|null null when the post has no file
      */
     private function file(mixed $file): ?array
@@ -377,7 +395,9 @@ final class PostSource
     /**
      * The pictures of a photo: those that have an address and a type of picture, with the alt text cleaned and cut to what a record holds, at most four.
      *
-     * @return list<array{url: string, type: string, alt: string, file?: string, renditions?: list<string>}>
+     * @param mixed $given what the content type gave as the photo's pictures
+     *
+     * @return list<array{url: string, type: string, alt: string, file?: string, renditions?: list<string>}> the pictures that passed, each with its address, type and alt text, and the ids of its file and smaller files when it has them
      */
     private function images(mixed $given): array
     {
@@ -418,6 +438,9 @@ final class PostSource
         return array_slice($kept, 0, self::MAX_IMAGES);
     }
 
+    /**
+     * Whether the value can be the id of a stored file: a non-empty string of at most 128 characters.
+     */
     private static function isFileId(mixed $id): bool
     {
         return is_string($id) && $id !== '' && strlen($id) <= 128;
@@ -426,7 +449,9 @@ final class PostSource
     /**
      * Language tags an entity gave: the strings among them, as many as the builders keep.
      *
-     * @return list<string>
+     * @param mixed $langs what the content type gave as language tags
+     *
+     * @return list<string> the tags that are well formed
      */
     private static function filterLangs(mixed $langs): array
     {
@@ -443,7 +468,9 @@ final class PostSource
     /**
      * The tags an entity was given, without "#".
      *
-     * @return list<string>
+     * @param mixed $tags the tags as a list, or as one string separated by spaces or commas
+     *
+     * @return list<string> the distinct, non-empty tags
      */
     private static function tags(mixed $tags): array
     {
@@ -467,7 +494,9 @@ final class PostSource
     /**
      * The addresses a status update is a reply to.
      *
-     * @return list<string>
+     * @param mixed $inreplyto what the content type gave as the address or addresses replied to
+     *
+     * @return list<string> the non-empty addresses, trimmed
      */
     private static function addresses(mixed $inreplyto): array
     {
@@ -484,7 +513,7 @@ final class PostSource
     /**
      * The language the site is written in, if it says.
      *
-     * @return list<string>
+     * @return list<string> the language as a tag such as `en-US`; empty when the site names none
      */
     private function langs(): array
     {

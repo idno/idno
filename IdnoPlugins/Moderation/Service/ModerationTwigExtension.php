@@ -24,6 +24,9 @@ use Twig\TwigFunction;
  */
 final class ModerationTwigExtension extends AbstractExtension
 {
+    /**
+     * Takes the services that say who the viewer is, find the moderation records, decide who may handle a case and recognize posts, plus the request stack and the translator.
+     */
     public function __construct(
         #[Autowire(lazy: true)] private readonly Members $members,
         #[Autowire(lazy: true)] private readonly Records $records,
@@ -51,7 +54,12 @@ final class ModerationTwigExtension extends AbstractExtension
     }
 
     /**
-     * @return list<array{label: string, url: string, danger: bool, report: bool}>
+     * The links a viewer is offered on a post: to its case in the moderation queue (administrators who may handle it) and to report the post and its
+     * author (anyone but the author). None for a visitor, for something that is not a post, or for a post that is already moderated.
+     *
+     * @param mixed $object The post being drawn
+     *
+     * @return list<array{label: string, url: string, danger: bool, report: bool}> The links, in the order they are shown; empty when none is offered
      */
     public function postLinks(mixed $object): array
     {
@@ -79,7 +87,14 @@ final class ModerationTwigExtension extends AbstractExtension
     }
 
     /**
-     * @return list<array{label: string, url: string, danger: bool, report: bool}>
+     * The links a viewer is offered on a comment: to its case in the moderation queue (administrators who may handle it) and to report it (anyone but its
+     * author). None for a visitor, for a comment that cannot be named, or when the post is already moderated.
+     *
+     * @param mixed $object     The post the comment is on
+     * @param mixed $annotation The stored comment
+     * @param mixed $key        The comment's key in the post's annotations
+     *
+     * @return list<array{label: string, url: string, danger: bool, report: bool}> The links, in the order they are shown; empty when none is offered
      */
     public function commentLinks(mixed $object, mixed $annotation, mixed $key): array
     {
@@ -104,7 +119,12 @@ final class ModerationTwigExtension extends AbstractExtension
     }
 
     /**
-     * @return list<array{label: string, url: string, danger: bool, report: bool}>
+     * The links a viewer is offered on a member's profile: the member's moderation record (administrators) and to report the member. None for a visitor,
+     * for a remote member, or on the viewer's own profile.
+     *
+     * @param mixed $user The member whose profile is drawn
+     *
+     * @return list<array{label: string, url: string, danger: bool, report: bool}> The links, in the order they are shown; empty when none is offered
      */
     public function profileLinks(mixed $user): array
     {
@@ -137,12 +157,19 @@ final class ModerationTwigExtension extends AbstractExtension
         return is_string($route) && str_starts_with($route, 'plugin_moderation_') && $route !== 'plugin_moderation_report';
     }
 
-    /** @return array{label: string, url: string, danger: bool, report: bool} */
+    /**
+     * One link of the lists above.
+     *
+     * @return array{label: string, url: string, danger: bool, report: bool} The link, with `danger` and `report` as given
+     */
     private function link(string $label, string $url, bool $danger = false, bool $report = false): array
     {
         return ['label' => $label, 'url' => $url, 'danger' => $danger, 'report' => $report];
     }
 
+    /**
+     * The address of the report form for a post, member or comment, with its type, id and (for a comment) the comment's id in the query.
+     */
     private function reportUrl(string $type, string $id, string $comment = ''): string
     {
         return $this->addresses->displayUrl() . 'moderation/report?' . http_build_query(array_filter(['type' => $type, 'id' => $id, 'comment' => $comment]));

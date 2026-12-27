@@ -26,6 +26,8 @@ final class TargetHosts
     private array $sites = [];
 
     /**
+     * Reads the hosts, ports and directories the site is served at.
+     *
      * @param list<string> $previous the addresses the site was served at before (absolute http or https addresses)
      */
     public function __construct(string $siteUrl, array $previous = [])
@@ -81,7 +83,7 @@ final class TargetHosts
      * The address, when it is this site's: its scheme, host (as compared: lower case, punycode), explicit port, path and query, and the directory the site is
      * served from.
      *
-     * @return array{scheme: string, host: string, port: int|null, path: string, query: string|null, directory: string}|null
+     * @return array{scheme: string, host: string, port: int|null, path: string, query: string|null, directory: string}|null The address's parts (the port is null when it names none), or null when it is not the site's or has an unsafe shape
      */
     public function locate(string $target): ?array
     {
@@ -122,6 +124,7 @@ final class TargetHosts
         return ['scheme' => $scheme, 'host' => $host, 'port' => $port, 'path' => $path, 'query' => isset($parts['query']) && $parts['query'] !== '' ? $parts['query'] : null, 'directory' => $directory];
     }
 
+    /** Returns the port a scheme uses when an address names none: 443 for https, 80 otherwise. */
     private static function defaultPort(string $scheme): int
     {
         return $scheme === 'https' ? 443 : 80;

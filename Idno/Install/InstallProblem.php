@@ -15,6 +15,8 @@ use Idno\Translation\Message;
 final class InstallProblem extends ConfigurationException
 {
     /**
+     * Makes the exception from the problem; its message is the problem's English text.
+     *
      * @param Message $problem what went wrong, in words anyone may read
      */
     public function __construct(private readonly Message $problem, int $code = 0, ?\Throwable $previous = null)

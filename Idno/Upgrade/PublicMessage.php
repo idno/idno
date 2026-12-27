@@ -18,6 +18,9 @@ namespace Idno\Upgrade;
  */
 final class PublicMessage
 {
+    /**
+     * @param string $text The sentence shown to whoever runs or watches the upgrade
+     */
     private function __construct(public readonly string $text)
     {
     }
@@ -103,7 +106,7 @@ final class PublicMessage
      * In the verify pass (the rename has happened), tables under 1.x names exist again: an old Idno
      * process created them. The legacy_ tables hold the site's original data.
      *
-     * @param list<string> $recreated
+     * @param list<string> $recreated The 1.x table names that exist again after the rename
      */
     public static function recreatedAfterRename(array $recreated): self
     {
@@ -131,7 +134,7 @@ final class PublicMessage
      * The database server is below Idno's floor: what is required (ServerVersion::REQUIREMENT) and
      * what was found, from its parts only.
      *
-     * @param 'MySQL'|'MariaDB' $product
+     * @param 'MySQL'|'MariaDB' $product The database server's product
      * @param string            $version the parsed version numbers (`5.7.44`)
      *
      * @throws \InvalidArgumentException for any other product or a version that is not numbers
@@ -178,6 +181,8 @@ final class PublicMessage
     }
 
     /**
+     * The 1.x tables are partly renamed, which the upgrade never does: something else changed the database.
+     *
      * @param list<string> $renamed the renamed tables (`legacy_<name>`)
      * @param list<string> $old     the tables still under their 1.x names
      */
@@ -191,7 +196,9 @@ final class PublicMessage
     }
 
     /**
-     * @param list<string> $renamed
+     * The 1.x tables were renamed before the copy of their rows had finished, by something other than the upgrade.
+     *
+     * @param list<string> $renamed The renamed tables (`legacy_<name>`)
      */
     public static function renamedBeforeTheCopy(array $renamed): self
     {
@@ -199,7 +206,9 @@ final class PublicMessage
     }
 
     /**
-     * @param list<string> $missing
+     * 1.x tables the upgrade began with are gone.
+     *
+     * @param list<string> $missing The tables that vanished
      */
     public static function vanished(array $missing): self
     {
@@ -207,7 +216,9 @@ final class PublicMessage
     }
 
     /**
-     * @param list<string> $appeared
+     * A 1.x table that did not exist when the upgrade began exists now, created by an old process during it.
+     *
+     * @param list<string> $appeared The tables that appeared
      */
     public static function appeared(array $appeared): self
     {
@@ -223,6 +234,8 @@ final class PublicMessage
     }
 
     /**
+     * The 1.x tables cannot be renamed because tables named `legacy_<name>` already exist.
+     *
      * @param list<string> $tables the 1.x tables whose `legacy_<name>` exists beside them
      */
     public static function renameBlocked(array $tables): self
@@ -274,7 +287,7 @@ final class PublicMessage
      * Table names of a 1.x database (LEGACY_TABLES, under their names or `legacy_`), comma-separated:
      * any other name is left out.
      *
-     * @param list<string> $tables
+     * @param list<string> $tables The table names to list
      */
     private static function tables(array $tables): string
     {
@@ -284,9 +297,10 @@ final class PublicMessage
     }
 
     /**
-     * @param list<string> $tables
+     * The names that are tables of a 1.x database, under their own names or with the `legacy_` prefix.
      *
-     * @return list<string>
+     * @param  list<string> $tables The names to filter
+     * @return list<string> The names that are 1.x tables, in the order given; the others are left out
      */
     private static function names(array $tables): array
     {

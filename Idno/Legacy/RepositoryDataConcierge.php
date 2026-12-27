@@ -108,6 +108,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * @param \Closure(): LoggerInterface  $logger       the site's logger, fetched at first use
      * @param string|null                  $databaseName what getDatabase() returns (the `dbname` setting)
      * @param \Closure(): \Idno\Security\NativeSession $nativeSession the owner of PHP's session (the one Idno\Core\Session uses), fetched when the handler is installed
+     * @param LegacySqlMaintenance           $maintenance  the table maintenance the concierge's optimize() runs (its default needs no setup)
      */
     public function __construct(
         private readonly string $family,
@@ -170,7 +171,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Retrieve built-in fields that shouldn't be searched using metadata
      *
-     * @return array
+     * @return array the names of the fields stored in a collection table's own columns (`RecordIndex::COLUMN_FIELDS`)
      */
     function getSchemaFields()
     {
@@ -182,7 +183,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * newest schema migration executed on the database ('0' when none has been,
      * SchemaMigrator::latest()). False, written to PHP's error log, when it cannot be read.
      *
-     * @return array|bool
+     * @return array|bool a list holding the one schema version object, or false when it cannot be read
      */
     function getVersions()
     {
@@ -202,6 +203,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * one session overwrite each other, so on SQLite this installs nothing and returns null:
      * Idno\Core\Session goes on to its `sessions_storage` step and then to PHP's file sessions, which
      * PHP locks.
+     *
+     * @return null Always null: nothing comes back, whether the handler was installed (MySQL) or not (SQLite)
      */
     function handleSession()
     {
@@ -216,6 +219,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * `idno_sessions` table, with the legacy backend's options and an advisory lock per session, on
      * the shared connection's PDO.
      *
+     * @return PdoSessionHandler The handler for the `idno_sessions` table
      * @throws \LogicException on an SQLite site, whose sessions are files (see handleSession())
      */
     public function sessionHandler(): PdoSessionHandler
@@ -240,7 +244,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Optimize tables - this can reduce overall database storage space and query time
      *
-     * @return bool
+     * @return bool always false (see LegacySqlMaintenance::optimize())
      */
     function optimize()
     {
@@ -250,7 +254,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Returns the database name
      *
-     * @return string;
+     * @return string|null The database name (the `dbname` setting), or null when none was given
      */
     function getDatabase()
     {
@@ -268,7 +272,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * the session handler (handleSession() builds it once, on the PDO of that moment; it is not
      * rebuilt).
      *
-     * @return \PDO
+     * @return \PDO The native PDO of the shared connection, as the connection holds it now
      */
     function getClient()
     {
@@ -288,8 +292,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * SQL doesn't need the ID to be processed.
      *
-     * @param  $id
-     * @return string
+     * @param  string $id a record id
+     * @return string the id as it was given
      */
     function processID($id)
     {
@@ -299,9 +303,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Saves a record to the specified database collection
      *
-     * @param  string $collection
-     * @param  array  $array
-     * @return string | false
+     * @param  string $collection the collection to save to
+     * @param  array  $array      the record's fields; it must encode as JSON, and a `created` in it must be a timestamp
+     * @return string | false the id of the saved record, false when it could not be saved
      */
     function saveRecord($collection, $array)
     {
@@ -340,6 +344,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
 
     /**
      * Whether the code that is running is inside atomically(): a write that meets a lock wait or a deadlock there is a DatabaseBusyException.
+     *
+     * @return bool True while an atomically() step is running, false otherwise
      */
     function inAtomicStep(): bool
     {
@@ -349,9 +355,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Retrieves a record from the database by its UUID
      *
-     * @param  string $uuid
+     * @param  string $uuid       the record's `uuid`; a value that is neither a scalar nor null finds nothing
      * @param  string $collection The collection to retrieve from (default: entities)
-     * @return array|false
+     * @return array|false the record, false when there is none or the query failed
      */
     function getRecordByUUID($uuid, $collection = 'entities')
     {
@@ -370,9 +376,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Retrieves a record from the database by ID
      *
-     * @param  string $id
+     * @param  string $id         the record id; a value that is neither a scalar nor null finds nothing
      * @param  string $collection The collection name to retrieve from (default: 'entities')
-     * @return array|false
+     * @return array|false the record, false when there is none or the query failed
      */
     function getRecord($id, $collection = 'entities')
     {
@@ -391,8 +397,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Retrieves ANY record from a collection (the newest)
      *
-     * @param  string $collection
-     * @return array|false
+     * @param  string $collection the collection to read from
+     * @return array|false the newest record, false when there is none or the query failed (the failure is thrown while there is no session)
      */
     function getAnyRecord($collection = 'entities')
     {
@@ -438,9 +444,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Count the number of records that match the given parameters
      *
-     * @param  array  $parameters
+     * @param  array  $parameters Query parameters in the legacy search-array format
      * @param  string $collection The collection to interrogate (default: 'entities')
-     * @return int|false
+     * @return int|false the number of records, false when the search could not be read or the query failed
      */
     function countRecords($parameters, $collection = 'entities')
     {
@@ -492,7 +498,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * @param string|array $subtypes   String or array of subtypes we're allowed to see
      * @param array        $search     Any extra search terms in array format (eg array('foo' => 'bar')) (default: empty)
      * @param string       $collection Collection to query; default: entities
-     * @return int|false
+     * @return int|false the number of objects, false when the search could not be read or the query failed
      */
     function countObjects($subtypes = '', $search = array(), $collection = 'entities')
     {
@@ -514,8 +520,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * user can read it. A public id (the address other servers hold) names no record here: `Entity::getByUUID()` is
      * the deprecated lookup that takes one.
      *
-     * @param  string $uuid
-     * @return \Idno\Common\Entity | false
+     * @param  string $uuid the record id
+     * @return \Idno\Common\Entity | false the entity, false when there is none, its class cannot be loaded or the current user cannot read it
      */
     function getObject($uuid)
     {
@@ -535,8 +541,10 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * Export a page of a collection's table as SQL `insert` statements (`config`: its table
      * `idno_settings`), '' past the end; false, logged, when it fails or the name is no collection.
      *
-     * @param  string $collection
-     * @return bool|string
+     * @param  string $collection the collection to export
+     * @param  int    $limit      how many records the page holds
+     * @param  int    $offset     how many records to skip
+     * @return bool|string the SQL text, '' past the end, false when it failed
      */
     function exportRecords($collection = 'entities', $limit = 10, $offset = 0)
     {
@@ -558,8 +566,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Remove an entity from the database
      *
-     * @param  string $id
-     * @return true|false
+     * @param  string $id         the record id
+     * @param  string $collection the collection the record is in
+     * @return true|false true when the record was deleted (or was not there), false when the id is not valid or the database refused
      */
     function deleteRecord($id, $collection = 'entities')
     {
@@ -579,9 +588,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * Remove a record and say whether this call removed it: one conditional delete, so of any number of
      * callers at once exactly one is told true.
      *
-     * @param  string $id
-     * @param  string $collection
-     * @return bool
+     * @param  string $id         the record id
+     * @param  string $collection the collection the record is in
+     * @return bool true for the one call that removed the record, false for any other
      */
     function claimRecord($id, $collection = 'entities')
     {
@@ -608,7 +617,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * asking it to roll back would do nothing and leave the connection inside the failed transaction. When the work was a savepoint inside another
      * transaction, the failed release leaves the caller's transaction as it is, and the exception reaches the caller, whose own rollback undoes everything.
      *
-     * @param  callable $work
+     * @param  callable $work the work to run; returning false undoes it
      * @return mixed What $work returned
      */
     function atomically(callable $work)
@@ -648,6 +657,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
         }
     }
 
+    /**
+     * Rolls back the open transaction, if there is one, and ignores a failure of the rollback: the failure that caused it is the one to report.
+     */
     private function rollBackQuietly(): void
     {
         try {
@@ -659,6 +671,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
         }
     }
 
+    /**
+     * After a commit failed in the outermost level, rolls back the transaction the native connection still holds; a failure here is ignored.
+     */
     private function undoAfterFailedCommit(bool $outermost): void
     {
         if (!$outermost) {
@@ -677,8 +692,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Remove all entities from a collection from the database
      *
-     * @param  string $collection
-     * @return bool
+     * @param  string $collection the collection to empty
+     * @return bool true when the records were deleted, false when the name is empty or the database refused
      */
     function deleteAllRecords($collection)
     {
@@ -697,7 +712,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Get database errors
      *
-     * @return mixed
+     * @return mixed the PDO error information (an array), false when there is no client
      */
     function getErrors()
     {
@@ -713,7 +728,7 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * Retrieve the filesystem associated with the current db, suitable for saving
      * and retrieving files
      *
-     * @return bool
+     * @return bool always false: an SQL database has no filesystem
      */
     function getFilesystem()
     {
@@ -724,8 +739,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Given a UNIX timestamp, returns a date suitable for use with the current db engine
      *
-     * @param $timestamp
-     * @return mixed
+     * @param  int $timestamp a UNIX timestamp
+     * @return string the date as `Y-m-d H:i:s`
      */
     function formatDate($timestamp)
     {
@@ -735,24 +750,33 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Given a text query, return an array suitable for adding into getFromX calls
      *
-     * @param  $query
-     * @return array
+     * @param  string $query the text to search for
+     * @return array a search array with one `$search` entry holding the text
      */
     function createSearchArray($query)
     {
         return array('$search' => array($query));
     }
 
+    /**
+     * The record store, fetched on first use.
+     */
     private function store(): RecordStore
     {
         return $this->recordStore ??= ($this->store)();
     }
 
+    /**
+     * The entity repository, fetched on first use.
+     */
     private function repository(): EntityRepository
     {
         return $this->entityRepository ??= ($this->repository)();
     }
 
+    /**
+     * The site's logger, fetched from its closure.
+     */
     private function logger(): LoggerInterface
     {
         return ($this->logger)();
@@ -762,7 +786,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
      * The search array as Criteria, or null when it cannot be read: logged as one warning
      * naming the method and the query's shape.
      *
-     * @param array<int|string, mixed> $search
+     * @param string $method The name of the calling method, named in the warning
+     * @param array<int|string, mixed> $search The legacy search array to read
+     * @return Criteria|null The search as Criteria, or null when it could not be read
      */
     private function criteria(string $method, array $search): ?Criteria
     {
@@ -778,6 +804,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * The keys and operator names of a search array, without any value: a scalar is `_`, a list is
      * `[]` when empty and `[…]` otherwise; control characters are replaced and the text is bounded.
+     *
+     * @param array<int|string, mixed> $search The legacy search array to describe
+     * @return string The keys and operator names of the search without its values, bounded in length
      */
     public static function shape(array $search): string
     {
@@ -808,6 +837,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Logs a database error as the legacy backend did: its message (the PDOException's, where the
      * driver raised one).
+     *
+     * @param DbalException|\PDOException $e The database error to log
      */
     private function logError(DbalException|\PDOException $e): void
     {
@@ -817,6 +848,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * The PDOException the driver raised, which is what the legacy backend saw (and logged), or the
      * exception itself when there is none: DBAL wraps the driver's exception in its own.
+     *
+     * @param \Throwable $e The exception to look inside
+     * @return \Throwable The first PDOException in the exception's chain, or the exception itself when there is none
      */
     private static function driverException(\Throwable $e): \Throwable
     {
@@ -832,6 +866,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * Whether a value can be an id or uuid. The legacy backend bound anything it was given; a value
      * that is neither a scalar nor null made the statement fail (false).
+     *
+     * @param mixed $value The value to check
+     * @return bool True when the value is a scalar or null, false for anything else
      */
     private static function isKey(mixed $value): bool
     {
@@ -841,7 +878,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     /**
      * getObjects()'s $subtypes as EntityQuery types: empty is every type, a string is one type.
      *
-     * @return array<int|string, mixed>
+     * @param mixed $subtypes What the caller gave as the entity types: empty for every type, a string for one, or a list
+     * @return array<int|string, mixed> The types to query: an empty array for every type
      */
     private static function types(mixed $subtypes): array
     {
@@ -853,7 +891,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
     }
 
     /**
-     * @return array<int|string, mixed>
+     * @param mixed $readGroups What the caller gave as the read groups: empty for none, one value, or a list
+     * @return array<int|string, mixed> The read groups to query: an empty array for none
      */
     private static function readGroups(mixed $readGroups): array
     {
@@ -866,6 +905,8 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
 
     /**
      * The connection string the legacy backend's error page showed in debug mode.
+     *
+     * @return string The PDO connection string for the configured database
      */
     private function connectionString(): string
     {

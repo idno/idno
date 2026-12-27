@@ -33,6 +33,7 @@ final class EarlierSite
     private const STRAY = ['.DS_Store', '.gitkeep'];
 
     /**
+     * @param InstallPaths $paths The folders of the installation to look in
      * @return list<string> the signs found, in the order DATABASE, UPLOADS, CONFIGURATION
      */
     public static function signs(InstallPaths $paths): array
@@ -64,7 +65,9 @@ final class EarlierSite
      * Whether a file is one the project ships there (the whole relative path, ignoring letter case: a file system may not keep it)
      * or a stray one (by its own name, at any depth).
      *
-     * @param list<string> $shipped
+     * @param string $relative The file's path relative to the folder it is in
+     * @param list<string> $shipped the names of the files the project ships in the folder
+     * @return bool True when the file is one the project ships or a stray one, so it is no sign of a site
      */
     private static function ignored(string $relative, array $shipped): bool
     {
@@ -85,7 +88,8 @@ final class EarlierSite
     /**
      * The signs in words a visitor may read: folders of the project, never a file's name or the server's path.
      *
-     * @param list<string> $signs
+     * @param list<string> $signs the signs `signs()` found
+     * @return string The signs in English, as a list such as `a, b, c`
      */
     public static function describe(array $signs): string
     {
@@ -95,8 +99,8 @@ final class EarlierSite
     /**
      * The signs as phrases for a page, in the reader's language.
      *
-     * @param list<string> $signs
-     * @return list<Message>
+     * @param list<string> $signs the signs `signs()` found
+     * @return list<Message> One phrase for each sign; a sign that is not one of the three is passed through as it is
      */
     public static function phrases(array $signs): array
     {
@@ -111,7 +115,9 @@ final class EarlierSite
     /**
      * The files under a folder (relative path => size), every level or the top only; nothing when the folder is not there.
      *
-     * @return \Generator<string, int>
+     * @param string $directory The folder to list
+     * @param bool $deep True to list every level; false for the files at the top only
+     * @return \Generator<string, int> Each file's path relative to the folder, mapped to its size in bytes
      */
     private static function files(string $directory, bool $deep = true): \Generator
     {

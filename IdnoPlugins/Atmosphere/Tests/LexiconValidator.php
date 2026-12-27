@@ -42,7 +42,7 @@ class LexiconValidator
     /**
      * Check a record against the schema its $type names.
      *
-     * @param  mixed $record
+     * @param  mixed $record The decoded record, an array with a `$type`
      * @return string[] What is wrong with it; empty when nothing is
      */
     public function validateRecord($record): array
@@ -63,6 +63,9 @@ class LexiconValidator
 
     /**
      * The record key type the schema of a collection asks for ("tid", "any", ...).
+     *
+     * @param string $nsid The NSID of the collection's lexicon
+     * @return string|null The key type, or null when the lexicon has no main definition or names none
      */
     public function keyType(string $nsid): ?string
     {
@@ -72,7 +75,9 @@ class LexiconValidator
     /**
      * Check the JSON body of a procedure call against its input schema.
      *
-     * @return string[]
+     * @param  string $nsid The NSID of the procedure
+     * @param  mixed  $body The decoded JSON body
+     * @return string[] What is wrong with it; empty when nothing is
      */
     public function validateInput(string $nsid, $body): array
     {
@@ -101,6 +106,8 @@ class LexiconValidator
     }
 
     /**
+     * @param string $ref The reference: `#name` for a definition of the same lexicon, or `nsid#name` (`nsid` alone means `main`)
+     * @param string $nsid The NSID of the lexicon the reference is written in
      * @return array [nsid, name] of the definition a reference names, seen from a lexicon
      */
     private function resolve(string $ref, string $nsid): array
@@ -289,6 +296,9 @@ class LexiconValidator
     /**
      * The number of graphemes, counted by the intl extension where there is one, so that
      * the count does not come from the code under test.
+     *
+     * @param string $text The text to count
+     * @return int The number of graphemes
      */
     public static function graphemes(string $text): int
     {

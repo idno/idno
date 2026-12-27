@@ -46,7 +46,7 @@ final class AdministratorDetails
      * nothing is. The password is compared as typed, less the spaces around it (as the site's own
      * password code trims it).
      *
-     * @return array<string, Message>
+     * @return array<string, Message> What is wrong, as a message for the visitor, keyed by the field it is about; empty when the values are fine
      */
     public function problems(): array
     {

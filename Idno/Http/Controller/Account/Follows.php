@@ -24,7 +24,7 @@ interface Follows
     /**
      * The microformats items the page describes (`$url` is what relative addresses are read against). Null when the page cannot be read.
      *
-     * @return list<array<string, mixed>>|null
+     * @return list<array<string, mixed>>|null The microformats items found in the page, in page order; null when the page cannot be read
      */
     public function items(string $content, string $url): ?array;
 

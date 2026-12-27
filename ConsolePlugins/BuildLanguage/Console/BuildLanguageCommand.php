@@ -40,6 +40,7 @@ final class BuildLanguageCommand extends Command
         parent::__construct();
     }
 
+    /** Sets the command's description and its optional `target` argument (default `core`). */
     protected function configure(): void
     {
         $this
@@ -76,6 +77,7 @@ final class BuildLanguageCommand extends Command
         return Command::SUCCESS;
     }
 
+    /** Extracts the strings of the core code and templates into `languages/source/idno.pot`, then merges the language catalogues. */
     private function buildCore(string $basePath, OutputInterface $output): void
     {
         $generator = new PotGenerator();
@@ -111,6 +113,10 @@ final class BuildLanguageCommand extends Command
         $this->mergeCatalogues($basePath, 'idno', $output);
     }
 
+    /**
+     * Extracts the strings of one plugin (bundled or console plugin) into its `languages/<name>.pot` and merges the catalogues.
+     * Prints an error and stops when no such plugin folder exists.
+     */
     private function buildPlugin(
         string $basePath,
         string $name,
@@ -149,6 +155,7 @@ final class BuildLanguageCommand extends Command
         $this->mergeCatalogues($basePath, $domain, $output);
     }
 
+    /** Extracts the strings of one theme into `Themes/<name>/languages/<name>.pot`. Prints an error and stops when no such theme folder exists. */
     private function buildTheme(
         string $basePath,
         string $name,
@@ -178,6 +185,7 @@ final class BuildLanguageCommand extends Command
         $output->writeln("{$name}: extracted {$count} strings -> Themes/{$name}/languages/{$domain}.pot");
     }
 
+    /** Builds the core, then every plugin in `IdnoPlugins/` and `ConsolePlugins/`, then every theme. */
     private function buildAll(string $basePath, OutputInterface $output): void
     {
         $output->writeln('Building all language files...');

@@ -60,6 +60,9 @@ final class PortabilityJobs
 
     private readonly \Closure $uid;
 
+    /**
+     * Keeps the exporter, the two importers, the file store, the job state, the notifier, the site facts and the logger; the clock and the user-id lookup can be replaced (for tests).
+     */
     public function __construct(
         private readonly ArchiveExporter $exporter,
         private readonly WordPressImporter $wordpress,
@@ -440,6 +443,9 @@ final class PortabilityJobs
         }
     }
 
+    /**
+     * Deletes a stored file and stops tracking it; a failure is logged and ignored.
+     */
     private function deleteStored(string $id): void
     {
         try {
@@ -450,6 +456,9 @@ final class PortabilityJobs
         }
     }
 
+    /**
+     * The exception's class and its message as one short line safe to log: control characters replaced, at most 200 characters of the message.
+     */
     private function describe(\Throwable $e): string
     {
         return $e::class . ': ' . substr((string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $e->getMessage()), 0, 200);

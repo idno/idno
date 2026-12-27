@@ -19,6 +19,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutowireServiceClosure;
 final class CommandTranslator
 {
     /**
+     * Keeps the kernel (to see whether the legacy application is up) and a closure that fetches the site's language service.
+     *
      * @param \Closure(): Language $language Fetched only when a text is translated: the site's language service needs the legacy application
      */
     public function __construct(

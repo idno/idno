@@ -21,7 +21,7 @@ interface FirstAdministrator
      * What stops these details from becoming an account, by field (handle, email, password,
      * password2); empty when nothing does. It includes AdministratorDetails::problems().
      *
-     * @return array<string, Message>
+     * @return array<string, Message> What is wrong, one message for each field named (handle, email, password, password2); empty when nothing is
      */
     public function problems(AdministratorDetails $details): array;
 

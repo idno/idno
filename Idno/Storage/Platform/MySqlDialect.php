@@ -56,11 +56,17 @@ final class MySqlDialect implements Dialect
     /** ER_DUP_FIELDNAME and ER_DUP_KEYNAME: the column or index a DDL statement adds exists already. */
     private const ALREADY_DEFINED_CODES = [1060, 1061];
 
+    /**
+     * Quotes a table or column name with backticks, doubling any backtick in it.
+     */
     public function quoteIdentifier(string $name): string
     {
         return '`' . str_replace('`', '``', $name) . '`';
     }
 
+    /**
+     * Uses the full-text index for a term longer than the short-search limit unless full-text is bypassed, and a `like` match otherwise.
+     */
     public function searchTextCondition(string $column, string $term, bool $booleanSearch, bool $bypassFulltext): array
     {
         // Search terms longer than MySqlSemantics::SHORT_SEARCH_BYTES use the full-text index.
@@ -186,6 +192,9 @@ final class MySqlDialect implements Dialect
         ];
     }
 
+    /**
+     * Reads the index of the generated column from `information_schema`.
+     */
     public function indexedFieldIndex(Connection $connection, string $table, string $field): ?array
     {
         $row = $connection->fetchNumeric(
@@ -225,6 +234,12 @@ final class MySqlDialect implements Dialect
         return $column . ' ' . $operator . ' ' . $operands;
     }
 
+    /**
+     * A `limit offset,count` clause.
+     *
+     * @param int $limit The most rows to return
+     * @param int $offset How many rows to skip first
+     */
     public function limit(int $limit, int $offset): string
     {
         return 'limit ' . $offset . ',' . $limit;

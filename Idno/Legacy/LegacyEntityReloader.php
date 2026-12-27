@@ -14,6 +14,9 @@ use Idno\Queue\EntityReloader;
  */
 final class LegacyEntityReloader implements EntityReloader
 {
+    /**
+     * Reads the entity again from the store, or hands back the value as it is when it is not an entity, has no id, or the record is gone or of another class.
+     */
     public function reload(object $value): object
     {
         if (!$value instanceof Entity) {

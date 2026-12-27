@@ -39,14 +39,14 @@ interface AccessContext
     /**
      * The uuids of the accounts that are being deleted: what they own is in no listing and no count, for anyone but an administrator.
      *
-     * @return list<string>
+     * @return list<string> The identifiers of the accounts being deleted; empty when there are none
      */
     public function closedOwners(): array;
 
     /**
      * The entity classes that are the site's own content, whoever owns them (a static page): what a closed account owns of them is still listed.
      *
-     * @return list<string>
+     * @return list<string> The class names of the site's own content types; empty when there are none
      */
     public function siteContentClasses(): array;
 }

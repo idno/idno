@@ -11,6 +11,9 @@ use Idno\Config\SiteSettings;
  */
 final class Homepage
 {
+    /**
+     * @param SiteSettings $settings the site's settings, where the `staticPages` entry is kept
+     */
     public function __construct(private readonly SiteSettings $settings)
     {
     }
@@ -23,7 +26,12 @@ final class Homepage
         return is_array($stored) && is_string($stored['homepage'] ?? null) ? $stored['homepage'] : '';
     }
 
-    /** @return bool false when the setting is fixed by the site's configuration */
+    /**
+     * Makes a page the home page.
+     *
+     * @param string $id the id (or slug) of the page
+     * @return bool false when the setting is fixed by the site's configuration
+     */
     public function set(string $id): bool
     {
         return $this->store($id);
@@ -35,6 +43,12 @@ final class Homepage
         return $this->store(null);
     }
 
+    /**
+     * Saves the home page setting, or removes it.
+     *
+     * @param string|null $id the id (or slug) of the page, or null for no home page
+     * @return bool true when saved; false when the setting is fixed by the site's configuration
+     */
     private function store(?string $id): bool
     {
         if ($this->settings->isOverridden('staticPages')) {

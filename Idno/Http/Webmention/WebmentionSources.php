@@ -21,14 +21,14 @@ interface WebmentionSources
      * The source page, fetched through the client that refuses private networks on every hop (`Webservice::safeSend()`): the answer as `Webservice`
      * gives it (`response`, `content`, ...), or false when there is none. A request that fails is an answer with no content, not false.
      *
-     * @return array<string, mixed>|false
+     * @return array<string, mixed>|false The fetch answer (`response`, `content`, ...), or false when there is none
      */
     public function fetch(string $source): array|false;
 
     /**
      * The microformats of the fetched page, as the page at `$source` makes them.
      *
-     * @return array<mixed>
+     * @return array<mixed> The microformats2 structure the parser found in the content (empty when it found none)
      */
     public function parse(string $content, string $source): array;
 

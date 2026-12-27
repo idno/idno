@@ -31,7 +31,7 @@ interface PageDrawer
      * <file>:<line>", from the frames of `debug_backtrace()` taken in the code that forwards (the frame list is that of the
      * caller of the forward), also written to the debug log; null when it does not.
      *
-     * @param list<array<string, mixed>>|null $frames
+     * @param list<array<string, mixed>>|null $frames the frames of `debug_backtrace()` taken where the forward was made; null when there are none
      */
     public function forwardTrace(?array $frames): ?string;
 
@@ -49,7 +49,7 @@ interface PageDrawer
      * Sets the variables on the site's template object, then draws the template (the variables stay set, as a legacy page's
      * `$t->__([...])->draw()` left them).
      *
-     * @param array<string, mixed> $vars
+     * @param array<string, mixed> $vars the variables to set on the template, by name
      */
     public function drawTemplate(string $name, array $vars): string;
 
@@ -59,7 +59,7 @@ interface PageDrawer
      * `shell/headers`, a third-party shell), each with the replace flag it had; it sends none, and leaves none in the process's
      * list.
      *
-     * @param array<string, mixed> $vars
+     * @param array<string, mixed> $vars the variables to set for the page, by name
      */
     public function drawPage(array $vars, int $status, string $shell = 'shell'): DrawnPage;
 }

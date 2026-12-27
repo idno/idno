@@ -38,8 +38,8 @@ namespace IdnoPlugins\Photo {
 
         /**
          * Get the total file usage
-         * @param bool $user
-         * @return int
+         * @param string|bool $user A member's record id to count only that member's files, or false for everyone
+         * @return int The bytes of stored files
          */
         function getFileUsage($user = false)
         {
@@ -71,6 +71,8 @@ namespace IdnoPlugins\Photo {
 
         /**
          * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         *
+         * @return string The icon's name
          */
         function getAdminIcon()
         {

@@ -45,7 +45,7 @@ abstract class EventQueue extends \Idno\Common\Component
      * Whether events are queued for a worker to run later (true) or run at once, in the caller's
      * request (false). A plugin that needs the worker (ActivityPub) asks this.
      *
-     * @return bool
+     * @return bool True when events wait for a worker, false when they run at once (this base class answers false)
      */
     function isAsynchronous()
     {
@@ -56,7 +56,7 @@ abstract class EventQueue extends \Idno\Common\Component
      * Check whether a previously enqueued job has completed.
      *
      * @param  string $jobId the ID of the job returned from enqueue()
-     * @return boolean
+     * @return boolean true when the job has run
      */
     abstract function isComplete($jobId);
 
@@ -64,15 +64,15 @@ abstract class EventQueue extends \Idno\Common\Component
      * Retrieve the result of a completed job by its ID.
      *
      * @param  string $jobId the ID of the job returned from enqueue()
-     * @return mixed
+     * @return mixed What the event's listeners returned, or null when there is no result for the ID
      */
     abstract function getResult($jobId);
 
     /**
      * Convert a JSON object to a string, replacing any Entity with a stand-in that names it by its record id.
      *
-     * @param  array $args
-     * @return string
+     * @param  array $args The event data, which may hold entities at any depth
+     * @return string The data as JSON
      */
     function serialize($args)
     {
@@ -82,8 +82,8 @@ abstract class EventQueue extends \Idno\Common\Component
     /**
      * Convert a string back to a JSON object, restoring Entities from their stand-ins.
      *
-     * @param  string $str
-     * @return array
+     * @param  string $str JSON written by serialize()
+     * @return array The data, with the entities loaded again
      */
     function deserialize($str)
     {
@@ -94,8 +94,8 @@ abstract class EventQueue extends \Idno\Common\Component
      * Replaces every Entity in the data (at any depth) with an array naming its class and record id, so the data can be
      * written as JSON.
      *
-     * @param  array $args
-     * @return array
+     * @param  array $args The event data, which may hold entities at any depth
+     * @return array The same data, each entity replaced by an array of its class and record id
      */
     function convertEntitiesToIDs($args)
     {
@@ -118,8 +118,8 @@ abstract class EventQueue extends \Idno\Common\Component
      * Loads the Entities that convertEntitiesToIDs() replaced. A stand-in whose class is not an entity class, or that has
      * no usable id, becomes null; a record that no longer exists also gives null.
      *
-     * @param  array $args
-     * @return array
+     * @param  array $args Data in which entities were replaced by convertEntitiesToIDs()
+     * @return array The same data, with each stand-in replaced by its entity (or null)
      */
     function convertIDsToEntities($args)
     {

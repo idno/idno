@@ -56,7 +56,10 @@ final class CodeFingerprint
      * PHP caches stat results within a process; a long-running caller that expects to
      * see edits made during its own lifetime must call clearstatcache() first.
      *
-     * @param list<InstalledPlugin> $plugins
+     * @param string                $projectDir the project's root directory
+     * @param list<InstalledPlugin> $plugins   the installed plugins, whose code counts too
+     *
+     * @return string The first 12 hex characters of a SHA-1 over the names, sizes and modification times of those files and the plugin names; it changes when any of them does
      */
     public static function compute(string $projectDir, array $plugins = []): string
     {
@@ -115,7 +118,9 @@ final class CodeFingerprint
     }
 
     /**
-     * @param array<string, string> $entries
+     * @param array<string, string> $entries    the fingerprint's entries so far, by key; the file is added to them
+     * @param string                $projectDir the project's root directory
+     * @param string                $relative   the file's path from the root, which is also its key
      */
     private static function add(array &$entries, string $projectDir, string $relative): void
     {
@@ -123,7 +128,10 @@ final class CodeFingerprint
     }
 
     /**
-     * @param array<string, string> $entries
+     * @param array<string, string> $entries the fingerprint's entries so far, by key; the file is added to them, unless it is not a file
+     *                                       or its size or time cannot be read
+     * @param string                $key     the key of the entry
+     * @param string                $file    the file's full path
      */
     private static function addFile(array &$entries, string $key, string $file): void
     {
@@ -142,7 +150,9 @@ final class CodeFingerprint
      * The PHP files under $root, each as its path after $root (starting with a slash). A root that does not exist or cannot be
      * read gives none; a subdirectory that cannot be read is skipped.
      *
-     * @return list<string>
+     * @param string $root The directory to scan, without a trailing slash
+     *
+     * @return list<string> The paths of the PHP files, each after $root and starting with a slash
      */
     private static function phpFiles(string $root): array
     {

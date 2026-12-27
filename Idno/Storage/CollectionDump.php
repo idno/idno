@@ -21,6 +21,9 @@ final class CollectionDump
     /** The columns of a collection's table that are not generated. */
     private const COLUMNS = ['id', 'uuid', 'type', 'owner', 'created', 'publish_status', 'data', 'search'];
 
+    /**
+     * Takes the database connection to read from and the catalog that says which tables exist.
+     */
     public function __construct(
         private readonly Connection $connection,
         private readonly SchemaCatalog $catalog,
@@ -29,6 +32,10 @@ final class CollectionDump
     }
 
     /**
+     * Reads a collection's table in batches and yields the `insert` statements that would restore its rows.
+     *
+     * @param string        $collection The name of the collection to dump
+     * @param int           $batch      How many rows each yielded string holds, at least 1
      * @param \Closure|null $skip Asked about each row (its columns by name), true to leave the row out
      *
      * @return \Generator<int, string> the lines of SQL of each batch of rows

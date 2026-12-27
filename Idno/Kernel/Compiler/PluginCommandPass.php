@@ -89,6 +89,9 @@ final class PluginCommandPass implements CompilerPassInterface
             ->setArguments([ServiceLocatorTagPass::register($container, $references), '%' . self::PARAMETER . '%', new Reference($gate), new Reference($logger)]);
     }
 
+    /**
+     * Follows the aliases of a service id to the id of the service itself.
+     */
     private static function resolved(ContainerBuilder $container, string $id): string
     {
         while ($container->hasAlias($id)) {
@@ -121,6 +124,7 @@ final class PluginCommandPass implements CompilerPassInterface
      * calls that name the command, and for an invokable class the command that calls it).
      *
      * @return array{commands: array<string, array{plugin: string, id: string, description: string, aliases: list<string>, hidden: bool}>, definitions: array<string, Definition>}
+     *         the commands the service provides, by command name, and the definitions that serve them, by service id
      *
      * @throws \InvalidArgumentException when the service cannot be a command, saying why
      */

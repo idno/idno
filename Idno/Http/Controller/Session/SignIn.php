@@ -56,7 +56,7 @@ interface SignIn
     /**
      * Triggers an event of the site (the sign-in events are the audit trail).
      *
-     * @param array<string, mixed> $data
+     * @param array<string, mixed> $data The event's data, by name (what the listeners of the event read)
      */
     public function trigger(string $event, array $data): void;
 

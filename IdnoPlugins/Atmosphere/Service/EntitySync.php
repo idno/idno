@@ -41,6 +41,9 @@ final class EntitySync
     /** Whether the post being written is one another post's record points at (written first, on that post's account) */
     private bool $writingATarget = false;
 
+    /**
+     * Takes the services that write a post to the member's PDS: the record writers for each kind, the pending removals, the failure log and the logger.
+     */
     public function __construct(
         private readonly Config $config,
         private readonly SyncSettings $settings,
@@ -296,6 +299,10 @@ final class EntitySync
         $user->standardsitesync_publication_hash = $fingerprint;
     }
 
+    /**
+     * Writes a post to the member's PDS as a Bluesky post, as the post's own record, and as a podcast episode when it has audio, and takes away what it no longer is.
+     * Returns whether anything was written or removed; false when `$skipExisting` is set and the post already has its records.
+     */
     private function syncPost(ATProtoClient $client, Entity $entity, User $user, bool $skipExisting): bool
     {
         $bluesky = Main::postsToBluesky($user);

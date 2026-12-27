@@ -18,6 +18,8 @@ namespace IdnoPlugins\Text {
 
         /**
          * The heading of the form: "Write a post" for a new one, "Edit post" for one that is stored.
+         *
+         * @return string the translated title
          */
         function formTitle(\Idno\Common\Entity $entity)
         {
@@ -30,6 +32,8 @@ namespace IdnoPlugins\Text {
 
         /**
          * The short line shown under this type in the new post picker.
+         *
+         * @return string the translated description
          */
         function getDescription()
         {
@@ -38,6 +42,8 @@ namespace IdnoPlugins\Text {
 
         /**
          * The icon shown for this type in the new post picker (a Lucide icon name).
+         *
+         * @return string the icon's name
          */
         function getIconName()
         {

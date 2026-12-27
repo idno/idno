@@ -50,6 +50,7 @@ final class AdminController
     /** The most posts a page may be set to list: a page that lists more is a denial of service on the home page. */
     public const MAX_ITEMS_PER_PAGE = 100;
 
+    /** Takes the services the administration pages draw with and ask the site: its settings, diagnostics, release check, addresses and languages. */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly SiteAdministration $site,
@@ -81,7 +82,7 @@ final class AdminController
      * `language_unreviewed` (the names of the languages whose translation nobody has checked, joined as the page's language joins a list; empty when none)
      * and `language_dates_missing` (this server cannot write dates in other languages).
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The variables the language field's template reads, by the names above
      */
     private function languageField(): array
     {

@@ -30,11 +30,16 @@ final class FeedSync
         'standardsitesync_record_gone',
     ];
 
+    /**
+     * Keeps the source that works out what a post is written as.
+     */
     public function __construct(private readonly PostSource $source)
     {
     }
 
     /**
+     * Whether the entity holds the address of a record written for it.
+     *
      * @return bool Whether a record has been written for this entity
      */
     public static function hasRecord(mixed $entity): bool
@@ -144,6 +149,9 @@ final class FeedSync
         return Tid::isValid($rkey) ? $rkey : null;
     }
 
+    /**
+     * Clears the fields that tie the entity to its record.
+     */
     private function forget(Entity $entity): void
     {
         foreach (self::FIELDS as $field) {

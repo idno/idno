@@ -15,6 +15,9 @@ use Psr\Log\LoggerInterface;
  */
 final class LegacyResultNotifier implements ResultNotifier
 {
+    /**
+     * Builds the notifier with the logger that gets the warning when a mail cannot be made or sent.
+     */
     public function __construct(private readonly LoggerInterface $logger)
     {
     }

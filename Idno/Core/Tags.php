@@ -27,7 +27,7 @@ final class Tags
      * What a request sent as tags, as an entity stores it: one line of plain text for a text or a number, a list of such
      * lines for an array (anything in it that is no text or number is left out), and null for anything else.
      *
-     * @return string|list<string>|null
+     * @return string|list<string>|null The cleaned text, the cleaned texts without duplicates (at most MAX_TAGS), or null when the value is neither
      */
     public static function clean(mixed $tags): string|array|null
     {
@@ -49,7 +49,7 @@ final class Tags
      * A stored "tags" value as a list of texts: the texts and numbers of a list, or the one text, trimmed, without the
      * empty ones. Anything else in the value is ignored. The texts are as they were stored and may hold markup: escape them.
      *
-     * @return list<string>
+     * @return list<string> The tag texts, in order; empty when the value holds none
      */
     public static function texts(mixed $tags): array
     {
@@ -80,6 +80,7 @@ final class Tags
         return (string) preg_replace('/[\x{202A}-\x{202E}\x{2066}-\x{2069}]/u', '', $text);
     }
 
+    /** Tells whether a value is a string or a number, the only kinds a tag can be made from. */
     private static function isText(mixed $value): bool
     {
         return is_string($value) || is_int($value) || is_float($value);

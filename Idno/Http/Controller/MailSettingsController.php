@@ -36,6 +36,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class MailSettingsController
 {
+    /** Takes the services the mail settings pages draw with and ask the site: the mail settings, messages and addresses. */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly MailSettings $mail,
@@ -46,7 +47,12 @@ final class MailSettingsController
     {
     }
 
-    /** The form, with what is stored. */
+    /**
+     * The form, with what is stored.
+     *
+     * @param PageContext $page The request being answered
+     * @return Response The form, as the site's page
+     */
     #[Route('/{lead}admin/email{slash}', name: 'idno_admin_email', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Email', settingsPage: true)]
     public function form(PageContext $page): Response
@@ -57,8 +63,11 @@ final class MailSettingsController
     /**
      * The form drawn with its values and what is wrong with each field.
      *
-     * @param array<string, string> $values
+     * @param PageContext $page The request being answered
+     * @param array<string, string> $values the form's fields, by name
      * @param array<string, string> $errors by field name
+     * @param int $status The HTTP status the page is drawn with
+     * @return Response The form, as the site's page
      */
     private function draw(PageContext $page, array $values, array $errors, int $status = 200): Response
     {
@@ -76,7 +85,12 @@ final class MailSettingsController
         ], $status);
     }
 
-    /** What is wrong with a field, in words. */
+    /**
+     * What is wrong with a field, in words.
+     *
+     * @param string $code What is wrong, one of the `MailSettingsInput` codes (an unknown code gets the message for a bad email address)
+     * @return string The sentence for the visitor, translated
+     */
     private function sentence(string $code): string
     {
         return match ($code) {
@@ -91,6 +105,9 @@ final class MailSettingsController
     /**
      * Saves the form, or draws it again at 400 with a message beside each field that is wrong and nothing stored. A saved form goes back to the page, at the
      * test mail.
+     *
+     * @param PageContext $page The request being answered, whose fields are the submitted form
+     * @return Response The form drawn again at 400 when a field is wrong, otherwise a redirect back to the page
      */
     #[Route('/{lead}admin/email{slash}', name: 'idno_admin_email_save', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\Email', settingsPage: true, methods: ['POST'])]
@@ -135,6 +152,9 @@ final class MailSettingsController
     /**
      * Sends a test mail to the address typed with the stored settings and returns to the form, which shows how it went. A failure says why in a fixed sentence,
      * never a user name, a password or an exception's own text.
+     *
+     * @param PageContext $page The request being answered, whose `to_email` field is where the test mail goes
+     * @return Response A redirect to the form's test section, which shows how it went
      */
     #[Route('/{lead}admin/emailtest{slash}', name: 'idno_admin_emailtest', requirements: ['lead' => '/?', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['POST', 'OPTIONS'])]
     #[SitePage(name: 'Idno\Pages\Admin\EmailTest', settingsPage: true, methods: ['POST'])]
@@ -161,7 +181,9 @@ final class MailSettingsController
     /**
      * A translated sentence with values in it, as markup: whatever a person or a mail server supplied is escaped.
      *
-     * @param list<string> $values
+     * @param string $text The sentence to translate, with `%s` where the values go
+     * @param list<string> $values what the translated sentence's placeholders are filled with, in order
+     * @return string The translated sentence with the values filled in, HTML-escaped
      */
     private function escaped(#[TranslatedText] string $text, array $values): string
     {

@@ -19,6 +19,8 @@ use Symfony\Component\HttpFoundation\Request;
 final class MicropubRequest
 {
     /**
+     * Holds what a client asked for; `from()` makes one. `$page` is the request it was read from.
+     *
      * @param bool        $json       the properties came from a JSON document
      * @param string      $type       the kind of post: `entry`, `note`, `checkin`, ... (the `mp-type` the client named, else `h` or the document's `type` without its `h-`)
      * @param bool        $annotation a form asked for an annotation (`h=annotation`: a like, reply or RSVP to a post of this site)
@@ -82,6 +84,11 @@ final class MicropubRequest
 
     /**
      * A form field of the request (a POST field over a query field), by its name: null when the request has none; `$default` stands in for none.
+     *
+     * @param string $name    The name of the field
+     * @param mixed  $default What to return when the request has no such field
+     *
+     * @return mixed The field's value as the request holds it (text or a list), else `$default`
      */
     public function field(string $name, mixed $default = null): mixed
     {
@@ -89,7 +96,10 @@ final class MicropubRequest
     }
 
     /**
-     * @param array<mixed> $document
+     * Reads the request from a JSON document: the properties come from its `properties` and the action and address from its top level.
+     *
+     * @param PageContext  $page     The request
+     * @param array<mixed> $document The decoded JSON body; empty when the body was not a JSON object
      */
     private static function fromJson(PageContext $page, array $document): self
     {
@@ -161,6 +171,9 @@ final class MicropubRequest
         );
     }
 
+    /**
+     * Reads the request from the form fields, taking the alternative field names some clients use (`description` for `content`, `title` for `name`).
+     */
     private static function fromForm(PageContext $page): self
     {
         $field = static fn (string $name, mixed $default = null): mixed => $page->requestField($name) ?? $default;
@@ -195,6 +208,33 @@ final class MicropubRequest
         );
     }
 
+    /**
+     * Puts the values read from a form or a document into one request: a single syndication address or category becomes a list, the file addresses are
+     * reduced to lists of text, and a `published` field of the request itself wins over the document's.
+     *
+     * @param PageContext $page      The request
+     * @param bool        $json      Whether the values came from a JSON document
+     * @param string      $type      The kind of post
+     * @param bool        $annotation Whether a form asked for an annotation
+     * @param mixed       $action     What the client asked to do, or null
+     * @param mixed       $url        The address of the post the action is about
+     * @param mixed       $content    The body of the post
+     * @param mixed       $name       The title of the post
+     * @param mixed       $inReplyTo  The address the post replies to
+     * @param mixed       $syndicateTo Where the client asked the post to be syndicated
+     * @param mixed       $syndication Where the post has been syndicated already: text, or a list
+     * @param mixed       $bookmarkOf The address the post bookmarks
+     * @param mixed       $likeOf     The address the post likes
+     * @param mixed       $repostOf   The address the post reposts
+     * @param mixed       $categories The tags: text, or a list; anything else means none
+     * @param mixed       $rsvp       The answer to an invitation, for an RSVP
+     * @param mixed       $photo      The photos, in any shape addresses() accepts
+     * @param mixed       $video      The videos, in any shape addresses() accepts
+     * @param mixed       $audio      The audio files, in any shape addresses() accepts
+     * @param mixed       $visibility Who may see the post
+     * @param array<string, mixed>|null $checkin The `checkin` property of a JSON document (an h-card)
+     * @param mixed       $published  The time the document gave for the post
+     */
     private static function make(
         PageContext $page,
         bool $json,
@@ -255,7 +295,9 @@ final class MicropubRequest
     /**
      * The addresses a client gave for files: one as text, a list of them, or objects with a `value` (a JSON photo with its `alt`). Anything else is none.
      *
-     * @return list<string>
+     * @param mixed $value What the client sent for a file property
+     *
+     * @return list<string> The non-empty addresses, in the order given
      */
     private static function addresses(mixed $value): array
     {

@@ -22,10 +22,12 @@ final class ImportResult
     }
 
     /**
+     * The tally of an import: the number of posts, comments and media it brought in and items it skipped.
+     *
      * @param bool $stopped the import was stopped after MAX_CONSECUTIVE_FAILURES items in a row failed (the key is
      *                      there only then)
      *
-     * @return array{posts: int, comments: int, media: int, skipped: int, stopped?: true}
+     * @return array{posts: int, comments: int, media: int, skipped: int, stopped?: true} The four counts, plus `stopped` set to true when the import was stopped
      */
     public static function counts(int $posts = 0, int $comments = 0, int $media = 0, int $skipped = 0, bool $stopped = false): array
     {

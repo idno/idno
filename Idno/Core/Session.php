@@ -88,6 +88,8 @@ namespace Idno\Core {
 
         /**
          * The owner of PHP's session (the container's one): every call this class makes to PHP's session goes through it.
+         *
+         * @return \Idno\Security\NativeSession The container's owner of PHP's session
          */
         private function native(): \Idno\Security\NativeSession
         {
@@ -99,7 +101,7 @@ namespace Idno\Core {
         /**
          * Where file sessions are kept (see Idno\Security\SessionDirectory); the line saying one cannot be used is throttled in the site's cache (Idno\Security\SessionDirectoryReport).
          *
-         * @return array{path: ?string, own: bool, problem: ?string}
+         * @return array{path: ?string, own: bool, problem: ?string} The directory chosen (null when none), whether Idno made it, and what is wrong with it, if anything
          */
         private function sessionDirectory(): array
         {
@@ -259,8 +261,8 @@ namespace Idno\Core {
         /**
          * A value taken from a request, for a log line: control characters replaced and at most 200 bytes.
          *
-         * @param  mixed $value
-         * @return string
+         * @param mixed $value The request value to print
+         * @return string The value as text, safe to put in a log line
          */
         private static function forLog($value)
         {
@@ -308,6 +310,9 @@ namespace Idno\Core {
          * password, never the replacement of an old hash of the same password by a new one). Nothing of the password
          * or its hash: the marker is random. A user who has never changed their password since the marker was introduced
          * has none, and the fingerprint is that of an empty one.
+         *
+         * @param \Idno\Entities\User $user The member whose session is checked
+         * @return string A hash of the member's password marker
          */
         private function passwordFingerprint(User $user)
         {
@@ -327,7 +332,7 @@ namespace Idno\Core {
          * The record id of the currently logged-in user, or null when nobody is: the value the session, the sign-in throttle and queued
          * work name a member by.
          *
-         * @return string|null
+         * @return string|null The record id, or null when nobody is signed in
          */
         function currentUserId(): ?string
         {
@@ -346,7 +351,7 @@ namespace Idno\Core {
          *
          * @deprecated This returned the member's public id (the address the member is published at); it returns the record id now, as
          *             currentUserId() does. A member's public id is `currentUser()->publicId()`.
-         * @return string|false
+         * @return string|false The record id, or false when nobody is signed in
          */
 
         function currentUserUUID()
@@ -362,8 +367,8 @@ namespace Idno\Core {
         /**
          * The same as isLoggedIn().
          *
+         * @return bool True when someone is signed in
          * @see    Idno\Core\Session::isLoggedIn()
-         * @return true|false
          */
 
         function isLoggedOn()
@@ -374,7 +379,7 @@ namespace Idno\Core {
         /**
          * Is anyone signed in for this request: a member of the session, or the user a stateless credential authenticated?
          *
-         * @return true|false
+         * @return bool True when someone is signed in
          */
         function isLoggedIn()
         {
@@ -388,7 +393,7 @@ namespace Idno\Core {
         /**
          * Whether someone is signed in and is an administrator.
          *
-         * @return bool
+         * @return bool True when the signed-in user is an administrator, false when nobody is signed in
          */
         function isAdmin()
         {
@@ -423,7 +428,7 @@ namespace Idno\Core {
         /**
          * Queues a message in the session to show to the visitor on the next page they load. Messages show once, in the order added.
          *
-         * @param string $message      The text of the message, which is escaped when drawn
+         * @param string $message      The text of the message, as HTML: it is drawn as it is, so escape any text a visitor wrote
          * @param string $message_type This type of message; this will be added to the displayed message class, or returned as data
          */
 
@@ -438,9 +443,9 @@ namespace Idno\Core {
         /**
          * Draws a message as HTML, without queueing it.
          *
-         * @param  string $message
-         * @param  string $message_type
-         * @return string
+         * @param  string $message      The text of the message, as HTML: it is drawn as it is, so escape any text a visitor wrote
+         * @param  string $message_type The type of message: `alert-info` (the default), `alert-success`, `alert-warning` or `alert-danger`
+         * @return string The message as HTML
          */
         function drawMessage($message, $message_type = 'alert-info')
         {
@@ -453,7 +458,7 @@ namespace Idno\Core {
          * Draws a message that is already a structure (see getStructuredMessage()), as HTML.
          *
          * @param  array $message `message` and `message_type`, as getMessages() returns them.
-         * @return string
+         * @return string The message as HTML
          */
         function drawStructuredMessage($message)
         {
@@ -465,9 +470,9 @@ namespace Idno\Core {
         /**
          * Turns a string message into the structure the session stores and the templates draw.
          *
-         * @param  string $message
-         * @param  string $message_type
-         * @return array{message: string, message_type: string}
+         * @param  string $message      The text of the message
+         * @param  string $message_type The type of message, such as `alert-info`
+         * @return array{message: string, message_type: string} The message and its type
          */
         function getStructuredMessage($message, $message_type = 'alert-info')
         {
@@ -477,7 +482,7 @@ namespace Idno\Core {
         /**
          * Queues a message shown as an error (type `alert-danger`). See addMessage().
          *
-         * @param string $message
+         * @param string $message The text of the message, as HTML: it is drawn as it is, so escape any text a visitor wrote
          */
         function addErrorMessage($message)
         {
@@ -555,7 +560,7 @@ namespace Idno\Core {
          * The record ids of the access groups the current visitor may read from. A visitor who is not signed in can read
          * only `PUBLIC`.
          *
-         * @return array
+         * @return array The access group ids
          */
 
         function getReadAccessGroupIDs()
@@ -573,7 +578,7 @@ namespace Idno\Core {
          * and nothing else: the browser session, if the request carried one, and its cookie are left alone.
          * Otherwise the session is emptied and destroyed and its cookie expired. Triggers `user/logoff` first, with the user.
          *
-         * @return true
+         * @return true Always
          */
 
         function logUserOff()
@@ -609,8 +614,8 @@ namespace Idno\Core {
         /**
          * Keeps a value in the session under a name, for the visitor's later requests.
          *
-         * @param string $name
-         * @param mixed  $value
+         * @param string $name  The name the value is kept under
+         * @param mixed  $value The value to keep
          */
         function set($name, $value)
         {
@@ -620,7 +625,7 @@ namespace Idno\Core {
         /**
          * Reads a value kept with set().
          *
-         * @param  string $name
+         * @param  string $name The name the value was kept under
          * @return mixed The value, or false when there is none. A stored value that is empty (0, `''`, an empty array) also reads as false.
          */
         function get($name)
@@ -635,7 +640,7 @@ namespace Idno\Core {
         /**
          * Forgets a value kept with set().
          *
-         * @param string $name
+         * @param string $name The name the value was kept under
          */
         function remove($name)
         {
@@ -774,7 +779,7 @@ namespace Idno\Core {
          * closed or banned, is not signed in: the current user is logged off instead. Triggers `user/auth/success` (or
          * `user/auth/failure`) and then `user/logon`.
          *
-         * @param  \Idno\Entities\User $user
+         * @param  \Idno\Entities\User $user The user whose credentials the caller has checked
          * @return \Idno\Entities\User|false The signed-in user, or false when the user may not sign in.
          */
 
@@ -860,8 +865,8 @@ namespace Idno\Core {
          * fingerprint is that of the user's password marker. A session with no fingerprint (made before sessions had one)
          * is given the current one, and stays. Costs no statement: the user is the one already loaded.
          *
-         * @param  \Idno\Entities\User $user
-         * @return bool
+         * @param  \Idno\Entities\User $user The member the session names
+         * @return bool True when the session may go on, false when the password has changed since it was made
          */
         private function checkPasswordFingerprint(User $user)
         {
@@ -929,7 +934,7 @@ namespace Idno\Core {
          * `user/auth/request` listener. This still sets the flag for the request (never the session), and logs one deprecation line.
          *
          * @deprecated
-         * @param      boolean $is_api_request
+         * @param      boolean $is_api_request True to treat the request as an API request, false to treat it as a browser request
          */
         function setIsAPIRequest($is_api_request)
         {
@@ -969,7 +974,7 @@ namespace Idno\Core {
          * Is this request an API request: one that a stateless credential (a signed request, a bearer token, a
          * plugin's hook) authenticated, rather than the browser session? Such a request skips the form token.
          *
-         * @return bool
+         * @return bool True when a stateless credential authenticated this request
          */
         function isAPIRequest()
         {
@@ -984,7 +989,7 @@ namespace Idno\Core {
          * `is api` true) when the user is held. A user who is blocked, closed or banned is not held, and the request stays an API
          * request with nobody signed in.
          *
-         * @param \Idno\Entities\User $user
+         * @param \Idno\Entities\User $user The member the credential belongs to
          */
         public function authenticateStatelessly(\Idno\Entities\User $user): void
         {

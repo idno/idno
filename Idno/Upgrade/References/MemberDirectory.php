@@ -38,7 +38,9 @@ final class MemberDirectory
     private readonly array $byPublicIdHash;
 
     /**
-     * @param list<array{id: string, handle: string, created?: int, uuid?: string}> $members
+     * Builds the lookups by handle, by creation time and by hash of the public id.
+     *
+     * @param list<array{id: string, handle: string, created?: int, uuid?: string}> $members The members: record id, handle, and when known the creation time and public id
      * @param list<string>                                            $closed  the record ids of the accounts that are closed
      */
     private function __construct(array $members, private readonly array $closed)
@@ -63,8 +65,10 @@ final class MemberDirectory
     }
 
     /**
-     * @param list<array{id: string, handle: string, created?: int, uuid?: string}> $members
-     * @param list<string>                                            $closed
+     * A directory of the members given, for a caller that already has them.
+     *
+     * @param list<array{id: string, handle: string, created?: int, uuid?: string}> $members The members: record id, handle, and when known the creation time and public id
+     * @param list<string>                                            $closed The record ids of the accounts that are closed
      */
     public static function of(array $members, array $closed = []): self
     {
@@ -74,7 +78,7 @@ final class MemberDirectory
     /**
      * The members of `idno_entities`.
      *
-     * @param list<string> $closed
+     * @param list<string> $closed The record ids of the accounts that are closed
      */
     public static function fromDatabase(Connection $db, array $closed): self
     {
@@ -96,7 +100,7 @@ final class MemberDirectory
     /**
      * The members of a RecordStore (the MongoDB import's database, which may be SQLite).
      *
-     * @param list<string> $closed
+     * @param list<string> $closed The record ids of the accounts that are closed
      */
     public static function fromStore(RecordStore $store, array $closed): self
     {

@@ -17,6 +17,12 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class PostDeletion
 {
+    /**
+     * Builds the rule from the renderer that answers its refusals and the permalink service that tells who is asking.
+     *
+     * @param PageRenderer $renderer draws the refusal or the redirect
+     * @param Permalinks $permalinks answers whether the requester is signed in, may write and may read or edit a post
+     */
     public function __construct(private readonly PageRenderer $renderer, private readonly Permalinks $permalinks)
     {
     }

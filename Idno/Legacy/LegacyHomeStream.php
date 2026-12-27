@@ -47,11 +47,17 @@ final class LegacyHomeStream implements HomeStream
         return null;
     }
 
+    /**
+     * Whether the site is set up as a single-user site.
+     */
     public function isSingleUser(): bool
     {
         return (bool) Idno::site()->config()->single_user;
     }
 
+    /**
+     * An administrator account, or null when the site has none.
+     */
     public function firstAdministrator(): ?User
     {
         $user = User::getOne(['admin' => true]);
@@ -59,6 +65,9 @@ final class LegacyHomeStream implements HomeStream
         return $user instanceof User ? $user : null;
     }
 
+    /**
+     * The site's configured address.
+     */
     public function siteAddress(): string
     {
         return (string) Idno::site()->config()->url;
@@ -157,6 +166,13 @@ final class LegacyHomeStream implements HomeStream
         return ['title' => $title, 'description' => $description];
     }
 
+    /**
+     * The time of a post, as an HTTP date.
+     *
+     * @param int $timestamp A Unix timestamp
+     *
+     * @return string The time as an RFC 2616 date
+     */
     public function lastModified(int $timestamp): string
     {
         return Time::timestampToRFC2616($timestamp);

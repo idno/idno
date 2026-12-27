@@ -34,6 +34,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 #[AsCommand('idno:translations:sheet-export', 'Writes a language\'s translations as a spreadsheet (CSV) for people to review')]
 final class TranslationsSheetExportCommand extends Command
 {
+    /**
+     * @param string $projectDir the project's root folder, where the shipped language catalogues are read from
+     */
     public function __construct(
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
@@ -42,6 +45,7 @@ final class TranslationsSheetExportCommand extends Command
         parent::__construct();
     }
 
+    /** Declares the locale and file arguments and the `--context` and `--force` options. */
     protected function configure(): void
     {
         $this
@@ -51,6 +55,10 @@ final class TranslationsSheetExportCommand extends Command
             ->addOption('force', null, InputOption::VALUE_NONE, 'Replace the file if it already exists');
     }
 
+    /**
+     * Writes the locale's review sheet to the file and reports how many rows it has and how many still lack a translation.
+     * Fails, writing nothing, when the locale or file is invalid, the file exists without `--force`, or its folder is missing.
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $locale = $input->getArgument('locale');

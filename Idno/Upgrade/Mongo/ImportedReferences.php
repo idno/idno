@@ -68,6 +68,14 @@ final class ImportedReferences
 
     private ?MemberDirectory $members = null;
 
+    /**
+     * @param MongoSource $source The imported MongoDB export, which lists the records to convert
+     * @param RecordStore $store The new site's record store, where the records are read and rewritten
+     * @param Connection $target The new site's database connection, for transactions and the unresolved list
+     * @param Dialect $dialect The SQL dialect of that database
+     * @param FileStore $files The new site's file store, where the files the posts attach are marked
+     * @param KnownAddresses|null $known The addresses the imported site has been served at; null when none is known
+     */
     public function __construct(
         private readonly MongoSource $source,
         private readonly RecordStore $store,
@@ -102,7 +110,9 @@ final class ImportedReferences
     /**
      * The references left as they were: the number listed in all, and the first of them, safe to print.
      *
-     * @return array{count: int, first: list<array{collection: string, record_id: string, field: string, value: string}>}
+     * @param int $limit The most references to return in `first`
+     *
+     * @return array{count: int, first: list<array{collection: string, record_id: string, field: string, value: string}>} How many references were left, and the first $limit
      */
     public function unresolved(int $limit): array
     {
@@ -149,7 +159,10 @@ final class ImportedReferences
     }
 
     /**
-     * @param \Closure(string): void $report
+     * Converts the references of every record of a collection, in transactions of BATCH records, reporting progress as it goes.
+     *
+     * @param string $collection The collection to convert
+     * @param \Closure(string): void $report receives one line at a time
      */
     private function convert(string $collection, \Closure $report): void
     {
@@ -178,6 +191,12 @@ final class ImportedReferences
         }
     }
 
+    /**
+     * Converts the references of one record: lists each one that names nothing, saves the record when something changed, and marks the files it attaches.
+     *
+     * @param string $collection The record's collection
+     * @param string $id The record's `_id`; a record stored under another id is left alone
+     */
     private function convertRecord(string $collection, string $id): void
     {
         $record = $this->store->findById($collection, $id);
@@ -234,7 +253,11 @@ final class ImportedReferences
     /**
      * Saves the converted record and reads it back: it must be what was written.
      *
-     * @param array<int|string, mixed> $document
+     * @param string $collection The record's collection
+     * @param string $id The record's `_id`
+     * @param array<int|string, mixed> $document The converted record
+     *
+     * @throws \RuntimeException when the record does not read back as it was written
      */
     private function write(string $collection, string $id, array $document): void
     {
@@ -256,7 +279,11 @@ final class ImportedReferences
     }
 
     /**
-     * @param list<string> $fileIds
+     * Marks each file a post attaches as belonging to the post, and lists the ones another post already claims.
+     *
+     * @param string $entityId The post's `_id`
+     * @param string $entityUuid The post's public id, or an empty string when it has none
+     * @param list<string> $fileIds The ids of the files the post attaches
      */
     private function mark(string $entityId, string $entityUuid, array $fileIds): void
     {
@@ -297,6 +324,14 @@ final class ImportedReferences
         return $this->folderNamed;
     }
 
+    /**
+     * Lists a reference that names nothing, counting it when it was not listed before.
+     *
+     * @param string $collection The collection of the record that holds it
+     * @param string $recordId The record's `_id`
+     * @param string $field The field that holds the reference
+     * @param string $value The reference as written
+     */
     private function list(string $collection, string $recordId, string $field, string $value): void
     {
         if ($this->unresolved->record($collection, $recordId, $field, $value)) {
@@ -304,6 +339,9 @@ final class ImportedReferences
         }
     }
 
+    /**
+     * Rolls back the open transaction, if any, ignoring a failure of the rollback.
+     */
     private function rollBack(): void
     {
         try {

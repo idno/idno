@@ -106,7 +106,7 @@ final class Portfolio extends Entity
      * The record ids of the posts in this portfolio, in order, whoever is looking. A value that is not an id (a public id a 1.x site stored and the upgrade
      * could not match to a post) names no post and is not here. Never print these to a viewer without checking each post: use getVisibleItems().
      *
-     * @return list<string>
+     * @return list<string> The distinct record ids, in the order the portfolio lists them
      */
     public function getItemIds(): array
     {
@@ -234,7 +234,7 @@ final class Portfolio extends Entity
      * The posts of this portfolio that the current viewer may read, in order. A post that is a draft the viewer may not see, is private to someone else, was
      * taken down by a moderator, has been deleted or is no longer the owner's is left out.
      *
-     * @return list<Entity>
+     * @return list<Entity> The posts, in the portfolio's order
      */
     public function getVisibleItems(): array
     {
@@ -269,6 +269,8 @@ final class Portfolio extends Entity
 
     /**
      * The address of the portfolio's page under its owner's profile, or the site's address when it has no owner or is not saved yet.
+     *
+     * @return string The address
      */
     public function getURL()
     {
@@ -282,6 +284,8 @@ final class Portfolio extends Entity
 
     /**
      * The address of the form that changes this portfolio.
+     *
+     * @return string The address
      */
     public function getEditURL()
     {
@@ -364,7 +368,13 @@ final class Portfolio extends Entity
         return $this->canEdit() || Idno::site()->session()->isAdmin();
     }
 
-    /** Only its owner changes a portfolio: an administrator reads it, may delete it (`canDelete()`), and may take down a post in it or ban its member. */
+    /**
+     * Only its owner changes a portfolio: an administrator reads it, may delete it (`canDelete()`), and may take down a post in it or ban its member.
+     *
+     * @param string $user_id A member's record id; empty means the signed-in member
+     *
+     * @return bool True when that member owns the portfolio
+     */
     public function canEdit($user_id = '')
     {
         if (empty($user_id)) {
@@ -378,6 +388,10 @@ final class Portfolio extends Entity
     /**
      * A portfolio of a member who is banned together with everything they posted is for administrators alone, at every address it can be asked for
      * (`/view/<id>` too, and so the page's Open Graph data and its JSON and feed forms), like the member's own profile. Lifting the ban brings it back.
+     *
+     * @param string $user_id A member's record id; empty means the signed-in member
+     *
+     * @return bool True when that member may read the portfolio
      */
     public function canRead($user_id = '')
     {
@@ -408,6 +422,10 @@ final class Portfolio extends Entity
      * A portfolio made by a signed-in member belongs to them. A new one gets an address made from its name, or a
      * random one when it has none. It is a draft or published, never anything else, its access is always public, and
      * only valid post ids are kept in its list.
+     *
+     * @param bool $overrideAccess True saves without checking that the signed-in member may write the portfolio
+     *
+     * @return string|false The portfolio's record id, or false when nothing was saved
      */
     public function save($overrideAccess = false)
     {
@@ -433,13 +451,21 @@ final class Portfolio extends Entity
         return parent::save($overrideAccess);
     }
 
-    /** What lists of mixed entities (a member's drafts, for one) call this kind of thing. */
+    /**
+     * What lists of mixed entities (a member's drafts, for one) call this kind of thing.
+     *
+     * @return string The translated name, "Portfolio"
+     */
     public function getContentTypeCategoryTitle()
     {
         return Idno::site()->language()->_('Portfolio');
     }
 
-    /** What a feed reader is told a portfolio is: its description, as HTML. */
+    /**
+     * What a feed reader is told a portfolio is: its description, as HTML.
+     *
+     * @return string The description, escaped, with line breaks as `<br>`
+     */
     public function getDescription()
     {
         return nl2br(htmlspecialchars($this->getDescriptionText(), ENT_QUOTES, 'UTF-8'));

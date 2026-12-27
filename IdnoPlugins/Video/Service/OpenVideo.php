@@ -35,6 +35,9 @@ final class OpenVideo
 
     private const TIMEOUT_SECONDS = 10;
 
+    /**
+     * Takes the client used to ask video hosts, which refuses addresses on the site's own network.
+     */
     public function __construct(private readonly HttpClientInterface $remoteClient)
     {
     }

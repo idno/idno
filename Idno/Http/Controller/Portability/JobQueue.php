@@ -17,7 +17,7 @@ interface JobQueue
     /**
      * Queues `$event` with `$data` on the `default` queue, to run as the member `$runAs`.
      *
-     * @param array<string, mixed> $data
+     * @param array<string, mixed> $data The event's payload, passed to its listeners
      *
      * @return bool false when the queue could not take it
      */

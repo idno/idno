@@ -43,7 +43,11 @@ final class LegacySource
     private const FOREIGN_KEY_TO_NON_UNIQUE_KEY = 6125;
 
     /**
-     * @param list<string>                                              $tables
+     * Holds what read() found out about the database.
+     *
+     * @param Connection $connection The connection to the database that holds the 1.x tables
+     * @param Dialect $dialect The SQL dialect of that database, which quotes names
+     * @param list<string> $tables The names of the tables in the database
      * @param array<string, array<string, array{0: ?string, 1: ?string}>> $columns table => column => [charset, collation]
      */
     private function __construct(
@@ -72,7 +76,9 @@ final class LegacySource
     }
 
     /**
-     * @return list<string>
+     * The names of the tables in the database.
+     *
+     * @return list<string> Every table name, as the database has it
      */
     public function tables(): array
     {
@@ -108,7 +114,11 @@ final class LegacySource
      * The uuid, _id and contents size of the next rows of a collection table after $after (from
      * the first when null), in uuid order.
      *
-     * @return list<array{0: string, 1: string, 2: int}>
+     * @param string $table The collection table
+     * @param string|null $after The uuid to start after; null starts at the first row
+     * @param int $limit The most rows to return
+     *
+     * @return list<array{0: string, 1: string, 2: int}> For each row: the uuid, the `_id` and the contents' size in bytes
      */
     public function nextRows(string $table, ?string $after, int $limit): array
     {
@@ -127,7 +137,11 @@ final class LegacySource
     /**
      * The uuids of the next rows after $after (from the first when null), in uuid order.
      *
-     * @return list<string>
+     * @param string $table The collection table
+     * @param string|null $after The uuid to start after; null starts at the first row
+     * @param int $limit The most uuids to return
+     *
+     * @return list<string> The uuids, in order
      */
     public function uuidsAfter(string $table, ?string $after, int $limit): array
     {
@@ -140,9 +154,10 @@ final class LegacySource
     /**
      * The uuid, _id and contents size of the rows with these uuids.
      *
-     * @param list<string> $uuids
+     * @param string $table The collection table
+     * @param list<string> $uuids The uuids to look up; an empty list gives an empty result
      *
-     * @return list<array{0: string, 1: string, 2: int}>
+     * @return list<array{0: string, 1: string, 2: int}> For each row found: the uuid, the `_id` and the contents' size in bytes, in uuid order
      */
     public function sizes(string $table, array $uuids): array
     {
@@ -165,9 +180,10 @@ final class LegacySource
      * The rows with these uuids, in uuid order: uuid, id (the `_id`), entity_subtype, owner,
      * created (the column's Unix time), publish_status, contents.
      *
-     * @param list<string> $uuids
+     * @param string $table The collection table
+     * @param list<string> $uuids The uuids to look up; an empty list gives an empty result
      *
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>> The rows found, as the columns named above
      */
     public function rows(string $table, array $uuids): array
     {
@@ -188,9 +204,10 @@ final class LegacySource
      * The size in bytes of the search text of each _id (from the `_search` table; ids without one
      * are left out).
      *
-     * @param list<string> $ids
+     * @param string $searchTable The `_search` table
+     * @param list<string> $ids The `_id`s to look up
      *
-     * @return array<string, int>
+     * @return array<string, int> `_id` as asked for => the search text's size in bytes
      */
     public function searchSizes(string $searchTable, array $ids): array
     {
@@ -200,9 +217,10 @@ final class LegacySource
     /**
      * The search text of each _id (ids without one are left out).
      *
-     * @param list<string> $ids
+     * @param string $searchTable The `_search` table
+     * @param list<string> $ids The `_id`s to look up
      *
-     * @return array<string, string>
+     * @return array<string, string> `_id` as asked for => its search text
      */
     public function searchTexts(string $searchTable, array $ids): array
     {
@@ -213,7 +231,10 @@ final class LegacySource
      * Rows of the config table, newest first (the `created` column, then the greatest uuid), at
      * most $limit.
      *
-     * @return list<string>
+     * @param string $table The config table
+     * @param int $limit The most rows to return
+     *
+     * @return list<string> The uuids, newest first
      */
     public function configUuids(string $table, int $limit): array
     {
@@ -225,7 +246,10 @@ final class LegacySource
     /**
      * One row of a collection table by its uuid: uuid, id, contents; null when it is gone.
      *
-     * @return array{uuid: string, id: string, contents: string}|null
+     * @param string $table The collection table
+     * @param string $uuid The row's uuid
+     *
+     * @return array{uuid: string, id: string, contents: string}|null The row, or null when it is gone
      */
     public function row(string $table, string $uuid): ?array
     {
@@ -263,7 +287,10 @@ final class LegacySource
      * refusal.
      *
      * @param array<string, string>        $names   old name => new name
+     * @param int $waitSeconds The most seconds to wait for the tables' metadata locks (at least 1)
      * @param (\Closure(list<string>): void)|null $dropped called with `<table>.<constraint>` of the keys dropped
+     *
+     * @return bool True when every table was renamed; false when the wait ran out and nothing was renamed
      */
     public function rename(array $names, int $waitSeconds, ?\Closure $dropped = null): bool
     {
@@ -323,9 +350,9 @@ final class LegacySource
      * The foreign keys of these tables to a column of one of them that no unique index covers
      * alone: `[table, constraint]` of each, the ones MySQL 8.4 refuses to carry through a rename.
      *
-     * @param list<string> $tables
+     * @param list<string> $tables The tables being renamed; only keys between two of them count
      *
-     * @return list<array{0: string, 1: string}>
+     * @return list<array{0: string, 1: string}> `[table, constraint]` of each key MySQL refuses; empty when there is none
      */
     private function refusedForeignKeys(array $tables): array
     {
@@ -374,11 +401,28 @@ final class LegacySource
         return $refused;
     }
 
+    /**
+     * The `where` clause that starts a uuid-ordered listing after a uuid.
+     *
+     * @param string $table The collection table
+     * @param string|null $after The uuid to start after
+     *
+     * @return string The clause, with one placeholder; empty when $after is null
+     */
     private function after(string $table, ?string $after): string
     {
         return $after === null ? '' : ' where ' . $this->q('uuid') . ' > ' . $this->param($table, 'uuid');
     }
 
+    /**
+     * The placeholders for a list of values compared with a column, each converted to the column's character set and collation.
+     *
+     * @param string $table The table the column is in
+     * @param string $column The column the values are compared with
+     * @param int $count How many values
+     *
+     * @return string The placeholders, separated by commas
+     */
     private function params(string $table, string $column, int $count): string
     {
         return implode(', ', array_fill(0, $count, $this->param($table, $column)));
@@ -388,9 +432,11 @@ final class LegacySource
      * `<expression>` of the `_search` rows of these ids, keyed by the id asked for: the row whose
      * `_id` is the same bytes, else one equal to it ignoring case (what 1.x's join matched).
      *
-     * @param list<string> $ids
+     * @param string $searchTable The `_search` table
+     * @param list<string> $ids The `_id`s to look up
+     * @param string $expression The SQL expression to select for each row
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> `_id` as asked for => the expression's value; an id with no row is left out
      */
     private function bySearchId(string $searchTable, array $ids, string $expression): array
     {
@@ -421,6 +467,11 @@ final class LegacySource
         return $result;
     }
 
+    /**
+     * Quotes a table or column name for this database.
+     *
+     * @param string $name The name to quote
+     */
     private function q(string $name): string
     {
         return $this->dialect->quoteIdentifier($name);

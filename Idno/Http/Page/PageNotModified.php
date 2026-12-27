@@ -13,6 +13,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class PageNotModified extends \RuntimeException
 {
+    /**
+     * Makes the exception, with the message that the visitor's copy is current.
+     */
     public function __construct()
     {
         parent::__construct('The visitor\'s copy of the page is current.');

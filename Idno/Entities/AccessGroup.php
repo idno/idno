@@ -13,6 +13,9 @@
 
 namespace Idno\Entities {
 
+    /**
+     * A named group of members that a post can be shared with, with lists of who may read, write to and change it.
+     */
     #[\Idno\Storage\Attribute\AsEntity('access_group')]
     class AccessGroup extends \Idno\Common\Entity
     {
@@ -20,8 +23,6 @@ namespace Idno\Entities {
         /**
          * Starts the `read`, `write` and `admin` lists. A group made by a signed-in member starts with that member
          * in all three; one made with nobody signed in starts with empty lists.
-         *
-         * @return mixed
          */
         function __construct()
         {
@@ -45,7 +46,7 @@ namespace Idno\Entities {
          * With no member given and nobody signed in, only a public group can be read.
          *
          * @param  string $user_id The member's record id (optional)
-         * @return true|false
+         * @return bool True when the member owns the group, is on its read list, or the group is public
          */
         function canRead($user_id = '')
         {
@@ -74,7 +75,7 @@ namespace Idno\Entities {
          *
          * @param  string $user_id The member's record id (optional: the signed-in member)
          * @param  string $access  Which list to look in: `read` (the default), `write` or `admin`
-         * @return bool
+         * @return bool True when the record id is on the chosen list; false when nobody is given or signed in
          */
         function isMember($user_id = '', $access = 'read')
         {
@@ -97,7 +98,7 @@ namespace Idno\Entities {
          * `write` list. With nobody signed in the answer is false.
          *
          * @param  string $user_id The member's record id (optional)
-         * @return true|false
+         * @return bool True when the member owns the group or is on its write list
          */
         function canPublish($user_id = '')
         {
@@ -152,7 +153,7 @@ namespace Idno\Entities {
          * anyone on the `admin` list. With nobody signed in the answer is false.
          *
          * @param  string $user_id The member's record id (optional)
-         * @return true|false
+         * @return bool True when the member owns the group or is on its admin list
          */
         function canEdit($user_id = '')
         {

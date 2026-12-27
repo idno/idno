@@ -72,7 +72,7 @@ final class SitePage
     /**
      * The methods the page serves, upper case: the declared ones, HEAD where GET is, and OPTIONS.
      *
-     * @return list<string>
+     * @return list<string> the upper case method names, without duplicates
      */
     public function allowedMethods(): array
     {
@@ -165,6 +165,9 @@ final class SitePage
         return self::$cache[$key];
     }
 
+    /**
+     * Reads the attribute from the named method of the class, else from the class; null when neither carries it.
+     */
     private static function read(string $class, string $method): ?self
     {
         $reflection = new \ReflectionClass($class);

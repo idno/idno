@@ -18,6 +18,9 @@ use Idno\Storage\SettingsRecordStore;
  */
 final class KnownAddresses
 {
+    /**
+     * Takes the boot configuration, which may name the site's address.
+     */
     public function __construct(private readonly BootConfig $boot)
     {
     }

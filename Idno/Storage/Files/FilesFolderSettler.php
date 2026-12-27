@@ -20,6 +20,9 @@ final class FilesFolderSettler
     /** @var array<string, true> */
     private array $warned = [];
 
+    /**
+     * Builds the settler with the choice of folder and the logger that gets the warnings.
+     */
     public function __construct(
         private readonly FilesFolderChoice $choice,
         private readonly LoggerInterface $logger,
@@ -28,8 +31,11 @@ final class FilesFolderSettler
     }
 
     /**
-     * @param list<string>             $candidates
-     * @param \Closure(): list<string> $proofs
+     * Chooses the folder that holds the site's files, and warns in the log when the choice is unclear, split or could not be made.
+     *
+     * @param list<string>             $candidates       Folder names, the best first: the address's own host, then the hosts of its previous addresses
+     * @param bool                     $searchCandidates Whether the candidates are looked into for files (the site has had other addresses)
+     * @param \Closure(): list<string> $proofs           Asked only when needed: the ids of files the site's records attach
      *
      * @return FilesFolderResult a failed lookup is a result of kind `FAILED`: it decides nothing
      */
@@ -51,6 +57,12 @@ final class FilesFolderSettler
         return $result;
     }
 
+    /**
+     * Logs a warning, unless one of the same kind was logged in this process.
+     *
+     * @param string $kind    Which warning it is
+     * @param string $message The text to log
+     */
     private function warnOnce(string $kind, string $message): void
     {
         if (!isset($this->warned[$kind])) {
@@ -60,7 +72,10 @@ final class FilesFolderSettler
     }
 
     /**
-     * @param list<string> $names
+     * Folder names for a message: unprintable characters replaced, each cut short, and the list cut after the first few.
+     *
+     * @param  list<string> $names The folder names
+     * @return string The names, separated by commas, with `...` when some are left out
      */
     private static function names(array $names): string
     {

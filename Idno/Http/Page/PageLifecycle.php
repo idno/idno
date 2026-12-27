@@ -49,7 +49,7 @@ interface PageLifecycle
     /**
      * The headers every page sends, by name.
      *
-     * @return array<string, string>
+     * @return array<string, string> the value of each header, by header name
      */
     public function standardHeaders(): array;
 

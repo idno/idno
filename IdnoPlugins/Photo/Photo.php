@@ -24,6 +24,8 @@ namespace IdnoPlugins\Photo {
 
         /**
          * The title, or "Untitled" when it has none.
+         *
+         * @return string The post's title, or the translated word "Untitled"
          */
         function getTitle()
         {
@@ -36,6 +38,8 @@ namespace IdnoPlugins\Photo {
 
         /**
          * The description of the post, as HTML.
+         *
+         * @return string|null The post's body, or null when it has none
          */
         function getDescription()
         {
@@ -44,7 +48,8 @@ namespace IdnoPlugins\Photo {
 
         /**
          * A photo post is an `image` in the activity stream.
-         * @return string
+         *
+         * @return string Always `image`
          */
         function getActivityStreamsObjectType()
         {
@@ -57,6 +62,10 @@ namespace IdnoPlugins\Photo {
         /**
          * A photo goes to other servers as its title and description with its pictures attached, each with the alt text its author gave it
          * as its name; a picture with no alt text has no name.
+         *
+         * @param array $object What the site sends for any post (id, type, url, content and the rest)
+         *
+         * @return array|null The object with the title put before the content and the pictures as `attachment`; never null for a photo
          */
         function asActivityPubObject(array $object): ?array
         {
@@ -89,6 +98,10 @@ namespace IdnoPlugins\Photo {
         /**
          * The alt text of one picture of this post (an entry of getAttachments()): what its author wrote to describe it to someone who cannot
          * see it, as plain text. An empty string when none was given; the description of the post is not a stand-in for it.
+         *
+         * @param mixed $attachment One entry of getAttachments(); anything that is not an array has no alt text
+         *
+         * @return string The cleaned alt text, or the empty string when none was given
          */
         public function altFor(mixed $attachment): string
         {
@@ -97,6 +110,10 @@ namespace IdnoPlugins\Photo {
 
         /**
          * An alt text as it is kept: plain text on one line, with no control characters, at most MAX_ALT characters. Anything but text is none.
+         *
+         * @param mixed $text The alt text as given; anything that is not a string is treated as none
+         *
+         * @return string The text on one line without control characters, cut to MAX_ALT characters; the empty string for none
          */
         public static function cleanAlt(mixed $text): string
         {
@@ -112,6 +129,8 @@ namespace IdnoPlugins\Photo {
         /**
          * Keeps the alt text of the pictures this post already has: `$alts` is the text for each, keyed by the stored file's id. A picture
          * that is not named keeps what it had; an empty text removes it.
+         *
+         * @param mixed $alts The alt text for each picture, keyed by the stored file's id; anything that is not an array changes nothing
          */
         private function setAltTexts(mixed $alts): void
         {
@@ -137,6 +156,10 @@ namespace IdnoPlugins\Photo {
         /**
          * A photo is written to the member's AT Protocol account with its pictures: for each, its address on this site, its type, the alt text its author gave it,
          * the stored file's id, and the ids of its smaller thumbnails (largest first) for a place that takes only small pictures.
+         *
+         * @param array $source What the site writes for any post
+         *
+         * @return array|null The values to write: `kind` set to `photo` and `images`, the list of the pictures; never null for a photo
          */
         function asAtProtoSource(array $source): ?array
         {
@@ -176,6 +199,8 @@ namespace IdnoPlugins\Photo {
 
         /**
          * Tells feed readers this item is a photo.
+         *
+         * @return array The feed metadata: `type` set to `photo`
          */
         function getMetadataForFeed()
         {
@@ -184,7 +209,8 @@ namespace IdnoPlugins\Photo {
 
         /**
          * The picture that stands for this post where an icon is wanted: its first large thumbnail, or the default icon.
-         * @return string
+         *
+         * @return string The address of the picture, or the default icon's address when the post has no large thumbnail
          */
         function getIcon()
         {
@@ -204,6 +230,11 @@ namespace IdnoPlugins\Photo {
          * The address of a thumbnail of a picture of this post, at the size (`large`, `medium`, `small`) and under the name of the picture. It is made from the
          * thumbnail's file id under the address the site has now, so it follows the site when it moves; a thumbnail kept with an address of its own (a post
          * made before the address was left out) keeps the name that address ends in. An empty string when there is no such thumbnail.
+         *
+         * @param string $label    The size of the thumbnail: `large`, `medium` or `small`
+         * @param string $filename The name of the picture the thumbnail was made from
+         *
+         * @return string The thumbnail's address, or the empty string when there is none
          */
         public function thumbnailUrl(string $label, string $filename): string
         {
@@ -222,6 +253,8 @@ namespace IdnoPlugins\Photo {
 
         /**
          * The post as JSON, with the addresses of its thumbnails added under `thumbnails`, by size and file name.
+         *
+         * @return mixed The post's fields as an array, with `thumbnails` added (size, then file name, then `url`)
          */
         public function jsonSerialize(): mixed
         {
@@ -255,7 +288,7 @@ namespace IdnoPlugins\Photo {
         /**
          * The ids of every stored file that belongs to this post: its pictures and its thumbnails, so that they get the same access control as the post itself.
          *
-         * @return array
+         * @return array The ids, each once
          */
         public function getAttachedFileIDs()
         {
@@ -282,6 +315,8 @@ namespace IdnoPlugins\Photo {
          * returns false, with an error message for the member, when a file was not received in full, is not an
          * image the site can show, seems to contain a script, or cannot be stored, and when a post has no picture at
          * all. Pictures stored by a save that then fails are removed again. A public post is announced by webmention.
+         *
+         * @return bool True when the post was saved; false when it was not (the member is told why)
          */
         function saveDataFromInput()
         {
@@ -458,6 +493,10 @@ namespace IdnoPlugins\Photo {
 
         /**
          * The post as a schema.org `Photograph`, with its pictures.
+         *
+         * @param array $params Options the caller passes along; this type does not use them
+         *
+         * @return array The JSON-LD description of the post; `image` is set only when the post has a picture with an address
          */
         public function jsonLDSerialise(array $params = array())
         {

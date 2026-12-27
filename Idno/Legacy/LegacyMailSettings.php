@@ -47,11 +47,17 @@ final class LegacyMailSettings implements MailSettings
         return array_values(array_intersect(array_merge(MailSettingsInput::FIELDS, ['smtp_password']), $fixed));
     }
 
+    /**
+     * Whether a mail password (`smtp_password`) is stored.
+     */
     public function hasPassword(): bool
     {
         return (string) Idno::site()->config()->smtp_password !== '';
     }
 
+    /**
+     * Whether the site has what it needs to send mail.
+     */
     public function isConfigured(): bool
     {
         return Email::isConfigured();
@@ -65,6 +71,9 @@ final class LegacyMailSettings implements MailSettings
         return Email::fromName() . ' <' . Email::headerText(Idno::site()->config()->from_email) . '>';
     }
 
+    /**
+     * The email address of the member signed in, or an empty string when nobody is.
+     */
     public function currentMemberEmail(): string
     {
         $user = Idno::site()->session()->currentUser();

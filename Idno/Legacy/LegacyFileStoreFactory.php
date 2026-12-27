@@ -21,6 +21,9 @@ use League\Flysystem\FilesystemOperator;
  */
 final class LegacyFileStoreFactory
 {
+    /**
+     * @param BootConfig $bootConfig The boot configuration, which holds the upload path
+     */
     public function __construct(private readonly BootConfig $bootConfig)
     {
     }

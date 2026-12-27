@@ -56,8 +56,8 @@ namespace Idno\Core {
          * Nothing is read here; the catalogue is read when a string is first looked up. When it answers true the locale is
          * remembered as the one strings are looked up in.
          *
-         * @param string $language
-         * @return bool
+         * @param  string $language A locale such as fr_FR or a language such as fr
+         * @return bool True when a catalogue exists and is now the one in use, false when there is none (or $language is not text)
          */
         public function canProvide($language)
         {
@@ -77,8 +77,8 @@ namespace Idno\Core {
          * The translation of $key (the English text), or $key itself when the catalogue has none. Reads the catalogue the
          * first time.
          *
-         * @param  string $key
-         * @return string
+         * @param  string $key The English text
+         * @return string The translation, or $key when the catalogue has none
          */
         public function getString($key)
         {
@@ -91,9 +91,9 @@ namespace Idno\Core {
          * The forms of a counted string, in the order of the language's plural rule, or null when the catalogue has no entry
          * for the pair.
          *
-         * @param  string $singular
-         * @param  string $plural
-         * @return string[]|null
+         * @param  string $singular The English text for one
+         * @param  string $plural   The English text for a count other than one
+         * @return string[]|null The translated forms, or null when the catalogue has no entry for the pair
          */
         public function getPluralForms(string $singular, string $plural): ?array
         {
@@ -105,7 +105,7 @@ namespace Idno\Core {
         /**
          * The locale directories this catalogue holds (`fr_FR`, `sw_KE`, ...).
          *
-         * @return string[]
+         * @return string[] The locale names, one per directory
          */
         public function locales(): array
         {
@@ -115,7 +115,7 @@ namespace Idno\Core {
         /**
          * A digest of this catalogue's files (see CatalogueLoader::fingerprint()).
          *
-         * @return string|null
+         * @return string|null A digest that changes when a catalogue file changes
          */
         public function fingerprint(): ?string
         {
@@ -125,7 +125,7 @@ namespace Idno\Core {
         /**
          * The domain of this catalogue: 'idno' for core.
          *
-         * @return string
+         * @return string The domain name
          */
         public function domain()
         {

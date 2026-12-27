@@ -16,7 +16,7 @@ namespace Idno\Core\Templating {
          *
          * @param string $objectType An activity streams object type ('article', 'note', 'photo', etc)
          * @param string $label      The attribute name without the `data-` prefix
-         * @param string $value
+         * @param string $value      The attribute value, printed inside quotes
          */
         function addDataToObjectType($objectType, $label, $value)
         {
@@ -46,7 +46,7 @@ namespace Idno\Core\Templating {
          * separated by spaces. The values are escaped with addslashes(), which does not make a value safe inside an HTML
          * attribute, so only a plugin's own fixed values belong here.
          *
-         * @param  string $objectType
+         * @param  string $objectType An activity streams object type ('article', 'note', 'photo', etc)
          * @return string empty when there are none
          */
         function getDataHTMLAttributesForObjectType($objectType)

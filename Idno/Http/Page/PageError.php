@@ -12,6 +12,7 @@ namespace Idno\Http\Page;
  */
 final class PageError extends \RuntimeException
 {
+    /** Wraps the \Error and keeps it as `$error`, with its message as this exception's message. */
     public function __construct(public readonly \Error $error)
     {
         parent::__construct($error->getMessage(), 0, $error);

@@ -33,6 +33,9 @@ final class ResilientTransport implements TransportInterface, KeepaliveReceiverI
 {
     private const MAX_LOGGED_BYTES = 200;
 
+    /**
+     * Wraps the transport the worker reads, with the database connection to close when it is lost and the logger for the one warning.
+     */
     public function __construct(
         private readonly TransportInterface $inner,
         private readonly Connection $connection,
@@ -56,7 +59,7 @@ final class ResilientTransport implements TransportInterface, KeepaliveReceiverI
      * The next message, or none. A database that is busy or gone for a moment gives none (and one warning in the
      * log) instead of an exception, so that the worker waits and asks again; see lastGetWasInterrupted().
      *
-     * @return iterable<Envelope>
+     * @return iterable<Envelope> the next message (at most one), or nothing when the queue is empty or the read was interrupted
      */
     public function get(): iterable
     {
@@ -147,6 +150,9 @@ final class ResilientTransport implements TransportInterface, KeepaliveReceiverI
         return null;
     }
 
+    /**
+     * The class and message of a failure on one line, with control characters replaced and cut to a bounded length, for the log.
+     */
     private static function describe(\Throwable $e): string
     {
         $text = $e::class . ': ' . $e->getMessage();

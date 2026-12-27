@@ -15,10 +15,16 @@ use Symfony\Component\Messenger\EventListener\StopWorkerOnRestartSignalListener;
  */
 final class WorkerRestart
 {
+    /**
+     * Takes the cache pool the running workers read the restart signal from.
+     */
     public function __construct(private readonly CacheItemPoolInterface $restartSignal)
     {
     }
 
+    /**
+     * Records the time of this request, which makes every worker started before it stop after its current event.
+     */
     public function request(): void
     {
         $item = $this->restartSignal->getItem(StopWorkerOnRestartSignalListener::RESTART_REQUESTED_TIMESTAMP_KEY);

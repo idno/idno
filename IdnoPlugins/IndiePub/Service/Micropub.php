@@ -54,6 +54,9 @@ final class Micropub
     /** The scopes the member approved for the IndieAuth access token that authenticated the request; null when no such token did, or it was stored with no scope; until `authenticate()` has run, none (a request nothing has authenticated is refused). */
     private ?array $scopes = [];
 
+    /**
+     * Keeps the services Micropub requests are handled with: tokens, session, configuration, syndication, events, logging, the remote client and the record resolver.
+     */
     public function __construct(
         private readonly Tokens $tokens,
         private readonly Session $session,
@@ -162,7 +165,7 @@ final class Micropub
     /**
      * What `?q=config` answers: where files are posted, and the accounts a post can be syndicated to.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The answer to `?q=config`: `media-endpoint` (the address files are posted to) and `syndicate-to` (the accounts a post can be syndicated to)
      */
     public function config(): array
     {
@@ -546,7 +549,7 @@ final class Micropub
     /**
      * What the client is told of a refusal: its code, and its description with the errors the site added to the session while it tried.
      *
-     * @return array{error: string, error_description: string, scope?: string}
+     * @return array{error: string, error_description: string, scope?: string} The error's code, its description, and `scope` when the refusal names a missing scope
      */
     public function describe(MicropubError $error): array
     {
@@ -656,6 +659,9 @@ final class Micropub
         return $bytes;
     }
 
+    /**
+     * Tells the listeners of `indiepub/post/failure` that a post failed, with the post when there is one.
+     */
     private function failed(PageContext $page, ?Entity $post = null): void
     {
         $this->events->triggerEvent('indiepub/post/failure', ['page' => $this->listenerPage($page)] + ($post !== null ? ['object' => $post] : []));
@@ -678,6 +684,9 @@ final class Micropub
         return is_array($addresses) ? implode(', ', array_filter($addresses, 'is_string')) : (is_string($addresses) ? $addresses : '');
     }
 
+    /**
+     * Whether the request is a signed API request made by a signed-in member.
+     */
     private function isSignedIn(): bool
     {
         return $this->session->isAPIRequest() && $this->session->isLoggedIn();

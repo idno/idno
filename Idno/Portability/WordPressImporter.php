@@ -41,6 +41,13 @@ final class WordPressImporter
     /** The pictures' fetcher of the import that is running: it writes in that job's own working directory. */
     private ImportedMedia $media;
 
+    /**
+     * @param ImportedMedia $media fetches the pictures a post uses (the importer takes the copy for WordPress's own domain)
+     * @param PostWriter $writer stores each imported post and its comments
+     * @param ImportMode $mode how the import runs, such as whether it only counts
+     * @param SiteFacts $site facts about the site the import needs, such as its time zone
+     * @param LoggerInterface $logger where skipped items and unusable files are logged
+     */
     public function __construct(
         ImportedMedia $media,
         private readonly PostWriter $writer,
@@ -121,7 +128,12 @@ final class WordPressImporter
     }
 
     /**
-     * @return array{posts: int, comments: int, media: int}|null null for an item that is not imported
+     * Imports one `item` of the export as a post, with its approved comments and its pictures.
+     *
+     * @param \SimpleXMLElement $item the item
+     * @param string $namespace the namespace the file's `wp:` elements are in
+     * @param string $ownerId the record id of the member who owns what is imported
+     * @return array{posts: int, comments: int, media: int}|null how many posts, comments and pictures were written; null for an item that is not imported
      */
     private function importItem(\SimpleXMLElement $item, string $namespace, string $ownerId): ?array
     {
@@ -227,6 +239,13 @@ final class WordPressImporter
         ];
     }
 
+    /**
+     * When an item was published: its `wp:post_date` or else its `pubDate`, skipping an empty or zero date; now when neither is usable.
+     *
+     * @param \SimpleXMLElement $wp the item's `wp:` elements
+     * @param \SimpleXMLElement $item the item
+     * @return int a Unix timestamp
+     */
     private function created(\SimpleXMLElement $wp, \SimpleXMLElement $item): int
     {
         // wp:post_date is in the blog's time zone, which the site's time zone is read as; a draft that was
@@ -245,6 +264,12 @@ final class WordPressImporter
         return time();
     }
 
+    /**
+     * One comment of the export, or nothing for a comment that is not an approved, non-empty comment (not pending, spam, trash, a pingback or a trackback).
+     *
+     * @param \SimpleXMLElement $comment the `wp:comment` element
+     * @return ImportedComment|null the comment, or null when it is not imported
+     */
     private function comment(\SimpleXMLElement $comment): ?ImportedComment
     {
         $fields = $comment->children(self::wordPressNamespaceOf($comment));
@@ -282,6 +307,9 @@ final class WordPressImporter
         return null;
     }
 
+    /**
+     * The namespace an element's `wp:` children are in, or the WXR 1.2 one when it declares none.
+     */
     private static function wordPressNamespaceOf(\SimpleXMLElement $element): string
     {
         foreach ($element->getNamespaces(true) as $namespace) {
@@ -293,6 +321,9 @@ final class WordPressImporter
         return 'http://wordpress.org/export/1.2/';
     }
 
+    /**
+     * A value made safe to put in a log line: control characters become spaces and it is cut to 60 bytes.
+     */
     private static function printable(string $value): string
     {
         return substr((string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $value), 0, 60);

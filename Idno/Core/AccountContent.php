@@ -57,7 +57,7 @@ final class AccountContent
     /**
      * The class names that are kept (the core's and the registered ones), as written, and the loaded subclasses of each.
      *
-     * @return list<string>
+     * @return list<string> The kept class names, without a leading backslash, each once
      */
     public static function classes(): array
     {
@@ -83,6 +83,8 @@ final class AccountContent
      * owner.
      *
      * @param array<string, mixed> $record the raw record
+     *
+     * @return bool True when the record stays, false when it is deleted with its owner
      */
     public static function keeps(array $record): bool
     {
@@ -102,6 +104,8 @@ final class AccountContent
 
     /**
      * Whether an account is being removed in this process: what its removal deletes is not announced to other servers one post at a time.
+     *
+     * @return bool True while a whileRemoving() call is running
      */
     public static function removalInProgress(): bool
     {
@@ -112,9 +116,9 @@ final class AccountContent
      * Runs $work with the removal mode on, and puts it back however $work ends (also when it throws). Calls may nest.
      *
      * @template T
-     * @param callable(): T $work
+     * @param callable(): T $work What to run while the mode is on
      *
-     * @return T
+     * @return T What $work returns
      */
     public static function whileRemoving(callable $work): mixed
     {
@@ -126,6 +130,9 @@ final class AccountContent
         }
     }
 
+    /**
+     * The class name in the form it is compared in: no leading backslash, lower case.
+     */
     private static function normalise(string $class): string
     {
         return strtolower(ltrim($class, '\\'));

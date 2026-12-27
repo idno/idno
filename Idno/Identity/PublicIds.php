@@ -22,6 +22,8 @@ final class PublicIds
 
     /**
      * The record store is only read from, never written.
+     *
+     * @param RecordStore $store The store the public ids are looked up in
      */
     public function __construct(private readonly RecordStore $store)
     {
@@ -30,6 +32,10 @@ final class PublicIds
     /**
      * The id a new record is given: the site's address (with its trailing slash), `view/`, and the record's `_id`. The record stores fill it in when a record is
      * saved without one (`RecordDefaults`), by this rule.
+     *
+     * @param string $siteUrl The site's address, with its trailing slash
+     * @param string $id      The new record's `_id`
+     * @return string The public id for the record
      */
     public static function mint(string $siteUrl, string $id): string
     {
@@ -39,7 +45,9 @@ final class PublicIds
     /**
      * The record whose stored public id is exactly this value. No access is checked: it is the store's answer. A caller that can use one collection only names it, so no other is asked.
      *
-     * @param list<string> $collections
+     * @param string       $publicId    The published id to look for, as it was published
+     * @param list<string> $collections the collections to look in
+     * @return RecordRef|null The record that holds the id, in the first collection that has it; null when none does, or the id is empty or too long
      */
     public function find(string $publicId, array $collections = self::COLLECTIONS): ?RecordRef
     {

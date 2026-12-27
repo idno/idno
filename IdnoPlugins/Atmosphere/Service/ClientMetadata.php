@@ -14,12 +14,18 @@ use IdnoPlugins\Atmosphere\ATProtoClient;
  */
 final class ClientMetadata
 {
+    /**
+     * @param Config $config the site's configuration, which gives the site's title
+     * @param SiteAddresses $addresses the site's own addresses
+     */
     public function __construct(private readonly Config $config, private readonly SiteAddresses $addresses)
     {
     }
 
     /**
-     * @return array<string, mixed>
+     * The document, ready to be encoded as JSON.
+     *
+     * @return array<string, mixed> the client's id, name, address, redirect addresses, scope, grant and response types and token settings
      */
     public function document(): array
     {

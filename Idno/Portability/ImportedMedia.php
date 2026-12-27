@@ -27,6 +27,8 @@ final class ImportedMedia
     private const TYPES = [IMAGETYPE_JPEG => 'image/jpeg', IMAGETYPE_PNG => 'image/png', IMAGETYPE_GIF => 'image/gif', IMAGETYPE_WEBP => 'image/webp'];
 
     /**
+     * Takes what the fetch needs: the remote client, the file store, the site's facts, a logger, the source domain and a working directory.
+     *
      * @param \Closure(): \Symfony\Contracts\HttpClient\HttpClientInterface $remoteClient the remote client, fetched at each fetch (it is not shared: its DNS cache must not outlive a fetch in a worker)
      */
     public function __construct(

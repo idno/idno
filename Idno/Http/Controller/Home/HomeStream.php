@@ -65,7 +65,7 @@ interface HomeStream
      * One page of the stream: the published posts of the types the viewer may read that match the query (a hashtag, a word), newest first,
      * `items_per_page` of them from `$offset`, and the number of all of them.
      *
-     * @param array<int|string, mixed> $types
+     * @param array<int|string, mixed> $types the entity classes to list, as `types()` gives them
      * @param string|array<mixed>|null $query the search term, as `types()` takes it
      *
      * @return array{items: array<int, Entity>|false, count: int} `items` is false when the database could not answer
@@ -76,14 +76,14 @@ interface HomeStream
      * The content types a logged-in user can create (each with its `editUrl` set, for API clients: the site may be configured to put the
      * editors elsewhere), false for a visitor.
      *
-     * @return array<int|string, \Idno\Common\ContentType>|false
+     * @return array<int|string, \Idno\Common\ContentType>|false the creatable content types; false for a visitor
      */
     public function creatableTypes(): array|false;
 
     /**
      * The feed's title (the home page's, else the site's) and description (the site's, else a default).
      *
-     * @return array{title: string, description: string}
+     * @return array{title: string, description: string} the title and the description the feed gives itself
      */
     public function titles(): array;
 

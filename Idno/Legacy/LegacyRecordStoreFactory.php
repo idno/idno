@@ -35,6 +35,8 @@ use Idno\Storage\TypeMap;
 final class LegacyRecordStoreFactory
 {
     /**
+     * Takes the closures that fetch the database connection and schema catalog, and the boot configuration and mappings the stores are built from.
+     *
      * @param \Closure(): Connection    $connection the `database_connection` service, fetched only for an SQL site
      * @param \Closure(): SchemaCatalog $catalog    the SchemaCatalog service, fetched only for an SQL site
      */

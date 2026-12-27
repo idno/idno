@@ -27,13 +27,18 @@ final class ReferenceFieldConverter
     public const LEFT = 'left';
 
     /**
+     * Builds a converter around the function that decides what each value names.
+     *
      * @param \Closure(string): array{0: string, 1: ?string, 2: string} $classify the outcome (ALREADY, CONVERTED or LEFT), the record id (for the first two) and the reason (for LEFT)
+     * @param bool $keys true when the field is a map whose keys are the references (the values are left alone), false when the values are
      */
     public function __construct(private readonly \Closure $classify, private readonly bool $keys = false)
     {
     }
 
     /**
+     * Converts the references in a field value to record ids, and reports what it did.
+     *
      * @return array{value: mixed, converted: int, already: int, left: list<array{value: string, reason: string}>} the field as it should be stored, how many references were
      *                                                                                                              converted, how many were ids already, and the values left as they are
      */
@@ -76,7 +81,9 @@ final class ReferenceFieldConverter
     }
 
     /**
-     * @param array{value: mixed, converted: int, already: int, left: list<array{value: string, reason: string}>} $result
+     * Classifies one text value, counts the outcome in the result and returns the value to store (the record id when it was converted).
+     *
+     * @param array{value: mixed, converted: int, already: int, left: list<array{value: string, reason: string}>} $result the running tally, which this adds to
      */
     private function one(string $value, array &$result): string
     {
@@ -100,10 +107,10 @@ final class ReferenceFieldConverter
     }
 
     /**
-     * @param array<int|string, mixed>                                                                            $map
-     * @param array{value: mixed, converted: int, already: int, left: list<array{value: string, reason: string}>} $result
+     * @param array<int|string, mixed>                                                                            $map the field's map, whose keys are the references
+     * @param array{value: mixed, converted: int, already: int, left: list<array{value: string, reason: string}>} $result the running tally, which this adds to
      *
-     * @return array<int|string, mixed>
+     * @return array<int|string, mixed> the map with each converted key replaced by its record id and every value kept
      */
     private function convertKeys(array $map, array &$result): array
     {

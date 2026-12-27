@@ -35,6 +35,10 @@ final class WebSubCallbacks
     /** The signature methods a delivery may use. SHA-1 is not one. */
     private const SIGNATURE_METHODS = ['sha256', 'sha384', 'sha512'];
 
+    /**
+     * @param Subscriptions $subscriptions finds the member and the subscription a callback is for and records what the hub confirms
+     * @param PageRenderer $renderer draws the answers
+     */
     public function __construct(
         private readonly Subscriptions $subscriptions,
         private readonly PageRenderer $renderer,

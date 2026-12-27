@@ -19,7 +19,9 @@ use AsyncAws\S3\S3Client;
 final class NoAclS3Client extends S3Client
 {
     /**
-     * @param array<string, mixed>|PutObjectRequest $input
+     * Stores an object like the parent, with the ACL header removed from the request.
+     *
+     * @param array<string, mixed>|PutObjectRequest $input the request, or the array of its fields
      */
     public function putObject($input): PutObjectOutput
     {
@@ -30,7 +32,9 @@ final class NoAclS3Client extends S3Client
     }
 
     /**
-     * @param array<string, mixed>|CopyObjectRequest $input
+     * Copies an object like the parent, with the ACL header removed from the request.
+     *
+     * @param array<string, mixed>|CopyObjectRequest $input the request, or the array of its fields
      */
     public function copyObject($input): CopyObjectOutput
     {

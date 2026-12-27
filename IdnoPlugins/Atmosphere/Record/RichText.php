@@ -51,8 +51,8 @@ PATTERN;
     /**
      * Text that can go into a record: valid UTF-8, with "\n" for every line ending.
      *
-     * @param  mixed $text
-     * @return string
+     * @param  mixed $text Anything; a value that is not text gives an empty string
+     * @return string The text, cleaned
      */
     public static function clean($text): string
     {
@@ -69,7 +69,7 @@ PATTERN;
      * The graphemes of a text: what a reader takes for its characters.
      *
      * @param  string $text Valid UTF-8
-     * @return string[]
+     * @return string[] The graphemes in order; empty for an empty text
      */
     public static function graphemes(string $text): array
     {
@@ -81,7 +81,9 @@ PATTERN;
     }
 
     /**
-     * @param  string $text
+     * The number of graphemes in a text.
+     *
+     * @param  string $text Valid UTF-8
      * @return int The number of graphemes
      */
     public static function length(string $text): int
@@ -93,10 +95,10 @@ PATTERN;
      * Shorten a text to a number of graphemes (and of bytes), ending it with "…" when
      * anything was left out.
      *
-     * @param  string $text
-     * @param  int    $maxGraphemes
-     * @param  int    $maxBytes
-     * @return string
+     * @param  string $text         The text to shorten
+     * @param  int    $maxGraphemes The most graphemes the result may hold, the "…" included
+     * @param  int    $maxBytes     The most bytes the result may hold, the "…" included
+     * @return string The text trimmed as it was when it fits, else cut short and ending in "…"
      */
     public static function truncate(string $text, int $maxGraphemes, int $maxBytes = PHP_INT_MAX): string
     {
@@ -113,7 +115,7 @@ PATTERN;
      * Plain text as a member typed it (a status update): HTML entities are read, tags
      * are not.
      *
-     * @param  mixed $text
+     * @param  mixed $text The text as the member typed it
      * @return array 'text' and 'links' (none)
      */
     public static function fromText($text): array
@@ -126,7 +128,7 @@ PATTERN;
     /**
      * The text of a piece of HTML, and the links in it.
      *
-     * @param  mixed $html
+     * @param  mixed $html The HTML of the post
      * @return array 'text' (plain text) and 'links': a list of ['start' => byte, 'end' => byte,
      *               'uri' => address] for each <a> with an http or https address
      */
@@ -171,6 +173,10 @@ PATTERN;
 
     /**
      * Add the text of a node and of what is in it.
+     *
+     * @param \DOMNode                                              $node  The node whose children are read
+     * @param string                                                $out   The text gathered so far; the node's text is added to its end
+     * @param list<array{start: int, end: int, uri: string}>        $links The links found so far, as byte offsets into $out; the node's links are added
      */
     private static function walk(\DOMNode $node, string &$out, array &$links): void
     {
@@ -215,6 +221,9 @@ PATTERN;
         }
     }
 
+    /**
+     * Whether a node is inside a `pre` element, where white space is kept as it is.
+     */
     private static function inPre(\DOMNode $node): bool
     {
         for ($parent = $node->parentNode; $parent; $parent = $parent->parentNode) {
@@ -231,8 +240,8 @@ PATTERN;
      * (the places of links are byte offsets into it): no white space at the start, no
      * two spaces together, no more than one empty line.
      *
-     * @param string $out
-     * @param string $text
+     * @param string $out   What has been gathered; the text is added to its end
+     * @param string $text  The text to add
      * @param bool   $lines Whether line endings in $text are meant (they are not in HTML outside <pre>)
      */
     private static function append(string &$out, string $text, bool $lines): void
@@ -267,8 +276,8 @@ PATTERN;
     /**
      * The handles mentioned in a text ("@alice.example.com"), in lower case.
      *
-     * @param  string $text
-     * @return string[]
+     * @param  string $text The text to search
+     * @return string[] Each handle once, without the "@"
      */
     public static function handles(string $text): array
     {
@@ -354,11 +363,11 @@ PATTERN;
      * graphemes (at the end of a word where there is one near, and never inside a
      * facet), and ends with "…" and a link to the whole post.
      *
-     * @param  string $text
+     * @param  string $text      The text of the post
      * @param  array  $facets    What facets() returned for $text
      * @param  string $permalink The address of the whole post; may be empty
      * @param  int    $maxGraphemes What the text may hold: a Bluesky post's limits unless given
-     * @param  int    $maxBytes
+     * @param  int    $maxBytes  The most bytes the text may hold
      * @return array 'text', 'facets' and 'truncated'
      */
     public static function fit(string $text, array $facets, string $permalink = '', int $maxGraphemes = self::MAX_GRAPHEMES, int $maxBytes = self::MAX_BYTES): array
@@ -390,6 +399,12 @@ PATTERN;
     /**
      * Where to cut a text so that what is kept has at most so many graphemes and bytes:
      * a byte offset that is between two graphemes and not inside a facet.
+     *
+     * @param string $text         The text to cut
+     * @param array  $facets       The facets of the text, as facets() gives them; the cut is never inside one
+     * @param int    $maxGraphemes The most graphemes to keep
+     * @param int    $maxBytes     The most bytes to keep
+     * @return int The byte offset to cut at; the text's length when all of it fits
      */
     private static function cutPoint(string $text, array $facets, int $maxGraphemes, int $maxBytes): int
     {
@@ -427,8 +442,8 @@ PATTERN;
     /**
      * An address as it is shown in a post: without its scheme, and not long.
      *
-     * @param  string $url
-     * @return string
+     * @param  string $url The address to shorten
+     * @return string The address without `http://` or `https://` and a trailing slash, cut to 31 graphemes and "…" when longer than 32
      */
     public static function shortUrl(string $url): string
     {
@@ -444,7 +459,7 @@ PATTERN;
      * Whether a word can be a hashtag: not only digits, and not too long.
      *
      * @param  mixed $tag The tag without "#"
-     * @return bool
+     * @return bool True when it is text that is not only digits and underscores and is within the length limits
      */
     public static function isTag($tag): bool
     {
@@ -456,7 +471,7 @@ PATTERN;
     }
 
     /**
-     * @param  mixed $uri
+     * @param  mixed $uri The value to test
      * @return bool Whether this is an http or https address
      */
     public static function isHttpUri($uri): bool
@@ -466,6 +481,9 @@ PATTERN;
 
     /**
      * An address found in text, without the punctuation of the sentence around it.
+     *
+     * @param string $url The address as found, with any punctuation that followed it
+     * @return string The address without trailing punctuation, and without a closing parenthesis that has no opening one in it
      */
     private static function withoutTrailingPunctuation(string $url): string
     {

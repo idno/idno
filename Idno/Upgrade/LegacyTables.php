@@ -69,10 +69,12 @@ final class LegacyTables
     private array $lastDropped = [];
 
     /**
-     * @param \Closure(): Connection       $connection
-     * @param \Closure(): SchemaCatalog    $catalog
-     * @param \Closure(): LegacyDataCopier $copier
-     * @param \Closure(): Dialect          $dialect
+     * Takes the boot configuration and lazy ways to get the services it asks of, so nothing is built until it is needed.
+     *
+     * @param \Closure(): Connection       $connection Gives the database connection.
+     * @param \Closure(): SchemaCatalog    $catalog    Gives the catalog of the tables that exist.
+     * @param \Closure(): LegacyDataCopier $copier     Gives the service that copied the 1.x data.
+     * @param \Closure(): Dialect          $dialect    Gives the SQL dialect of the database.
      */
     public function __construct(
         private readonly BootConfig $config,
@@ -99,7 +101,7 @@ final class LegacyTables
      * The legacy tables that exist, in the order of LegacyDataCopier::LEGACY_TABLES (`legacy_entities`,
      * ...), from the schema catalog: no statement beyond the catalog's one.
      *
-     * @return list<string>
+     * @return list<string> The table names (`legacy_...`); empty when the database is not SQL or none exists.
      */
     public function names(): array
     {
@@ -158,7 +160,7 @@ final class LegacyTables
      * A page of the rejects, oldest first: what identifies each row (its collection and 1.x uuid) and
      * why it was not carried, never its contents (they stay in the table).
      *
-     * @return list<array{n: int, collection: string, legacy_uuid: string, reason: string}>
+     * @return list<array{n: int, collection: string, legacy_uuid: string, reason: string}> The rows of the page, oldest first; empty when there is no rejects table.
      */
     public function rejects(int $limit = 100, int $offset = 0): array
     {
@@ -226,7 +228,7 @@ final class LegacyTables
      * The first references the upgrade left as they were, oldest first: the collection and record they are in, the field and the value, each safe to print
      * (control characters replaced, a bounded length).
      *
-     * @return list<array{collection: string, record_id: string, field: string, value: string}>
+     * @return list<array{collection: string, record_id: string, field: string, value: string}> The references, oldest first; empty when there is no table of them.
      */
     public function unresolved(int $limit = self::UNRESOLVED_LIMIT): array
     {
@@ -242,7 +244,7 @@ final class LegacyTables
      * (LegacyDataCopier::reappearedTables()): MySQL and MariaDB only; asked only when the catalog
      * lists a table of a 1.x name.
      *
-     * @return list<string>
+     * @return list<string> The names of the tables that are back; empty when none is or the question was not asked.
      */
     public function reappeared(): array
     {
@@ -297,7 +299,7 @@ final class LegacyTables
      * The tables the last drop() removed (each existed when it started), in the order dropped; also
      * after a drop() that failed part-way.
      *
-     * @return list<string>
+     * @return list<string> The table names; empty before any drop().
      */
     public function lastDropped(): array
     {
@@ -385,9 +387,9 @@ final class LegacyTables
      * The tables in an order foreign keys allow: each 1.x collection's `_metadata` and `_search`
      * tables (which reference the collection's table) before every other.
      *
-     * @param list<string> $names
+     * @param list<string> $names The table names to drop.
      *
-     * @return list<string>
+     * @return list<string> The same names, with the `_metadata` and `_search` tables first.
      */
     private static function dropOrder(array $names): array
     {
@@ -400,7 +402,9 @@ final class LegacyTables
      * `<table>.<constraint>` of each foreign key of another table into $table (MySQL and MariaDB,
      * from information_schema; [] elsewhere, or when it cannot be read).
      *
-     * @return list<string>
+     * @param string $table The table other tables may reference.
+     *
+     * @return list<string> The references, each `<table>.<constraint>`; empty when none or unknown.
      */
     private function referencesTo(string $table): array
     {
@@ -419,21 +423,25 @@ final class LegacyTables
         return array_map(static fn (array $row): string => $row[0] . '.' . $row[1], $rows);
     }
 
+    /** Whether the table of rows the upgrade rejected exists. */
     private function hasRejectsTable(): bool
     {
         return $this->available() && ($this->catalog)()->hasTable(self::REJECTS_TABLE);
     }
 
+    /** Whether the table of references the upgrade left unresolved exists. */
     private function hasUnresolvedTable(): bool
     {
         return $this->available() && ($this->catalog)()->hasTable(self::UNRESOLVED_TABLE);
     }
 
+    /** Returns the kind of database the site is configured for: `mysql`, `sqlite`, `mongo` or `other`. */
     private function family(): string
     {
         return ConnectionParameters::driverFamily($this->config->all());
     }
 
+    /** Quotes a table or column name for the database's dialect. */
     private function q(string $name): string
     {
         return ($this->dialect)()->quoteIdentifier($name);

@@ -37,6 +37,7 @@ final class UpgradeLock
     /** RELEASE_LOCK() calls at most, to free a lock a session took more than once. */
     private const MAX_RELEASES = 100;
 
+    /** Takes the database connection the lock is taken on. */
     public function __construct(private readonly Connection $connection)
     {
     }
@@ -123,6 +124,7 @@ final class UpgradeLock
         return self::PREFIX . substr(sha1((string) $this->connection->getDatabase()), 0, 16);
     }
 
+    /** Whether the connection is to a MySQL or MariaDB server, whose named locks are used instead of a lock file. */
     private function isMySql(): bool
     {
         return $this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform;

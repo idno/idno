@@ -26,7 +26,7 @@ interface MongoSource
     /**
      * The names of the database's collections (not its `system.` ones).
      *
-     * @return list<string>
+     * @return list<string> the collection names
      */
     public function collections(): array;
 
@@ -36,6 +36,8 @@ interface MongoSource
     public function count(string $collection): int;
 
     /**
+     * The collection's documents, in `_id` order, each with its id, the document (null when it could not be read, with the `reason`) and its Extended JSON.
+     *
      * @return iterable<array{id: string, document: ?array, reason: ?string, json: string}> ordered by _id
      */
     public function documents(string $collection): iterable;

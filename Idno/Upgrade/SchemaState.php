@@ -56,10 +56,12 @@ final class SchemaState
     private ?PublicMessage $refusal = null;
 
     /**
-     * @param \Closure(): Connection        $connection
-     * @param \Closure(): SchemaCatalog     $catalog
-     * @param \Closure(): SchemaMigrator    $migrator
-     * @param \Closure(): LegacyDataCopier  $copier
+     * Takes the boot configuration and lazy ways to get the services the status is worked out with.
+     *
+     * @param \Closure(): Connection        $connection Gives the database connection.
+     * @param \Closure(): SchemaCatalog     $catalog    Gives the catalog of the tables that exist.
+     * @param \Closure(): SchemaMigrator    $migrator   Gives the schema migrator, which says whether migrations are pending.
+     * @param \Closure(): LegacyDataCopier  $copier     Gives the service that reads a 1.x database.
      */
     public function __construct(
         private readonly BootConfig $config,
@@ -122,8 +124,10 @@ final class SchemaState
     /**
      * Steps 6 and 7 for these tables and this probe.
      *
-     * @param list<string>                                          $tables
-     * @param array{pending: bool, incomplete: bool, complete: bool} $probe
+     * @param string                                                $family   The kind of database: `mysql` or `sqlite`.
+     * @param list<string>                                          $tables   The names of the tables that exist.
+     * @param bool                                                  $migrated Whether the migrations table exists.
+     * @param array{pending: bool, incomplete: bool, complete: bool} $probe    What the migrator found: migrations pending, a 1.x upgrade begun but not finished, or finished.
      */
     private function decide(string $family, array $tables, bool $migrated, array $probe): SchemaStatus
     {

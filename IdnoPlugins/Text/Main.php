@@ -37,6 +37,8 @@ namespace IdnoPlugins\Text {
 
         /**
          * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         *
+         * @return string The name of the icon
          */
         function getAdminIcon()
         {

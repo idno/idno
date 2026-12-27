@@ -171,7 +171,7 @@ class ActivityHandler
      * @param array       $activity     The Follow activity
      * @param array       $actorData    The verified actor's document, read while verifying the signature
      * @param string|null $targetHandle Expected target user handle (from URL)
-     * @return array
+     * @return array The response to send: ['status' => HTTP status code, 'body' => response body]
      */
     private static function handleFollow(array $activity, array $actorData, ?string $targetHandle = null): array
     {
@@ -277,7 +277,7 @@ class ActivityHandler
      * Handle an incoming Undo activity.
      *
      * @param array $activity The Undo activity
-     * @return array
+     * @return array The response to send: ['status' => HTTP status code, 'body' => response body]
      */
     private static function handleUndo(array $activity): array
     {
@@ -311,7 +311,7 @@ class ActivityHandler
      *
      * @param string       $actorUri The actor who is unfollowing
      * @param array|string $object   The Follow activity being undone
-     * @return array
+     * @return array The response to send: ['status' => HTTP status code, 'body' => response body]
      */
     private static function handleUndoFollow(string $actorUri, $object): array
     {
@@ -343,7 +343,7 @@ class ActivityHandler
      * Handle an incoming Delete activity.
      *
      * @param array $activity The Delete activity
-     * @return array
+     * @return array The response to send: ['status' => HTTP status code, 'body' => response body]
      */
     private static function handleDelete(array $activity): array
     {
@@ -370,7 +370,7 @@ class ActivityHandler
      *
      * @param array $activity  The QuoteRequest activity
      * @param array $actorData The verified actor's document, read while verifying the signature
-     * @return array
+     * @return array The response to send: ['status' => HTTP status code, 'body' => response body]
      */
     private static function handleQuoteRequest(array $activity, array $actorData): array
     {
@@ -452,8 +452,8 @@ class ActivityHandler
      * A value another server sent, as it may appear in a log line: control characters replaced and the length bounded. A value that is
      * not text is named by its type.
      *
-     * @param mixed $value
-     * @return string
+     * @param mixed $value The value another server sent
+     * @return string The cleaned text, or the value's type in parentheses when it is not text
      */
     private static function forLog($value): string
     {
@@ -465,7 +465,8 @@ class ActivityHandler
      * {site}actor/{handle} (User::getActivityPubActorID()), at the site's address or one it had before, so any other address names no member.
      *
      * @param string $actorId ActivityPub actor ID (e.g., https://example.com/actor/username)
-     * @return User|false
+     * @param bool   $forUndo Also accept a closed or banned member (an Undo only removes a record)
+     * @return User|false The member the address names, or false when it names none or the member may not be followed
      */
     private static function resolveLocalUser(string $actorId, bool $forUndo = false)
     {

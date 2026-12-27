@@ -13,6 +13,9 @@ final class RegistrationAdmission
 
     public const EXPIRED = 'expired';
 
+    /**
+     * Holds the invitation when the address and code can be used, and the reason (`INVALID`, `EXPIRED`, `closed`, or empty when nothing is wrong).
+     */
     public function __construct(
         public readonly ?RegistrationInvitation $invitation,
         public readonly string $problem,

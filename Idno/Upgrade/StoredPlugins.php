@@ -28,7 +28,7 @@ final class StoredPlugins
      * @param array<int|string, mixed> $settings the settings document
      * @param array<int|string, mixed> $boot     the boot configuration (BootConfig::all())
      *
-     * @return array<int|string, mixed>
+     * @return array<int|string, mixed> the settings document with its `plugins` list set
      */
     public static function with(array $settings, array $boot, string $plugin): array
     {
@@ -52,8 +52,9 @@ final class StoredPlugins
     /**
      * Whether the plugin is on the list at a place the boot configuration's list does not overwrite, or on the boot list itself.
      *
-     * @param list<string>             $plugins
-     * @param array<int|string, mixed> $pinned
+     * @param list<string>             $plugins the stored list, numbered from 0
+     * @param array<int|string, mixed> $pinned  the boot configuration's `plugins` list, which overwrites the stored entries at its places
+     * @param string                   $plugin  the plugin's name
      */
     private static function runs(array $plugins, array $pinned, string $plugin): bool
     {
@@ -63,9 +64,9 @@ final class StoredPlugins
     /**
      * The plugins Config::init() gives a site whose settings hold no list: its `default_plugins` and then its `initial_plugins`, each once.
      *
-     * @param array<int|string, mixed> $boot
+     * @param array<int|string, mixed> $boot the boot configuration, which can add to the default and initial plugins
      *
-     * @return list<string>
+     * @return list<string> the plugin names, each once
      */
     private static function defaults(array $boot): array
     {

@@ -20,7 +20,7 @@ final class ReleaseVersion
      * The release a version file names, or null when the text is anything else. The values are checked against the two formats and nothing else is
      * kept, so a remote server cannot make the site show or store any other text. The file is read as plain text (no variable is interpolated).
      *
-     * @return array{version: string, build: ?string}|null
+     * @return array{version: string, build: ?string}|null The version, and the build (null when the file has none); null when the text is not a version file
      */
     public static function parse(string $body): ?array
     {
@@ -52,7 +52,7 @@ final class ReleaseVersion
      * order releases made on the same day and a final release after its beta); otherwise the version numbers do, a suffix such as `-beta1` counting as
      * older than the same number without one. Nothing to compare is not newer.
      *
-     * @param array{version: string, build: ?string} $latest
+     * @param array{version: string, build: ?string} $latest The release the version file names, as `parse()` returns it
      */
     public static function isNewer(string $installedVersion, string $installedBuild, array $latest): bool
     {
@@ -67,6 +67,7 @@ final class ReleaseVersion
         return version_compare($installedVersion, $latest['version'], '<');
     }
 
+    /** The value of a version file entry without its surrounding quotes, or null when it is not text or is empty. */
     private static function unquoted(mixed $value): ?string
     {
         if (!is_string($value)) {

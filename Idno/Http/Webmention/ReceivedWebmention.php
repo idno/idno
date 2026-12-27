@@ -11,6 +11,8 @@ namespace Idno\Http\Webmention;
 final class ReceivedWebmention
 {
     /**
+     * Takes the webmention's source and target addresses and what was fetched from the source.
+     *
      * @param array<mixed> $sourceResponse the fetched source, as `Webservice` answers (`response`, `content`, ...)
      * @param array<mixed> $sourceMf2      the source's microformats
      */

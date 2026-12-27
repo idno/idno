@@ -15,6 +15,8 @@ final class ResolvedRecord
     public const FILE = 'file';
 
     /**
+     * Holds the record id and its kind.
+     *
      * @param string $kind `ResolvedRecord::ENTITY` or `ResolvedRecord::FILE`
      */
     public function __construct(public readonly string $id, public readonly string $kind)

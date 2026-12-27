@@ -30,11 +30,17 @@ final class LegacyAnnotations implements Annotations
         return $entity instanceof Entity ? $entity : null;
     }
 
+    /**
+     * Whether the current viewer may read the post.
+     */
     public function canRead(Entity $entity): bool
     {
         return (bool) $entity->canRead();
     }
 
+    /**
+     * The member who owns the post, or null when it has no member owner.
+     */
     public function owner(Entity $entity): ?User
     {
         $owner = $entity->getOwner();
@@ -42,26 +48,41 @@ final class LegacyAnnotations implements Annotations
         return $owner instanceof User ? $owner : null;
     }
 
+    /**
+     * The post's own address.
+     */
     public function url(Entity $entity): string
     {
         return (string) $entity->getURL();
     }
 
+    /**
+     * The address the post is shown at.
+     */
     public function displayUrl(Entity $entity): string
     {
         return (string) $entity->getDisplayURL();
     }
 
+    /**
+     * The post's title, as text.
+     */
     public function title(Entity $entity): string
     {
         return (string) $entity->getTitle();
     }
 
+    /**
+     * The heading of the list of annotations on the post, in the site's language.
+     */
     public function listTitle(Entity $entity): string
     {
         return Idno::site()->language()->_('Annotations on: %s', [(string) $entity->getTitle()]);
     }
 
+    /**
+     * A short text describing the post.
+     */
     public function shortDescription(Entity $entity): string
     {
         return (string) $entity->getShortDescription();
@@ -91,6 +112,9 @@ final class LegacyAnnotations implements Annotations
         return reset($drawn);
     }
 
+    /**
+     * The subtype of the annotation at this permalink (`like`, `reply`, and so on), or null when it has none.
+     */
     public function subtype(Entity $entity, string $permalink): ?string
     {
         $subtype = $entity->getAnnotationSubtype($permalink);
@@ -111,11 +135,17 @@ final class LegacyAnnotations implements Annotations
         return $all;
     }
 
+    /**
+     * Whether the current viewer may edit the post.
+     */
     public function canEdit(Entity $entity): bool
     {
         return (bool) $entity->canEdit();
     }
 
+    /**
+     * Whether the current viewer may edit the annotation at this permalink.
+     */
     public function canEditAnnotation(Entity $entity, string $permalink): bool
     {
         return (bool) $entity->canEditAnnotation($permalink);
@@ -186,16 +216,25 @@ final class LegacyAnnotations implements Annotations
         }
     }
 
+    /**
+     * How many likes the post has.
+     */
     public function likeCount(Entity $post): int
     {
         return (int) $post->countAnnotations('like');
     }
 
+    /**
+     * The template type of the request: `default`, `json`, and so on.
+     */
     public function templateType(): string
     {
         return (string) Idno::site()->template()->getTemplateType();
     }
 
+    /**
+     * Removes the named variables from the template, so that none of them is printed in a JSON or other machine answer.
+     */
     public function forgetTemplateVariables(array $names): void
     {
         Idno::site()->template()->forgetVariables($names);

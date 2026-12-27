@@ -30,6 +30,9 @@ final class SetupToken
      * random value its browser already holds) and writes the marker, replacing one that is there: the
      * earlier token stops working. Returns the token.
      *
+     * @param string      $siteTitle The site's name, kept in the marker for the create-your-account step
+     * @param string|null $token     A token to use, 64 hex characters; null, or anything else, makes a new random one
+     * @return string The token (64 hex characters) the marker was made for
      * @throws InstallProblem (a \RuntimeException) when the marker cannot be written
      */
     public function issue(string $siteTitle = '', ?string $token = null): string
@@ -47,6 +50,8 @@ final class SetupToken
 
     /**
      * Whether a setup is unfinished: the marker file exists, so the site has no administrator yet.
+     *
+     * @return bool True while the marker file exists
      */
     public function pending(): bool
     {
@@ -55,6 +60,9 @@ final class SetupToken
 
     /**
      * Whether this is the token the marker was made for. Anything that is not 64 hex characters is not.
+     *
+     * @param mixed $token The token to check, such as the one in the cookie
+     * @return bool True when its SHA-256 is the one in the marker
      */
     public function matches(mixed $token): bool
     {
@@ -68,6 +76,8 @@ final class SetupToken
 
     /**
      * The site's name as the installer was given it, or ''.
+     *
+     * @return string The name kept in the marker; empty when there is none
      */
     public function title(): string
     {
@@ -82,8 +92,8 @@ final class SetupToken
      * what $work returns, or null, without running it, when the marker is gone.
      *
      * @template T
-     * @param \Closure(): T $work
-     * @return T|null
+     * @param \Closure(): T $work what to run while the lock is held
+     * @return T|null What $work returned; null when the marker is gone and $work was not run
      */
     public function exclusively(\Closure $work): mixed
     {
@@ -120,6 +130,9 @@ final class SetupToken
     /**
      * What a form of the browser holding this token carries as a hidden field, so that another site
      * cannot post the form for it.
+     *
+     * @param string $token The setup token held by the browser
+     * @return string The field's value, a SHA-256 hash derived from the token
      */
     public static function fieldFor(string $token): string
     {
@@ -127,7 +140,7 @@ final class SetupToken
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<string, mixed> what the marker file holds; empty when it is missing or is not JSON
      */
     private function read(): array
     {

@@ -31,6 +31,11 @@ final class FileMetadataConverter
     /** The file names another record already: nothing was written. */
     public const CLAIMED = 'claimed';
 
+    /**
+     * Builds the converter over the file store.
+     *
+     * @param FileStore $files the store whose files' metadata is read and marked
+     */
     public function __construct(private readonly FileStore $files)
     {
     }

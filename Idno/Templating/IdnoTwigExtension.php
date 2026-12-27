@@ -241,7 +241,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * Whether the class declares a public method whose name is exactly $name (PHP matches method names without regard to case, Twig looks the
      * exact name up first and that name can be a getter's shorthand). Anything else is Twig's to answer.
      *
-     * @param class-string $class
+     * @param class-string $class the class to look in
      */
     private static function isPublicMethodNamed(string $class, string $name): bool
     {
@@ -263,7 +263,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * what Twig's attribute access makes of it (a method by its shorthand name or in another letter case, `__call()`, a value that is not
      * an object, a template object, a missing method: null, or an error when `strict_variables` is on).
      *
-     * @param array<int|string, mixed> $arguments
+     * @param array<int|string, mixed> $arguments the arguments the template passed to the method
      */
     public function callMethod(mixed $object, string $name, array $arguments, Environment $environment, \Twig\Source $source, bool $ignoreStrictCheck, int $line): mixed
     {
@@ -289,7 +289,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * all work. Without the `intl` extension, and in English, the result is what `date` would write. Keep `date` for values a
      * machine reads (a `datetime` attribute, a feed).
      *
-     * @param \DateTimeInterface|string|int|null $date
+     * @param \DateTimeInterface|string|int|null $date the moment to show: a timestamp, a date string, a date object, or null for now
      * @param \DateTimeZone|string|false|null $timezone as for Twig's `date`
      */
     public function localDate(Environment $environment, mixed $date, string $format, mixed $timezone = null): string
@@ -328,7 +328,7 @@ final class IdnoTwigExtension extends AbstractExtension
     /**
      * The site's icons, as the page head links them.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> the icon addresses, grouped by where they apply (the site's defaults, the page's own)
      */
     public function siteIcons(): array
     {
@@ -373,7 +373,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * What the admin's about and diagnostics pages and the plugin requirement labels say of the software: `idno` (the version),
      * `build` and `php` (the running PHP's version). `{{ system_info().php }}` prints the PHP version.
      *
-     * @return array{idno: mixed, build: mixed, php: string}
+     * @return array{idno: mixed, build: mixed, php: string} the Idno version, its build and the PHP version, by those keys
      */
     public static function systemInfo(): array
     {
@@ -404,7 +404,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The content types the site offers (notes, articles, photos, and whatever plugins add), as the objects that registered them:
      * `{% for type in content_types() %}`.
      *
-     * @return list<object>
+     * @return list<object> the registered content types, in registration order
      */
     public function contentTypes(): array
     {
@@ -533,7 +533,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * Only the page shell calls this. It hands on the user that icon lookups left on the site's template object, when the
      * template that asks is that object (see `TemplateHelpers::siteTemplateUser()`): `{% set user = leaked_user() %}`.
      *
-     * @param array<string, mixed> $context
+     * @param array<string, mixed> $context the calling template's variables, as Twig has them
      */
     public function leakedUser(array $context): ?object
     {
@@ -546,7 +546,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The page's assets of one type (as `Page::getAssets()` gives them), keyed by address, for the shell to link:
      * `{% for url in page_assets('javascript') %}`.
      *
-     * @return array<string, string>
+     * @return array<string, string> the asset addresses of that type, each keyed by address
      */
     public function pageAssets(string $type): array
     {
@@ -631,7 +631,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The page links under a list of `$count` items, `$per_page` to a page (the site's default when null), as markup:
      * `{{ pagination(total) }}`. Only `control-id` and `source-url` of `$vars` are used; the rest are the pagination's own.
      *
-     * @param array<string, mixed> $vars
+     * @param array<string, mixed> $vars the pagination's settings: `control-id` and `source-url` are read, the rest are passed on as they are
      */
     public function pagination(int $count, ?int $per_page = null, array $vars = []): Markup
     {
@@ -642,7 +642,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The syndication services offered for a content type, by name: `{% for service in syndication_services('note') %}`.
      * Each is a network the member can send a post to as well as publishing it here.
      *
-     * @return list<string>
+     * @return list<string> the names of the services (an empty list when none is offered)
      */
     public function syndicationServices(string $contentType): array
     {
@@ -661,8 +661,8 @@ final class IdnoTwigExtension extends AbstractExtension
     /**
      * The kinds of thing a share form offers, after plugins have had their say through the `share/types` event: pass the list, print what comes back.
      *
-     * @param array<string, string> $types
-     * @return array<string, string>
+     * @param array<string, string> $types the share types offered before plugins change them, by name and label
+     * @return array<string, string> the share types after the `share/types` listeners have run, by name and label
      */
     public function shareTypes(array $types): array
     {
@@ -696,7 +696,7 @@ final class IdnoTwigExtension extends AbstractExtension
     /**
      * The access groups a member owns, by the member's record id, for the audience picker of a form: `{% for group in access_groups_of(me.getID()) %}`.
      *
-     * @return list<object>
+     * @return list<object> the access groups the member owns (an empty list when they own none)
      */
     public function accessGroupsOf(string $ownerId): array
     {
@@ -753,7 +753,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * address (or addresses) of the post being replied to, so a bare name can be read as a person on that site.
      * Its input is escaped first, unless it is already sanitized HTML or markup.
      *
-     * @param string|array<int|string, mixed>|null $in_reply_to
+     * @param string|array<int|string, mixed>|null $in_reply_to the address or addresses of the post being replied to; null when it is not a reply
      */
     public function parseUsers(mixed $html, string|array|null $in_reply_to = null): string
     {
@@ -808,7 +808,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The accounts of a syndication service, each `['username' => ..., 'name' => ...]` and whatever else the service registered; none for a service with no account.
      * `{% for account in syndication_accounts('mastodon') %}`.
      *
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>> the accounts, each with at least `username` and `name`
      */
     public function syndicationAccounts(string $service): array
     {
@@ -829,7 +829,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * as `fix_url` fixes it, which is never a `javascript:` or `data:` address; `display` is plain text and is escaped like any string.
      * `{% set link = profile_link(address) %}<a href="{{ link.url }}" rel="me">{{ link.display }}</a>`.
      *
-     * @return array{url: string, icon: string, class: string, display: string, site: string}
+     * @return array{url: string, icon: string, class: string, display: string, site: string} how to draw the link: its address, icon name, CSS class, text to show and the website's name
      */
     public function profileLink(mixed $url): array
     {
@@ -842,7 +842,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The players and pictures a post's text links to (see EmbedFinder): a list of `['kind', 'id']`.
      * `{% for embed in embeds(post.body) %}`.
      *
-     * @return list<array{kind: string, id: string}>
+     * @return list<array{kind: string, id: string}> each player or picture found, by its kind and its id on that service
      */
     public static function embeds(mixed $text): array
     {
@@ -951,7 +951,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * and why its output is not escaped again. Throws a `RuntimeError` when the calling template was not drawn through the template system.
      *
      * @param array<string, mixed> $context the template's variables, as Twig has them
-     * @param array<string, mixed> $vars
+     * @param array<string, mixed> $vars the variables to add to (or replace in) the ones the calling template has, for the included template
      */
     public function includeTemplate(Environment $environment, array $context, string $name, array $vars = []): Markup
     {
@@ -964,8 +964,8 @@ final class IdnoTwigExtension extends AbstractExtension
      * The variables of a template as its object has them: the context holds Twig's globals (`app`, ...) and its own bookkeeping
      * (`_parent`, `loop`, ...) and the engine's, and none of those is a variable of the template.
      *
-     * @param array<string, mixed> $context
-     * @return array<string, mixed>
+     * @param array<string, mixed> $context the template's variables as Twig has them, with the bookkeeping and the globals
+     * @return array<string, mixed> only the variables of the template itself
      */
     private static function variablesOf(Environment $environment, array $context): array
     {
@@ -985,8 +985,8 @@ final class IdnoTwigExtension extends AbstractExtension
     /**
      * What the page shell needs, computed from the variables of the template that asks: `{% set shell = shell_variables() %}`.
      *
-     * @param array<string, mixed> $context
-     * @return array<string, mixed>
+     * @param array<string, mixed> $context the calling template's variables, as Twig has them
+     * @return array<string, mixed> the variables the shell template uses, by name
      */
     public function shellVariables(Environment $environment, array $context): array
     {
@@ -997,7 +997,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * Draws what plugins and themes registered for `$name`: `{{ slot('shell/form-data') }}`. An empty string when nothing is registered.
      * Throws a `RuntimeError` when the calling template was not drawn through the template system.
      *
-     * @param array<string, mixed> $context
+     * @param array<string, mixed> $context the calling template's variables, as Twig has them
      */
     public function slot(array $context, string $name): Markup
     {
@@ -1008,7 +1008,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The site's translation of `$text`, with each `%s` filled in from `$subs` in order: `{{ t('Heading %s', [2]) }}`.
      * It is an ordinary string, so Twig escapes it.
      *
-     * @param array<int, mixed> $subs
+     * @param array<int, mixed> $subs the values for the `%s` in the text, in order
      */
     public function translate(string $text, array $subs = []): string
     {
@@ -1019,7 +1019,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The form of a counted phrase for a count, in the page's language: `{{ t_plural('%d comment', '%d comments', total) }}`.
      * `$subs` is the count alone when it is empty.
      *
-     * @param array<int, mixed> $subs
+     * @param array<int, mixed> $subs the values for the specifiers in the chosen form, in order; the count alone when empty
      */
     public function translatePlural(string $singular, string $plural, int|float|string|null $count, array $subs = []): string
     {
@@ -1054,7 +1054,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The translation of a string that holds markup: the text is trusted, so only what is put into it is escaped.
      * `{{ t_html('Posted by <a href="%s">%s</a>', [profile_url, name]) }}`.
      *
-     * @param array<int, mixed> $subs
+     * @param array<int, mixed> $subs the values for the `%s` in the text, in order; each is escaped unless it is `Markup`
      */
     public function translateHtml(string $text, array $subs = []): Markup
     {
@@ -1126,7 +1126,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The parts of the page's address (`parse_url()` of the site's configured address, with the request URI as `path`), empty without a request.
      * `{{ current_url_parts().host }}`.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> the parts as `parse_url()` names them, with `path` the request URI (an empty array without a request)
      */
     public function currentUrlParts(): array
     {
@@ -1163,8 +1163,8 @@ final class IdnoTwigExtension extends AbstractExtension
      * and confirmation text; the helper percent-encodes the url's characters that end an attribute). `$options` takes `class`, `confirm`,
      * `confirm-text`, `title` and `method`.
      *
-     * @param array<string, mixed> $data
-     * @param array<string, mixed> $options
+     * @param array<string, mixed> $data the form fields the link submits, by name
+     * @param array<string, mixed> $options how the link looks and behaves: `class`, `confirm`, `confirm-text`, `title` and `method`
      */
     public function actionLink(string $url, string|\Stringable $label, array $data = [], array $options = []): Markup
     {
@@ -1190,8 +1190,8 @@ final class IdnoTwigExtension extends AbstractExtension
      * being drawn are its own snapshot, so it goes on as it was; nothing happens when the file was drawn from another Twig template (the
      * object is then the copy that `idno_include()` made). `{% do forget_variables(['name', 'value']) %}`.
      *
-     * @param array<string, mixed> $context
-     * @param list<string>         $names
+     * @param array<string, mixed> $context the calling template's variables, as Twig has them
+     * @param list<string>         $names   the names of the variables to remove from the template object
      */
     public function forgetVariables(array $context, array $names): void
     {
@@ -1236,7 +1236,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * A mail's HTML template says what the shell should know about the mail: `subject`, `preheader` and `reason` (all plain text).
      * It prints nothing: `{{ mail_describe({subject: t('Welcome'), preheader: '', reason: ''}) }}`.
      *
-     * @param array<string, mixed> $about
+     * @param array<string, mixed> $about what the shell should know: `subject`, `preheader` and `reason`, as plain text
      */
     public static function mailDescribe(array $about): string
     {
@@ -1258,7 +1258,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * scheme), else `site_url()`. A mail is read long after the request that made it and by someone else, so its links never take their scheme from that request.
      * `<a href="{{ mail_url('account/settings/') }}">`.
      *
-     * @param array<string, mixed> $context
+     * @param array<string, mixed> $context the calling template's variables, as Twig has them; `mail_address` is read from it
      */
     public function mailUrl(array $context, string $path = ''): string
     {
@@ -1298,7 +1298,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * A sentence with a `%s` for each value, the values in bold: the sentence and the values are escaped here.
      * `{{ mail_emphasise(t_format('%s commented on %s'), [name, title]) }}`.
      *
-     * @param array<array-key, mixed> $values
+     * @param array<array-key, mixed> $values the values that fill the `%s` places, in order
      */
     public static function mailEmphasise(mixed $format, mixed $values): Markup
     {
@@ -1309,7 +1309,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The same sentence for a plain-text mail: the values as they are, each on one line.
      * `{{ mail_sentence(t_format('%s commented on %s'), [name, title]) }}`.
      *
-     * @param array<array-key, mixed> $values
+     * @param array<array-key, mixed> $values the values that fill the `%s` places, in order
      */
     public static function mailSentence(mixed $format, mixed $values): string
     {
@@ -1344,7 +1344,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * A post's stored tags as a list of texts, whatever the value holds (`Idno\Core\Tags::texts()`): the tag row draws them escaped.
      * `{% for tag in post.tags|tag_texts %}`.
      *
-     * @return list<string>
+     * @return list<string> one text for each tag (an empty list when the value holds none)
      */
     public static function tagTexts(mixed $value): array
     {
@@ -1391,7 +1391,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * The time zones for a select: identifier => label (`(GMT+01:00) Europe, London`), in the order PHP lists them, as of now.
      * `{% for id, label in timezone_options() %}<option value="{{ id }}">{{ label }}</option>{% endfor %}`.
      *
-     * @return array<string, string>
+     * @return array<string, string> the label of each time zone, by its identifier
      */
     public function timezoneOptions(): array
     {
@@ -1403,7 +1403,7 @@ final class IdnoTwigExtension extends AbstractExtension
      * logged-in member's own zone in words (empty when it is the same; null for a visitor who is not logged in).
      * `{{ timezone_info('Europe/London').gmt }}`.
      *
-     * @return array{offset: int, gmt: string, diff: ?string}
+     * @return array{offset: int, gmt: string, diff: ?string} the zone's offset in seconds, the offset as text and how far it is from the member's own zone
      */
     public function timezoneInfo(string $zone): array
     {
@@ -1554,18 +1554,27 @@ final class IdnoTwigExtension extends AbstractExtension
         return '';
     }
 
+    /**
+     * A value as markup for the page: `Markup` is kept as it is and anything else is escaped.
+     */
     private static function markup(string|\Stringable $value): string
     {
         return $value instanceof Markup ? (string) $value : htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
 
+    /**
+     * A value as text: null is the empty string.
+     */
     private static function text(mixed $value): string
     {
         return $value === null ? '' : (string) $value;
     }
 
     /**
-     * @param array<string, mixed> $context
+     * The template object a template was drawn on, which `idno_include()` and `slot()` need.
+     *
+     * @param array<string, mixed> $context the calling template's variables, as Twig has them
+     * @throws RuntimeError when the template was not drawn through the template system
      */
     private static function templateContext(array $context): PhpTemplateContext
     {

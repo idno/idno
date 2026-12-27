@@ -21,7 +21,7 @@ final class ObjectStorageChoice
     /**
      * The `s3://` upload path the boot configuration holds, in the form it is written in, or null when the files are in a folder.
      *
-     * @param array<string, mixed> $boot
+     * @param array<string, mixed> $boot The boot configuration, from which `uploadpath` is read
      */
     public static function bootPath(array $boot): ?string
     {
@@ -55,7 +55,9 @@ final class ObjectStorageChoice
     /**
      * Whether the store can be used, by the settings the boot configuration holds (three requests to the service).
      *
-     * @param array<string, mixed> $boot
+     * @param string               $path The `s3://` upload path to check
+     * @param array<string, mixed> $boot The boot configuration, which holds the `aws_*` settings the check uses
+     * @param S3Client|null        $s3   A client to use instead of one built from the settings
      */
     public static function check(string $path, array $boot, ?S3Client $s3 = null): FilesCheck
     {

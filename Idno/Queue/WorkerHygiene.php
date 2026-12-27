@@ -30,6 +30,12 @@ use Symfony\Component\Messenger\Stamp\ReceivedStamp;
  */
 final class WorkerHygiene implements MiddlewareInterface, EventSubscriberInterface
 {
+    /**
+     * @param Connection $connection the site's database connection, checked around each message and closed when lost
+     * @param UserContext $users who is logged on while an event runs; cleared after each message
+     * @param EntityCache $entities the entity cache, emptied after each message
+     * @param LoggerInterface $logger where a lost connection and a failed message are logged
+     */
     public function __construct(
         private readonly Connection $connection,
         private readonly UserContext $users,
@@ -97,6 +103,9 @@ final class WorkerHygiene implements MiddlewareInterface, EventSubscriberInterfa
         }
     }
 
+    /**
+     * The exception as one short log line: its class and message, control characters replaced, cut to 200 bytes.
+     */
     private static function describe(\Throwable $e): string
     {
         return substr(preg_replace('/[\x00-\x1f\x7f]+/', ' ', $e::class . ': ' . $e->getMessage()) ?? '', 0, 200);

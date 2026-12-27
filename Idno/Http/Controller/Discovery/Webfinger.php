@@ -14,6 +14,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class Webfinger
 {
+    /**
+     * Builds the endpoint with the member directory and the renderer of the 404 page.
+     */
     public function __construct(
         private readonly WebfingerDirectory $directory,
         private readonly PageRenderer $renderer,

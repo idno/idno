@@ -18,6 +18,11 @@ interface SiteSettings
     public function get(string $key, mixed $default = null): mixed;
 
     /**
+     * Changes a setting in memory; call save() to write it to the database.
+     *
+     * @param string $key The name of the setting
+     * @param mixed $value The new value
+     *
      * @throws \LogicException when the setting is pinned by the boot configuration
      */
     public function set(string $key, mixed $value): void;

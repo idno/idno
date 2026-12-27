@@ -21,6 +21,11 @@ use Symfony\Component\HttpKernel\KernelEvents;
  */
 final class PluginRouteGate
 {
+    /**
+     * Builds the listener around the check that says whether a plugin is enabled.
+     *
+     * @param PluginGate $gate answers whether a plugin, by name, is switched on and running
+     */
     public function __construct(private readonly PluginGate $gate)
     {
     }

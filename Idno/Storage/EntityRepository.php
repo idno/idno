@@ -61,6 +61,9 @@ use Psr\Log\NullLogger;
  */
 final class EntityRepository
 {
+    /**
+     * Keeps the record store, the access context of the current request and the logger for records that cannot be hydrated.
+     */
     public function __construct(
         private readonly RecordStore $store,
         private readonly AccessContext $access,
@@ -72,7 +75,7 @@ final class EntityRepository
     /**
      * Needs the legacy application (it hydrates legacy entities; see the class docblock).
      *
-     * @return list<Entity>
+     * @return list<Entity> The entities that match the query and that the viewer may see, in the store's order; empty when none do
      */
     public function find(EntityQuery $query): array
     {
@@ -130,7 +133,7 @@ final class EntityRepository
      * object is not an Entity. Needs the legacy application: legacy entity constructors call
      * Idno::site(), so without it every record fails here (an \Error, logged) and null is returned.
      *
-     * @param array<string, mixed> $record
+     * @param array<string, mixed> $record The stored record, as the record store returns it; its `entity_subtype` names the class
      */
     public function hydrate(array $record): ?Entity
     {
@@ -180,7 +183,7 @@ final class EntityRepository
      * criteria: a top-level condition of the caller's on a field replaces the repository's
      * conditions on that field.
      *
-     * @param list<string> $readGroups
+     * @param list<string> $readGroups The access values to read (as the query names them); empty to use those the current user may read
      */
     private function criteria(EntityQuery $query, array $readGroups, bool $applyAccess): Criteria
     {
@@ -224,6 +227,9 @@ final class EntityRepository
         return new Criteria(new AllOf([...$kept, ...$none, ...$callers, ...$closed]));
     }
 
+    /**
+     * The field a criterion compares, or null when the criterion has no single field (a group of criteria).
+     */
     private static function fieldOf(Criterion $criterion): ?string
     {
         return property_exists($criterion, 'field') ? $criterion->field : null;
@@ -232,9 +238,9 @@ final class EntityRepository
     /**
      * The `entity_subtype` condition, exactly as getObjects() builds it.
      *
-     * @param list<string> $types
+     * @param list<string> $types The entity classes wanted; a name starting with `!` excludes that class
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The legacy query array: an `entity_subtype` condition, or an empty array when no types are given
      */
     private static function typeParameters(array $types): array
     {

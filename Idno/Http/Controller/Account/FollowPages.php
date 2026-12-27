@@ -33,6 +33,9 @@ final class FollowPages
     /** The longest address a message repeats. */
     private const SHOWN = 200;
 
+    /**
+     * Takes what the follow pages draw with and store through: the renderer, the follow service, member settings, session messages and translation.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Follows $follows,
@@ -122,7 +125,14 @@ final class FollowPages
         return $this->escaped($text, $subs);
     }
 
-    /** @param array<int, string> $subs */
+    /**
+     * Translates a text and escapes it for markup.
+     *
+     * @param string $text The English text to translate
+     * @param array<int, string> $subs The values that replace the `%s` places in the text, in order
+     *
+     * @return string The translated text with its HTML special characters escaped
+     */
     private function escaped(#[TranslatedText] string $text, array $subs = []): string
     {
         return htmlentities($this->translation->translate($text, $subs), ENT_QUOTES, 'UTF-8');

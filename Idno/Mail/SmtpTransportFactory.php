@@ -29,6 +29,8 @@ final class SmtpTransportFactory extends AbstractTransportFactory
     public const TIMEOUT_SECONDS = 30.0;
 
     /**
+     * Sets the time limit of the connections it makes.
+     *
      * @param float $timeout seconds for the connection and for each read; tests give a short one
      */
     public function __construct(
@@ -68,6 +70,7 @@ final class SmtpTransportFactory extends AbstractTransportFactory
         return $transport;
     }
 
+    /** Returns the DSN schemes this factory makes transports for. */
     protected function getSupportedSchemes(): array
     {
         return ['smtp', 'smtps'];

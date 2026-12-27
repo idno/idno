@@ -75,6 +75,7 @@ final class SqliteDialect implements Dialect
         }
     }
 
+    /** Quotes a table or column name with double quotes, doubling any it holds. */
     public function quoteIdentifier(string $name): string
     {
         return '"' . str_replace('"', '""', $name) . '"';
@@ -169,6 +170,7 @@ final class SqliteDialect implements Dialect
         ];
     }
 
+    /** Reads the existing index of an indexed field, or null when there is none; SQLite does not report a prefix length, so `length` is always null. */
     public function indexedFieldIndex(Connection $connection, string $table, string $field): ?array
     {
         $unique = $connection->fetchOne('select "unique" from pragma_index_list(?) where name = ?', [$table, self::indexName($table, $field)]);
@@ -240,6 +242,7 @@ final class SqliteDialect implements Dialect
         return ['(' . implode(' or ', array_fill(0, count($words), 'instr(lower(' . $column . '), lower(?)) > 0')) . ')', $words, false];
     }
 
+    /** Returns the `limit ... offset ...` clause for a page of rows. */
     public function limit(int $limit, int $offset): string
     {
         return 'limit ' . $limit . ' offset ' . $offset;

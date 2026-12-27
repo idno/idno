@@ -10,6 +10,9 @@
 
 namespace Idno\Entities {
 
+    /**
+     * A stand-in for an object on another site, kept so the site can refer to it; it is never saved.
+     */
     #[\Idno\Storage\Attribute\AsEntity('remote_object')]
     class RemoteObject extends \Idno\Entities\BaseObject implements \JsonSerializable
     {

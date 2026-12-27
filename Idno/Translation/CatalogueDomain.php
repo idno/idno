@@ -34,7 +34,7 @@ final class CatalogueDomain
     /**
      * The locales that have a catalogue file for this domain, sorted.
      *
-     * @return list<string>
+     * @return list<string> The locale codes, such as `sw_KE`; empty when the domain has no catalogue
      */
     public function locales(): array
     {

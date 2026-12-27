@@ -79,7 +79,9 @@ final class ImportMongoCommand extends Command
     private array $secrets = [];
 
     /**
-     * @param string $projectDir the project's root, which a relative SQLite target is resolved against
+     * @param BootConfig      $bootConfig The boot configuration, read for the MongoDB source, the upload path and the file host when no option gives them
+     * @param string          $projectDir the project's root, which a relative SQLite target is resolved against
+     * @param LoggerInterface $logger     Where failures are logged, with the passwords replaced
      */
     public function __construct(
         private readonly BootConfig $bootConfig,
@@ -100,7 +102,14 @@ final class ImportMongoCommand extends Command
         $this->addOption('source-db', null, InputOption::VALUE_REQUIRED, 'The MongoDB database (default: the site\'s dbname)');
     }
 
-    /** Works out the target, source and upload directory, runs the import and prints the summary, or says on stderr why nothing was done. */
+    /**
+     * Works out the target, source and upload directory, runs the import and prints the summary, or says on stderr why nothing was done.
+     *
+     * @param InputInterface  $input  The command's options and whether it can ask for the target's password
+     * @param OutputInterface $output Where the progress and the summary are written (errors go to its error output when it has one)
+     *
+     * @return int Command::SUCCESS when the import finished, Command::FAILURE when it could not start or stopped
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $errors = $output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output;
@@ -238,6 +247,12 @@ final class ImportMongoCommand extends Command
      * the exception's class. The exception's message is not printed: the driver quotes the whole URI
      * in some of them, password included, so the detail goes to the log only, with every form of the
      * passwords replaced.
+     *
+     * @param \Throwable        $e        The failure the driver raised
+     * @param MongoImporter|null $importer The importer that was running, or null when it was not yet built (tells whether the target was written to)
+     * @param OutputInterface   $errors   Where the fixed line is written
+     *
+     * @return int Always Command::FAILURE
      */
     private function sourceFailed(\Throwable $e, ?MongoImporter $importer, OutputInterface $errors): int
     {
@@ -251,6 +266,9 @@ final class ImportMongoCommand extends Command
     /**
      * After a failure: what to do with the target. Once the run has written to it, it is incomplete,
      * and a site pointed at it would finish its schema from the upgrade page and open on partial data.
+     *
+     * @param MongoImporter|null $importer The importer that was running, or null when it was not yet built (then nothing was written)
+     * @param OutputInterface   $errors   Where the advice is written
      */
     private function incomplete(?MongoImporter $importer, OutputInterface $errors): void
     {
@@ -262,8 +280,11 @@ final class ImportMongoCommand extends Command
     }
 
     /**
-     * @param array{collections: array<string, array{source: int, imported: int, rejected: int}>, files: array{source: int, copied: int, skipped: int, bytes: int}, notImported: list<string>, references: array{rewritten: int, filesMarked: int, filesMissing: int, filesClaimed: int, unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>}} $result
-     * @param array{database: string, dbname: string, dbhost: ?string, dbport: ?int, dbuser: ?string, dbpass: ?string} $target
+     * @param array{collections: array<string, array{source: int, imported: int, rejected: int}>, files: array{source: int, copied: int, skipped: int, bytes: int}, notImported: list<string>, references: array{rewritten: int, filesMarked: int, filesMissing: int, filesClaimed: int, unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>}} $result What the import did: counts for each collection, the files and the references
+     * @param array{database: string, dbname: string, dbhost: ?string, dbport: ?int, dbuser: ?string, dbpass: ?string} $target The new database's settings
+     * @param string          $uploadPath The upload directory the files were copied into, printed as the `uploadpath` setting
+     * @param string|null     $fileHost   The --file-host option, printed as `file_path_host` when given; null when it was not
+     * @param OutputInterface $output     Where the summary and the settings to copy are written
      */
     private function printSummary(array $result, array $target, string $uploadPath, ?string $fileHost, OutputInterface $output): void
     {
@@ -324,7 +345,8 @@ final class ImportMongoCommand extends Command
      * The references that named no record and were left as they were: the count and the first of them, each safe to print (control characters replaced, a bounded
      * length). The whole list is the table idno_upgrade_unresolved.
      *
-     * @param array{unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>} $references
+     * @param array{unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>} $references The count of unresolved references and the first of them
+     * @param OutputInterface $output Where the lines are written
      */
     private function printUnresolved(array $references, OutputInterface $output): void
     {
@@ -344,7 +366,9 @@ final class ImportMongoCommand extends Command
     /**
      * The target URL as legacy database settings, or why it cannot be a target.
      *
-     * @return array{database: string, dbname: string, dbhost: ?string, dbport: ?int, dbuser: ?string, dbpass: ?string}|string
+     * @param string $url The --target value: a mysql, mariadb or sqlite URL
+     *
+     * @return array{database: string, dbname: string, dbhost: ?string, dbport: ?int, dbuser: ?string, dbpass: ?string}|string The settings, or a sentence saying why the URL cannot be a target
      */
     private static function targetSettings(string $url): array|string
     {
@@ -385,8 +409,11 @@ final class ImportMongoCommand extends Command
     /**
      * The files' directory under the upload path (see the class comment).
      *
+     * @param string|null                  $fileHost The --file-host option, or null when it was not given
      * @param array<string, mixed>         $config   the boot configuration
      * @param array<array-key, mixed>|null $imported the imported configuration
+     *
+     * @return string The directory name to use: the first of the option, the configured and imported file_path_host, and the configured and imported URL's host
      */
     private function fileDirectory(?string $fileHost, array $config, ?array $imported): string
     {
@@ -410,6 +437,13 @@ final class ImportMongoCommand extends Command
         throw new \RuntimeException('Neither the site\'s configuration nor the imported one says which directory its files are in (file_path_host, or the host of url): give it with --file-host. No file was written.');
     }
 
+    /**
+     * The host of a URL with "www." removed, as Config names a site's file directory.
+     *
+     * @param mixed $url The imported site's `url` setting; anything but a string gives null
+     *
+     * @return string|null The host, or null when $url is not a string or has no host
+     */
     private static function urlHost(mixed $url): ?string
     {
         $host = is_string($url) ? parse_url($url, PHP_URL_HOST) : null;
@@ -418,6 +452,9 @@ final class ImportMongoCommand extends Command
         return is_string($host) && $host !== '' ? str_replace('www.', '', $host) : null;
     }
 
+    /**
+     * Whether a name is safe to use as a single directory name: letters, digits, dots, underscores and hyphens, up to 255 characters, and not `.` or `..`.
+     */
     private static function isDirectoryName(string $name): bool
     {
         return preg_match('/^[A-Za-z0-9._-]{1,255}\z/', $name) === 1 && $name !== '.' && $name !== '..';
@@ -431,7 +468,9 @@ final class ImportMongoCommand extends Command
      * before a `/`; a second reading, to the last `@`, covers a password that holds a raw `@`. A
      * password is what follows the first `:` of the user-info.
      *
-     * @return list<string>
+     * @param string $uri The MongoDB connection URI
+     *
+     * @return list<string> Each distinct password found, as written and percent-decoded; empty when the URI has none
      */
     public static function uriPasswords(string $uri): array
     {
@@ -451,11 +490,23 @@ final class ImportMongoCommand extends Command
         return $passwords;
     }
 
+    /**
+     * A scalar value as text.
+     *
+     * @param mixed $value A value read from the imported configuration
+     *
+     * @return string|null The value as a string, or null when it is not a scalar or is empty
+     */
     private static function text(mixed $value): ?string
     {
         return is_scalar($value) && (string) $value !== '' ? (string) $value : null;
     }
 
+    /**
+     * Remembers a secret, and its URL-encoded forms, so that later output can have them replaced.
+     *
+     * @param string|null $secret The secret to remember; null or empty is ignored
+     */
     private function keepSecret(?string $secret): void
     {
         if ($secret === null || $secret === '') {
@@ -468,6 +519,10 @@ final class ImportMongoCommand extends Command
 
     /**
      * Text with every form of the passwords replaced.
+     *
+     * @param string $text The text to be logged or printed
+     *
+     * @return string The text with each known password replaced by asterisks
      */
     private function redact(string $text): string
     {

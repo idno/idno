@@ -19,6 +19,9 @@ final class SchemaGate
 
     private ?SchemaStatus $status = null;
 
+    /**
+     * Keeps the source of the database's status; nothing is queried until the status is asked for.
+     */
     public function __construct(private readonly SchemaState $state)
     {
     }

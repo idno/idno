@@ -13,6 +13,14 @@ use Idno\Portability\FeedShell;
  */
 final class LegacyFeedShell implements FeedShell
 {
+    /**
+     * Draws the export's outer document, with no items in it.
+     *
+     * @param string $title the feed's title
+     * @param string $description the feed's description
+     * @param string $baseUrl the site's address
+     * @param bool $wxr whether to draw the WordPress export document and not plain RSS
+     */
     public function render(string $title, string $description, string $baseUrl, bool $wxr): string
     {
         $theme = new DefaultTemplate();

@@ -63,8 +63,9 @@ namespace Idno\Entities {
          * Only a valid address that resolves to a public IP address is fetched. One that resolves to a private or reserved
          * address is refused and logged.
          *
-         * @param  string $url
-         * @return bool True when the page was fetched and carried Open Graph tags, false when the address was refused, empty or had no tags
+         * @param  string $url The address of the page to fetch
+         * @return bool True when the page was fetched and what it held was kept in `data`; false when the address was refused or
+         *              invalid, or the page came back empty
          */
         public function unfurl($url)
         {

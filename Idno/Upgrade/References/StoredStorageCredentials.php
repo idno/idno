@@ -22,6 +22,9 @@ final class StoredStorageCredentials
     /** The prefix of the settings of a Cloudcube service (any name starting with it, in any letter case, is a credential or an address of one). */
     private const CLOUDCUBE_PREFIX = 'cloudcube_';
 
+    /**
+     * @param Connection $db The new site's database connection, where the settings are stored
+     */
     public function __construct(private readonly Connection $db)
     {
     }
@@ -73,6 +76,11 @@ final class StoredStorageCredentials
         return ['rows' => count($stored), 'values' => $values];
     }
 
+    /**
+     * Whether a setting name is a storage credential: one of NAMES, or any name that starts with `cloudcube_` in any letter case.
+     *
+     * @param string $name The setting's name
+     */
     private static function isCredential(string $name): bool
     {
         return in_array($name, self::NAMES, true) || stripos($name, self::CLOUDCUBE_PREFIX) === 0;

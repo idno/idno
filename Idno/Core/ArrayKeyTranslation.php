@@ -17,8 +17,8 @@ namespace Idno\Core {
         /**
          * The translation of $key, or null when `getStrings()` has none for it.
          *
-         * @param  string $key
-         * @return string|null
+         * @param  string $key The English text to look up
+         * @return string|null The translated text, or null when `getStrings()` has none for the key
          */
         public function getString($key)
         {

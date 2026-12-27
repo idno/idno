@@ -51,6 +51,9 @@ final class AbandonedMessages
 
     private const MAX_IDS = 100;
 
+    /**
+     * Takes the database connection that holds the queue's messages table.
+     */
     public function __construct(private readonly Connection $connection)
     {
     }
@@ -72,7 +75,7 @@ final class AbandonedMessages
     /**
      * The ids of the oldest abandoned messages, at most 100.
      *
-     * @return list<string>
+     * @return list<string> The message ids, oldest first, as text; empty when none is abandoned
      *
      * @throws \InvalidArgumentException when $olderThanSeconds is below MINIMUM_AGE_SECONDS
      */
@@ -101,6 +104,11 @@ final class AbandonedMessages
         );
     }
 
+    /**
+     * The moment before which a message must have been taken to count as abandoned.
+     *
+     * @throws \InvalidArgumentException when $olderThanSeconds is below MINIMUM_AGE_SECONDS
+     */
     private function cutoff(int $olderThanSeconds): \DateTimeImmutable
     {
         if ($olderThanSeconds < self::MINIMUM_AGE_SECONDS) {

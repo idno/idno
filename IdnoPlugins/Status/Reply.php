@@ -14,6 +14,8 @@ namespace IdnoPlugins\Status {
 
         /**
          * Marks the feed item as a reply, with the address it replies to.
+         *
+         * @return array{type: string, 'in-reply-to': mixed} The feed metadata: the type `reply` and the address the post replies to
          */
         function getMetadataForFeed()
         {

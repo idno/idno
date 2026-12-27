@@ -22,6 +22,9 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class ViewController
 {
+    /**
+     * Builds the controller with what draws the page, finds members and portfolios, translates, and reads the site's settings.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,

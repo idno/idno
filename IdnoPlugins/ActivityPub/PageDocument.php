@@ -60,6 +60,9 @@ class PageDocument
         return self::error(406);
     }
 
+    /**
+     * The answer for a page that has no document to give: the status and a small error document.
+     */
     private static function error(int $status): array
     {
         $messages = [

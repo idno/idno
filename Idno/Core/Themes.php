@@ -40,8 +40,8 @@ namespace Idno\Core {
          * look's old name and for a retired theme, otherwise the name unchanged (including the name of a theme that is
          * merely missing).
          *
-         * @param  string $configured
-         * @return string
+         * @param  string $configured The theme name as saved in the `theme` setting
+         * @return string The theme folder to load, or '' for the built-in look
          */
         public static function resolve(string $configured): string
         {
@@ -104,8 +104,6 @@ namespace Idno\Core {
          * user is an admin on a web request, so visitors never write the configuration and
          * see no message. It runs after the user is authenticated (Idno::__construct), which
          * is after init(): the session user is not known when this class is built.
-         *
-         * @return void
          */
         public function announceRetiredTheme()
         {
@@ -135,7 +133,7 @@ namespace Idno\Core {
          * (It used to be tested by whether a multi-tenant host constant, defined from the Host
          * header, existed.)
          *
-         * @return bool
+         * @return bool True when the request has a non-empty Host header; false on the console.
          */
         private function requestHasHostHeader()
         {

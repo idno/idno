@@ -10,11 +10,14 @@
 
 namespace Idno\Stats {
 
+    /** A statistics collector that records nothing. */
     class DummyStatisticsCollector extends StatisticsCollector
     {
 
         /**
          * Does nothing.
+         *
+         * @param string $stat The metric that would be decremented; ignored
          *
          * @return bool Always true
          */
@@ -26,6 +29,9 @@ namespace Idno\Stats {
         /**
          * Does nothing.
          *
+         * @param string $stat  The metric that would be set; ignored
+         * @param float  $value The value that would be set; ignored
+         *
          * @return bool Always true
          */
         public function gauge($stat, $value)
@@ -35,6 +41,8 @@ namespace Idno\Stats {
 
         /**
          * Does nothing.
+         *
+         * @param string $stat The metric that would be incremented; ignored
          *
          * @return bool Always true
          */
@@ -46,6 +54,9 @@ namespace Idno\Stats {
         /**
          * Does nothing.
          *
+         * @param string $stat  The metric that would be recorded in; ignored
+         * @param float  $value The value that would be counted; ignored
+         *
          * @return bool Always true
          */
         public function set($stat, $value)
@@ -55,6 +66,9 @@ namespace Idno\Stats {
 
         /**
          * Does nothing.
+         *
+         * @param string $stat The metric that would be recorded; ignored
+         * @param float  $time The elapsed time in milliseconds; ignored
          *
          * @return bool Always true
          */

@@ -12,6 +12,9 @@ namespace Idno\Http\Controller\File;
  */
 final class FileLookup
 {
+    /**
+     * Takes the outcome and, when the viewer may have the file, the file to serve.
+     */
     public function __construct(public readonly FileOutcome $outcome, public readonly ?ServedFile $file = null)
     {
     }

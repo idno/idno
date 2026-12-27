@@ -17,6 +17,8 @@ namespace IdnoPlugins\Media {
 
         /**
          * The icon shown for this type in the new post picker (a Lucide icon name).
+         *
+         * @return string The name of the icon
          */
         function getIconName()
         {
@@ -25,6 +27,8 @@ namespace IdnoPlugins\Media {
 
         /**
          * The heading of the form: "Upload audio" for a new post, "Edit audio details" for one that is stored.
+         *
+         * @return string The heading, in the site's language
          */
         function formTitle(\Idno\Common\Entity $entity)
         {

@@ -14,6 +14,9 @@
 
 namespace Idno\Core {
 
+    /**
+     * A file on disk to upload in a web service call, with the name and content type to send.
+     */
     class WebserviceFile
     {
 
@@ -37,7 +40,7 @@ namespace Idno\Core {
          * The file in the form curl's multipart option takes: a CURLFile where the class exists,
          * otherwise the old `@path;filename=...;type=...` string.
          *
-         * @return \CURLFile|string
+         * @return \CURLFile|string A CURLFile for the file, or the old `@` string where CURLFile does not exist
          */
         function getCurlParameters()
         {
@@ -53,7 +56,8 @@ namespace Idno\Core {
          * The file as a part of a multipart body, for the HTTP client. An empty name or type
          * is left for the library to work out from the path.
          *
-         * @return \Symfony\Component\Mime\Part\DataPart
+         * @return \Symfony\Component\Mime\Part\DataPart The file as a body part
+         *
          * @throws \InvalidArgumentException when the file cannot be read
          */
         function getDataPart(): \Symfony\Component\Mime\Part\DataPart
@@ -65,7 +69,8 @@ namespace Idno\Core {
          * Converts an "@" formatted file string (`@/path/file.jpg;filename=a.jpg;type=image/jpeg`)
          * into a WebserviceFile.
          *
-         * @param  string $fileuploadstring
+         * @param  string $fileuploadstring The `@` string: the path after the "@", then optional `filename=` and `type=`
+         *                                parts, separated by semicolons
          * @return WebserviceFile|false False when the string does not start with "@", or names no
          *                              file, or the file does not exist.
          */

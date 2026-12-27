@@ -35,11 +35,16 @@ final class RecordSync
         'atmosphere_record_gone',
     ];
 
+    /**
+     * Keeps the source that works out what a post is written as and the service that writes posts.
+     */
     public function __construct(private readonly PostSource $source, private readonly PostSync $posts)
     {
     }
 
     /**
+     * Whether the entity holds the address of a record written for it.
+     *
      * @return bool Whether a record has been written for this entity
      */
     public static function hasRecord(mixed $entity): bool
@@ -141,7 +146,7 @@ final class RecordSync
      * The posts of this site that an entity's record would point at and that have no record yet: until they have one the entity's record cannot be
      * written. (A reference given whole, or an address that names no post here, is not one of them.)
      *
-     * @return list<Entity>
+     * @return list<Entity> The target posts that have no record yet; empty when the entity is not written as a record or all its targets have one
      */
     public function unwrittenTargets(Entity $entity): array
     {
@@ -227,6 +232,9 @@ final class RecordSync
         return Tid::isValid($rkey) ? $rkey : null;
     }
 
+    /**
+     * Clears the fields that tie the entity to its record.
+     */
     private function forget(Entity $entity): void
     {
         foreach (self::FIELDS as $field) {

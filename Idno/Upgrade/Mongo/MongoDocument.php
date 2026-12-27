@@ -23,9 +23,11 @@ final class MongoDocument
     private const ESCAPES = ['%25' => '%', '%24' => '$', '%2E' => '.'];
 
     /**
-     * @param array<array-key, mixed> $document
+     * Undoes the backend's escaping of `.`, `$` and `%` in every key of the document, at every depth.
      *
-     * @return array<array-key, mixed>
+     * @param array<array-key, mixed> $document the stored document, with escaped keys
+     *
+     * @return array<array-key, mixed> the same document with its keys as the site always saw them
      *
      * @throws \UnexpectedValueException when two keys of one object become the same key (the second
      *                                   would overwrite the first: such a document is not imported)
@@ -59,9 +61,9 @@ final class MongoDocument
      * `metadata` over them, `filename` reduced to its base name. An old driver's file, with
      * its fields (`mime_type`, `filename`) at the top level and no `metadata`, keeps them.
      *
-     * @param array<array-key, mixed> $file
+     * @param array<array-key, mixed> $file the `fs.files` document of the GridFS file, its values already plain
      *
-     * @return array<array-key, mixed>
+     * @return array<array-key, mixed> the file's metadata
      *
      * @throws \UnexpectedValueException when two keys become one (see unescapeKeys())
      */
@@ -88,6 +90,9 @@ final class MongoDocument
         return $metadata;
     }
 
+    /**
+     * One key with its `%25`, `%24` and `%2E` sequences replaced by `%`, `$` and `.`.
+     */
     private static function unescape(string $key): string
     {
         if (!str_contains($key, '%')) {

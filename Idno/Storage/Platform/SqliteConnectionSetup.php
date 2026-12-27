@@ -26,9 +26,15 @@ use Doctrine\DBAL\Driver\Middleware\AbstractDriverMiddleware;
  */
 final class SqliteConnectionSetup implements Middleware
 {
+    /**
+     * Wraps the driver so that every new connection is checked to be pdo_sqlite's and set up for SqliteDialect.
+     */
     public function wrap(Driver $driver): Driver
     {
         return new class ($driver) extends AbstractDriverMiddleware {
+            /**
+             * Opens the connection, refuses one that is not pdo_sqlite's, and applies the SQLite setup to it.
+             */
             public function connect(#[\SensitiveParameter] array $params): DriverConnection
             {
                 $connection = parent::connect($params);

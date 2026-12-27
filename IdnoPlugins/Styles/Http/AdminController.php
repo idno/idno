@@ -24,6 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class AdminController
 {
+    /** Takes the page renderer, the site's stylesheet, the translation, the site's addresses and the session messages. */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Stylesheet $stylesheet,
@@ -44,6 +45,7 @@ final class AdminController
         return $page->request()->isMethod('POST') ? $this->save($page) : $this->form($page);
     }
 
+    /** Draws the CSS editor with the stylesheet as it is now. */
     private function form(PageContext $page): Response
     {
         $css = $this->stylesheet->css();
@@ -56,6 +58,7 @@ final class AdminController
         ]);
     }
 
+    /** Stores the CSS that was typed, or the uploaded file's text when a file was received, after cleaning it, then goes back to the editor. */
     private function save(PageContext $page): Response
     {
         $css = $page->text('css');

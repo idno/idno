@@ -20,16 +20,25 @@ use Ramsey\Uuid\Uuid;
  */
 final class LegacyRecordDefaults implements RecordDefaults
 {
+    /**
+     * A new random UUID for a record's `_id`.
+     */
     public function generateId(): string
     {
         return Uuid::uuid4()->toString();
     }
 
+    /**
+     * The site's address with its trailing slash, as the legacy configuration gives it.
+     */
     public function siteUrl(): string
     {
         return (string) $this->site()->config()->getURL();
     }
 
+    /**
+     * The uuid of the site's entity, or null when the site has none.
+     */
     public function currentSiteId(): ?string
     {
         $details = $this->site()->site_details();
@@ -37,6 +46,9 @@ final class LegacyRecordDefaults implements RecordDefaults
         return empty($details) ? null : $details->uuid();
     }
 
+    /**
+     * The booted legacy application; throws when it has not booted.
+     */
     private function site(): Idno
     {
         $site = Idno::site();

@@ -31,6 +31,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class PickController
 {
+    /**
+     * Builds the controller with what draws the page, finds the member and their portfolios, translates and says, and gives the site's addresses.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,
@@ -66,6 +69,13 @@ final class PickController
         return $page->request()->isMethod('POST') ? $this->save($page, $member, $post) : $this->form($page, $member, $post);
     }
 
+    /**
+     * Draws the picker: the member's portfolios, which of them hold the post, and a field for a new one.
+     *
+     * @param PageContext        $page   The request's page
+     * @param \Idno\Entities\User $member The signed-in member, who owns the post
+     * @param Entity             $post   The post to put in or take out of portfolios
+     */
     private function form(PageContext $page, \Idno\Entities\User $member, Entity $post): Response
     {
         $title = $this->translation->translate('Add to portfolio');
@@ -89,6 +99,14 @@ final class PickController
         ]);
     }
 
+    /**
+     * Puts the post into the portfolios that were ticked and takes it out of the others, makes a new draft portfolio when a name was typed, says what
+     * happened, and sends the member back.
+     *
+     * @param PageContext        $page   The request's page
+     * @param \Idno\Entities\User $member The signed-in member, who owns the post
+     * @param Entity             $post   The post being sorted into portfolios
+     */
     private function save(PageContext $page, \Idno\Entities\User $member, Entity $post): Response
     {
         $postId = (string) $post->getID();

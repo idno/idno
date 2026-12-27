@@ -26,8 +26,12 @@ final class TemplateRenderer
     private readonly \stdClass $deprecated;
 
     /**
-     * @param \Closure|null $logger gives the logger (a closure: the logger needs the legacy application, which is not built when the
-     *                              renderer is), for the deprecation of a `modern` file
+     * @param TemplateLocator     $locator Finds the template file for a name and type in the cascade
+     * @param SlotRegistry        $slots   The registrations (prepends, replacements, extensions, content) that draw() applies
+     * @param PhpTemplateEngine   $php     Renders `.tpl.php` files
+     * @param TemplateEngine|null $twig    Renders Twig files; null when there is no Twig engine (finding a Twig file then throws)
+     * @param \Closure|null       $logger  gives the logger (a closure: the logger needs the legacy application, which is not built when the
+     *                                     renderer is), for the deprecation of a `modern` file
      */
     public function __construct(
         private readonly TemplateLocator $locator,
@@ -44,6 +48,10 @@ final class TemplateRenderer
 
     /**
      * The same renderer reading the registrations of another registry (a template object's own).
+     *
+     * @param SlotRegistry $slots The registry the copy reads its registrations from
+     *
+     * @return static A copy of this renderer that uses $slots
      */
     public function withSlots(SlotRegistry $slots): static
     {
@@ -60,13 +68,17 @@ final class TemplateRenderer
      * the type, the replacement (unless $replacements is false) and the extensions; then the template itself unless
      * a replacement was drawn; then the pre-rendered content. Each of those is drawn without contributions of its own.
      *
-     * @param array<string, mixed>|\Closure $vars              the variables, or a closure that gives them
-     * @param string|\Closure               $type              the template type, or a closure that gives it
-     * @param bool|\Closure                 $fallbackToDefault false looks in the type alone, or a closure that says so
-     *
      * A closure is called each time a file is drawn (the variables, the type and the fallback of a template object
      * can change while it draws: an extension may set a variable, a prepend may change the type), and the type that
      * decides which `*` and type registrations are drawn is read once, after the prepends.
+     *
+     * @param string                        $name              The template's name, such as `entity/Note`
+     * @param array<string, mixed>|\Closure $vars              the variables, or a closure that gives them
+     * @param string|\Closure               $type              the template type, or a closure that gives it
+     * @param PhpTemplateContext            $context           What a `.tpl.php` or Twig template can reach while it draws
+     * @param bool                          $contributions     True to apply what is registered for the name (prepends, replacement, extensions, content); false to draw the template alone
+     * @param bool|\Closure                 $fallbackToDefault false looks in the type alone, or a closure that says so
+     * @param bool                          $replacements      False to ignore the replacement registered for the name (the extensions still apply)
      *
      * @return string|null null when nothing was found and nothing drawn (without contributions: a template that
      *                     is found and prints nothing is the empty string; with them the empty string is null too)
@@ -122,9 +134,14 @@ final class TemplateRenderer
      * extensions, then the pre-rendered content; never the template itself or a replacement. A name nothing is registered
      * for is the empty string.
      *
-     * @param array<string, mixed>|\Closure $vars
-     * @param string|\Closure               $type
-     * @param bool|\Closure                 $fallbackToDefault
+     * @param array<string, mixed>|\Closure $vars              the template variables, or a closure that returns them
+     * @param string|\Closure               $type              the template type, or a closure that returns it
+     * @param PhpTemplateContext            $context           What a `.tpl.php` or Twig template can reach while it draws
+     * @param string                        $name              The template's name whose registrations are drawn
+     * @param bool|\Closure                 $fallbackToDefault whether a missing template is looked for in the default type, or a closure that
+     *                                                         returns it
+     *
+     * @return string The prepends, extensions and pre-rendered content, concatenated; the empty string when nothing is registered
      */
     public function drawSlot(string $name, mixed $vars, string|\Closure $type, PhpTemplateContext $context, bool|\Closure $fallbackToDefault = true): string
     {
@@ -149,7 +166,13 @@ final class TemplateRenderer
     /**
      * One template, by name, with no contributions.
      *
-     * @param array<string, mixed> $vars
+     * @param string                        $name              The template's name
+     * @param array<string, mixed>|\Closure $vars              The variables, or a closure that gives them
+     * @param string|\Closure               $type              The template type, or a closure that gives it
+     * @param PhpTemplateContext            $context           What the template can reach while it draws
+     * @param bool|\Closure                 $fallbackToDefault Whether a missing template is looked for in the default type, or a closure that says so
+     *
+     * @return string|null The drawn template; null when the name is not a valid template name or no file was found
      */
     private function drawFile(string $name, mixed $vars, string|\Closure $type, PhpTemplateContext $context, bool|\Closure $fallbackToDefault): ?string
     {
@@ -185,7 +208,10 @@ final class TemplateRenderer
      * `extendTemplate($name, $t, false, 'modern')`) applies those INSTEAD of the `default` ones, as a page drew `*` and `modern`
      * or `*` and `default`, never both, before `modern` was folded into the web page.
      *
-     * @return list<string>
+     * @param string $name The template's name
+     * @param mixed  $type The template type being drawn (read as text)
+     *
+     * @return list<string> The types to apply: `*` and then the type, or `*` and `modern` when `modern` registrations replace the `default` ones
      */
     private function slotTypes(string $name, mixed $type): array
     {
@@ -200,6 +226,8 @@ final class TemplateRenderer
     /**
      * A `modern` template directory (a third-party plugin's, written for the Twenty26 theme) still wins on web pages for one
      * release. The first such file a process draws logs one line naming it: a request is a process, so it is one line a request.
+     *
+     * @param LocatedTemplate $located The template file that was found in the `modern` directory
      */
     private function logModernDeprecation(LocatedTemplate $located): void
     {
@@ -209,12 +237,20 @@ final class TemplateRenderer
 
     /**
      * A registration for the `modern` type was applied to a web page (once a process).
+     *
+     * @param string $name The name of the template the registration is for
      */
     private function logModernRegistration(string $name): void
     {
         $this->logDeprecation('registration', 'Deprecated: the template `' . preg_replace('/[[:cntrl:]]+/', ' ', $name) . '` has an extension or replacement registered for the `modern` template type. The `modern` template type is retired and its registrations are applied to web pages for this release only: register for the default type.');
     }
 
+    /**
+     * Logs a deprecation warning, once a process for each kind; a failure to log is ignored.
+     *
+     * @param string $kind Which deprecation: `directory` or `registration`
+     * @param string $line The warning to log
+     */
     private function logDeprecation(string $kind, string $line): void
     {
         if ($this->deprecated->$kind || $this->logger === null) {
@@ -228,6 +264,9 @@ final class TemplateRenderer
         }
     }
 
+    /**
+     * The value, or what it returns when it is a closure (a value that is only worked out when it is needed).
+     */
     private function value(mixed $value): mixed
     {
         return $value instanceof \Closure ? $value() : $value;

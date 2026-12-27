@@ -14,6 +14,10 @@ use Idno\Core\Config;
  */
 final class LegacySiteSettings implements SiteSettings
 {
+    /**
+     * @param Config $config The legacy configuration object that holds the settings
+     * @param BootConfig $bootConfig The boot configuration, which says which settings are pinned
+     */
     public function __construct(
         private readonly Config $config,
         private readonly BootConfig $bootConfig,

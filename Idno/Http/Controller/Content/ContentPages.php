@@ -35,6 +35,9 @@ final class ContentPages
     /** The longest redirect address the share page sends, encoded: a proxy refuses a header much longer than this. */
     private const SHARE_LOCATION_BYTES = 4000;
 
+    /**
+     * Builds the pages with what they draw, edit, delete, say and share through.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly ContentEditing $editing,
@@ -50,6 +53,10 @@ final class ContentPages
 
     /**
      * The content type's form: for a new post, or for the stored post the id names.
+     *
+     * @param  PageContext $page The request's page
+     * @param  string|null $id   The id of the post to edit, or null for a new post
+     * @return Response The form, the not-found page when the address names no post of this type the member may read, or the refusal when they may not edit it
      */
     public function form(PageContext $page, ?string $id): Response
     {
@@ -68,6 +75,10 @@ final class ContentPages
     /**
      * What a POST of the form does: the post is read from the form and saved, and the member is sent to it (a draft: to their drafts; a form that names
      * where to go next: there, if it is on this site); a form that cannot be saved is drawn again at 400.
+     *
+     * @param  PageContext $page The request's page
+     * @param  string|null $id   The id of the post being edited, or null for a new post
+     * @return Response A redirect to where the member goes next, or the form again at 400
      */
     public function save(PageContext $page, ?string $id): Response
     {
@@ -95,6 +106,10 @@ final class ContentPages
     /**
      * What a POST of a post's delete address does: only who may delete the post deletes it (`PostDeletion`), only a post of the content type the address is
      * for, and the member is sent back where they came from, unless that was the post itself.
+     *
+     * @param  PageContext $page The request's page
+     * @param  string      $id   The id of the post to delete
+     * @return Response A redirect, or the page that refuses the delete or says there is no such post
      */
     public function delete(PageContext $page, string $id): Response
     {
@@ -115,6 +130,10 @@ final class ContentPages
     /**
      * The form of any post, at `/edit/<id>`, drawn by the post itself: a post that is not there, or that the member may not read, sends them home (the
      * address does not tell which posts exist); one they may not edit sends them to the post.
+     *
+     * @param  PageContext $page The request's page
+     * @param  string      $id   The id of the post to edit
+     * @return Response The edit form of the post, or a redirect
      */
     public function editAny(PageContext $page, string $id): Response
     {
@@ -136,6 +155,10 @@ final class ContentPages
      * What a POST of `/delete/<id>` does: any kind of post, deleted by the one rule of every delete (`PostDeletion`: an account only by an administrator's
      * session, never one's own or the last administrator's; any other post only by who may edit it); a post that is not there is answered as one the member
      * may not read is.
+     *
+     * @param  PageContext $page The request's page
+     * @param  string      $id   The id of the post to delete
+     * @return Response A redirect, or the page that refuses the delete
      */
     public function deleteAny(PageContext $page, string $id): Response
     {
@@ -152,6 +175,11 @@ final class ContentPages
      * What a POST of `/attachment/<post>/<file>` does: a file is taken off a post only by a member who may edit THAT post, and only when the file is one of that
      * post's own attachments (the two ids in the address are never trusted apart); the post is saved only if something was removed; the member goes back
      * where they came from.
+     *
+     * @param  PageContext $page The request's page
+     * @param  string      $id   The id of the post the file is attached to
+     * @param  string      $file The id of the attached file to take off
+     * @return Response A redirect back, or the page that says the post is gone or refuses the member
      */
     public function deleteAttachment(PageContext $page, string $id, string $file): Response
     {
@@ -173,6 +201,10 @@ final class ContentPages
 
     /**
      * Deletes a post the requester may delete, says so, and sends them on (`afterDelete()`).
+     *
+     * @param  PageContext $page The request's page
+     * @param  Entity      $post The post to delete
+     * @return Response A redirect to where the member goes after a delete
      */
     private function remove(PageContext $page, Entity $post): Response
     {
@@ -194,6 +226,9 @@ final class ContentPages
      * `status` `ok`, `off`, `unavailable` or `busy` (a 429, try again in a moment). A request with nothing to look up, and any request that is not a script's
      * GET (a HEAD, a page opened in the browser), is answered with nothing and asks no one; a position that is no latitude and longitude is a 400. Never
      * cached by anyone but the site.
+     *
+     * @param  PageContext $page The request's page
+     * @return Response The JSON answer, an empty answer, or a 400 for a bad position
      */
     public function geocode(PageContext $page): Response
     {
@@ -235,6 +270,9 @@ final class ContentPages
      * ever goes to an address the content type gave, its query is built from text, and the whole address is at most `SHARE_LOCATION_BYTES` encoded (the words
      * and then the reply targets are shortened to fit; a shared address that alone cannot fit is refused with the page's note). A HEAD makes no fetch: where the
      * `share_type` names a content type it answers the redirect a GET would; where only the fetch of the shared page would decide the kind, it answers the note form's.
+     *
+     * @param  PageContext $page The request's page
+     * @return Response A redirect to the form of the kind of post chosen, or the share page when there is none or the address is too long
      */
     public function share(PageContext $page): Response
     {
@@ -317,8 +355,8 @@ final class ContentPages
      * The addresses another page says it was also published at, for the form to carry: only http and https ones, at most `SHARE_TARGETS`, each at most
      * `SHARE_TARGET_BYTES` (the page is another server's: it can list any number of any length, and they go into the redirect's address).
      *
-     * @param list<string> $targets
-     * @return list<string>
+     * @param  list<string> $targets the addresses the page lists
+     * @return list<string> the ones that are kept
      */
     private static function sharedTargets(array $targets): array
     {
@@ -337,6 +375,10 @@ final class ContentPages
 
     /**
      * At most `$bytes` bytes of the text, cut on a character boundary.
+     *
+     * @param  string $text  The text to shorten
+     * @param  int    $bytes The most bytes to keep
+     * @return string The text, or its first bytes when it is longer
      */
     private static function cut(string $text, int $bytes): string
     {
@@ -346,8 +388,10 @@ final class ContentPages
     /**
      * The @-names to start a reply with: the account of a Twitter address among the shared ones, and the names the shared words mention, less the member's own.
      *
-     * @param list<string> $targets
-     * @return list<string>
+     * @param  string       $url     The shared address
+     * @param  list<string> $targets the shared addresses
+     * @param  string       $title   The shared words, searched for @-names
+     * @return list<string> the names, each once
      */
     private function namesToAnswer(string $url, array $targets, string $title): array
     {
@@ -371,7 +415,13 @@ final class ContentPages
         return array_values(array_unique(array_diff($names, $mine)));
     }
 
-    /** @param array<string, mixed> $data */
+    /**
+     * A JSON answer that browsers are told not to sniff.
+     *
+     * @param  array<string, mixed> $data   the body of the response, printed as JSON
+     * @param  int                  $status The HTTP status
+     * @return JsonResponse The answer
+     */
     private function json(array $data, int $status): JsonResponse
     {
         $response = new JsonResponse($data, $status);
@@ -383,6 +433,11 @@ final class ContentPages
     /**
      * The post an edit address names, or a new one when it names none; the answer that ends the page when the address names no post of the type the
      * member may read (the missing page), or a stored post the member may not edit (refused).
+     *
+     * @param  PageContext $page The request's page
+     * @param  string      $type The content type the address is for
+     * @param  string|null $id   The id of the stored post, or null for a new one
+     * @return Entity|Response The post, or the answer that ends the page
      */
     private function postFor(PageContext $page, string $type, ?string $id): Entity|Response
     {
@@ -400,6 +455,14 @@ final class ContentPages
         return $post;
     }
 
+    /**
+     * Draws the content type's form for a post, with the title the type gives it.
+     *
+     * @param  PageContext $page   The request's page
+     * @param  string      $type   The content type the form is for
+     * @param  Entity      $post   The post the form shows, new or stored
+     * @param  int         $status The HTTP status of the answer; 400 when a form that could not be saved is drawn again
+     */
     private function drawForm(PageContext $page, string $type, Entity $post, int $status = 200): Response
     {
         $page->setOwner($this->editing->owner($post));
@@ -415,7 +478,10 @@ final class ContentPages
      * Where a member goes after a delete: back to the page they came from (on this site), unless that page was the post itself (its address, its edit
      * address, its delete address), which is gone; then their drafts for a draft, else the home page.
      *
-     * @param list<string> $own the post's own addresses
+     * @param  PageContext  $page  The request's page
+     * @param  list<string> $own   the post's own addresses
+     * @param  bool         $draft True when the deleted post was a draft
+     * @return string The address to redirect to; an empty string for the home page
      */
     private function afterDelete(PageContext $page, array $own, bool $draft): string
     {

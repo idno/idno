@@ -28,6 +28,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[AsController]
 final class AnnotationController
 {
+    /**
+     * Keeps the renderer, the annotation service, the site's addresses and the translation that the pages use.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Annotations $annotations,
@@ -151,6 +154,9 @@ final class AnnotationController
         return $this->renderer->redirect($page, $this->annotations->url($entity) . '/annotations/' . $id, 301);
     }
 
+    /**
+     * Draws one annotation of a post, found by its id (also when the post had another address when it was made).
+     */
     private function one(PageContext $page, Entity $entity, string $id): Response
     {
         // the address the post has now first; an annotation made while the post had another address is found by its own id
@@ -167,6 +173,9 @@ final class AnnotationController
         ]);
     }
 
+    /**
+     * Draws all the annotations of a post: the likes as one group on the built-in look, every other annotation by itself, and as plain items for an RSS list.
+     */
     private function list(PageContext $page, Entity $entity): Response
     {
         $type = $this->annotations->templateType();
@@ -203,6 +212,9 @@ final class AnnotationController
         return $this->renderer->page($page, $vars);
     }
 
+    /**
+     * The post the request's first argument names, or null when there is none or the viewer may not read it.
+     */
     private function readableEntityOf(PageContext $page): ?Entity
     {
         $key = (string) ($page->arguments()[0] ?? '');

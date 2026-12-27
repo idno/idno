@@ -55,6 +55,8 @@ final class FilesMoveCommand extends Command
     private const OTHER_FOLDERS = 10;
 
     /**
+     * Takes the site's file store, configuration, log, boot configuration and the environment the target's settings are read from.
+     *
      * @param \Closure(): FilesystemOperator $source the store the site is set up with
      * @param \Closure(): Config             $config the site's configuration, for the folder of its files (`getFileBaseDirName()`)
      * @param \Closure(): LoggerInterface    $logger the site's log: one line says how the run ended
@@ -219,6 +221,9 @@ final class FilesMoveCommand extends Command
         return null;
     }
 
+    /**
+     * Prints what the run found, copied, removed and failed, the objects that need a look, and the errors on the error stream.
+     */
     private function summary(OutputInterface $output, OutputInterface $error, FilesMoveResult $result, string $folder, bool $dryRun, bool $delete): void
     {
         $this->line($output, 'Looked at ' . $result->objects . ' objects (' . self::size($result->bytesSeen) . '): ' . $result->pairs . ' files (bytes and metadata), ' . $result->orphanFiles . ' bytes with no metadata, ' . $result->orphanData . ' metadata with no bytes, ' . $result->others . ' objects that are not stored files.');
@@ -261,6 +266,9 @@ final class FilesMoveCommand extends Command
         }
     }
 
+    /**
+     * Prints a heading and the names of the objects of one kind that the result recorded (a limited number), if there are any.
+     */
     private function names(OutputInterface $output, FilesMoveResult $result, string $kind, string $heading): void
     {
         $names = $result->names($kind);
@@ -274,6 +282,9 @@ final class FilesMoveCommand extends Command
         $output->writeln('  (the first ' . FilesMoveResult::MOST_NAMES . ' are named)', OutputInterface::OUTPUT_PLAIN);
     }
 
+    /**
+     * Prints the numbered steps for switching the site to the new store, which differ when the run removed the old files.
+     */
     private function nextSteps(OutputInterface $output, FilesMoveTarget $target, string $folder, bool $deleted): void
     {
         $this->line($output, '');
@@ -302,6 +313,8 @@ final class FilesMoveCommand extends Command
     }
 
     /**
+     * Lists the other folders in the upload directory, so the person can see where files might be.
+     *
      * @return list<string> the other folders of the upload directory (at most one more than OTHER_FOLDERS, so the caller can say there are more)
      */
     private function otherFolders(FilesystemOperator $store, string $folder): array
@@ -325,6 +338,9 @@ final class FilesMoveCommand extends Command
         return $names;
     }
 
+    /**
+     * Writes one line to the site's log saying how the run ended: as a warning when the result is not ok, otherwise as information.
+     */
     private function log(FilesMoveResult $result, bool $dryRun): void
     {
         try {
@@ -335,11 +351,17 @@ final class FilesMoveCommand extends Command
         }
     }
 
+    /**
+     * Writes one plain line to the output, without formatting tags being interpreted.
+     */
     private function line(OutputInterface $output, string $text): void
     {
         $output->writeln($text, OutputInterface::OUTPUT_PLAIN);
     }
 
+    /**
+     * Turns a number of bytes into text in the largest unit it fills, such as `1.5 MB`.
+     */
     private static function size(int $bytes): string
     {
         foreach (['TB' => 1099511627776, 'GB' => 1073741824, 'MB' => 1048576, 'KB' => 1024] as $unit => $size) {

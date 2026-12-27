@@ -11,6 +11,14 @@ namespace Idno\Http\Controller\Account;
  */
 final class RegistrationInvitation
 {
+    /**
+     * Holds the fields of the invitation that the registration page needs.
+     *
+     * @param string $email The address the invitation was sent to
+     * @param bool $administrator True when whoever registers with it becomes an administrator
+     * @param string $inviter Who sent the invitation, as the form names them
+     * @param object $handle What the adapter needs to use the invitation up once registration succeeds; the page never reads it
+     */
     public function __construct(
         public readonly string $email,
         public readonly bool $administrator,

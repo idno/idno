@@ -21,6 +21,8 @@ final class LegacyWebmentionSources implements WebmentionSources
     private const LEVELS = ['debug', 'info', 'warning', 'error'];
 
     /**
+     * Takes the logger (fetched when something is logged) and the site's own addresses.
+     *
      * @param \Closure(): LoggerInterface $logger the site's logger, fetched when something is logged: it needs the legacy application
      */
     public function __construct(
@@ -55,6 +57,9 @@ final class LegacyWebmentionSources implements WebmentionSources
         return Webmention::parseContent($content, $source);
     }
 
+    /**
+     * Whether an address is on the site's own host, in any spelling, scheme or port.
+     */
     public function isLocal(string $url): bool
     {
         // on the host of one of the site's addresses, in any spelling, scheme or port: the rule webmentions use for the site's own host (a source on this

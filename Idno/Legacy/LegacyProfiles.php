@@ -103,11 +103,17 @@ final class LegacyProfiles implements Profiles
         return (int) Entity::countFromX($classes, ['owner' => $user->getID(), 'publish_status' => 'published']);
     }
 
+    /**
+     * The member's title: the name shown for the profile.
+     */
     public function title(User $user): string
     {
         return (string) $user->getTitle();
     }
 
+    /**
+     * The site's title, from its settings.
+     */
     public function siteTitle(): string
     {
         return (string) Idno::site()->config()->title;
@@ -123,6 +129,9 @@ final class LegacyProfiles implements Profiles
         return is_numeric($updated) ? (int) $updated : 0;
     }
 
+    /**
+     * The member's handle (username).
+     */
     public function handle(User $user): string
     {
         return (string) $user->getHandle();
@@ -136,16 +145,25 @@ final class LegacyProfiles implements Profiles
         return (bool) $user->saveDataFromInput();
     }
 
+    /**
+     * Whether the current viewer may edit the member's profile.
+     */
     public function canEdit(User $user): bool
     {
         return (bool) $user->canEdit();
     }
 
+    /**
+     * Closes the browser's session for the rest of the request, so a slow page does not hold up the member's other requests.
+     */
     public function releaseSession(): void
     {
         Idno::site()->session()->finishEarly();
     }
 
+    /**
+     * The address of the member's profile page.
+     */
     public function url(User $user): string
     {
         return (string) $user->getURL();

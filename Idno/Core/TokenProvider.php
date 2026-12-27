@@ -16,7 +16,7 @@ namespace Idno\Core {
          * Note: Hex is two chars per byte, so $length = 16 would produce a 32 char string (same length as md5(rand()), but more secure)
          *
          * @param  int $length Length in bytes
-         * @return string
+         * @return string The token, as hex characters
          * @throws \Idno\Exceptions\ConfigurationException If the random source is not strong enough.
          */
         function generateHexToken($length)
@@ -49,7 +49,7 @@ namespace Idno\Core {
          * It keeps the first three and last five characters (`abc[...]vwxyz`), enough to tell
          * two tokens apart without revealing either.
          *
-         * @param  string $token
+         * @param  string $token The token to redact
          * @return string The redacted token
          */
         public static function truncateToken($token)

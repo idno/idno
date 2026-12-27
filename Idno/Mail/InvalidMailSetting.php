@@ -10,6 +10,10 @@ namespace Idno\Mail;
  */
 final class InvalidMailSetting extends \InvalidArgumentException
 {
+    /**
+     * @param string $setting the name of the setting that was refused, such as `smtp_port`
+     * @param string $reason what is wrong with it, finishing the sentence "The setting <name> ..."
+     */
     public function __construct(private readonly string $setting, string $reason)
     {
         parent::__construct(sprintf('The setting %s %s.', $setting, $reason));

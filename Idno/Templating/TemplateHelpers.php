@@ -31,7 +31,7 @@ interface TemplateHelpers
      * The parts of the address of a page, as `Page::currentUrl(true)` gives them: what `parse_url()` reads from the site's
      * configured address, with the request URI (path and query, as the server gave it) as `path`. Never the request's own Host header.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The `parse_url()` parts (`scheme`, `host`, `port` and so on) of the site's address, with `path` set to the request URI
      */
     public function currentUrlPartsFor(string $requestUri): array;
 
@@ -48,7 +48,7 @@ interface TemplateHelpers
     /**
      * The icons the site offers for browsers and devices, by kind.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The icons, keyed by kind
      */
     public function siteIcons(): array;
 
@@ -93,7 +93,9 @@ interface TemplateHelpers
     public function legacyTablesInMenu(): bool;
 
     /**
-     * @return list<object>
+     * The content types registered with the site.
+     *
+     * @return list<object> The registered content types, in registration order
      */
     public function contentTypes(): array;
 
@@ -185,7 +187,7 @@ interface TemplateHelpers
     /**
      * The scripts or styles the page asked for, by the kind of asset in $type. An empty array when there is no page or none were asked for.
      *
-     * @return array<string, string>
+     * @return array<string, string> The assets the page asked for, as the page keeps them; empty when none
      */
     public function pageAssets(string $type): array;
 
@@ -235,7 +237,9 @@ interface TemplateHelpers
     public function formToken(string $action): string;
 
     /**
-     * @param array<string, mixed> $data
+     * A link that sends a request to $url when followed, with the form token the site needs for it.
+     *
+     * @param array<string, mixed> $data    Extra values sent with the request
      * @param array<string, mixed> $options class, confirm, confirm-text, title, method
      */
     public function actionLink(string $url, string $label, array $data = [], array $options = []): string;
@@ -257,7 +261,8 @@ interface TemplateHelpers
      * words (`max_file`, `max_total`, `file_size`, `total_size`), the sentence that states them (`text`; '' when there is no limit),
      * and the kinds of picture it takes (`image_kinds`, `image_accept`).
      *
-     * @return array{max_file: int, max_total: int, file_size: string, total_size: string, text: string, image_kinds: list<string>, image_accept: string}
+     * @return array{max_file: int, max_total: int, file_size: string, total_size: string, text: string, image_kinds: list<string>, image_accept: string} The limits and the
+     *         words that state them, as described above
      */
     public function uploadLimits(bool $several = false): array;
 
@@ -272,6 +277,8 @@ interface TemplateHelpers
     public function timezoneOptions(): array;
 
     /**
+     * The offset from GMT of a time zone, how it is written, and how far it is from the signed-in member's own zone.
+     *
      * @return array{offset: int, gmt: string, diff: ?string} `diff` is null for a visitor who is not logged in
      */
     public function timezoneInfo(string $zone): array;
@@ -286,18 +293,22 @@ interface TemplateHelpers
     /**
      * What the page shell needs, computed from the given variables (the template object's own are untouched).
      *
-     * @param array<string, mixed> $vars
-     * @return array<string, mixed>
+     * @param array<string, mixed> $vars The variables of the page being drawn
+     * @return array<string, mixed> The variables the shell is drawn with
      */
     public function shellVariables(array $vars): array;
 
     /**
-     * @param array<string, mixed> $vars
+     * The page links for a list of $count items, $perPage to a page.
+     *
+     * @param array<string, mixed> $vars Only `control-id` and `source-url` are used; the rest is ignored
      */
     public function pagination(int $count, ?int $perPage = null, array $vars = []): string;
 
     /**
-     * @return list<string>
+     * The syndication services available for a content type.
+     *
+     * @return list<string> The service names; empty when none apply
      */
     public function syndicationServices(string $contentType): array;
 
@@ -309,8 +320,8 @@ interface TemplateHelpers
     /**
      * The kinds of thing the share form offers, after plugins have added or removed some. $types is returned when no plugin answers.
      *
-     * @param array<string, string> $types
-     * @return array<string, string>
+     * @param array<string, string> $types The kinds the form offers by default
+     * @return array<string, string> The kinds to offer, after plugins have changed them
      */
     public function shareTypes(array $types): array;
 
@@ -332,7 +343,7 @@ interface TemplateHelpers
     /**
      * The accounts the service has registered, each at least `username` and `name`; empty for a service with none.
      *
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>> One entry for each account
      */
     public function syndicationAccounts(string $service): array;
 
@@ -356,7 +367,7 @@ interface TemplateHelpers
     /**
      * The access groups the member with this record id owns, as a list. Empty when there are none.
      *
-     * @return list<object>
+     * @return list<object> The member's access groups
      */
     public function accessGroupsOf(string $ownerId): array;
 
@@ -378,6 +389,8 @@ interface TemplateHelpers
     public function autop(string $html): string;
 
     /**
+     * The HTML with each plain address in its text turned into a link.
+     *
      * @param string $attributes HTML attribute text a template wrote itself (`rel="nofollow"`), put in the tag of each link: never from a person
      */
     public function parseUrls(string $html, string $attributes = ''): string;
@@ -388,7 +401,9 @@ interface TemplateHelpers
     public function parseHashtags(string $html): string;
 
     /**
-     * @param string|list<string>|null $inReplyTo
+     * The HTML with each `@handle` in its text linked to that person.
+     *
+     * @param string|list<string>|null $inReplyTo The address or addresses the post replies to, which decide where a handle is linked; null when it is no reply
      */
     public function parseUsers(string $html, string|array|null $inReplyTo = null): string;
 

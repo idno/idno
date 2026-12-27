@@ -27,6 +27,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class CaseActionController
 {
+    /**
+     * Keeps the services the case action uses to check the administrator, act on the case and answer.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,

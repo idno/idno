@@ -219,6 +219,9 @@ namespace Tests\API {
 
         /**
          * The headers that sign a request for a path (with any query string) as the test user
+         *
+         * @param  string $uri The path from the root of the site, with any query string, as it is signed
+         * @return string[] The two header lines, naming the user and carrying the signature
          */
         private function signature($uri)
         {
@@ -229,10 +232,10 @@ namespace Tests\API {
         }
 
         /**
-         * @param  string     $method
+         * @param  string     $method  the HTTP method
          * @param  string     $uri     Path from the root of the site, with any query string
          * @param  array|null $body    Form fields
-         * @param  string[]   $headers
+         * @param  string[]   $headers Header lines to send, such as those from signature()
          * @param  bool       $cookies Whether to send (and keep) the browser's cookies
          * @return array 'status', 'headers' and 'body'
          */

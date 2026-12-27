@@ -103,6 +103,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         /**
          * @dataProvider inboxLookalikes
+         * @param string $query A query string that mentions an inbox address, appended to the status form's address
          */
         public function testInboxPathInTheQueryStringDoesNotExemptAPage($query)
         {
@@ -151,6 +152,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         /**
          * @dataProvider inboxes
+         * @param string $inbox An inbox path from the provider; `{handle}` stands for the test member's handle
          */
         public function testInboxTakesAPostWithoutAToken($inbox)
         {
@@ -178,6 +180,7 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         /**
          * @dataProvider inboxes
+         * @param string $inbox An inbox path from the provider; `{handle}` stands for the test member's handle
          */
         public function testInboxPostLeavesTheSessionOfALoggedInVisitorAlone($inbox)
         {
@@ -230,10 +233,10 @@ namespace IdnoPlugins\ActivityPub\Tests {
         /**
          * Make a request as a browser would, keeping cookies between requests.
          *
-         * @param  string       $method
+         * @param  string       $method  HTTP method
          * @param  string       $path    Path below the site's address, with any query string
          * @param  array|string $body    Form fields, or a raw body
-         * @param  string[]     $headers
+         * @param  string[]     $headers Request header lines, as 'Name: value'
          * @param  bool         $cookies Whether to send (and keep) the browser's cookies
          * @return array 'status' and 'body'
          */
@@ -263,6 +266,9 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         /**
          * The form token fields on a page
+         *
+         * @param string $page The page's HTML
+         * @return array<string, string> The form token fields found in it (`__bTs`, `__bTk`, `__bTa`) by name
          */
         private function formFields($page)
         {
@@ -278,6 +284,9 @@ namespace IdnoPlugins\ActivityPub\Tests {
 
         /**
          * Form token fields for a page, as the site issues them to the logged-in browser's scripts
+         *
+         * @param string $path The page's path under the site's address
+         * @return array<string, string> The form token fields (`__bTs`, `__bTk`, `__bTa`) the site issued for that page
          */
         private function tokenFor($path)
         {

@@ -15,6 +15,8 @@ interface PostWriter
     public function available(): bool;
 
     /**
+     * Saves an imported post as the owner's.
+     *
      * @param string $ownerId the record id of the member the post is written for
      * @return ?string the record id of the post, null when it could not be saved
      */
@@ -23,7 +25,7 @@ interface PostWriter
     /**
      * Adds comments to a post written earlier.
      *
-     * @param list<ImportedComment> $comments
+     * @param list<ImportedComment> $comments The imported comments to add to the post as replies
      *
      * @return int how many were added
      */

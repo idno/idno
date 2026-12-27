@@ -15,6 +15,11 @@ use Twig\TwigFunction;
  */
 final class StaticPagesTwigExtension extends AbstractExtension
 {
+    /**
+     * @param StoredPages $pages The stored static pages, loaded only when a function needs them
+     * @param Homepage $homepage Says whether a static page is the home page, loaded only when needed
+     * @param RequestStack $requests The requests, which say which page is being served
+     */
     public function __construct(
         #[Autowire(lazy: true)] private readonly StoredPages $pages,
         #[Autowire(lazy: true)] private readonly Homepage $homepage,

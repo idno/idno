@@ -13,6 +13,7 @@ use Twig\TwigFunction;
  */
 final class StylesheetTwigExtension extends AbstractExtension
 {
+    /** Takes the stylesheet service the stored CSS is read from. */
     public function __construct(private readonly Stylesheet $stylesheet)
     {
     }
@@ -25,6 +26,7 @@ final class StylesheetTwigExtension extends AbstractExtension
         return [new TwigFunction('stylesheet_version', $this->version(...))];
     }
 
+    /** Returns the version of the stored CSS, or an empty string when there is none. */
     private function version(): string
     {
         $css = $this->stylesheet->css();

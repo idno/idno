@@ -78,6 +78,11 @@ final class ControllerPage extends Page
      * Answers as `Page::getInput()` does, line for line: the request's form field (else a non-null default) goes through the
      * filter, and only when that is null is what the page holds (setInput(), a JSON payload) looked at; so a non-null default
      * hides the page's own values. The filter runs again on the result when the first answer was empty.
+     *
+     * @param  string        $name    The name of the field; an empty name gives null
+     * @param  mixed         $default What to give when the page has no value for the field; null for none
+     * @param  callable|null $filter  Called with the name and the value, and returns the value to use; null for no filter
+     * @return mixed The field's value, or the default, or null when there is none
      */
     public function getInput($name, $default = null, ?callable $filter = null)
     {
@@ -115,6 +120,9 @@ final class ControllerPage extends Page
 
     /**
      * Sets a request field for this request only, as legacy code does to hand a value to a template.
+     *
+     * @param string $name  The name of the field
+     * @param mixed  $value The value that input() gives for it from now on
      */
     public function setInput($name, $value)
     {
@@ -124,7 +132,8 @@ final class ControllerPage extends Page
     /**
      * The files of the request from the context (the request's files, never `$_FILES`), then the ones code attached to it.
      *
-     * @return \Idno\Http\Page\Upload[]
+     * @param  string $name The name of the form field the files came in
+     * @return \Idno\Http\Page\Upload[] The files of that field; empty when there are none
      */
     public function uploads(string $name): array
     {
@@ -149,6 +158,9 @@ final class ControllerPage extends Page
         return $data;
     }
 
+    /**
+     * Whether the request is an XHR request, as startXhr() recorded.
+     */
     public function xhr(): bool
     {
         return $this->xhr;
@@ -162,11 +174,17 @@ final class ControllerPage extends Page
         $this->xhr = $this->context->isXhr();
     }
 
+    /**
+     * Sets the HTTP status of the answer.
+     */
     public function setResponse(int $code)
     {
         $this->context->setStatus($code);
     }
 
+    /**
+     * The HTTP status the answer has so far.
+     */
     public function response(): int
     {
         return $this->context->status();
@@ -174,6 +192,8 @@ final class ControllerPage extends Page
 
     /**
      * Sets the post the page is about. Anything that is not an entity clears it.
+     *
+     * @param mixed $entity The post; anything but an Entity clears it
      */
     public function setEntity($entity)
     {
@@ -188,16 +208,27 @@ final class ControllerPage extends Page
         return $this->context->entity();
     }
 
+    /**
+     * Clears the post the page is about.
+     */
     public function removeEntity()
     {
         $this->context->setEntity(null);
     }
 
+    /**
+     * Records whether the page is the permalink of a post, and which post.
+     */
     public function setPermalink(bool $status = true, ?Entity $entity = null)
     {
         $this->context->setPermalink($status, $entity);
     }
 
+    /**
+     * Whether the page is the permalink of a post.
+     *
+     * @return bool True when the page is a post's permalink
+     */
     public function isPermalink()
     {
         return $this->context->isPermalink();
@@ -205,6 +236,8 @@ final class ControllerPage extends Page
 
     /**
      * Sets the member whose page this is. Anything that is not a member is ignored.
+     *
+     * @param mixed $user The member; anything but a User changes nothing
      */
     public function setOwner($user)
     {
@@ -215,6 +248,8 @@ final class ControllerPage extends Page
 
     /**
      * The member whose page this is, or false when there is none (as the legacy method answers).
+     *
+     * @return \Idno\Entities\User|false The member, or false when the page has no owner
      */
     public function getOwner()
     {
@@ -231,6 +266,9 @@ final class ControllerPage extends Page
 
     /**
      * The assets recorded under the class, or false when there are none (as the legacy method answers).
+     *
+     * @param  string $class The kind of asset, such as `css` or `javascript`
+     * @return array<string, string>|false The addresses by name, or false when none were recorded
      */
     public function getAssets(string $class)
     {
@@ -241,6 +279,9 @@ final class ControllerPage extends Page
 
     /**
      * The address of this request: the site's configured address with the request's path and query. Returned as its parts when `$tokenise` is true, otherwise as one string.
+     *
+     * @param  bool $tokenise True to get the address as the array parse_url() gives; false for one string
+     * @return string|array<string, mixed> The address, as one string or as its parts
      */
     public function currentUrl($tokenise = false)
     {
@@ -258,6 +299,11 @@ final class ControllerPage extends Page
         return (string) $this->context->request()->headers->get('Referer', '');
     }
 
+    /**
+     * The same as referrer(): the `Referer` header of the request, or an empty string.
+     *
+     * @return string The header's value; empty when the request has none
+     */
     public function getReferrer()
     {
         return $this->referrer();
@@ -267,6 +313,10 @@ final class ControllerPage extends Page
      * The old algorithm, quirks included: ranges are keyed as written (a space after a comma stays in the key), a tie is broken by
      * taking 1 off the quality (the old code wrote that as the octal literal `000000000001`) and the first of the ordered ranges
      * decides. The header is the request's `Accept`, else the one a web server passed on as `REDIRECT_HTTP_ACCEPT`.
+     *
+     * @param  string $contentType     The content type, such as `application/json`
+     * @param  bool   $ignore_priority True to ask only whether the type appears anywhere in the header
+     * @return bool True when the request accepts the type (by default: when it is the first choice of the header); false when there is no header
      */
     public function isAcceptedContentType($contentType, $ignore_priority = false)
     {
@@ -323,6 +373,8 @@ final class ControllerPage extends Page
      * `If-None-Match`, stops the page here with `PageNotModified` (answered 304 with no body), as the legacy page sent the 304 and exited;
      * otherwise this returns. Nothing is asked for a `$timestamp` that is not a positive number. (A legacy page compared the other way round: it
      * answered 304 to a date NOT AFTER the change.)
+     *
+     * @param mixed $timestamp When the page last changed, in seconds since the epoch; anything but a positive number asks nothing
      */
     public function lastModifiedGatekeeper($timestamp)
     {
@@ -393,6 +445,8 @@ final class ControllerPage extends Page
 
     /**
      * A controller's exception is the kernel's to answer, not this page's.
+     *
+     * @param \Throwable $e The exception, which is thrown again
      */
     public function exception($e)
     {
@@ -419,6 +473,8 @@ final class ControllerPage extends Page
 
     /**
      * Whether the visitor asked for Markdown: by the `.md` address, the `format` or `_t` field, or the `Accept` header.
+     *
+     * @return bool True when the answer should be Markdown
      */
     public function wantsMarkdown()
     {
@@ -483,91 +539,155 @@ final class ControllerPage extends Page
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     */
     public function head()
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     */
     public function parseJSONPayload()
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     */
     public function get_xhr()
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     *
+     * @param array $params Unused
+     */
     public function get($params = array())
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     */
     public function post_xhr()
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     */
     public function post()
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     */
     public function options()
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     */
     public function put_xhr()
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     */
     public function put()
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     */
     public function delete_xhr()
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     */
     public function delete()
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     */
     public function webmention()
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     */
     public function flushBrowser()
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     *
+     * @param mixed $object Unused
+     */
     public function editRequestedEntity($object)
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     *
+     * @param mixed $object Unused
+     */
     public function editGatekeeper($object)
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     *
+     * @param mixed $object Unused
+     */
     public function deleteRequestedEntity($object)
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     *
+     * @param mixed $object Unused
+     */
     public function mayDeleteRequestedEntity($object): bool
     {
         $this->unavailable(__FUNCTION__);
     }
 
+    /**
+     * Not available on a page a controller serves: throws a `\LogicException`.
+     */
     public function forwardAfterDelete(\Idno\Common\Entity $object)
     {
         $this->unavailable(__FUNCTION__);

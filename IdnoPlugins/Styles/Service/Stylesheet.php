@@ -14,6 +14,9 @@ final class Stylesheet
 {
     private const SETTING = 'styles';
 
+    /**
+     * @param SiteSettings $settings the site's settings, where the stored `styles` entry is kept
+     */
     public function __construct(private readonly SiteSettings $settings)
     {
     }

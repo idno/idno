@@ -18,6 +18,9 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class WebSubController
 {
+    /**
+     * Builds the controller with the handler of the callback.
+     */
     public function __construct(private readonly WebSubCallbacks $callbacks)
     {
     }

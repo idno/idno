@@ -14,7 +14,7 @@ namespace Tests {
         /**
          * Return a test user, creating it if necessary.
          *
-         * @return \Idno\Entities\User
+         * @return \Idno\Entities\User The regular member (handle `testuser`), kept for later calls
          */
         protected function &user()
         {
@@ -48,7 +48,7 @@ namespace Tests {
         /**
          * Return an admin test user, creating it if necessary.
          *
-         * @return \Idno\Entities\User
+         * @return \Idno\Entities\User The administrator (handle `testadmin`), kept for later calls
          */
         protected function &admin()
         {
@@ -83,7 +83,8 @@ namespace Tests {
         /**
          * Swap the currently logged in user.
          *
-         * @param \Idno\Entities\User $user
+         * @param \Idno\Entities\User|null $user the member to sign in; null leaves no one signed in
+         * @return \Idno\Entities\User|false The member who was signed in before the swap, or false when no one was
          */
         protected function swapUser($user)
         {

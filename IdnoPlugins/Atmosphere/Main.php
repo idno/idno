@@ -155,6 +155,9 @@ class Main extends Plugin
         });
     }
 
+    /**
+     * The service that writes and removes the records of posts.
+     */
     private static function sync(): EntitySync
     {
         return \Idno\Core\Idno::container()->get(EntitySync::class);
@@ -163,6 +166,8 @@ class Main extends Plugin
     /**
      * Whether an administrator has turned syncing on for the site. A site that turned it on when the plugin was called StandardSiteSync
      * (the setting `standardsitesync_enabled`) still has it on until it is saved again under the new name.
+     *
+     * @return bool True when syncing is turned on for the site
      */
     public static function isEnabled(): bool
     {
@@ -177,7 +182,7 @@ class Main extends Plugin
      * attempt failed ("failed"). The detail is the HTTP status of the PDS's answer and the name of its error when there was one, and nothing else the
      * server said.
      *
-     * @param  \Throwable $e
+     * @param  \Throwable $e The exception a write to, or a removal from, the member's PDS failed with
      * @return array 'kind' ("expired" or "failed") and 'detail'
      */
     public static function describeFailure(\Throwable $e): array
@@ -199,6 +204,7 @@ class Main extends Plugin
      * The last failure to write to a member's PDS, if nothing has been written since.
      *
      * @return array|null 'kind' ("expired" or "failed"), 'detail' (text) and 'at' (when, seconds since the UNIX epoch)
+     * @param User $user The member whose last failure is wanted
      */
     public static function getSyncFailure(User $user): ?array
     {
@@ -216,6 +222,9 @@ class Main extends Plugin
 
     /**
      * Keep the session after something was written (or deleted) on the PDS; an earlier failure is over.
+     *
+     * @param User $user The member whose session is kept
+     * @param ATProtoClient $client The client the write was made with, whose session is kept
      */
     public static function saveAfterSuccess(User $user, ATProtoClient $client): void
     {
@@ -231,6 +240,8 @@ class Main extends Plugin
      * the stored ones are still the ones it started with: another job may have refreshed them meanwhile, and an older refresh token written back would
      * end the connection.
      *
+     * @param User          $worked  The member the sync worked for, whose series and publication records are kept
+     * @param ATProtoClient|null $client The client the sync used, whose session is kept; null when the stored session is kept as it is
      * @param array|null    $failure The failure to note, or null when the write succeeded (the earlier failure is cleared)
      * @param \Closure|null $edit    Called with the member as stored now, to change what else of the plugin's own the caller keeps on them (the list of removals still to do)
      */
@@ -262,8 +273,9 @@ class Main extends Plugin
     /**
      * Whether a stored session holds the tokens a client started with.
      *
-     * @param array $session
+     * @param array $session The session stored on the member
      * @param array $tokens  'access_token' and 'refresh_token'
+     * @return bool True when the stored access and refresh tokens are the ones given
      */
     private static function sameTokens(array $session, array $tokens): bool
     {
@@ -272,6 +284,9 @@ class Main extends Plugin
 
     /**
      * The member as stored now, by record id (the queue's retry of a removal knows nobody else).
+     *
+     * @param string $id The member's record id
+     * @return User|null The member as stored now; null when there is no such member
      */
     public static function storedMemberById(string $id): ?User
     {
@@ -288,6 +303,9 @@ class Main extends Plugin
 
     /**
      * The member as stored now, whoever may see them (a sync acts for a member who may have been closed since).
+     *
+     * @param User $user The member as a request or job read them
+     * @return User|null The member as stored now; null when there is no such member
      */
     public static function storedMember(User $user): ?User
     {
@@ -308,6 +326,7 @@ class Main extends Plugin
      *
      * @param string $format    fixed text with one %s
      * @param string $untrusted the value for it
+     * @return string The message with the format and the value escaped, ready to print as markup
      */
     public static function sessionMessage(string $format, string $untrusted): string
     {
@@ -317,6 +336,9 @@ class Main extends Plugin
     /**
      * Whether a member has asked for their status updates, videos, audio and photos to be posted to Bluesky as well. Nobody has unless they turned it on in
      * their settings.
+     *
+     * @param User $user The member asked about
+     * @return bool True when the member turned posting to Bluesky on
      */
     public static function postsToBluesky(User $user): bool
     {
@@ -325,6 +347,9 @@ class Main extends Plugin
 
     /**
      * Get the stored AT Protocol session for a specific user.
+     *
+     * @param User $user The member whose session is wanted
+     * @return array The member's stored session; empty when they have none
      */
     public static function getATProtoSessionForUser(User $user): array
     {
@@ -333,6 +358,9 @@ class Main extends Plugin
 
     /**
      * Save the AT Protocol session for a specific user.
+     *
+     * @param User $user The member the session is stored on
+     * @param array $session The AT Protocol session to store
      */
     public static function saveATProtoSessionForUser(User $user, array $session): void
     {
@@ -344,6 +372,8 @@ class Main extends Plugin
      * Put a connection on a member, or end it ($session is empty), onto the member as stored now and nothing else of them: the request that holds
      * the member may have been slow, and the member may have been banned or closed since it read them. A banned or closed member is not connected.
      *
+     * @param User  $member  The member to connect, as the request read them
+     * @param array $session The connection to store; empty to end it
      * @return bool Whether the member was saved
      */
     public static function storeConnection(User $member, array $session): bool
@@ -363,6 +393,9 @@ class Main extends Plugin
 
     /**
      * Check if a user has an active AT Protocol connection.
+     *
+     * @param User $user The member asked about
+     * @return bool True when the member's session has an access token and a DID
      */
     public static function isUserConnected(User $user): bool
     {
@@ -372,6 +405,8 @@ class Main extends Plugin
 
     /**
      * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+     *
+     * @return string The Lucide icon name
      */
     function getAdminIcon()
     {

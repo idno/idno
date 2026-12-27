@@ -31,6 +31,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class ReportController
 {
+    /**
+     * Keeps the services the report form uses to find what is reported, file the report and answer.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,
@@ -90,6 +93,8 @@ final class ReportController
     }
 
     /**
+     * Draws the report form for what was found, with an error message when the report cannot be made (also when the target is the member's own).
+     *
      * @param array<string, mixed> $target what Targets::resolve() found
      */
     private function form(PageContext $page, array $target, string $error, string $memberId): Response

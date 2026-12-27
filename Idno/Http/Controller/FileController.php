@@ -44,6 +44,8 @@ final class FileController
     ];
 
     /**
+     * Takes the stored files, the renderer, the site's logger, and (for tests) a clock and a writer for the bytes.
+     *
      * @param \Closure(): LoggerInterface $logger the site's logger, fetched when something is logged: it needs the legacy application, which a kernel
      *                                            that did not boot it does not have
      * @param (\Closure(): int)|null      $now    the moment of the request (a test gives one); `time()` when null

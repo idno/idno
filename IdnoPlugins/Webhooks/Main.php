@@ -100,7 +100,8 @@ namespace IdnoPlugins\Webhooks {
 
         /**
          * Have webhooks been registered in the system?
-         * @return bool
+         *
+         * @return bool True when the `webhook_syndication` setting has a value; false when there are none
          */
         function hasWebhooks()
         {
@@ -109,6 +110,8 @@ namespace IdnoPlugins\Webhooks {
 
         /**
          * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         *
+         * @return string The Lucide icon name
          */
         function getAdminIcon()
         {

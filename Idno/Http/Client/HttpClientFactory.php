@@ -32,7 +32,7 @@ final class HttpClientFactory
     /**
      * @param array<string, mixed> $config the boot configuration's values
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> the options to build the client with
      */
     public static function options(array $config): array
     {
@@ -62,6 +62,8 @@ final class HttpClientFactory
 
     /**
      * @param array<string, mixed> $config the boot configuration's values
+     *
+     * @return HttpClientInterface the site's client, built with the proxy and certificate options from the configuration
      */
     public static function create(array $config): HttpClientInterface
     {
@@ -80,7 +82,7 @@ final class HttpClientFactory
      *
      * @param array<string, mixed> $config the boot configuration's values
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> the options to build the storage client with
      */
     public static function storageOptions(array $config): array
     {
@@ -92,6 +94,9 @@ final class HttpClientFactory
      * are applied to (null: the default client; tests pass a mock).
      *
      * @param array<string, mixed> $config the boot configuration's values
+     * @param HttpClientInterface|null $base the client the options are applied to; null for the default client
+     *
+     * @return HttpClientInterface the base client with the storage options applied
      */
     public static function createForStorage(array $config, ?HttpClientInterface $base = null): HttpClientInterface
     {
@@ -101,6 +106,10 @@ final class HttpClientFactory
     /**
      * The site's client, from the boot configuration (the container's factory: nothing from the
      * configuration is compiled into the container).
+     *
+     * @param BootConfig $config the boot configuration, read for the proxy and certificate settings
+     *
+     * @return HttpClientInterface the site's client
      */
     public static function fromBootConfig(BootConfig $config): HttpClientInterface
     {
@@ -113,6 +122,11 @@ final class HttpClientFactory
 
     /**
      * The remote client, from the boot configuration (the container's factory).
+     *
+     * @param HttpClientInterface $client the site's client, which the remote client wraps
+     * @param BootConfig          $config the boot configuration, read for the proxy and `http_allow_private` settings
+     *
+     * @return HttpClientInterface the client that refuses private addresses (the site's client itself when the setting is `*`)
      */
     public static function remoteFromBootConfig(HttpClientInterface $client, BootConfig $config): HttpClientInterface
     {
@@ -138,9 +152,12 @@ final class HttpClientFactory
      * Each call builds a client with a DNS cache of its own; a long-running process fetches the service
      * afresh for each use.
      *
+     * @param HttpClientInterface                 $client  the site's client, which the remote client wraps
      * @param array<string, mixed>                $config  the boot configuration's values
      * @param (\Closure(string): list<string>)|null $resolve addresses of a host name, for the proxy's (null: the system resolver)
      * @param array<string, mixed>|null           $environment the proxy environment variables, as `$_SERVER` holds them (null: the real ones; tests pass an array)
+     *
+     * @return HttpClientInterface the client that refuses private addresses (the given client itself when `http_allow_private` is `*`)
      */
     public static function createRemote(HttpClientInterface $client, array $config = [], ?\Closure $resolve = null, ?array $environment = null): HttpClientInterface
     {
@@ -174,9 +191,10 @@ final class HttpClientFactory
      * An address that cannot be read or resolved is left out, so the check refuses a connection to it.
      *
      * @param array<string, mixed>                   $environment variables by name, as `$_SERVER` holds them
+     * @param bool                                   $commandLine true when running on the command line, where `HTTP_PROXY` is read
      * @param (\Closure(string): list<string>)|null  $resolve     addresses of a host name (null: the system resolver)
      *
-     * @return list<string>
+     * @return list<string> the proxies' addresses, each once
      */
     public static function proxyAddressesFromEnvironment(array $environment, bool $commandLine, ?\Closure $resolve = null): array
     {
@@ -196,9 +214,10 @@ final class HttpClientFactory
     }
 
     /**
-     * @param (\Closure(string): list<string>)|null $resolve
+     * @param string                               $proxy   the proxy's URL
+     * @param (\Closure(string): list<string>)|null $resolve addresses of a host name (null: the system resolver)
      *
-     * @return list<string>
+     * @return list<string> the proxy's host if that is an IP address, else what it resolves to; empty when it has no host
      */
     private static function addressesOf(string $proxy, ?\Closure $resolve): array
     {
@@ -230,7 +249,9 @@ final class HttpClientFactory
      * The entries of `http_allow_private`: a list, or a comma-separated string. Each is an IP address,
      * a CIDR range or `*`.
      *
-     * @return list<string>
+     * @param mixed $value the setting as configured: null or empty for none, a list, or a comma-separated string
+     *
+     * @return list<string> the entries as text; empty when the setting is not set
      */
     private static function allowedPrivate(mixed $value): array
     {
@@ -260,6 +281,9 @@ final class HttpClientFactory
         return $entries;
     }
 
+    /**
+     * Whether an entry of `http_allow_private` is a single IP address or an address with a CIDR prefix length of 1 or more.
+     */
     private static function isAddressOrRange(string $entry): bool
     {
         $parts = explode('/', $entry);
@@ -275,6 +299,9 @@ final class HttpClientFactory
         return count($parts) === 1 || (preg_match('/^[0-9]{1,3}$/', $parts[1]) === 1 && (int) $parts[1] >= 1 && (int) $parts[1] <= ($v6 ? 128 : 32));
     }
 
+    /**
+     * The proxy as a URL with a scheme: a proxy that has one is kept as it is, and otherwise the scheme comes from the configured proxy type (HTTP when unknown).
+     */
     private static function proxyUrl(string $proxy, mixed $type): string
     {
         if (preg_match('#^[a-z][a-z0-9+.-]*://#i', $proxy) === 1) {

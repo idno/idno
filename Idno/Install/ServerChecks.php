@@ -22,10 +22,11 @@ final class ServerChecks
     public const DATABASE_EXTENSIONS = ['pdo_sqlite', 'pdo_mysql'];
 
     /**
+     * @param InstallPaths $paths The folders the installation writes to, checked for being writable
      * @param array{php?: string, extension?: callable(string): bool, writable?: callable(string): bool, secure?: bool, host?: string, basePath?: string, cacheInTemp?: bool, web?: bool, objectStorage?: bool} $facts
      *        `web` false leaves out what only a browser install needs (a secure connection, the base path); `objectStorage` true means the upload path is
      *        object storage, so the upload folder of this server is not needed
-     * @return list<CheckResult>
+     * @return list<CheckResult> The results of the checks, one for each thing checked
      */
     public static function run(InstallPaths $paths, array $facts = []): array
     {
@@ -131,7 +132,8 @@ final class ServerChecks
     /**
      * Whether a failed check stops the installation.
      *
-     * @param list<CheckResult> $results
+     * @param list<CheckResult> $results the results of `run()`
+     * @return bool True when at least one check failed, so the installation cannot go on; false otherwise
      */
     public static function blocking(array $results): bool
     {
@@ -145,7 +147,9 @@ final class ServerChecks
     }
 
     /**
-     * @param list<CheckResult> $results
+     * @param list<CheckResult> $results the results of `run()`
+     * @param string            $id      the id of the check to find
+     * @return CheckResult|null the result of that check; null when there is none
      */
     public static function find(array $results, string $id): ?CheckResult
     {
@@ -158,6 +162,15 @@ final class ServerChecks
         return null;
     }
 
+    /**
+     * The failed check for a folder the web server cannot write to, with the steps that fix it (they differ when the folder is missing).
+     *
+     * @param  string       $id    The id of the check
+     * @param  string       $path  The folder's path
+     * @param  Message      $why   What the folder is for, which starts the explanation of the problem
+     * @param  string       $state The state of the result: a failure or a warning
+     * @param  InstallPaths $paths The install's paths
+     */
     private static function unwritable(string $id, string $path, Message $why, string $state, InstallPaths $paths): CheckResult
     {
         $name = basename($path);
@@ -177,6 +190,9 @@ final class ServerChecks
         );
     }
 
+    /**
+     * The name of the operating system package that provides a PHP extension, which is the extension's own name unless it differs.
+     */
     private static function package(string $extension): string
     {
         return match ($extension) {

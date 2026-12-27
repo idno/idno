@@ -37,7 +37,9 @@ final class FilesystemFactory
     private const RETRY_STATUS_CODES = [0 => ['PUT', 'POST', 'DELETE'], 423, 425, 429, 500, 502, 503, 504, 507, 510];
 
     /**
-     * @param array<string, mixed> $config
+     * Builds the file store the configuration names: S3 when the upload path starts with `s3://`, else a local directory.
+     *
+     * @param array<string, mixed> $config The boot configuration: `uploadpath` and the `aws_*` settings
      * @param S3Client|null        $s3     replaces the client built from the configuration (tests pass one on a mock HTTP client)
      * @param HttpClientInterface|null $http the client the site's outbound settings are applied to, for the S3 client (null: the default client; tests pass a mock)
      * @param HttpClientInterface|null $credentialsHttp the client the SDK's default credential lookup (instance or container role) uses when no key pair is set (null: a plain client; tests pass a mock)
@@ -78,7 +80,9 @@ final class FilesystemFactory
     }
 
     /**
-     * @param array<string, mixed> $config
+     * Whether the upload path names an S3 bucket (it starts with `s3://`).
+     *
+     * @param array<string, mixed> $config The boot configuration: `uploadpath` and the `aws_*` settings
      */
     public static function isS3(array $config): bool
     {
@@ -86,7 +90,9 @@ final class FilesystemFactory
     }
 
     /**
-     * @param array<string, mixed> $config
+     * The configured upload path, or an empty string when it is not set or not text.
+     *
+     * @param array<string, mixed> $config The boot configuration: `uploadpath` and the `aws_*` settings
      */
     private static function uploadPath(array $config): string
     {
@@ -102,8 +108,8 @@ final class FilesystemFactory
      * (see endpoint()); and `aws_path_style` (the bucket in the path, `https://host/bucket/key`, instead of
      * in the host name: needed by services reached by an address with no wildcard name, such as a local one).
      *
-     * @param array<string, mixed> $config
-     * @return array<string, mixed>
+     * @param array<string, mixed> $config The boot configuration: `uploadpath` and the `aws_*` settings
+     * @return array<string, mixed> The options of the AsyncAws S3 client (`region`, `accessKeyId`, `accessKeySecret`, `endpoint`, `pathStyleEndpoint`), only those that are set
      * @throws TechnicalException when the settings are wrong; the message names the setting, never a value
      */
     public static function s3Options(array $config): array
@@ -147,7 +153,7 @@ final class FilesystemFactory
      * may read the file. The only other value is `private`, the earlier behaviour; a public ACL is not one.
      * `none` is the word for the default, and an empty value is it too (config.ini reads `none` as empty).
      *
-     * @param array<string, mixed> $config
+     * @param array<string, mixed> $config The boot configuration: `uploadpath` and the `aws_*` settings; `aws_acl` is read
      * @throws TechnicalException for any other value
      */
     public static function sendsAcl(array $config): bool
@@ -169,7 +175,7 @@ final class FilesystemFactory
      * service on the same machine or network, for tests and local setups, never one across the Internet.
      * The address is the administrator's, from the boot configuration: nothing a request supplies reaches it.
      *
-     * @param array<string, mixed> $config
+     * @param array<string, mixed> $config The boot configuration: `uploadpath` and the `aws_*` settings; `aws_endpoint` is read
      * @throws TechnicalException
      */
     private static function endpoint(array $config): ?string
@@ -200,7 +206,11 @@ final class FilesystemFactory
         return isset($parts['port']) ? $url . ':' . $parts['port'] : $url;
     }
 
-    /** @return bool|null null when the name could not be resolved */
+    /**
+     * Whether the host is `localhost` or only has loopback or private addresses.
+     *
+     * @return bool|null null when the name could not be resolved
+     */
     private static function isLocalHost(string $host): ?bool
     {
         if ($host === 'localhost' || str_ends_with($host, '.localhost')) {
@@ -225,7 +235,7 @@ final class FilesystemFactory
      * certificate verification: HttpClientFactory::storageOptions()) and the SDK's own retry of the answers
      * a service gives when it is busy. It is not the remote client: the address is the administrator's.
      *
-     * @param array<string, mixed> $config
+     * @param array<string, mixed> $config The boot configuration: `uploadpath` and the `aws_*` settings
      */
     private static function s3Client(array $config, ?HttpClientInterface $base = null, ?HttpClientInterface $credentialsHttp = null, bool $quick = false): S3Client
     {

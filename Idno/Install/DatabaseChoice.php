@@ -37,6 +37,8 @@ final class DatabaseChoice
     private readonly \Closure $moduleLoaded;
 
     /**
+     * Keeps the installation paths and the check for whether a PHP module is loaded.
+     *
      * @param (callable(string): bool)|null $moduleLoaded Whether a PHP module is loaded (extension_loaded() by default)
      */
     public function __construct(private readonly InstallPaths $paths, ?callable $moduleLoaded = null)
@@ -125,8 +127,8 @@ final class DatabaseChoice
      * is exactly `sqlite`.
      *
      * @param  string               $type  `mysql` or `sqlite` (see type())
-     * @param  array<string, mixed> $input
-     * @return array{database: string, dbname: string, dbuser: string, dbpass: string, dbhost: string, dbport?: string}
+     * @param  array<string, mixed> $input What the person typed: `name`, `user`, `pass` and `host` for MySQL, `path` for SQLite; a missing key counts as empty
+     * @return array{database: string, dbname: string, dbuser: string, dbpass: string, dbhost: string, dbport?: string} The values for the configuration file; `dbport` only when the host named one
      * @throws ConfigurationException with a message that may be shown to anyone
      */
     public function params(string $type, array $input): array
@@ -257,7 +259,9 @@ final class DatabaseChoice
     }
 
     /**
-     * @return array{database: string, dbname: string, dbuser: string, dbpass: string, dbhost: string}
+     * Checks the SQLite file the person named, creating its directory and an empty file when missing, and returns the configuration values for it.
+     *
+     * @return array{database: string, dbname: string, dbuser: string, dbpass: string, dbhost: string} The values for the configuration file: `database` is `sqlite`, `dbname` the file's path, the rest empty
      * @throws ConfigurationException
      */
     private function sqliteParams(string $input): array

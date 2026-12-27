@@ -14,6 +14,9 @@ use Idno\Translation\TranslatedText;
  */
 final class Clients
 {
+    /**
+     * Takes the translation for the reasons it gives; without one the reasons are in English.
+     */
     public function __construct(private readonly ?TemplateTranslation $translation = null)
     {
     }

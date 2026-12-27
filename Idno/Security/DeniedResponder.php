@@ -45,6 +45,9 @@ final class DeniedResponder implements AuthenticationEntryPointInterface, Access
     /** The request's attribute that says a refusal was answered: its `Cache-Control` is not a page's ask for caching */
     public const ATTRIBUTE = '_idno_denied';
 
+    /**
+     * Builds the 403 answer: JSON when the caller asked for it, else the site's own page, else plain text; never cached.
+     */
     private function respond(Request $request): Response
     {
         $request->attributes->set(self::ATTRIBUTE, true);

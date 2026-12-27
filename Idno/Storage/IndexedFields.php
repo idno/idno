@@ -35,6 +35,7 @@ final class IndexedFields
     /** @var list<string> */
     private array $conflicts = [];
 
+    /** Takes the database connection, its SQL dialect and the schema catalog to keep current. */
     public function __construct(
         private readonly Connection $connection,
         private readonly Dialect $dialect,
@@ -63,7 +64,10 @@ final class IndexedFields
      * has passed, nothing more is created, so with a deadline already past exactly one index is. The
      * result says whether nothing is left to create (`complete`).
      *
-     * @return array{created: list<string>, complete: bool}
+     * @param float|null $deadline  A microtime(true) time after which no more indexes are created, or null for no limit.
+     * @param string     ...$classes Class names; a name that is not a loadable class is skipped.
+     *
+     * @return array{created: list<string>, complete: bool} The indexes created ("collection.field"), and whether none is left to create.
      *
      * @throws \InvalidArgumentException when a class declares an invalid indexed field
      */
@@ -100,7 +104,9 @@ final class IndexedFields
     /**
      * reconcile() for the classes EntityClassFinder finds in the directory (none when it does not exist).
      *
-     * @return list<string>
+     * @param string $directory The directory to look for entity classes in.
+     *
+     * @return list<string> The indexes created, as "collection.field", in the order created.
      */
     public function reconcileDirectory(string $directory): array
     {
@@ -110,7 +116,10 @@ final class IndexedFields
     /**
      * reconcileUntil() for the classes EntityClassFinder finds in the directory.
      *
-     * @return array{created: list<string>, complete: bool}
+     * @param float|null $deadline  A microtime(true) time after which no more indexes are created, or null for no limit.
+     * @param string     $directory The directory to look for entity classes in.
+     *
+     * @return array{created: list<string>, complete: bool} The indexes created ("collection.field"), and whether none is left to create.
      */
     public function reconcileDirectoryUntil(?float $deadline, string $directory): array
     {
@@ -121,7 +130,7 @@ final class IndexedFields
      * The declarations of the last reconcile() whose options differ from the index that exists,
      * each as a sentence naming "collection.field": the index was left as it is.
      *
-     * @return list<string>
+     * @return list<string> The sentences; empty when nothing conflicted.
      */
     public function conflicts(): array
     {
@@ -133,7 +142,9 @@ final class IndexedFields
      * (the root first), then its own, each in the order written. [] for a class without its own
      * #[AsEntity] and for a name that is no loadable class.
      *
-     * @return list<array{string, IndexedField}>
+     * @param string $class The entity class name.
+     *
+     * @return list<array{string, IndexedField}> Pairs of the collection name and the declared field.
      */
     private static function declarations(string $class): array
     {
@@ -197,7 +208,9 @@ final class IndexedFields
     /**
      * Records a conflict when the declaration's options differ from the existing index.
      *
-     * @param array{unique: bool, length: ?int} $existing
+     * @param string                            $collection The collection the field belongs to.
+     * @param IndexedField                      $field      The declared field.
+     * @param array{unique: bool, length: ?int} $existing   The existing index: whether it is unique and its prefix length (null for none).
      */
     private function compare(string $collection, IndexedField $field, array $existing): void
     {

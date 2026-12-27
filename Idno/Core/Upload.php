@@ -51,7 +51,7 @@ namespace Idno\Core {
          * A size written the way php.ini writes one ("2M", "512K", "1G", "8388608") as a number of bytes. Zero, a negative number
          * and an empty value mean "no limit" and give 0.
          *
-         * @param  string|int|false|null $setting
+         * @param  string|int|false|null $setting The value of a php.ini size setting, such as `ini_get('post_max_size')` returns
          * @return int Bytes.
          */
         public static function bytes($setting): int
@@ -78,7 +78,7 @@ namespace Idno\Core {
         /**
          * The largest request body the server reads, in bytes (post_max_size); 0 for no limit.
          *
-         * @return int
+         * @return int The size in bytes; 0 when there is no limit
          */
         public static function maxRequestSize(): int
         {
@@ -88,6 +88,8 @@ namespace Idno\Core {
         /**
          * The largest single file the server keeps, in bytes: upload_max_filesize, or post_max_size when that is smaller (a file
          * cannot be larger than the request that carries it). 0 for no limit.
+         *
+         * @return int The size in bytes; 0 when there is no limit
          */
         public static function maxFileSize(): int
         {
@@ -96,6 +98,10 @@ namespace Idno\Core {
 
         /**
          * The smaller of two limits in bytes, where 0 is no limit.
+         *
+         * @param int $first  One limit in bytes; 0 for no limit
+         * @param int $second The other limit in bytes; 0 for no limit
+         * @return int The smaller limit that is set; 0 when neither is set
          */
         public static function smallerLimit(int $first, int $second): int
         {
@@ -106,6 +112,8 @@ namespace Idno\Core {
 
         /**
          * How many files one request can carry (max_file_uploads); 0 for no limit.
+         *
+         * @return int The number of files; 0 when there is no limit
          */
         public static function maxFiles(): int
         {
@@ -115,6 +123,8 @@ namespace Idno\Core {
         /**
          * The value for the accept attribute of a file input that takes pictures: the media types
          * of IMAGE_TYPES, comma separated.
+         *
+         * @return string The media types, such as `image/jpeg,image/png`
          */
         public static function imageAccept(): string
         {
@@ -127,6 +137,7 @@ namespace Idno\Core {
          *
          * @param string $path Where the file is on disk. A missing file is not an image.
          * @param string $name The name the file was uploaded with, used only for SVG.
+         * @return bool True when the file is an image a browser can show; false for a missing file or any other kind
          */
         public static function isShowableImage(string $path, string $name = ''): bool
         {
@@ -150,6 +161,7 @@ namespace Idno\Core {
          *
          * @param string $path Where the file is on disk.
          * @param string $name The name the file was uploaded with, used only to tell an SVG.
+         * @return string The random name with the extension of the image kind; without an extension for any other file
          */
         public static function randomImageName(string $path, string $name = ''): string
         {
@@ -170,6 +182,7 @@ namespace Idno\Core {
          * The limits as a sentence for a form, as plain text: "Up to 2 MB per file, 8 MB in all." Empty when the server sets no limit.
          *
          * @param bool $several True for a form that takes more than one file, which adds the total for the request.
+         * @return string The sentence in the site's language; an empty string when there is no file size limit
          */
         public static function limitSentence(bool $several = false): string
         {
@@ -190,6 +203,7 @@ namespace Idno\Core {
          * limitSentence(), escaped for markup.
          *
          * @param bool $several See limitSentence().
+         * @return string The sentence with HTML entities escaped
          */
         public static function limitText(bool $several = false): string
         {
@@ -200,7 +214,9 @@ namespace Idno\Core {
          * What a form that takes files shows and checks, as plain values (the template escapes them): the two limits in bytes and in
          * words, the sentence, and the picture kinds.
          *
+         * @param bool $several True for a form that takes more than one file, which adds the total for the request to the sentence.
          * @return array{max_file: int, max_total: int, file_size: string, total_size: string, text: string, image_kinds: list<string>, image_accept: string}
+         *               The limits in bytes (0 for none) and in words (empty for none), the sentence, the picture kinds and the accept value.
          */
         public static function limitsForForm(bool $several = false): array
         {
@@ -257,6 +273,9 @@ namespace Idno\Core {
 
         /**
          * A number of bytes in the units people use: "2 MB", "1.5 MB", "512 KB". Units are not translated.
+         *
+         * @param int $bytes The number of bytes; a negative number counts as 0
+         * @return string The size with its unit, such as `2 MB`
          */
         public static function formatSize(int $bytes): string
         {
@@ -282,6 +301,7 @@ namespace Idno\Core {
          * @param string $contentType   The request's Content-Type
          * @param mixed  $length        The declared Content-Length
          * @param int|null $limit       post_max_size in bytes; null reads it (0 is no limit)
+         * @return bool True when the body was thrown away for being larger than the limit
          */
         public static function wasDropped(string $method, bool $hasFieldsOrFiles, string $contentType, $length, ?int $limit = null): bool
         {
@@ -300,6 +320,8 @@ namespace Idno\Core {
         /**
          * wasDropped() for the request being served, read from the superglobals. For legacy pages,
          * which have no Request object to ask.
+         *
+         * @return bool True when the request's body was thrown away for being larger than post_max_size
          */
         public static function requestWasTooLarge(): bool
         {
@@ -314,6 +336,8 @@ namespace Idno\Core {
         /**
          * What a script (a signed API request) is answered, with the status 413, when its body was thrown away whole:
          * JSON with `error` (`request_too_large`) and a `message`.
+         *
+         * @return string The JSON text
          */
         public static function requestTooLargeJson(): string
         {
@@ -323,6 +347,8 @@ namespace Idno\Core {
         /**
          * What to tell a person whose request was thrown away whole: how large a request may be, and to try again
          * with less. Markup-safe.
+         *
+         * @return string The message in the site's language, with HTML entities escaped
          */
         public static function requestTooLargeMessage(): string
         {

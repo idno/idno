@@ -23,6 +23,7 @@ final class StylesheetController
 {
     private const KEEP_SECONDS = 300;
 
+    /** Takes the site's stylesheet. */
     public function __construct(private readonly Stylesheet $stylesheet)
     {
     }

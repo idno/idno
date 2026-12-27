@@ -52,6 +52,13 @@ final class FilesCheck
     /** Something else (the log of the web server has its HTTP status and error code). */
     public const OTHER = 'other';
 
+    /**
+     * @param string $kind   One of the result constants: what the check found
+     * @param string $step   The step that failed (write, read or delete); empty when none or not known
+     * @param string $detail Text from the service or the client about the failure; empty when there is none
+     * @param int    $status The HTTP status the service answered; 0 when there was none
+     * @param string $code   The error code the service answered, kept only when it is plain letters and digits; empty otherwise
+     */
     private function __construct(
         public readonly string $kind,
         public readonly string $step = '',
@@ -130,6 +137,9 @@ final class FilesCheck
         return $this->kind === self::OK;
     }
 
+    /**
+     * Deletes the test file, ignoring a failure: the check's result does not depend on it.
+     */
     private static function tryToDelete(FilesystemOperator $filesystem, string $path): void
     {
         try {

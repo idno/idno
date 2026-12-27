@@ -40,6 +40,11 @@ namespace IdnoPlugins\Moderation\Entities {
         /**
          * The key that says two reports are about one thing. The upgrade makes the same key again from a converted case
          * (`Idno\Upgrade\References\ModerationCases`): a test holds the two together.
+         *
+         * @param  string $type  What was reported: `post`, `comment` or `profile`
+         * @param  string $id    The record id of the post, of the comment's post, or of the member
+         * @param  string $local For a comment, its id (the key it is stored under on the post); empty for anything else
+         * @return string The sha1 hash of the three, the case's `target_key`
          */
         public static function keyFor($type, $id, $local = '')
         {
@@ -48,6 +53,8 @@ namespace IdnoPlugins\Moderation\Entities {
 
         /**
          * Whether the case is still open, so a new report about the same thing joins it.
+         *
+         * @return bool True while the case's status is `open`
          */
         public function isOpen()
         {
@@ -56,6 +63,8 @@ namespace IdnoPlugins\Moderation\Entities {
 
         /**
          * The address of the case's page in the moderation admin.
+         *
+         * @return string The full address
          */
         public function getAdminURL()
         {

@@ -15,9 +15,9 @@ final class RetiredHub
     /**
      * The settings document without the hub 1.x filled in.
      *
-     * @param array<int|string, mixed> $settings
+     * @param array<int|string, mixed> $settings The settings document of a site.
      *
-     * @return array<int|string, mixed>
+     * @return array<int|string, mixed> The same document, with `hub` emptied when it holds the address the 1.x installation filled in.
      */
     public static function without(array $settings): array
     {

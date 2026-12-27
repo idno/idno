@@ -68,7 +68,9 @@ final class InstallCommand extends Command
     ];
 
     /**
-     * @param string $projectDir the project's root, where bin/console is found when the follow-up commands are run
+     * @param InstallPaths $paths      Where the installation's configuration file, setup marker and default database live
+     * @param BootConfig   $config     The boot configuration, used to tell whether the environment already names a database
+     * @param string       $projectDir The project's root, where bin/console is found when the follow-up commands are run
      */
     public function __construct(
         private readonly InstallPaths $paths,
@@ -106,6 +108,11 @@ final class InstallCommand extends Command
     /**
      * Checks the server, gathers the settings (options, manifest, then prompts), writes the configuration once, then runs
      * `idno:upgrade` and `idno:admin:create` to finish. Anything after the configuration is written leaves it in place and says what to run.
+     *
+     * @param InputInterface  $input  The command's options and whether the session is interactive
+     * @param OutputInterface $output Where progress is written; its error output (when it has one) takes the failures
+     *
+     * @return int Command::SUCCESS when the site is installed (and the administrator created, unless skipped), otherwise Command::FAILURE
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
@@ -286,8 +293,13 @@ final class InstallCommand extends Command
     /**
      * The MySQL password: from `--db-password-file`, else the manifest's `mysql_pass`, else a hidden prompt.
      *
-     * @param array<string, string>                              $settings
-     * @param callable(string, string, string=, bool=): string $ask
+     * @param InputInterface                                     $input    The command's options (`db-password-file` is read here)
+     * @param array<string, string>                              $settings The settings given so far, by name (`mysql_pass` is used when present)
+     * @param callable(string, string, string=, bool=): string $ask      Gives a setting's value: takes its name, a question, a default and
+     *                                                                  whether to hide the typing
+     *
+     * @return string The database password
+     *
      * @throws ConfigurationException
      */
     private function databasePassword(InputInterface $input, array $settings, callable $ask): string
@@ -309,7 +321,14 @@ final class InstallCommand extends Command
      * Collects the administrator's details and password and creates the account by running `idno:admin:create`, which gets the password on
      * standard input. Returns a failure (the site stays installed) when the password or a required detail is missing.
      *
-     * @param callable(string, string, string=, bool=): string $ask
+     * @param InputInterface                                   $input  The command's options (the password file and stdin switches) and whether it is interactive
+     * @param OutputInterface                                  $output Where the child command's output is passed on, and where the password prompts are drawn
+     * @param OutputInterface                                  $errors Where failures are written
+     * @param string                                           $title  The site's title, handed on to `idno:admin:create`
+     * @param callable(string, string, string=, bool=): string $ask    Gives a setting's value: takes its name, a question, a default and
+     *                                                                 whether to hide the typing
+     *
+     * @return int Command::SUCCESS when the account was created, Command::FAILURE otherwise
      */
     private function createAdministrator(InputInterface $input, OutputInterface $output, OutputInterface $errors, string $title, callable $ask): int
     {
@@ -351,7 +370,11 @@ final class InstallCommand extends Command
      * Runs a console command of the site in a process of its own (this one booted before the site
      * had a configuration), with this process's environment, and passes its output on.
      *
-     * @param string[] $arguments
+     * @param string[]        $arguments The arguments after `bin/console`, starting with the command name
+     * @param string|null     $stdin     Text written to the command's standard input (the password), or null for none
+     * @param OutputInterface $output    Where the command's output lines are written, indented
+     *
+     * @return int The command's exit status; 1 when the process could not be started
      */
     private function console(array $arguments, ?string $stdin, OutputInterface $output): int
     {

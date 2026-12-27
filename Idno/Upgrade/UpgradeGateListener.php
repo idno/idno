@@ -40,7 +40,9 @@ final class UpgradeGateListener
     public const RETRY_AFTER = '30';
 
     /**
-     * @param \Closure(): LegacyDataCopier $copier
+     * Keeps the schema gate and a closure that fetches the 1.x copier.
+     *
+     * @param \Closure(): LegacyDataCopier $copier Fetches the copier; called only to read the progress of a 1.x copy for the upgrade page
      */
     public function __construct(
         private readonly SchemaGate $gate,
@@ -67,6 +69,9 @@ final class UpgradeGateListener
         $event->setResponse($this->response($request));
     }
 
+    /**
+     * The 503 answer for a request while the gate is closed: the upgrade page for a browser's GET or HEAD, a plain text notice for anything else.
+     */
     private function response(Request $request): Response
     {
         $status = $this->gate->status();

@@ -15,6 +15,11 @@ final class PendingAuthorisation
 {
     public const KEY = 'atmosphere_pending_auth';
 
+    /**
+     * Builds the store over the member's browser session.
+     *
+     * @param Session $session the session the pending authorisation is kept in
+     */
     public function __construct(private readonly Session $session)
     {
     }
@@ -30,7 +35,7 @@ final class PendingAuthorisation
     /**
      * What was kept, and nothing is kept after this; null when nothing was.
      *
-     * @return array<string, mixed>|null
+     * @return array<string, mixed>|null the authorisation as `keep()` was given it; null when none was kept
      */
     public function take(): ?array
     {

@@ -34,6 +34,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class PasswordResetPages
 {
+    /**
+     * Builds the pages with what they draw, ask and say through.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly PasswordResets $resets,

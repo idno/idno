@@ -13,6 +13,9 @@
 
 namespace Idno\Common {
 
+    /**
+     * A plugin that adds one command to the command line application.
+     */
     abstract class ConsolePlugin extends Plugin
     {
 
@@ -43,28 +46,24 @@ namespace Idno\Common {
 
         /**
          * Return a string defining the command name to execute, as typed on the command line (for example `export`).
-         *
-         * @return string
          */
         abstract function getCommand();
         /**
          * Return a one-line description of the command, shown in the command list.
-         *
-         * @return string
          */
         abstract function getDescription();
         /**
          * Return an array of \Symfony\Component\Console\Input\InputArgument defining the parameters to use.
          *
-         * @return array<int, \Symfony\Component\Console\Input\InputArgument>
+         * @return array<int, \Symfony\Component\Console\Input\InputArgument> The command's arguments, in the order they are typed; empty when it takes none
          */
         abstract function getParameters();
 
         /**
          * Runs the command with the arguments the person typed. Write what the command prints to $output.
          *
-         * @param \Symfony\Component\Console\Input\InputInterface   $input
-         * @param \Symfony\Component\Console\Output\OutputInterface $output
+         * @param \Symfony\Component\Console\Input\InputInterface   $input  The command's arguments, as typed
+         * @param \Symfony\Component\Console\Output\OutputInterface $output Where the command writes what it prints
          */
         abstract function execute(\Symfony\Component\Console\Input\InputInterface $input, \Symfony\Component\Console\Output\OutputInterface $output);
 

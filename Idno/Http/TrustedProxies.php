@@ -36,9 +36,9 @@ final class TrustedProxies
      * The entries of the setting: a list, or a comma-separated string, trimmed, empty entries dropped. Each is
      * an IP address, a CIDR range with a prefix above 0, `REMOTE_ADDR` or `PRIVATE_SUBNETS`.
      *
-     * @param array<string, mixed> $bootConfig
+     * @param array<string, mixed> $bootConfig the boot configuration's values
      *
-     * @return list<string>
+     * @return list<string> the entries of `trusted_proxies`
      *
      * @throws \LogicException for an entry that is none of those
      */
@@ -76,7 +76,7 @@ final class TrustedProxies
     /**
      * Gives the kernel's requests the setting; none clears what an earlier kernel of the process set.
      *
-     * @param array<string, mixed> $bootConfig
+     * @param array<string, mixed> $bootConfig the boot configuration's values
      */
     public static function apply(array $bootConfig): void
     {
@@ -91,6 +91,8 @@ final class TrustedProxies
 
     /**
      * Whether the site is set to trust any proxy, so forwarded headers from it are believed.
+     *
+     * @return bool True when at least one trusted proxy is set
      */
     public static function configured(): bool
     {
@@ -101,6 +103,9 @@ final class TrustedProxies
      * Whether the request was made over HTTPS. With the setting: the server's own word, or `X-Forwarded-Proto`
      * from a trusted proxy alone. Without it: `HTTPS` `1` or `on`, port 443, or `X-Forwarded-Proto: https` from
      * anyone.
+     *
+     * @param Request $request The request to check
+     * @return bool True when the request was made over HTTPS
      */
     public static function isSecure(Request $request): bool
     {
@@ -124,6 +129,9 @@ final class TrustedProxies
     /**
      * Whether a forwarded port is believed: from a trusted proxy alone when the setting is given, from anyone
      * when it is not.
+     *
+     * @param Request $request The request carrying the forwarded port
+     * @return bool True when the forwarded port can be believed
      */
     public static function believesForwardedPort(Request $request): bool
     {
@@ -138,7 +146,8 @@ final class TrustedProxies
      * @internal for legacy callers (`Page::isSSL()`, `Config`); new code takes its own `Request` and passes it to
      *           `isSecure()`, and never reads `$_SERVER`
      *
-     * @param array<string, mixed> $server
+     * @param array<string, mixed> $server the server variables, as `$_SERVER` holds them
+     * @return Request A request built from the server variables; the same object while they have not changed
      */
     public static function requestFor(array $server): Request
     {
@@ -155,6 +164,11 @@ final class TrustedProxies
         return self::$request;
     }
 
+    /**
+     * Whether an entry of the `trusted_proxies` setting is usable: the words `REMOTE_ADDR` or `PRIVATE_SUBNETS`, or an IP address with an optional prefix length of at least 1.
+     *
+     * @param string $entry One entry of the setting
+     */
     private static function isEntry(string $entry): bool
     {
         if ($entry === 'REMOTE_ADDR' || $entry === 'PRIVATE_SUBNETS') {
@@ -173,6 +187,11 @@ final class TrustedProxies
         return count($parts) === 1 || (preg_match('/^[0-9]{1,3}$/', $parts[1]) === 1 && (int) $parts[1] >= 1 && (int) $parts[1] <= ($v6 ? 128 : 32));
     }
 
+    /**
+     * The log message for an unusable `trusted_proxies` entry.
+     *
+     * @param string $entry The entry, shortened and cleaned of control characters in the message
+     */
     private static function refusal(string $entry): string
     {
         $shown = \Idno\Http\Page\LogText::clean($entry, 100);

@@ -19,6 +19,13 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 #[Autoconfigure(public: true)]
 final class CaseViews
 {
+    /**
+     * @param Records $records Reads the plugin's stored cases, reports and log
+     * @param Reasons $reasons Names and judges the reasons a report can give
+     * @param Targets $targets Finds the content a case is about
+     * @param SiteAddresses $addresses The site's addresses, for the links
+     * @param TemplateTranslation $translation Translates the page's texts
+     */
     public function __construct(
         private readonly Records $records,
         private readonly Reasons $reasons,
@@ -32,7 +39,10 @@ final class CaseViews
     /**
      * One line of the queue.
      *
-     * @return array<string, mixed>
+     * @param ModerationCase $case The case to show
+     * @param ModerationCase|null $current The case being viewed, if any, so its line can be marked
+     *
+     * @return array<string, mixed> The values a template prints: link, title, time, excerpt, reasons, counts, whether it is open and how it ended
      */
     public function item(ModerationCase $case, ?ModerationCase $current = null): array
     {
@@ -63,7 +73,10 @@ final class CaseViews
     /**
      * A case, all of it, for an administrator.
      *
-     * @return array<string, mixed>
+     * @param ModerationCase $case The case to show
+     * @param User $admin The administrator looking at it, whose own reports are marked
+     *
+     * @return array<string, mixed> The values a template prints: the case's state, the snapshot, the reports and notes, the member it is about and the case's log
      */
     public function detail(ModerationCase $case, User $admin): array
     {
@@ -146,8 +159,9 @@ final class CaseViews
     /**
      * The lines of a log.
      *
-     * @param list<LogEntry> $entries
-     * @return list<array<string, mixed>>
+     * @param list<LogEntry> $entries The log entries to show
+     * @param bool $links Whether a line names the member and links to its case (the whole log does, a single case's log does not)
+     * @return list<array<string, mixed>> One array for each entry: time, action, actor, member, detail and case link
      */
     public function logLines(array $entries, bool $links): array
     {
@@ -182,7 +196,9 @@ final class CaseViews
     /**
      * The row of a banned member.
      *
-     * @return array<string, mixed>
+     * @param User $member The banned member
+     *
+     * @return array<string, mixed> The values a template prints: link, icon, name, handle, whether the posts are hidden, when and by whom, and the reason
      */
     public function banned(User $member): array
     {
@@ -201,7 +217,13 @@ final class CaseViews
         ];
     }
 
-    /** @return list<array{label: string, urgent: bool, count: int}> */
+    /**
+     * The reasons reported for a case, with how many reports gave each.
+     *
+     * @param ModerationCase $case The case to show
+     *
+     * @return list<array{label: string, urgent: bool, count: int}> One entry for each reason: its label, whether it is urgent and the number of reports
+     */
     private function reasonPills(ModerationCase $case): array
     {
         $pills = [];
@@ -212,6 +234,12 @@ final class CaseViews
         return $pills;
     }
 
+    /**
+     * The heading of a case: what was reported and who by.
+     *
+     * @param string $type What was reported: `comment`, `profile` or anything else for a post
+     * @param string $who The author's name; empty becomes "someone"
+     */
     private function title(string $type, string $who): string
     {
         $who = $who !== '' ? $who : $this->translation->translate('someone');

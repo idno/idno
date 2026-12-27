@@ -78,7 +78,9 @@ final class AddedHeaders
     }
 
     /**
-     * @return array{0: ?string, 1: ?string}
+     * Splits a header line at its first colon into the name and the value, both trimmed.
+     *
+     * @return array{0: ?string, 1: ?string} The name and the value, or two nulls when the line has no colon or starts with one
      */
     private static function split(string $line): array
     {

@@ -17,6 +17,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The answer and the note, such as "Yes: See you there", or an empty string when there is no note.
+         *
+         * @return string The answer and the note, or an empty string when there is no note
          */
         function getTitle()
         {
@@ -28,6 +30,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The RSVP as HTML for feeds and other sites: the note, wrapped in a `p-rsvp` element with a link to the event as `u-in-reply-to`.
+         *
+         * @return string HTML for the RSVP
          */
         function getDescription()
         {
@@ -51,7 +55,7 @@ namespace IdnoPlugins\Event {
          * a list of addresses (asking for getReplyToURLs() used to turn it into one, and
          * the next save stored that). Only http and https addresses are returned.
          *
-         * @return string[]
+         * @return string[] The http and https addresses of the event, empty when it has none
          */
         function getEventURLs()
         {
@@ -68,6 +72,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The address of the RSVP: an address set on it, its canonical one, or `/rsvp/<id>/` on this site.
+         *
+         * @return string The address of the RSVP
          */
         function getURL()
         {
@@ -88,7 +94,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * An RSVP is an `rsvp` in the activity stream.
-         * @return string
+         *
+         * @return string Always `rsvp`
          */
         function getActivityStreamsObjectType()
         {
@@ -99,6 +106,9 @@ namespace IdnoPlugins\Event {
          * An RSVP is written to the member's AT Protocol account as an RSVP of the shared community lexicon (`community.lexicon.calendar.rsvp`): the
          * answer, pointing at the record of the event. That record is found for an event of this site; an RSVP to an event elsewhere, or with an
          * answer the lexicon has no word for, is not written.
+         *
+         * @param array<string, mixed> $source What the site writes for any post
+         * @return array<string, mixed>|null The record to write (the `community.lexicon.calendar.rsvp` collection), or null when the RSVP is not written to the account
          */
         function asAtProtoSource(array $source): ?array
         {
@@ -118,6 +128,9 @@ namespace IdnoPlugins\Event {
 
         /**
          * An RSVP goes to other servers as a note that says the answer and then what the member wrote, in reply to the event.
+         *
+         * @param array<string, mixed> $object What the site sends for any post
+         * @return array<string, mixed>|null The object to send: the post's with the answer put in front of its content
          */
         function asActivityPubObject(array $object): ?array
         {
@@ -131,7 +144,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * An RSVP is an `h-entry` in microformats (a reply), not an `h-event`.
-         * @return string
+         *
+         * @return string Always `h-entry`
          */
         function getMicroformats2ObjectType()
         {
@@ -140,6 +154,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The answer and the event it answers, as feed items carry them.
+         *
+         * @return array<string, mixed> The metadata for a feed item: `type` (`rsvp`), `rsvp` (the answer) and `in-reply-to` (the event's address)
          */
         function getMetadataForFeed()
         {
@@ -156,6 +172,8 @@ namespace IdnoPlugins\Event {
          * Returns true when it was published, and false, with an error message for the member, when no
          * answer was chosen. Any answer other than yes or maybe is stored as no. A public RSVP is announced
          * to the event's site by webmention.
+         *
+         * @return bool True when the RSVP was published, false when no answer was chosen or it could not be published
          */
         function saveDataFromInput()
         {
@@ -198,6 +216,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * An RSVP is an answer to its event.
+         *
+         * @return array<string, list<string>> `in-reply-to` with the event's addresses and `rsvp` with the answer
          */
         function responseProperties(): array
         {

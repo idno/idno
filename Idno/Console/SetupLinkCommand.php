@@ -33,6 +33,8 @@ use Symfony\Component\HttpKernel\KernelInterface;
 final class SetupLinkCommand extends Command
 {
     /**
+     * Takes the kernel, the way to reach the first-administrator service, the setup token store and the boot configuration.
+     *
      * @param \Closure(): FirstAdministrator $administrator Fetched when the command runs: it needs the legacy application
      */
     public function __construct(

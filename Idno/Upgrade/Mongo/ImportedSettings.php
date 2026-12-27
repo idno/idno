@@ -16,6 +16,10 @@ use Idno\Storage\SettingsRecordStore;
  */
 final class ImportedSettings
 {
+    /**
+     * @param Connection $target the connection to the database the site is imported into
+     * @param Dialect $dialect quotes the table and column names for that database
+     */
     public function __construct(private readonly Connection $target, private readonly Dialect $dialect)
     {
     }

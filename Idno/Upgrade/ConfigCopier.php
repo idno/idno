@@ -36,6 +36,8 @@ final class ConfigCopier
     public const MAX_ROWS = 1000;
 
     /**
+     * Takes the connection and writer the settings are copied with, and the boot configuration.
+     *
      * @param array<int|string, mixed> $boot the boot configuration (BootConfig::all()): the plugins the site ran on are kept (StoredPlugins)
      */
     public function __construct(
@@ -139,7 +141,7 @@ final class ConfigCopier
      * The settings a 1.x configuration row makes: its document, with the home page plugin on the list of plugins when the site had chosen its home
      * page content (HomepageTypesPlugin), and the plugin that serves a 1.x plugin's pages (LegacyPagesPlugin). Worked out from the SOURCE row each time, so the copy and the verify pass's recompute agree.
      *
-     * @return array<int|string, mixed>
+     * @return array<int|string, mixed> the settings document, or an empty array when the contents are not a JSON object
      */
     private function settingsOf(string $contents): array
     {
@@ -163,7 +165,10 @@ final class ConfigCopier
     }
 
     /**
-     * @return list<string> newest first
+     * The uuids of the rows of a 1.x config table.
+     *
+     * @return list<string> the uuids, newest first
+     * @throws \RuntimeException when the table holds more than MAX_ROWS rows
      */
     private function uuids(LegacySource $source, string $table): array
     {
@@ -215,6 +220,9 @@ final class ConfigCopier
         return null;
     }
 
+    /**
+     * A table or column name quoted for the site's database.
+     */
     private function q(string $name): string
     {
         return $this->dialect->quoteIdentifier($name);

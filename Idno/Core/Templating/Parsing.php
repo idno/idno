@@ -18,10 +18,10 @@ namespace Idno\Core\Templating {
          * closing bracket) is left outside the link. Links to other sites open in a new tab. The link text is the address,
          * shortened to 100 characters.
          *
-         * @param  string $text
+         * @param  string $text The text, with or without HTML, to link web addresses in
          * @param  string $code Optionally, code to inject into the anchor tag (eg to add classes). '%URL%' is replaced with the URL. Default: blank.
          * @param  bool $wbr Optionally, inject <wbr /> tag. Default: true.
-         * @return string
+         * @return string The text with each web address made a link
          */
         function parseURLs($text, $code = '', $wbr = true)
         {
@@ -75,8 +75,8 @@ namespace Idno\Core\Templating {
          * six hexadecimal characters (a colour code), is left as it is. Character entities such as `&auml;` are decoded, except
          * those for `< > & " ' and a backtick`, which stay as they were.
          *
-         * @param  string $text
-         * @return string
+         * @param  string $text The text, with or without HTML, to link hashtags in
+         * @return string The text with each hashtag made a link
          */
         function parseHashtags($text)
         {
@@ -122,7 +122,7 @@ namespace Idno\Core\Templating {
          *
          * @param  string       $text        The text to parse
          * @param  string|array $in_reply_to If specified, the function will make a (hopefully) sensible guess as to where the user is located
-         * @return string
+         * @return string The text with the mentions linked where they could be
          */
         function parseUsers($text, $in_reply_to = null)
         {
@@ -202,9 +202,9 @@ namespace Idno\Core\Templating {
          * quoted attribute value only straight after an equals sign (and white space), as in HTML. Plain text
          * (no tags) is all text. Markup that is cut short (a tag that is never closed) is left from there on.
          *
-         * @param  string   $html
+         * @param  string   $html     The HTML or plain text to work on
          * @param  callable $function Gets a piece of text, returns it changed
-         * @return string
+         * @return string The HTML with the function's results in place of its text
          */
         private static function mapText($html, callable $function)
         {

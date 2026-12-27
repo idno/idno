@@ -331,9 +331,10 @@ final class LegacyMembers implements Members
      * page counted from the other end) are read directly; by name the matches are sorted here, which loads (and so can page, and reports a count of) no more than NAME_SORT_MAX of them: a lot of memory
      * for an administrator's own request on a large site.
      *
-     * @param array<string, mixed> $search
+     * @param array<string, mixed> $search the store's search conditions the members must meet
+     * @param int $count how many members match the search, which the page counted from the other end needs
      *
-     * @return array<int, User>
+     * @return array<int, User> the members of the page, in the order asked for
      */
     private function page(array $search, int $count, int $limit, int $offset, string $sort, string $order): array
     {
@@ -362,7 +363,7 @@ final class LegacyMembers implements Members
      * The members a search finds, newest first: those the store's text search finds (name, username, profile text) and those whose name, username or
      * email address holds the text, in any letter case. At most NAME_SORT_MAX members are looked at, as for the sort by name.
      *
-     * @return array<int, User>
+     * @return array<int, User> the members that match the text, newest first
      */
     private function matching(string $query): array
     {
@@ -397,9 +398,9 @@ final class LegacyMembers implements Members
     /**
      * One page of matches already in memory (newest first), in the order asked for.
      *
-     * @param array<int, User> $matches
+     * @param array<int, User> $matches the members that matched, newest first
      *
-     * @return array<int, User>
+     * @return array<int, User> the members of the page, in the order asked for
      */
     private function pageOf(array $matches, int $limit, int $offset, string $sort, string $order): array
     {

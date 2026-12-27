@@ -26,6 +26,14 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class ItemsController
 {
+    /**
+     * @param PageRenderer $renderer Draws the redirect and the error pages
+     * @param Members $members Looks up the signed-in member
+     * @param Portfolios $portfolios Finds portfolios and the posts that may go in them
+     * @param TemplateTranslation $translation Translates the messages
+     * @param SessionMessages $messages Holds the message shown on the next page
+     * @param SiteAddresses $addresses The site's addresses
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,
@@ -86,6 +94,14 @@ final class ItemsController
         return $this->renderer->redirect($page, $portfolio->getURL());
     }
 
+    /**
+     * Adds a post to a portfolio, when the post is one the signed-in member may edit.
+     *
+     * @param Portfolio $portfolio The portfolio to add to
+     * @param string $id The post's record id
+     *
+     * @return bool True when the post was added; false when it does not exist, the member may not edit it, or the portfolio would not take it
+     */
     private function add(Portfolio $portfolio, string $id): bool
     {
         $post = $this->portfolios->post($id);

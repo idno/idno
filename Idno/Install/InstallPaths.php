@@ -76,7 +76,7 @@ final class InstallPaths
     /**
      * The configuration files the site reads, in either location, that exist (readable or not).
      *
-     * @return string[]
+     * @return string[] The paths of `config.ini` and `config.json` in the root and the configuration folder that exist; empty when none does
      */
     public function existingConfigFiles(): array
     {

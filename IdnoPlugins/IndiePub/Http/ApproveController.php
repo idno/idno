@@ -26,6 +26,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class ApproveController
 {
+    /**
+     * Takes the renderer and the services that find members, clients and addresses, issue authorization codes and translate text.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,

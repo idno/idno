@@ -15,7 +15,9 @@ final class AttachedFiles
     public const PHOTO = 'IdnoPlugins\Photo\Photo';
 
     /**
-     * @param array<int|string, mixed> $document
+     * The ids of the files a record's stored document attaches: its attachments and, for a photo, its thumbnails.
+     *
+     * @param array<int|string, mixed> $document The record's stored data, decoded from JSON
      *
      * @return list<string> the file ids, each once
      */

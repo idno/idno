@@ -14,6 +14,8 @@ final class ImportedPost
     public const NOTE = 'note';
 
     /**
+     * Holds one post read from another site's export: its kind, title, body, publication time, state and the stored files its body shows.
+     *
      * @param self::ARTICLE|self::NOTE $kind    an article has a title; a note does not
      * @param int                      $created the time it was published, as a Unix timestamp
      * @param bool                     $draft   true when the source had not published it

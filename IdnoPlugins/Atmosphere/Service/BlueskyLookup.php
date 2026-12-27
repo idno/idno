@@ -36,12 +36,15 @@ final class BlueskyLookup
 
     private const HANDLE_PATTERN = '/\A(?=.{4,253}\z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?\z/';
 
+    /** Takes the remote client, which refuses addresses that point into your own network, that every request goes through. */
     public function __construct(private readonly HttpClientInterface $remoteClient)
     {
     }
 
     /**
-     * @return string|null The DID of the account that has the handle
+     * Asks Bluesky which account a handle belongs to.
+     *
+     * @return string|null The DID of the account that has the handle, or null when the handle is not a valid one or Bluesky does not name an account
      */
     public function resolveHandle(mixed $handle): ?string
     {
@@ -147,6 +150,10 @@ final class BlueskyLookup
     }
 
     /**
+     * Fetches an address and decodes its answer as a JSON object.
+     *
+     * @param string $url The address to fetch, https only.
+     *
      * @return array<string, mixed>|null a JSON object, or null
      */
     private function json(string $url): ?array

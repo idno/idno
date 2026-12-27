@@ -18,6 +18,7 @@ namespace Idno\Core\Deprecated {
          * @param      string $pattern The pattern to match
          * @param      string $handler The name of the Page class that will serve this route
          * @param      bool   $public  If set to true, this page is always public, even on non-public sites
+         * @return     null Nothing: the routes service gives nothing back
          */
         function addPageHandler($pattern, $handler, $public = false)
         {
@@ -34,6 +35,7 @@ namespace Idno\Core\Deprecated {
          * @param      string $pattern The pattern to match
          * @param      string $handler The name of the Page class that will serve this route
          * @param      bool   $public  If set to true, this page is always public, even on non-public sites
+         * @return     null Nothing: the routes service gives nothing back
          */
         function hijackPageHandler($pattern, $handler, $public = false)
         {
@@ -46,7 +48,8 @@ namespace Idno\Core\Deprecated {
          * Mark a page handler class as offering public content even on walled garden sites
          *
          * @deprecated
-         * @param      $class
+         * @param      string $class The name of the page class, or of the site page, to leave open
+         * @return     null Nothing: the routes service gives nothing back
          */
         function addPublicPageHandler($class)
         {
@@ -59,7 +62,7 @@ namespace Idno\Core\Deprecated {
          * Retrieve an array of walled garden page handlers
          *
          * @deprecated
-         * @return     array
+         * @return     array The names that were marked public
          */
         function getPublicPageHandlers()
         {
@@ -72,8 +75,8 @@ namespace Idno\Core\Deprecated {
          * Does the specified page handler class represent a public page, even on walled gardens?
          *
          * @deprecated
-         * @param      $class
-         * @return     bool
+         * @param      string|object $class A page class name, or the page itself
+         * @return     bool True when the page stays open on a private site
          */
         function isPageHandlerPublic($class)
         {
@@ -88,7 +91,7 @@ namespace Idno\Core\Deprecated {
          *
          * @deprecated
          * @param      string $path_info The path, including the initial /, or the URL
-         * @return     bool|\Idno\Common\Page
+         * @return     bool|\Idno\Common\Page The page for that address, or false when none matches
          */
         function getPageHandler($path_info)
         {
@@ -106,7 +109,7 @@ namespace Idno\Core\Deprecated {
          * @param      array  $data      Data to pass to the event
          * @param      mixed  $default   Default response (if not forwarding)
          * @deprecated
-         * @return     mixed
+         * @return     mixed What the listeners answer, or $default when none does
          */
 
         function triggerEvent($eventName, $data = array(), $default = true)
@@ -122,10 +125,11 @@ namespace Idno\Core\Deprecated {
          * that specifies order priority; the higher the number, the earlier
          * in the chain $listener will be notified.
          *
-         * @param      string   $event
-         * @param      callable $listener
-         * @param      int      $priority
+         * @param      string   $event    The name of the event to listen for
+         * @param      callable $listener What to call when the event is triggered
+         * @param      int      $priority Where the listener stands in the chain: the higher, the earlier
          * @deprecated
+         * @return     null Nothing: the events service gives nothing back
          */
         function addEventHook($event, $listener, $priority = 0)
         {

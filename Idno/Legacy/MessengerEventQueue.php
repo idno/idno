@@ -43,6 +43,7 @@ final class MessengerEventQueue extends EventQueue
      * @param \Closure(): ?string                     $setting    the `event_queue` setting, read at each call
      * @param \Closure(): ?string                     $currentUser the uuid of the logged-in user, null when nobody is
      * @param \Closure(string, array<mixed>): mixed   $trigger    triggers an event as any code does
+     * @param LoggerInterface                     $logger     Where the queue writes its warnings and errors
      */
     public function __construct(
         private readonly \Closure $bus,
@@ -59,6 +60,8 @@ final class MessengerEventQueue extends EventQueue
      * Whether events are queued for a worker (true) or run at once (false). A site whose `event_queue`
      * names any other class gets false and one warning in the log: the classes a plugin could supply
      * for it are no longer used.
+     *
+     * @return bool True when events are queued for a worker, false when they run at once
      */
     public function isAsynchronous(): bool
     {
@@ -79,8 +82,8 @@ final class MessengerEventQueue extends EventQueue
 
     /**
      * @param  string|null  $queueName the legacy queue name (`default` when empty), kept in the message
-     * @param  string       $eventName
-     * @param  array<mixed> $eventData
+     * @param  string       $eventName the name of the event to trigger
+     * @param  array<mixed> $eventData the data the event's listeners are given
      * @param  string|null|false $runAsUser the record id of the user the event runs as; the logged-in user's when empty; false for nobody, whoever is logged in
      * @return string|false an id (the transport's id of the message, or for an event run at once an opaque string), false when the message could not be sent
      */
@@ -95,6 +98,12 @@ final class MessengerEventQueue extends EventQueue
 
     /**
      * Queues the event so that it waits `$delaySeconds` before a worker takes it. Where events run at once nothing is queued and the answer is false.
+     *
+     * @param string $eventName The name of the event to trigger
+     * @param array<mixed> $eventData The data the event's listeners are given
+     * @param int|float|string $delaySeconds How many seconds the event waits before a worker takes it (a negative number counts as 0)
+     * @param string|null|false $runAsUser The record id of the user the event runs as; false (the default) for nobody, whoever is logged in; null or empty for the logged-in user
+     * @return string|false The transport's id of the message, or false when events run at once or the message could not be sent
      */
     public function enqueueLater($eventName, array $eventData, $delaySeconds, $runAsUser = false)
     {
@@ -106,7 +115,12 @@ final class MessengerEventQueue extends EventQueue
     }
 
     /**
-     * @param list<\Symfony\Component\Messenger\Stamp\StampInterface> $stamps
+     * @param string|null $queueName The legacy queue name (`default` when empty), kept in the message
+     * @param string $eventName The name of the event to trigger
+     * @param array<mixed> $eventData The data the event's listeners are given
+     * @param string|null|false $runAsUser The record id of the user the event runs as; the logged-in user's when empty; false for nobody
+     * @param list<\Symfony\Component\Messenger\Stamp\StampInterface> $stamps Messenger stamps to send with the message (a delay, for one)
+     * @return string|false The transport's id of the message (`queued` when it gives none), or false when the message could not be sent
      */
     private function send($queueName, $eventName, array $eventData, $runAsUser, array $stamps)
     {
@@ -130,6 +144,9 @@ final class MessengerEventQueue extends EventQueue
     /**
      * True for an event that ran at once (it is complete as it is enqueued); false for any other id,
      * an asynchronous event included: nothing reports on those, they are in the queue or gone.
+     *
+     * @param string $jobId The id enqueue() returned
+     * @return bool True when the id is of an event that ran at once, false for any other id
      */
     public function isComplete($jobId)
     {
@@ -139,6 +156,9 @@ final class MessengerEventQueue extends EventQueue
     /**
      * What the listeners of an event that ran at once returned (false when one threw); null for any
      * other id, an asynchronous event included.
+     *
+     * @param string $jobId The id enqueue() returned
+     * @return mixed What the listeners returned (false when one threw), or null when the id is not of an event that ran at once
      */
     public function getResult($jobId)
     {
@@ -146,7 +166,9 @@ final class MessengerEventQueue extends EventQueue
     }
 
     /**
-     * @param array<mixed> $eventData
+     * @param string $eventName The name of the event to trigger
+     * @param array<mixed> $eventData The data the event's listeners are given
+     * @return string The id the result is kept under, for isComplete() and getResult()
      */
     private function runAtOnce(string $eventName, array $eventData): string
     {
@@ -161,7 +183,12 @@ final class MessengerEventQueue extends EventQueue
         return $id;
     }
 
-    /** A value of a configuration or an event name, safe for one log line. */
+    /**
+     * A value of a configuration or an event name, safe for one log line.
+     *
+     * @param string $value The configuration value or event name to print
+     * @return string The value with control characters replaced by spaces, cut to 200 characters
+     */
     private static function printable(string $value): string
     {
         return substr(preg_replace('/[\x00-\x1f\x7f]+/', ' ', $value) ?? '', 0, 200);

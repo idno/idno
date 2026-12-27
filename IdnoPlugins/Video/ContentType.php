@@ -20,6 +20,8 @@ namespace IdnoPlugins\Video {
 
         /**
          * The heading of the form: "New video" for a new post, "Edit video" for one that is stored.
+         *
+         * @return string the translated heading
          */
         function formTitle(\Idno\Common\Entity $entity)
         {
@@ -33,6 +35,8 @@ namespace IdnoPlugins\Video {
         // The form of a new video can be filled from the request: `url` is the address of the video
         /**
          * The form's variables: the post, and the address of the video taken from the request's `url` field.
+         *
+         * @return array<string, mixed> the variables for the form: `object` (the post) and `url` (the address of the video)
          */
         function formVariables(\Idno\Common\Entity $entity, \Closure $input)
         {
@@ -41,6 +45,8 @@ namespace IdnoPlugins\Video {
 
         /**
          * The short line shown under this type in the new post picker.
+         *
+         * @return string the translated line
          */
         function getDescription()
         {
@@ -49,6 +55,8 @@ namespace IdnoPlugins\Video {
 
         /**
          * The icon shown for this type in the new post picker (a Lucide icon name).
+         *
+         * @return string the icon's name
          */
         function getIconName()
         {

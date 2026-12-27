@@ -24,7 +24,7 @@ enum FileCaching: string
      * The lines the page asks for with `PageContext::setCaching()`.
      *
      * @param  int $now The moment of the request
-     * @return array<string, string>
+     * @return array<string, string> the caching headers to send, by header name
      */
     public function caching(int $now): array
     {

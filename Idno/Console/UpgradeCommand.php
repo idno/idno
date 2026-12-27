@@ -68,9 +68,9 @@ final class UpgradeCommand extends Command
      * fetches the database connection, which a site configured for MongoDB has none of (the command
      * must still say why it does nothing there).
      *
-     * @param \Closure(): UpgradeRunner     $runner
-     * @param \Closure(): SchemaMigrator    $migrator
-     * @param \Closure(): LegacyDataCopier  $copier
+     * @param \Closure(): UpgradeRunner     $runner   Fetches the runner of the upgrade
+     * @param \Closure(): SchemaMigrator    $migrator Fetches the migrator that applies the pending schema migrations
+     * @param \Closure(): LegacyDataCopier  $copier   Fetches the copier that moves a 1.x database into the new tables
      */
     public function __construct(
         #[AutowireServiceClosure(UpgradeRunner::class)]

@@ -71,7 +71,7 @@ final class FeedRecord
     /**
      * The pictures of a photo post that a record can name: those with an address, at most as many as the lexicon allows.
      *
-     * @return list<array{image: string, alt: string, mimeType?: string}>
+     * @return list<array{image: string, alt: string, mimeType?: string}> The pictures in order: the image address, its alt text cut to the lexicon's limits, and the picture's MIME type when it names an image type
      */
     private static function images(array $source): array
     {

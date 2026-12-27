@@ -11,6 +11,9 @@
 
 namespace Idno\Core {
 
+    /**
+     * Static helpers for reading a request's input values, kept for plugins that still call them.
+     */
     class Input extends \Idno\Common\Component
     {
 
@@ -23,7 +26,7 @@ namespace Idno\Core {
          * @param  string        $name    Name of the input variable
          * @param  mixed         $default A default return value if no value specified (default: null)
          * @param  callable|null $filter  Called as `function($name, $value)`, returning the filtered value.
-         * @return mixed
+         * @return mixed The value the request sent, else the default (passed through the filter, if there is one); null for an empty name
          */
         public static function getInput($name, $default = null, callable $filter = null)
         {
@@ -55,9 +58,9 @@ namespace Idno\Core {
          * as, an object of a JSON body, true, false, nothing). Use it before you treat a request
          * value as text, since a visitor can send an array where you expect a string.
          *
-         * @param  mixed  $value
-         * @param  string $default
-         * @return string
+         * @param  mixed  $value   The value a request sent
+         * @param  string $default What to return when the value is not a text or a number
+         * @return string The value as text, or $default when it is neither a string nor a number
          */
         public static function text($value, $default = '')
         {
@@ -80,7 +83,7 @@ namespace Idno\Core {
          * @deprecated Read files with `Idno::site()->currentPage()->uploads($name)`: it works on a page a controller serves and
          *             gives each file its own state. Kept for third-party code, which still reads PHP's $_FILES here.
          * @param  string $name Name of the file field.
-         * @return array
+         * @return array The entry PHP gave for a single file, or the list of entries
          */
         public static function getFiles($name)
         {

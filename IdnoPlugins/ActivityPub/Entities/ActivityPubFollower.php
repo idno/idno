@@ -20,6 +20,8 @@ class ActivityPubFollower extends \Idno\Common\Entity
 
     /**
      * The follower's display name, falling back to their handle and then their actor address.
+     *
+     * @return string The name, handle or actor address of the follower
      */
     function getTitle()
     {
@@ -28,6 +30,8 @@ class ActivityPubFollower extends \Idno\Common\Entity
 
     /**
      * A line that says whose follower record this is.
+     *
+     * @return string A line naming the follower's actor address
      */
     function getDescription()
     {
@@ -36,6 +40,8 @@ class ActivityPubFollower extends \Idno\Common\Entity
 
     /**
      * A follower is not a post, so it has no activity stream type and is never published.
+     *
+     * @return false Always false
      */
     function getActivityStreamsObjectType()
     {
@@ -46,7 +52,7 @@ class ActivityPubFollower extends \Idno\Common\Entity
      * What finds the follower records of a local user: the records name the member by record id (`user_id`).
      *
      * @param \Idno\Entities\User|string $user The local user, or the user's record id
-     * @return array<string, string>
+     * @return array<string, string> The search term that matches a follower's `user_id` to the member's record id
      */
     private static function namingUser($user): array
     {
@@ -58,7 +64,7 @@ class ActivityPubFollower extends \Idno\Common\Entity
      *
      * @param string $actorUri Remote actor's ActivityPub ID
      * @param \Idno\Entities\User|string $user The local user, or the user's record id
-     * @return ActivityPubFollower|false
+     * @return ActivityPubFollower|false The record, or false when that actor does not follow that user
      */
     public static function getByActorAndUser(string $actorUri, $user)
     {
@@ -89,7 +95,7 @@ class ActivityPubFollower extends \Idno\Common\Entity
      * Count the number of ActivityPub followers for a user.
      *
      * @param \Idno\Entities\User|string $user The local user, or the user's record id
-     * @return int
+     * @return int The number of followers the member has
      */
     public static function getFollowerCount($user): int
     {

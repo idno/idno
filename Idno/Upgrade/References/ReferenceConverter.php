@@ -60,6 +60,12 @@ final class ReferenceConverter
 
     private ?MemberDirectory $members = null;
 
+    /**
+     * @param Connection          $db         The database of the site being upgraded
+     * @param UnresolvedReferences $unresolved Where the references that cannot be converted are listed
+     * @param UploadedFiles|null  $uploaded   Finds the folder of the uploaded files and opens its store; null when files are not read
+     * @param KnownAddresses|null $known      The addresses the site has been served at; null when none is known
+     */
     public function __construct(
         private readonly Connection $db,
         private readonly UnresolvedReferences $unresolved,
@@ -92,7 +98,7 @@ final class ReferenceConverter
     /**
      * Whether any of these files is in the folder the site's files are read from (false too when no folder can be named). Reads only.
      *
-     * @param list<string> $fileIds
+     * @param list<string> $fileIds The ids of the files to look for
      */
     public function filesPresent(array $fileIds): bool
     {
@@ -204,7 +210,8 @@ final class ReferenceConverter
     /**
      * Converts the documents with these uuids (`$uuids`, in the order of the collection's keyset, at least one) of the collection.
      *
-     * @param list<string> $uuids
+     * @param string       $collection The collection (table without `idno_`) the documents are in
+     * @param list<string> $uuids      The uuids of the documents to convert
      * @param string       $state NONE_SEEN, NONE_FOUND or FOUND: what the batches before found of the attached files
      *
      * @return array{last: string, state: string, examined: int} the uuid of the last record handled (a batch that reached its file limit stops early), the new state and how many records were handled
@@ -287,7 +294,12 @@ final class ReferenceConverter
     /**
      * Marks the files of one record; the state after it.
      *
-     * @param list<string> $fileIds
+     * @param string       $entityId   The record id of the post
+     * @param list<string> $fileIds    The ids of the files it attaches
+     * @param string       $entityUuid The post's uuid
+     * @param string       $state      NONE_SEEN, NONE_FOUND or FOUND, before this record
+     * @param int          $operations The count of files looked at in the batch; each file adds one
+     * @return string The state after this record
      */
     private function markFiles(string $entityId, array $fileIds, string $entityUuid, string $state, int &$operations): string
     {
@@ -332,6 +344,10 @@ final class ReferenceConverter
         return self::FOUND;
     }
 
+    /**
+     * The converter of the files' metadata, made the first time it is asked for. Null when files are not read, when object storage cannot be used
+     * (storeProblem() says why) or when no folder holds the site's files.
+     */
     private function converter(): ?FileMetadataConverter
     {
         if ($this->filesResolved) {
@@ -395,6 +411,14 @@ final class ReferenceConverter
         }
     }
 
+    /**
+     * Lists a reference that cannot be converted, and counts it when it was not listed already.
+     *
+     * @param string $collection The collection the record is in
+     * @param string $recordId   The record's id
+     * @param string $field      The field that holds the reference
+     * @param string $value      The reference
+     */
     private function list(string $collection, string $recordId, string $field, string $value): void
     {
         if ($this->unresolved->record($collection, $recordId, $field, $value)) {
@@ -402,6 +426,9 @@ final class ReferenceConverter
         }
     }
 
+    /**
+     * The value of a site setting as it is stored, or null when it is not set.
+     */
     private function setting(string $name): mixed
     {
         $value = $this->db->fetchOne('select `value` from `' . SettingsRecordStore::TABLE . '` where `name` = ?', [$name]);
@@ -409,6 +436,12 @@ final class ReferenceConverter
         return is_string($value) ? json_decode($value, true) : null;
     }
 
+    /**
+     * Stores a site setting as JSON, adding it when it is new.
+     *
+     * @param string $name  The setting's name
+     * @param mixed  $value The value to store, which must be encodable as JSON
+     */
     private function writeSetting(string $name, mixed $value): void
     {
         $json = json_encode($value);

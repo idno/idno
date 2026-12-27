@@ -15,6 +15,8 @@ namespace IdnoPlugins\IndiePub\Entities {
 
         /**
          * This record is kept for the site and is not shown, so it has no title.
+         *
+         * @return string always empty
          */
         function getTitle()
         {
@@ -23,6 +25,8 @@ namespace IdnoPlugins\IndiePub\Entities {
 
         /**
          * This record is not shown, so it has no description.
+         *
+         * @return string always empty
          */
         function getDescription()
         {
@@ -31,6 +35,8 @@ namespace IdnoPlugins\IndiePub\Entities {
 
         /**
          * It is not a post, so it has no activity stream type.
+         *
+         * @return false always: there is no type
          */
         function getActivityStreamsObjectType()
         {

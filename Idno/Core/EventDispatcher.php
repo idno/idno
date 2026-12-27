@@ -39,8 +39,8 @@ namespace Idno\Core {
         /**
          * The name an event has now: the name given, unless that event was renamed, in which case the new name.
          *
-         * @param  string $event
-         * @return string
+         * @param  string $event An event name, an earlier one or its current one
+         * @return string The current name of the event
          */
         static function currentName($event)
         {
@@ -65,9 +65,9 @@ namespace Idno\Core {
          * in the chain $listener will be notified. A value that is not callable is ignored without a message, and so is a
          * second add of the same listener to a renamed event.
          *
-         * @param string   $event
-         * @param callable $listener
-         * @param int      $priority
+         * @param string   $event    The name of the event to listen for (an earlier name is mapped to the current one)
+         * @param callable $listener What to call when the event is triggered; it is given the Event
+         * @param int      $priority Where the listener stands in the chain: the higher, the earlier
          */
         function addListener($event, $listener, $priority = 0)
         {
@@ -87,8 +87,8 @@ namespace Idno\Core {
         /**
          * Stops notifying $listener of $event (the callable that was given to addListener()).
          *
-         * @param string   $event
-         * @param callable $listener
+         * @param string   $event    The name of the event the listener was added to
+         * @param callable $listener The callable that was given to addListener()
          */
         function removeListener($event, $listener)
         {
@@ -108,7 +108,7 @@ namespace Idno\Core {
          * @param  mixed  $default   Default response
          * @param  \Closure|null $keepResponse A rule for the response the event keeps (`Event::keepResponseWhen()`): the first answer it
          *                                     accepts stays, whatever a later listener sets
-         * @return mixed
+         * @return mixed The response the listeners left, or $default
          */
         function triggerEvent(string $eventName, $data = array(), $default = true, ?\Closure $keepResponse = null)
         {
@@ -134,8 +134,8 @@ namespace Idno\Core {
          * the Event afterward (to read data that listeners changed). Unlike `triggerEvent()` this does not count statistics,
          * and it needs an Event: the default of null is not usable.
          *
-         * @param string           $eventName
-         * @param \Idno\Core\Event $event
+         * @param string           $eventName The name of the event; an earlier name is mapped to the current one
+         * @param \Idno\Core\Event $event     The event to dispatch
          * @return object the event that was dispatched
          */
         function dispatch(string $eventName, ?Event $event = null)

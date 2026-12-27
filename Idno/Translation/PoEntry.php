@@ -11,6 +11,10 @@ namespace Idno\Translation;
 final class PoEntry
 {
     /**
+     * Holds one catalogue entry.
+     *
+     * @param string $msgid the source string
+     * @param string|null $msgidPlural the plural source string, or null for a singular entry
      * @param list<string> $translations one for a singular entry, one per form for a plural one
      * @param list<string> $flags `fuzzy`, `php-format`, ...
      * @param list<string> $references `#:` lines

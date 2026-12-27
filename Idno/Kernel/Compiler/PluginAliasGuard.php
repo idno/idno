@@ -22,7 +22,7 @@ final class PluginAliasGuard
     /**
      * What the container holds before a folder is loaded.
      *
-     * @return array{definitions: array<string, Definition>, aliases: array<string, Alias>}
+     * @return array{definitions: array<string, Definition>, aliases: array<string, Alias>} the container's definitions and aliases by id, for `refuse()` to compare with
      */
     public static function begin(ContainerBuilder $container): array
     {
@@ -33,7 +33,7 @@ final class PluginAliasGuard
      * Undoes every alias to a plugin's service whose id is not in that plugin's namespace, putting back what it replaced (a core service, or
      * another plugin's), and says which plugins that makes unusable. Called after each load: the aliases of an earlier load come back with it.
      *
-     * @param array{definitions: array<string, Definition>, aliases: array<string, Alias>} $before
+     * @param array{definitions: array<string, Definition>, aliases: array<string, Alias>} $before what `begin()` returned before the folder was loaded
      *
      * @return array<string, string> plugin name => why
      */

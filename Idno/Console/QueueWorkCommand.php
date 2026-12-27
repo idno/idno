@@ -91,12 +91,14 @@ final class QueueWorkCommand extends Command implements SignalableCommandInterfa
     private bool $stopRequested = false;
 
     /**
+     * Builds the command from closures that fetch each service when it is first needed, so a plain `list` does not boot them.
+     *
      * @param \Closure(): EventQueue         $queue the site's event queue, asked whether it is asynchronous
-     * @param \Closure(): LegacyQueueDrain   $drain
-     * @param \Closure(): AbandonedMessages  $abandoned
+     * @param \Closure(): LegacyQueueDrain   $drain moves the events the previous version of Idno queued into the queue
+     * @param \Closure(): AbandonedMessages  $abandoned counts and requeues the messages a worker took and never finished
      * @param \Closure(): ReceiverInterface  $transport the `idno` transport
-     * @param \Closure(): MessageBusInterface $bus
-     * @param \Closure(): LoggerInterface    $logger
+     * @param \Closure(): MessageBusInterface $bus the bus a received message is dispatched on
+     * @param \Closure(): LoggerInterface    $logger the site's logger
      * @param (\Closure(): int)|null         $memoryUsage the bytes the process uses, asked between messages (null: PHP's real usage); a seam for tests, whose own process holds a whole suite
      */
     public function __construct(
@@ -361,6 +363,7 @@ final class QueueWorkCommand extends Command implements SignalableCommandInterfa
         return false;
     }
 
+    /** The transport's id of the message in the envelope, or `?` when it has none. */
     private static function idOf(Envelope $envelope): string
     {
         $stamp = $envelope->last(TransportMessageIdStamp::class);

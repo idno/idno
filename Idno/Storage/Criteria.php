@@ -34,6 +34,7 @@ final class Criteria
     /** The operators a field's value may hold, in the order they are read */
     private const OPERATORS = ['$not', '$in', '$lt', '$gt'];
 
+    /** Makes criteria from the tree of conditions, all of which must match; the named constructors are the usual way in. */
     public function __construct(private readonly AllOf $root)
     {
     }
@@ -68,7 +69,7 @@ final class Criteria
      * warning there (an exception under the test error handler) and are rejected here with an
      * InvalidArgumentException.
      *
-     * @param array<int|string, mixed> $search
+     * @param array<int|string, mixed> $search The legacy search array: field names (or `$or`, `$search`) mapped to a plain value or an operator map.
      *
      * @throws \InvalidArgumentException when an operand cannot be represented
      */
@@ -93,7 +94,7 @@ final class Criteria
      * backend class of a plugin).
      * An AnyOf without children is written as the list form, '$or' => [].
      *
-     * @return array<int|string, mixed>
+     * @return array<int|string, mixed> The legacy search array that fromLegacyArray() reads back into this tree.
      *
      * @throws \LogicException for a tree that has no faithful legacy array form (such as a
      *                          nested AllOf, two AnyOf siblings, or an operand legacy code ignores as empty)
@@ -104,10 +105,12 @@ final class Criteria
     }
 
     /**
-     * @param array<int|string, mixed> $params
-     * @param bool                     $alternatives the entries of an '$or'
+     * Turns a legacy search array (or the entries of an '$or') into conditions.
      *
-     * @return list<Criterion>
+     * @param array<int|string, mixed> $params       The search array, field name to value.
+     * @param bool                     $alternatives Whether these are the entries of an '$or', where a list entry is skipped.
+     *
+     * @return list<Criterion> The conditions the entries make, in order.
      */
     private static function parse(array $params, bool $alternatives = false): array
     {
@@ -157,9 +160,10 @@ final class Criteria
      * plain value belongs is a query that cannot be answered, so that a value a request supplied can never drop or
      * bend the condition it was meant for.
      *
-     * @param array<int|string, mixed> $value
+     * @param array<int|string, mixed> $value The field's value: a map of operators to operands.
+     * @param string                   $field The field name, used to word the error.
      *
-     * @return list<Criterion>
+     * @return list<Criterion> One condition per operator, in the order they are read; none for a `$not` that holds an empty `$in`.
      *
      * @throws \InvalidArgumentException
      */
@@ -204,11 +208,13 @@ final class Criteria
         return $out;
     }
 
+    /** Tells whether the operand is an array of which every value is a number, text, boolean or null. */
     private static function isListOfPlainValues(mixed $operand): bool
     {
         return is_array($operand) && count(array_filter($operand, 'is_scalar')) === count($operand);
     }
 
+    /** Returns a field's plain value, or throws when it is an object or other non-scalar value. */
     private static function scalar(mixed $value, string $field): string|int|float|bool|null
     {
         if ($value !== null && !is_scalar($value)) {
@@ -235,9 +241,11 @@ final class Criteria
     }
 
     /**
-     * @param list<Criterion> $children
+     * Writes conditions as a legacy search array.
      *
-     * @return array<int|string, mixed>
+     * @param list<Criterion> $children The conditions to write.
+     *
+     * @return array<int|string, mixed> The legacy search array, with the operators of one field in one entry.
      */
     private static function write(array $children): array
     {

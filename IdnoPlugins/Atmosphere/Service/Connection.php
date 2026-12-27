@@ -23,6 +23,9 @@ final class Connection
     /** The `state` the browser came back with is not the one it left with: the request did not start here */
     public const WRONG_STATE = 'wrong state';
 
+    /**
+     * Builds the service with the approval kept in the session and the list of records still to be taken off a member's account.
+     */
     public function __construct(private readonly PendingAuthorisation $pending, private readonly PendingRemovals $removals)
     {
     }

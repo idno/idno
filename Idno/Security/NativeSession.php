@@ -47,7 +47,9 @@ final class NativeSession
      * shared caches are the site's own, whatever a host's php.ini says) and `session_start()`. A session a handler has started itself is
      * left as it is. Notes whether the request carried this session's cookie.
      *
-     * @param array{probability: int, divisor: int}|null $collection
+     * @param string|null $name The session cookie's name; null leaves PHP's default
+     * @param string|null $savePath The directory session files are kept in; null leaves PHP's setting
+     * @param array{probability: int, divisor: int}|null $collection The garbage collection's odds (`probability` out of `divisor` requests); null leaves PHP's
      */
     public function start(?string $name, ?string $savePath = null, ?array $collection = null): void
     {

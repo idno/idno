@@ -32,7 +32,7 @@ final class SiteLanguages
     /**
      * English first, then the shipped languages whose core catalogue exists; a language is reviewed when its catalogue's header says so.
      *
-     * @return list<SiteLanguage>
+     * @return list<SiteLanguage> English, then each language with a core catalogue, each marked reviewed or not
      */
     public function offered(): array
     {

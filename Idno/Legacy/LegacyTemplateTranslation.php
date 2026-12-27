@@ -14,7 +14,7 @@ use Idno\Templating\TemplateTranslation;
 final class LegacyTemplateTranslation implements TemplateTranslation
 {
     /**
-     * @param \Closure(): Language $language
+     * @param \Closure(): Language $language Fetches the site's language service; called when a string is first translated
      */
     public function __construct(private readonly \Closure $language)
     {

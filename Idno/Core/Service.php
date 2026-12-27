@@ -9,6 +9,9 @@
 
 namespace Idno\Core {
 
+    /**
+     * Checks that a request comes from a local service, such as the event queue or cron, by its signature header.
+     */
     class Service extends \Idno\Common\Component
     {
 
@@ -17,6 +20,9 @@ namespace Idno\Core {
          * This is used to limit access to certain api endpoints to local services (event queue, cron etc).
          *
          * @TODO: Find a cleaner way.
+         *
+         * @return bool True when the request carries the signature for the current URL; a missing or wrong signature throws instead
+         * @throws \RuntimeException When the signature header is missing or does not match
          */
         public static function gatekeeper()
         {
@@ -35,8 +41,8 @@ namespace Idno\Core {
         /**
          * Generate a token based on the site secret and URL.
          *
-         * @param  type $url Endpoint URL you're calling
-         * @return string
+         * @param  string $url Endpoint URL you're calling; the scheme and query string are left out of the signature
+         * @return string The hex HMAC-SHA256 of the URL, keyed with the site secret
          * @throws \Idno\Exceptions\ConfigurationException
          * @throws \RuntimeException
          */
@@ -64,8 +70,9 @@ namespace Idno\Core {
         /**
          * Call a service endpoint
          *
-         * @param  type $endpoint
-         * @return boolean
+         * @param  string $endpoint Full URL of the endpoint, or a path on this site
+         * @param  array  $params   Query parameters to send
+         * @return mixed The decoded JSON of a 200 response (null when it is not JSON); false when the response was not 200 and gave no error message
          * @throws \RuntimeException
          */
         public static function call($endpoint, $params = [])
@@ -118,8 +125,8 @@ namespace Idno\Core {
         /**
          * Returns true if given system call is available (i.e. not in disable_functions).
          *
-         * @param  type $func
-         * @return boolean
+         * @param  string $func Name of the PHP function
+         * @return bool True when the function is callable and not listed in `disable_functions`
          */
         public static function isFunctionAvailable($func)
         {

@@ -130,7 +130,7 @@ final class MailDesign
      * The values of a sentence, in order: a sentence with more %s than values keeps the extra ones as they are (a
      * translation that is wrong must not make the mail fail).
      *
-     * @param list<string> $values
+     * @param list<string> $values The strings that replace the placeholders, in order
      */
     private static function fill(string $format, array $values): string
     {
@@ -202,7 +202,7 @@ final class MailDesign
     /**
      * What the template said and forgets it.
      *
-     * @return array{subject: string, preheader: string, reason: string}
+     * @return array{subject: string, preheader: string, reason: string} The subject, preheader and reason the template described; each is an empty string when it said nothing
      */
     public static function takeDescription(): array
     {

@@ -223,6 +223,7 @@ final class Application extends FrameworkApplication
         ($output instanceof ConsoleOutputInterface ? $output->getErrorOutput() : $output)->writeln($this->gateClosedMessage($kernel), OutputInterface::OUTPUT_PLAIN);
     }
 
+    /** Returns the text the schema gate gives for why the site's pages are closed. */
     private function gateClosedMessage(\Idno\Kernel $kernel): string
     {
         return $kernel->getContainer()->get(SchemaGate::class)->closedMessage();

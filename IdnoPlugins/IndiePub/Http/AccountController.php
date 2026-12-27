@@ -27,6 +27,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class AccountController
 {
+    /** Takes the page renderer, the member's stored apps and tokens, the translation, session messages and the site's addresses. */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,

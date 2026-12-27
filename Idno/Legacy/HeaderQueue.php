@@ -19,7 +19,7 @@ interface HeaderQueue
     /**
      * The lines held, each `Name: value`, in the order they will be sent.
      *
-     * @return list<string>
+     * @return list<string> The queued header lines, each `Name: value`; empty when none is held
      */
     public function queued(): array;
 
@@ -59,5 +59,10 @@ interface HeaderQueue
      */
     public function defaultMimetype(): string;
 
+    /**
+     * Sets PHP's `default_mimetype` setting, as defaultMimetype() read it before it was switched off.
+     *
+     * @param string $mimetype The value to put back.
+     */
     public function setDefaultMimetype(string $mimetype): void;
 }

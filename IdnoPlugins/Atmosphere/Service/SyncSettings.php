@@ -16,6 +16,9 @@ final class SyncSettings
 
     public const EARLIER_KEY = 'standardsitesync_enabled';
 
+    /**
+     * Takes the site settings the flag is read from.
+     */
     public function __construct(private readonly SiteSettings $settings)
     {
     }

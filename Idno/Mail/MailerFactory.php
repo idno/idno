@@ -25,6 +25,9 @@ use Symfony\Component\Mailer\Transport\TransportFactoryInterface;
  */
 final class MailerFactory
 {
+    /**
+     * Builds the factory with the site's settings and the factory of mail transports.
+     */
     public function __construct(
         private readonly SiteSettings $settings,
         private readonly TransportFactoryInterface $transportFactory,

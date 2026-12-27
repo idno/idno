@@ -30,6 +30,9 @@ final class StoreLookups
     /** @var array<string, array{id: string, type: string}|null> */
     private array $answers = [];
 
+    /**
+     * Takes the record store to ask and how many answers to keep before the kept ones are dropped (at least 1).
+     */
     public function __construct(private readonly RecordStore $store, private readonly int $limit = 5000)
     {
         if ($limit < 1) {
@@ -40,7 +43,7 @@ final class StoreLookups
     /**
      * The record the value names: its id and its class (`entity_subtype`, as ReferenceMap's types are), or null when it names none.
      *
-     * @return array{id: string, type: string}|null
+     * @return array{id: string, type: string}|null The record's id and class, or null when the value names no record
      */
     public function find(string $value): ?array
     {
@@ -80,7 +83,9 @@ final class StoreLookups
     }
 
     /**
-     * @return array{id: string, type: string}|null
+     * Asks the store which record the value names: first as a public id, then as a record id.
+     *
+     * @return array{id: string, type: string}|null The record's id and class, or null when none matches
      */
     private function ask(string $value): ?array
     {
@@ -97,6 +102,9 @@ final class StoreLookups
         return null;
     }
 
+    /**
+     * Whether the value is worth looking up: not empty, not too long for the id columns, valid UTF-8, and not one of the words that mean access rather than a record.
+     */
     private static function askable(string $value): bool
     {
         return $value !== '' && strlen($value) <= self::MAX_LENGTH && mb_check_encoding($value, 'UTF-8') && !in_array($value, ReferenceFields::ACCESS_WORDS, true);

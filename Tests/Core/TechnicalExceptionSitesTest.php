@@ -31,7 +31,7 @@ namespace Tests\Core {
          * Run code that is expected to throw, and check that a visitor would not be shown the
          * message of what it throws.
          *
-         * @param callable $code
+         * @param callable $code    the code that is expected to throw
          * @param string   $message Part of the message the exception is expected to have
          */
         private function assertThrowsTechnicalException(callable $code, $message)

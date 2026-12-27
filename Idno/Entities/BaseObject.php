@@ -11,6 +11,9 @@
 
 namespace Idno\Entities {
 
+    /**
+     * The common parent of the site's stored records that are not members; the default entity class of a content type.
+     */
     abstract class BaseObject extends \Idno\Common\Entity
     {
     }

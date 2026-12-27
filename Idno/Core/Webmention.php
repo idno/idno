@@ -21,6 +21,7 @@
 
 namespace Idno\Core {
 
+    /** Sends webmentions for the site's posts and reads the pages that mention them, through the remote client. */
     class Webmention extends \Idno\Common\Component
     {
 
@@ -29,7 +30,7 @@ namespace Idno\Core {
         /**
          * Get the MentionClient singleton (initializes on first use).
          *
-         * @return \Idno\Core\MentionClient
+         * @return \Idno\Core\MentionClient The shared client, with the site's proxy applied when one is configured
          */
         private static function mentionClient()
         {
@@ -140,7 +141,9 @@ namespace Idno\Core {
         /**
          * Whether an address is one of this site's own: such a page is never sent a webmention.
          *
-         * @param mixed $address
+         * @param mixed $address The address to check; anything that is not text is not an address of this site
+         *
+         * @return bool True when the address is text that is on one of the site's own hosts; false otherwise.
          */
         static function isOwnAddress($address): bool
         {
@@ -207,7 +210,10 @@ namespace Idno\Core {
         /**
          * A post of this site as the Microformats entry another page would read from its address: what addWebmentions() takes.
          *
-         * @return array
+         * @param \Idno\Common\Entity $source  The post of this site that responds.
+         * @param string               $pageURL The address of that post, given as its `url`.
+         *
+         * @return array The Microformats item (`type` h-entry and its `properties`: url, published, name, author, content and the post's response properties).
          */
         private static function responseItem(\Idno\Common\Entity $source, string $pageURL): array
         {
@@ -261,7 +267,7 @@ namespace Idno\Core {
         /**
          * Does the supplied page support webmentions?
          *
-         * @param  string $pageURL
+         * @param  string $pageURL    The address of the page to check
          * @param  bool   $sourceBody Not used.
          * @return string|false The page's webmention endpoint, or false when it has none.
          */
@@ -276,7 +282,7 @@ namespace Idno\Core {
          * adds any rel="syndication" and u-syndication URLs in the target to the array. A reply
          * to a post that was copied elsewhere can then be sent to the copies too.
          *
-         * @param  string $url
+         * @param  string $url       The address of the page the reply answers
          * @param  array  $inreplyto The addresses so far. Nothing already in it is added twice.
          * @param  array  $response  (optional) response from fetching $url
          * @return array The addresses, with those found added. Unchanged when the page cannot be
@@ -507,8 +513,9 @@ namespace Idno\Core {
         /**
          * Given a URL, fetches the page and returns a user icon from it (or false)
          *
-         * @param  string $url
-         * @return string|false A proxied copy's address, or false when the page has no h-card photo.
+         * @param  string $url The address of the page to fetch
+         * @return string|false The photo's address (see getIconFromWebsiteContent()), or false when the page could not be fetched
+         *                       or has no h-card photo.
          */
         static function getIconFromURL($url)
         {
@@ -520,8 +527,8 @@ namespace Idno\Core {
         }
 
         /**
-         * Retrieve a user's icon from a given homepage: the first photo of the first h-card that has one,
-         * as a square 300 pixel image from the site's image proxy.
+         * Retrieve a user's icon from a given homepage: the first photo of the first h-card that has one, passed
+         * through getProxiedImageUrl() (which has no proxy to send it through and gives the address as the page wrote it).
          *
          * @param  string $content The content of the page
          * @param  string $url     The URL of the page

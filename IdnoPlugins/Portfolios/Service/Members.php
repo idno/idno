@@ -17,6 +17,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 #[Autoconfigure(public: true)]
 final class Members
 {
+    /**
+     * Takes the security service that says who is signed in and the session that says whether the request was signed with a credential.
+     */
     public function __construct(private readonly Security $security, private readonly Session $session)
     {
     }

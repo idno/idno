@@ -19,6 +19,7 @@ final class Portfolios
     /** The most portfolios of one member that are looked at together: a wide margin above what a member may make (a site upgraded from 1.x may hold more) */
     private const LIMIT = 200;
 
+    /** Takes the data concierge, whose access check is lifted to count a member's portfolios. */
     public function __construct(private readonly DataConcierge $db)
     {
     }
@@ -27,7 +28,10 @@ final class Portfolios
      * A member's portfolios that the current viewer may see (all of them for the member and for administrators, the published ones for anyone else), newest
      * first. A member makes at most `Portfolio::MAX_PORTFOLIOS`; the limit is a wide margin above that.
      *
-     * @return list<Portfolio>
+     * @param User $owner The member whose portfolios are listed.
+     * @param int  $limit The most portfolios to look at.
+     *
+     * @return list<Portfolio> The portfolios the viewer may read, newest first; empty when there are none.
      */
     public function forOwner(User $owner, int $limit = self::LIMIT): array
     {

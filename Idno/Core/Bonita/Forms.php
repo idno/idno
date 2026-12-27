@@ -49,7 +49,7 @@ namespace Idno\Core\Bonita {
          *  Determines whether the request carries the token fields a form submission has (`__bTk` and `__bTs`). It does not
          *  check that the token is valid: call `validateToken()` for that.
          *
-         * @return true|false
+         * @return true|false True when both fields are present, false when either is missing
          */
         public static function formSubmitted()
         {
@@ -68,8 +68,7 @@ namespace Idno\Core\Bonita {
          *
          * @param string     $action Ignored.
          * @param int|string $time   Ignored.
-         *
-         * @return string
+         * @return string The token: 64 lower-case hexadecimal characters
          */
         public static function token($action, $time)
         {
@@ -87,6 +86,8 @@ namespace Idno\Core\Bonita {
 
         /**
          * The session's form token service.
+         *
+         * @return \Idno\Security\FormToken The service that holds the session's token
          */
         private static function formToken(): \Idno\Security\FormToken
         {
@@ -97,7 +98,7 @@ namespace Idno\Core\Bonita {
          * Obfuscate a form field name: a hash of the field name with the site secret, the same for the same name on every
          * request, so a form's field names are not guessable by another site.
          *
-         * @param  string $field
+         * @param  string $field The form field's name
          * @return string 32 hexadecimal characters
          */
         public static function obfuscateField($field)

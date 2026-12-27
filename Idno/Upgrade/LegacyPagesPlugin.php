@@ -24,10 +24,10 @@ final class LegacyPagesPlugin
      * The settings, with the plugin on the stored list of plugins where the site will run it, next to every plugin it ran before (StoredPlugins::with():
      * a site that had no stored list keeps its defaults, and a list the boot configuration pins is allowed for).
      *
-     * @param array<int|string, mixed> $settings
+     * @param array<int|string, mixed> $settings The site's settings document
      * @param array<int|string, mixed> $boot     the boot configuration (BootConfig::all())
      *
-     * @return array<int|string, mixed>
+     * @return array<int|string, mixed> The settings document with the plugin added to its stored list of plugins
      */
     public static function added(array $settings, array $boot = []): array
     {

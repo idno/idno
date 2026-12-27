@@ -9,6 +9,9 @@ namespace Idno\Storage\Criterion;
  */
 final class Search implements Criterion
 {
+    /**
+     * Holds the text to search for.
+     */
     public function __construct(public readonly string $query)
     {
     }

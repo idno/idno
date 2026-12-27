@@ -98,7 +98,11 @@ final class ReviewSheet
     /**
      * The sheet of a locale as the text of a CSV file. With `$context`, each row also carries the lines of the code around the string.
      *
-     * @param list<CatalogueDomain> $domains
+     * @param list<CatalogueDomain> $domains The bodies of strings (the core and each bundled plugin) whose strings the sheet lists
+     * @param string $locale The language the sheet is for, such as `sw_KE`
+     * @param bool $context Whether each row also carries the lines of code around the string
+     *
+     * @return string The CSV text
      */
     public function export(array $domains, string $locale, bool $context = false): string
     {
@@ -145,7 +149,9 @@ final class ReviewSheet
      * Reads a returned sheet and writes the corrections it holds into the catalogues of the locale. This changes the `.po` files:
      * each catalogue that takes at least one correction is rewritten, and a catalogue that does not exist yet is created from its template.
      *
-     * @param list<CatalogueDomain> $domains
+     * @param list<CatalogueDomain> $domains The bodies of strings (the core and each bundled plugin) whose catalogues may take corrections
+     * @param string $locale The language the sheet is for, such as `sw_KE`
+     * @param string $csv The returned sheet, as CSV text
      * @param list<string> $sameAsEnglish the strings this language may translate as themselves
      * @return array{applied: int, refused: list<string>} the rows taken, and one plain sentence for each row (or counted string) that was not
      * @throws \InvalidArgumentException when the file is not a sheet at all (too large, not UTF-8, no `Row`, `English` and `Your correction` columns)
@@ -297,8 +303,10 @@ final class ReviewSheet
     /**
      * Every row the sheet of a locale holds, by its `Row`: the string, its form and the English of that row; false for a `Row` two strings share.
      *
-     * @param list<CatalogueDomain> $domains
-     * @return array<string, array{domain: int, key: string, entry: PoEntry, form: int, english: string}|false>
+     * @param list<CatalogueDomain> $domains The bodies of strings to list
+     * @param string $locale The language the sheet is for; it sets how many forms a counted string has
+     * @return array<string, array{domain: int, key: string, entry: PoEntry, form: int, english: string}|false> Each `Row` id => the string's position in $domains, its key,
+     *         entry, form and English; false for an id that two strings share
      */
     private function index(array $domains, string $locale): array
     {
@@ -319,7 +327,9 @@ final class ReviewSheet
     /**
      * The entries of a `.po` or `.pot` file that the site looks up (no message context), by their key; none when the file is missing.
      *
-     * @return array<string, PoEntry>
+     * @param string $file The path of the file to read
+     *
+     * @return array<string, PoEntry> The entries, each under its key (`key()`); empty when the file is missing
      */
     private function entries(string $file): array
     {
@@ -335,11 +345,23 @@ final class ReviewSheet
         return $entries;
     }
 
+    /**
+     * The key under which a string is looked up: its English text and its plural English text.
+     *
+     * @param PoEntry $entry The catalogue entry
+     */
     private static function key(PoEntry $entry): string
     {
         return $entry->msgid . "\0" . ($entry->msgidPlural ?? '');
     }
 
+    /**
+     * The `Row` id of one form of a string: a fixed prefix and a hash of its domain, English text and form number.
+     *
+     * @param CatalogueDomain $domain The body of strings the entry is in
+     * @param PoEntry $entry The catalogue entry
+     * @param int|null $form The plural form's number, or null for a string that has no plural
+     */
     private static function id(CatalogueDomain $domain, PoEntry $entry, ?int $form): string
     {
         return self::ID_PREFIX . substr(sha1($domain->domain . "\0" . $entry->msgid . "\0" . ($entry->msgidPlural ?? '') . "\0" . ($form === null ? '' : (string) $form)), 0, self::ID_LENGTH);
@@ -353,6 +375,11 @@ final class ReviewSheet
         return strtolower($trim(self::stripApostrophe(SheetCsv::unprotect($trim($cell)))));
     }
 
+    /**
+     * Removes one apostrophe a spreadsheet program put in front of a cell, if there is one.
+     *
+     * @param string $text The cell's text
+     */
     private static function stripApostrophe(string $text): string
     {
         return str_starts_with($text, "'") ? substr($text, 1) : $text;
@@ -364,6 +391,13 @@ final class ReviewSheet
         return $entry->msgidPlural === null || ($form === 0 && $forms > 1) ? $entry->msgid : $entry->msgidPlural;
     }
 
+    /**
+     * Words that tell a translator which number a form of a counted string is for.
+     *
+     * @param string $locale The language
+     * @param int $form The form's number, from 0
+     * @param int $forms How many forms the language has
+     */
     private static function formName(string $locale, int $form, int $forms): string
     {
         if ($forms === 1) {
@@ -379,7 +413,10 @@ final class ReviewSheet
     /**
      * The first reference of an entry as the file the developers would open (a plugin's qualified with its folder), and its line.
      *
-     * @return array{string, int}
+     * @param CatalogueDomain $domain The body of strings the entry is in; its prefix qualifies a plugin's file
+     * @param PoEntry $entry The catalogue entry
+     *
+     * @return array{string, int} The file (empty when the entry has no reference) and the line (0 when none)
      */
     private static function reference(CatalogueDomain $domain, PoEntry $entry): array
     {
@@ -393,6 +430,13 @@ final class ReviewSheet
         return [$domain->referencePrefix . $path, $line[1]];
     }
 
+    /**
+     * The part of the product a file belongs to, as the sheet names it.
+     *
+     * @param string $file The reference file, as `reference()` gives it
+     *
+     * @return string The area's description, or the "elsewhere" label when no area matches
+     */
     private static function area(string $file): string
     {
         foreach (self::AREAS as $prefix => $description) {
@@ -500,6 +544,11 @@ final class ReviewSheet
         return trim((string) preg_replace('/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+/u', ' ', $text));
     }
 
+    /**
+     * Cleans a text and cuts it to 40 characters, adding `...` when it was longer.
+     *
+     * @param string $text The text from a sheet
+     */
     private static function shorten(string $text): string
     {
         $text = self::clean($text);
@@ -507,6 +556,14 @@ final class ReviewSheet
         return mb_strlen($text) > 40 ? mb_substr($text, 0, 40) . '...' : $text;
     }
 
+    /**
+     * Writes a file through a temporary file in the same folder and renames it over the target, making the folder when it is missing.
+     *
+     * @param string $file The path to write
+     * @param string $text The new contents
+     *
+     * @throws \RuntimeException when the folder cannot be made or the file cannot be written
+     */
     private function write(string $file, string $text): void
     {
         $directory = dirname($file);

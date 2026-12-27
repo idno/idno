@@ -12,6 +12,7 @@ use Idno\Http\Controller\Portability\JobQueue;
  */
 final class LegacyJobQueue implements JobQueue
 {
+    /** Whether the site's queue hands events to a worker, rather than running them after the response. */
     public function isAsynchronous(): bool
     {
         return Idno::site()->queue()->isAsynchronous();

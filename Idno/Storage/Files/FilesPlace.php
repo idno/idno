@@ -11,6 +11,12 @@ namespace Idno\Storage\Files;
  */
 final class FilesPlace
 {
+    /**
+     * @param bool   $objectStorage True for a bucket on an object-storage service, false for a local directory
+     * @param string $service       The service address of object storage; empty for AWS itself and for a directory
+     * @param string $bucket        The bucket name; empty for a directory
+     * @param string $path          The prefix inside the bucket, or the directory's real path
+     */
     private function __construct(
         private readonly bool $objectStorage,
         private readonly string $service,
@@ -21,6 +27,8 @@ final class FilesPlace
     }
 
     /**
+     * The place the boot settings name: a bucket for an `s3://` upload path, else a local directory.
+     *
      * @param array<string, mixed> $config the boot settings (`uploadpath`, and `aws_endpoint` for object storage)
      */
     public static function fromConfig(array $config): self
@@ -85,6 +93,9 @@ final class FilesPlace
         return $this->service;
     }
 
+    /**
+     * The path inside the service or the disk as a prefix that ends in a slash, so that one is a prefix of another only when it holds it; empty at the root.
+     */
     private function key(): string
     {
         return $this->path === '' ? '' : rtrim($this->path, '/') . '/';

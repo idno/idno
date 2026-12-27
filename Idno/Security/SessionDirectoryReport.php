@@ -21,7 +21,7 @@ final class SessionDirectoryReport
     private array $said = [];
 
     /**
-     * @param \Closure(): ?CacheItemPoolInterface $pool
+     * @param \Closure(): ?CacheItemPoolInterface $pool Gives the cache pool that remembers what was said, or null when there is none (then every problem is said).
      */
     public function __construct(private readonly \Closure $pool)
     {

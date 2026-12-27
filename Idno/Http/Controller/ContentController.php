@@ -23,6 +23,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[AsController]
 final class ContentController
 {
+    /**
+     * Keeps the service that draws and handles the content pages.
+     */
     public function __construct(private readonly ContentPages $pages)
     {
     }

@@ -17,6 +17,11 @@ final class Reasons
     /** Reasons that sort to the top of the queue and mark the mail to administrators as urgent */
     public const URGENT = ['child-safety', 'violence', 'self-harm'];
 
+    /**
+     * Builds the service over the translation that words the reasons.
+     *
+     * @param TemplateTranslation $translation the site's translation, for the labels and hints
+     */
     public function __construct(private readonly TemplateTranslation $translation)
     {
     }
@@ -24,7 +29,7 @@ final class Reasons
     /**
      * Every reason, in the order the report form shows them.
      *
-     * @return array<string, array{label: string, hint: string}>
+     * @return array<string, array{label: string, hint: string}> each reason's label and hint, by the reason's slug
      */
     public function all(): array
     {
@@ -73,7 +78,7 @@ final class Reasons
     /**
      * What a resolved case ended as.
      *
-     * @return array<string, string>
+     * @return array<string, string> the translated name of each outcome, by the outcome's key
      */
     public function outcomes(): array
     {

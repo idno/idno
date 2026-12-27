@@ -39,7 +39,7 @@ final class AccountRegistry
      * that is read to decide anything: the public ids are kept for the way back to 1.x. The upgrade and the MongoDB import write the ids for the accounts
      * that were closed before.
      *
-     * @return list<string>
+     * @return list<string> The record ids of the closed accounts; empty when none is closed.
      */
     public static function closedIds(): array
     {
@@ -51,7 +51,7 @@ final class AccountRegistry
     /**
      * What a record the account owns names as its owner: the record id of each closed account.
      *
-     * @return list<string>
+     * @return list<string> The record ids a closed account's records carry as owner; empty when none is closed.
      */
     public static function closedOwners(): array
     {
@@ -60,6 +60,10 @@ final class AccountRegistry
 
     /**
      * Whether the account with this record id is closed.
+     *
+     * @param string $id The account's record id; an empty string is never closed
+     *
+     * @return bool True when the id is in the stored set of closed accounts.
      */
     public static function isClosedId(string $id): bool
     {
@@ -68,6 +72,10 @@ final class AccountRegistry
 
     /**
      * Whether a stored reference (a record's owner) names a closed account: it is the record id of one.
+     *
+     * @param mixed $reference The stored value to test; anything but a non-empty string is not closed
+     *
+     * @return bool True when the value is the record id of a closed account.
      */
     public static function isClosed(mixed $reference): bool
     {
@@ -80,6 +88,8 @@ final class AccountRegistry
     /**
      * Whether no more accounts can be closed. A full set is cleaned first (pruneDead()), so entries of accounts that are gone can never keep it full.
      * A failure to clean it is logged, not thrown.
+     *
+     * @return bool True when the set still holds the most accounts it can (MAX_CLOSED), false when another can be closed.
      */
     public static function closedIsFull(): bool
     {
@@ -109,7 +119,7 @@ final class AccountRegistry
     }
 
     /**
-     * @param  list<string> $uuids
+     * @param  list<string> $uuids The entries to check: public ids, or record ids
      * @return array{0: list<string>, 1: list<string>} the uuids that have a record, and the record ids of those
      */
     private static function keep(array $uuids): array
@@ -138,7 +148,8 @@ final class AccountRegistry
     /**
      * Writes the set: the uuids that have a record, and their record ids beside them.
      *
-     * @param list<string> $uuids
+     * @param Config       $config The settings object to set the closed accounts and their record ids on
+     * @param list<string> $uuids The entries to store, public ids or record ids; those with no record are dropped
      */
     private static function assign(Config $config, array $uuids): void
     {
@@ -188,6 +199,10 @@ final class AccountRegistry
 
     /**
      * The public id of the account a record id (or a public id) names, as the stored set keeps it; a value that is not a record id of an account is returned as it is.
+     *
+     * @param string $account A record id or a public id
+     *
+     * @return string The account's public id; the value given when it holds a "/" or names no record with a public id.
      */
     private static function publicIdOf(string $account): string
     {
@@ -203,6 +218,10 @@ final class AccountRegistry
     /**
      * The handle as handles are compared: trimmed, lower case, accents and the case rules of the database's text comparison folded.
      * `  Álvaro ` and `alvaro` give the same result.
+     *
+     * @param string $handle The handle as a member wrote it
+     *
+     * @return string The handle in the form used to compare handles
      */
     public static function normaliseHandle(string $handle): string
     {
@@ -218,6 +237,7 @@ final class AccountRegistry
      * Whether a handle belongs to a deleted account and has not been released. Compared in the normalised form (normaliseHandle()).
      *
      * @param  mixed $handle The handle asked about. Anything but a non-empty string is not reserved.
+     * @return bool True when a deleted account's handle is still reserved under that name.
      */
     public static function handleIsReserved(mixed $handle): bool
     {
@@ -226,6 +246,10 @@ final class AccountRegistry
 
     /**
      * Whether the account with this record id was deleted (its handle is reserved): a message queued to run as it is dropped, not failed.
+     *
+     * @param string $id The account's record id
+     *
+     * @return bool True when the account was deleted and its handle is reserved.
      */
     public static function isDeletedAccount(string $id): bool
     {
@@ -264,6 +288,8 @@ final class AccountRegistry
     /**
      * Gives a reserved handle back, so it can be registered again.
      *
+     * @param string $handle The handle to free, in any form normaliseHandle() folds to the reserved one
+     *
      * @return bool True when the handle was reserved and is now free, false when it was not reserved.
      */
     public static function releaseHandle(string $handle): bool
@@ -278,7 +304,9 @@ final class AccountRegistry
     }
 
     /**
-     * @return list<string>
+     * @param mixed $value A stored setting, expected to be an array of strings
+     *
+     * @return list<string> The string entries of the value; empty when it is not an array.
      */
     private static function listOf(mixed $value): array
     {
@@ -288,6 +316,10 @@ final class AccountRegistry
     /**
      * Reads the stored settings again, applies the change to them and saves (the defaults and then the stored settings over them, which is what
      * Config::save() leaves too, so the site's time zone is put back).
+     *
+     * @param callable(Config): void $change Edits the freshly loaded settings; they are saved afterwards
+     *
+     * @throws \RuntimeException When the settings could not be saved.
      */
     private static function change(callable $change): void
     {

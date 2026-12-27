@@ -25,6 +25,7 @@ final class TemplateCascade
     /** @var array<string, bool> whether a path is a file, for one state of the directories */
     private array $files = [];
 
+    /** Makes a cascade whose last, always present directory is core's template directory. */
     public function __construct(private readonly string $coreDir)
     {
     }
@@ -95,6 +96,7 @@ final class TemplateCascade
         return [...$this->added, $this->coreDir];
     }
 
+    /** Returns core's template directory, the last one the cascade looks in. */
     public function coreDir(): string
     {
         return $this->coreDir;

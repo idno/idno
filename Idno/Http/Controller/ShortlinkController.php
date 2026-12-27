@@ -22,6 +22,10 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsTaggedItem(index: 'Idno\Pages\Entity\Shortlink')]
 final class ShortlinkController implements ReceivesWebmentions
 {
+    /**
+     * @param PageRenderer $renderer draws the redirect and the missing-content page
+     * @param Permalinks $permalinks finds a post by its code, checks who may read it, and gives its address
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Permalinks $permalinks,
@@ -51,11 +55,17 @@ final class ShortlinkController implements ReceivesWebmentions
         return $this->renderer->redirect($page, $this->permalinks->displayUrl($entity), 301);
     }
 
+    /**
+     * Whether this controller takes webmentions for a route: only for the shortlink route.
+     */
     public function receivesFor(string $route): bool
     {
         return $route === 'idno_shortlink';
     }
 
+    /**
+     * Whether a webmention can be taken for this route and address: the code must name a post the viewer may read.
+     */
     public function accepts(string $route, array $arguments): bool
     {
         if (!$this->receivesFor($route)) {
@@ -82,6 +92,12 @@ final class ShortlinkController implements ReceivesWebmentions
         return $this->permalinks->addWebmentions($entity, $mention);
     }
 
+    /**
+     * The post a shortlink code names.
+     *
+     * @param string $code the code from the shortlink; an empty code or '0' names no post
+     * @return \Idno\Common\Entity|null the post, or null when none has the code
+     */
     private function entityOf(string $code): ?\Idno\Common\Entity
     {
         // (the legacy page asked `empty()` of the argument: '0' is no code)
