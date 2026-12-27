@@ -14,12 +14,14 @@ final class AssetVersionsTest extends TestCase
 {
     private string $dir;
 
+    /** Makes an empty site folder with a plugin's stylesheet folder in it. */
     protected function setUp(): void
     {
         $this->dir = sys_get_temp_dir() . '/idno-asset-versions-' . bin2hex(random_bytes(4));
         mkdir($this->dir . '/IdnoPlugins/Example/css', 0777, true);
     }
 
+    /** Removes the site folder and the stylesheet a test wrote. */
     protected function tearDown(): void
     {
         @unlink($this->dir . '/IdnoPlugins/Example/css/example.css');
