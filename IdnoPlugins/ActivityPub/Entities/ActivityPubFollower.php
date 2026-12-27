@@ -58,7 +58,7 @@ class ActivityPubFollower extends \Idno\Common\Entity
      *
      * @param string $actorUri Remote actor's ActivityPub ID
      * @param \Idno\Entities\User|string $user The local user, or the user's record id
-     * @return ActivityPubFollower|false
+     * @return ActivityPubFollower|false The record, or false when that actor does not follow that user
      */
     public static function getByActorAndUser(string $actorUri, $user)
     {
@@ -89,7 +89,6 @@ class ActivityPubFollower extends \Idno\Common\Entity
      * Count the number of ActivityPub followers for a user.
      *
      * @param \Idno\Entities\User|string $user The local user, or the user's record id
-     * @return int
      */
     public static function getFollowerCount($user): int
     {

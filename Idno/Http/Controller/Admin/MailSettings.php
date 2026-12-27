@@ -44,7 +44,7 @@ interface MailSettings
      * Stores the settings of the form (`MailSettingsInput::FIELDS`, the port as a number) and saves them. A `$password` that is not empty becomes the stored
      * password; `$removePassword` empties it; with neither the stored password is as it was. False when the settings could not be stored.
      *
-     * @param array<string, string> $values
+     * @param array<string, string> $values the form's fields, by name
      */
     public function save(array $values, string $password, bool $removePassword): bool;
 

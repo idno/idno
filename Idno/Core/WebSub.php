@@ -45,9 +45,8 @@ namespace Idno\Core {
          * `https://example.com/pubsub/callback/<subscriber id>/<followed id>`. It is different for each
          * pair, so a delivery can be matched to the subscription it belongs to.
          *
-         * @param  \Idno\Entities\User $subscriber
-         * @param  \Idno\Entities\User $following
-         * @return string
+         * @param  \Idno\Entities\User $subscriber The member who follows
+         * @param  \Idno\Entities\User $following  The member who is followed
          */
         static function callbackUrl($subscriber, $following)
         {
@@ -295,7 +294,7 @@ namespace Idno\Core {
          * Find the (first) feed on a given URL: the address in the first RSS `<link>`, or, if the
          * page has none, the first Atom one.
          *
-         * @param  string      $url
+         * @param  string      $url  The address of the page to look in
          * @param  string|null $data The page's HTML, if you already have it; fetched when empty.
          * @return string|null The feed's address as the page wrote it (it may be relative), or null.
          */
@@ -333,7 +332,7 @@ namespace Idno\Core {
          * Find the self resource.
          * This method will find a link self on a feed, finding the feed first
          *
-         * @param  string $url
+         * @param  string $url The address of the page whose feed is read
          * @return string|null The address the feed gives as `rel="self"`, which is the topic to
          *                     subscribe to, or null when the page has no feed or the feed names none.
          */
@@ -368,7 +367,7 @@ namespace Idno\Core {
          * its content type's feed, the all-content feed, and a feed for each tag), each with its RSS
          * counterpart. Nothing is sent on a private site.
          *
-         * @param  \Idno\Common\Entity $object
+         * @param  \Idno\Common\Entity $object The post that was published
          * @return bool True when the hub was pinged. False when the site is private, has no hub, or
          *              `$object` is not an entity.
          */

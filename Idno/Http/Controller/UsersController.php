@@ -223,7 +223,7 @@ final class UsersController
     /**
      * A translated sentence with values in it, as markup: whatever a person supplied is escaped.
      *
-     * @param list<string|int> $values
+     * @param list<string|int> $values what the translated sentence's placeholders are filled with, in order
      */
     private function escaped(#[TranslatedText] string $text, array $values): string
     {

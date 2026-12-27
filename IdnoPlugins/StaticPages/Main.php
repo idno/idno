@@ -59,8 +59,8 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * Sets a static page as the homepage, overwriting the current setting if one is set.
-         * @param $pageId
-         * @return bool
+         * @param string $pageId The record id of the page
+         * @return bool False when no administrator is signed in, there is no such record, or the setting is fixed by the site's configuration
          */
         function setAsHomepage($pageId)
         {
@@ -81,7 +81,7 @@ namespace IdnoPlugins\StaticPages {
         /**
          * Removes a previously set static page from acting as the homepage. This will re-enable Idno's default
          * behavior.
-         * @return bool
+         * @return bool False when no administrator is signed in or the setting is fixed by the site's configuration
          */
         function clearHomepage()
         {
@@ -108,7 +108,7 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * Retrieves categories for static pages. You must have categories before you can create a page.
-         * @return array
+         * @return string[] The names of the categories, in the order they are shown
          */
         function getCategories()
         {
@@ -117,8 +117,8 @@ namespace IdnoPlugins\StaticPages {
 
         /**
          * Given a category, retrieves all pages for that category.
-         * @param $category
-         * @return array
+         * @param string $category The name of the category
+         * @return array The pages in that category, highest priority first
          */
         function getPagesByCategory($category)
         {

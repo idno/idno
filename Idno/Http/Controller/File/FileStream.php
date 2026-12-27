@@ -13,7 +13,8 @@ final class FileStream
      * Position a stream at a byte offset. A stream that cannot seek (one read over HTTP, from S3,
      * say) is read and discarded up to the offset instead.
      *
-     * @param resource $stream
+     * @param resource $stream the stream to move
+     * @param int      $offset the position to move to, counted from 0
      */
     public static function seekTo($stream, int $offset): void
     {
@@ -38,7 +39,9 @@ final class FileStream
      * fewer when the stream ends first, or a read returns nothing or fails: it never waits for bytes
      * that do not come.
      *
-     * @param resource                    $stream
+     * @param resource                    $stream the stream, positioned at the byte at $start
+     * @param int                         $start  the position of the first byte to write, counted from 0
+     * @param int                         $end    the position of the last byte to write
      * @param (callable(string): mixed)|null $write Called with each piece; null echoes it
      *
      * @return int The number of bytes written
@@ -84,7 +87,7 @@ final class FileStream
      * Write a whole stream to the output, 8 KiB at a time. It stops at the end of the stream, or on an
      * empty or failed read, as streamRange() does: it never spins, and never writes `false`.
      *
-     * @param resource                    $stream
+     * @param resource                    $stream the stream to read from
      * @param (callable(string): mixed)|null $write Called with each piece; null echoes it
      *
      * @return int The number of bytes written

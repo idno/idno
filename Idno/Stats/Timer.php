@@ -21,7 +21,7 @@ namespace Idno\Stats {
         /**
          * Starts a timer. Starting a name that is already running restarts it from now.
          *
-         * @param string $timer
+         * @param string $timer the name of the timer
          */
         public static function start($timer)
         {
@@ -31,7 +31,7 @@ namespace Idno\Stats {
         /**
          * Reads a timer without stopping it.
          *
-         * @param  string $timer
+         * @param  string $timer the name of the timer
          * @return float The seconds, with fractions, since the timer was started
          * @throws \Idno\Exceptions\TechnicalException When no timer of that name was started
          */
@@ -51,7 +51,7 @@ namespace Idno\Stats {
          * Writes how long a timer has been running to the debug log. A timer that was never started is logged as
          * an error message instead of throwing.
          *
-         * @param string $timer
+         * @param string $timer the name of the timer
          */
         public static function logTimer($timer)
         {

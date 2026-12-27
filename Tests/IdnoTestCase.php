@@ -83,7 +83,8 @@ namespace Tests {
         /**
          * Swap the currently logged in user.
          *
-         * @param \Idno\Entities\User $user
+         * @param \Idno\Entities\User|null $user the member to sign in; null leaves no one signed in
+         * @return \Idno\Entities\User|false The member who was signed in before the swap, or false when no one was
          */
         protected function swapUser($user)
         {

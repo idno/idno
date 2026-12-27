@@ -48,9 +48,8 @@ class RemoteActor
     /**
      * Whether two addresses are the same, leaving out the fragment of each.
      *
-     * @param mixed $one
-     * @param mixed $other
-     * @return bool
+     * @param mixed $one   An address; anything but a non-empty string is never the same as another address
+     * @param mixed $other The address to compare it with
      */
     public static function isSameAddress($one, $other): bool
     {
@@ -71,7 +70,6 @@ class RemoteActor
      *
      * @param array  $document What fetchJson() returned
      * @param string $address  The address that was asked for
-     * @return bool
      */
     private static function isDocumentOf(array $document, string $address): bool
     {
@@ -147,7 +145,6 @@ class RemoteActor
      * The parts of an actor document that the plugin uses
      *
      * @param array $data The document
-     * @return array
      */
     private static function describe(array $data): array
     {
@@ -272,7 +269,7 @@ class RemoteActor
     /**
      * Get a local user whose key signs outbound requests that are made for the site: never one who is banned, or whose account is closed.
      *
-     * @return User|null
+     * @return User|null The logged-in member if there is one, else the newest member with a key; null when no member can sign
      */
     private static function getSigningUser(): ?User
     {

@@ -251,7 +251,6 @@ class HTTPSignature
      *
      * @param string $header The Digest header value
      * @param string $body   Raw request body
-     * @return bool
      */
     public static function digestMatchesBody(string $header, string $body): bool
     {
@@ -304,7 +303,6 @@ class HTTPSignature
     /**
      * The headers of a request, by lower-case name, each as one string.
      *
-     * @param Request $request
      * @return array<string, string>
      */
     public static function headersOf(Request $request): array

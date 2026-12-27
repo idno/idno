@@ -262,8 +262,8 @@ final class ImportMongoCommand extends Command
     }
 
     /**
-     * @param array{collections: array<string, array{source: int, imported: int, rejected: int}>, files: array{source: int, copied: int, skipped: int, bytes: int}, notImported: list<string>, references: array{rewritten: int, filesMarked: int, filesMissing: int, filesClaimed: int, unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>}} $result
-     * @param array{database: string, dbname: string, dbhost: ?string, dbport: ?int, dbuser: ?string, dbpass: ?string} $target
+     * @param array{collections: array<string, array{source: int, imported: int, rejected: int}>, files: array{source: int, copied: int, skipped: int, bytes: int}, notImported: list<string>, references: array{rewritten: int, filesMarked: int, filesMissing: int, filesClaimed: int, unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>}} $result What the import did: counts for each collection, the files and the references
+     * @param array{database: string, dbname: string, dbhost: ?string, dbport: ?int, dbuser: ?string, dbpass: ?string} $target The new database's settings
      */
     private function printSummary(array $result, array $target, string $uploadPath, ?string $fileHost, OutputInterface $output): void
     {

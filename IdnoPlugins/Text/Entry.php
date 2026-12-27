@@ -72,7 +72,6 @@ namespace IdnoPlugins\Text {
 
         /**
          * A long-form post is an `article` in the activity stream.
-         * @return string
          */
         function getActivityStreamsObjectType()
         {
@@ -93,7 +92,6 @@ namespace IdnoPlugins\Text {
 
         /**
          * The first picture in the post's body, or the default icon when there is none.
-         * @return string
          */
         function getIcon()
         {

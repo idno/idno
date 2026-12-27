@@ -52,6 +52,7 @@ final class SiteAddresses
 
     /**
      * @param array<string, mixed> $bootConfig the boot configuration (`BootConfig::all()`)
+     * @param string               $currentUrl the address the site is served at now
      *
      * @throws \LogicException for an entry of `previous_addresses` that is not an absolute http or https address
      */
@@ -64,9 +65,9 @@ final class SiteAddresses
      * The entries of the setting `previous_addresses`: a list, or a comma-separated string, trimmed, empty entries dropped, each given a trailing slash. Each is an
      * absolute http or https address with a host, and no user information, query, fragment, control character, space or dot segment.
      *
-     * @param array<string, mixed> $bootConfig
+     * @param array<string, mixed> $bootConfig the boot configuration (`BootConfig::all()`)
      *
-     * @return list<string>
+     * @return list<string> the previous addresses, each with its trailing slash
      *
      * @throws \LogicException for an entry that is none of those: the boot stops, as it does for a `trusted_proxies` entry
      */

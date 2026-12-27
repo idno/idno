@@ -14,7 +14,8 @@ final class HomepageChoice
      * that is not a list, or that names none of the site's content types, is no choice: the result is an empty list, and the home page lists
      * every type.
      *
-     * @param  list<string> $known the category slugs of the content types the site has
+     * @param  mixed        $posted the field as the form sent it
+     * @param  list<string> $known  the category slugs of the content types the site has
      * @return list<string>
      */
     public static function kept(mixed $posted, array $known): array

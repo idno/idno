@@ -15,8 +15,8 @@ namespace Idno\Core\Templating {
          * Automatically adds paragraph tags (etc) to a given piece of unformatted or semi-formatted text. The
          * `text/format` event runs first, so a plugin can change the text before the paragraphs are added.
          *
-         * @param  string $html
-         * @return string
+         * @param  string $html Unformatted or semi-formatted text
+         * @return string The text with paragraph tags added
          */
         function autop($html)
         {
@@ -31,8 +31,8 @@ namespace Idno\Core\Templating {
         /**
          * Wrapper for those on UK spelling: the same as `sanitize_html()`.
          *
-         * @param  string $html
-         * @return string
+         * @param  string $html The HTML to clean
+         * @return string The cleaned HTML
          */
         function sanitise_html($html)
         {
@@ -44,8 +44,8 @@ namespace Idno\Core\Templating {
          * This works only by triggering the `text/filter` event: the text comes back as it went in unless a listener (the
          * site's HTML purifier is one) filters it.
          *
-         * @param  string $html
-         * @return string
+         * @param  string $html The HTML to clean
+         * @return string The text as the `text/filter` listeners left it
          */
         function sanitize_html($html)
         {

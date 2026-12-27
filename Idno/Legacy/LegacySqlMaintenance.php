@@ -25,8 +25,6 @@ final class LegacySqlMaintenance
      * `pragma optimize`. Not `optimize table`: on InnoDB that rebuilds the whole table (a copy that
      * holds up writes, and with the full-text index and the generated columns of the collection
      * tables a long one). A failure is written to PHP's error log and ends the work. Always returns false.
-     *
-     * @return bool
      */
     public function optimize(\PDO $client)
     {
@@ -52,10 +50,13 @@ final class LegacySqlMaintenance
      * must already be sanitised. Values are quoted by the same PDO. False, logged through $logger,
      * when a statement fails (a table that does not exist, for example).
      *
-     * @param list<string>             $columns
+     * @param string                   $table   the sanitised table name
+     * @param list<string>             $columns the columns to export
+     * @param int                      $limit   how many rows the page holds
+     * @param int                      $offset  how many rows to skip
      * @param \Psr\Log\LoggerInterface $logger  the site's logger (legacy: Idno::site()->logging())
      *
-     * @return bool|string
+     * @return bool|string the SQL text ('' for a page past the end), false when a statement failed
      */
     public function export(\PDO $client, $table, array $columns, $limit, $offset, \Psr\Log\LoggerInterface $logger)
     {

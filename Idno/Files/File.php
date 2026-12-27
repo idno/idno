@@ -24,8 +24,8 @@ namespace Idno\Files {
          * Turns a size in bytes into a short readable form, rounded to two decimals: 1536 becomes "1.5 KB". The units
          * run from B to TB, and a negative size counts as 0.
          *
-         * @param  int|float $bytes
-         * @return string
+         * @param  int|float $bytes The size in bytes
+         * @return string The size with its unit, such as "1.5 KB"
          */
         static function describeFileSize($bytes)
         {
@@ -44,35 +44,29 @@ namespace Idno\Files {
         /**
          * Reads the whole file into memory.
          *
-         * @return mixed The file's bytes
+         * @return mixed The file's bytes, or null when they cannot be read
          */
         abstract function getBytes();
 
         /**
          * Sends the file's bytes straight to the output, without loading them all into memory first.
-         *
-         * @return mixed
          */
         abstract function passThroughBytes();
 
         /**
          * Opens the file as a PHP stream resource that can be read from.
          *
-         * @return mixed
+         * @return resource|false The stream, or false when the file cannot be read
          */
         abstract function getResource();
 
         /**
          * The name the file was stored under, as a person would know it (not the store's id).
-         *
-         * @return string
          */
         abstract function getFilename();
 
         /**
          * The size of the file in bytes.
-         *
-         * @return int
          */
         abstract function getSize();
 
@@ -80,14 +74,14 @@ namespace Idno\Files {
          * Copies the contents of this file out to a path on disk.
          *
          * @param  string $path Where to write the file
-         * @return mixed
+         * @return mixed False when the file cannot be read or the path cannot be written
          */
         abstract function write($path);
 
         /**
          * The same as delete().
          *
-         * @return mixed
+         * @return mixed What delete() returns
          */
         function remove()
         {
@@ -97,7 +91,7 @@ namespace Idno\Files {
         /**
          * Removes the file from the store.
          *
-         * @return mixed
+         * @return mixed False when the store refuses
          */
         abstract function delete();
 

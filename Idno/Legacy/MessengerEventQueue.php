@@ -79,8 +79,8 @@ final class MessengerEventQueue extends EventQueue
 
     /**
      * @param  string|null  $queueName the legacy queue name (`default` when empty), kept in the message
-     * @param  string       $eventName
-     * @param  array<mixed> $eventData
+     * @param  string       $eventName the name of the event to trigger
+     * @param  array<mixed> $eventData the data the event's listeners are given
      * @param  string|null|false $runAsUser the record id of the user the event runs as; the logged-in user's when empty; false for nobody, whoever is logged in
      * @return string|false an id (the transport's id of the message, or for an event run at once an opaque string), false when the message could not be sent
      */

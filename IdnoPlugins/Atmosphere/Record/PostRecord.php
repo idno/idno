@@ -191,8 +191,7 @@ final class PostRecord
     /**
      * A moment as the AT Protocol writes it: RFC 3339, in UTC, with milliseconds.
      *
-     * @param  mixed $time Seconds since the UNIX epoch
-     * @return string
+     * @param  mixed $time Seconds since the UNIX epoch; the current time when it is not a positive number
      */
     public static function datetime($time): string
     {
@@ -200,7 +199,7 @@ final class PostRecord
     }
 
     /**
-     * @param  mixed $ref
+     * @param  mixed $ref The value to test
      * @return bool Whether this names a record and its version (com.atproto.repo.strongRef)
      */
     public static function isStrongRef($ref): bool
@@ -216,7 +215,7 @@ final class PostRecord
     }
 
     /**
-     * @param  mixed $blob
+     * @param  mixed $blob The value to test
      * @param  int   $max  The largest size it may have: a card's picture by default
      * @return bool Whether this is a picture a card can have, as uploadBlob returns one
      */
@@ -230,7 +229,7 @@ final class PostRecord
     }
 
     /**
-     * @param  mixed $langs
+     * @param  mixed $langs A language tag or a list of them; a tag that is not valid is left out
      * @return string[] At most three language tags
      */
     public static function langs($langs): array
@@ -249,8 +248,9 @@ final class PostRecord
     /**
      * The tags of the post that are not already hashtags in its text.
      *
-     * @param  mixed $tags
-     * @param  array $facets
+     * @param  mixed $tags   A tag or a list of the post's tags
+     * @param  array $facets The facets of the post's text; a tag that is a hashtag in one of them is left out
+     * @param  int   $max    The most tags to keep
      * @return string[]
      */
     public static function tags($tags, array $facets, int $max = self::MAX_TAGS): array
@@ -280,8 +280,7 @@ final class PostRecord
     /**
      * A title as plain text on one line.
      *
-     * @param  mixed $text
-     * @return string
+     * @param  mixed $text The title, which may hold markup and character references
      */
     public static function plain($text): string
     {

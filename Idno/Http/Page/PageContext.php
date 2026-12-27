@@ -417,7 +417,7 @@ final class PageContext
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, string> the default headers, by name
      */
     public function defaultHeaders(): array
     {
@@ -456,7 +456,7 @@ final class PageContext
     }
 
     /**
-     * @return list<array{0: string, 1: string}>
+     * @return list<array{0: string, 1: string}> the name and value of each, in the order they were added
      */
     public function headersOnSuccess(): array
     {
@@ -473,7 +473,7 @@ final class PageContext
     }
 
     /**
-     * @return array<string, list<string>>
+     * @return array<string, list<string>> the lines of each header the page added, by name
      */
     public function headers(): array
     {
@@ -486,7 +486,7 @@ final class PageContext
      * the names it asked for. A page that has asked owns the names it asked for: they are sent exactly as given, and PHP's own lines of
      * those names (the session's) are not sent.
      *
-     * @param array<string, string|list<string>> $headers
+     * @param array<string, string|list<string>> $headers each caching header's name and its line or lines
      *
      * @throws \InvalidArgumentException for any other header
      */
@@ -535,7 +535,7 @@ final class PageContext
     }
 
     /**
-     * @param list<string> $arguments
+     * @param list<string> $arguments what the router matched in the address, in order
      */
     public function setArguments(array $arguments): void
     {
@@ -607,7 +607,7 @@ final class PageContext
     }
 
     /**
-     * @return list<\Closure>
+     * @return list<\Closure> the work, in the order the page asked for it
      */
     public function afterResponseWork(): array
     {
@@ -615,7 +615,7 @@ final class PageContext
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<string, mixed> the fields of the `json` parameter and of the request's body, when they are JSON
      */
     private function json(): array
     {
@@ -637,9 +637,9 @@ final class PageContext
     /**
      * The earlier fields win, as the legacy page merged what it parsed under what it had.
      *
-     * @param array<string, mixed> $have
-     * @param array<string, mixed> $parsed
-     * @return array<string, mixed>
+     * @param array<string, mixed> $have   the fields found so far, which win
+     * @param array<string, mixed> $parsed the fields of the next part
+     * @return array<string, mixed> both, with the fields of $have where both have one
      */
     private function merge(array $have, array $parsed): array
     {
@@ -647,7 +647,7 @@ final class PageContext
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<string, mixed> the fields the JSON text holds; empty when it is empty or is not JSON
      */
     private static function decode(string $text): array
     {

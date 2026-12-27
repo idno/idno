@@ -41,7 +41,6 @@ namespace Idno\Entities {
          * Only an administrator may read a reserved handle.
          *
          * @param  string $user_id The member's record id (optional)
-         * @return bool
          */
         function canRead($user_id = '')
         {
@@ -52,7 +51,6 @@ namespace Idno\Entities {
          * Only an administrator may release (delete) a reserved handle.
          *
          * @param  string $user_id The member's record id (optional)
-         * @return bool
          */
         function canEdit($user_id = '')
         {
@@ -63,7 +61,6 @@ namespace Idno\Entities {
          * Is the member (or the signed-in member) an administrator?
          *
          * @param  string $user_id The member's record id (optional: the signed-in member)
-         * @return bool
          */
         protected static function isAdministrator($user_id = '')
         {
@@ -88,8 +85,6 @@ namespace Idno\Entities {
 
         /**
          * The handle as the deleted account wrote it.
-         *
-         * @return string
          */
         function getTitle()
         {
@@ -108,8 +103,6 @@ namespace Idno\Entities {
 
         /**
          * A reserved handle has no page of its own, so its address is the administrators' Users page.
-         *
-         * @return string
          */
         function getURL()
         {
@@ -130,7 +123,7 @@ namespace Idno\Entities {
          * Runs $work with access ignored (what looks these records up is code that has decided who may ask). The
          * previous setting comes back afterwards, even when $work throws.
          *
-         * @param  callable $work
+         * @param  callable $work The lookup or change to run, with no access checks on the database while it runs
          * @return mixed What $work returns
          */
         static function unrestricted(callable $work)
@@ -185,7 +178,6 @@ namespace Idno\Entities {
          * Whether an account with this record id was deleted and its handle is still reserved (the one lookup that is not by handle).
          *
          * @param  string $id The deleted account's record id
-         * @return bool
          */
         static function hasDeletedAccount($id)
         {

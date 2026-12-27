@@ -32,7 +32,7 @@ interface Profiles
      * One page of the account's published posts of the types, newest first, `items_per_page` of them from `$offset` (what the viewer may not read is
      * left out), and the number of all of them.
      *
-     * @param array<int|string, mixed> $types
+     * @param array<int|string, mixed> $types the entity classes to list (see typesFor())
      *
      * @return array{items: array<int, \Idno\Common\Entity>|false, count: int} `items` is false when the database could not answer
      */
@@ -48,7 +48,7 @@ interface Profiles
     /**
      * How many published posts of the classes the account has that the viewer may read: what the profile would list for them.
      *
-     * @param list<string> $classes
+     * @param list<string> $classes the entity classes to count
      */
     public function countPosts(User $user, array $classes): int;
 

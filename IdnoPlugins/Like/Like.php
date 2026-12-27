@@ -114,8 +114,8 @@ namespace IdnoPlugins\Like {
 
         /**
          * Given a URL, returns the page title.
-         * @param $Url
-         * @return mixed
+         * @param string $Url the address of the page to read
+         * @return string The title of the page, or an empty string when it could not be fetched or has none
          */
         function getTitleFromURL($Url)
         {
@@ -149,7 +149,7 @@ namespace IdnoPlugins\Like {
          * Attempt to find an object, if any, associated with a URL.
          * When bookmarking a local url, this method will attempt to find an object context
          * to attach to the 'like' entry.
-         * @param type $url
+         * @param string $url the address to look up
          * @return false|\Idno\Common\Entity
          */
         protected function findObjectByUrl($url)
@@ -166,8 +166,6 @@ namespace IdnoPlugins\Like {
          * member, when there is no address, when the address is not an http or https one, or when no title
          * was given and none could be fetched from the page. A public bookmark is announced to the page's
          * site by webmention.
-         *
-         * @return bool
          */
         function saveDataFromInput()
         {

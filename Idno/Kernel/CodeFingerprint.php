@@ -56,7 +56,8 @@ final class CodeFingerprint
      * PHP caches stat results within a process; a long-running caller that expects to
      * see edits made during its own lifetime must call clearstatcache() first.
      *
-     * @param list<InstalledPlugin> $plugins
+     * @param string                $projectDir the project's root directory
+     * @param list<InstalledPlugin> $plugins   the installed plugins, whose code counts too
      */
     public static function compute(string $projectDir, array $plugins = []): string
     {
@@ -115,7 +116,9 @@ final class CodeFingerprint
     }
 
     /**
-     * @param array<string, string> $entries
+     * @param array<string, string> $entries    the fingerprint's entries so far, by key; the file is added to them
+     * @param string                $projectDir the project's root directory
+     * @param string                $relative   the file's path from the root, which is also its key
      */
     private static function add(array &$entries, string $projectDir, string $relative): void
     {
@@ -123,7 +126,10 @@ final class CodeFingerprint
     }
 
     /**
-     * @param array<string, string> $entries
+     * @param array<string, string> $entries the fingerprint's entries so far, by key; the file is added to them, unless it is not a file
+     *                                       or its size or time cannot be read
+     * @param string                $key     the key of the entry
+     * @param string                $file    the file's full path
      */
     private static function addFile(array &$entries, string $key, string $file): void
     {

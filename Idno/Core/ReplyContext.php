@@ -23,7 +23,7 @@ namespace Idno\Core {
         /**
          * The addresses a post answers, as http or https addresses: at most TARGETS of them.
          *
-         * @param  \Idno\Common\Entity $reply
+         * @param  \Idno\Common\Entity $reply The reply: the post whose `inreplyto` names the addresses
          * @return list<string>
          */
         public static function targets($reply)
@@ -42,8 +42,7 @@ namespace Idno\Core {
         /**
          * Text as one line of plain text of at most LENGTH characters, with an ellipsis when it was cut.
          *
-         * @param  mixed $text
-         * @return string
+         * @param  mixed $text The text, which may hold HTML; anything that is not a string gives an empty excerpt
          */
         public static function excerpt($text)
         {
@@ -59,9 +58,8 @@ namespace Idno\Core {
         /**
          * Whether a title only repeats the start of the text (a note's title is its first words, often cut with an ellipsis): it is then said once.
          *
-         * @param  string $title
-         * @param  string $text
-         * @return bool
+         * @param  string $title The post's title
+         * @param  string $text  The post's text, as excerpt() gives it
          */
         private static function repeats($title, $text)
         {
@@ -149,9 +147,9 @@ namespace Idno\Core {
         /**
          * The context of a post of this site, in the shape fromPage() gives.
          *
-         * @param  \Idno\Common\Entity $target
+         * @param  \Idno\Common\Entity $target The post the reply answers
          * @param  string              $url    The address the reply names it by
-         * @return array|null
+         * @return array|null null when the post has neither a text nor a title
          */
         public static function fromPost($target, $url)
         {
@@ -181,7 +179,7 @@ namespace Idno\Core {
         /**
          * The contexts of a reply, for whoever is reading: one for each target that has one, in the reply's order.
          *
-         * @param  \Idno\Common\Entity $reply
+         * @param  \Idno\Common\Entity $reply The reply whose targets get a context
          * @return list<array>
          */
         public static function of($reply)

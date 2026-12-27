@@ -88,7 +88,6 @@ namespace IdnoPlugins\Event {
 
         /**
          * An RSVP is an `rsvp` in the activity stream.
-         * @return string
          */
         function getActivityStreamsObjectType()
         {
@@ -131,7 +130,6 @@ namespace IdnoPlugins\Event {
 
         /**
          * An RSVP is an `h-entry` in microformats (a reply), not an `h-event`.
-         * @return string
          */
         function getMicroformats2ObjectType()
         {

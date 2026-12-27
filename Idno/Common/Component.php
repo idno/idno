@@ -71,8 +71,6 @@ namespace Idno\Common {
 
         /**
          * Gets the full class name of this component, namespace included.
-         *
-         * @return string
          */
         function getClass()
         {
@@ -82,8 +80,6 @@ namespace Idno\Common {
         /**
          * Gets the path of the file that defines this component's class. With inheritance, this is the
          * file of the subclass actually in use, so a plugin can find its own folder from here.
-         *
-         * @return string
          */
         function getFilename()
         {
@@ -95,8 +91,6 @@ namespace Idno\Common {
         /**
          * Returns a camelCase version of the component's title (from getTitle(), which a subclass must
          * provide), suitable for use in element IDs.
-         *
-         * @return string
          */
         function getIDSelector()
         {
@@ -125,8 +119,6 @@ namespace Idno\Common {
         /**
          * Returns a camelCase version of the class name (without its namespace), suitable for use in
          * element IDs.
-         *
-         * @return string
          */
         function getClassSelector()
         {
@@ -136,8 +128,6 @@ namespace Idno\Common {
         /**
          * Gets the name of this class without its namespace, for example `Main` for
          * `IdnoPlugins\Foo\Main`.
-         *
-         * @return string
          */
         function getClassName()
         {
@@ -147,8 +137,6 @@ namespace Idno\Common {
         /**
          * Gets the namespace of this component's class (with inheritance, the subclass's namespace), for
          * example `IdnoPlugins\Foo`.
-         *
-         * @return string
          */
         function getNamespace()
         {
@@ -161,7 +149,6 @@ namespace Idno\Common {
          * Gets the name of this class including its namespace
          *
          * @param  bool $convert_slashes If set to true, converts \ slashes to / (false by default)
-         * @return string
          */
         function getFullClassName($convert_slashes = false)
         {

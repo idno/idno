@@ -11,7 +11,7 @@ namespace Idno\Http\Controller\Profile;
 final class ProfileKind
 {
     /**
-     * @param list<string> $classes
+     * @param list<string> $classes the entity classes the kind lists
      */
     public function __construct(
         public readonly string $slug,

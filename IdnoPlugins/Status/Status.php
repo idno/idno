@@ -52,7 +52,6 @@ namespace IdnoPlugins\Status {
 
         /**
          * A status update is a `note` in the activity stream.
-         * @return string
          */
         function getActivityStreamsObjectType()
         {
@@ -91,8 +90,6 @@ namespace IdnoPlugins\Status {
          * when the text is empty. The addresses it replies to are kept only when they are http or https
          * ones, and the pages they name are asked where they are copied to. A public post is announced to
          * those pages by webmention.
-         *
-         * @return bool
          */
         function saveDataFromInput()
         {

@@ -323,8 +323,8 @@ namespace Idno\Core {
          * boot value wins whenever the site runs, so nothing is lost). A setting the code changed since boot is kept. The storage service's
          * settings and credentials are never stored, whatever put them in the configuration (the old environment group, a shared `.env`).
          *
-         * @param array<string, mixed> $array
-         * @return array<string, mixed>
+         * @param array<string, mixed> $array The settings about to be saved
+         * @return array<string, mixed> The settings without the storage service's settings and without those still holding their boot value
          */
         private function withoutBootSettings(array $array): array
         {
@@ -465,8 +465,6 @@ namespace Idno\Core {
         /**
          * The site's address with the scheme of the current request: `https:` when the request is secure, `http:` when it is
          * not, so the pages never mix schemes.
-         *
-         * @return string
          */
         function getDisplayURL()
         {
@@ -503,8 +501,6 @@ namespace Idno\Core {
 
         /**
          * The folder uploads are written to (the `uploadpath` setting).
-         *
-         * @return string
          */
         function getUploadPath()
         {
@@ -513,8 +509,6 @@ namespace Idno\Core {
 
         /**
          * The folder Idno is installed in.
-         *
-         * @return string
          */
         function getPath()
         {
@@ -533,7 +527,7 @@ namespace Idno\Core {
         /**
          * Gives an address a trailing slash.
          *
-         * @param  string $url
+         * @param  string $url The address to give a trailing slash
          * @return string|false The address with its trailing slash, or false when it is empty or cannot be read as an address.
          */
         function sanitizeURL($url)
@@ -555,8 +549,8 @@ namespace Idno\Core {
          * Swaps the host of an attachment's address for the `attachment_base_host` setting, when the site has one (a
          * different host that serves the files). With no such setting the address is returned unchanged.
          *
-         * @param  string $url
-         * @return string
+         * @param  string $url The address of an attachment
+         * @return string The address with the host swapped, or the same address when the site has no such setting
          */
         function sanitizeAttachmentURL($url)
         {
@@ -573,7 +567,6 @@ namespace Idno\Core {
          * The site's address without the scheme or the trailing slash: `example.com`.
          *
          * @param  bool $preceding_slashes True to keep the leading `//` instead (`//example.com`).
-         * @return string
          */
         function getSchemelessURL($preceding_slashes = false)
         {
@@ -594,8 +587,6 @@ namespace Idno\Core {
         /**
          * The address that static files (scripts, styles, images) are served from: the `static_url` setting, or the site's own
          * address when there is none.
-         *
-         * @return string
          */
         function getStaticURL()
         {
@@ -609,7 +600,7 @@ namespace Idno\Core {
         /**
          * Adds an email address to the list that may not register, in lower case. Call save() to keep the change.
          *
-         * @param  string $email
+         * @param  string $email The address to block
          * @return array|bool The new list, or false when it is not an email address.
          */
         function addBlockedEmail($email)
@@ -642,7 +633,7 @@ namespace Idno\Core {
         /**
          * Takes an email address off the blocklist. Call save() to keep the change.
          *
-         * @param  string $email
+         * @param  string $email The address to take off
          * @return int|false How many entries were removed, or false when the blocklist is empty.
          */
         function removeBlockedEmail($email)
@@ -665,8 +656,8 @@ namespace Idno\Core {
         /**
          * Whether the email address is on the blocklist. Case does not matter. Something that is not an email address is not blocked.
          *
-         * @param  string $email
-         * @return bool
+         * @param  string $email The address to look for
+         * @return bool True when the address is on the blocklist
          */
         function emailIsBlocked($email)
         {
@@ -684,8 +675,6 @@ namespace Idno\Core {
 
         /**
          * The name of the site, or the empty string when it has none.
-         *
-         * @return string
          */
         function getTitle()
         {
@@ -698,8 +687,6 @@ namespace Idno\Core {
 
         /**
          * The description of the site, or the empty string when it has none.
-         *
-         * @return string
          */
         function getDescription()
         {
@@ -716,7 +703,7 @@ namespace Idno\Core {
          * The `file_path_host` setting wins when it is set. Otherwise the folder is found once and then kept as that setting.
          * A listener of `file/path/host` can change the answer.
          *
-         * @return mixed|string
+         * @return mixed|string The folder's name, as a listener leaves it
          */
         function getFileBaseDirName()
         {
@@ -734,7 +721,7 @@ namespace Idno\Core {
          * The folder of the site's files, as getFileBaseDirName() says, without keeping the decision: no setting is stored and no cache item is
          * written, so a caller that promised to write nothing (a dry run) keeps it. The folder is looked for as usual (it only reads).
          *
-         * @return mixed|string
+         * @return mixed|string The folder's name
          */
         function getFileBaseDirNameWithoutSettling()
         {
@@ -754,7 +741,7 @@ namespace Idno\Core {
          *
          * @param bool $forWrite a file is about to be written
          *
-         * @return string
+         * @return string The folder's name
          * @throws \Idno\Storage\Files\FileStoreException
          */
         protected function filesFolderOfThisAddress($forWrite = false)
@@ -816,7 +803,7 @@ namespace Idno\Core {
          * hundred at a time, and the ids are taken from the files a record attaches (`attachments`) and from a member's picture (`icon`),
          * until twenty are found or 2,000 records have been read: one query of a hundred records for each page, the same on every database.
          *
-         * @return array
+         * @return array The ids found (at most twenty); empty when no record attaches a file
          * @throws \Idno\Storage\Files\FileStoreException when the records cannot be read (that is not "no files")
          */
         protected function attachedFileIds()
@@ -869,7 +856,7 @@ namespace Idno\Core {
          * Keeps the folder as the site setting `file_path_host`, changing nothing else of the stored settings. A site with no stored settings
          * keeps it for this process only (no settings are made from nothing).
          *
-         * @param string $folder
+         * @param string $folder The folder's name
          */
         protected function rememberFilesFolder($folder)
         {
@@ -890,8 +877,6 @@ namespace Idno\Core {
 
         /**
          * The site's host without a `www.`, for use in file paths and the like.
-         *
-         * @return string
          */
         function pathHost()
         {
@@ -901,8 +886,6 @@ namespace Idno\Core {
         /**
          * Whether the site's content is open to visitors who are not members. False for a site that is a walled garden
          * (the `walled_garden` setting).
-         *
-         * @return bool
          */
         function isPublicSite()
         {
@@ -915,8 +898,6 @@ namespace Idno\Core {
 
         /**
          * Whether a member can connect several accounts of one syndication service (the `multi_syndication` setting).
-         *
-         * @return bool
          */
         function multipleSyndicationAccounts()
         {
@@ -929,8 +910,6 @@ namespace Idno\Core {
 
         /**
          * Can new users be added to the site? Yes unless a listener of `users/add/check` says no.
-         *
-         * @return bool
          */
         function canAddUsers()
         {
@@ -943,8 +922,6 @@ namespace Idno\Core {
 
         /**
          * Can the site administrator make this site private? Yes unless a listener of `site/walledgarden/check` says no.
-         *
-         * @return bool
          */
         function canMakeSitePrivate()
         {
@@ -958,8 +935,6 @@ namespace Idno\Core {
         /**
          * Whether the site has no configuration yet: neither a boot configuration nor stored settings were found. That
          * is what sends a visitor to the installer.
-         *
-         * @return bool
          */
         function isDefaultConfig()
         {
@@ -1001,8 +976,6 @@ namespace Idno\Core {
          * The WebSub hub the site advertises (in the `Link` header, the head of every page, the feeds) and pings: the `hub` setting when it is a plain web
          * address (`UrlValidator::hubUrl()`), else ''. A value stored before the settings checked it is not used, and one warning a process says so
          * (it names the setting, never the value).
-         *
-         * @return string
          */
         function getHub()
         {
@@ -1026,8 +999,6 @@ namespace Idno\Core {
 
         /**
          * How many posts a page lists: the `items_per_page` setting, from 1 to MAX_ITEMS_PER_PAGE (a setting that is no number above zero is the default, 10).
-         *
-         * @return int
          */
         function getItemsPerPage()
         {
@@ -1073,8 +1044,8 @@ namespace Idno\Core {
         /**
          * Adds a trailing directory separator to a path when it has none.
          *
-         * @param  string $path
-         * @return string
+         * @param  string $path A folder path
+         * @return string The path with a trailing separator
          */
         function sanitizePath($path)
         {
@@ -1089,7 +1060,7 @@ namespace Idno\Core {
          * The layout of a post's address, `/:year/:slug`. It is fixed: a site no longer chooses one, and a
          * `permalink_structure` setting stored by a site that did is ignored.
          *
-         * @return string
+         * @return string Always `/:year/:slug`
          * @deprecated A post's address has one layout; use \Idno\Common\Entity::getURL() and getPermalinkRoute().
          */
         function getPermalinkStructure()

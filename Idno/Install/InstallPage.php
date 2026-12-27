@@ -23,7 +23,7 @@ final class InstallPage
     public const STEPS = 4;
 
     /**
-     * @param list<CheckResult> $checks
+     * @param list<CheckResult> $checks  The results of the server checks
      * @param string            $rewrite What the browser found when it asked for a page address: 'ok', 'fail' or '' (not checked)
      * @param string            $uploads What the browser found when it asked for a file in the upload folder: 'refused', 'served' or '' (not checked)
      */
@@ -100,7 +100,7 @@ JS;
     }
 
     /**
-     * @param array{title: string, domain: string} $values
+     * @param array{title: string, domain: string} $values The title and domain the form shows
      * @param array<string, Message>               $errors field => message
      */
     public static function site(TemplateTranslation $t, array $values, array $errors, string $token, string $nonce): string
@@ -116,10 +116,11 @@ JS;
 
     /**
      * @param array{title: string, domain: string, database: string, mysql_name: string, mysql_user: string, mysql_host: string} $values
-     * @param array<string, Message>                                                                                             $errors
-     * @param array{sqlite: bool, mysql: bool}                                                                                   $available Which choices this server can offer
-     * @param bool                                                                                                               $existing  Whether the chosen database already holds an Idno site (asks for the confirmation)
-     * @param bool                                                                                                               $codeAsked Whether the code from the server is asked for (an earlier site's signs, or adopting one)
+     *        What the form shows: the site's title and domain, the database choice, and the MySQL database name, user and server
+     * @param array<string, Message>           $errors    field => message
+     * @param array{sqlite: bool, mysql: bool} $available Which choices this server can offer
+     * @param bool                             $existing  Whether the chosen database already holds an Idno site (asks for the confirmation)
+     * @param bool                             $codeAsked Whether the code from the server is asked for (an earlier site's signs, or adopting one)
      */
     public static function database(TemplateTranslation $t, array $values, array $errors, array $available, bool $existing, string $token, string $nonce, bool $codeAsked = false): string
     {
@@ -165,8 +166,8 @@ JS;
     }
 
     /**
-     * @param array{name: string, handle: string, email: string} $values
-     * @param array<string, Message>                             $errors
+     * @param array{name: string, handle: string, email: string} $values The name, username and email address the form shows
+     * @param array<string, Message>                             $errors field => message
      * @param string                                             $siteUrl The site's address, for the hint of the username
      */
     public static function account(TemplateTranslation $t, array $values, array $errors, string $field, string $action, string $siteUrl, string $nonce): string
@@ -278,7 +279,7 @@ JS;
     }
 
     /**
-     * @param array<string, Message> $errors
+     * @param array<string, Message> $errors field => message
      */
     private static function summary(TemplateTranslation $t, array $errors): string
     {
@@ -294,7 +295,7 @@ JS;
     }
 
     /**
-     * @param array<string, string> $values
+     * @param array<string, string> $values The fields to carry forward, by name
      */
     private static function hidden(array $values): string
     {
@@ -307,8 +308,8 @@ JS;
     }
 
     /**
-     * @param array<string, Message> $errors
-     * @param array<string, string>  $attributes
+     * @param array<string, Message> $errors     field => message
+     * @param array<string, string>  $attributes The HTML attributes of the input, by name
      */
     private static function field(TemplateTranslation $t, string $name, string $label, string $hint, string $value, array $errors, array $attributes = []): string
     {

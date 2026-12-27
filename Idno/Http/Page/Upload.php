@@ -12,6 +12,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 final class Upload
 {
     /**
+     * @param UploadState $state what became of the field: whether a file was received, none was chosen, or it was refused or did not arrive whole
      * @param string $path the temporary file PHP made ('' unless received); the page moves or reads it, and PHP removes it when the request ends
      * @param string $name the client's name for the file reduced to a base name with control characters removed. It is a label only, never a
      *                     path: a page that stores a file under a name checks that name itself.

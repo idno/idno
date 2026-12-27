@@ -36,9 +36,9 @@ final class TrustedProxies
      * The entries of the setting: a list, or a comma-separated string, trimmed, empty entries dropped. Each is
      * an IP address, a CIDR range with a prefix above 0, `REMOTE_ADDR` or `PRIVATE_SUBNETS`.
      *
-     * @param array<string, mixed> $bootConfig
+     * @param array<string, mixed> $bootConfig the boot configuration's values
      *
-     * @return list<string>
+     * @return list<string> the entries of `trusted_proxies`
      *
      * @throws \LogicException for an entry that is none of those
      */
@@ -76,7 +76,7 @@ final class TrustedProxies
     /**
      * Gives the kernel's requests the setting; none clears what an earlier kernel of the process set.
      *
-     * @param array<string, mixed> $bootConfig
+     * @param array<string, mixed> $bootConfig the boot configuration's values
      */
     public static function apply(array $bootConfig): void
     {
@@ -138,7 +138,7 @@ final class TrustedProxies
      * @internal for legacy callers (`Page::isSSL()`, `Config`); new code takes its own `Request` and passes it to
      *           `isSecure()`, and never reads `$_SERVER`
      *
-     * @param array<string, mixed> $server
+     * @param array<string, mixed> $server the server variables, as `$_SERVER` holds them
      */
     public static function requestFor(array $server): Request
     {

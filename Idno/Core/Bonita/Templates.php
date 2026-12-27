@@ -29,7 +29,7 @@ namespace Idno\Core\Bonita {
          * Starts with the variables (and, from another Templates, the template type) of $initial: an array of variables or
          * another template to copy. Anything else starts empty.
          *
-         * @param array|\Idno\Core\Bonita\Templates|false $initial
+         * @param array|\Idno\Core\Bonita\Templates|false $initial The variables to start with, or a template to copy them from
          */
 
         function __construct($initial = false)
@@ -115,8 +115,8 @@ namespace Idno\Core\Bonita {
          * Draws only what plugins and themes registered for a template name (prepends, extensions and added content),
          * for the `slot()` function of a Twig template
          *
-         * @param  string $name
-         * @return string
+         * @param  string $name The template name the plugins and themes registered content for
+         * @return string The drawn content, empty when nothing was registered for the name
          */
         function drawSlot($name)
         {
@@ -126,8 +126,7 @@ namespace Idno\Core\Bonita {
         /**
          * A copy of this template whose variables are the given ones
          *
-         * @param  array $vars
-         * @return static
+         * @param  array $vars The variables the copy has instead of this template's
          */
         function withVars(array $vars): static
         {
@@ -139,7 +138,7 @@ namespace Idno\Core\Bonita {
         /**
          * Removes the named template variables (see PhpTemplateContext).
          *
-         * @param array $names
+         * @param array $names The names of the variables to remove
          */
         function forgetVariables(array $names): void
         {
@@ -151,8 +150,6 @@ namespace Idno\Core\Bonita {
         /**
          * The class template files are bound to: this one, so that `$this` in a template reaches what a Bonita
          * template always reached
-         *
-         * @return string
          */
         function phpTemplateScope(): string
         {
@@ -237,7 +234,6 @@ namespace Idno\Core\Bonita {
          * Does the specified template type exist?
          *
          * @param  string $templateType Name of the template type
-         * @return true|false
          */
         function templateTypeExists($templateType)
         {

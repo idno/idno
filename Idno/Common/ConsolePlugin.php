@@ -43,14 +43,10 @@ namespace Idno\Common {
 
         /**
          * Return a string defining the command name to execute, as typed on the command line (for example `export`).
-         *
-         * @return string
          */
         abstract function getCommand();
         /**
          * Return a one-line description of the command, shown in the command list.
-         *
-         * @return string
          */
         abstract function getDescription();
         /**
@@ -63,8 +59,8 @@ namespace Idno\Common {
         /**
          * Runs the command with the arguments the person typed. Write what the command prints to $output.
          *
-         * @param \Symfony\Component\Console\Input\InputInterface   $input
-         * @param \Symfony\Component\Console\Output\OutputInterface $output
+         * @param \Symfony\Component\Console\Input\InputInterface   $input  The command's arguments, as typed
+         * @param \Symfony\Component\Console\Output\OutputInterface $output Where the command writes what it prints
          */
         abstract function execute(\Symfony\Component\Console\Input\InputInterface $input, \Symfony\Component\Console\Output\OutputInterface $output);
 

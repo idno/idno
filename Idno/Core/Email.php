@@ -82,8 +82,6 @@ namespace Idno\Core {
          * not answer), `sender` (it would not send from the From address), `rejected` (it refused the message), `temporary`
          * (try again later) or `unknown`; `unconfigured` when there is no From address to send from, and `message` when an
          * address or name of the message was refused. Empty after a send that worked, and for a refused setting.
-         *
-         * @return string
          */
         function failureKind()
         {
@@ -95,8 +93,6 @@ namespace Idno\Core {
          * the mail server's own reply when it gave one, with the user name and password taken out and cut short. It never holds
          * the text of an exception, a user name, a password or the connection string. Show it to administrators only. Empty
          * after a send that worked.
-         *
-         * @return string
          */
         function explanation()
         {
@@ -112,8 +108,6 @@ namespace Idno\Core {
         /**
          * Has the site been given a mail service to send through: a server and an address to send from? Without a server Idno
          * still tries one on this machine (port 25), which is rarely there, so pages that send mail warn when this is false.
-         *
-         * @return bool
          */
         static function isConfigured()
         {
@@ -124,8 +118,6 @@ namespace Idno\Core {
 
         /**
          * The stored security setting as one of the keys of SECURITY_PORTS
-         *
-         * @return string
          */
         static function security()
         {
@@ -136,8 +128,6 @@ namespace Idno\Core {
 
         /**
          * The name mail is sent from: the from_name setting, or the site's name
-         *
-         * @return string
          */
         static function fromName()
         {
@@ -168,8 +158,8 @@ namespace Idno\Core {
          * caused the mail: a stranger who asks for someone's reset must not choose the language of that person's mail. The language of the
          * request is back afterwards, also when the work throws, so the page that answers the requester is unchanged.
          *
-         * @param  callable $work
-         * @return mixed
+         * @param  callable $work The writing of the mail, called while the site's language is in force
+         * @return mixed What $work returns
          */
         private static function inSiteLanguage(callable $work)
         {
@@ -183,8 +173,8 @@ namespace Idno\Core {
          * Text for a mail header (a subject, a name): one line, no control characters, so nothing a person typed can start a
          * header of its own.
          *
-         * @param  mixed $text
-         * @return string
+         * @param  mixed $text The text; anything that is not a string or a number comes out empty
+         * @return string The text on one line
          */
         static function headerText($text)
         {
@@ -218,7 +208,7 @@ namespace Idno\Core {
         /**
          * Set the subject of the message
          *
-         * @param $subject
+         * @param $subject The subject; a line break in it becomes a space
          */
         function setSubject($subject)
         {
@@ -231,7 +221,7 @@ namespace Idno\Core {
          *
          * @param  $email The email address of the account
          * @param  $name  The name of the account
-         * @return mixed
+         * @return mixed The message, also when the address was refused (send() then sends nothing)
          */
         function setFrom($email, $name = '')
         {
@@ -243,7 +233,7 @@ namespace Idno\Core {
          *
          * @param  string $email The email address of the recipient
          * @param  string $name  The name of the recipient (optional)
-         * @return mixed
+         * @return mixed The message, also when the address was refused (send() then sends nothing)
          */
         function addTo($email, $name = '')
         {
@@ -253,8 +243,8 @@ namespace Idno\Core {
         /**
          * Adds an email to the BCC list
          *
-         * @param  $email
-         * @return mixed
+         * @param  $email The email address of the recipient
+         * @return mixed The message, also when the address was refused (send() then sends nothing)
          */
         function addBcc($email)
         {
@@ -264,9 +254,9 @@ namespace Idno\Core {
         /**
          * Add a "reply to" message
          *
-         * @param  $email
-         * @param  string $name
-         * @return mixed
+         * @param  $email The email address replies go to
+         * @param  string $name The name replies go to (optional)
+         * @return mixed The message, also when the address was refused (send() then sends nothing)
          */
         function setReplyTo($email, $name = '')
         {
@@ -279,10 +269,10 @@ namespace Idno\Core {
          * mail with mail_describe() (the line a mail client shows beside the subject, and why the reader got it) goes to the
          * shell; setTextBodyFromTemplate() then gives the text the same reason.
          *
-         * @param  $template_name
-         * @param  array $vars
+         * @param  $template_name The name of a template of templates/email/
+         * @param  array $vars Variables for the template
          * @param  array $shellVars Variables for the shell; they win over what the template says
-         * @return mixed
+         * @return mixed The message
          */
         function setHTMLBodyFromTemplate($template_name, $vars = array(), array $shellVars = [])
         {
@@ -308,7 +298,7 @@ namespace Idno\Core {
          * @param  bool  $shell     Should the message be placed inside the pageshell? Default: true
          * @param  array $shellVars Variables to pass to the page shell template: 'title' (the subject, when it is not set on the
          *                          message yet), 'preheader' and 'reason', all plain text
-         * @return mixed
+         * @return mixed The message
          */
         function setHTMLBody($body, $shell = true, array $shellVars = [])
         {
@@ -325,9 +315,10 @@ namespace Idno\Core {
          * Set the text only component of an email, from a template of templates/email-text/. It gets the text footer
          * (templates/email-text/shell) with the reason the HTML template gave, when setHTMLBodyFromTemplate() drew it first.
          *
-         * @param  type $template_name
-         * @param  type $vars
-         * @return mixed
+         * @param  string $template_name The name of a template of templates/email-text/
+         * @param  array  $vars          Variables for the template
+         * @param  array  $shellVars     Variables for the text footer: 'reason', which wins over the one the HTML template gave
+         * @return mixed The message
          */
         function setTextBodyFromTemplate($template_name, $vars = array(), array $shellVars = [])
         {
@@ -346,7 +337,7 @@ namespace Idno\Core {
          * @param  string $body      The body of the message
          * @param  bool   $shell     Add the text footer (the reason, the site's name and address)? Default: false
          * @param  array  $shellVars 'reason', plain text
-         * @return mixed
+         * @return mixed The message
          */
         function setTextBody($body, $shell = false, array $shellVars = [])
         {
@@ -362,8 +353,8 @@ namespace Idno\Core {
          * (the plain text): both bodies in their shells, and the subject when the template names one. The two templates are
          * written with the same parts, so the two bodies of a mail say the same thing.
          *
-         * @param  string $template_name
-         * @param  array  $vars
+         * @param  string $template_name The name of a template that exists in both folders
+         * @param  array  $vars          Variables for both templates
          * @return $this
          */
         function setBodyFromTemplate($template_name, array $vars = [])
@@ -384,8 +375,8 @@ namespace Idno\Core {
          * Draws a mail without a message: its subject (what the template names, else empty), its HTML body in the shell and its
          * plain-text body in the shell. For a mail that is put together now and sent later, and for tests.
          *
-         * @param  string $template_name
-         * @param  array  $vars
+         * @param  string $template_name The name of a template that exists in both folders
+         * @param  array  $vars          Variables for both templates
          * @return string[] 'subject', 'html' and 'text'
          */
         static function drawMail($template_name, array $vars = [])

@@ -56,8 +56,7 @@ namespace Idno\Core {
          * Nothing is read here; the catalogue is read when a string is first looked up. When it answers true the locale is
          * remembered as the one strings are looked up in.
          *
-         * @param string $language
-         * @return bool
+         * @param string $language A locale such as fr_FR or a language such as fr
          */
         public function canProvide($language)
         {
@@ -77,8 +76,7 @@ namespace Idno\Core {
          * The translation of $key (the English text), or $key itself when the catalogue has none. Reads the catalogue the
          * first time.
          *
-         * @param  string $key
-         * @return string
+         * @param  string $key The English text
          */
         public function getString($key)
         {
@@ -91,8 +89,8 @@ namespace Idno\Core {
          * The forms of a counted string, in the order of the language's plural rule, or null when the catalogue has no entry
          * for the pair.
          *
-         * @param  string $singular
-         * @param  string $plural
+         * @param  string $singular The English text for one
+         * @param  string $plural   The English text for a count other than one
          * @return string[]|null
          */
         public function getPluralForms(string $singular, string $plural): ?array
@@ -114,8 +112,6 @@ namespace Idno\Core {
 
         /**
          * A digest of this catalogue's files (see CatalogueLoader::fingerprint()).
-         *
-         * @return string|null
          */
         public function fingerprint(): ?string
         {
@@ -124,8 +120,6 @@ namespace Idno\Core {
 
         /**
          * The domain of this catalogue: 'idno' for core.
-         *
-         * @return string
          */
         public function domain()
         {

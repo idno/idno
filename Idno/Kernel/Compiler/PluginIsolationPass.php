@@ -132,7 +132,7 @@ final class PluginIsolationPass implements CompilerPassInterface
      * Whether Symfony would keep the service, and so fail the build on its error: it is public, carries a tag that a later pass
      * collects, or another service needs it.
      *
-     * @param array<string, true> $needed
+     * @param array<string, true> $needed the ids other services need, as neededIds() gives them
      */
     private function isUsed(string $id, Definition $definition, array $needed): bool
     {
@@ -151,7 +151,7 @@ final class PluginIsolationPass implements CompilerPassInterface
     /**
      * The ids other services need (a reference that fails the build when its service is missing), with the services aliases point to.
      *
-     * @return array<string, true>
+     * @return array<string, true> the ids, as keys
      */
     private function neededIds(ContainerBuilder $container): array
     {
@@ -187,7 +187,7 @@ final class PluginIsolationPass implements CompilerPassInterface
     /**
      * Removes the aliases to removed services (and aliases to those), counting each as removed.
      *
-     * @param array<string, string> $removed
+     * @param array<string, string> $removed removed service id => plugin name; the removed aliases are added
      */
     private function removeAliases(ContainerBuilder $container, array &$removed): void
     {
@@ -209,8 +209,8 @@ final class PluginIsolationPass implements CompilerPassInterface
      * definition that needs one directly fails the build.
      *
      * @param array<string, string> $owners  the plugin services still in the container
-     * @param array<string, string> $removed
-     * @param array<string, string> $broken
+     * @param array<string, string> $removed removed service id => plugin name; the generated services and the aliases that go with them are added
+     * @param array<string, string> $broken  plugin name => why it was left out
      */
     private function pruneOthers(ContainerBuilder $container, array $owners, array &$removed, array $broken): void
     {
@@ -243,7 +243,7 @@ final class PluginIsolationPass implements CompilerPassInterface
     /**
      * Prunes the definition (see pruneOthers()) and says whether it still needs a removed service directly.
      *
-     * @param array<string, string> $removed
+     * @param array<string, string> $removed removed service id => plugin name
      */
     private function pruneDefinition(Definition $definition, array $removed): bool
     {
@@ -301,7 +301,7 @@ final class PluginIsolationPass implements CompilerPassInterface
      * The value with removed services taken out of its lists and locators, or $this->gone when the value itself is (or directly needs)
      * a removed service.
      *
-     * @param array<string, string> $removed
+     * @param array<string, string> $removed removed service id => plugin name
      */
     private function prune(mixed $value, array $removed): mixed
     {
@@ -327,10 +327,10 @@ final class PluginIsolationPass implements CompilerPassInterface
     }
 
     /**
-     * @param array<mixed>          $list
-     * @param array<string, string> $removed
+     * @param array<mixed>          $list    the list to take removed services out of
+     * @param array<string, string> $removed removed service id => plugin name
      *
-     * @return array<mixed>
+     * @return array<mixed> the list without them
      */
     private function pruneList(array $list, array $removed): array
     {
@@ -350,7 +350,7 @@ final class PluginIsolationPass implements CompilerPassInterface
     /**
      * The first removed id the definition cannot do without, or null.
      *
-     * @param array<string, string> $removed
+     * @param array<string, string> $removed removed service id => plugin name
      */
     private function firstRemovedReference(Definition $definition, array $removed): ?string
     {
@@ -358,7 +358,7 @@ final class PluginIsolationPass implements CompilerPassInterface
     }
 
     /**
-     * @param array<string, string> $removed
+     * @param array<string, string> $removed removed service id => plugin name
      */
     private function firstRemovedReferenceIn(mixed $value, array $removed): ?string
     {
@@ -408,7 +408,7 @@ final class PluginIsolationPass implements CompilerPassInterface
     /**
      * Takes removed controllers out of the map of controller arguments, which a later pass reads by looking each controller up.
      *
-     * @param array<string, string> $removed
+     * @param array<string, string> $removed removed service id => plugin name
      */
     private function forgetControllers(ContainerBuilder $container, array $removed): void
     {

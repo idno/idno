@@ -512,7 +512,7 @@ namespace Idno\Core {
          * The request line and headers Idno sent, rebuilt for getLastRequest(). The value of a
          * credential header is never in it.
          *
-         * @param list<string> $lines
+         * @param list<string> $lines The headers sent, as 'Name: value' lines
          */
         private static function describeRequest(string $method, string $url, array $lines, ?string $body): string
         {
@@ -677,7 +677,7 @@ namespace Idno\Core {
          * Essentially a wrapper for self::get(). Use safeFileGetContents() for an address someone
          * else supplied.
          *
-         * @param  string $url
+         * @param  string $url The address to fetch
          * @return string|false The body, or false when the request failed.
          */
         static function file_get_contents($url)
@@ -695,7 +695,7 @@ namespace Idno\Core {
          * Exactly file_get_contents(), for a URL a remote party supplied or a member typed: the request
          * goes through the client that refuses private networks on every redirect (see safeSend()).
          *
-         * @param  string $url
+         * @param  string $url The address to fetch
          * @return string|false The body, or false when the request failed or was refused
          */
         public static function safeFileGetContents($url)
@@ -714,7 +714,7 @@ namespace Idno\Core {
          * Redirects are followed by send(); a request that fails (too many redirects included) is its
          * failed result, never an exception.
          *
-         * @param  string $url
+         * @param  string $url The address to fetch
          * @return array The same result array as send().
          */
         static function file_get_contents_ex($url)
@@ -741,7 +741,7 @@ namespace Idno\Core {
          * Take a URL, check for a schema and add one if necessary: `example.com/page` becomes
          * `http://example.com/page`. A value that already holds a colon or `//` is returned as it is.
          *
-         * @param  string $url
+         * @param  string $url An address, with or without a scheme
          * @return string|false False for an empty value.
          */
         static function sanitizeURL($url)
@@ -760,7 +760,7 @@ namespace Idno\Core {
         /**
          * Takes a query array and flattens it for use in a POST request (etc)
          *
-         * @param  array|string $params
+         * @param  array|string $params The parameters to send, as an array of names and values or as ready-made text
          * @return string The query string for a non-empty array, or the value as given for anything else.
          */
         static function flattenArrayToQuery($params)
@@ -776,8 +776,6 @@ namespace Idno\Core {
          * Retrieves the last HTTP request sent by the service client: the request line and the headers
          * Idno sent, rebuilt (not a byte-exact copy of the wire). The value of an Authorization,
          * Proxy-Authorization, Cookie or Signature header is replaced by [redacted].
-         *
-         * @return string
          */
         static function getLastRequest()
         {
@@ -786,8 +784,6 @@ namespace Idno\Core {
 
         /**
          * Retrieves the body of the last HTTP response the service client received
-         *
-         * @return string
          */
         static function getLastResponse()
         {
@@ -798,7 +794,8 @@ namespace Idno\Core {
          * Converts an "@" formatted file string (`@/path/file.jpg;filename=a.jpg;type=image/jpeg`)
          * into a CurlFile.
          *
-         * @param  string $fileuploadstring
+         * @param  string $fileuploadstring The `@` string: the path after the "@", then optional `filename=` and `type=`
+         *                                parts, separated by semicolons
          * @return \CURLFile|false False when the string does not start with "@" or the file does not exist.
          * @throws \Idno\Exceptions\ConfigurationException When PHP has no CURLFile class.
          */
@@ -846,8 +843,7 @@ namespace Idno\Core {
          * This way if we change the algorithm, there's no need to change the whole codebase.
          * Today it is URL-safe base64 (see base64UrlEncode()).
          *
-         * @param  string $string
-         * @return string
+         * @param  string $string The value to encode
          */
         static function encodeValue($string)
         {
@@ -859,8 +855,7 @@ namespace Idno\Core {
          * This way if we change the algorithm, there's no need to change the whole codebase.
          * The reverse of encodeValue().
          *
-         * @param  string $string
-         * @return string
+         * @param  string $string A value made by encodeValue()
          */
         static function decodeValue($string)
         {
@@ -872,8 +867,7 @@ namespace Idno\Core {
          * Note the padding character is a comma, not the `=` or omission other URL-safe base64 uses, so
          * the output is read back only by base64UrlDecode().
          *
-         * @param  string $string
-         * @return string
+         * @param  string $string The value to encode
          */
         static function base64UrlEncode($string)
         {
@@ -883,8 +877,7 @@ namespace Idno\Core {
         /**
          * Utility method to decode URL safe base64 encoding made by base64UrlEncode().
          *
-         * @param  string $string
-         * @return string
+         * @param  string $string A value made by base64UrlEncode()
          */
         static function base64UrlDecode($string)
         {
@@ -915,8 +908,7 @@ namespace Idno\Core {
          * send() rewrites such an address to https before it asks. An IP address never has HSTS.
          *
          * @todo   Handle includeSubDomains
-         * @param  string $url
-         * @return bool
+         * @param  string $url The address that is about to be requested
          */
         public static function isHSTS($url)
         {

@@ -43,6 +43,7 @@ namespace Idno\Core {
          * that replaced it, so a flag left off the attribute never opens a door the registration closed.
          *
          * @param array<string, bool> $registered lower-case class names without a leading backslash
+         * @param \Idno\Http\Page\SitePage $page The page a controller serves, which carries the class name it stands for
          */
         private function anyRegistered(array $registered, \Idno\Http\Page\SitePage $page): bool
         {
@@ -54,7 +55,6 @@ namespace Idno\Core {
          * user's password, email address, API key and access tokens are managed.
          *
          * @param  string $pattern A route pattern, as it is given to addRoute()
-         * @return bool
          */
         static function isAccountPattern(string $pattern) : bool
         {
@@ -68,8 +68,7 @@ namespace Idno\Core {
          *
          * A page a controller serves (\Idno\Legacy\ControllerPage) is one when its #[SitePage] says so.
          *
-         * @param  string|object $class
-         * @return bool
+         * @param  string|object $class A page class name, or the page itself
          */
         function isAccountPage($class) : bool
         {
@@ -90,7 +89,6 @@ namespace Idno\Core {
          * tokens, passwords) in their forms.
          *
          * @param  string $pattern A route pattern, as it is given to addRoute()
-         * @return bool
          */
         static function isSettingsPattern(string $pattern) : bool
         {
@@ -104,8 +102,7 @@ namespace Idno\Core {
          * (\Idno\Legacy\ControllerPage) is one when its #[SitePage] says it is a settings page or an account page (every account
          * page is a settings page, as a route under /account/ is).
          *
-         * @param  string|object $class
-         * @return bool
+         * @param  string|object $class A page class name, or the page itself
          */
         function isSettingsPage($class) : bool
         {
@@ -198,9 +195,9 @@ namespace Idno\Core {
          * The path Toro::serve() routes, from the three server values it reads, in its order: PATH_INFO, else ORIG_PATH_INFO unless it is
          * `/index.php`, else REQUEST_URI up to the first `?` after its first byte; `/` when none has a value.
          *
-         * @param mixed $pathInfo
-         * @param mixed $origPathInfo
-         * @param mixed $requestUri
+         * @param mixed $pathInfo     The server's PATH_INFO
+         * @param mixed $origPathInfo The server's ORIG_PATH_INFO
+         * @param mixed $requestUri   The server's REQUEST_URI
          * @return mixed the path (a string for any server value a SAPI gives)
          */
         private static function pathFrom($pathInfo, $origPathInfo, $requestUri)
@@ -423,7 +420,7 @@ namespace Idno\Core {
          * (isRoutePublic() compares the whole name): a site page's name is fixed by its declaration and a legacy page's is its class, so the call
          * opens the page the same call opened in 1.x, and a name no page carries opens nothing.
          *
-         * @param string $class
+         * @param string $class A page class name, or the name of a site page
          */
         function addPublicRoute(string $class)
         {
@@ -435,7 +432,7 @@ namespace Idno\Core {
         /**
          * Returns the page classes that stay open on a private (walled garden) site.
          *
-         * @return array
+         * @return array The class names and site page names marked public; empty when there are none
          */
         function getPublicRoute()
         {
@@ -450,8 +447,7 @@ namespace Idno\Core {
          * Does the specified page handler class represent a public page, even on walled gardens? Takes a class name or the
          * page itself; a page a controller serves (\Idno\Legacy\ControllerPage) is public when its #[SitePage] says so.
          *
-         * @param  string|object $class
-         * @return bool
+         * @param  string|object $class A page class name, or the page itself
          */
         function isRoutePublic(string|object $class) : bool
         {
@@ -486,7 +482,7 @@ namespace Idno\Core {
          * plugins that call it (and for `Idno::getRoute()`, its older alias), whose pages the Legacy pages plugin serves.
          *
          * @param  string $path_info The path, including the initial /, or the URL
-         * @return bool|\Idno\Common\Page
+         * @return bool|\Idno\Common\Page The page, or false when nothing matches or the handler is no page
          *
          * @deprecated Ask what serves an address with routedFor() (it builds no page class).
          */

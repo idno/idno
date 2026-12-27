@@ -17,7 +17,6 @@ namespace Idno\Core {
          * Converts a Unix timestamp into an HTTP date, such as `Fri, 18 Dec 2026 09:30:00 GMT`.
          *
          * @param  int|false $timestamp Seconds since the epoch. Defaults to now.
-         * @return string
          */
         public static function timestampToRFC2616($timestamp = false)
         {
@@ -53,7 +52,6 @@ namespace Idno\Core {
          * Formats an offset from timezoneToGMTOffset() as `+05:30` or `-08:00`.
          *
          * @param  int $offset Seconds.
-         * @return string
          */
         public static function printTimezoneOffset($offset)
         {

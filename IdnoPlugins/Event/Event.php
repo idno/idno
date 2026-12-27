@@ -56,7 +56,6 @@ namespace IdnoPlugins\Event {
 
         /**
          * An event is an `event` in the activity stream.
-         * @return string
          */
         function getActivityStreamsObjectType()
         {
@@ -280,7 +279,6 @@ namespace IdnoPlugins\Event {
 
         /**
          * An event is an `h-event` in microformats.
-         * @return string
          */
         function getMicroformats2ObjectType()
         {

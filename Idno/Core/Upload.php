@@ -51,7 +51,7 @@ namespace Idno\Core {
          * A size written the way php.ini writes one ("2M", "512K", "1G", "8388608") as a number of bytes. Zero, a negative number
          * and an empty value mean "no limit" and give 0.
          *
-         * @param  string|int|false|null $setting
+         * @param  string|int|false|null $setting The value of a php.ini size setting, such as `ini_get('post_max_size')` returns
          * @return int Bytes.
          */
         public static function bytes($setting): int
@@ -77,8 +77,6 @@ namespace Idno\Core {
 
         /**
          * The largest request body the server reads, in bytes (post_max_size); 0 for no limit.
-         *
-         * @return int
          */
         public static function maxRequestSize(): int
         {

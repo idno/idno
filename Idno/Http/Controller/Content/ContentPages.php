@@ -317,8 +317,8 @@ final class ContentPages
      * The addresses another page says it was also published at, for the form to carry: only http and https ones, at most `SHARE_TARGETS`, each at most
      * `SHARE_TARGET_BYTES` (the page is another server's: it can list any number of any length, and they go into the redirect's address).
      *
-     * @param list<string> $targets
-     * @return list<string>
+     * @param list<string> $targets the addresses the page lists
+     * @return list<string> the ones that are kept
      */
     private static function sharedTargets(array $targets): array
     {
@@ -346,8 +346,8 @@ final class ContentPages
     /**
      * The @-names to start a reply with: the account of a Twitter address among the shared ones, and the names the shared words mention, less the member's own.
      *
-     * @param list<string> $targets
-     * @return list<string>
+     * @param list<string> $targets the shared addresses
+     * @return list<string> the names, each once
      */
     private function namesToAnswer(string $url, array $targets, string $title): array
     {
@@ -371,7 +371,7 @@ final class ContentPages
         return array_values(array_unique(array_diff($names, $mine)));
     }
 
-    /** @param array<string, mixed> $data */
+    /** @param array<string, mixed> $data the body of the response, printed as JSON */
     private function json(array $data, int $status): JsonResponse
     {
         $response = new JsonResponse($data, $status);

@@ -129,9 +129,6 @@ final class FlysystemFile extends \Idno\Files\File
 
     /**
      * Copies the file's bytes to the local path $path. Returns false when the file cannot be read or the path cannot be written.
-     *
-     * @param  string $path
-     * @return bool
      */
     public function write($path)
     {

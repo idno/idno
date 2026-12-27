@@ -230,10 +230,10 @@ namespace IdnoPlugins\ActivityPub\Tests {
         /**
          * Make a request as a browser would, keeping cookies between requests.
          *
-         * @param  string       $method
+         * @param  string       $method  HTTP method
          * @param  string       $path    Path below the site's address, with any query string
          * @param  array|string $body    Form fields, or a raw body
-         * @param  string[]     $headers
+         * @param  string[]     $headers Request header lines, as 'Name: value'
          * @param  bool         $cookies Whether to send (and keep) the browser's cookies
          * @return array 'status' and 'body'
          */

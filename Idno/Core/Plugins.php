@@ -121,7 +121,7 @@ namespace Idno\Core {
          * `external_plugin_path`, when the checkout has no such plugin. The folder is derived here, from the server's
          * configuration and the plugin's name, and is never read from the stored settings.
          *
-         * @param string $plugin
+         * @param string $plugin The plugin's name
          */
         private function loadFromExternalPath(string $plugin): void
         {
@@ -154,7 +154,6 @@ namespace Idno\Core {
          * Whether a plugin is loaded, for `isset($plugins->Photo)`.
          *
          * @param  string $name The plugin's name.
-         * @return bool
          */
         public function __isset($name)
         {
@@ -194,7 +193,6 @@ namespace Idno\Core {
          * Whether the plugin may be shown on the plugins page: false only when it is in the `hiddenplugins` setting.
          *
          * @param  string $plugin The plugin's name.
-         * @return bool
          */
         public function isVisible($plugin)
         {
@@ -244,7 +242,6 @@ namespace Idno\Core {
          * Whether the plugin may be loaded: not in `antiplugins`, unless it is also in `prerequisiteplugins` or `alwaysplugins`.
          *
          * @param  string $plugin The plugin's name.
-         * @return bool
          */
         public function isAllowed($plugin)
         {
@@ -358,7 +355,6 @@ namespace Idno\Core {
          * plugins the kernel discovers. A name that is not letters and digits starting with a letter is never a plugin.
          *
          * @param  string $plugin The plugin's name.
-         * @return boolean
          */
         public function exists($plugin)
         {

@@ -191,7 +191,10 @@ final class LinkIcons
     }
 
     /**
-     * @return array{type: string, bytes: string}|null
+     * The first picture that is an image among the icons the site's home page names and its `/favicon.ico`; null when there is none or
+     * the time ran out.
+     *
+     * @return array{type: string, bytes: string}|null the image type and the bytes of the picture
      */
     private function fetch(string $origin): ?array
     {
@@ -271,7 +274,7 @@ final class LinkIcons
     }
 
     /**
-     * @return array{type: string, bytes: string}|null
+     * @return array{type: string, bytes: string}|null the kept icon; null when the value is not one, or its bytes are not of the type it names
      */
     private static function fromCache(mixed $value): ?array
     {

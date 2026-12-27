@@ -93,8 +93,8 @@ namespace Idno\Core {
          * The registrations are read through the properties third-party code has always read
          * (extensions, prepends, replacements, rendered_extensions), as arrays. Any other name goes to the parent.
          *
-         * @param  string $name
-         * @return mixed
+         * @param  string $name The property's name
+         * @return mixed The registrations as an array for the four names above; otherwise what the parent gives
          */
         function __get($name)
         {
@@ -132,7 +132,7 @@ namespace Idno\Core {
         /**
          * Makes this template keep its registrations in the given registry (the site's template uses the container's)
          *
-         * @param \Idno\Templating\SlotRegistry $slots
+         * @param \Idno\Templating\SlotRegistry $slots The registry that holds the extensions, prepends, replacements and added content
          */
         function useSlots(\Idno\Templating\SlotRegistry $slots)
         {
@@ -165,10 +165,10 @@ namespace Idno\Core {
          * Draws a template by name, with the site's extensions, prepends and replacements applied. For the `shell` template the
          * strings in the `filter_shell` setting are then searched and replaced in the result.
          *
-         * @param  string $templateName
+         * @param  string $templateName The name of the template to draw, such as `shell`
          * @param  bool   $returnBlank  Return a blank string when nothing was drawn (the template does not exist, or draws nothing)? Defaults to true; false returns false instead.
          * @param  bool   $replacements Honor template replacements? Defaults to true
-         * @return false|string
+         * @return false|string The drawn template; false when nothing was drawn and $returnBlank is false
          */
         function draw($templateName, $returnBlank = true, $replacements = true)
         {
@@ -199,7 +199,7 @@ namespace Idno\Core {
          *
          * @param  bool   $echo  Print the page and exit (true), or return it (false, which still closes the session and sends headers)
          * @param  string $shell Optional override of the page shell template to be used
-         * @return false|string
+         * @return false|string The drawn page when not echoing
          */
         function drawPage($echo = true, $shell = 'shell')
         {
@@ -359,7 +359,7 @@ namespace Idno\Core {
          * else this page's without `_t`.
          *
          * @param  int $status The status the page is answered with
-         * @return array
+         * @return array The headers, each as [name, value]
          */
         function shellHeaders(int $status = 200)
         {
@@ -402,8 +402,6 @@ namespace Idno\Core {
          * the roots that have a shell of their own (`admin`, `account`: addUrlShellOverride()), or its class was registered
          * for a route under `/account/`. These pages hold stored secrets (keys, tokens, passwords) in their forms and, in
          * the older templates another type falls back to, in their text.
-         *
-         * @return bool
          */
         function isSettingsPage()
         {
@@ -428,8 +426,6 @@ namespace Idno\Core {
         /**
          * The address of a page that is not a permalink, for the Markdown form's canonical link and front matter: the page's own
          * address WITHOUT its query string and fragment (a reset code, an email address or a search in the address is not echoed).
-         *
-         * @return string
          */
         function markdownPageAddress()
         {
@@ -456,9 +452,9 @@ namespace Idno\Core {
          * Draws the syndication buttons (the services a post can be copied to) for a content type. The services, the content
          * type and the links are also left on the template's variables, so they show in the page's JSON.
          *
-         * @param  string $content_type
+         * @param  string $content_type The content type the post is of, for example `note`
          * @param  array  $posse_links  containing Entity::getPosseLinks()
-         * @return false|string
+         * @return false|string The drawn buttons
          */
         function drawSyndication($content_type, $posse_links = [])
         {
@@ -488,7 +484,6 @@ namespace Idno\Core {
          * @param  int   $count          Number of items in total (across all pages)
          * @param  int   $items_per_page Number of items you're displaying per page
          * @param  array $vars           Additional template variables
-         * @return string
          */
         function drawPagination($count, $items_per_page = null, array $vars = [])
         {
@@ -518,8 +513,8 @@ namespace Idno\Core {
          * $template->draw('plugin/atemplate') will be automatically appended to
          * the end of the results of $template->draw('core/atemplate').
          *
-         * @param string $templateName
-         * @param string $extensionTemplateName
+         * @param string $templateName          The template that is extended
+         * @param string $extensionTemplateName The template drawn after it
          * @param bool   $to_front              If set, this will add the template to the beginning of the template queue
          * @param string $templateType          The template type (such as 'default' or 'json') this applies to; '*' for all
          */
@@ -534,8 +529,8 @@ namespace Idno\Core {
          * $template->draw('plugin/atemplate') will be automatically placed in front of
          * the results of $template->draw('core/atemplate').
          *
-         * @param string $templateName
-         * @param string $prependTemplateName
+         * @param string $templateName        The template that is prepended to
+         * @param string $prependTemplateName The template drawn before it
          * @param bool   $to_front            If set, this will add the template to the beginning of the template queue
          */
         function prependTemplate($templateName, $prependTemplateName, $to_front = false)
@@ -551,8 +546,8 @@ namespace Idno\Core {
          * templates automatically if you create one in your plugin with the same name -
          * but this function enables conditional replacements.
          *
-         * @param string $templateName
-         * @param string $replacementTemplateName
+         * @param string $templateName            The template that is replaced
+         * @param string $replacementTemplateName The template drawn instead
          * @param string $templateType  The template type this applies to; '*' for all
          */
         function replaceTemplate($templateName, $replacementTemplateName, $templateType = '*')
@@ -564,8 +559,8 @@ namespace Idno\Core {
          * Extends a given template with pre-rendered content. All pre-rendered content will be drawn after
          * template-driven content.
          *
-         * @param string $templateName
-         * @param string $content
+         * @param string $templateName The template that is extended
+         * @param string $content      The HTML to add after the template's own output
          */
         function extendTemplateWithContent($templateName, $content)
         {

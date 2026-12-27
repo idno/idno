@@ -24,7 +24,7 @@ namespace Idno\Core {
          * attribute value (right after `=` or a quote) is skipped, and trailing punctuation
          * (`.,!?;:)`) is trimmed, so "see https://example.com/page." gives `https://example.com/page`.
          *
-         * @param  string $text
+         * @param  string $text The text to search, such as the body of a post
          * @return string|null The URL, or null if none found.
          */
         public static function extractFirstUrl($text)

@@ -35,8 +35,8 @@ namespace Idno\Core {
         /**
          * Generate a token based on the site secret and URL.
          *
-         * @param  type $url Endpoint URL you're calling
-         * @return string
+         * @param  string $url Endpoint URL you're calling; the scheme and query string are left out of the signature
+         * @return string The hex HMAC-SHA256 of the URL, keyed with the site secret
          * @throws \Idno\Exceptions\ConfigurationException
          * @throws \RuntimeException
          */
@@ -64,8 +64,9 @@ namespace Idno\Core {
         /**
          * Call a service endpoint
          *
-         * @param  type $endpoint
-         * @return boolean
+         * @param  string $endpoint Full URL of the endpoint, or a path on this site
+         * @param  array  $params   Query parameters to send
+         * @return mixed The decoded JSON of a 200 response (null when it is not JSON); false when the response was not 200 and gave no error message
          * @throws \RuntimeException
          */
         public static function call($endpoint, $params = [])
@@ -118,8 +119,7 @@ namespace Idno\Core {
         /**
          * Returns true if given system call is available (i.e. not in disable_functions).
          *
-         * @param  type $func
-         * @return boolean
+         * @param  string $func Name of the PHP function
          */
         public static function isFunctionAvailable($func)
         {

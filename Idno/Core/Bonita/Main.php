@@ -68,7 +68,7 @@ namespace Idno\Core\Bonita {
         /**
          * Sets the site secret. The template engine does this when it is built, from the site's configuration.
          *
-         * @param string $secret
+         * @param string $secret The site's secret, from the `site_secret` setting
          */
         public static function siteSecret($secret)
         {

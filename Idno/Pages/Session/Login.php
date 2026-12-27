@@ -14,8 +14,8 @@ namespace Idno\Pages\Session {
         /**
          * The throttle key of an account: for the login page and for the pages that ask for the current password.
          *
-         * @param  \Idno\Entities\User $user
-         * @return string
+         * @param  \Idno\Entities\User $user the account whose password is asked for
+         * @return string the key the attempts of that account are counted under
          */
         public static function throttleKeyFor(\Idno\Entities\User $user)
         {
@@ -26,7 +26,7 @@ namespace Idno\Pages\Session {
          * Counts one login attempt against the key. Callers do this before checking a password.
          *
          * @deprecated Use \Idno\Security\LoginAttempts::attempt().
-         * @param  string $key
+         * @param  string $key the throttle key (see throttleKeyFor())
          * @return bool True when the attempt may go on, false when the key has had too many attempts and must wait
          */
         public static function throttleAttempt($key)
@@ -38,7 +38,7 @@ namespace Idno\Pages\Session {
          * Clears the count of a key (a successful login, a password reset).
          *
          * @deprecated Use \Idno\Security\LoginAttempts::reset().
-         * @param string $key
+         * @param string $key the throttle key whose count is cleared
          */
         public static function throttleReset($key)
         {
@@ -50,8 +50,8 @@ namespace Idno\Pages\Session {
          * Returns the site's home URL if the redirect is external.
          *
          * @deprecated Use \Idno\Http\RedirectTarget::sanitize().
-         * @param  string $url
-         * @return string
+         * @param  string $url the address to check
+         * @return string the address when it is local to this site, else the site's home URL
          */
         public static function sanitizeRedirectUrl($url)
         {

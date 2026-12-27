@@ -25,7 +25,7 @@ final class ServerChecks
      * @param array{php?: string, extension?: callable(string): bool, writable?: callable(string): bool, secure?: bool, host?: string, basePath?: string, cacheInTemp?: bool, web?: bool, objectStorage?: bool} $facts
      *        `web` false leaves out what only a browser install needs (a secure connection, the base path); `objectStorage` true means the upload path is
      *        object storage, so the upload folder of this server is not needed
-     * @return list<CheckResult>
+     * @return list<CheckResult> the results of the checks
      */
     public static function run(InstallPaths $paths, array $facts = []): array
     {
@@ -131,7 +131,7 @@ final class ServerChecks
     /**
      * Whether a failed check stops the installation.
      *
-     * @param list<CheckResult> $results
+     * @param list<CheckResult> $results the results of `run()`
      */
     public static function blocking(array $results): bool
     {
@@ -145,7 +145,9 @@ final class ServerChecks
     }
 
     /**
-     * @param list<CheckResult> $results
+     * @param list<CheckResult> $results the results of `run()`
+     * @param string            $id      the id of the check to find
+     * @return CheckResult|null the result of that check; null when there is none
      */
     public static function find(array $results, string $id): ?CheckResult
     {

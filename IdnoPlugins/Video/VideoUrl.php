@@ -233,7 +233,7 @@ final class VideoUrl
     /**
      * Take an address apart, refusing anything that is not a plain https address.
      *
-     * @param  mixed $address
+     * @param  mixed $address What a member typed
      * @return array|null 'host' (lower case), 'segments' (the parts of the path), 'query' and 'start'
      */
     private static function read($address): ?array
@@ -377,7 +377,7 @@ final class VideoUrl
     /**
      * Find the id of the video in a provider's address.
      *
-     * @param  string   $provider
+     * @param  string   $provider A key of PROVIDERS
      * @param  string   $host     Lower case
      * @param  string[] $segments The parts of the path
      * @param  array    $query    The query string, parsed
@@ -482,8 +482,7 @@ final class VideoUrl
     /**
      * A start time ("90", "90s", "1m30s", "1h2m3s") in seconds; 0 when it is not one.
      *
-     * @param  mixed $time
-     * @return int
+     * @param  mixed $time The text of a start time
      */
     private static function seconds($time): int
     {

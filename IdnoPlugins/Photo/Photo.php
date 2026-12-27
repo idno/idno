@@ -44,7 +44,6 @@ namespace IdnoPlugins\Photo {
 
         /**
          * A photo post is an `image` in the activity stream.
-         * @return string
          */
         function getActivityStreamsObjectType()
         {
@@ -184,7 +183,6 @@ namespace IdnoPlugins\Photo {
 
         /**
          * The picture that stands for this post where an icon is wanted: its first large thumbnail, or the default icon.
-         * @return string
          */
         function getIcon()
         {
@@ -255,7 +253,7 @@ namespace IdnoPlugins\Photo {
         /**
          * The ids of every stored file that belongs to this post: its pictures and its thumbnails, so that they get the same access control as the post itself.
          *
-         * @return array
+         * @return array The ids, each once
          */
         public function getAttachedFileIDs()
         {

@@ -64,7 +64,7 @@ final class EarlierSite
      * Whether a file is one the project ships there (the whole relative path, ignoring letter case: a file system may not keep it)
      * or a stray one (by its own name, at any depth).
      *
-     * @param list<string> $shipped
+     * @param list<string> $shipped the names of the files the project ships in the folder
      */
     private static function ignored(string $relative, array $shipped): bool
     {
@@ -85,7 +85,7 @@ final class EarlierSite
     /**
      * The signs in words a visitor may read: folders of the project, never a file's name or the server's path.
      *
-     * @param list<string> $signs
+     * @param list<string> $signs the signs `signs()` found
      */
     public static function describe(array $signs): string
     {
@@ -95,7 +95,7 @@ final class EarlierSite
     /**
      * The signs as phrases for a page, in the reader's language.
      *
-     * @param list<string> $signs
+     * @param list<string> $signs the signs `signs()` found
      * @return list<Message>
      */
     public static function phrases(array $signs): array

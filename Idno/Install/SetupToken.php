@@ -82,7 +82,7 @@ final class SetupToken
      * what $work returns, or null, without running it, when the marker is gone.
      *
      * @template T
-     * @param \Closure(): T $work
+     * @param \Closure(): T $work what to run while the lock is held
      * @return T|null
      */
     public function exclusively(\Closure $work): mixed
@@ -127,7 +127,7 @@ final class SetupToken
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<string, mixed> what the marker file holds; empty when it is missing or is not JSON
      */
     private function read(): array
     {

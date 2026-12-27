@@ -53,7 +53,6 @@ namespace Idno\Core {
          * The file as a part of a multipart body, for the HTTP client. An empty name or type
          * is left for the library to work out from the path.
          *
-         * @return \Symfony\Component\Mime\Part\DataPart
          * @throws \InvalidArgumentException when the file cannot be read
          */
         function getDataPart(): \Symfony\Component\Mime\Part\DataPart
@@ -65,7 +64,8 @@ namespace Idno\Core {
          * Converts an "@" formatted file string (`@/path/file.jpg;filename=a.jpg;type=image/jpeg`)
          * into a WebserviceFile.
          *
-         * @param  string $fileuploadstring
+         * @param  string $fileuploadstring The `@` string: the path after the "@", then optional `filename=` and `type=`
+         *                                parts, separated by semicolons
          * @return WebserviceFile|false False when the string does not start with "@", or names no
          *                              file, or the file does not exist.
          */

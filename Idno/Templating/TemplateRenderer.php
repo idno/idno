@@ -122,9 +122,10 @@ final class TemplateRenderer
      * extensions, then the pre-rendered content; never the template itself or a replacement. A name nothing is registered
      * for is the empty string.
      *
-     * @param array<string, mixed>|\Closure $vars
-     * @param string|\Closure               $type
-     * @param bool|\Closure                 $fallbackToDefault
+     * @param array<string, mixed>|\Closure $vars              the template variables, or a closure that returns them
+     * @param string|\Closure               $type              the template type, or a closure that returns it
+     * @param bool|\Closure                 $fallbackToDefault whether a missing template is looked for in the default type, or a closure that
+     *                                                         returns it
      */
     public function drawSlot(string $name, mixed $vars, string|\Closure $type, PhpTemplateContext $context, bool|\Closure $fallbackToDefault = true): string
     {

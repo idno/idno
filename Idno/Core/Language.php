@@ -79,8 +79,7 @@ namespace Idno\Core {
         /**
          * Magic method to get stored language variable: `$language->{'Some text'}` is the translation of the text, as `get()` gives it.
          *
-         * @param  string $string
-         * @return string|bool
+         * @param  string $string The English text to translate
          */
         function __get($string)
         {
@@ -94,7 +93,6 @@ namespace Idno\Core {
          *
          * @param  string $string String to translate, in English
          * @param  array  $subs   List of substitution variables to be used in the translated string
-         * @return string
          */
         public function _($string, array $subs = [])
         {
@@ -119,9 +117,8 @@ namespace Idno\Core {
          *
          * @param  string $singular The English singular, with the count's placeholder
          * @param  string $plural   The English plural
-         * @param  int    $count
+         * @param  int    $count    The count that chooses the form
          * @param  array  $subs     Values for the placeholders, as sprintf takes them
-         * @return string
          */
         public function plural($singular, $plural, $count, array $subs = [])
         {
@@ -167,7 +164,6 @@ namespace Idno\Core {
          *
          * @param  \DateTimeInterface|int|string|null $when   A timestamp (as `date()` takes it, in the server's time zone), a date, or null for now; anything else (`false` from a failed `strtotime()`, text that is no number) prints nothing
          * @param  string                             $format A PHP date format that is a key of `LocalDates::SKELETONS`
-         * @return string
          */
         public function localDate($when, $format)
         {
@@ -187,8 +183,6 @@ namespace Idno\Core {
         /**
          * The locale whose core catalogue serves the current language: the current locale when the core catalogue
          * (domain `idno`) provides it, else en_US.
-         *
-         * @return string
          */
         public function servedLocale()
         {
@@ -204,8 +198,6 @@ namespace Idno\Core {
         /**
          * What `<html lang>` and a feed's `<language>` say: `en` for an English locale and for a locale the core catalogue does not serve (the page is
          * English, even when a plugin ships strings for the locale), else the served locale as a BCP 47 tag (`sw_KE` is `sw-KE`).
-         *
-         * @return string
          */
         public function htmlTag()
         {
@@ -236,8 +228,6 @@ namespace Idno\Core {
         /**
          * A digest of every registered catalogue: it changes when a catalogue, in any language, is added, removed or edited. Null when a
          * registered translation cannot tell, so that nothing built from the catalogues is kept.
-         *
-         * @return string|null
          */
         public function catalogueFingerprint(): ?string
         {
@@ -270,8 +260,6 @@ namespace Idno\Core {
 
         /**
          * The logger a warning goes to.
-         *
-         * @return \Psr\Log\LoggerInterface
          */
         protected function logger()
         {
@@ -284,7 +272,6 @@ namespace Idno\Core {
          *
          * @param  string $string String to translate
          * @param  array $subs   List of substitution variables to be used in the translated string
-         * @return string
          */
         public function esc_($string, array $subs = [])
         {
@@ -294,8 +281,6 @@ namespace Idno\Core {
         /**
          * Registers a translation. It is safe to provide Translation objects for multiple languages: only those that can provide
          * `getLanguage()` are used for lookups, and the rest are kept for `inLocale()`. Translations registered first are asked first.
-         *
-         * @param \Idno\Core\Translation $translation
          */
         public function register(Translation $translation)
         {
@@ -310,8 +295,8 @@ namespace Idno\Core {
          * Runs a piece of work with another language and puts the current one back afterwards, also when the work throws. For what is
          * written for somebody else than whoever is asking: a mail is in the site's language, not in the language of the request that caused it.
          *
-         * @param  string   $locale
-         * @param  callable $work
+         * @param  string   $locale A locale such as `sw_KE`; text that is not a locale identifier gives en_US
+         * @param  callable $work   The work to run in that language
          * @return mixed What the work returned
          */
         public function inLocale($locale, callable $work)
@@ -342,9 +327,9 @@ namespace Idno\Core {
         /**
          * Shortcut for getTranslation.
          *
-         * @param  string $string
+         * @param  string $string   The English text to translate
          * @param  bool   $failover Return the original string when there is no translation (default); otherwise false
-         * @return bool|string
+         * @return bool|string The translation; when there is none, the original string or false (see $failover)
          */
         function get($string, $failover = true)
         {
@@ -356,9 +341,9 @@ namespace Idno\Core {
          * return the original string if no translation exists. Otherwise it will return false. The first registered translation
          * that gives a different, non-empty string wins.
          *
-         * @param  string $string
-         * @param  bool   $failover
-         * @return string|bool
+         * @param  string $string   The English text to translate
+         * @param  bool   $failover Whether to return the original string when there is no translation
+         * @return string|bool The translation; when there is none, the original string or false
          */
         function getTranslation($string, $failover = true)
         {
@@ -401,8 +386,7 @@ namespace Idno\Core {
         /**
          * Replace curly quotes with uncurly quotes
          *
-         * @param  string $string
-         * @return string
+         * @param  string $string The text that may hold curly quotes
          */
         function uncurlQuotes($string)
         {

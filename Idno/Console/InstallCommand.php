@@ -286,8 +286,9 @@ final class InstallCommand extends Command
     /**
      * The MySQL password: from `--db-password-file`, else the manifest's `mysql_pass`, else a hidden prompt.
      *
-     * @param array<string, string>                              $settings
-     * @param callable(string, string, string=, bool=): string $ask
+     * @param array<string, string>                              $settings The settings given so far, by name (`mysql_pass` is used when present)
+     * @param callable(string, string, string=, bool=): string $ask      Gives a setting's value: takes its name, a question, a default and
+     *                                                                  whether to hide the typing
      * @throws ConfigurationException
      */
     private function databasePassword(InputInterface $input, array $settings, callable $ask): string
@@ -309,7 +310,8 @@ final class InstallCommand extends Command
      * Collects the administrator's details and password and creates the account by running `idno:admin:create`, which gets the password on
      * standard input. Returns a failure (the site stays installed) when the password or a required detail is missing.
      *
-     * @param callable(string, string, string=, bool=): string $ask
+     * @param callable(string, string, string=, bool=): string $ask Gives a setting's value: takes its name, a question, a default and
+     *                                                          whether to hide the typing
      */
     private function createAdministrator(InputInterface $input, OutputInterface $output, OutputInterface $errors, string $title, callable $ask): int
     {
@@ -351,7 +353,7 @@ final class InstallCommand extends Command
      * Runs a console command of the site in a process of its own (this one booted before the site
      * had a configuration), with this process's environment, and passes its output on.
      *
-     * @param string[] $arguments
+     * @param string[] $arguments The arguments after `bin/console`, starting with the command name
      */
     private function console(array $arguments, ?string $stdin, OutputInterface $output): int
     {

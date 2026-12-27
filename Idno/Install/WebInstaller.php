@@ -153,7 +153,7 @@ final class WebInstaller
     }
 
     /**
-     * @return list<CheckResult>
+     * @return list<CheckResult> the results of the server checks, for this request
      */
     private function checks(Request $request): array
     {
@@ -178,8 +178,8 @@ final class WebInstaller
     }
 
     /**
-     * @param list<CheckResult> $checks
-     * @return array{sqlite: bool, mysql: bool}
+     * @param list<CheckResult> $checks the results of the server checks
+     * @return array{sqlite: bool, mysql: bool} which databases this server can offer
      */
     private function available(array $checks): array
     {
@@ -192,7 +192,7 @@ final class WebInstaller
     /**
      * The last step: every check again, then the database, the configuration and the setup token.
      *
-     * @param list<CheckResult> $checks
+     * @param list<CheckResult> $checks the results of the server checks
      * @return Response|array<string, Message> The redirect to the site, or what is wrong by field
      *                                        (`existing`: the database holds a site and the form
      *                                        must confirm using it)
@@ -333,7 +333,8 @@ final class WebInstaller
      * written (or kept, while it is valid); nothing else is. `existing` asks for the box that adopts the database's site as well,
      * `earlier` for the code alone.
      *
-     * @return array<string, Message>
+     * @return array<string, Message> field => message: under `existing` or `earlier`, why the code is needed and where to read it (or that it
+     *                                could not be written); also under `install_code` when a wrong code was typed
      */
     private function askForCode(InstallCode $code, InstallForm $form, Request $request, Message $why, bool $adopts): array
     {

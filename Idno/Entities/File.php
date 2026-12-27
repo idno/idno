@@ -290,7 +290,6 @@ namespace Idno\Entities {
          * Determines whether a file is an image PHP can read the size of (so an SVG, which has no pixel size, is not).
          *
          * @param string $file_path The path to a file
-         * @return bool
          */
         public static function isImage($file_path)
         {
@@ -359,7 +358,6 @@ namespace Idno\Entities {
          *
          * @param  string $file_path          The path of the file (not used)
          * @param  string $original_file_path The name or path the file had when it was uploaded
-         * @return bool
          */
         public static function isSVG($file_path, $original_file_path)
         {
@@ -373,7 +371,7 @@ namespace Idno\Entities {
         /**
          * Finds a stored file by the id the file store gave it, with no processing of the id.
          *
-         * @param  string $uuid
+         * @param  string $uuid The id the file store gave the file
          * @return mixed The file, or false when there is no file store
          */
         static function getByUUID($uuid)
@@ -388,7 +386,7 @@ namespace Idno\Entities {
         /**
          * Finds the stored file an address of this site points to (`https://example.com/file/<id>/name.jpg`).
          *
-         * @param  string $url
+         * @param  string $url The address of the file, such as `https://example.com/file/<id>/name.jpg`
          * @return \Idno\Files\File|false The file, or false when the address is not a file of this site (an external address included) or the file is gone
          */
         static function getByURL($url)

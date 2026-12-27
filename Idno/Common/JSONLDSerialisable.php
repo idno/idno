@@ -13,7 +13,6 @@ interface JSONLDSerialisable
      * Describes the object as a JSON-LD array, ready to be encoded as JSON.
      *
      * @param  array $params Options the caller wants to pass along; what they mean is up to the implementation
-     * @return array
      */
     public function jsonLDSerialise(array $params = []);
 }

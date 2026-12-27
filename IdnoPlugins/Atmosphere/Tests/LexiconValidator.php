@@ -42,7 +42,7 @@ class LexiconValidator
     /**
      * Check a record against the schema its $type names.
      *
-     * @param  mixed $record
+     * @param  mixed $record The decoded record, an array with a `$type`
      * @return string[] What is wrong with it; empty when nothing is
      */
     public function validateRecord($record): array
@@ -72,7 +72,9 @@ class LexiconValidator
     /**
      * Check the JSON body of a procedure call against its input schema.
      *
-     * @return string[]
+     * @param  string $nsid The NSID of the procedure
+     * @param  mixed  $body The decoded JSON body
+     * @return string[] What is wrong with it; empty when nothing is
      */
     public function validateInput(string $nsid, $body): array
     {

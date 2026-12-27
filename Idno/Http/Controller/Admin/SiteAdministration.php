@@ -75,9 +75,9 @@ interface SiteAdministration
     /**
      * The quick checks with the listeners of `diagnostics/basics` given the chance to add theirs. A listener that answers anything but a list changes nothing.
      *
-     * @param array<string, mixed> $basics
+     * @param array<string, mixed> $basics the basic facts shown on the information page
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> the facts after the listeners have had their say
      */
     public function filterBasics(array $basics): array;
 
@@ -119,7 +119,7 @@ interface SiteAdministration
      * it too; and stores the configuration. A setting that `config.ini` or the environment fixes is set in memory and stored, and is overridden again
      * when the configuration is loaded. True when the settings were stored.
      *
-     * @param array<string, string|int|bool> $settings
+     * @param array<string, string|int|bool> $settings the values to set, by setting name
      */
     public function saveSiteSettings(array $settings): bool;
 

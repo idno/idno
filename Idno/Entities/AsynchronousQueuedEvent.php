@@ -35,7 +35,7 @@ namespace Idno\Entities {
          * @param  string $queue  The queue's name
          * @param  int    $limit  How many to return
          * @param  int    $offset How many to skip
-         * @return array
+         * @return array The events found
          */
         public static function getPendingFromQueue($queue = 'default', $limit = 10, $offset = 0)
         {
@@ -48,7 +48,7 @@ namespace Idno\Entities {
          * @param  string $queue  The queue's name
          * @param  int    $limit  How many to return
          * @param  int    $offset How many to skip
-         * @return array
+         * @return array The events found
          */
         public static function getFromQueue($queue = 'default', $limit = 10, $offset = 0)
         {

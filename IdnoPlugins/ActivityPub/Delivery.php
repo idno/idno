@@ -184,10 +184,10 @@ class Delivery
     /**
      * Send a body that has been signed already (see announceActorDeleted()) to an inbox. Whether the server took it (HTTP 2xx).
      *
-     * @param string $inboxUrl
-     * @param string $body
-     * @param array  $headers The signed header lines
-     * @return bool
+     * @param string $inboxUrl The inbox to post to
+     * @param string $body     The request body, as it was signed
+     * @param array  $headers  The signed header lines
+     * @return bool True when the server answered with HTTP 2xx
      */
     public static function deliverSigned(string $inboxUrl, string $body, array $headers): bool
     {
@@ -221,7 +221,7 @@ class Delivery
      * @param User   $user     The local user
      * @param array  $activity The activity to deliver
      * @param string $inboxUrl Target inbox URL
-     * @return bool
+     * @return bool True if delivery succeeded (HTTP 2xx response)
      */
     public static function deliverNow(User $user, array $activity, string $inboxUrl): bool
     {

@@ -14,7 +14,7 @@ use Symfony\Component\HttpKernel\ControllerMetadata\ArgumentMetadata;
 final class PageContextResolver implements ValueResolverInterface
 {
     /**
-     * @return iterable<PageContext>
+     * @return iterable<PageContext> the request's context for a PageContext argument; nothing for any other
      */
     public function resolve(Request $request, ArgumentMetadata $argument): iterable
     {

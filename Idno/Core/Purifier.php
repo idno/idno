@@ -47,7 +47,7 @@ namespace Idno\Core {
         /**
          * Keeps HTMLPurifier's serialised definitions in the kernel's cache directory (never in the uploads)
          *
-         * @param \HTMLPurifier_Config $config
+         * @param \HTMLPurifier_Config $config The configuration to point at the cache directory
          */
         private function useCacheDirectory(\HTMLPurifier_Config $config)
         {
@@ -89,7 +89,7 @@ namespace Idno\Core {
          * Cleans HTML: removes scripts, event handler attributes, unsafe addresses and anything else
          * the purifier does not allow, and closes unbalanced tags.
          *
-         * @param  string $html
+         * @param  string $html       The HTML to clean
          * @param  bool   $basic_html True to also strip inline styles and similar attributes. Defaults to false.
          * @return string Purified HTML
          */

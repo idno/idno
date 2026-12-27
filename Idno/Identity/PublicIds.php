@@ -39,7 +39,7 @@ final class PublicIds
     /**
      * The record whose stored public id is exactly this value. No access is checked: it is the store's answer. A caller that can use one collection only names it, so no other is asked.
      *
-     * @param list<string> $collections
+     * @param list<string> $collections the collections to look in
      */
     public function find(string $publicId, array $collections = self::COLLECTIONS): ?RecordRef
     {

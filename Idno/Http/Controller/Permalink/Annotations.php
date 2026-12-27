@@ -108,7 +108,7 @@ interface Annotations
     /**
      * Takes variables off the page's template, which an annotation drawn into the page left there.
      *
-     * @param list<string> $names
+     * @param list<string> $names the names of the variables to take off
      */
     public function forgetTemplateVariables(array $names): void;
 

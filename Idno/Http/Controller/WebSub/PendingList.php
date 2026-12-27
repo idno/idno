@@ -51,7 +51,7 @@ final class PendingList
     /**
      * Whether one of the entries is in the mode's list and has not expired.
      *
-     * @param list<string> $entries
+     * @param list<string> $entries the entries to look for
      */
     public static function isPending(\stdClass $pending, string $mode, array $entries, int $now): bool
     {
@@ -71,7 +71,7 @@ final class PendingList
     /**
      * Removes the entries from the mode's list, and their times.
      *
-     * @param list<string> $entries
+     * @param list<string> $entries the entries to remove
      */
     public static function remove(\stdClass $pending, string $mode, array $entries): void
     {
@@ -105,7 +105,7 @@ final class PendingList
         }
     }
 
-    /** @return array<string, int> */
+    /** @return array<string, int> the time each entry was added, by `<mode>:<entry>` */
     private static function times(\stdClass $pending): array
     {
         $at = $pending->at ?? null;

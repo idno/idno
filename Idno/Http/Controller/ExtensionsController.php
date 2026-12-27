@@ -94,7 +94,7 @@ final class ExtensionsController
      * The names of the listed plugins for which `$fact` is true: the page shows those with a note in place of a button.
      *
      * @param array<string, array<string, mixed>> $stored what `Extensions::storedPlugins()` gave
-     * @param \Closure(string): bool $fact
+     * @param \Closure(string): bool $fact the test of a plugin, given its short name
      *
      * @return list<string>
      */

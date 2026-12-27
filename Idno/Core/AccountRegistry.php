@@ -109,7 +109,7 @@ final class AccountRegistry
     }
 
     /**
-     * @param  list<string> $uuids
+     * @param  list<string> $uuids The entries to check: public ids, or record ids
      * @return array{0: list<string>, 1: list<string>} the uuids that have a record, and the record ids of those
      */
     private static function keep(array $uuids): array
@@ -138,7 +138,7 @@ final class AccountRegistry
     /**
      * Writes the set: the uuids that have a record, and their record ids beside them.
      *
-     * @param list<string> $uuids
+     * @param list<string> $uuids The entries to store, public ids or record ids; those with no record are dropped
      */
     private static function assign(Config $config, array $uuids): void
     {

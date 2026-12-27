@@ -58,9 +58,9 @@ final class PlaceLookup
     private readonly \Closure $now;
 
     /**
-     * @param \Closure(): HttpClientInterface    $client
-     * @param \Closure(): CacheItemPoolInterface $pool
-     * @param \Closure(): LoggerInterface        $logger
+     * @param \Closure(): HttpClientInterface    $client gives the client that asks the server, when a lookup first needs it
+     * @param \Closure(): CacheItemPoolInterface $pool   gives the cache that keeps answers and the lookup limits
+     * @param \Closure(): LoggerInterface        $logger gives the logger
      */
     public function __construct(
         private readonly Geocoding $geocoding,
@@ -120,7 +120,7 @@ final class PlaceLookup
     /**
      * What the pool keeps for a key, else (when this member and the site may ask someone) what `$ask` finds, which is then kept.
      *
-     * @param \Closure(): array<mixed> $ask
+     * @param \Closure(): array<mixed> $ask finds the answer when none is kept
      *
      * @return array<mixed>
      */
@@ -349,7 +349,7 @@ final class PlaceLookup
     }
 
     /**
-     * @param array<mixed> $found
+     * @param array<mixed> $found a kept or fresh answer, which is checked before it is returned
      *
      * @return array{status: string, latitude?: float, longitude?: float, name?: string, display_name?: string}
      */

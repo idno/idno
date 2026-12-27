@@ -112,9 +112,9 @@ final class AccountContent
      * Runs $work with the removal mode on, and puts it back however $work ends (also when it throws). Calls may nest.
      *
      * @template T
-     * @param callable(): T $work
+     * @param callable(): T $work What to run while the mode is on
      *
-     * @return T
+     * @return T What $work returns
      */
     public static function whileRemoving(callable $work): mixed
     {

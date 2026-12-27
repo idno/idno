@@ -25,7 +25,7 @@ namespace Idno\Entities {
          * @param  array  $fields   Which fields to return (none: all)
          * @param  int    $limit    How many to return
          * @param  int    $offset   How many to skip
-         * @return array
+         * @return array The items found
          */
         public static function getByDatatype($datatype, $search = array(), $fields = array(), $limit = 10, $offset = 0)
         {
@@ -37,7 +37,7 @@ namespace Idno\Entities {
         /**
          * Labels this item with a datatype of your choosing. An item cannot be saved without one.
          *
-         * @param string $datatype
+         * @param string $datatype The label to find the item by later
          */
         public function setDatatype($datatype)
         {
@@ -47,7 +47,7 @@ namespace Idno\Entities {
         /**
          * The item's datatype label, empty when it has none yet.
          *
-         * @return string|null
+         * @return string|null The label, or null when none has been set
          */
         public function getDatatype()
         {

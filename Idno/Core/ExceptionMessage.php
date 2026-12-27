@@ -46,8 +46,7 @@ namespace Idno\Core {
         /**
          * Is this exception's message a technical one, that visitors should not be shown?
          *
-         * @param  \Throwable $exception
-         * @return boolean
+         * @param  \Throwable $exception The exception to classify
          */
         public static function isTechnical(\Throwable $exception)
         {
@@ -87,8 +86,7 @@ namespace Idno\Core {
          * message gets the same generic text, and a busy-database exception always gets its own
          * translated one.
          *
-         * @param  \Throwable $exception
-         * @return string
+         * @param  \Throwable $exception The exception that stopped the page
          */
         public static function forVisitor(\Throwable $exception)
         {
@@ -111,8 +109,7 @@ namespace Idno\Core {
         /**
          * Is this file part of a library: is it in a vendor directory?
          *
-         * @param  string|false $file
-         * @return boolean
+         * @param  string|false $file A file's path; false or empty (as for a class with no file) is not a library
          */
         private static function isLibraryFile($file)
         {

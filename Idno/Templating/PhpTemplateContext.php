@@ -40,9 +40,9 @@ interface PhpTemplateContext
      * Draws the template $templateName as `$this->draw()` in a template does: with this object's variables and type, and
      * what plugins and themes registered for the name.
      *
-     * @param  string $templateName
+     * @param  string $templateName the name of the template to draw
      * @param  bool   $returnBlank  true gives a blank string for a template that is not there, false gives false
-     * @return string|false
+     * @return string|false the drawn markup, false for a template that is not there when $returnBlank is false
      */
     public function draw($templateName, $returnBlank = true);
 
@@ -50,8 +50,8 @@ interface PhpTemplateContext
      * Draws only what plugins and themes registered for the template name (prepends, extensions and added content),
      * not a template of that name itself.
      *
-     * @param  string $name
-     * @return string
+     * @param  string $name the template name
+     * @return string what was registered for the name, the empty string when nothing was
      */
     public function drawSlot($name);
 }

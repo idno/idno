@@ -35,7 +35,7 @@ namespace Idno\Entities {
         /**
          * A remote user has no password here, so any password is wrong.
          *
-         * @param  string $password
+         * @param  string $password Ignored
          * @return bool Always false
          */
         public function checkPassword($password)
@@ -46,8 +46,6 @@ namespace Idno\Entities {
         /**
          * The address of the person's profile on their own site. When none is stored, the address this site gave the stub record
          * (`/view/<id>`), or an empty string for a record that is not saved yet.
-         *
-         * @return string
          */
         public function getURL()
         {
@@ -64,7 +62,7 @@ namespace Idno\Entities {
         /**
          * Sets the address of this person's profile on their own site.
          *
-         * @param string $url
+         * @param string $url The address of the profile page
          */
         public function setUrl($url)
         {

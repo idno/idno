@@ -100,7 +100,6 @@ namespace IdnoPlugins\Webhooks {
 
         /**
          * Have webhooks been registered in the system?
-         * @return bool
          */
         function hasWebhooks()
         {

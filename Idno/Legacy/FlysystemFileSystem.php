@@ -86,9 +86,9 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
     /**
      * Merge $metadata into the stored metadata of the file with ID $id.
      *
-     * @param  string $id
-     * @param  array  $metadata
-     * @return bool
+     * @param  string $id       the id of the stored file
+     * @param  array  $metadata the metadata values to set
+     * @return bool true when the metadata is stored (or was already current), false when the file is not there or the store failed
      */
     public function updateMetadata($id, array $metadata)
     {
@@ -104,10 +104,10 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
     /**
      * Store the file at $file_path with $metadata.
      *
-     * @param  $file_path
-     * @param  $metadata
-     * @param  $options
-     * @return string|false the id of the file
+     * @param  string $file_path the path of a local file; anything else, or a file that is not there, gives false
+     * @param  array  $metadata  the metadata to store with the file
+     * @param  array  $options   not used
+     * @return string|false the id of the file, false when it could not be stored
      */
     public function storeFile($file_path, $metadata, $options = [])
     {
@@ -134,10 +134,10 @@ final class FlysystemFileSystem extends \Idno\Files\FileSystem
     /**
      * Store file contents already loaded.
      *
-     * @param  $content
-     * @param  $metadata
-     * @param  $options
-     * @return string|false the id of the file
+     * @param  string $content  the file's bytes; empty content gives false
+     * @param  array  $metadata the metadata to store with the file
+     * @param  array  $options  not used
+     * @return string|false the id of the file, false when it could not be stored
      */
     public function storeContent($content, $metadata, $options = [])
     {

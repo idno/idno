@@ -57,7 +57,7 @@ namespace IdnoPlugins\HomepageTypes {
          * that is not a list, are left out; nothing left means no choice. A slug saved from a page in another language (before addresses were English) still names its
          * type, and is stored as the English slug the next time the form is saved.
          *
-         * @param  mixed $stored
+         * @param  mixed $stored the stored choice: a list of content type slugs, or anything else for no choice
          * @return array<int, string>
          */
         static function chosenClasses($stored): array

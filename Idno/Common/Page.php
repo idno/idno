@@ -175,7 +175,6 @@ namespace Idno\Common {
          *
          * @param  string $name    Name of the input variable
          * @param  string $default What a missing field, or one that is no text, gives (default: an empty string)
-         * @return string
          */
         function getTextInput($name, $default = '')
         {
@@ -186,7 +185,7 @@ namespace Idno\Common {
          * Handles an exception nothing else caught: answers 500, logs it as critical, counts it, sends an alert and draws the
          * 500 page, then ends the request.
          *
-         * @param \Throwable $e
+         * @param \Throwable $e The exception that nothing caught
          */
         function exception($e)
         {
@@ -225,8 +224,6 @@ namespace Idno\Common {
 
         /**
          * The response code the page has set (200 until a handler changes it).
-         *
-         * @return int
          */
         function response():int
         {
@@ -310,8 +307,6 @@ namespace Idno\Common {
 
         /**
          * The values the address's regular expression captured, by position. Returned by reference.
-         *
-         * @return array
          */
         function &arguments() : array
         {
@@ -320,8 +315,6 @@ namespace Idno\Common {
 
         /**
          * The values read from a JSON payload or set with setInput(), by name. Returned by reference.
-         *
-         * @return array
          */
         function &data() : array
         {
@@ -330,8 +323,6 @@ namespace Idno\Common {
 
         /**
          * Is this an XHR (script-made) request?
-         *
-         * @return bool
          */
         function xhr(): bool
         {
@@ -537,8 +528,6 @@ namespace Idno\Common {
 
         /**
          * The address the request came from (the Referer header), or an empty string. The browser sends it, so it is not to be trusted.
-         *
-         * @return string
          */
         function referrer() : string
         {
@@ -1061,7 +1050,7 @@ namespace Idno\Common {
          * request is read into it. (A new one is the requester's own: `createGatekeeper()` has asked whether they may write.) A requester
          * who may not edit it gets the 403 page and the request ends.
          *
-         * @param \Idno\Common\Entity $object
+         * @param \Idno\Common\Entity $object The entity the request creates or edits; a new one has no `_id`
          */
         function editGatekeeper($object)
         {
@@ -1127,7 +1116,7 @@ namespace Idno\Common {
         /**
          * Says which entity this page is about, so shell templates and the page's metadata can read it.
          *
-         * @param \Idno\Common\Entity $entity
+         * @param \Idno\Common\Entity $entity The entity this page is about
          */
         function setEntity($entity)
         {
@@ -1155,8 +1144,6 @@ namespace Idno\Common {
         /**
          * Whether the address of this request ended in the `.md` of a permalink's Markdown form, which the router took off. Only the permalink a
          * controller serves takes the suffix (`Idno\Legacy\ControllerPage` answers for it); a page of a plugin's is never asked with it.
-         *
-         * @return bool
          */
         function markdownSuffixRequested()
         {
@@ -1168,8 +1155,6 @@ namespace Idno\Common {
          * `?format=markdown`, `?_t=markdown` (or `md`), or an Accept header whose first choice is `text/markdown`
          * (\Idno\Markdown\MarkdownRequest). `?_t=markdown` asks any page for Markdown (Page::init() selects the type); the
          * suffix, `format` and the header are a permalink's alone, and the permalink page asks this.
-         *
-         * @return bool
          */
         function wantsMarkdown()
         {
@@ -1216,7 +1201,7 @@ namespace Idno\Common {
          * template type, whose headers DefaultTemplate::sendShellHeaders() sends). Call it only once the page has decided
          * that the viewer may read the entity. It does not return when the page is drawn.
          *
-         * @param  Entity $object
+         * @param  Entity $object The entity to answer with
          * @return false|null False when the site has no `markdown` template type, otherwise nothing (the page is drawn)
          */
         function drawMarkdown(Entity $object)
@@ -1245,8 +1230,6 @@ namespace Idno\Common {
 
         /**
          * Is this page the permalink of some object? See isPermalinkFor() to ask about one entity.
-         *
-         * @return bool
          */
         function isPermalink()
         {
@@ -1263,7 +1246,6 @@ namespace Idno\Common {
          * of whatever is drawn on it.
          *
          * @param  Entity|null $entity The entity being drawn
-         * @return bool
          */
         function isPermalinkFor($entity)
         {
@@ -1297,8 +1279,6 @@ namespace Idno\Common {
         /**
          * Has the page been requested over SSL (https)? A request that came through a proxy the site trusts counts as the proxy
          * said. A command-line process has no request, so the answer is whether the site's own address is https.
-         *
-         * @return boolean
          */
         static function isSSL()
         {
@@ -1317,7 +1297,7 @@ namespace Idno\Common {
          * Returns the full address of the current request: the site's scheme and host with the request's path and query.
          *
          * @param  bool $tokenise If true, the address is returned as the array parse_url() makes, not as text.
-         * @return string|array
+         * @return string|array The address as text, or its parts when $tokenise is true
          */
         public function currentUrl($tokenise = false)
         {
@@ -1336,7 +1316,6 @@ namespace Idno\Common {
          * for a site installed in a subfolder. Leading and trailing slashes are ignored.
          *
          * @param  string $path Path, relative to the site's address
-         * @return bool
          */
         public function doesPathMatch($path)
         {
@@ -1351,8 +1330,7 @@ namespace Idno\Common {
          * Builds an address from the parts parse_url() gives (a version of http_build_url() that needs no extension). The
          * parts `host` and `path` must be present.
          *
-         * @param  array $url
-         * @return string
+         * @param  array $url The address's parts, as parse_url() gives them (`scheme`, `user`, `pass`, `host`, `port`, `path`, `query`, `fragment`)
          */
         public static function buildUrl(array $url)
         {
@@ -1397,8 +1375,8 @@ namespace Idno\Common {
          * Note that actual input variables (i.e., those supplied by GET or POST
          * variables) will still take precedence. An empty name is ignored.
          *
-         * @param string $name
-         * @param mixed  $value
+         * @param string $name  The input's name
+         * @param mixed  $value The value getInput() gives for that name
          */
         function setInput($name, $value)
         {
@@ -1412,7 +1390,7 @@ namespace Idno\Common {
          * a list of one; a slot with no file is left out), then the files code attached with attachUpload(). Entities read the files of a
          * request here, never from $_FILES.
          *
-         * @param string $name
+         * @param string $name The form field's name
          * @return \Idno\Http\Page\Upload[]
          */
         function uploads(string $name): array
@@ -1426,8 +1404,8 @@ namespace Idno\Common {
          * Adds a file the site itself obtained (one fetched from an address, a file known by another name) to the files of this request,
          * so uploads() returns it. A file named in a request is never made an upload this way: build it with `Upload::serverFile()`.
          *
-         * @param string $name
-         * @param \Idno\Http\Page\Upload $upload
+         * @param string                 $name   The form field's name the file is added under
+         * @param \Idno\Http\Page\Upload $upload The file to add
          */
         function attachUpload(string $name, \Idno\Http\Page\Upload $upload): void
         {
@@ -1436,8 +1414,6 @@ namespace Idno\Common {
 
         /**
          * The Referer header of the request, as the browser sent it (empty when it sent none). See referrer() for the value kept when the page was set up.
-         *
-         * @return string
          */
         function getReferrer()
         {
@@ -1459,7 +1435,7 @@ namespace Idno\Common {
          *                                 $contentType appears anywhere in the accept header (original
          *                                 behaviour), otherwise it'll return true only if it's the highest
          *                                 value parameter. See #1622
-         * @return bool False when the request has no Accept header
+         * @return bool True when the type is accepted as $ignore_priority describes; false when it is not or the request has no Accept header
          */
         function isAcceptedContentType($contentType, $ignore_priority = false)
         {
@@ -1588,8 +1564,6 @@ namespace Idno\Common {
         /**
          * The address of the icon (favicon) for this page: the owner's picture when the site is set to use member pictures, the site's
          * backup image if that is set, otherwise the standard logo. Listeners to the `icon` event may replace it.
-         *
-         * @return string
          */
         public function getIcon()
         {
@@ -1627,7 +1601,7 @@ namespace Idno\Common {
         /**
          * Sets the given member as owner of this page. Anything that is not a User is ignored.
          *
-         * @param \Idno\Entities\User $user
+         * @param \Idno\Entities\User $user The member whose page this is
          */
         function setOwner($user)
         {

@@ -529,7 +529,7 @@ class PotGenerator
         return $notes;
     }
 
-    /** @return list<string> */
+    /** @return list<string> The non-empty lines of a note's text, without the comment markers */
     private function noteLines(string $text): array
     {
         $lines = [];
@@ -546,8 +546,8 @@ class PotGenerator
     /**
      * The note above the call on `$line` (the note ends on the line above it, or a block note before it on the same line). A note covers the first call that asks for it.
      *
-     * @param list<array{end: int, index: int, lines: list<string>, block: bool}> $notes
-     * @return list<string>
+     * @param list<array{end: int, index: int, lines: list<string>, block: bool}> $notes The file's translators' notes (see phpNotes())
+     * @return list<string> The lines of the note that covers the call; empty when none does
      */
     private function notesFor(array $notes, int $line, int $index): array
     {
@@ -580,8 +580,8 @@ class PotGenerator
     }
 
     /**
-     * @param list<array{end: int, lines: list<string>}> $notes
-     * @return list<string>
+     * @param list<array{end: int, lines: list<string>}> $notes The template's translators' notes (see twigNotes())
+     * @return list<string> The lines of the note that covers the call on `$line`; empty when none does
      */
     private function twigNotesFor(array $notes, int $line): array
     {

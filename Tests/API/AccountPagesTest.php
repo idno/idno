@@ -229,7 +229,7 @@ namespace Tests\API {
         }
 
         /**
-         * @param  string     $method
+         * @param  string     $method  the HTTP method
          * @param  string     $uri     Path from the root of the site, with any query string
          * @param  array|null $body    Form fields
          * @param  string[]   $headers

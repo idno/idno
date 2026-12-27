@@ -177,7 +177,7 @@ class Main extends Plugin
      * attempt failed ("failed"). The detail is the HTTP status of the PDS's answer and the name of its error when there was one, and nothing else the
      * server said.
      *
-     * @param  \Throwable $e
+     * @param  \Throwable $e The exception a write to, or a removal from, the member's PDS failed with
      * @return array 'kind' ("expired" or "failed") and 'detail'
      */
     public static function describeFailure(\Throwable $e): array
@@ -262,7 +262,7 @@ class Main extends Plugin
     /**
      * Whether a stored session holds the tokens a client started with.
      *
-     * @param array $session
+     * @param array $session The session stored on the member
      * @param array $tokens  'access_token' and 'refresh_token'
      */
     private static function sameTokens(array $session, array $tokens): bool
@@ -344,6 +344,8 @@ class Main extends Plugin
      * Put a connection on a member, or end it ($session is empty), onto the member as stored now and nothing else of them: the request that holds
      * the member may have been slow, and the member may have been banned or closed since it read them. A banned or closed member is not connected.
      *
+     * @param User  $member  The member to connect, as the request read them
+     * @param array $session The connection to store; empty to end it
      * @return bool Whether the member was saved
      */
     public static function storeConnection(User $member, array $session): bool

@@ -16,7 +16,6 @@ namespace Idno\Common {
          * Writes the item as an RSS-compatible DOM element, ready to be added to a feed.
          *
          * @param  array $params Options the caller wants to pass along; what they mean is up to the implementation
-         * @return \DOMElement
          */
         public function rssSerialise(array $params = []);
 

@@ -57,7 +57,7 @@ final class MailSettingsController
     /**
      * The form drawn with its values and what is wrong with each field.
      *
-     * @param array<string, string> $values
+     * @param array<string, string> $values the form's fields, by name
      * @param array<string, string> $errors by field name
      */
     private function draw(PageContext $page, array $values, array $errors, int $status = 200): Response
@@ -161,7 +161,7 @@ final class MailSettingsController
     /**
      * A translated sentence with values in it, as markup: whatever a person or a mail server supplied is escaped.
      *
-     * @param list<string> $values
+     * @param list<string> $values what the translated sentence's placeholders are filled with, in order
      */
     private function escaped(#[TranslatedText] string $text, array $values): string
     {

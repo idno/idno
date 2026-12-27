@@ -39,7 +39,6 @@ namespace IdnoPlugins\Media {
 
         /**
          * An audio or video post is a `media` in the activity stream.
-         * @return string
          */
         function getActivityStreamsObjectType()
         {
@@ -107,8 +106,6 @@ namespace IdnoPlugins\Media {
          * message for the member, when there is no file, the file is refused (it is not one of the
          * accepted audio or video types, or PHP did not receive all of it), or the save fails. A public
          * post is announced by webmention.
-         *
-         * @return bool
          */
         function saveDataFromInput()
         {

@@ -52,7 +52,6 @@ if (!function_exists('xmlrpc_decode')) {
     /**
      * Stand-in for xmlrpc_decode(): ignores its argument and returns false (nothing decoded).
      *
-     * @param  mixed $this_will_be_ignored
      * @return bool Always false
      */
     function xmlrpc_decode($this_will_be_ignored)

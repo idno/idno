@@ -143,7 +143,7 @@ namespace IdnoPlugins\Status\Tests {
         /**
          * Make a request as a browser would, keeping cookies between requests.
          *
-         * @param  string $method
+         * @param  string $method the HTTP method
          * @param  string $path   Path below the site's address, with any query string
          * @param  array  $body   Form fields
          * @return array 'status' and 'body'

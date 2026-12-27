@@ -202,8 +202,6 @@ final class ExtensionsControllerTest extends TestCase
     /**
      * Choosing a theme stores the name the card posts (`default` for the built-in look), uninstalling goes back to the built-in look, and a name that is
      * no theme's, a list or an action that is none stores nothing. Catches: a request that is no theme's name switching the site to the built-in look.
-     *
-     * @return void
      */
     public function testChoosingATheme(): void
     {

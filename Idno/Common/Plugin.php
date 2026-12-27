@@ -65,7 +65,6 @@ namespace Idno\Common {
          * the default is 0.
          *
          * @param  string|bool $user A member's record id to count only that member's files, or false for everyone
-         * @return int
          */
         function getFileUsage($user = false)
         {
@@ -96,7 +95,6 @@ namespace Idno\Common {
         /**
          * Returns the plugin's version, the `version` entry of its `plugin.ini`.
          *
-         * @return string
          * @throws \Idno\Exceptions\ConfigurationException When `plugin.ini` has no version
          */
         public function getVersion()
@@ -113,8 +111,6 @@ namespace Idno\Common {
         /**
          * Returns a Lucide icon name for the admin navigation sidebar.
          * Override in plugin subclasses to provide a custom icon.
-         *
-         * @return string
          */
         function getAdminIcon()
         {

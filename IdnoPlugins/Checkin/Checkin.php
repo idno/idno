@@ -45,7 +45,6 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * @param  array $location What locationFor() returned for the reader
-         * @return string
          */
         protected function titleFor(array $location)
         {
@@ -83,7 +82,6 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * A check-in is a `place` in the activity stream.
-         * @return string
          */
         function getActivityStreamsObjectType()
         {
@@ -222,8 +220,8 @@ namespace IdnoPlugins\Checkin {
          * it was once a random one for each request, and the average of enough requests was
          * the exact position.
          *
-         * @param  float $location
-         * @return float
+         * @param  float $location A latitude or a longitude in degrees
+         * @return float The value rounded to a coarse grid, and never the exact one
          */
         protected function reducePrecision(float $location) : float
         {
@@ -317,7 +315,8 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * Saves changes to this object based on user input
-         * @return true|false
+         * @return bool True when the check-in was saved or published; false when the position is not valid, there is no place or position,
+         *              or the save failed
          */
         function saveDataFromInput()
         {

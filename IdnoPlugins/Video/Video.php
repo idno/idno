@@ -275,7 +275,8 @@ final class Video extends \Idno\Common\Entity
     /**
      * Saves changes to this object based on user input.
      *
-     * @return bool
+     * @return bool True when the post was saved or published. False when the address is not a video that can be shown (with an error
+     *              message for the member) or the post could not be saved
      */
     function saveDataFromInput()
     {

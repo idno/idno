@@ -123,7 +123,7 @@ namespace Idno\Core {
         /**
          * Check whether a LogLevel meets the current loglevel_filter.
          *
-         * @param  string $level
+         * @param  string $level A `Psr\Log\LogLevel` name
          * @return boolean true if messages at this level should be logged
          */
         private function passesFilter($level)
@@ -151,7 +151,7 @@ namespace Idno\Core {
          * notice as info, for the filter.
          *
          * @param string|mixed $level   A `Psr\Log\LogLevel` name
-         * @param string       $message
+         * @param string       $message The text to log; in the older call, the LEVEL_ constant (and the text is in $level)
          * @param array        $context Added to the end of the message as JSON
          */
         public function log($level, $message = '', array $context = array()): void
@@ -224,8 +224,8 @@ namespace Idno\Core {
         /**
          * System is unusable.
          *
-         * @param string $message
-         * @param array  $context
+         * @param string $message The text to log; a multi-line message is written as one line per line
+         * @param array  $context Values added to the end of the line as JSON
          */
         public function emergency($message, array $context = array()): void
         {
@@ -238,8 +238,8 @@ namespace Idno\Core {
          * Example: Entire website down, database unavailable, etc. This should
          * trigger the SMS alerts and wake you up.
          *
-         * @param string $message
-         * @param array  $context
+         * @param string $message The text to log; a multi-line message is written as one line per line
+         * @param array  $context Values added to the end of the line as JSON
          */
         public function alert($message, array $context = array()): void
         {
@@ -251,8 +251,8 @@ namespace Idno\Core {
          *
          * Example: Application component unavailable, unexpected exception.
          *
-         * @param string $message
-         * @param array  $context
+         * @param string $message The text to log; a multi-line message is written as one line per line
+         * @param array  $context Values added to the end of the line as JSON
          */
         public function critical($message, array $context = array()): void
         {
@@ -263,8 +263,8 @@ namespace Idno\Core {
          * Runtime errors that do not require immediate action but should typically
          * be logged and monitored.
          *
-         * @param string $message
-         * @param array  $context
+         * @param string $message The text to log; a multi-line message is written as one line per line
+         * @param array  $context Values added to the end of the line as JSON
          */
         public function error($message, array $context = array()): void
         {
@@ -277,8 +277,8 @@ namespace Idno\Core {
          * Example: Use of deprecated APIs, poor use of an API, undesirable things
          * that are not necessarily wrong.
          *
-         * @param string $message
-         * @param array  $context
+         * @param string $message The text to log; a multi-line message is written as one line per line
+         * @param array  $context Values added to the end of the line as JSON
          */
         public function warning($message, array $context = array()): void
         {
@@ -288,8 +288,8 @@ namespace Idno\Core {
         /**
          * Normal but significant events.
          *
-         * @param string $message
-         * @param array  $context
+         * @param string $message The text to log; a multi-line message is written as one line per line
+         * @param array  $context Values added to the end of the line as JSON
          */
         public function notice($message, array $context = array()): void
         {
@@ -301,8 +301,8 @@ namespace Idno\Core {
          *
          * Example: User logs in, SQL logs.
          *
-         * @param string $message
-         * @param array  $context
+         * @param string $message The text to log; a multi-line message is written as one line per line
+         * @param array  $context Values added to the end of the line as JSON
          */
         public function info($message, array $context = array()): void
         {
@@ -312,8 +312,8 @@ namespace Idno\Core {
         /**
          * Detailed debug information.
          *
-         * @param string $message
-         * @param array  $context
+         * @param string $message The text to log; a multi-line message is written as one line per line
+         * @param array  $context Values added to the end of the line as JSON
          */
         public function debug($message, array $context = array()): void
         {
