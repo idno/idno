@@ -39,8 +39,10 @@ final class LegacyTablesController
     public const PAGE_SIZE = 100;
 
     /**
-     * @param \Closure(): LegacyTables $tables
-     * @param \Closure(): LoggerInterface $logger
+     * Takes what the page draws with and the services it works through.
+     *
+     * @param \Closure(): LegacyTables $tables Gives the legacy tables service, built only when the page needs it
+     * @param \Closure(): LoggerInterface $logger Gives the site's logger, built only when something is logged
      */
     public function __construct(
         private readonly PageRenderer $renderer,
@@ -113,6 +115,11 @@ final class LegacyTablesController
         return $this->renderer->redirect($page, $this->addresses->displayUrl() . 'admin/legacytables/');
     }
 
+    /**
+     * Drops the legacy tables and puts the result, or the reason it failed, in a message for the next page; a failure is also logged.
+     *
+     * @param LegacyTables $tables The legacy tables service to drop them through
+     */
     private function drop(LegacyTables $tables): void
     {
         try {

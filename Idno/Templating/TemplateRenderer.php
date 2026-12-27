@@ -245,6 +245,12 @@ final class TemplateRenderer
         $this->logDeprecation('registration', 'Deprecated: the template `' . preg_replace('/[[:cntrl:]]+/', ' ', $name) . '` has an extension or replacement registered for the `modern` template type. The `modern` template type is retired and its registrations are applied to web pages for this release only: register for the default type.');
     }
 
+    /**
+     * Logs a deprecation warning, once a process for each kind; a failure to log is ignored.
+     *
+     * @param string $kind Which deprecation: `directory` or `registration`
+     * @param string $line The warning to log
+     */
     private function logDeprecation(string $kind, string $line): void
     {
         if ($this->deprecated->$kind || $this->logger === null) {
@@ -258,6 +264,9 @@ final class TemplateRenderer
         }
     }
 
+    /**
+     * The value, or what it returns when it is a closure (a value that is only worked out when it is needed).
+     */
     private function value(mixed $value): mixed
     {
         return $value instanceof \Closure ? $value() : $value;

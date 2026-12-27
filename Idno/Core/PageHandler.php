@@ -359,6 +359,15 @@ namespace Idno\Core {
             $this->addContentRoute($pattern, \Idno\Legacy\Placeholder\ContentDelete::class, $contentTypeClass);
         }
 
+        /**
+         * Registers a generic content page's address and remembers which content type it serves.
+         *
+         * Logs an error and registers nothing when the class is not a content type.
+         *
+         * @param string $pattern          The pattern to match, as addRoute() takes it
+         * @param string $placeholder      The placeholder class that names the action (edit or delete)
+         * @param string $contentTypeClass The class of the content type (a subclass of \Idno\Common\ContentType)
+         */
         private function addContentRoute(string $pattern, string $placeholder, string $contentTypeClass)
         {
             if (!is_a($contentTypeClass, \Idno\Common\ContentType::class, true)) {
@@ -548,16 +557,32 @@ namespace Idno\Core {
         // ArrayAccess & Iterator interfaces ////////
         // These read and write the route table itself: pattern => page class name, in the order the router tries them.
 
+        /**
+         * Tells whether a route pattern is in the table.
+         *
+         * @param mixed $offset The route pattern to look for.
+         */
         public function offsetExists($offset): bool
         {
             return isset($this->routes[$offset]);
         }
 
+        /**
+         * Returns the page class registered for a route pattern, or null when there is none.
+         *
+         * @param mixed $offset The route pattern to look up.
+         */
         public function offsetGet($offset): mixed
         {
             return isset($this->routes[$offset]) ? $this->routes[$offset] : null;
         }
 
+        /**
+         * Puts a page class in the table under a route pattern; a null pattern appends it.
+         *
+         * @param mixed $offset The route pattern, or null to append.
+         * @param mixed $value  The page class name the pattern is routed to.
+         */
         public function offsetSet($offset, $value): void
         {
             if (is_null($offset)) {
@@ -567,31 +592,41 @@ namespace Idno\Core {
             }
         }
 
+        /**
+         * Removes a route pattern from the table.
+         *
+         * @param mixed $offset The route pattern to remove.
+         */
         public function offsetUnset($offset): void
         {
             unset($this->routes[$offset]);
         }
 
+        /** Moves the iterator to the first route. */
         function rewind(): void
         {
             reset($this->routes);
         }
 
+        /** Returns the page class of the route the iterator is on. */
         function current(): mixed
         {
             return current($this->routes);
         }
 
+        /** Returns the pattern of the route the iterator is on. */
         function key(): mixed
         {
             return key($this->routes);
         }
 
+        /** Moves the iterator to the next route. */
         function next(): void
         {
             next($this->routes);
         }
 
+        /** Tells whether the iterator is on a route (it is not once it has gone past the last one). */
         function valid(): bool
         {
             return key($this->routes) !== null;

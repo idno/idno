@@ -27,6 +27,9 @@ namespace Idno\Entities {
     use Idno\Common\Entity;
     use Idno\Core\Email;
 
+    /**
+     * A member of the site, with their profile, sign-in details and settings, stored as an entity.
+     */
     #[\Idno\Storage\Attribute\AsEntity('user')]
     #[\Idno\Storage\Attribute\IndexedField('handle')]
     #[\Idno\Storage\Attribute\IndexedField('email')]

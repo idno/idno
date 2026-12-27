@@ -100,6 +100,9 @@ final class LegacyFirstAdministrator implements FirstAdministrator
         }
     }
 
+    /**
+     * The legacy application, or an exception when it is not booted.
+     */
     private static function site(): Idno
     {
         $site = Idno::site();

@@ -36,6 +36,12 @@ final class DiscoveryController
 
     private const STAMP_PART = '[A-Za-z0-9_-]+';
 
+    /**
+     * @param Federation $federation decides whether the site federates at all, and answers for its actors and posts
+     * @param SiteSettings $settings the site's settings
+     * @param SiteAddresses $addresses the site's own addresses, which the documents point to
+     * @param RecordResolver $resolver finds the post or member an address names
+     */
     public function __construct(
         private readonly Federation $federation,
         private readonly SiteSettings $settings,

@@ -71,6 +71,9 @@ final class ArchiveExporter
         'aws_key', 'aws_secret', 'aws_region', 'aws_bucket', 'aws_endpoint', 'aws_path_style', 'aws_acl',
     ];
 
+    /**
+     * Keeps the stores, the site's facts, the HTTP clients (the plain one and the closure that gives the remote-safe one), the boot configuration and the logger.
+     */
     public function __construct(
         private readonly EntityRepository $entities,
         private readonly FileStore $files,
@@ -144,7 +147,7 @@ final class ArchiveExporter
      * Whether a record is left out of the archive being made: a kind of record that some administrators must not find in theirs
      * (see ExportRestricted: the moderation records about the administrator) is, for the administrator it is hidden from.
      *
-     * @param array<string, mixed> $record
+     * @param array<string, mixed> $record The stored record of the entity, as the record store holds it (its `entity_subtype` names the class)
      */
     private function isHiddenFromExporter(array $record): bool
     {
@@ -223,6 +226,9 @@ final class ArchiveExporter
         return ($name === '' ? 'export' : $name) . '.zip';
     }
 
+    /**
+     * Writes the whole archive into a new working folder under $parent (site details, settings, entities, stored files, records) and returns its path. A failure removes the folder.
+     */
     private function buildFolder(string $parent, ExportReport $report): string
     {
         $folder = $this->makeDirectory($parent, '');
@@ -260,6 +266,8 @@ final class ArchiveExporter
     }
 
     /**
+     * Writes `entities.json` and, for each entity, its JSON and HTML files and the files it attaches; an entity that fails is counted in the report and skipped.
+     *
      * @return array<string, string> the ids of the files copied for the entities, with the path of the copy
      */
     private function writeEntities(string $folder, ExportReport $report): array
@@ -315,7 +323,7 @@ final class ArchiveExporter
      * Copies every file of the file store the entities did not already bring (a member's picture, a photo's thumbnails, an upload no post
      * holds), as streams, one at a time. A store that cannot be listed, or a file it cannot read, is counted as unread: the archive is then not complete.
      *
-     * @param array<string, string> $copied
+     * @param array<string, string> $copied The ids of the files already copied for the entities, with the path of each copy
      */
     private function writeStoredFiles(string $folder, array $copied, ExportReport $report): void
     {
@@ -351,7 +359,7 @@ final class ArchiveExporter
      * Whether a stored file is an earlier archive or another file of the export and import pages: not content of the site, and an archive
      * inside the next would make each one the size of all before it.
      *
-     * @param array<string, mixed> $metadata
+     * @param array<string, mixed> $metadata The stored file's metadata (when it was made as an archive, who it is restricted to, what it is for)
      */
     private static function isArchiveOrStagedUpload(array $metadata): bool
     {
@@ -365,7 +373,7 @@ final class ArchiveExporter
      *
      * @param array{0: int, 1: string}|null $after its `created` and `_id`
      *
-     * @return list<array<string, mixed>>
+     * @return list<array<string, mixed>> Up to one batch of stored records, newest first; empty when there are no more
      */
     private function nextRecords(?array $after): array
     {
@@ -405,8 +413,10 @@ final class ArchiveExporter
     }
 
     /**
-     * @param resource              $list
-     * @param array<string, string> $copied the ids of the files copied so far, with the path of the copy
+     * Writes one entity's JSON and HTML files and the entry in the entities list, copying the files it attaches first and pointing its attachments at the copies.
+     *
+     * @param resource              $list   The open `entities.json` file the entity's JSON is appended to
+     * @param array<string, string> $copied The ids of the files copied so far, with the path of the copy; files copied here are added
      */
     private function writeEntity(string $folder, Entity $entity, $list, array &$copied, ExportReport $report): void
     {
@@ -466,8 +476,8 @@ final class ArchiveExporter
      * Copies the bytes of an attachment into the folder, in both places the archive keeps them, and returns
      * the address the entity's JSON gives it: relative to json/, and the file is there.
      *
-     * @param array<string, mixed>  $attachment
-     * @param array<string, string> $copied
+     * @param array<string, mixed>  $attachment An attachment of the entity: its `_id` (the stored file), `url` and `mime-type`
+     * @param array<string, string> $copied     The ids of the files already copied, with the path of each copy; a file copied here is added
      */
     private function archiveAttachment(string $folder, array $attachment, array &$copied, ExportReport $report): ?string
     {
@@ -563,6 +573,9 @@ final class ArchiveExporter
         }
     }
 
+    /**
+     * Whether the address has the same scheme, host and port as the site's own.
+     */
     private function isOwnOrigin(string $url): bool
     {
         $own = parse_url($this->site->url());
@@ -606,6 +619,9 @@ final class ArchiveExporter
         return substr((string) preg_replace('/[\x00-\x1f\x7f]+/', ' ', $value), 0, 200);
     }
 
+    /**
+     * Writes `exported_data.sql`, the SQL inserts of the stored entity records (leaving out those hidden from the administrator the archive is for).
+     */
     private function writeRecords(string $folder): void
     {
         $out = fopen($folder . '/exported_data.sql', 'wb');
@@ -627,6 +643,9 @@ final class ArchiveExporter
         }
     }
 
+    /**
+     * Writes the contents to a file of the archive, readable only by the site's user; throws when the contents are false or the write fails.
+     */
     private function write(string $path, string|false $contents): void
     {
         if ($contents === false || file_put_contents($path, $contents) === false) {
@@ -653,6 +672,9 @@ final class ArchiveExporter
         return $path;
     }
 
+    /**
+     * Makes the directory and its parents (private to the site's user) when missing.
+     */
     private function makeDirectories(string $path): void
     {
         if (!is_dir($path) && !@mkdir($path, 0700, true) && !is_dir($path)) {

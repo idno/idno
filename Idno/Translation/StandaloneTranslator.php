@@ -112,7 +112,9 @@ final class StandaloneTranslator implements TemplateTranslation
     }
 
     /**
-     * @return array<string, string>
+     * The translations of the locale, loaded once.
+     *
+     * @return array<string, string> each English sentence with its translation
      */
     private function strings(): array
     {
@@ -120,7 +122,9 @@ final class StandaloneTranslator implements TemplateTranslation
     }
 
     /**
-     * @return array<string, list<string>>
+     * The plural translations of the locale, loaded once.
+     *
+     * @return array<string, list<string>> each English plural sentence with its translated forms
      */
     private function plurals(): array
     {

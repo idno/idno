@@ -135,6 +135,19 @@ final class VideoUrl
     private string $cid;
     private float $ratio;
 
+    /**
+     * Holds the parts of a video's address that were already checked; only the parsing methods of this class make one.
+     *
+     * @param string $provider the provider key, one of PROVIDERS or OPEN_PROVIDERS
+     * @param string $id the video's id on that provider, which matched the provider's pattern
+     * @param int $start the seconds into the video at which to start; 0 for the beginning
+     * @param string $key the key of an unlisted Vimeo video, or an empty string
+     * @param bool $portrait whether the video is taller than it is wide
+     * @param string $host the host of an open service, or an empty string for a service with fixed hosts
+     * @param string $did the AT Protocol identity whose post a Bluesky video is in, or an empty string
+     * @param string $cid the content id of a Bluesky video, or an empty string
+     * @param float $ratio the width over the height when it is known; otherwise 0
+     */
     private function __construct(string $provider, string $id, int $start, string $key, bool $portrait, string $host, string $did = '', string $cid = '', float $ratio = 0.0)
     {
         $this->host = $host;

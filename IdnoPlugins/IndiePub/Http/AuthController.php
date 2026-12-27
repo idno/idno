@@ -28,6 +28,16 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class AuthController
 {
+    /**
+     * @param PageRenderer $renderer Draws the pages and redirects
+     * @param Members $members Looks up members
+     * @param Clients $clients Reads and checks the app that asks for sign-in
+     * @param Codes $codes Makes and redeems the authorization codes
+     * @param SiteAddresses $addresses The site's addresses
+     * @param SignIn $signIn Sends a visitor to sign in and back
+     * @param TemplateHelpers $helpers Helpers a template draws with
+     * @param TemplateTranslation $translation Translates the page's texts
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,
@@ -142,7 +152,11 @@ final class AuthController
     }
 
     /**
-     * @param array<string, string> $body
+     * Answers with a JSON object.
+     *
+     * @param PageContext $page The request being answered
+     * @param int $status The HTTP status
+     * @param array<string, string> $body The members of the JSON object
      */
     private function json(PageContext $page, int $status, array $body): Response
     {

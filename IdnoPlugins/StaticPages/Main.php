@@ -127,11 +127,17 @@ namespace IdnoPlugins\StaticPages {
             return (new Service\StoredPages())->inCategory((string) $category);
         }
 
+        /**
+         * The service that reads and changes which page is the home page.
+         */
         private function homepage(): Service\Homepage
         {
             return new Service\Homepage(\Idno\Core\Idno::container()->get(\Idno\Config\SiteSettings::class));
         }
 
+        /**
+         * The service that reads and changes the list of categories.
+         */
         private function categories(): Service\Categories
         {
             return new Service\Categories(\Idno\Core\Idno::container()->get(\Idno\Config\SiteSettings::class), new Service\StoredPages());

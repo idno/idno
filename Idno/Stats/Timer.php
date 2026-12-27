@@ -12,6 +12,9 @@
 
 namespace Idno\Stats {
 
+    /**
+     * Named stopwatches kept in memory for the length of one request.
+     */
     class Timer
     {
 

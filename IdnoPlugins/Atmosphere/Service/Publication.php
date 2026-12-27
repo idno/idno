@@ -15,6 +15,7 @@ use IdnoPlugins\Atmosphere\Main;
  */
 final class Publication
 {
+    /** Takes the site's configuration, which says whether the site is public. */
     public function __construct(private readonly Config $config)
     {
     }
@@ -34,6 +35,8 @@ final class Publication
     }
 
     /**
+     * The DID of the first member in the list who may speak for the site, or null when none may.
+     *
      * @param mixed $users what `User::get()` returned
      */
     private function firstDid(mixed $users): ?string
@@ -50,6 +53,7 @@ final class Publication
         return null;
     }
 
+    /** Whether the member's connected AT Protocol account may stand for the site: connected, and neither banned nor closed. */
     private static function canSpeakForSite(User $user): bool
     {
         return !$user->isBanned() && !$user->isClosed() && Main::isUserConnected($user);

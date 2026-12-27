@@ -13,6 +13,9 @@
 
 namespace Idno\Common {
 
+    /**
+     * A kind of post a member can make, with the entity class that stores it, its title and icon, and its form.
+     */
     class ContentType extends Component
     {
 

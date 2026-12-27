@@ -12,6 +12,11 @@ use Symfony\Bundle\SecurityBundle\Security;
  */
 final class Members
 {
+    /**
+     * Builds the service over the security layer that knows who is signed in.
+     *
+     * @param Security $security gives the signed-in user of the request
+     */
     public function __construct(private readonly Security $security)
     {
     }

@@ -18,6 +18,9 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class WebfingerController
 {
+    /**
+     * Keeps the service that answers WebFinger lookups.
+     */
     public function __construct(private readonly Webfinger $webfinger)
     {
     }

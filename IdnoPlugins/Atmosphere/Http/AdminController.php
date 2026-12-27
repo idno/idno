@@ -24,6 +24,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class AdminController
 {
+    /** Takes the services the administrator's page draws, translates, saves the switch and redirects with. */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly SyncSettings $settings,

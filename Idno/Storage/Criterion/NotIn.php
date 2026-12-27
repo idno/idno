@@ -10,7 +10,9 @@ namespace Idno\Storage\Criterion;
 final class NotIn implements Criterion
 {
     /**
-     * @param list<string|int|float|bool|null> $values
+     * Takes the field and the values it must equal none of.
+     *
+     * @param list<string|int|float|bool|null> $values The values to exclude, compared as given
      */
     public function __construct(
         public readonly string $field,

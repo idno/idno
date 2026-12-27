@@ -21,6 +21,9 @@ use Idno\Storage\Files\FilesystemFactory;
  */
 final class LegacySiteAdministration implements SiteAdministration
 {
+    /**
+     * @param SiteSettings $settings the site's stored settings
+     */
     public function __construct(private readonly SiteSettings $settings)
     {
     }
@@ -39,11 +42,17 @@ final class LegacySiteAdministration implements SiteAdministration
         return '';
     }
 
+    /**
+     * Whether the site has an SMTP host set.
+     */
     public function mailIsSetUp(): bool
     {
         return !empty(Idno::site()->config()->smtp_host);
     }
 
+    /**
+     * Whether queued events wait for a worker and not run during the request.
+     */
     public function queueIsAsynchronous(): bool
     {
         return Idno::site()->queue()->isAsynchronous();
@@ -92,16 +101,27 @@ final class LegacySiteAdministration implements SiteAdministration
         return (bool) Version::get('revision') || !is_dir(dirname(__DIR__, 2) . '/.git') && !is_file(dirname(__DIR__, 2) . '/.git');
     }
 
+    /**
+     * Whether the current request came over HTTPS.
+     */
     public function isSecure(): bool
     {
         return Page::isSSL();
     }
 
+    /**
+     * The version of PHP this server runs.
+     */
     public function phpVersion(): string
     {
         return PHP_VERSION;
     }
 
+    /**
+     * Whether a PHP extension is loaded.
+     *
+     * @param string $extension the extension's name, such as `gd`
+     */
     public function isExtensionLoaded(string $extension): bool
     {
         return extension_loaded($extension);
@@ -115,6 +135,9 @@ final class LegacySiteAdministration implements SiteAdministration
         return count(Idno::site()->db()->getRecords([], [], PHP_INT_MAX, 0, 'config'));
     }
 
+    /**
+     * The name of the file store the site is set to use.
+     */
     public function filesystem(): string
     {
         return (string) Idno::site()->config()->filesystem;

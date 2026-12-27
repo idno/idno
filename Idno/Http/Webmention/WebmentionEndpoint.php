@@ -33,6 +33,7 @@ final class WebmentionEndpoint
     /** The longest address a mention may name, in bytes. */
     public const MAX_ADDRESS = 2048;
 
+    /** Takes the services that find the mentioned page, check and fetch the source, hand over the mention and draw the pages. */
     public function __construct(
         private readonly WebmentionTargets $targets,
         private readonly WebmentionSources $sources,
@@ -131,6 +132,7 @@ final class WebmentionEndpoint
         return is_string($sourcePath) && $sourcePath !== '' && is_string($targetPath) && $targetPath !== '' && rtrim($sourcePath, '/') === rtrim($targetPath, '/');
     }
 
+    /** Makes the 400 JSON answer of a refused mention: the error code and a text that says why. */
     private function refusal(string $error, string $text): Response
     {
         // (what the sender wrote is in the text: nothing of it is markup, in a browser that is made to show the answer)

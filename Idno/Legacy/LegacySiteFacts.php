@@ -18,6 +18,9 @@ final class LegacySiteFacts implements SiteFacts
     /** The default for `webservice_max_download`, 10 MB, which `Idno\Core\Webservice` uses too. */
     private const DEFAULT_MAX_DOWNLOAD = 10 * 1024 * 1024;
 
+    /**
+     * @param Config $config The legacy configuration object the facts are read from
+     */
     public function __construct(private readonly Config $config)
     {
     }
@@ -38,11 +41,17 @@ final class LegacySiteFacts implements SiteFacts
         return $this->config->getDisplayURL();
     }
 
+    /**
+     * The site's title.
+     */
     public function title(): string
     {
         return (string) $this->config->getTitle();
     }
 
+    /**
+     * The site's description.
+     */
     public function description(): string
     {
         return (string) $this->config->getDescription();
@@ -56,16 +65,25 @@ final class LegacySiteFacts implements SiteFacts
         return (string) $this->config->pathHost();
     }
 
+    /**
+     * The `host` setting of the configuration.
+     */
     public function host(): string
     {
         return (string) $this->config->host;
     }
 
+    /**
+     * The installed version of Idno.
+     */
     public function version(): string
     {
         return (string) Version::version();
     }
 
+    /**
+     * The installed build of Idno.
+     */
     public function build(): string
     {
         return (string) Version::build();

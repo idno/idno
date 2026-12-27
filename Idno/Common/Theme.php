@@ -12,11 +12,16 @@
 
 namespace Idno\Common {
 
+    /**
+     * A theme's `Main` class: a Component that registers no content types.
+     */
     class Theme extends Component
     {
 
         /**
          * Runs the Component setup. There is nothing theme-specific to add.
+         *
+         * @return null Nothing: it passes on what Component::init() returns, which is nothing
          */
         function init()
         {

@@ -281,6 +281,9 @@ final class HttpClientFactory
         return $entries;
     }
 
+    /**
+     * Whether an entry of `http_allow_private` is a single IP address or an address with a CIDR prefix length of 1 or more.
+     */
     private static function isAddressOrRange(string $entry): bool
     {
         $parts = explode('/', $entry);
@@ -296,6 +299,9 @@ final class HttpClientFactory
         return count($parts) === 1 || (preg_match('/^[0-9]{1,3}$/', $parts[1]) === 1 && (int) $parts[1] >= 1 && (int) $parts[1] <= ($v6 ? 128 : 32));
     }
 
+    /**
+     * The proxy as a URL with a scheme: a proxy that has one is kept as it is, and otherwise the scheme comes from the configured proxy type (HTTP when unknown).
+     */
     private static function proxyUrl(string $proxy, mixed $type): string
     {
         if (preg_match('#^[a-z][a-z0-9+.-]*://#i', $proxy) === 1) {

@@ -52,6 +52,9 @@ final class ExtMongoSource implements MongoSource
     /** Every _id that is not an ObjectId. */
     private const NOT_OBJECT_IDS = ['_id' => ['$not' => ['$type' => 'objectId']]];
 
+    /**
+     * Takes the MongoDB manager, the name of the database to read, and how many documents to fetch at a time (at least 1).
+     */
     public function __construct(
         private readonly Manager $manager,
         private readonly string $database,
@@ -86,6 +89,9 @@ final class ExtMongoSource implements MongoSource
         return new self(new Manager($uri, $options), $database);
     }
 
+    /**
+     * The names of the database's collections, sorted, without MongoDB's own `system.` ones.
+     */
     public function collections(): array
     {
         $names = [];
@@ -122,6 +128,9 @@ final class ExtMongoSource implements MongoSource
         return 0;
     }
 
+    /**
+     * Every document of a collection, in `_id` order. Each comes as its `id` as text, the plain PHP `document` (null when a value has no plain form, with the `reason`), and its canonical extended `json`.
+     */
     public function documents(string $collection): iterable
     {
         foreach ($this->pages($collection) as $raw) {
@@ -154,11 +163,17 @@ final class ExtMongoSource implements MongoSource
         return null;
     }
 
+    /**
+     * The number of files in GridFS.
+     */
     public function fileCount(): int
     {
         return $this->count('fs.files');
     }
 
+    /**
+     * Every GridFS file, in `_id` order: its `id`, `length`, lowercase `md5` (null when none), its `metadata`, and a `stream` that fetches the chunks as it is read. Throws when a file could not be imported.
+     */
     public function files(): iterable
     {
         foreach ($this->pages('fs.files') as $raw) {
@@ -198,7 +213,7 @@ final class ExtMongoSource implements MongoSource
     /**
      * Every document of a collection, in `_id` order, a page at a time (see the class comment).
      *
-     * @return \Generator<int, Document>
+     * @return \Generator<int, Document> The documents, one at a time, those whose `_id` is not an ObjectId first
      */
     private function pages(string $collection): \Generator
     {
@@ -223,9 +238,9 @@ final class ExtMongoSource implements MongoSource
     /**
      * One page: at most $pageSize documents, read whole, so no cursor stays open on the server.
      *
-     * @param array<string, mixed> $filter
+     * @param array<string, mixed> $filter The query that selects the documents
      *
-     * @return list<Document>
+     * @return list<Document> The documents of the page, in `_id` order; fewer than the page size means the last page
      */
     private function page(string $collection, array $filter, int $skip): array
     {
@@ -246,7 +261,7 @@ final class ExtMongoSource implements MongoSource
     /**
      * The chunks of a file, in order of `n`, one fetched at a time.
      *
-     * @return \Generator<int, string>
+     * @return \Generator<int, string> The bytes of each chunk, in order
      */
     private function chunks(ObjectId $objectId, string $id): \Generator
     {

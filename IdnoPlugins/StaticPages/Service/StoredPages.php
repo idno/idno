@@ -36,7 +36,7 @@ final class StoredPages implements CategoryPages
      * Every page, read once, grouped by its category as the list reads it (without the spaces around the name: a page filed under a padded name, as an
      * older rename stored it, is in the category) and in the order they are shown: the highest priority first.
      *
-     * @return array<string, list<StaticPage>>
+     * @return array<string, list<StaticPage>> Each category's name, trimmed => its pages, highest priority first; categories in the order the first page of each was found
      */
     public function byCategory(): array
     {
@@ -58,7 +58,9 @@ final class StoredPages implements CategoryPages
     /**
      * The pages in a category, in the order they are shown: the highest priority first.
      *
-     * @return list<StaticPage>
+     * @param string $category The category's name; spaces around it are ignored
+     *
+     * @return list<StaticPage> The category's pages, highest priority first; empty when there are none
      */
     public function inCategory(string $category): array
     {

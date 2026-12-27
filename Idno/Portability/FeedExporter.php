@@ -32,6 +32,7 @@ final class FeedExporter
     /** What is kept in memory of a document being turned into a stream before it spills to a file. */
     private const MEMORY_BYTES = 1048576;
 
+    /** Takes the entity repository the posts are read from, the site's facts, the document shell, and the logger. */
     public function __construct(
         private readonly EntityRepository $entities,
         private readonly SiteFacts $site,
@@ -48,7 +49,7 @@ final class FeedExporter
      * @param string|null $userId      the record id of the member whose posts to export; null or '' for every member
      * @param bool        $wxr         true for the WordPress export flavour, false for plain RSS
      *
-     * @return \Generator<int, string>
+     * @return \Generator<int, string> The pieces of the document in order: the start, one piece for each batch of items, then the end
      *
      * @throws \RuntimeException when the site's RSS template has no place for the items
      */

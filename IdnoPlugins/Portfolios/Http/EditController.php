@@ -26,6 +26,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_USER')]
 final class EditController
 {
+    /**
+     * Keeps the services the portfolio form uses to find the portfolio, save it and answer.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,
@@ -69,6 +72,9 @@ final class EditController
         return $page->request()->isMethod('POST') ? $this->save($page, $portfolio, $new) : $this->form($page, $portfolio, $new);
     }
 
+    /**
+     * Sends the member back to their list of portfolios with a message that they already have the most they may.
+     */
     private function tooMany(PageContext $page, \Idno\Entities\User $member): Response
     {
         $this->messages->addError(htmlspecialchars($this->translation->translate('You can have %d portfolios at most. Delete one to make another.', [Portfolio::MAX_PORTFOLIOS]), ENT_QUOTES));
@@ -76,6 +82,9 @@ final class EditController
         return $this->renderer->redirect($page, Portfolio::listURL($member));
     }
 
+    /**
+     * Draws the form for a new portfolio, or for the stored one with its name, description and whether it is published.
+     */
     private function form(PageContext $page, Portfolio $portfolio, bool $new): Response
     {
         $title = $new ? $this->translation->translate('New portfolio') : $this->translation->translate('Edit portfolio');
@@ -98,6 +107,9 @@ final class EditController
         ]);
     }
 
+    /**
+     * Saves the name, description and status the form posted, then goes on to the portfolio; goes back to the form with a message when the name is missing or the save fails.
+     */
     private function save(PageContext $page, Portfolio $portfolio, bool $new): Response
     {
         $form = $new ? $this->addresses->displayUrl() . 'portfolio/edit' : $portfolio->getEditURL();

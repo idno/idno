@@ -17,6 +17,8 @@ namespace IdnoPlugins\Photo {
 
         /**
          * The heading of the form: "Upload a photo" for a new post, "Edit photo details" for one that is stored.
+         *
+         * @return string The heading, translated
          */
         function formTitle(\Idno\Common\Entity $entity)
         {
@@ -29,6 +31,8 @@ namespace IdnoPlugins\Photo {
 
         /**
          * The short line shown under this type in the new post picker.
+         *
+         * @return string The line, translated
          */
         function getDescription()
         {
@@ -37,6 +41,8 @@ namespace IdnoPlugins\Photo {
 
         /**
          * The icon shown for this type in the new post picker (a Lucide icon name).
+         *
+         * @return string The icon's name
          */
         function getIconName()
         {

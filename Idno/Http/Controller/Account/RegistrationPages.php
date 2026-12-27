@@ -32,6 +32,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class RegistrationPages
 {
+    /** Takes the services the registration pages draw, translate and make accounts with. */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Registrations $registrations,
@@ -259,6 +260,7 @@ final class RegistrationPages
         ], $status);
     }
 
+    /** Adds a translated error message to the session's messages, shown on the next page drawn. */
     private function error(#[TranslatedText] string $text): void
     {
         $this->messages->addError($this->translation->translate($text));

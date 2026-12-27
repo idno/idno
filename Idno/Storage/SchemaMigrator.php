@@ -35,6 +35,9 @@ final class SchemaMigrator
 
     private const COMPLETE = '#complete';
 
+    /**
+     * @param Connection $connection The database whose migrations are asked about and run
+     */
     public function __construct(private readonly Connection $connection)
     {
     }
@@ -42,7 +45,7 @@ final class SchemaMigrator
     /**
      * The migrations not yet executed on this database, oldest first. Asking creates nothing.
      *
-     * @return list<string>
+     * @return list<string> The version numbers of the pending migrations, oldest first; empty when none is pending
      */
     public function pending(): array
     {
@@ -72,7 +75,8 @@ final class SchemaMigrator
      * null) or complete: the executed versions UNION ALL one marker per progress row. It is what the
      * schema gate sends on every request to a migrated database. Same SQL on MySQL, MariaDB and SQLite.
      *
-     * @return array{pending: bool, incomplete: bool, complete: bool}
+     * @param  string|null $progressTable The upgrade's progress table to read as well; null to read only the migrations
+     * @return array{pending: bool, incomplete: bool, complete: bool} Whether a migration is pending, whether a progress row is incomplete, and whether one is complete
      */
     public function probe(?string $progressTable = null): array
     {
@@ -140,11 +144,17 @@ final class SchemaMigrator
         return $latest;
     }
 
+    /**
+     * The number part of a migration's version name (`Version20261115000000` gives `20261115000000`), or the name itself when it has none.
+     */
     private static function number(Version $version): string
     {
         return preg_match('/Version(\d+)$/', (string) $version, $matches) === 1 ? $matches[1] : (string) $version;
     }
 
+    /**
+     * The migrations library's services for this database: the migrations in Idno/Storage/Migrations/ and the table that records the executed ones.
+     */
     private function dependencies(): DependencyFactory
     {
         $storage = new TableMetadataStorageConfiguration();

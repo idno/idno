@@ -10,6 +10,9 @@
 
 namespace Idno\Core {
 
+    /**
+     * The WebFinger component: it registers nothing, the answers come from the WebFinger controller.
+     */
     class Webfinger extends \Idno\Common\Component
     {
 

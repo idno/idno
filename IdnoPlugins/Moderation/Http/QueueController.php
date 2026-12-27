@@ -31,6 +31,7 @@ final class QueueController
 
     private const TABS = ['unresolved', 'resolved', 'banned', 'log'];
 
+    /** Takes the page renderer, the current member, the moderation records, the rules for who may handle a case, the case views and the translation. */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,
@@ -62,6 +63,7 @@ final class QueueController
         return $this->draw($page, $id);
     }
 
+    /** Draws the queue in its tab, or one case: refuses anyone but an administrator, answers 404 for a case that is missing or that this administrator may not handle. */
     private function draw(PageContext $page, ?string $caseId): Response
     {
         $admin = $this->members->current();
@@ -133,8 +135,11 @@ final class QueueController
     }
 
     /**
-     * @param list<ModerationCase> $cases
-     * @return list<array<string, mixed>>
+     * The list entries of the cases, as the template reads them.
+     *
+     * @param list<ModerationCase> $cases The cases to list
+     * @param ModerationCase|null $current The case whose page is shown, if any, so that its entry can be marked
+     * @return list<array<string, mixed>> One entry for each case, in the order given
      */
     private function items(array $cases, ?ModerationCase $current): array
     {

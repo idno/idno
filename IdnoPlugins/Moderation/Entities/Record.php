@@ -18,6 +18,9 @@ namespace IdnoPlugins\Moderation\Entities {
 
         /**
          * Saves the record for administrators only: it belongs to no member, it gets an address that holds no words from a report, and it is saved whoever is signed in.
+         *
+         * @param bool $overrideAccess ignored: a moderation record is always saved as if true
+         * @return string|false the record id, or false when nothing was saved
          */
         function save($overrideAccess = true)
         {
@@ -35,6 +38,9 @@ namespace IdnoPlugins\Moderation\Entities {
 
         /**
          * Only administrators can read a moderation record.
+         *
+         * @param string $user_id a member's record id; empty for the signed-in member
+         * @return bool true when that member is an administrator
          */
         function canRead($user_id = '')
         {
@@ -43,12 +49,21 @@ namespace IdnoPlugins\Moderation\Entities {
 
         /**
          * Only administrators can change a moderation record.
+         *
+         * @param string $user_id a member's record id; empty for the signed-in member
+         * @return bool true when that member is an administrator
          */
         function canEdit($user_id = '')
         {
             return static::isAdministrator($user_id);
         }
 
+        /**
+         * Whether the member is an administrator: the signed-in member when no id is given, else the member with that record id.
+         *
+         * @param string $user_id a member's record id; empty for the signed-in member
+         * @return bool true when the member is an administrator; false when nobody is signed in or the id names nobody
+         */
         protected static function isAdministrator($user_id = '')
         {
             $session = \Idno\Core\Idno::site()->session();
@@ -71,6 +86,8 @@ namespace IdnoPlugins\Moderation\Entities {
 
         /**
          * A moderation record is not a post, so it has no title.
+         *
+         * @return string always empty
          */
         function getTitle()
         {
@@ -79,6 +96,8 @@ namespace IdnoPlugins\Moderation\Entities {
 
         /**
          * A moderation record is not a post, so it has no description.
+         *
+         * @return string always empty
          */
         function getDescription()
         {
@@ -87,6 +106,8 @@ namespace IdnoPlugins\Moderation\Entities {
 
         /**
          * A moderation record is never federated or put in a feed, so it has no activity stream type.
+         *
+         * @return false always: the record is not content
          */
         function getActivityStreamsObjectType()
         {
@@ -95,6 +116,8 @@ namespace IdnoPlugins\Moderation\Entities {
 
         /**
          * The address of the moderation queue. A record has no page of its own.
+         *
+         * @return string the address of the moderation queue
          */
         function getURL()
         {

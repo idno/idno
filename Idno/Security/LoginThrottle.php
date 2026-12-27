@@ -35,6 +35,8 @@ final class LoginThrottle
     private readonly RateLimiterFactory $factory;
 
     /**
+     * Takes the cache pool the counts are kept in, and optionally a replacement for `random_int()` that decides when to prune.
+     *
      * @param (\Closure(int, int): int)|null $random the random_int() the pruning decision uses (a test's)
      */
     public function __construct(
@@ -95,6 +97,9 @@ final class LoginThrottle
         $this->factory->create($key)->reset();
     }
 
+    /**
+     * Prunes the cache pool of expired entries on about one call in `PRUNE_ONE_IN`, when the pool can be pruned.
+     */
     private function maybePrune(): void
     {
         if ($this->pool instanceof PruneableInterface && ($this->random ?? random_int(...))(1, self::PRUNE_ONE_IN) === 1) {

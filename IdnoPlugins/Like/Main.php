@@ -37,6 +37,8 @@ namespace IdnoPlugins\Like {
 
         /**
          * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+         *
+         * @return string the icon's name
          */
         function getAdminIcon()
         {

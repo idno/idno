@@ -36,6 +36,8 @@ final class FileStore
     private array $loggedBroken = [];
 
     /**
+     * Takes the filesystem the files live on, where in it they go, and two optional hooks.
+     *
      * @param \Closure|string  $directory   the base directory name, or a closure that returns it (asked at each call)
      * @param \Closure|null    $beforeWrite called before a new file is written, to settle the directory a first file would make (it throws a
      *                                      FileStoreException to refuse the write)
@@ -54,8 +56,8 @@ final class FileStore
     /**
      * Store a stream under a new id and return the id.
      *
-     * @param resource             $stream
-     * @param array<string, mixed> $metadata
+     * @param resource             $stream   The file's bytes, read from the stream's current position to its end
+     * @param array<string, mixed> $metadata What is kept about the file (name, type and so on), stored as JSON beside it
      * @throws FileStoreException
      */
     public function store($stream, array $metadata): string
@@ -69,8 +71,8 @@ final class FileStore
     /**
      * Store a stream under an id, replacing any file there.
      *
-     * @param resource             $stream
-     * @param array<string, mixed> $metadata
+     * @param resource             $stream   The file's bytes, read from the stream's current position to its end
+     * @param array<string, mixed> $metadata What is kept about the file (name, type and so on), stored as JSON beside it
      * @throws \InvalidArgumentException for an invalid id
      * @throws FileStoreException
      */
@@ -146,7 +148,7 @@ final class FileStore
     /**
      * The file's bytes, from the first. Who may have them is find()'s to say: this reads them whoever asks.
      *
-     * @return resource
+     * @return resource A readable stream positioned at the first byte of the file
      * @throws FileStoreException when the id is invalid, the file is not there or it cannot be read
      */
     public function readStream(string $id)
@@ -167,7 +169,7 @@ final class FileStore
      * On object storage it is one request for that range, which sends no other byte; on a local directory the stream is positioned, which
      * reads nothing before it. The positions are the caller's to keep inside the file (the page has checked them against its size).
      *
-     * @return resource
+     * @return resource A readable stream positioned at byte `$from` of the file
      * @throws FileStoreException when the id is invalid, the file is not there or it cannot be read
      */
     public function readRange(string $id, int $from, ?int $to)
@@ -202,7 +204,7 @@ final class FileStore
     /**
      * Merge metadata into the file's own. False when the file is not there; true when nothing changed (nothing is written).
      *
-     * @param array<string, mixed> $metadata
+     * @param array<string, mixed> $metadata The keys to set; each replaces the file's value for that key, and keys not named are kept
      * @throws FileStoreException
      */
     public function updateMetadata(string $id, array $metadata): bool
@@ -231,7 +233,7 @@ final class FileStore
     /**
      * Replace the file's metadata altogether (updateMetadata() only merges). False when the file is not there; nothing is written when it already is as given.
      *
-     * @param array<string, mixed> $metadata
+     * @param array<string, mixed> $metadata The file's whole new metadata; keys it does not name are dropped
      * @throws FileStoreException
      */
     public function replaceMetadata(string $id, array $metadata): bool
@@ -299,7 +301,7 @@ final class FileStore
      * storage that is one listing request per page of keys). A `.file` that is not where its id puts it is not a file of the store and is left out;
      * whether the file also has readable metadata is find()'s to say.
      *
-     * @return \Generator<int, string>
+     * @return \Generator<int, string> The file ids, in the order the filesystem lists them
      * @throws FileStoreException when the filesystem cannot be listed
      */
     public function ids(): \Generator
@@ -352,18 +354,24 @@ final class FileStore
     /**
      * Whether a stream can be seeked, tried and not taken from its flag (a stream from a wrapper written in PHP reports it can until a seek fails).
      *
-     * @param resource $stream
+     * @param resource $stream The stream to test; its position is not changed
      */
     private static function canSeek($stream): bool
     {
         return (stream_get_meta_data($stream)['seekable'] ?? false) && @fseek($stream, 0, SEEK_CUR) === 0;
     }
 
+    /**
+     * Whether the text has the shape of a file id: 24 or 32 hexadecimal characters.
+     */
     private static function isValidId(string $id): bool
     {
         return preg_match(self::ID_PATTERN, $id) === 1;
     }
 
+    /**
+     * The path of the metadata file (`.data`) that goes with a file's `.file` path.
+     */
     private function dataPath(string $path): string
     {
         return substr($path, 0, -strlen('.file')) . '.data';
@@ -373,7 +381,7 @@ final class FileStore
      * The file's metadata; null when it has none that can be read: no `.data`, or one that is not a JSON array. One request: the file is read, and only a
      * read that fails is asked whether the `.data` is there (a `.data` that is not there is no metadata; one that is there and cannot be read is an error).
      *
-     * @return array<string, mixed>|null
+     * @return array<string, mixed>|null The decoded metadata, or null when there is none that can be read
      * @throws FilesystemException when the metadata is there and cannot be read
      */
     private function readMetadata(string $path, ?string $logId = null): ?array

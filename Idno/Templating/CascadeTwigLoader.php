@@ -47,6 +47,9 @@ final class CascadeTwigLoader implements LoaderInterface
 
     private int $resolvedForgotten = -1;
 
+    /**
+     * Keeps the cascade of template directories the names are looked up in.
+     */
     public function __construct(private readonly TemplateCascade $cascade)
     {
     }
@@ -89,6 +92,9 @@ final class CascadeTwigLoader implements LoaderInterface
         return $path . "\0" . $stat['mtime'] . "\0" . $stat['size'];
     }
 
+    /**
+     * Whether the compiled class is still for this template: true while a file has the name (the cache key already holds the file's version).
+     */
     public function isFresh(string $name, int $time): bool
     {
         // The key (asked before this, for the same file) holds the file's version, so a compiled class under it is for this very content,
@@ -96,6 +102,9 @@ final class CascadeTwigLoader implements LoaderInterface
         return $this->resolve($name) !== null;
     }
 
+    /**
+     * Whether a file has this template name.
+     */
     public function exists(string $name): bool
     {
         return $this->resolve($name) !== null;
@@ -121,6 +130,9 @@ final class CascadeTwigLoader implements LoaderInterface
         return $this->resolved[$name] = $this->find($name);
     }
 
+    /**
+     * Looks the name up in the cascade, first directory first (only the core directory for an `@core/` name); null for a name that is not a logical template name or that no directory has.
+     */
     private function find(string $name): ?string
     {
         $bases = $this->cascade->bases();

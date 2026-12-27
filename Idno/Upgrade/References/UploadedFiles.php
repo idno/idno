@@ -27,6 +27,8 @@ final class UploadedFiles
     private ?FilesCheck $checked = null;
 
     /**
+     * Takes the boot configuration and, for tests, a replacement object storage client.
+     *
      * @param S3Client|null $s3 replaces the client built from the boot configuration (tests pass one on a fake service)
      */
     public function __construct(private readonly BootConfig $boot, private readonly ?S3Client $s3 = null)
@@ -118,6 +120,7 @@ final class UploadedFiles
         return new FileStore(FilesystemFactory::fromConfig($this->boot->all(), $this->s3), $directory);
     }
 
+    /** The decoded value of the named setting in the settings table; null when there is none. */
     private static function stored(Connection $db, string $name): mixed
     {
         $value = $db->fetchOne('select `value` from `' . SettingsRecordStore::TABLE . '` where `name` = ?', [$name]);
@@ -125,11 +128,13 @@ final class UploadedFiles
         return is_string($value) ? json_decode($value, true) : null;
     }
 
+    /** The text when it is a string with something other than white space in it, otherwise null. */
     private static function text(mixed $value): ?string
     {
         return is_string($value) && trim($value) !== '' ? $value : null;
     }
 
+    /** The host of the address without a leading `www.`; null when it is not an address with a host. */
     private static function hostOf(mixed $url): ?string
     {
         $host = is_string($url) ? parse_url($url, PHP_URL_HOST) : null;
@@ -138,6 +143,7 @@ final class UploadedFiles
         return is_string($host) && $host !== '' ? str_replace('www.', '', $host) : null;
     }
 
+    /** Whether the name is a plain directory name: letters, digits, dot, underscore and hyphen, and not `.` or `..`. */
     private static function isDirectoryName(string $name): bool
     {
         return preg_match('/^[A-Za-z0-9._-]{1,255}\z/', $name) === 1 && $name !== '.' && $name !== '..';

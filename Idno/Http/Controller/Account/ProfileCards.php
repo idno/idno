@@ -11,8 +11,10 @@ namespace Idno\Http\Controller\Account;
 final class ProfileCards
 {
     /**
-     * @param  list<array<string, mixed>> $items
-     * @return list<array<string, mixed>>
+     * Picks the people out of the items: each `h-card` at any depth, once for each profile address, with its values reduced to text.
+     *
+     * @param  list<array<string, mixed>> $items The microformats items of the page
+     * @return list<array<string, mixed>> The cards found, in page order, the first for each profile address
      */
     public static function in(array $items): array
     {
@@ -32,7 +34,7 @@ final class ProfileCards
     /**
      * The person to offer when the page describes nobody.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> A card with the title as its name and the address as its only profile address
      */
     public static function fallback(string $title, string $url): array
     {
@@ -49,8 +51,8 @@ final class ProfileCards
      * The card with each value of the properties the form prints reduced to text: another site may nest a microformat in a card's `url`, `name`,
      * `nickname`, `photo` or `email`, and the parser then gives an array, which the template could only print as one.
      *
-     * @param  array<string, mixed> $card
-     * @return array<string, mixed>
+     * @param  array<string, mixed> $card A microformats `h-card` item
+     * @return array<string, mixed> The same card, each value of those properties a string
      */
     private static function asText(array $card): array
     {
@@ -93,8 +95,10 @@ final class ProfileCards
     }
 
     /**
-     * @param array<int, mixed>                 $items
-     * @param list<array<string, mixed>> $out
+     * Adds every `h-card` in the items, and in their children at any depth, to the list.
+     *
+     * @param array<int, mixed>          $items The microformats items to look through
+     * @param list<array<string, mixed>> $out   The cards found so far; each one found is added to the end
      */
     private static function collect(array $items, array &$out): void
     {

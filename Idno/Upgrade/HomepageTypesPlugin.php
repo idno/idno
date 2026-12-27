@@ -22,10 +22,10 @@ final class HomepageTypesPlugin
      * when a home page choice is stored: the setting `default_feed_content` holds a non-empty list. A settings document with no such choice comes back as
      * it was.
      *
-     * @param array<int|string, mixed> $settings
+     * @param array<int|string, mixed> $settings The stored settings document of the site
      * @param array<int|string, mixed> $boot     the boot configuration (BootConfig::all())
      *
-     * @return array<int|string, mixed>
+     * @return array<int|string, mixed> The settings document, with the plugin added to the stored plugin list when a home page choice is stored; otherwise the settings unchanged
      */
     public static function added(array $settings, array $boot = []): array
     {

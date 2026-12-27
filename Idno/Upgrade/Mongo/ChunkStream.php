@@ -31,9 +31,11 @@ final class ChunkStream
     private int $offset = 0;
 
     /**
-     * @param iterable<string> $pieces
+     * Opens a read-only stream over the pieces, registering the stream wrapper the first time.
      *
-     * @return resource
+     * @param iterable<string> $pieces the chunks to read, in order; each is asked for only when the one before is used up
+     *
+     * @return resource a stream that reads the pieces one after the other
      */
     public static function open(iterable $pieces)
     {
@@ -88,7 +90,9 @@ final class ChunkStream
     }
 
     /**
-     * @return array<string, int>
+     * Called by PHP for `fstat()`: this stream has nothing to report.
+     *
+     * @return array<string, int> always empty
      */
     public function stream_stat(): array
     {
@@ -104,6 +108,9 @@ final class ChunkStream
         $this->piece = '';
     }
 
+    /**
+     * Moves on to the next piece: false (and the stream ends) when there is none.
+     */
     private function next(): bool
     {
         if ($this->ended || $this->pieces === null) {

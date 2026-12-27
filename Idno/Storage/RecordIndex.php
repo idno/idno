@@ -57,7 +57,7 @@ final class RecordIndex
      * @param array<int|string, mixed> $record the record as it is encoded into the document
      * @param int|null                 $now    the time used when the record has no `created` (default: now)
      *
-     * @return array<string, list<string>>
+     * @return array<string, list<string>> for each field of the record (with the defaults), the texts that a query compares with; an object or a nested array adds none
      *
      * @throws \InvalidArgumentException when `created` is not a timestamp
      */
@@ -81,7 +81,8 @@ final class RecordIndex
     /**
      * The record's `created` as a timestamp (the time $now when it has none).
      *
-     * @param array<int|string, mixed> $record
+     * @param array<int|string, mixed> $record the record as it is encoded into the document
+     * @param int|null $now the time to use when the record has no `created`; the current time when null
      *
      * @throws \InvalidArgumentException when `created` is not a timestamp
      */
@@ -140,7 +141,7 @@ final class RecordIndex
      * what PHP makes of it when it is not pedantic, without the warning; an array body contributes
      * nothing (the old backend raised a TypeError).
      *
-     * @param array<int|string, mixed> $record
+     * @param array<int|string, mixed> $record the record whose title, tags, description, body, handle and profile are searched
      * @param callable(string): string $uncurl the quote-normalising function (QuoteNormaliser::normalise())
      */
     public static function searchText(array $record, callable $uncurl): string
@@ -181,10 +182,10 @@ final class RecordIndex
      * 'Y-m-d H:i:s' in the PHP default timezone at this moment. siteid is null when the record
      * has none.
      *
-     * @param array<int|string, mixed> $record
+     * @param array<int|string, mixed> $record the record as it is encoded into the document
      * @param int|null                 $now    the time used when the record has no `created` (default: now)
      *
-     * @return array{uuid: string, _id: string, siteid: string|null, entity_subtype: string, owner: string, publish_status: string, created: string}
+     * @return array{uuid: string, _id: string, siteid: string|null, entity_subtype: string, owner: string, publish_status: string, created: string} the column values by column name; `siteid` is null when the record has none
      *
      * @throws \InvalidArgumentException when `created` is not a timestamp
      */
@@ -207,7 +208,7 @@ final class RecordIndex
      * The value of the `owner` column for a document: the document's `owner` as text, '' when it has none. The one rule a save and the upgrade's rewrite of a
      * document's references share.
      *
-     * @param array<int|string, mixed> $record
+     * @param array<int|string, mixed> $record the document
      */
     public static function owner(array $record): string
     {
@@ -217,9 +218,9 @@ final class RecordIndex
     /**
      * The record with the defaults the old saveRecord() applied after it had encoded the document.
      *
-     * @param array<int|string, mixed> $record
+     * @param array<int|string, mixed> $record the record as it is encoded into the document
      *
-     * @return array<int|string, mixed>
+     * @return array<int|string, mixed> the record with `entity_subtype` and `publish_status` filled in and `created` formatted as a datetime
      */
     private static function withDefaults(array $record, int $now): array
     {

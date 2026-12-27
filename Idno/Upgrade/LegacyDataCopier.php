@@ -160,6 +160,11 @@ final class LegacyDataCopier
     /** The administrator chose to go on without the files (withoutFiles()). */
     private bool $withoutFiles = false;
 
+    /**
+     * Takes the database connection and its SQL dialect, the column type map and the upgrade lock, and builds the row writer, the settings copier and the
+     * reference converter. `$packetLimit` caps the size of one statement, `$uploadedFiles` and `$knownAddresses` are what the converter checks references
+     * against, and `$bootConfig` supplies the settings the copy of the configuration keeps from the boot configuration.
+     */
     public function __construct(
         private readonly Connection $connection,
         private readonly Dialect $dialect,
@@ -276,7 +281,7 @@ final class LegacyDataCopier
     /**
      * Whether these tables (lower case) show a 1.x Idno database: EVIDENCE_TABLES all present.
      *
-     * @param list<string> $tables
+     * @param list<string> $tables The names of the tables in the database, in lower case
      */
     public static function isOneXDatabase(array $tables): bool
     {
@@ -306,7 +311,8 @@ final class LegacyDataCopier
      * rows (a collection's row deleted); drop() refuses in either case (it also requires
      * completion() === true).
      *
-     * @param list<string> $tables
+     * @param list<string> $tables   The names of the tables in the database, in lower case
+     * @param bool         $complete Whether the upgrade is complete, as the caller reads it (see above)
      */
     public static function isOneXBesideCompletedUpgrade(array $tables, bool $complete): bool
     {
@@ -317,7 +323,7 @@ final class LegacyDataCopier
      * Whether these tables show a 1.x Idno database the upgrade renamed: `legacy_` + each of
      * EVIDENCE_TABLES present.
      *
-     * @param list<string> $tables
+     * @param list<string> $tables The names of the tables in the database, in lower case
      */
     public static function isRenamedOneXDatabase(array $tables): bool
     {
@@ -350,7 +356,7 @@ final class LegacyDataCopier
      * old process recreated them; nothing reads them): [] before completion. Read-only, for the
      * admin.
      *
-     * @return list<string>
+     * @return list<string> The names of those tables that exist; empty before completion
      */
     public function reappearedTables(): array
     {
@@ -666,8 +672,8 @@ final class LegacyDataCopier
      * impossible state, the PublicMessage that describes it (its parameters are table names of
      * LEGACY_TABLES only).
      *
-     * @param list<string>                        $tables
-     * @param array<string, array<string, mixed>> $rows
+     * @param list<string>                        $tables The names of the tables in the database, in lower case
+     * @param array<string, array<string, mixed>> $rows   The progress rows as stored, by collection
      */
     private function phase(array $tables, array $rows): string|PublicMessage
     {
@@ -726,8 +732,8 @@ final class LegacyDataCopier
      * process of the old version recreated it) and was renamed with the others, but the verify pass
      * never reads it, so its rows would be neither copied nor rejected. Null when there is none.
      *
-     * @param list<string>                        $tables
-     * @param array<string, array<string, mixed>> $rows
+     * @param list<string>                        $tables The names of the tables in the database, in lower case
+     * @param array<string, array<string, mixed>> $rows   The progress rows as stored, by collection
      */
     private function appeared(array $tables, array $rows): ?PublicMessage
     {
@@ -746,7 +752,7 @@ final class LegacyDataCopier
      * full count of a 1.x table; `source_existed` records whether the collection's 1.x table exists,
      * which tells a collection this site never had from one whose table vanished later).
      *
-     * @param array<string, array<string, mixed>> $rows
+     * @param array<string, array<string, mixed>> $rows The progress rows that exist, by collection; a collection in it is left alone
      */
     private function initialise(LegacySource $source, array $rows): void
     {
@@ -789,6 +795,9 @@ final class LegacyDataCopier
         });
     }
 
+    /**
+     * Copies the 1.x settings in one transaction and records the outcome in the progress row of `config`. False when the upgrade lock is no longer held.
+     */
     private function copyConfig(LegacySource $source): bool
     {
         return $this->transaction('config', function (array $progress) use ($source): int {
@@ -830,9 +839,9 @@ final class LegacyDataCopier
      * The 1.x tables (lower case names) whose `legacy_<name>` exists beside them: they block the
      * rename.
      *
-     * @param list<string> $tables
+     * @param list<string> $tables The names of the tables in the database, in lower case
      *
-     * @return list<string>
+     * @return list<string> The names of the 1.x tables that have a `legacy_` twin, in the order of LEGACY_TABLES; empty when none does
      */
     private static function blockingRename(array $tables): array
     {
@@ -846,7 +855,9 @@ final class LegacyDataCopier
      * 1.x row sharing an `_id` or uuid with one of them and keep the older one). Null when it may
      * start. At most one `select 1 ... limit 1` per table of MUST_BE_EMPTY; it writes nothing.
      *
-     * @param list<string> $tables
+     * @param list<string> $tables The names of the tables in the database, in lower case
+     *
+     * @return PublicMessage|null The reason the copy must not start; null when it may
      */
     private function refusalToStart(array $tables): ?PublicMessage
     {
@@ -1127,7 +1138,9 @@ final class LegacyDataCopier
     /**
      * What a convert cursor says: what the files have shown (only `entities` has one) and the uuid the pass is after (null: the start).
      *
-     * @return array{0: string, 1: ?string}
+     * @param string $cursor The stored cursor: `CONVERT_FROM_START`, `><uuid>`, or a letter of what the files showed, a `>` and the uuid
+     *
+     * @return array{0: string, 1: ?string} What the files have shown so far, and the uuid the pass starts after (null: from the start)
      */
     private static function convertCursor(string $cursor): array
     {
@@ -1145,7 +1158,8 @@ final class LegacyDataCopier
      * The leading records of $candidates (uuid, size of the document) that make one batch: their documents together at most the byte cap
      * (batchBytes()), and at least one.
      *
-     * @param list<array{0: mixed, 1: mixed}> $candidates
+     * @param string                          $collection The collection the records are of
+     * @param list<array{0: mixed, 1: mixed}> $candidates The records in uuid order, each as the uuid and the size of its document
      *
      * @return list<string> the uuids
      *
@@ -1183,8 +1197,9 @@ final class LegacyDataCopier
      * The lines about what the conversion did in this step, and, when it is done, what it listed.
      *
      * @param array{0: int, 1: int, 2: int, 3: int} $before rows, settings, files marked and files missing at the start of the step
+     * @param UpgradeProgress                       $progress The progress after the step, which says whether the whole upgrade is complete
      *
-     * @return list<string>
+     * @return list<string> The lines to show; empty when the step changed nothing and nothing is left to list
      */
     private function conversionLines(array $before, UpgradeProgress $progress): array
     {
@@ -1236,7 +1251,11 @@ final class LegacyDataCopier
      * lock: what $work returns (it commits; 0 rolls back, nothing having been written), or null when
      * the lock is not held.
      *
+     * @param string $collection The collection whose progress row is locked
      * @param \Closure(array{source_existed: bool, copied: int, rejected: int, position: ?string, verify_cursor: ?string, convert_cursor: ?string}): int $work
+     *        The work, given the locked progress row; it returns how many rows it handled, or 0 to roll back
+     *
+     * @return int|null What $work returned; null when the lock was not held and $work did not run
      */
     private function transaction(string $collection, \Closure $work): ?int
     {
@@ -1267,7 +1286,9 @@ final class LegacyDataCopier
      * Locks the collection's progress row for this transaction and checks that this connection
      * holds the upgrade lock: the row as it is in the database, or null when the lock is not held.
      *
-     * @return array{source_existed: bool, copied: int, rejected: int, position: ?string, verify_cursor: ?string, convert_cursor: ?string}|null
+     * @param string $collection The collection whose progress row is locked
+     *
+     * @return array{source_existed: bool, copied: int, rejected: int, position: ?string, verify_cursor: ?string, convert_cursor: ?string}|null The row's values; null when the upgrade lock is not held
      */
     private function lockProgressRow(string $collection): ?array
     {
@@ -1297,9 +1318,12 @@ final class LegacyDataCopier
      * their contents and search text together at most the byte cap (batchBytes()), and at least
      * one row.
      *
-     * @param list<array{0: string, 1: string, 2: int}> $candidates
+     * @param string                                    $collection The collection the rows are of
+     * @param LegacySource                              $source     The 1.x database being read
+     * @param string                                    $table      The table the rows are in (`<c>` or `legacy_<c>`)
+     * @param list<array{0: string, 1: string, 2: int}> $candidates The rows in uuid order
      *
-     * @return list<array{0: string, 1: string, 2: int}>
+     * @return list<array{0: string, 1: string, 2: int}> The rows that make the batch, in the same order
      *
      * @throws \RuntimeException when the first row alone is larger than the memory left allows
      */
@@ -1338,9 +1362,12 @@ final class LegacyDataCopier
     /**
      * Copies the picked rows of $table (`<c>` or `legacy_<c>`) with their search text: [copied, rejected].
      *
-     * @param list<array{0: string, 1: string, 2: int}> $picked
+     * @param string                                    $collection The collection the rows are of
+     * @param LegacySource                              $source     The 1.x database being read
+     * @param string                                    $table      The table the rows are in
+     * @param list<array{0: string, 1: string, 2: int}> $picked     The rows to copy, as chosen by pick()
      *
-     * @return array{int, int}
+     * @return array{int, int} How many rows were copied and how many were rejected
      */
     private function copyRows(string $collection, LegacySource $source, string $table, array $picked): array
     {
@@ -1384,7 +1411,8 @@ final class LegacyDataCopier
      * Sets columns of the collection's progress row ("column = ?" => value; a column name is
      * written as it is: only the literal names above).
      *
-     * @param array<string, string> $assignments
+     * @param string                $collection  The collection whose progress row is changed
+     * @param array<string, string> $assignments Each `column = ?` text and the value for its placeholder
      */
     private function update(string $collection, array $assignments): void
     {
@@ -1397,7 +1425,9 @@ final class LegacyDataCopier
     // ------------------------------------------------------------------ helpers
 
     /**
-     * @return list<string>
+     * The names of the tables in the database.
+     *
+     * @return list<string> The table names as the database gives them
      */
     private function tables(): array
     {
@@ -1405,6 +1435,8 @@ final class LegacyDataCopier
     }
 
     /**
+     * The progress rows as stored.
+     *
      * @return array<string, array<string, mixed>> by collection
      */
     private function progressRows(): array
@@ -1421,7 +1453,9 @@ final class LegacyDataCopier
     }
 
     /**
-     * @param array<string, array<string, mixed>> $rows
+     * Whether every collection's progress row has a completion time.
+     *
+     * @param array<string, array<string, mixed>> $rows The progress rows as stored, by collection
      */
     private static function completed(array $rows): bool
     {
@@ -1438,7 +1472,7 @@ final class LegacyDataCopier
      * Whether a 1.x database is there, under its own names or renamed (the one evidence rule:
      * isOneXDatabase() or isRenamedOneXDatabase()); other tables with 1.x names are not one.
      *
-     * @param list<string> $tables
+     * @param list<string> $tables The names of the tables in the database, in lower case
      */
     private static function hasLegacyTables(array $tables): bool
     {
@@ -1448,7 +1482,7 @@ final class LegacyDataCopier
     /**
      * Whether every collection is marked ready for the rename (its verify cursor is set).
      *
-     * @param array<string, array<string, mixed>> $rows
+     * @param array<string, array<string, mixed>> $rows The progress rows as stored, by collection
      */
     private static function ready(array $rows): bool
     {
@@ -1464,7 +1498,7 @@ final class LegacyDataCopier
     /**
      * Whether every collection's verify pass is done and its conversion has been made ready (its convert cursor is set).
      *
-     * @param array<string, array<string, mixed>> $rows
+     * @param array<string, array<string, mixed>> $rows The progress rows as stored, by collection
      */
     private static function converting(array $rows): bool
     {
@@ -1505,6 +1539,9 @@ final class LegacyDataCopier
         }
     }
 
+    /**
+     * Rolls back the open transaction, if there is one, and ignores a failure of the rollback.
+     */
     private function rollBack(): void
     {
         if (!$this->connection->isTransactionActive()) {
@@ -1517,13 +1554,18 @@ final class LegacyDataCopier
         }
     }
 
+    /**
+     * Quotes a table or column name for the database in use.
+     */
     private function q(string $name): string
     {
         return $this->dialect->quoteIdentifier($name);
     }
 
     /**
-     * @param list<string> $columns
+     * Quotes the column names and joins them with commas, for a statement.
+     *
+     * @param list<string> $columns The column names to quote
      */
     private function columns(array $columns): string
     {

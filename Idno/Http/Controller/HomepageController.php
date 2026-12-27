@@ -19,6 +19,9 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class HomepageController
 {
+    /**
+     * Takes the service that holds the logic of the home page and its streams.
+     */
     public function __construct(private readonly HomePages $pages)
     {
     }
@@ -35,6 +38,8 @@ final class HomepageController
     }
 
     /**
+     * The stream of the content types the path names (`/content/note/article`), a page at a time.
+     *
      * @param string $types the content types the path names, as written (`note/article`, `all`, or a name in another language: its bytes beyond ASCII
      *                      are taken as they are, and a name that is not text is no page)
      */

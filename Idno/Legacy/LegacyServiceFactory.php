@@ -29,8 +29,8 @@ final class LegacyServiceFactory
      * logger only when the adapter first uses them (they need services Idno::init() builds after db()).
      *
      * @param (\Closure(): \Doctrine\DBAL\Connection)|null          $connection the `database_connection` service
-     * @param (\Closure(): \Idno\Storage\RecordStore)|null          $recordStore
-     * @param (\Closure(): \Idno\Storage\EntityRepository)|null     $repository
+     * @param (\Closure(): \Idno\Storage\RecordStore)|null          $recordStore the record store service, which the SQL adapter reads and writes records through
+     * @param (\Closure(): \Idno\Storage\EntityRepository)|null     $repository the entity repository service, which the SQL adapter loads and saves entities through
      * @param (\Closure(): \Psr\Log\LoggerInterface)|null           $logger     the site's logger (Idno\Core\Logging)
      * @param (\Closure(): \Idno\Storage\Files\FileStore)|null      $fileStore  the FileStore service, which the filesystem() service serves
      * @param (\Closure(): \Symfony\Component\Messenger\MessageBusInterface)|null $messageBus the bus queued events are sent on, which queue() sends them with

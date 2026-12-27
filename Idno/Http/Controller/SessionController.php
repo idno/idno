@@ -18,6 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class SessionController
 {
+    /** Takes the pages that draw the login form, sign a member in and sign them out. */
     public function __construct(private readonly SessionPages $pages)
     {
     }

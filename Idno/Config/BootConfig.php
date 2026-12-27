@@ -12,7 +12,7 @@ namespace Idno\Config;
 final class BootConfig
 {
     /**
-     * @param array<string, mixed> $values
+     * @param array<string, mixed> $values  The pinned settings, by setting name
      * @param bool                 $default True when no config file or JSON file was found and the environment names no database
      */
     public function __construct(
@@ -39,7 +39,9 @@ final class BootConfig
     }
 
     /**
-     * @return array<string, mixed>
+     * Every pinned setting.
+     *
+     * @return array<string, mixed> The pinned settings by setting name; empty when nothing is pinned
      */
     public function all(): array
     {

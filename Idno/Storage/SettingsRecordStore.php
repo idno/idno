@@ -61,6 +61,12 @@ final class SettingsRecordStore implements RecordStore
     /** The longest key, in bytes (the column is VARCHAR(190)). */
     public const MAX_KEY_BYTES = 190;
 
+    /**
+     * @param RecordStore $inner The store that serves every collection but the settings
+     * @param Connection $connection The database connection the settings table is on
+     * @param Dialect $dialect The SQL dialect of that database
+     * @param RecordDefaults $defaults Makes the ids and addresses a record is given when it lacks them
+     */
     public function __construct(
         private readonly RecordStore $inner,
         private readonly Connection $connection,
@@ -76,9 +82,9 @@ final class SettingsRecordStore implements RecordStore
      * applies no defaults. An integer key is a string key of the table (PHP shows it as an int
      * again in the array this returns: cast it).
      *
-     * @param array<int|string, mixed> $document
+     * @param array<int|string, mixed> $document The settings document: setting name => value
      *
-     * @return array<int|string, string>
+     * @return array<int|string, string> Each setting's name => its value encoded as JSON text, in the document's order
      *
      * @throws \InvalidArgumentException when the table cannot hold the document: a value that cannot
      *                                    be encoded as JSON, an empty key, a key over 190 bytes or
@@ -111,6 +117,11 @@ final class SettingsRecordStore implements RecordStore
         return $rows;
     }
 
+    /**
+     * Replaces the whole settings document with the record, in one transaction. Another collection goes to the inner store.
+     *
+     * @return string|false The record's id, or false when the table cannot hold the document or the database refuses it
+     */
     public function save(string $collection, array $record): string|false
     {
         if (!self::serves($collection)) {
@@ -168,6 +179,9 @@ final class SettingsRecordStore implements RecordStore
         return $id;
     }
 
+    /**
+     * The settings document when its `_id` is the id; another collection goes to the inner store.
+     */
     public function findById(string $collection, string $id): ?array
     {
         if (!self::serves($collection)) {
@@ -178,6 +192,9 @@ final class SettingsRecordStore implements RecordStore
         return $document !== null && is_scalar($document['_id'] ?? null) && (string) $document['_id'] === $id ? $document : null;
     }
 
+    /**
+     * The settings document when its `uuid` is the given one; another collection goes to the inner store.
+     */
     public function findByUuid(string $collection, string $uuid): ?array
     {
         if (!self::serves($collection)) {
@@ -188,11 +205,17 @@ final class SettingsRecordStore implements RecordStore
         return $document !== null && is_scalar($document['uuid'] ?? null) && (string) $document['uuid'] === $uuid ? $document : null;
     }
 
+    /**
+     * The settings document, or null when there is none; another collection goes to the inner store.
+     */
     public function findLatest(string $collection): ?array
     {
         return self::serves($collection) ? $this->document() : $this->inner->findLatest($collection);
     }
 
+    /**
+     * The settings document, as a list of one, when it matches the criteria; another collection goes to the inner store.
+     */
     public function find(string $collection, Criteria $criteria, int $limit, int $offset): array
     {
         if (!self::serves($collection)) {
@@ -209,6 +232,9 @@ final class SettingsRecordStore implements RecordStore
         return $this->evaluator($document)->find(self::COLLECTION, $criteria, $limit, $offset) === [] ? [] : [$document];
     }
 
+    /**
+     * 1 when the settings document matches the criteria, otherwise 0; another collection goes to the inner store.
+     */
     public function count(string $collection, Criteria $criteria): int
     {
         if (!self::serves($collection)) {
@@ -219,6 +245,9 @@ final class SettingsRecordStore implements RecordStore
         return $document === null ? 0 : $this->evaluator($document)->count(self::COLLECTION, $criteria);
     }
 
+    /**
+     * Deletes the settings document when its `_id` is the id; another collection goes to the inner store.
+     */
     public function delete(string $collection, string $id): bool
     {
         if (!self::serves($collection)) {
@@ -228,6 +257,9 @@ final class SettingsRecordStore implements RecordStore
         return $this->deleteDocument($id, false) !== false;
     }
 
+    /**
+     * Deletes the settings document when its `_id` is the id, and says whether this call was the one that removed it; another collection goes to the inner store.
+     */
     public function claim(string $collection, string $id): bool
     {
         if (!self::serves($collection)) {
@@ -286,6 +318,9 @@ final class SettingsRecordStore implements RecordStore
         return $matched;
     }
 
+    /**
+     * Deletes the settings document; another collection goes to the inner store.
+     */
     public function deleteAll(string $collection): bool
     {
         return self::serves($collection) ? $this->deleteRows() : $this->inner->deleteAll($collection);
@@ -303,7 +338,7 @@ final class SettingsRecordStore implements RecordStore
     /**
      * The document the rows make, in the order of `position`, or null when there are none.
      *
-     * @return array<int|string, mixed>|null
+     * @return array<int|string, mixed>|null The settings, name => decoded value; null when the table is empty
      *
      * @throws \JsonException when a row's value is not JSON (a database written by something else)
      */
@@ -331,7 +366,9 @@ final class SettingsRecordStore implements RecordStore
      * a failure, thrown by find() and count(): never taken for an empty collection. The plain
      * finders return such a document as it is.
      *
-     * @param array<int|string, mixed> $document
+     * @param array<int|string, mixed> $document The settings document to hold
+     *
+     * @return InMemoryRecordStore A store of one record, the document
      */
     private function evaluator(array $document): InMemoryRecordStore
     {
@@ -361,6 +398,9 @@ final class SettingsRecordStore implements RecordStore
         return true;
     }
 
+    /**
+     * Rolls back the open transaction, if there is one, without letting a failure of the rollback hide the error that caused it.
+     */
     private function rollBack(): void
     {
         if (!$this->connection->isTransactionActive()) {

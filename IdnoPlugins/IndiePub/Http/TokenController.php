@@ -22,6 +22,10 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class TokenController
 {
+    /**
+     * @param Codes $codes finds and redeems authorization codes
+     * @param Tokens $tokens makes and looks up access tokens
+     */
     public function __construct(
         private readonly Codes $codes,
         private readonly Tokens $tokens,

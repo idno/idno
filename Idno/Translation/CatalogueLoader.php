@@ -88,6 +88,9 @@ final class CatalogueLoader
         return count(self::$loaded);
     }
 
+    /**
+     * Marks the locale as the most recently used and drops the parsed catalogues of every locale but the two latest.
+     */
     private static function touch(string $locale): void
     {
         $recent = array_values(array_diff(self::$recent, [$locale]));
@@ -156,7 +159,7 @@ final class CatalogueLoader
     /**
      * The locale directories of the catalogue that hold the domain, sorted.
      *
-     * @return list<string>
+     * @return list<string> the locale names, such as `fr_FR`; empty when the domain or directory is not usable
      */
     public function locales(string $directory, string $domain): array
     {
@@ -192,7 +195,9 @@ final class CatalogueLoader
     }
 
     /**
-     * @return array{array<string, string>, array<string, list<string>>}
+     * The parsed catalogue for the locale, read once for each version of its file.
+     *
+     * @return array{array<string, string>, array<string, list<string>>} the singular translations and the plural ones, as `fromPo()` returns them; both empty when there is no readable catalogue
      */
     private function catalogue(string $directory, string $domain, string $locale): array
     {
@@ -212,7 +217,9 @@ final class CatalogueLoader
     }
 
     /**
-     * @return array{array<string, string>, array<string, list<string>>}
+     * Parses a `.po` or `.mo` file; one that is too large, malformed or unreadable is logged and gives an empty catalogue.
+     *
+     * @return array{array<string, string>, array<string, list<string>>} the singular translations and the plural ones (a `.mo` file gives no plurals)
      */
     private function read(string $file, string $domain): array
     {
@@ -250,7 +257,7 @@ final class CatalogueLoader
      * What the site reads of a catalogue: the singular entries and the plural ones (see the class comment for what is left out). The
      * translation tools use it to see what the site sees.
      *
-     * @return array{array<string, string>, array<string, list<string>>}
+     * @return array{array<string, string>, array<string, list<string>>} the singular translations by source string, and the plural forms by `singular . "\0" . plural`
      */
     public static function fromPo(PoFile $po): array
     {
@@ -276,7 +283,7 @@ final class CatalogueLoader
      * The keys Symfony's `.mo` loader gives a plural row (`singular|plural`), found by the NUL between the two source
      * strings. Reads the id table of a file whose header was checked.
      *
-     * @return list<string>
+     * @return list<string> the keys of the plural rows, as `singular|plural`
      */
     private static function moPluralKeys(string $file): array
     {
@@ -349,7 +356,9 @@ final class CatalogueLoader
     }
 
     /**
-     * @param list<string> $locales
+     * The first catalogue file of the domain found in the given locale directories, a `.po` before a `.mo`; null when there is none.
+     *
+     * @param list<string> $locales the locale directory names to try, in order
      */
     private function inLocaleDirectory(string $base, string $domain, array $locales): ?string
     {
@@ -369,7 +378,7 @@ final class CatalogueLoader
      * The directories of the catalogue named `<language>_*` that are locale identifiers, sorted. Listed once
      * per directory and language for the process.
      *
-     * @return list<string>
+     * @return list<string> the directory names, such as `fr_CA`
      */
     private function regions(string $base, string $language): array
     {

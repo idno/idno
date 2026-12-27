@@ -12,6 +12,7 @@ use Idno\Http\Page\PageContext;
  */
 final class SiteSettingsForm
 {
+    /** Holds the values read from the form, as fromContext() makes them. */
     public function __construct(
         public readonly string $title,
         public readonly string $homepageTitle,

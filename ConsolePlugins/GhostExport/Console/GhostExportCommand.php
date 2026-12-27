@@ -51,8 +51,8 @@ final class GhostExportCommand extends Command
     /**
      * @param CommandTranslator $translator translates the command's texts
      * @param string $projectDir the project's root; the default output folder is `var/export/` under it
-     * @param \Closure(): Template $template
-     * @param \Closure(): \Idno\Core\DataConcierge $database
+     * @param \Closure(): Template $template gives the template service, used to turn addresses and hashtags in a post into links
+     * @param \Closure(): \Idno\Core\DataConcierge $database gives the database that the posts and members are read from
      */
     public function __construct(
         private readonly CommandTranslator $translator,
@@ -67,6 +67,9 @@ final class GhostExportCommand extends Command
         parent::__construct();
     }
 
+    /**
+     * Sets the command's description, its optional output directory argument and its `--force` and `--include-private` options.
+     */
     protected function configure(): void
     {
         $this->setDescription($this->translator->translate('Exports Idno posts to Ghost\'s Lexical JSON format.'))
@@ -260,7 +263,7 @@ final class GhostExportCommand extends Command
     /**
      * Writes one export file (mode 0600) with the tags and members collected so far, and prints its path.
      *
-     * @param array<string, mixed> $export
+     * @param array<string, mixed> $export the Ghost export document for this file, with its posts under `data`; its `tags` and `users` are filled in here
      *
      * @throws \RuntimeException when the file cannot be opened for writing
      */

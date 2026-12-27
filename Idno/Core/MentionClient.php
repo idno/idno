@@ -15,12 +15,22 @@
 
 namespace Idno\Core {
 
+    /** The IndieWeb library's webmention client with its HTTP calls sent through the remote client, so they cannot reach your own network. */
     class MentionClient extends \IndieWeb\MentionClient
     {
 
         // The pages that are mentioned, and the endpoints they name, are chosen by other people,
         // so every request goes through Webservice::safeSend().
 
+        /**
+         * Sends a POST request to a webmention endpoint.
+         *
+         * @param string               $url     The address to post to.
+         * @param string|array<mixed>  $body    The form fields or raw body to send.
+         * @param array<int|string, string> $headers Extra request headers.
+         *
+         * @return array{code: int|string, headers: array<string, mixed>, body: string} The response status code, parsed headers and body.
+         */
         protected static function _post($url, $body, $headers = array())
         {
             $response = Webservice::safeSend('post', $url, $body, $headers);
@@ -31,6 +41,14 @@ namespace Idno\Core {
             ];
         }
 
+        /**
+         * Sends a HEAD request, which finds out where a page ends up after redirects.
+         *
+         * @param string               $url     The address to request.
+         * @param array<int|string, string> $headers Extra request headers.
+         *
+         * @return array{code: int|string, headers: array<string, mixed>, url: string} The response status code, parsed headers and final address.
+         */
         protected static function _head($url, $headers = array())
         {
             $response = Webservice::safeSend('head', $url, null, $headers);
@@ -41,6 +59,14 @@ namespace Idno\Core {
             ];
         }
 
+        /**
+         * Fetches a page.
+         *
+         * @param string               $url     The address to request.
+         * @param array<int|string, string> $headers Extra request headers.
+         *
+         * @return array{code: int|string, headers: array<string, mixed>, body: string, url: string} The response status code, parsed headers, body and final address.
+         */
         protected static function _get($url, $headers = array())
         {
             $response = Webservice::safeSend('get', $url, null, $headers);

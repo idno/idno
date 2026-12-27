@@ -29,7 +29,9 @@ final class TwigCacheWarmer implements CacheWarmerInterface
     private const SUFFIXES = ['.html.twig', '.txt.twig'];
 
     /**
-     * @param \Closure(): Environment     $twig
+     * Takes the project's root folder, the template cascade, and closures that fetch the Twig environment and the logger when they are first needed.
+     *
+     * @param \Closure(): Environment     $twig fetched when the templates are compiled (building the environment is not done until then)
      * @param \Closure(): LoggerInterface $logger fetched when a line is written (the site's logger needs the legacy application)
      * @param \Closure(string): void|null $console where a line is shown to whoever runs the command (standard error in a command-line process when null)
      */
@@ -46,6 +48,8 @@ final class TwigCacheWarmer implements CacheWarmerInterface
     }
 
     /**
+     * Compiles every Twig template of the core, the plugins and the themes into the cache, and warns about each plugin or theme template that does not compile.
+     *
      * @return list<string> none: nothing is preloaded
      */
     public function warmUp(string $cacheDir, ?string $buildDir = null): array
@@ -99,6 +103,8 @@ final class TwigCacheWarmer implements CacheWarmerInterface
     }
 
     /**
+     * The Twig files of a directory's `templates/`, by their names in the template cascade.
+     *
      * @return list<string> the logical names of the Twig files of a directory's `templates/`, sorted
      */
     private function names(string $directory): array

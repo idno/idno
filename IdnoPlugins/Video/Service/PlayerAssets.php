@@ -17,6 +17,9 @@ final class PlayerAssets
     /** @var \WeakMap<Request, array<string, true>> */
     private \WeakMap $given;
 
+    /**
+     * @param RequestStack $requests gives the request being answered, which each file is claimed for
+     */
     public function __construct(private readonly RequestStack $requests)
     {
         $this->given = new \WeakMap();

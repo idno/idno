@@ -28,6 +28,13 @@ final class Notices
     /** The event the queue runs to send a mail that `deliver()` put together */
     public const EVENT = 'moderation/mail';
 
+    /**
+     * Builds the service from the settings, the queue and the site's addresses.
+     *
+     * @param Settings $settings the moderation settings, which give the contact address printed in the mail
+     * @param EventQueue $queue the queue the mail is sent from
+     * @param SiteAddresses $addresses the site's addresses, which links in the mail are built on
+     */
     public function __construct(
         private readonly Settings $settings,
         private readonly EventQueue $queue,
@@ -41,7 +48,7 @@ final class Notices
      *
      * @param string               $kind 'received', 'reviewed', 'content-removed', 'banned', 'restored', 'ban-lifted' or 'new-report'
      * @param array<string, mixed> $vars 'case' (ModerationCase) and, by kind: 'action_taken', 'category' (a reason's label), 'reason' (its label), 'urgent', 'description'
-     * @return array{subject: string, html: string, text: string}
+     * @return array{subject: string, html: string, text: string} the subject, and the mail as HTML and as plain text
      */
     public function compose(string $kind, array $vars = []): array
     {

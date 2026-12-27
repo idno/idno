@@ -9,6 +9,9 @@
 
 namespace Idno\Common {
 
+    /**
+     * The contract for an object that can write itself as an item in an RSS feed.
+     */
     interface RSSSerialisable
     {
 

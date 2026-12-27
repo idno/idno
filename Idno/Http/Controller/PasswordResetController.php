@@ -19,6 +19,9 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class PasswordResetController
 {
+    /**
+     * Keeps the service that draws and handles the password-reset pages.
+     */
     public function __construct(private readonly PasswordResetPages $pages)
     {
     }

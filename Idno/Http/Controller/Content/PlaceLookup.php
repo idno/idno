@@ -201,6 +201,14 @@ final class PlaceLookup
         return preg_replace('~/reverse(/?)(\?|\z)~', '/search$1$2', (string) $reverse, 1);
     }
 
+    /**
+     * The address when it is a plain http or https address with a host (no user, password, fragment or control characters). Null when it is empty,
+     * or when it is not usable, in which case a warning names the setting.
+     *
+     * @param  string $url     The address to check
+     * @param  string $setting The name of the setting the address came from, used in the warning
+     * @return string|null The address, or null when it is empty or not usable
+     */
     private function validAddress(string $url, string $setting): ?string
     {
         if ($url === '') {
@@ -274,6 +282,9 @@ final class PlaceLookup
         return true;
     }
 
+    /**
+     * Whether another lookup was made within the last second, so that the gate is still held.
+     */
     private function gateIsKept(CacheItemPoolInterface $pool): bool
     {
         return $pool->getItem(self::GATE_KEY)->isHit();
@@ -422,11 +433,17 @@ final class PlaceLookup
         return trim(mb_substr($value, 0, self::MAX_TEXT));
     }
 
+    /**
+     * A coordinate as the server is asked it: at most four decimals, no trailing zeros.
+     */
     private function coordinate(float $value): string
     {
         return rtrim(rtrim(number_format($value, 4, '.', ''), '0'), '.') ?: '0';
     }
 
+    /**
+     * Logs a warning about the lookup, the first time only in a request.
+     */
     private function warn(string $why): void
     {
         if ($this->warned) {

@@ -11,6 +11,9 @@ namespace Idno\Http\Page;
 final class DrawnPage
 {
     /**
+     * Holds a drawn page.
+     *
+     * @param string $body The page's markup, or other body, as drawn
      * @param list<array{0: string, 1: string}|array{0: string, 1: string, 2: bool}> $headers [name, value] pairs, in the order a legacy
      *        page sent them; a header the draw sent itself has a third element, whether it replaces the header of its name (the
      *        others replace unless `ShellHeaders::replaces()` says they are added)

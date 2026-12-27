@@ -20,6 +20,9 @@ use Idno\Translation\TranslatedText;
  */
 final class DiagnosticsChecks
 {
+    /**
+     * Takes the source of the site's facts and the translator that words the messages.
+     */
     public function __construct(private readonly SiteAdministration $site, private readonly TemplateTranslation $translation)
     {
     }
@@ -28,7 +31,7 @@ final class DiagnosticsChecks
      * `$inEnglish` is for the plain-text report an administrator pastes to whoever helps with the site: its messages are the English sentences, whatever the page's
      * language.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The `status` of the whole and the `report`: one entry for each check that has something to say, keyed by check name
      */
     public function basics(bool $inEnglish = false): array
     {
@@ -94,7 +97,8 @@ final class DiagnosticsChecks
      * What Idno needs of the server and whether this one has it: the PHP version and each required PHP extension. The facts are the interface's; the
      * rule (a version at or above `ServerChecks::PHP_VERSION`, every extension loaded) is here.
      *
-     * @return array{php: array{required: string, installed: string, met: bool}, extensions: list<array{name: string, loaded: bool}>}
+     * @return array{php: array{required: string, installed: string, met: bool}, extensions: list<array{name: string, loaded: bool}>} The required and installed PHP
+     *         version with whether it is enough, and each required extension with whether it is loaded
      */
     public function requirements(): array
     {
@@ -114,7 +118,9 @@ final class DiagnosticsChecks
     }
 
     /**
-     * @param array<string, mixed> $basics
+     * Checks the upload path (or the object storage that replaces it) and records any failure in the `upload-path` entry of the report.
+     *
+     * @param array<string, mixed> $basics The report being built, passed by reference; `status` and `report.upload-path` change when a check fails
      */
     private function uploadPath(array &$basics, bool $inEnglish): void
     {
@@ -182,7 +188,7 @@ final class DiagnosticsChecks
     /**
      * A message in the page's language, or in English with its values put in.
      *
-     * @param array<int, string|int> $subs
+     * @param array<int, string|int> $subs The values put into the sentence's `%s` and `%d` placeholders, in order
      */
     private function say(bool $inEnglish, #[TranslatedText] string $text, array $subs = []): string
     {

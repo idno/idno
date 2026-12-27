@@ -52,6 +52,13 @@ final class BloggerImporter
     /** The pictures' fetcher of the import that is running: it writes in that job's own working directory. */
     private ImportedMedia $media;
 
+    /**
+     * @param ImportedMedia $media  Fetches the pictures of the posts; the importer uses it for Blogger's own domain
+     * @param PostWriter    $writer Stores the posts and comments that are read
+     * @param ImportMode    $mode   The flag that tells the rest of the site an import is running, so nothing is announced for what it brings in
+     * @param SiteFacts     $site   The site's address, used when fetching pictures
+     * @param LoggerInterface $logger Gets the notice of a file that cannot be used
+     */
     public function __construct(
         ImportedMedia $media,
         private readonly PostWriter $writer,
@@ -202,6 +209,9 @@ final class BloggerImporter
         return null;
     }
 
+    /**
+     * A post from an Atom entry: its title, content, tags, date and draft state. Null for an entry in the trash.
+     */
     private function atomPost(\SimpleXMLElement $entry): ?ImportedPost
     {
         $atom = $entry->children(self::ATOM);
@@ -244,6 +254,10 @@ final class BloggerImporter
         return false;
     }
 
+    /**
+     * A post from an RSS item, a WordPress export's included: title, content, tags and date, and whether it is a draft or private.
+     * Null for an item that is not a post (a page, say) or is in the trash.
+     */
     private function rssPost(\SimpleXMLElement $item): ?ImportedPost
     {
         $content = (string) $item->children(self::CONTENT)->encoded;
@@ -280,7 +294,14 @@ final class BloggerImporter
     }
 
     /**
-     * @param list<string> $tags
+     * Makes the imported article, with the pictures in its body brought in and the tags added as a last paragraph.
+     *
+     * @param string       $title   The title, which may hold HTML entities
+     * @param string       $body    The body as HTML
+     * @param list<string> $tags    The tags, each starting with `#`; appended to the body
+     * @param string       $date    The publication date as text; empty, or one that cannot be read, gives the time of the import
+     * @param bool         $draft   True when the post is not published
+     * @param bool         $private True when only its owner may see it
      */
     private function post(string $title, string $body, array $tags, string $date, bool $draft, bool $private): ImportedPost
     {
@@ -350,7 +371,9 @@ final class BloggerImporter
     }
 
     /**
-     * @return array{0: string, 1: ImportedComment}|null the id of the post replied to, and the comment
+     * A comment from an Atom entry that replies to a post.
+     *
+     * @return array{0: string, 1: ImportedComment}|null the id of the post replied to, and the comment; null when it names no post or has no content
      */
     private function reply(\SimpleXMLElement $entry): ?array
     {
@@ -384,6 +407,9 @@ final class BloggerImporter
         return $attributes === null ? '' : (string) $attributes->{$name};
     }
 
+    /**
+     * The WordPress export namespace the item uses, or null when it uses none. The excerpt namespace is not it.
+     */
     private static function wordPressNamespace(\SimpleXMLElement $item): ?string
     {
         foreach ($item->getNamespaces(true) as $namespace) {

@@ -26,7 +26,9 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 final class CanWriteVoter extends Voter
 {
     /**
-     * @param \Closure(): SiteWriters $writers
+     * Builds the voter around the service that says who may write.
+     *
+     * @param \Closure(): SiteWriters $writers the site's rule for who may write, fetched when the first vote is cast
      */
     public function __construct(
         #[AutowireServiceClosure(SiteWriters::class)]
@@ -35,11 +37,17 @@ final class CanWriteVoter extends Voter
     {
     }
 
+    /**
+     * Whether the attribute asked about is the site's write permission, the only one this voter decides.
+     */
     protected function supports(string $attribute, mixed $subject): bool
     {
         return $attribute === SitePermission::WRITE;
     }
 
+    /**
+     * Grants the write permission when the signed-in member may write on this site; a visitor with no session is refused.
+     */
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
         $user = $token->getUser();

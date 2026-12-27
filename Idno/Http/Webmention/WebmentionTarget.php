@@ -12,6 +12,10 @@ namespace Idno\Http\Webmention;
 final class WebmentionTarget
 {
     /**
+     * Holds the page a webmention is aimed at.
+     *
+     * @param string $page The page's `#[SitePage]` name
+     * @param string $route The name of the route that matched the address
      * @param list<string> $arguments the route's parameters
      */
     public function __construct(

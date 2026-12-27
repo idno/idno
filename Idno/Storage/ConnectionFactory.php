@@ -41,10 +41,10 @@ final class ConnectionFactory
     /**
      * The DBAL parameters that identify the database (ConnectionParameters::IDENTITY_KEYS).
      *
-     * @param array<string, mixed> $legacyConfig
-     * @param array<string, mixed> $server
+     * @param array<string, mixed> $legacyConfig the legacy database settings (`database`, `dbname`, `dbhost`, ...)
+     * @param array<string, mixed> $server       the RDS_* variables, for `beanstalk-mysql`
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> the DBAL parameters, with the `driver` among them
      *
      * @throws \LogicException when the configuration's database is not an SQL database
      */

@@ -62,6 +62,9 @@ final class CacheDirResolver
         return self::resolve($projectDir, is_string($override) ? $override : null);
     }
 
+    /**
+     * Whether the directory exists (it is created when missing) and can be written to.
+     */
     private static function usable(string $dir): bool
     {
         if (!is_dir($dir)) {

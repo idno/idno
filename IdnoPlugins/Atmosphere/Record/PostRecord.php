@@ -221,6 +221,12 @@ final class PostRecord
             && is_string($ref['cid'] ?? null) && preg_match(self::CID_PATTERN, $ref['cid']);
     }
 
+    /**
+     * The reference to a record and its version, reduced to the `uri` and `cid` keys.
+     *
+     * @param array<string, mixed> $ref A reference that has a `uri` and a `cid` (see isStrongRef())
+     * @return array{uri: mixed, cid: mixed} The same `uri` and `cid`, with nothing else
+     */
     private static function strongRef(array $ref): array
     {
         return ['uri' => $ref['uri'], 'cid' => $ref['cid']];

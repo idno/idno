@@ -11,8 +11,10 @@ namespace Idno\Upgrade\References;
 final class ConvertedDocument
 {
     /**
-     * @param array<int|string, mixed>                       $document
-     * @param list<array{field: string, value: string}>      $unresolved
+     * Holds the result of converting one document.
+     *
+     * @param array<int|string, mixed>                       $document   the document with its references replaced by record ids
+     * @param list<array{field: string, value: string}>      $unresolved the references that name no record of the wanted kind, with the field each was in
      */
     public function __construct(
         public readonly array $document,

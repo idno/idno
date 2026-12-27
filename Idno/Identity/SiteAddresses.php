@@ -181,6 +181,11 @@ final class SiteAddresses
         return $this->all;
     }
 
+    /**
+     * Whether an entry of the `previous_addresses` setting is an absolute http or https address with no query or fragment and a valid host.
+     *
+     * @param string $entry One entry of the setting
+     */
     private static function isAddress(string $entry): bool
     {
         $parts = parse_url($entry);
@@ -192,11 +197,23 @@ final class SiteAddresses
         return (new TargetHosts($entry))->locate($entry) !== null;
     }
 
+    /**
+     * An address with a trailing slash added when it lacks one.
+     *
+     * @param string $address An address; an empty one stays empty
+     *
+     * @return string The address ending in a slash
+     */
     private static function withTrailingSlash(string $address): string
     {
         return $address === '' || str_ends_with($address, '/') ? $address : $address . '/';
     }
 
+    /**
+     * The log message for an unusable `previous_addresses` entry.
+     *
+     * @param string $entry The entry, shortened and cleaned of control characters in the message
+     */
     private static function refusal(string $entry): string
     {
         $shown = \Idno\Http\Page\LogText::clean($entry, self::SHOWN);

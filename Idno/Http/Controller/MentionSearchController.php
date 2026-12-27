@@ -18,6 +18,9 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class MentionSearchController
 {
+    /**
+     * Builds the endpoint with the source of mention candidates.
+     */
     public function __construct(private readonly MentionCandidates $candidates)
     {
     }

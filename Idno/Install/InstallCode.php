@@ -123,6 +123,9 @@ final class InstallCode
         @unlink($this->file());
     }
 
+    /**
+     * The path of the file that holds the code, in the configuration folder.
+     */
     private function file(): string
     {
         return $this->paths->configDir() . '/' . self::FILE_NAME;

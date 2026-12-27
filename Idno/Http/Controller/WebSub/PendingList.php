@@ -102,6 +102,12 @@ final class PendingList
         }
     }
 
+    /**
+     * Removes from the pending list every entry whose lease ran out, with its recorded time.
+     *
+     * @param \stdClass $pending the pending list, changed in place
+     * @param int $now the current time as a Unix timestamp, to measure each entry's age against
+     */
     private static function dropExpired(\stdClass $pending, int $now): void
     {
         $at = self::times($pending);
@@ -133,6 +139,12 @@ final class PendingList
         return is_array($at) ? array_filter($at, 'is_int') : [];
     }
 
+    /**
+     * Whether an entry has waited longer than the lease.
+     *
+     * @param mixed $time when the entry was added, as a Unix timestamp (anything else, including null, is never expired)
+     * @param int $now the current time as a Unix timestamp
+     */
     private static function expired(mixed $time, int $now): bool
     {
         return is_int($time) && $now - $time > self::LEASE_SECONDS;

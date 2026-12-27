@@ -24,7 +24,10 @@ final class AnnotationAuthors
     public const FIELD = 'annotations.owner_url';
 
     /**
-     * @param array<int|string, mixed>                              $document
+     * Replaces the author address of each comment written on this site with the record id of the member who wrote it, where the address names exactly one
+     * such member; the ones that cannot be resolved are added to `$unresolved`. Returns whether the document changed.
+     *
+     * @param array<int|string, mixed>                              $document   The record being upgraded, passed by reference and changed in place
      * @param list<array{field: string, value: string}>             $unresolved added to
      */
     public static function convert(array &$document, ReferenceMap $map, SiteAddresses $addresses, array &$unresolved): bool
@@ -67,7 +70,9 @@ final class AnnotationAuthors
     }
 
     /**
-     * @param array<int|string, mixed> $annotation
+     * Whether the annotation was made on this site (a comment) and not received from another one.
+     *
+     * @param array<int|string, mixed> $annotation The stored annotation
      */
     private static function madeHere(array $annotation, string $key): bool
     {

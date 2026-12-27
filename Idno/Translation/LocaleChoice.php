@@ -65,7 +65,7 @@ final class LocaleChoice
     /**
      * The locale of a command line: `LANGUAGE` (its first entry), then `LANG`, else English.
      *
-     * @param array<string, mixed> $env
+     * @param array<string, mixed> $env the process environment (`LANGUAGE`, `LANG`) by name
      */
     public static function forConsole(array $env): string
     {

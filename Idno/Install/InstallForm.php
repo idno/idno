@@ -64,7 +64,7 @@ final class InstallForm
     }
 
     /**
-     * @return array{title: string, domain: string}
+     * @return array{title: string, domain: string} The site's name as typed, and its domain in lower case
      */
     public function siteValues(): array
     {
@@ -72,7 +72,8 @@ final class InstallForm
     }
 
     /**
-     * @return array{title: string, domain: string, database: string, mysql_name: string, mysql_user: string, mysql_host: string}
+     * @return array{title: string, domain: string, database: string, mysql_name: string, mysql_user: string, mysql_host: string} The site values and the database
+     *         choice: `database` is `mysql` or `sqlite` (anything else typed counts as `sqlite`), with the MySQL name, user and host as typed
      */
     public function databaseValues(): array
     {

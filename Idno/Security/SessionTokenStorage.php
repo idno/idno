@@ -110,6 +110,9 @@ final class SessionTokenStorage implements ClearableTokenStorageInterface
         return is_string($held) ? $held : null;
     }
 
+    /**
+     * Whether PHP's session is open now.
+     */
     private function active(): bool
     {
         return session_status() === PHP_SESSION_ACTIVE;

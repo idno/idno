@@ -39,7 +39,9 @@ final class PageRequestListener
     private const NO_VARY = '_idno_page_no_vary';
 
     /**
-     * @param \Closure(): PageLifecycle $lifecycle
+     * Keeps the kernel and the way to build the page lifecycle, which is built only when a site page is served.
+     *
+     * @param \Closure(): PageLifecycle $lifecycle gives the page lifecycle, which needs the legacy application
      */
     public function __construct(
         #[Autowire(service: 'kernel')]

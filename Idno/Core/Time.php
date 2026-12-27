@@ -10,6 +10,7 @@
 
 namespace Idno\Core {
 
+    /** Static helpers that format HTTP dates and work with time zone offsets. */
     class Time extends \Idno\Common\Component
     {
 

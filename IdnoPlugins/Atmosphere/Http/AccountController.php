@@ -270,6 +270,11 @@ final class AccountController
         return $this->back($page);
     }
 
+    /**
+     * Redirects to the member's Atmosphere settings page.
+     *
+     * @param PageContext $page The request being answered
+     */
     private function back(PageContext $page): Response
     {
         return $this->renderer->redirect($page, $this->addresses->displayUrl() . 'account/settings/atmosphere/');

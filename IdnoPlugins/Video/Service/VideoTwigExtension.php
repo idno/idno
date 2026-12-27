@@ -15,6 +15,9 @@ use Twig\TwigFunction;
  */
 final class VideoTwigExtension extends AbstractExtension
 {
+    /**
+     * Takes the player assets that are claimed by a page and the video settings (built only when first used).
+     */
     public function __construct(
         private readonly PlayerAssets $assets,
         #[Autowire(lazy: true)] private readonly VideoSettings $settings,

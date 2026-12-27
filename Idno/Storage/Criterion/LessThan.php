@@ -9,6 +9,7 @@ namespace Idno\Storage\Criterion;
  */
 final class LessThan implements Criterion
 {
+    /** Makes the condition that the field's value is less than the value. */
     public function __construct(
         public readonly string $field,
         public readonly string|int|float|bool|null $value,

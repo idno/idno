@@ -21,7 +21,7 @@ interface TemplateTranslation
      * The form of a counted phrase for the count in the page's language, filled in with `$subs` (the count alone when
      * it is empty): `plural('%d star', '%d stars', 3)`.
      *
-     * @param array<int, mixed> $subs
+     * @param array<int, mixed> $subs values for the specifiers of the chosen form, as sprintf takes them; the count alone when empty
      */
     public function plural(string $singular, string $plural, int $count, array $subs = []): string;
 

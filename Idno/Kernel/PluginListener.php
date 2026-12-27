@@ -15,6 +15,8 @@ use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 final class PluginListener
 {
     /**
+     * Holds the plugin's listener, the plugin's name and the gate that says whether it is on.
+     *
      * @param string   $plugin   the plugin's name, asked of the gate on every event
      * @param \Closure $listener the plugin's real listener, called with the event, its name and the dispatcher
      */

@@ -14,6 +14,9 @@
 
 namespace Idno\Common {
 
+    /**
+     * A plugin: the loader constructs the `Main` class that extends this, and the base class wires up its content types and templates.
+     */
     class Plugin extends Component
     {
         private $manifest;

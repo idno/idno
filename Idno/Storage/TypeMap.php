@@ -19,7 +19,7 @@ interface TypeMap
      * Every `type` column value a query for this class matches (an alias, the class name, names the
      * class had before); never empty.
      *
-     * @return list<string>
+     * @return list<string> The `type` values to match, the class's own first or among them; at least one
      */
     public function typesFor(string $class): array;
 }

@@ -40,7 +40,9 @@ final class LegacyRoutedPages
     private static array $routedBy = [];
 
     /**
-     * @param \Closure(): PageHandler $routes
+     * Builds the listener with the kernel, the route table (fetched only for a request it acts on) and the check for addresses controllers take.
+     *
+     * @param \Closure(): PageHandler $routes Gives the legacy route table when called
      */
     public function __construct(
         #[Autowire(service: 'kernel')]
@@ -103,7 +105,8 @@ final class LegacyRoutedPages
      * The action a class names in its own `ACTION`: the class declares the constant itself (a subclass inherits it and is no page of that action) and the
      * constant is not null. Null for anything else.
      *
-     * @return array{0: class-string, 1: string}|null
+     * @param  string $class The name of the placeholder class
+     * @return array{0: class-string, 1: string}|null The controller class and method the class names; null when it names none
      */
     public static function actionOf(string $class): ?array
     {
@@ -126,7 +129,7 @@ final class LegacyRoutedPages
     /**
      * The `#[RoutedByLegacyTable]` of an action, null when the method has none (or does not exist).
      *
-     * @param array{0: class-string, 1: string} $action
+     * @param array{0: class-string, 1: string} $action The controller class and method
      */
     public static function routedBy(array $action): ?RoutedByLegacyTable
     {

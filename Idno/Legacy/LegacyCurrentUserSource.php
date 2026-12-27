@@ -20,10 +20,12 @@ use Symfony\Component\HttpFoundation\Request;
  */
 final class LegacyCurrentUserSource implements CurrentUserSource
 {
+    /** Takes the kernel, which says whether the legacy application has booted. */
     public function __construct(private readonly Kernel $kernel)
     {
     }
 
+    /** The member the legacy session holds for this request, or null when the legacy application is not booted or nobody is signed in. */
     public function current(Request $request): ?SessionUser
     {
         if (!$this->kernel->legacyBooted() || !Idno::site() instanceof Idno) {

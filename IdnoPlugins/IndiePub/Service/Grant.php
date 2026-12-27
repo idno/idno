@@ -12,6 +12,14 @@ namespace IdnoPlugins\IndiePub\Service;
  */
 final class Grant
 {
+    /**
+     * Holds what the code stood for.
+     *
+     * @param string $userId the record id of the member who approved the sign-in
+     * @param string $clientId the address of the app the code was issued to
+     * @param string $redirectUri the return address the code was issued for
+     * @param string $scope the scope the member approved, empty for a sign-in that asks for no access
+     */
     public function __construct(
         public readonly string $userId,
         public readonly string $clientId,

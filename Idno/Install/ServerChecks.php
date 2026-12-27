@@ -162,6 +162,15 @@ final class ServerChecks
         return null;
     }
 
+    /**
+     * The failed check for a folder the web server cannot write to, with the steps that fix it (they differ when the folder is missing).
+     *
+     * @param  string       $id    The id of the check
+     * @param  string       $path  The folder's path
+     * @param  Message      $why   What the folder is for, which starts the explanation of the problem
+     * @param  string       $state The state of the result: a failure or a warning
+     * @param  InstallPaths $paths The install's paths
+     */
     private static function unwritable(string $id, string $path, Message $why, string $state, InstallPaths $paths): CheckResult
     {
         $name = basename($path);
@@ -181,6 +190,9 @@ final class ServerChecks
         );
     }
 
+    /**
+     * The name of the operating system package that provides a PHP extension, which is the extension's own name unless it differs.
+     */
     private static function package(string $extension): string
     {
         return match ($extension) {

@@ -23,6 +23,8 @@ final class ProxyAddressMask implements HttpClientInterface, ResetInterface
     private readonly array $addresses;
 
     /**
+     * Wraps a client and keeps the proxy's addresses in packed form for comparing with the connected address.
+     *
      * @param list<string> $addresses the proxy's IP addresses, in any written form
      */
     public function __construct(private HttpClientInterface $client, array $addresses)
@@ -57,11 +59,17 @@ final class ProxyAddressMask implements HttpClientInterface, ResetInterface
         return $this->client->request($method, $url, $options);
     }
 
+    /**
+     * Streams the responses through the wrapped client.
+     */
     public function stream(ResponseInterface|iterable $responses, ?float $timeout = null): ResponseStreamInterface
     {
         return $this->client->stream($responses, $timeout);
     }
 
+    /**
+     * A copy of this mask whose wrapped client has the options applied.
+     */
     public function withOptions(array $options): static
     {
         $clone = clone $this;
@@ -70,6 +78,9 @@ final class ProxyAddressMask implements HttpClientInterface, ResetInterface
         return $clone;
     }
 
+    /**
+     * Resets the wrapped client when it can be reset.
+     */
     public function reset(): void
     {
         if ($this->client instanceof ResetInterface) {

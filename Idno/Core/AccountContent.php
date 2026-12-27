@@ -130,6 +130,9 @@ final class AccountContent
         }
     }
 
+    /**
+     * The class name in the form it is compared in: no leading backslash, lower case.
+     */
     private static function normalise(string $class): string
     {
         return strtolower(ltrim($class, '\\'));

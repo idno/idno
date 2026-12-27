@@ -13,7 +13,7 @@ interface SiteIcons
     /**
      * The site's icons as `Idno::getSiteIcons()` answers: `['defaults' => ['default' => <url>, 'default_36' => <url>, ...], 'page' => ...]`.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> the icon addresses, grouped by where they apply (the site's defaults, a page's own)
      */
     public function icons(): array;
 

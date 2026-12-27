@@ -14,6 +14,9 @@
 
 namespace Idno\Entities {
 
+    /**
+     * A stored record that holds free-form data under a datatype label, for code that has no entity class of its own.
+     */
     #[\Idno\Storage\Attribute\AsEntity('generic_data_item')]
     class GenericDataItem extends \Idno\Entities\BaseObject
     {

@@ -35,7 +35,7 @@ final class CatalogueCheck
      * @param string $file the name shown in each sentence, for example `languages/fr_FR/LC_MESSAGES/idno.po`
      * @param bool $complete true to also require that every string is translated and none is fuzzy
      * @param list<string> $sameAsEnglish the msgids that may be translated as themselves
-     * @return list<string>
+     * @return list<string> the problems found, one sentence each; empty when the catalogue passes
      */
     public function check(PoFile $template, PoFile $catalogue, string $file, string $locale, bool $complete, array $sameAsEnglish): array
     {
@@ -110,8 +110,8 @@ final class CatalogueCheck
      * The rules for one entry, (d) to (h): what is wrong with a translation of a source, in plain sentences without the entry's name.
      * An untranslated entry has nothing to check.
      *
-     * @param list<string> $sameAsEnglish
-     * @return list<string>
+     * @param list<string> $sameAsEnglish the msgids that may be translated as themselves
+     * @return list<string> the problems of the translation, one sentence each; empty when it is sound or untranslated
      */
     public function checkEntry(PoEntry $source, PoEntry $translation, string $locale, array $sameAsEnglish): array
     {
@@ -165,9 +165,9 @@ final class CatalogueCheck
     /**
      * Rules (d), (e), (g) and (h) for one text against the source it translates (one source, or the singular and the plural of a counted string).
      *
-     * @param list<string> $sources
+     * @param list<string> $sources the source text, or the singular and the plural source of a counted string
      * @param list<list<array{arg: ?int, conversion: string, text: string}>> $acceptedSpecs the placeholders the text may carry (one set is enough)
-     * @return list<string>
+     * @return list<string> the problems found, one sentence each; empty when the text passes
      */
     private function textProblems(array $sources, string $text, array $acceptedSpecs, bool $allowed): array
     {
@@ -228,7 +228,11 @@ final class CatalogueCheck
         return $problems;
     }
 
-    /** @return list<string> */
+    /**
+     * What is wrong with the catalogue's header: the language, the content type, the number of plural forms and the review state.
+     *
+     * @return list<string> the problems, one sentence each; empty when the header is right
+     */
     private function headerProblems(PoFile $catalogue, string $locale): array
     {
         $headers = $catalogue->headers;
@@ -253,8 +257,8 @@ final class CatalogueCheck
     /**
      * Whether a translation's placeholders are the source's: the same conversions in the same order, or numbered (`%2$s`), each argument once.
      *
-     * @param list<array{arg: ?int, conversion: string, text: string}> $source
-     * @param list<array{arg: ?int, conversion: string, text: string}> $text
+     * @param list<array{arg: ?int, conversion: string, text: string}> $source the placeholders of the source
+     * @param list<array{arg: ?int, conversion: string, text: string}> $text the placeholders of the translation
      */
     private static function placeholdersFit(array $source, array $text): bool
     {
@@ -305,7 +309,11 @@ final class CatalogueCheck
         return $pairs($source) === $pairs($text);
     }
 
-    /** @param list<array{arg: ?int, conversion: string, text: string}> $specs */
+    /**
+     * The placeholders written out for a problem sentence, or `none`.
+     *
+     * @param list<array{arg: ?int, conversion: string, text: string}> $specs the placeholders to list
+     */
     private static function listSpecs(array $specs): string
     {
         return $specs === [] ? 'none' : implode(' ', array_column($specs, 'text'));
@@ -314,7 +322,7 @@ final class CatalogueCheck
     /**
      * The tags (sorted), the entities and the `<` and `>` that belong to no tag, of a text.
      *
-     * @return array{tags: list<string>, entities: list<string>, lt: int, gt: int}
+     * @return array{tags: list<string>, entities: list<string>, lt: int, gt: int} the sorted tags, the entities, and how many `<` and `>` are left over
      */
     private static function markup(string $text): array
     {
@@ -328,7 +336,9 @@ final class CatalogueCheck
     }
 
     /**
-     * @param list<string> $tags
+     * The tags written out for a problem sentence, shortened, or `none`.
+     *
+     * @param list<string> $tags the tags to list
      */
     private static function describeTags(array $tags): string
     {
@@ -338,8 +348,8 @@ final class CatalogueCheck
     /**
      * Whether every entry of `$inner` (counted) is in `$outer`.
      *
-     * @param list<string> $inner
-     * @param list<string> $outer
+     * @param list<string> $inner the entities of the translation
+     * @param list<string> $outer the entities of the source
      */
     private static function contained(array $inner, array $outer): bool
     {
@@ -354,7 +364,11 @@ final class CatalogueCheck
         return true;
     }
 
-    /** @return array{string, string} the white space a text starts and ends with */
+    /**
+     * The invisible white space a text starts with and ends with.
+     *
+     * @return array{string, string} the leading white space and the trailing white space
+     */
     private static function edges(string $text): array
     {
         // Every white space a person cannot see, in any script: the ideographic space, the no-break spaces, the zero-width ones.
@@ -380,21 +394,33 @@ final class CatalogueCheck
         return preg_match('/\p{L}/u', $text) !== 0;
     }
 
+    /**
+     * Whether every form of the entry is filled in.
+     */
     private static function isTranslated(PoEntry $entry): bool
     {
         return $entry->translations !== [] && !in_array('', $entry->translations, true);
     }
 
+    /**
+     * What identifies an entry: its source text and its plural source text.
+     */
     private static function key(PoEntry $entry): string
     {
         return $entry->msgid . "\0" . ($entry->msgidPlural ?? '');
     }
 
+    /**
+     * Whether the text is valid UTF-8.
+     */
     private static function isUtf8(string $text): bool
     {
         return preg_match('//u', $text) === 1;
     }
 
+    /**
+     * The text with control characters turned to spaces and cut to the length, with `...` when it was cut.
+     */
     private static function shorten(string $text, int $length = 60): string
     {
         $text = preg_replace('/[\x00-\x1f\x7f]+/', ' ', $text) ?? '';

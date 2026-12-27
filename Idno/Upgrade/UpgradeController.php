@@ -57,7 +57,9 @@ use Symfony\Component\Routing\Attribute\Route;
 final class UpgradeController
 {
     /**
-     * @param \Closure(): UpgradeRunner $runner
+     * Takes the schema gate, a closure that fetches the runner, the logger, and how long one step may work.
+     *
+     * @param \Closure(): UpgradeRunner $runner Fetched when a step runs, so that a request that does no work builds no runner and needs no database connection
      */
     public function __construct(
         private readonly SchemaGate $gate,

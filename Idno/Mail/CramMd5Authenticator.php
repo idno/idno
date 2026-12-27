@@ -14,6 +14,9 @@ use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
  */
 final class CramMd5Authenticator implements AuthenticatorInterface
 {
+    /**
+     * The name of this method in the server's list of supported authentication methods.
+     */
     public function getAuthKeyword(): string
     {
         return 'CRAM-MD5';

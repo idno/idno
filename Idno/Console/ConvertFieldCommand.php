@@ -79,8 +79,8 @@ final class ConvertFieldCommand extends Command
     private array $answers = [];
 
     /**
-     * @param \Closure(): RecordStore $store
-     * @param \Closure(): RecordResolver $resolver
+     * @param \Closure(): RecordStore $store the record store the field values are read from and saved to, built when first needed
+     * @param \Closure(): RecordResolver $resolver what turns an address into the record it names, built when first needed
      * @param \Closure(): \Doctrine\DBAL\Connection $connection the site's database, to keep the `created` column of a record whose document has no `created`
      */
     public function __construct(
@@ -266,7 +266,7 @@ final class ConvertFieldCommand extends Command
     /**
      * What a value names, of the right kind: ALREADY (it is that record's id), CONVERTED (it is its public id, or an address of it), or LEFT with the reason.
      *
-     * @return array{0: string, 1: ?string, 2: string}
+     * @return array{0: string, 1: ?string, 2: string} the outcome constant, the record id to store (null when the value is left), and why it is left (empty otherwise)
      */
     private function classify(string $value, string $kind, RecordStore $store, RecordResolver $resolver): array
     {
@@ -281,7 +281,9 @@ final class ConvertFieldCommand extends Command
     }
 
     /**
-     * @return array{0: string, 1: ?string, 2: string}
+     * Looks the value up as a public id, a record id or an address, without the memo `classify()` keeps.
+     *
+     * @return array{0: string, 1: ?string, 2: string} the outcome constant, the record id to store (null when the value is left), and why it is left (empty otherwise)
      */
     private function ask(string $value, string $kind, RecordStore $store, RecordResolver $resolver): array
     {

@@ -30,16 +30,25 @@ final class ConnectFailureIsFinal implements Middleware
 
     private bool $connected = false;
 
+    /**
+     * Wraps the driver so that each connect goes through this middleware's memory of a failed first attempt.
+     */
     public function wrap(Driver $driver): Driver
     {
         $memory = $this;
 
         return new class ($driver, $memory) extends AbstractDriverMiddleware {
+            /**
+             * Takes the driver to wrap and the middleware that remembers the first failure.
+             */
             public function __construct(Driver $driver, private readonly ConnectFailureIsFinal $memory)
             {
                 parent::__construct($driver);
             }
 
+            /**
+             * Connects through the middleware's memory instead of straight to the driver.
+             */
             public function connect(#[\SensitiveParameter] array $params): DriverConnection
             {
                 return $this->memory->connect(fn (): DriverConnection => parent::connect($params));
@@ -48,9 +57,11 @@ final class ConnectFailureIsFinal implements Middleware
     }
 
     /**
-     * @internal the wrapped driver's connect()
+     * Runs the wrapped driver's connect, or throws the failure of the first attempt again if that one failed and none has succeeded since.
      *
-     * @param \Closure(): DriverConnection $connect
+     * @internal
+     *
+     * @param \Closure(): DriverConnection $connect Opens a connection through the wrapped driver
      */
     public function connect(\Closure $connect): DriverConnection
     {

@@ -33,7 +33,9 @@ use Symfony\Component\Routing\RouterInterface;
 final class LegacyRouteLookup
 {
     /**
-     * @param \Closure(): PageHandler $routes
+     * Keeps the router, the (lazily fetched) route table, the plugin gate and the known controller addresses.
+     *
+     * @param \Closure(): PageHandler $routes Fetches the legacy route table; called only when an address reaches the fallback route
      */
     public function __construct(
         private readonly RouterInterface $router,
@@ -48,7 +50,7 @@ final class LegacyRouteLookup
     /**
      * A GET request for an address that is the site's (`TargetHosts::locate()`'s parts of it); null for an address Symfony refuses to make a request of.
      *
-     * @param array{scheme: string, host: string, port: int|null, path: string, query: string|null, directory: string} $address
+     * @param array{scheme: string, host: string, port: int|null, path: string, query: string|null, directory: string} $address The address split into its parts; `directory` is the site's directory within the host
      */
     public function requestFor(array $address): ?Request
     {
@@ -121,9 +123,9 @@ final class LegacyRouteLookup
     /**
      * The route's path parameters (but `lead` and `slash`), in the order of the path: the matcher's array puts the defaults first.
      *
-     * @param array<string, mixed> $match
+     * @param array<string, mixed> $match What the router's matcher returned for the request: the route's parameters and defaults by name
      *
-     * @return list<string>
+     * @return list<string> The values of the path parameters, as text, in path order
      */
     private function argumentsOf(string $route, array $match): array
     {
@@ -143,7 +145,7 @@ final class LegacyRouteLookup
      * What Symfony's router matches the request to, with the router's context set from the request for the match and put back as it was afterwards (also when
      * matching throws); null when no route matches.
      *
-     * @return array<string, mixed>|null
+     * @return array<string, mixed>|null The router's match (the route's name and parameters), or null when no route matches
      */
     private function match(Request $request): ?array
     {
@@ -163,6 +165,9 @@ final class LegacyRouteLookup
         }
     }
 
+    /**
+     * Puts the router context back to what the saved copy holds.
+     */
     private static function restore(RequestContext $context, RequestContext $saved): void
     {
         $context->setBaseUrl($saved->getBaseUrl());

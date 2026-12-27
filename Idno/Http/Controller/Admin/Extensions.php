@@ -13,14 +13,14 @@ interface Extensions
     /**
      * The plugins found in the plugins directory (those the site allows), by name, each with its `Plugin description`.
      *
-     * @return array<string, array<string, mixed>>
+     * @return array<string, array<string, mixed>> Each plugin's description, keyed by the plugin's name; empty when there are none
      */
     public function storedPlugins(): array;
 
     /**
      * The plugins this request loaded, by name.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The loaded plugin objects, keyed by the plugin's name
      */
     public function loadedPlugins(): array;
 
@@ -61,7 +61,7 @@ interface Extensions
      * The themes found in the themes directory (those the site does not hide) and the built-in look, which is the one named ''; each with its
      * `Theme description` (a `path` and a `url` for an installed theme).
      *
-     * @return array<string, array<string, mixed>>
+     * @return array<string, array<string, mixed>> Each theme's description, keyed by the theme's name ('' for the built-in look)
      */
     public function storedThemes(): array;
 

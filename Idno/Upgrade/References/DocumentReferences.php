@@ -21,9 +21,9 @@ final class DocumentReferences
     /**
      * Every value of the document that might be a reference, for one lookup of the whole batch.
      *
-     * @param array<int|string, mixed> $document
+     * @param array<int|string, mixed> $document the stored document
      *
-     * @return list<string>
+     * @return list<string> the distinct texts that might be a public id, without the access words
      */
     public static function valuesIn(array $document): array
     {
@@ -76,7 +76,7 @@ final class DocumentReferences
      * Whether converting the document needs the members of the site (by handle and public id): it holds comments whose author is a profile address, or it is a
      * moderation case that names the reporters it mailed, or keeps a removed comment.
      *
-     * @param array<int|string, mixed> $document
+     * @param array<int|string, mixed> $document the stored document
      */
     public static function needsMembers(array $document): bool
     {
@@ -89,7 +89,9 @@ final class DocumentReferences
     }
 
     /**
-     * @param array<int|string, mixed> $document
+     * Replaces each reference in the document that names a record by that record's id, and reports the ones that name none.
+     *
+     * @param array<int|string, mixed> $document the stored document
      */
     public static function convert(array $document, ReferenceMap $map, ?SiteAddresses $addresses = null): ConvertedDocument
     {
@@ -138,9 +140,11 @@ final class DocumentReferences
     }
 
     /**
-     * @param array<int|string, mixed>                                                                             $document
-     * @param array{field: string, rename: ?string, kind: string, shape: string, class: ?string, except: list<string>, quiet: bool} $entry
-     * @param \Closure(string): void                                                                               $report
+     * Converts a field that holds one reference, moving it to the renamed key when the field is renamed.
+     *
+     * @param array<int|string, mixed> $document the stored document; changed in place
+     * @param array{field: string, rename: ?string, kind: string, shape: string, class: ?string, except: list<string>, quiet: bool} $entry the ReferenceFields entry that says which field holds references
+     * @param \Closure(string): void $report called with each value that names no record of the wanted kind
      */
     private static function scalar(array &$document, array $entry, ReferenceMap $map, \Closure $report): bool
     {
@@ -177,9 +181,11 @@ final class DocumentReferences
     }
 
     /**
-     * @param array<int|string, mixed>                                                                             $document
-     * @param array{field: string, rename: ?string, kind: string, shape: string, class: ?string, except: list<string>, quiet: bool} $entry
-     * @param \Closure(string): void                                                                               $report
+     * Converts a field that holds a list of references.
+     *
+     * @param array<int|string, mixed> $document the stored document; changed in place
+     * @param array{field: string, rename: ?string, kind: string, shape: string, class: ?string, except: list<string>, quiet: bool} $entry the ReferenceFields entry that says which field holds references
+     * @param \Closure(string): void $report called with each value that names no record of the wanted kind
      */
     private static function items(array &$document, array $entry, ReferenceMap $map, \Closure $report): bool
     {
@@ -208,9 +214,9 @@ final class DocumentReferences
     /**
      * A list of maps (a case's notes), each naming a record under one key: that value is converted, the rest of the map stays.
      *
-     * @param array<int|string, mixed>                                                                                                    $document
-     * @param array{field: string, rename: ?string, kind: string, shape: string, class: ?string, except: list<string>, quiet: bool, sub: ?string} $entry
-     * @param \Closure(string): void                                                                                                      $report
+     * @param array<int|string, mixed> $document the stored document; changed in place
+     * @param array{field: string, rename: ?string, kind: string, shape: string, class: ?string, except: list<string>, quiet: bool, sub: ?string} $entry the ReferenceFields entry; `sub` is the key of each map that holds the reference
+     * @param \Closure(string): void $report called with each value that names no record of the wanted kind
      */
     private static function maps(array &$document, array $entry, ReferenceMap $map, \Closure $report): bool
     {
@@ -241,9 +247,9 @@ final class DocumentReferences
      * A map whose keys are the references (the people a member follows), kept in their order with what each holds. A list an earlier release wrote, of the
      * public ids as VALUES under number keys, has the values converted.
      *
-     * @param array<int|string, mixed>                                                                             $document
-     * @param array{field: string, rename: ?string, kind: string, shape: string, class: ?string, except: list<string>, quiet: bool} $entry
-     * @param \Closure(string): void                                                                               $report
+     * @param array<int|string, mixed> $document the stored document; changed in place
+     * @param array{field: string, rename: ?string, kind: string, shape: string, class: ?string, except: list<string>, quiet: bool} $entry the ReferenceFields entry that says which field holds references
+     * @param \Closure(string): void $report called with each value that names no record of the wanted kind
      */
     private static function keys(array &$document, array $entry, ReferenceMap $map, \Closure $report): bool
     {
@@ -291,6 +297,8 @@ final class DocumentReferences
     }
 
     /**
+     * Whether the value can name a record: a non-empty text that is not an access word.
+     *
      * @phpstan-assert-if-true string $value
      */
     private static function isReference(mixed $value): bool

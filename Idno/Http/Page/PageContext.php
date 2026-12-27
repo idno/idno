@@ -76,6 +76,7 @@ final class PageContext
     /** @var array<string, list<Upload>> files the site itself obtained for the request (fetched from an address), by field name */
     private array $attachedUploads = [];
 
+    /** Makes the context of one request to one site page. */
     public function __construct(private readonly Request $request, private readonly SitePage $page)
     {
     }

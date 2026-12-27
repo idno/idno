@@ -36,6 +36,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class MailSettingsController
 {
+    /** Takes the services the mail settings pages draw with and ask the site: the mail settings, messages and addresses. */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly MailSettings $mail,

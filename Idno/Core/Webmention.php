@@ -21,6 +21,7 @@
 
 namespace Idno\Core {
 
+    /** Sends webmentions for the site's posts and reads the pages that mention them, through the remote client. */
     class Webmention extends \Idno\Common\Component
     {
 

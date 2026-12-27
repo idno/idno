@@ -11,6 +11,7 @@
 
 namespace Idno\Entities {
 
+    /** A stub record for a person on another site, kept so the history attached to them survives if they later join here. */
     #[\Idno\Storage\Attribute\AsEntity('remote_user')]
     class RemoteUser extends \Idno\Entities\User implements Mutable
     {

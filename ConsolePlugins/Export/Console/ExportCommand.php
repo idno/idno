@@ -37,11 +37,13 @@ final class ExportCommand extends Command
         parent::__construct();
     }
 
+    /** Sets the command's translated description. */
     protected function configure(): void
     {
         $this->setDescription($this->translator->translate('Exports Idno posts to a simple JSON format.'));
     }
 
+    /** Prints every post and its author as one JSON document (a Ghost-style export) and returns the console success code. */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->authorMap = [];

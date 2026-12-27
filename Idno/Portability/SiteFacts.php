@@ -44,7 +44,7 @@ interface SiteFacts
     /**
      * The entity classes of the content types the site publishes (the posts a feed export holds).
      *
-     * @return list<string>
+     * @return list<string> The class names of the content types' entities; empty when there are none
      */
     public function contentTypeClasses(): array;
 

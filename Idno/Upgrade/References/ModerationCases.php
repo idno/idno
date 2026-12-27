@@ -28,8 +28,15 @@ final class ModerationCases
     private const COMMENT = '#/annotations/([A-Za-z0-9\-]+)/?$#';
 
     /**
+     * Makes again, from the converted ids, what a moderation case holds that was made from a reference: `target_local`, `kept_comment`'s author,
+     * `target_key` and `reviewed_mailed`.
+     *
      * @param array<int|string, mixed> $before   the case as it was stored
      * @param array<int|string, mixed> $document the case after its references were converted; made again here
+     * @param ReferenceMap $map Answers which record an address or public id names
+     * @param SiteAddresses|null $addresses The addresses of the imported site; null leaves the kept comment's author as it is
+     *
+     * @return bool True when the case was changed
      */
     public static function rebuild(array $before, array &$document, ReferenceMap $map, ?SiteAddresses $addresses): bool
     {

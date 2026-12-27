@@ -40,6 +40,14 @@ final class RowWriter
 
     private ?int $packetBytes = null;
 
+    /**
+     * Builds the writer over the site's database.
+     *
+     * @param Connection $connection the database connection, inside the transaction of the caller
+     * @param Dialect $dialect the SQL dialect of the database: quoting and which refusals mean a bad row
+     * @param TypeMap $types gives each row's `type` column from its entity subtype
+     * @param int|null $packetLimit the `max_allowed_packet` in bytes when it is known beforehand; null to read it from the server
+     */
     public function __construct(
         private readonly Connection $connection,
         private readonly Dialect $dialect,
@@ -69,10 +77,10 @@ final class RowWriter
      * Copies the source rows (LegacySource::rows()) into the collection's table and writes the
      * rejects: [copied, rejected].
      *
-     * @param list<array<string, mixed>> $rows
+     * @param list<array<string, mixed>> $rows the rows of the 1.x collection to copy
      * @param array<string, string>      $searches the search text by _id
      *
-     * @return array{int, int}
+     * @return array{int, int} how many rows were copied and how many were rejected
      */
     public function copy(string $collection, array $rows, array $searches): array
     {
@@ -160,9 +168,9 @@ final class RowWriter
      * uses the table's unique index on `uuid`; a row equal under its collation but not byte for byte
      * does not count).
      *
-     * @param list<string> $uuids
+     * @param list<string> $uuids the uuids to ask about
      *
-     * @return array<string, true>
+     * @return array<string, true> the uuids that are copied, as keys
      */
     public function copiedUuids(string $collection, array $uuids): array
     {
@@ -172,9 +180,9 @@ final class RowWriter
     /**
      * Which of the uuids are those of a reject of the collection, by exact bytes.
      *
-     * @param list<string> $uuids
+     * @param list<string> $uuids the uuids to ask about
      *
-     * @return array<string, true>
+     * @return array<string, true> the uuids that are rejected, as keys
      */
     public function rejectedUuids(string $collection, array $uuids): array
     {
@@ -244,16 +252,22 @@ final class RowWriter
         ));
     }
 
+    /**
+     * The name of the collection's table; a collection with none is a programming error.
+     */
     private static function table(string $collection): string
     {
         return JsonRecordStore::tableName($collection) ?? throw new \LogicException('No table for the collection ' . $collection . '.');
     }
 
     /**
-     * @param list<string>  $uuids
+     * Runs a query that selects uuids from a column and keeps those that match a wanted uuid byte for byte.
+     *
+     * @param list<string>  $uuids the uuids to ask about
+     * @param string        $sql the query, with one `%s` where the placeholders for the uuids go
      * @param list<string>  $params the parameters before the list
      *
-     * @return array<string, true>
+     * @return array<string, true> the wanted uuids that were found, as keys
      */
     private function exact(array $uuids, string $sql, array $params): array
     {
@@ -275,7 +289,7 @@ final class RowWriter
     /**
      * Copies one row under its own savepoint: null when it is copied, else why it was refused.
      *
-     * @param array<string, string> $values
+     * @param array<string, string> $values the row's column values, all as strings
      */
     private function copyOne(string $collection, string $target, array $values): ?string
     {
@@ -303,7 +317,9 @@ final class RowWriter
     }
 
     /**
-     * @param array<string, string> $values
+     * Inserts one row; a row too large for one statement has its search text written by a second statement.
+     *
+     * @param array<string, string> $values the row's column values, all as strings
      */
     private function insert(string $collection, string $target, array $values): void
     {
@@ -334,9 +350,9 @@ final class RowWriter
      * Reads the rows back and compares them with what was inserted: the ids of the rows whose
      * document JSON_VALID() does not accept.
      *
-     * @param list<array<string, string>> $expected
+     * @param list<array<string, string>> $expected the rows as inserted, by column
      *
-     * @return list<string>
+     * @return list<string> the ids of the rows whose document is not valid JSON to the database
      */
     private function verify(string $collection, string $target, array $expected): array
     {
@@ -378,7 +394,9 @@ final class RowWriter
     }
 
     /**
-     * @param array<string, string> $values
+     * The sentence saved as the reject's reason when the database refused the row.
+     *
+     * @param array<string, string> $values the row's column values, all as strings
      */
     private function refusalReason(string $target, array $values, DriverException $exception): string
     {
@@ -396,13 +414,18 @@ final class RowWriter
         return self::reason('the database refused the document: ' . self::driverMessage($exception));
     }
 
+    /**
+     * The identifier quoted for the database.
+     */
     private function q(string $name): string
     {
         return $this->dialect->quoteIdentifier($name);
     }
 
     /**
-     * @param list<string> $columns
+     * The column names quoted and joined with commas, for a statement.
+     *
+     * @param list<string> $columns the column names
      */
     private function columns(array $columns): string
     {

@@ -21,6 +21,12 @@ final class S3Filesystem extends Filesystem implements ObjectReader
 {
     private readonly PathPrefixer $prefixer;
 
+    /**
+     * @param AsyncAwsS3Adapter $adapter the Flysystem adapter over the bucket
+     * @param S3Client $client the client the size, date and range reads go through
+     * @param string $bucket the name of the bucket
+     * @param string $prefix the folder in the bucket that holds the site's files (may be empty)
+     */
     public function __construct(
         AsyncAwsS3Adapter $adapter,
         private readonly S3Client $client,
@@ -32,6 +38,13 @@ final class S3Filesystem extends Filesystem implements ObjectReader
         $this->prefixer = new PathPrefixer($prefix);
     }
 
+    /**
+     * A file's size and date, from one request that reads no content.
+     *
+     * @param string $path the file's path in the store
+     * @return FileAttributes|null the size and last-modified time, or null when there is no such file
+     * @throws UnableToRetrieveMetadata when the request fails for any reason but a missing file
+     */
     public function stat(string $path): ?FileAttributes
     {
         try {
@@ -50,6 +63,13 @@ final class S3Filesystem extends Filesystem implements ObjectReader
         return new FileAttributes($path, $head->getContentLength(), null, $head->getLastModified()?->getTimestamp());
     }
 
+    /**
+     * A file's whole content, in one request.
+     *
+     * @param string $path the file's path in the store
+     * @return string|null the content, or null when there is no such file
+     * @throws UnableToReadFile when the request fails for any reason but a missing file
+     */
     public function readIfExists(string $path): ?string
     {
         try {
@@ -65,6 +85,15 @@ final class S3Filesystem extends Filesystem implements ObjectReader
         }
     }
 
+    /**
+     * A range of a file's bytes, as a stream that starts at the first byte asked for even when the service sends the whole file.
+     *
+     * @param string $path the file's path in the store
+     * @param int $from the offset of the first byte, counting from 0
+     * @param int|null $to the offset of the last byte, or null to read to the end
+     * @return resource the stream of the bytes
+     * @throws UnableToReadFile when the file cannot be read or the service answers another range than the one asked for
+     */
     public function readRange(string $path, int $from, ?int $to)
     {
         $range = 'bytes=' . $from . '-' . ($to === null ? '' : (string) $to);

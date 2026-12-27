@@ -35,6 +35,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class AccountPages
 {
+    /** Takes the services the account pages draw with and ask the site: member settings, messages, addresses, sign-in attempts and the form token. */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly MemberSettings $settings,

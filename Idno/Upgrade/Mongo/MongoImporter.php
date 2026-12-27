@@ -117,6 +117,8 @@ final class MongoImporter
     private bool $touched = false;
 
     /**
+     * Takes the MongoDB source, the target database, the file store and the optional pieces the import chooses the files folder and addresses with.
+     *
      * @param array<int|string, mixed> $boot the boot configuration (BootConfig::all()): the plugins the site ran on are kept (StoredPlugins)
      */
     public function __construct(
@@ -132,9 +134,11 @@ final class MongoImporter
     }
 
     /**
+     * Imports a whole MongoDB database into the new, empty target database.
+     *
      * @param \Closure(string): void $report receives one line at a time (progress, rejects)
      *
-     * @return array{collections: array<string, array{source: int, imported: int, rejected: int}>, files: array{source: int, copied: int, skipped: int, bytes: int}, notImported: list<string>, references: array{rewritten: int, filesMarked: int, filesMissing: int, filesClaimed: int, unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>}}
+     * @return array{collections: array<string, array{source: int, imported: int, rejected: int}>, files: array{source: int, copied: int, skipped: int, bytes: int}, notImported: list<string>, references: array{rewritten: int, filesMarked: int, filesMissing: int, filesClaimed: int, unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>}} What was imported: the counts for each collection, the files copied, the source collections that were not imported, and the reference conversion
      *
      * @throws \RuntimeException when the target is not empty, a read-back differs, a file's size or bytes differ, or the counts do not add up
      */
@@ -220,7 +224,7 @@ final class MongoImporter
      * The configuration document that became the settings, once the import has imported the configuration (the first thing it imports after the schema: null
      * before, or when there was none). It is what the command's files folder is chosen from.
      *
-     * @return array<array-key, mixed>|null
+     * @return array<array-key, mixed>|null The configuration document as it became the settings, or null before it was imported or when there was none.
      */
     public function settings(): ?array
     {
@@ -228,9 +232,13 @@ final class MongoImporter
     }
 
     /**
-     * @param \Closure(string): void $report
+     * Imports every document of a collection, in batches, and rejects the ones that cannot be kept.
      *
-     * @return array{source: int, imported: int, rejected: int}
+     * @param string                 $collection The collection name.
+     * @param JsonRecordStore        $store      The record store the documents are saved through.
+     * @param \Closure(string): void $report     Receives one line at a time (progress, rejects).
+     *
+     * @return array{source: int, imported: int, rejected: int} How many documents were read, imported and rejected.
      */
     private function importCollection(string $collection, JsonRecordStore $store, \Closure $report): array
     {
@@ -277,7 +285,9 @@ final class MongoImporter
     /**
      * Saves one document: null when it is imported, else why it is a reject.
      *
-     * @param array{id: string, document: ?array, reason: ?string, json: string} $item
+     * @param string                                                             $collection The collection the document is in.
+     * @param array{id: string, document: ?array, reason: ?string, json: string} $item       The document as the source read it: its id, the decoded document (null when it cannot be read), why not, and its JSON text.
+     * @param JsonRecordStore                                                    $store      The record store to save it through.
      */
     private function importDocument(string $collection, array $item, JsonRecordStore $store): ?string
     {
@@ -344,9 +354,13 @@ final class MongoImporter
     }
 
     /**
-     * @param \Closure(string): void $report
+     * Imports the configuration document the site ran with as the settings; every other document of the collection is rejected.
      *
-     * @return array{source: int, imported: int, rejected: int}
+     * @param Dialect                $dialect The target's SQL dialect.
+     * @param JsonRecordStore        $store   The record store the settings are read back through.
+     * @param \Closure(string): void $report  Receives one line at a time (progress, rejects).
+     *
+     * @return array{source: int, imported: int, rejected: int} How many documents were read, imported (0 or 1) and rejected.
      */
     private function importConfig(Dialect $dialect, JsonRecordStore $store, \Closure $report): array
     {
@@ -420,7 +434,8 @@ final class MongoImporter
     /**
      * The settings rows, laid out as SettingsRecordStore lays them out, with no defaults.
      *
-     * @param array<array-key, mixed> $document
+     * @param array<array-key, mixed> $document The configuration document to write.
+     * @param Dialect                 $dialect  The target's SQL dialect.
      */
     private function writeSettings(array $document, Dialect $dialect): void
     {
@@ -471,9 +486,13 @@ final class MongoImporter
     }
 
     /**
-     * @param \Closure(string): void $report
+     * Rewrites the references between records to record ids, marks the files with their posts and counts what could not be resolved.
      *
-     * @return array{rewritten: int, filesMarked: int, filesMissing: int, filesClaimed: int, unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>}
+     * @param JsonRecordStore        $store   The record store the records are read and written through.
+     * @param Dialect                $dialect The target's SQL dialect.
+     * @param \Closure(string): void $report  Receives one line at a time.
+     *
+     * @return array{rewritten: int, filesMarked: int, filesMissing: int, filesClaimed: int, unresolved: int, shown: list<array{collection: string, record_id: string, field: string, value: string}>} The counts of records rewritten, files marked, files missing or already claimed, references left unresolved, and the first few of those
      */
     private function convertReferences(JsonRecordStore $store, Dialect $dialect, \Closure $report): array
     {
@@ -500,9 +519,11 @@ final class MongoImporter
     }
 
     /**
-     * @param \Closure(string): void $report
+     * Copies every file of the source into the file store.
      *
-     * @return array{source: int, copied: int, skipped: int, bytes: int}
+     * @param \Closure(string): void $report Receives one line at a time (progress).
+     *
+     * @return array{source: int, copied: int, skipped: int, bytes: int} How many files were read, written, already there, and how many bytes were written.
      */
     private function importFiles(\Closure $report): array
     {
@@ -537,7 +558,7 @@ final class MongoImporter
     /**
      * Copies and verifies one file: true when it was written, false when it was there already.
      *
-     * @param array{id: string, length: int, md5: ?string, metadata: array, stream: resource} $file
+     * @param array{id: string, length: int, md5: ?string, metadata: array, stream: resource} $file The source's file: its id, length, recorded md5 (null when none), metadata and an open stream of its bytes.
      */
     private function importFile(array $file): bool
     {
@@ -620,10 +641,10 @@ final class MongoImporter
      * A stored file's metadata without the marks the reference pass adds: `attached_entity_id` and `attached_entity`, each unless the source's file names a post
      * itself (a non-empty string); an empty mark in the source reads as none.
      *
-     * @param array<string, mixed> $stored
-     * @param array<string, mixed> $source
+     * @param array<string, mixed> $stored The metadata the file store holds.
+     * @param array<string, mixed> $source The metadata the source's file has.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The stored metadata with the two marks set aside as the source has them.
      */
     private static function unmarked(array $stored, array $source): array
     {
@@ -645,7 +666,9 @@ final class MongoImporter
     }
 
     /**
-     * @param resource $stream
+     * Reads a source file's stream to its end and returns the SHA-256 hash of its bytes.
+     *
+     * @param resource $stream The open stream of the file's bytes.
      */
     private function sourceHash($stream): string
     {
@@ -661,6 +684,7 @@ final class MongoImporter
         return hash_final($context);
     }
 
+    /** Returns the hash, by the given algorithm, of the bytes the file store holds for a file. */
     private function storedHash(string $id, string $algorithm): string
     {
         $stream = $this->files->readStream($id);
@@ -679,7 +703,8 @@ final class MongoImporter
     /**
      * The target's rows and rejects must be what this run imported and rejected.
      *
-     * @param array<string, array{source: int, imported: int, rejected: int}> $collections
+     * @param array<string, array{source: int, imported: int, rejected: int}> $collections What each collection's import reported, by collection name.
+     * @param Dialect                                                         $dialect     The target's SQL dialect.
      */
     private function verifyCounts(array $collections, Dialect $dialect): void
     {
@@ -711,8 +736,10 @@ final class MongoImporter
     /**
      * Writes a reject (inside the caller's transaction), logs it and reports it.
      *
-     * @param array{id: string, document: ?array, reason: ?string, json: string} $item
-     * @param \Closure(string): void $report
+     * @param string                                                             $collection The collection the document is in.
+     * @param array{id: string, document: ?array, reason: ?string, json: string} $item       The rejected document as the source read it.
+     * @param string                                                             $reason     Why it was rejected.
+     * @param \Closure(string): void                                              $report     Receives one line at a time.
      */
     private function reject(string $collection, array $item, string $reason, \Closure $report): void
     {
@@ -749,6 +776,7 @@ final class MongoImporter
         return new MySqlDialect();
     }
 
+    /** Rolls back the target's open transaction, if there is one; a failure to do so is ignored. */
     private function rollBack(): void
     {
         try {

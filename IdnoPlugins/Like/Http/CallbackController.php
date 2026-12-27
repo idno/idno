@@ -26,6 +26,9 @@ final class CallbackController
 {
     private const MAX_TITLE_BYTES = 128;
 
+    /**
+     * Takes the page title fetcher, the renderer, the translator and the logger.
+     */
     public function __construct(
         private readonly PageTitles $titles,
         private readonly PageRenderer $renderer,

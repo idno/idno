@@ -18,6 +18,7 @@ final class LegacyBootstrap
 {
     private bool $booted = false;
 
+    /** Takes the container that is handed to the legacy singleton when it boots. */
     public function __construct(private readonly ContainerInterface $container)
     {
     }

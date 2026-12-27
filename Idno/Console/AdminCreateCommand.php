@@ -40,6 +40,8 @@ use Symfony\Component\HttpKernel\KernelInterface;
 final class AdminCreateCommand extends Command
 {
     /**
+     * Takes the kernel and the services that create the administrator and clear the setup token.
+     *
      * @param \Closure(): FirstAdministrator $administrator Fetched when the command runs: it needs the legacy application
      */
     public function __construct(
@@ -133,7 +135,7 @@ final class AdminCreateCommand extends Command
      * The password and its repetition: from the file or standard input (one line, given once), else
      * typed twice at a hidden prompt.
      *
-     * @return array{string, string}
+     * @return array{string, string} the password and its repetition (the same string twice when it came from a file or standard input)
      * @throws \RuntimeException with what to say when there is no password to read
      */
     private function password(InputInterface $input, OutputInterface $output, QuestionHelper $helper): array

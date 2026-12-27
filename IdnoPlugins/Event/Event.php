@@ -162,6 +162,7 @@ namespace IdnoPlugins\Event {
             return $this->timeInItsZone($this->endtime);
         }
 
+        /** Reads a stored time as a moment in the event's own time zone (the site's when it has none); null when it is empty or cannot be read. */
         private function timeInItsZone(mixed $time): ?\DateTimeImmutable
         {
             if (!is_string($time) || trim($time) === '') {

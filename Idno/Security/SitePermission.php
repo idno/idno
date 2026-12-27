@@ -15,6 +15,7 @@ final class SitePermission
      */
     public const WRITE = 'IDNO_WRITE';
 
+    /** Not to be built: the class only holds the permission names. */
     private function __construct()
     {
     }

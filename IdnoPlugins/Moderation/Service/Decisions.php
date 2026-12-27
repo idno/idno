@@ -20,6 +20,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 #[Autoconfigure(public: true)]
 final class Decisions
 {
+    /**
+     * Takes the services an administrator's action on a case uses.
+     */
     public function __construct(
         private readonly Records $records,
         private readonly Handling $handling,
@@ -38,7 +41,7 @@ final class Decisions
      *
      * @param string $action  'dismiss', 'remove', 'ban', 'reopen', 'restore', 'delete', 'unban' or 'note'
      * @param array{revision?: mixed, reason?: string, remove_content?: bool, hide_all?: bool, notify?: bool, text?: string} $options 'revision' (the case's revision the administrator saw), and for 'ban': reason, remove_content, hide_all, notify; for 'note': text
-     * @return array{ok: bool, message: string, code: int}
+     * @return array{ok: bool, message: string, code: int} whether the action was done, the message to show the administrator (what was done, or why it was refused), and the HTTP status (200, or a refusal's: 400, 403, 404 or 409)
      */
     public function act(ModerationCase $case, User $admin, string $action, array $options = []): array
     {
@@ -277,6 +280,9 @@ final class Decisions
         return false;
     }
 
+    /**
+     * Puts back what the case took away: the post, or the comment it kept. False when there is nothing to put back or it could not be put back.
+     */
     private function restoreContent(ModerationCase $case, ?Entity $entity): bool
     {
         if ($entity === null) {

@@ -21,6 +21,9 @@ use Psr\Log\LoggerInterface;
  */
 final class LegacyPostWriter implements PostWriter
 {
+    /**
+     * Takes the plugins service, to see which content plugins are on, and the logger.
+     */
     public function __construct(
         private readonly Plugins $plugins,
         private readonly LoggerInterface $logger,

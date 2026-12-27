@@ -301,6 +301,8 @@ class Main extends Plugin
 
     /**
      * The icon next to the plugin in the admin sidebar (a Lucide icon name).
+     *
+     * @return string the icon name, `globe`
      */
     function getAdminIcon()
     {

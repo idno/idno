@@ -164,6 +164,11 @@ final class TrustedProxies
         return self::$request;
     }
 
+    /**
+     * Whether an entry of the `trusted_proxies` setting is usable: the words `REMOTE_ADDR` or `PRIVATE_SUBNETS`, or an IP address with an optional prefix length of at least 1.
+     *
+     * @param string $entry One entry of the setting
+     */
     private static function isEntry(string $entry): bool
     {
         if ($entry === 'REMOTE_ADDR' || $entry === 'PRIVATE_SUBNETS') {
@@ -182,6 +187,11 @@ final class TrustedProxies
         return count($parts) === 1 || (preg_match('/^[0-9]{1,3}$/', $parts[1]) === 1 && (int) $parts[1] >= 1 && (int) $parts[1] <= ($v6 ? 128 : 32));
     }
 
+    /**
+     * The log message for an unusable `trusted_proxies` entry.
+     *
+     * @param string $entry The entry, shortened and cleaned of control characters in the message
+     */
     private static function refusal(string $entry): string
     {
         $shown = \Idno\Http\Page\LogText::clean($entry, 100);

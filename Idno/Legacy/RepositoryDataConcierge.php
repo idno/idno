@@ -657,6 +657,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
         }
     }
 
+    /**
+     * Rolls back the open transaction, if there is one, and ignores a failure of the rollback: the failure that caused it is the one to report.
+     */
     private function rollBackQuietly(): void
     {
         try {
@@ -668,6 +671,9 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
         }
     }
 
+    /**
+     * After a commit failed in the outermost level, rolls back the transaction the native connection still holds; a failure here is ignored.
+     */
     private function undoAfterFailedCommit(bool $outermost): void
     {
         if (!$outermost) {
@@ -752,16 +758,25 @@ final class RepositoryDataConcierge extends \Idno\Core\DataConcierge implements 
         return array('$search' => array($query));
     }
 
+    /**
+     * The record store, fetched on first use.
+     */
     private function store(): RecordStore
     {
         return $this->recordStore ??= ($this->store)();
     }
 
+    /**
+     * The entity repository, fetched on first use.
+     */
     private function repository(): EntityRepository
     {
         return $this->entityRepository ??= ($this->repository)();
     }
 
+    /**
+     * The site's logger, fetched from its closure.
+     */
     private function logger(): LoggerInterface
     {
         return ($this->logger)();

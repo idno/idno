@@ -9,6 +9,9 @@
 
 namespace Idno\Core {
 
+    /**
+     * Checks that a request comes from a local service, such as the event queue or cron, by its signature header.
+     */
     class Service extends \Idno\Common\Component
     {
 

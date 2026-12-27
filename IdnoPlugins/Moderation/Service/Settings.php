@@ -18,6 +18,7 @@ final class Settings
 
     public const NOTIFY = 'moderation_notify_admins';
 
+    /** Takes the site settings the two values are stored in. */
     public function __construct(private readonly SiteSettings $settings)
     {
     }

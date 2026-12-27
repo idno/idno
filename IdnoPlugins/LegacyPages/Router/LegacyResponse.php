@@ -23,7 +23,7 @@ final class LegacyResponse extends StreamedResponse
      * put on the stack while the legacy code runs (Symfony takes it off again when the kernel has returned the response,
      * which is before this one is sent).
      *
-     * @param array<string, string|list<string>> $headers
+     * @param array<string, string|list<string>> $headers The response headers by name, kept on the object only (nothing is sent from them)
      */
     public function __construct(
         callable $callback,

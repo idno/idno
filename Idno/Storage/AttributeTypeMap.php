@@ -19,11 +19,17 @@ final class AttributeTypeMap implements TypeMap
     /** @var array<string, AsEntity|null> keyed by class name without a leading backslash */
     private array $attributes = [];
 
+    /**
+     * The name a class is stored under: the alias of its `#[AsEntity]` attribute, or the class name when it has none.
+     */
     public function typeFor(string $class): string
     {
         return $this->attribute($class)?->alias ?? $class;
     }
 
+    /**
+     * Every name that may be stored for a class: its alias, its class name and the names it had before; just the given name when it has no attribute.
+     */
     public function typesFor(string $class): array
     {
         $attribute = $this->attribute($class);
@@ -34,6 +40,9 @@ final class AttributeTypeMap implements TypeMap
         return array_values(array_unique([$attribute->alias, ltrim($class, '\\'), ...$attribute->legacy]));
     }
 
+    /**
+     * The attribute of a class, read once and kept; null when the class has none.
+     */
     private function attribute(string $class): ?AsEntity
     {
         $name = ltrim($class, '\\');
@@ -44,6 +53,9 @@ final class AttributeTypeMap implements TypeMap
         return $this->attributes[$name] = $this->read($name);
     }
 
+    /**
+     * Reads the `#[AsEntity]` attribute of the named class; null when the name is no class name, the class cannot be loaded or it has no attribute.
+     */
     private function read(string $name): ?AsEntity
     {
         if (preg_match('/^[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*(?:\\\\[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*)*$/D', $name) !== 1) {

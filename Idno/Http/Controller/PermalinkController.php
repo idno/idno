@@ -30,7 +30,12 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 final class PermalinkController implements ReceivesWebmentions
 {
     /**
+     * Builds the controller from the services the post page uses.
+     *
+     * @param PageRenderer $renderer draws the post page and its refusals
+     * @param Permalinks $permalinks finds a post by the address and answers who may read or edit it
      * @param \Closure(): LoggerInterface $logger the site's logger, fetched when something is logged: it needs the legacy application
+     * @param PostDeletion $deletion the rule that decides whether a delete is refused
      */
     public function __construct(
         private readonly PageRenderer $renderer,
@@ -171,6 +176,9 @@ final class PermalinkController implements ReceivesWebmentions
         return $route === 'idno_permalink';
     }
 
+    /**
+     * Whether the permalink named by the address exists and the visitor may read it, so a mention to it is worth fetching the source for.
+     */
     public function accepts(string $route, array $arguments): bool
     {
         $key = (string) ($arguments[0] ?? '');
@@ -206,6 +214,9 @@ final class PermalinkController implements ReceivesWebmentions
         return true;
     }
 
+    /**
+     * The post the request's address names, or null when the address names no post.
+     */
     private function entityOf(PageContext $page): ?\Idno\Common\Entity
     {
         $key = $page->arguments()[0] ?? '';

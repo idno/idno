@@ -86,6 +86,7 @@ final class DocumentCheck
         return $found;
     }
 
+    /** Returns the offset of the first character at or after $i that is not white space. */
     private static function skipSpace(string $json, int $i): int
     {
         return $i + strspn($json, self::WHITESPACE, $i);

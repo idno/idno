@@ -90,6 +90,9 @@ final class LegacyFollows implements Follows
         return $member->save() ? FollowOutcome::Followed : FollowOutcome::NotSaved;
     }
 
+    /**
+     * The name the person is shown under.
+     */
     public function nameOf(User $person): string
     {
         return (string) $person->getTitle();

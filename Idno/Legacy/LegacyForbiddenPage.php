@@ -21,6 +21,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class LegacyForbiddenPage implements ForbiddenPage
 {
+    /**
+     * Takes the kernel, which says whether the legacy application has booted.
+     */
     public function __construct(private readonly Kernel $kernel)
     {
     }

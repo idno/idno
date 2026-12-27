@@ -39,6 +39,10 @@ final class KeepFailedMessage implements EventSubscriberInterface
 
     private const TABLE = 'idno_messages';
 
+    /**
+     * @param SenderInterface $failed the failure transport, which a copy of a message that failed again is written to
+     * @param Connection $connection the database connection the copy and the delete share one transaction on
+     */
     public function __construct(private readonly SenderInterface $failed, private readonly Connection $connection)
     {
     }

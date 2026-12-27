@@ -93,7 +93,9 @@ final class ATProtoClient
      * Resolve a handle to a DID and PDS endpoint.
      *
      * @param string $handle User handle (e.g. user.bsky.social)
-     * @return array{did: string, pds: string}
+     * @return array{did: string, pds: string} The account's DID and the address of the server (PDS) that holds its data
+     *
+     * @throws \Idno\Exceptions\TechnicalException when the handle resolves to no DID or the DID's document cannot be read
      */
     public static function resolveIdentity(string $handle): array
     {
@@ -206,7 +208,7 @@ final class ATProtoClient
     /**
      * Generate an ES256 keypair for DPoP proofs.
      *
-     * @return array{public: string, private: string, jwk: array}
+     * @return array{public: string, private: string, jwk: array} The public key and the private key as PEM text, and the public key as a JWK
      */
     public static function generateDPoPKeyPair(): array
     {
@@ -305,7 +307,8 @@ final class ATProtoClient
      * Returns the URL to redirect the user to.
      *
      * @param string $handle The AT Protocol handle to authenticate with
-     * @return array{url: string, state: string, code_verifier: string, dpop_key: array, auth_server: array, did: string, pds: string}
+     * @return array{url: string, state: string, code_verifier: string, dpop_key: array, auth_server: array, did: string, pds: string} The address to send the
+     *         user to, and what the callback needs to finish the flow: the state, PKCE verifier, DPoP key and nonce, the authorization server and the account
      */
     public static function startOAuthFlow(string $handle): array
     {
@@ -1052,7 +1055,7 @@ final class ATProtoClient
      * MAX_RESPONSE_BYTES and cut there.
      *
      * @param  string[] $headers 'Name: value' lines
-     * @return array{status: int, body: string, headers: array}
+     * @return array{status: int, body: string, headers: array} The HTTP status, the body, and the response headers as 'Name: value' lines
      * @throws \Symfony\Contracts\HttpClient\Exception\ExceptionInterface when the request fails
      */
     private static function send(string $method, string $url, array $headers, ?string $body): array
@@ -1113,7 +1116,9 @@ final class ATProtoClient
     /**
      * Perform an HTTP POST request.
      *
-     * @return array{status: int, body: string, headers: array}
+     * @return array{status: int, body: string, headers: array} The HTTP status, the body, and the response headers as 'Name: value' lines
+     *
+     * @throws \Idno\Exceptions\TechnicalException when the request gets no response
      */
     private static function httpPost(string $url, string $body, array $headers = []): array
     {
@@ -1130,6 +1135,9 @@ final class ATProtoClient
 
     /**
      * A value from a remote party as plain text: control characters replaced, at most 200 bytes.
+     *
+     * @param mixed $value The value to show; anything that is not a scalar gives an empty string
+     * @return string The text with each control character replaced by `?`, cut to 200 bytes
      */
     private static function plain($value): string
     {
@@ -1140,6 +1148,11 @@ final class ATProtoClient
     /**
      * The message of an error document (the first of $keys it has), else "HTTP <status>". Never the
      * raw body, which can hold anything.
+     *
+     * @param mixed $document The decoded error body; anything but an array gives `HTTP <status>`
+     * @param array $keys The keys to look for, in order, such as `error_description` and `error`
+     * @param int $status The HTTP status of the response
+     * @return string The message as plain text, or `HTTP <status>`
      */
     private static function errorText($document, array $keys, int $status): string
     {
@@ -1155,6 +1168,9 @@ final class ATProtoClient
 
     /**
      * A URL reduced to scheme, host and path: no query, fragment, port or credentials.
+     *
+     * @param mixed $url The address; anything that is not a string with a scheme and host gives `[unparseable address]`
+     * @return string The scheme, host and path of the address as plain text
      */
     private static function plainUrl($url): string
     {

@@ -56,6 +56,9 @@ final class PostSync
         'standardsitesync_post_gone',
     ];
 
+    /**
+     * Takes the lookup of Bluesky posts and handles, the source that reads what a post becomes, and the store of the site's files.
+     */
     public function __construct(private readonly BlueskyLookup $lookup, private readonly PostSource $source, private readonly FileStore $files)
     {
     }
@@ -101,6 +104,8 @@ final class PostSync
     }
 
     /**
+     * Whether a post record has been written for this entity: it holds a valid `at://` address of one.
+     *
      * @return bool Whether a post record has been written for this entity
      */
     public static function hasRecord(mixed $entity): bool
@@ -252,9 +257,10 @@ final class PostSync
      * The post a status update replies to, from the addresses it names: a post on Bluesky, or a post on this site that is on Bluesky (found by the
      * address, which the site turns into a record).
      *
-     * @param list<string> $addresses
+     * @param list<string> $addresses The addresses the post names as the ones it replies to; only the first few are looked up
      *
-     * @return array{root: array{uri: string, cid: string}, parent: array{uri: string, cid: string}}|null
+     * @return array{root: array{uri: string, cid: string}, parent: array{uri: string, cid: string}}|null The thread's first post and the post replied to, each as a
+     *         reference with its address and content hash; null when none of the addresses is a post on Bluesky
      */
     private function replyTo(array $addresses): ?array
     {
@@ -323,9 +329,9 @@ final class PostSync
      * address on the web: the picture itself when it is small enough for a post, otherwise the largest stored thumbnail that is. A picture that has no
      * stored file that fits and is a JPEG, PNG or WebP, or that the PDS does not take, is left out; what goes wrong here never stops the post.
      *
-     * @param list<array{file?: string, renditions?: list<string>, alt: string}> $images
+     * @param list<array{file?: string, renditions?: list<string>, alt: string}> $images The post's pictures: each with its stored file id, ids of smaller stored versions and its alt text
      *
-     * @return list<array{blob: array, alt: string, width?: int, height?: int}>
+     * @return list<array{blob: array, alt: string, width?: int, height?: int}> The pictures the PDS took, in order, each with its blob, alt text and, when known, its size
      */
     private function images(ATProtoClient $client, Entity $entity, array $images, ?\Closure $stillWanted): array
     {
@@ -361,7 +367,7 @@ final class PostSync
      * a picture whose size cannot be read, or a JPEG that says it is to be turned on its side: which way round it is then shown depends on the
      * reader, and no shape is better than the wrong one.
      *
-     * @return array{width?: int, height?: int}
+     * @return array{width?: int, height?: int} The size in pixels; empty when it cannot be read or is not reliable
      */
     private static function shape(string $bytes, string $type): array
     {
@@ -394,7 +400,7 @@ final class PostSync
     /**
      * A stored file that is a picture a post may carry: a JPEG, PNG or WebP of at most `PostRecord::MAX_IMAGE` bytes, read as stored.
      *
-     * @return array{bytes: string, type: string}|null
+     * @return array{bytes: string, type: string}|null The picture's bytes and its media type; null when the file is missing, too big or not one of those types
      */
     public function storedImage(string $id): ?array
     {
@@ -441,6 +447,9 @@ final class PostSync
         $to->posse = $posse;
     }
 
+    /**
+     * Clears the fields this class keeps on the entity, and takes away the bsky.app link to the post that was there.
+     */
     private function forget(Entity $entity): void
     {
         $url = null;

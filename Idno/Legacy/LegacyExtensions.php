@@ -17,21 +17,25 @@ use Idno\Storage\IndexedFields;
  */
 final class LegacyExtensions implements Extensions
 {
+    /** The plugins found in the plugins directory, by name, each with its description. */
     public function storedPlugins(): array
     {
         return Idno::site()->plugins()->getStored();
     }
 
+    /** The plugins this request loaded, by name. */
     public function loadedPlugins(): array
     {
         return Idno::site()->plugins()->getLoaded();
     }
 
+    /** Whether the site's configuration hides the plugin from the plugins page (`hiddenplugins`). */
     public function pluginIsHidden(string $name): bool
     {
         return !Idno::site()->plugins()->isVisible($name);
     }
 
+    /** Whether a plugin of exactly this name is in the plugins directory, the external plugin path, or among the installed plugins. */
     public function pluginExists(string $name): bool
     {
         $config = Idno::site()->config();
@@ -55,6 +59,7 @@ final class LegacyExtensions implements Extensions
         return null;
     }
 
+    /** Whether the name is an entry of the stored list of enabled plugins. */
     public function pluginIsStored(string $name): bool
     {
         return in_array($name, (array) (Idno::site()->config()->config['plugins'] ?? []), true);
@@ -91,7 +96,7 @@ final class LegacyExtensions implements Extensions
     /**
      * A list of the boot configuration (`config.ini` or the environment).
      *
-     * @return list<mixed>
+     * @return list<mixed> The entries of the list under `$key`, with renamed plugins brought to their current names; empty when the key is not set
      */
     private static function bootList(string $key): array
     {
@@ -100,11 +105,13 @@ final class LegacyExtensions implements Extensions
         return \Idno\Config\RenamedPlugins::current($value);
     }
 
+    /** Enables the plugin. True when the plugin manager reports it enabled. */
     public function enablePlugin(string $name): bool
     {
         return Idno::site()->plugins()->enable($name) === true;
     }
 
+    /** Disables the plugin. True when the plugin manager reports it disabled. */
     public function disablePlugin(string $name): bool
     {
         return Idno::site()->plugins()->disable($name) === true;
@@ -137,16 +144,19 @@ final class LegacyExtensions implements Extensions
         return true;
     }
 
+    /** The themes found in the themes directory, by name, each with its description. */
     public function storedThemes(): array
     {
         return Idno::site()->themes()->getStored();
     }
 
+    /** The name of the theme the site loads; empty for the built-in look. */
     public function currentTheme(): string
     {
         return (string) Idno::site()->themes()->get();
     }
 
+    /** Whether a theme of exactly this name is in the themes directory and has a `theme.ini`. */
     public function themeExists(string $name): bool
     {
         $themes = (string) Idno::site()->config()->path . '/Themes';
@@ -154,6 +164,7 @@ final class LegacyExtensions implements Extensions
         return self::isDirectoryOf($name, [$themes]) && is_file($themes . '/' . $name . '/theme.ini');
     }
 
+    /** Whether the directory (with its trailing slash) holds a `preview.png`. */
     public function themeHasPreview(string $directory): bool
     {
         return file_exists($directory . 'preview.png');
@@ -174,7 +185,7 @@ final class LegacyExtensions implements Extensions
      * Whether `$name` is the name of a directory in one of `$roots`, as the directory's own listing spells it: the name is compared with each entry
      * and never made into a path to ask about, so a case-insensitive file system does not answer for a spelling the directory does not have.
      *
-     * @param list<string> $roots
+     * @param list<string> $roots The folders whose entries are searched
      */
     private static function isDirectoryOf(string $name, array $roots): bool
     {

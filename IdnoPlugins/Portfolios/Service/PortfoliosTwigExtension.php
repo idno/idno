@@ -21,6 +21,13 @@ final class PortfoliosTwigExtension extends AbstractExtension
     /** The routes whose pages are the profile and the portfolio pages: the button of a profile is worked out for these only, so a list of members costs no query each. */
     private const BUTTON_ROUTES = ['idno_profile', 'plugin_portfolios_index', 'plugin_portfolios_view'];
 
+    /**
+     * Builds the extension from the services the functions read.
+     *
+     * @param Members $members tells who the viewer is
+     * @param Portfolios $portfolios the portfolios and what may be added to them
+     * @param RequestStack $requests gives the request being answered, to tell which page the viewer is on
+     */
     public function __construct(
         #[Autowire(lazy: true)] private readonly Members $members,
         #[Autowire(lazy: true)] private readonly Portfolios $portfolios,

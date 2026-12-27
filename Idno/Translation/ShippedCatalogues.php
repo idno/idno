@@ -13,6 +13,10 @@ use Idno\Exceptions\TechnicalException;
 final class ShippedCatalogues
 {
     /**
+     * The catalogue domains of the core and of each bundled plugin.
+     *
+     * @param string $projectDir The project's root directory
+     *
      * @return list<CatalogueDomain> the core first, then the plugins by name
      *
      * @throws TechnicalException when the project's .gitignore names no bundled plugin
@@ -45,7 +49,10 @@ final class ShippedCatalogues
      * `languages/checks/same-as-english.<locale>.txt` (words this language writes like English). One exact msgid to a line; empty lines and lines
      * that start with `#` are ignored.
      *
-     * @return list<string>
+     * @param string $projectDir The project's root directory
+     * @param string $locale     The locale, such as `fr_FR`, whose own list is read after the shared one
+     *
+     * @return list<string> The msgids that may be left as they are, in the order of the lines read; empty when no list exists
      */
     public static function sameAsEnglish(string $projectDir, string $locale): array
     {
@@ -68,7 +75,11 @@ final class ShippedCatalogues
      * must have a catalogue for every domain; the plugins' catalogues of a locale carry the review state of the core's. With `$complete` every
      * string must be translated (a language that is not finished is allowed to show English for a string added since).
      *
-     * @return list<string>
+     * @param string      $projectDir The project's root directory
+     * @param string|null $locale     The one locale to check, such as `fr_FR`; null checks every locale
+     * @param bool        $complete   Whether every string must be translated, not only the ones that are present
+     *
+     * @return list<string> One line for each problem found, naming the catalogue it is in; empty when all is well
      */
     public static function problems(string $projectDir, ?string $locale = null, bool $complete = false): array
     {

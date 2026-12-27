@@ -29,6 +29,7 @@ final class SessionUser implements UserInterface
     {
     }
 
+    /** Returns the member's record id, which is what identifies them to the security system. */
     public function getUserIdentifier(): string
     {
         return $this->id;
@@ -51,7 +52,9 @@ final class SessionUser implements UserInterface
     }
 
     /**
-     * @return list<string>
+     * The security roles of the member.
+     *
+     * @return list<string> `ROLE_USER`, and `ROLE_ADMIN` too for an administrator whose request did not come in on a stateless credential
      */
     public function getRoles(): array
     {

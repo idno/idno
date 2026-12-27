@@ -33,7 +33,7 @@ final class InstalledPlugins
      *
      * @param BootConfig|null $boot the boot configuration; null reads it from config.ini and the process's environment
      *
-     * @return list<InstalledPlugin>
+     * @return list<InstalledPlugin> The plugins found, from the checkout first, then external ones, then directly loaded ones; the first folder with a name wins
      */
     public static function discover(string $projectDir, ?BootConfig $boot = null): array
     {
@@ -70,7 +70,7 @@ final class InstalledPlugins
     /**
      * The checkout's console plugins: each folder of `ConsolePlugins/` named `[A-Za-z][A-Za-z0-9]*`.
      *
-     * @return list<InstalledPlugin>
+     * @return list<InstalledPlugin> One entry for each console plugin folder, with origin `console`
      */
     public static function consolePlugins(string $projectDir): array
     {
@@ -88,7 +88,7 @@ final class InstalledPlugins
     /**
      * The plugin folders under $parent, by name, sorted.
      *
-     * @return array<string, string>
+     * @return array<string, string> The real path of each plugin folder, keyed by plugin name
      */
     private static function folders(string $parent): array
     {
@@ -106,7 +106,7 @@ final class InstalledPlugins
     /**
      * The entries of $parent whose names a plugin may have, sorted.
      *
-     * @return list<string>
+     * @return list<string> The entry names that are valid plugin names; empty when the folder is missing or cannot be read
      */
     private static function names(string $parent): array
     {

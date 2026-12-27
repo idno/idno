@@ -31,6 +31,8 @@ namespace Idno\Mail;
 final class MailTransportDsn
 {
     /**
+     * Builds the mail transport DSN (`smtp://` or `smtps://`) from the site's SMTP settings.
+     *
      * @param array<string, mixed> $settings smtp_host, smtp_port, smtp_username, smtp_password, smtp_secure
      *
      * @throws InvalidMailSetting
@@ -64,6 +66,10 @@ final class MailTransportDsn
     }
 
     /**
+     * Reads the `smtp_host` setting.
+     *
+     * @param mixed $value The setting's value; an empty one means `localhost`.
+     *
      * @return array{string, ?string, bool} the host, the security its scheme asks for (`ssl`: both schemes mean TLS from the first byte), and whether one was given
      */
     private static function host(mixed $value): array
@@ -98,6 +104,15 @@ final class MailTransportDsn
         return [$host, $security, true];
     }
 
+    /**
+     * Reads the `smtp_port` setting.
+     *
+     * @param mixed $value The setting's value, an integer or digits as text.
+     *
+     * @return int|null The port from 1 to 65535, or null when none is set (0 and empty count as none).
+     *
+     * @throws InvalidMailSetting when the value is not a port number
+     */
     private static function port(mixed $value): ?int
     {
         if ($value === null || $value === '' || $value === false || $value === 0 || $value === '0') {

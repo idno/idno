@@ -19,8 +19,10 @@ namespace Idno\Storage;
 final class EntityQuery
 {
     /**
+     * Holds what to look for: the types, the criteria, the page (limit and offset), the collection and the read groups.
+     *
      * @param list<string> $types      class names; a leading '!' excludes, as in legacy getObjects()
-     * @param list<string> $readGroups
+     * @param list<string> $readGroups the access values to allow instead of the current user's; empty to use the current user's
      */
     public function __construct(
         public readonly array $types = [],

@@ -221,6 +221,9 @@ PATTERN;
         }
     }
 
+    /**
+     * Whether a node is inside a `pre` element, where white space is kept as it is.
+     */
     private static function inPre(\DOMNode $node): bool
     {
         for ($parent = $node->parentNode; $parent; $parent = $parent->parentNode) {

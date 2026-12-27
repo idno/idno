@@ -13,6 +13,9 @@
 
 namespace Idno\Entities {
 
+    /**
+     * Static helpers for stored files: temporary files, thumbnails, safety checks and lookup by id or address.
+     */
     class File
     {
 

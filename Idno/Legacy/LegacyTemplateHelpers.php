@@ -84,11 +84,17 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return false;
     }
 
+    /**
+     * The site's address followed by `$path`, as the site shows it to visitors.
+     */
     public function siteUrl(string $path = ''): string
     {
         return Idno::site()->config()->getDisplayURL() . $path;
     }
 
+    /**
+     * The address of a page: the scheme, user, host and port of the site's configured address, then the request URI. Never the request's own Host header.
+     */
     public function currentUrlFor(string $requestUri): string
     {
         $url = parse_url((string) Idno::site()->config()->url);
@@ -98,6 +104,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return \Idno\Common\Page::buildUrl($url);
     }
 
+    /**
+     * The parts of that address as `parse_url()` gives them, with the request URI as `path`.
+     */
     public function currentUrlPartsFor(string $requestUri): array
     {
         $url = parse_url((string) Idno::site()->config()->url);
@@ -107,16 +116,25 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return $url;
     }
 
+    /**
+     * The address of the host that serves the site's static files, followed by `$path`.
+     */
     public function staticUrl(string $path = ''): string
     {
         return Idno::site()->config()->getStaticURL() . $path;
     }
 
+    /**
+     * The site's title, as plain text.
+     */
     public function siteTitle(): string
     {
         return (string) Idno::site()->config()->getTitle();
     }
 
+    /**
+     * The icons the site offers for browsers and devices, by kind.
+     */
     public function siteIcons(): array
     {
         return Idno::site()->getSiteIcons();
@@ -139,6 +157,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return is_array($settings) ? ($settings[$name] ?? null) : null;
     }
 
+    /**
+     * The `map_tile_url` setting as stored, or null when it is not set or not text.
+     */
     public function mapTileSetting(): ?string
     {
         $settings = Idno::site()->config()->config;
@@ -147,16 +168,25 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return is_string($value) ? $value : null;
     }
 
+    /**
+     * Whether the signed-in member may publish on this site.
+     */
     public function canWrite(): bool
     {
         return (bool) Idno::site()->canWrite();
     }
 
+    /**
+     * Whether the site accepts new members.
+     */
     public function canAddUsers(): bool
     {
         return (bool) Idno::site()->config()->canAddUsers();
     }
 
+    /**
+     * Whether the administrator may make the site private.
+     */
     public function canMakeSitePrivate(): bool
     {
         return (bool) Idno::site()->config()->canMakeSitePrivate();
@@ -187,31 +217,49 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return $this->legacyTablesInMenu;
     }
 
+    /**
+     * The registered content types, as a list.
+     */
     public function contentTypes(): array
     {
         return array_values(ContentType::getRegistered() ?: []);
     }
 
+    /**
+     * The content type registered for an IndieWeb post type name (`note`, `article`, `photo`), or null when none is.
+     */
     public function contentTypeForPostType(string $type): ?object
     {
         return ContentType::getRegisteredForIndieWebPostType($type) ?: null;
     }
 
+    /**
+     * The signed-in member, or null for a visitor.
+     */
     public function currentUser(): ?object
     {
         return Idno::site()->session()->currentUser() ?: null;
     }
 
+    /**
+     * Whether the viewer is signed in.
+     */
     public function isLoggedIn(): bool
     {
         return (bool) Idno::site()->session()->isLoggedIn();
     }
 
+    /**
+     * Whether the viewer is signed in as an administrator.
+     */
     public function isAdmin(): bool
     {
         return (bool) Idno::site()->session()->isAdmin();
     }
 
+    /**
+     * What the page was asked for under the name (a query or form value), or `$default` when there is none or no page is being served.
+     */
     public function input(string $name, mixed $default = null): mixed
     {
         $page = Idno::site()->currentPage();
@@ -229,6 +277,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return $page ? (bool) $page->doesPathMatch($path) : false;
     }
 
+    /**
+     * Whether the page being served is the permalink of a post or a member. False when no page is being served.
+     */
     public function isPermalink(): bool
     {
         $page = Idno::site()->currentPage();
@@ -259,6 +310,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         );
     }
 
+    /**
+     * Whether the page being served is the permalink of this very entity. False when no page is being served.
+     */
     public function isPermalinkFor(mixed $entity): bool
     {
         $page = Idno::site()->currentPage();
@@ -266,6 +320,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return $page ? (bool) $page->isPermalinkFor($entity) : false;
     }
 
+    /**
+     * Whether a page is being served and it is not a permalink page.
+     */
     public function isStreamPage(): bool
     {
         $page = Idno::site()->currentPage();
@@ -292,6 +349,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return (bool) \Idno\Common\Page::isSSL();
     }
 
+    /**
+     * The icon of the page being served; empty when there is none.
+     */
     public function pageIcon(): string
     {
         $page = Idno::site()->currentPage();
@@ -299,6 +359,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return $page ? (string) $page->getIcon() : '';
     }
 
+    /**
+     * The `user` variable the site's own template object holds when `$template` is that object, else null.
+     */
     public function siteTemplateUser(object $template): ?object
     {
         $site = Idno::site()->template();
@@ -307,6 +370,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return is_object($user) ? $user : null;
     }
 
+    /**
+     * The scripts or styles the page asked for, for the kind of asset `$type`. Empty when there is no page or none were asked for.
+     */
     public function pageAssets(string $type): array
     {
         $page = Idno::site()->currentPage();
@@ -315,6 +381,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return is_array($assets) ? $assets : [];
     }
 
+    /**
+     * The member the page being served belongs to (a profile's member, a post's author), or null.
+     */
     public function pageOwner(): ?object
     {
         $page = Idno::site()->currentPage();
@@ -355,16 +424,25 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return Idno::site()->config()->getDisplayURL() . 'session/login/?fwd=' . Webservice::encodeValue($path);
     }
 
+    /**
+     * `$url` (the current page's address when empty) with the query value `$name` set to `$value`.
+     */
     public function urlWithVar(string $name, string $value, string $url = ''): string
     {
         return (string) Idno::site()->template()->getURLWithVar($name, $value, $url);
     }
 
+    /**
+     * `$url` without the query value `$name`.
+     */
     public function urlWithoutVar(string $url, string $name): string
     {
         return (string) Idno::site()->template()->getURLWithoutVar($url, $name);
     }
 
+    /**
+     * The current page's address without the query value `$name`.
+     */
     public function currentUrlWithoutVar(string $name): string
     {
         return (string) Idno::site()->template()->getCurrentURLWithoutVar($name);
@@ -425,11 +503,17 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return '';
     }
 
+    /**
+     * What a form that takes files states and checks: the server's limits in bytes and in words, the sentence that states them and the picture kinds it takes.
+     */
     public function uploadLimits(bool $several = false): array
     {
         return \Idno\Core\Upload::limitsForForm($several);
     }
 
+    /**
+     * The next number of the counter that makes the id of a form control unique on the page.
+     */
     public function nextInputId(): int
     {
         global $input_id;
@@ -438,6 +522,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return $input_id;
     }
 
+    /**
+     * The session's form token (the action and the time are ignored).
+     */
     public function securityToken(string $action, string $time): string
     {
         return (string) \Idno\Core\Bonita\Forms::token($action, $time);
@@ -461,6 +548,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return $options;
     }
 
+    /**
+     * The offset of a time zone from GMT as a number and as text, and, for a signed-in member, how far it is from the member's own time zone (null for a visitor).
+     */
     public function timezoneInfo(string $zone): array
     {
         $offset = \Idno\Core\Time::timezoneToGMTOffset($zone);
@@ -480,6 +570,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return (bool) Idno::site()->config()->emailIsBlocked($email);
     }
 
+    /**
+     * What the page shell needs, computed from the given variables; the site's template object is left as it was.
+     */
     public function shellVariables(array $vars): array
     {
         // A copy with no variables: the site's own template object is left as it was
@@ -501,6 +594,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return (string) $template->withVars($template->vars)->drawPagination($count, $perPage, $vars);
     }
 
+    /**
+     * The syndication services that can take a post of this content type, as a list.
+     */
     public function syndicationServices(string $contentType): array
     {
         return array_values(Idno::site()->syndication()->getServices($contentType));
@@ -523,16 +619,25 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return Idno::site()->events()->triggerEvent('syndication/selected/' . $service, $data, false);
     }
 
+    /**
+     * What a visitor may be told of an exception (`ExceptionMessage::forVisitor()`).
+     */
     public function visitorMessage(\Throwable $exception): string
     {
         return \Idno\Core\ExceptionMessage::forVisitor($exception);
     }
 
+    /**
+     * Whether the viewer has this syndication service enabled.
+     */
     public function syndicationHas(string $service): bool
     {
         return (bool) Idno::site()->syndication()->has($service);
     }
 
+    /**
+     * The accounts this syndication service has registered, as a list; empty for a service with none.
+     */
     public function syndicationAccounts(string $service): array
     {
         $accounts = Idno::site()->syndication()->getServiceAccounts($service);
@@ -540,11 +645,17 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return is_array($accounts) ? array_values($accounts) : [];
     }
 
+    /**
+     * The address as it is on the site's attachment host; unchanged when the site names none.
+     */
     public function attachmentUrl(string $url): string
     {
         return (string) Idno::site()->config()->sanitizeAttachmentURL($url);
     }
 
+    /**
+     * The kinds of thing the share form offers, after plugins have added or removed some; `$types` when no plugin answers.
+     */
     public function shareTypes(array $types): array
     {
         $result = Idno::site()->events()->triggerEvent('share/types', ['types' => $types], $types);
@@ -604,6 +715,9 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return (string) Idno::site()->template()->sanitize_html($html);
     }
 
+    /**
+     * The text with paragraph tags added where it has blank lines.
+     */
     public function autop(string $html): string
     {
         return (string) Idno::site()->template()->autop($html);
@@ -636,21 +750,33 @@ final class LegacyTemplateHelpers implements TemplateHelpers
         return (string) Idno::site()->template()->parseUsers($html, $inReplyTo);
     }
 
+    /**
+     * The address as it is shown to people: the site's own addresses lose their scheme, other addresses are kept.
+     */
     public function displayUrl(string $url): string
     {
         return (string) Idno::site()->template()->makeDisplayURL($url);
     }
 
+    /**
+     * The address with `http://` put in front when it has no scheme the site knows, so it can be used in a link.
+     */
     public function fixUrl(string $url): string
     {
         return (string) Idno::site()->template()->fixURL($url);
     }
 
+    /**
+     * The address to load a picture from: at present the address it was given.
+     */
     public function proxiedImage(string $url, ?int $max = null, ?string $transform = null): string
     {
         return (string) Idno::site()->template()->getProxiedImageUrl($url, $max, $transform);
     }
 
+    /**
+     * A plain-text excerpt of the text of at most `$words` words.
+     */
     public function sampleText(string $text, int $words = 32): string
     {
         return (string) Idno::site()->template()->sampleText($text, $words);

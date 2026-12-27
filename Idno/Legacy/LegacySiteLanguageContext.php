@@ -17,6 +17,11 @@ use Idno\Queue\SiteLanguageContext;
  */
 final class LegacySiteLanguageContext implements SiteLanguageContext
 {
+    /**
+     * Builds the context over the site's settings.
+     *
+     * @param SiteSettings $settings the site's settings, where the `language` is read and brought up to date
+     */
     public function __construct(private readonly SiteSettings $settings)
     {
     }

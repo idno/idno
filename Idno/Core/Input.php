@@ -11,6 +11,9 @@
 
 namespace Idno\Core {
 
+    /**
+     * Static helpers for reading a request's input values, kept for plugins that still call them.
+     */
     class Input extends \Idno\Common\Component
     {
 

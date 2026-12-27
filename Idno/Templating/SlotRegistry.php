@@ -73,13 +73,18 @@ final class SlotRegistry
     }
 
     /**
-     * @return list<string>
+     * The templates drawn before the template named $name, in the order they are drawn.
+     *
+     * @return list<string> The names of the templates; empty when none are registered
      */
     public function prepends(string $name): array
     {
         return $this->prepends[$name] ?? [];
     }
 
+    /**
+     * The template drawn instead of $name for the type, or null when none is registered (or the registered name is empty).
+     */
     public function replacement(string $name, string $type): ?string
     {
         $replacement = $this->replacements[$name][$type] ?? null;
@@ -88,13 +93,18 @@ final class SlotRegistry
     }
 
     /**
-     * @return list<string>
+     * The templates drawn after the template named $name for the type, in the order they are drawn.
+     *
+     * @return list<string> The names of the templates; empty when none are registered
      */
     public function extensions(string $name, string $type): array
     {
         return $this->extensions[$name][$type] ?? [];
     }
 
+    /**
+     * The markup added after the template named $name, or an empty string when none was added.
+     */
     public function content(string $name): string
     {
         return $this->content[$name] ?? '';
@@ -109,7 +119,7 @@ final class SlotRegistry
     }
 
     /**
-     * @return array<string, list<string>>
+     * @return array<string, list<string>> Every prepended template, by the name of the template it comes before
      */
     public function prependMap(): array
     {
@@ -117,7 +127,7 @@ final class SlotRegistry
     }
 
     /**
-     * @return array<string, array<string, string>>
+     * @return array<string, array<string, string>> Every replacement, by template name and type
      */
     public function replacementMap(): array
     {
@@ -125,7 +135,7 @@ final class SlotRegistry
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, string> The markup added after each template, by template name
      */
     public function contentMap(): array
     {

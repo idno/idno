@@ -10,7 +10,10 @@ namespace Idno\Storage\Criterion;
 final class In implements Criterion
 {
     /**
-     * @param list<string|int|float|bool|null> $values
+     * Holds the field and the values it may equal.
+     *
+     * @param string $field The name of the field to match
+     * @param list<string|int|float|bool|null> $values The values; a record matches when the field equals any one of them
      */
     public function __construct(
         public readonly string $field,

@@ -36,6 +36,13 @@ final class Backfill
     /** The posts were written */
     public const DONE = 'done';
 
+    /**
+     * @param Config $config The site configuration, which says whether the site is public
+     * @param EventQueue $queue The event queue backfill jobs go to when it is asynchronous
+     * @param SyncSettings $settings Says whether an administrator has turned syncing on
+     * @param EntitySync $sync Writes a post to the member's PDS and says whether a post may be written
+     * @param Failures $failures Records a failure to make the member's publication record
+     */
     public function __construct(
         private readonly Config $config,
         private readonly EventQueue $queue,
@@ -47,7 +54,12 @@ final class Backfill
     }
 
     /**
-     * @return array{outcome: string, count: int, exception: \Exception|null}
+     * Sends a member's existing published posts to their PDS: queues each one, or writes it at once when the queue is not asynchronous.
+     *
+     * @param User $user The member whose posts are sent
+     *
+     * @return array{outcome: string, count: int, exception: \Exception|null} One of this class's outcome constants, how many posts were queued or written,
+     *                                                                         and the exception when the publication record could not be made
      */
     public function run(User $user): array
     {
@@ -118,7 +130,13 @@ final class Backfill
     }
 
     /**
-     * @return array{outcome: string, count: int, exception: \Exception|null}
+     * Builds the answer of run().
+     *
+     * @param string $outcome One of this class's outcome constants
+     * @param int $count How many posts were queued or written
+     * @param \Exception|null $exception What went wrong, when the outcome is a failure
+     *
+     * @return array{outcome: string, count: int, exception: \Exception|null} The three values, named
      */
     private function result(string $outcome, int $count = 0, ?\Exception $exception = null): array
     {

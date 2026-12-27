@@ -52,10 +52,12 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class PortabilityController
 {
     /**
-     * @param \Closure(): PortabilityJobs  $jobs
-     * @param \Closure(): ArchiveExporter  $archives
-     * @param \Closure(): FeedExporter     $feeds
-     * @param \Closure(): LoggerInterface $logger
+     * Takes the services the export and import pages use; the four that are closures are built only when a request needs them.
+     *
+     * @param \Closure(): PortabilityJobs $jobs     Gives the service that runs and tracks the archive and import jobs.
+     * @param \Closure(): ArchiveExporter $archives Gives the service that writes the full archive.
+     * @param \Closure(): FeedExporter    $feeds    Gives the service that writes a member's feed exports.
+     * @param \Closure(): LoggerInterface $logger   Gives the site's logger.
      */
     public function __construct(
         private readonly PageRenderer $renderer,
@@ -319,6 +321,7 @@ final class PortabilityController
         return $this->renderer->redirect($page, $back);
     }
 
+    /** Adds an error message and redirects back to the page the form came from. */
     private function refused(PageContext $page, string $back, string $message): Response
     {
         $this->messages->addError($message);

@@ -79,9 +79,10 @@ final class FormToken
      * An object is left as it is. A shell that prints variables is a script any site can load (JSONP): the token must
      * never be among them.
      *
-     * @param array<mixed> $vars
+     * @param array<mixed> $vars the variables a page was about to print
+     * @param string $token the session's form token, in the form it is stored in
      *
-     * @return array<mixed>
+     * @return array<mixed> the variables with the token and the `csrf` key removed
      */
     public static function scrub(array $vars, string $token): array
     {
@@ -91,9 +92,12 @@ final class FormToken
     }
 
     /**
-     * @param array<mixed> $value
+     * Removes, at any depth, every entry whose string value holds the token; a list stays a list.
      *
-     * @return array<mixed>
+     * @param array<mixed> $value the array to clean
+     * @param string $token the token to look for; an empty one removes nothing
+     *
+     * @return array<mixed> the array without the entries that held the token
      */
     private static function withoutToken(array $value, string $token): array
     {

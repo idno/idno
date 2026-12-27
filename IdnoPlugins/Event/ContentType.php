@@ -16,6 +16,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The heading of the form: "New event" for a new one, "Edit event" for one that is stored.
+         *
+         * @return string the heading, translated
          */
         function formTitle(\Idno\Common\Entity $entity)
         {
@@ -28,6 +30,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The short line shown under this type in the new post picker.
+         *
+         * @return string the line, translated
          */
         function getDescription()
         {
@@ -36,6 +40,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The icon shown for this type in the new post picker (a Lucide icon name).
+         *
+         * @return string the icon name, `calendar`
          */
         function getIconName()
         {

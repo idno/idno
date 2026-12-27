@@ -23,6 +23,8 @@ namespace IdnoPlugins\Status {
 
         /**
          * The heading of the form: a question for a new status update, "Edit status update" for one that is stored.
+         *
+         * @return string The heading, in the site's language
          */
         function formTitle(\Idno\Common\Entity $entity)
         {
@@ -35,6 +37,8 @@ namespace IdnoPlugins\Status {
 
         /**
          * The form's variables: the post, plus the address replied to, the words and the tags taken from the request, so a link such as a reply or share button can start a filled-in form.
+         *
+         * @return array<string, mixed> The variables of the form's template, by name
          */
         function formVariables(\Idno\Common\Entity $entity, \Closure $input)
         {
@@ -48,6 +52,8 @@ namespace IdnoPlugins\Status {
 
         /**
          * The short line shown under this type in the new post picker.
+         *
+         * @return string The line, in the site's language
          */
         function getDescription()
         {
@@ -56,6 +62,8 @@ namespace IdnoPlugins\Status {
 
         /**
          * The icon shown for this type in the new post picker (a Lucide icon name).
+         *
+         * @return string The name of the icon
          */
         function getIconName()
         {

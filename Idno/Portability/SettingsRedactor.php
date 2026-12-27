@@ -68,9 +68,10 @@ final class SettingsRedactor
      * The tree with the value of every secret key replaced by $replacement, or the key removed when
      * $replacement is null. The rules are the ones in the description of the class. The tree passed in is not changed.
      *
-     * @param array<array-key, mixed> $settings
+     * @param array<array-key, mixed> $settings The settings tree, as nested arrays
+     * @param string|null $replacement The text put where a secret was; null removes the key instead
      *
-     * @return array<array-key, mixed>
+     * @return array<array-key, mixed> A copy of the tree with the secrets replaced or removed and addresses and objects reduced to what is safe to show
      */
     public static function redact(array $settings, ?string $replacement = self::MARKER): array
     {
@@ -111,9 +112,9 @@ final class SettingsRedactor
      * are, for taking out of text that was not made from the tree (what a plugin adds to a report). A value shorter than six characters is left out: it
      * cannot be told from the words around it.
      *
-     * @param array<array-key, mixed> $tree
+     * @param array<array-key, mixed> $tree The settings tree, as nested arrays
      *
-     * @return list<string>
+     * @return list<string> The secret strings found, each once
      */
     public static function secretValues(array $tree): array
     {
@@ -143,7 +144,7 @@ final class SettingsRedactor
     /**
      * The text with each of the values replaced by the marker, the longest first.
      *
-     * @param list<string> $values
+     * @param list<string> $values The secret values to take out, as `secretValues()` returns them
      */
     public static function withoutValues(string $text, array $values): string
     {

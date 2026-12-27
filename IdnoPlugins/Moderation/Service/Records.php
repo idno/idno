@@ -23,6 +23,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 #[Autoconfigure(public: true)]
 final class Records
 {
+    /**
+     * Takes the data store and the rules that say which administrator may handle which case.
+     */
     public function __construct(private readonly DataConcierge $db, private readonly Handling $handling)
     {
     }
@@ -43,10 +46,14 @@ final class Records
     }
 
     /**
+     * Finds moderation records of a class, whoever is signed in.
+     *
      * @template T of Record
-     * @param class-string<T> $class
-     * @param array<string, mixed> $search
-     * @return list<T>
+     * @param class-string<T> $class The record class to look for
+     * @param array<string, mixed> $search The fields the records must have, as for the entity finders; empty finds every one
+     * @param int $limit The most records to return
+     * @param int $offset How many matching records to skip first
+     * @return list<T> The records found; empty when there are none
      */
     public function find(string $class, array $search = [], int $limit = 1000, int $offset = 0): array
     {
@@ -67,6 +74,9 @@ final class Records
         return $found instanceof ModerationCase ? $found : null;
     }
 
+    /**
+     * The moderation record (of any class) with this record id, or null when the id is not an id or names something else.
+     */
     private function loadAny(string $id): ?Record
     {
         if (!Text::isId($id)) {
@@ -162,7 +172,7 @@ final class Records
     /**
      * The cases an administrator handles, sorted for the queue: open ones with urgent reasons first and then the oldest first; resolved ones newest first.
      *
-     * @return list<ModerationCase>
+     * @return list<ModerationCase> The cases with this status that the viewer may handle, in queue order
      */
     public function cases(string $status, User $viewer): array
     {
@@ -198,7 +208,7 @@ final class Records
     /**
      * Every case about a member (a record id), newest first
      *
-     * @return list<ModerationCase>
+     * @return list<ModerationCase> The cases about the member, newest first; empty for an empty id
      */
     public function casesAbout(string $subjectId): array
     {
@@ -212,6 +222,8 @@ final class Records
     }
 
     /**
+     * The reports filed on a case.
+     *
      * @return list<Report> the reports on a case, oldest first
      */
     public function reportsOf(ModerationCase $case): array
@@ -251,7 +263,7 @@ final class Records
     /**
      * How a member has used reporting: how many reports they have filed, and how many of those were dismissed
      *
-     * @return array{filed: int, dismissed: int}
+     * @return array{filed: int, dismissed: int} The reports the member filed, and how many of their cases were dismissed; reports on cases the viewer may not handle are left out
      */
     public function reporterRecord(string $reporterId, ?User $viewer = null): array
     {
@@ -276,7 +288,7 @@ final class Records
      * One page of the banned members, most recently banned first within the page. The store finds them (a query on the ban), so a site with many members
      * loads none of the others.
      *
-     * @return list<User>
+     * @return list<User> The banned members of the page, most recently banned first
      */
     public function bannedMembers(int $limit = 50, int $offset = 0): array
     {
@@ -317,7 +329,10 @@ final class Records
     }
 
     /**
-     * @param array<string, mixed> $search
+     * The entries of the moderation log.
+     *
+     * @param array<string, mixed> $search The fields the entries must have; empty finds every entry
+     * @param int $limit The most entries to return
      * @return list<LogEntry> newest first
      */
     public function logEntries(array $search = [], int $limit = 200): array

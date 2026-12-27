@@ -16,11 +16,17 @@ use Monolog\LogRecord;
  */
 final class VerbatimLogFormatter implements FormatterInterface
 {
+    /**
+     * The record's message, unchanged.
+     */
     public function format(LogRecord $record): string
     {
         return $record->message;
     }
 
+    /**
+     * The messages of the records, joined one after another with nothing added between them.
+     */
     public function formatBatch(array $records): string
     {
         $output = '';

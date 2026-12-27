@@ -61,7 +61,7 @@ final class ConnectionParameters
      *                                nor absolute (a leading `/` or a Windows drive) is a path under it;
      *                                with null a relative path is left as it is
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The Doctrine DBAL connection parameters (`driver` and the driver's own keys)
      *
      * @throws \LogicException when an SQLite `dbname` (other than `:memory:` and empty) is not a file name
      *                          ending in `.sqlite` (isSqliteFileName()), or when the configured database is not an SQL database (a site configured for
@@ -135,7 +135,7 @@ final class ConnectionParameters
      * fromLegacyConfig()), `sqlite:////var/lib/idno.sqlite` is `/var/lib/idno.sqlite` and
      * `sqlite:///:memory:` is `:memory:`.
      *
-     * @return array{database: ?string, dbname: string, dbuser: ?string, dbpass: ?string, dbhost: ?string, dbport: ?int}
+     * @return array{database: ?string, dbname: string, dbuser: ?string, dbpass: ?string, dbhost: ?string, dbport: ?int} The legacy settings the URL sets, each null when the URL does not carry it
      */
     public static function fromUrl(string $url): array
     {
@@ -178,7 +178,7 @@ final class ConnectionParameters
      *  - otherwise 'mysql': componentFactory() fell back to the old MySQL backend for a name it could
      *    not load, so such a site has always run on MySQL.
      *
-     * @param array<string, mixed> $config
+     * @param array<string, mixed> $config The boot configuration; its `database` value is what is classified.
      */
     public static function driverFamily(array $config): string
     {
@@ -202,7 +202,7 @@ final class ConnectionParameters
      * Only the names of the legacy classes are used (class_exists(), is_subclass_of()); nothing of
      * the legacy application is called.
      *
-     * @param array<string, mixed> $config
+     * @param array<string, mixed> $config The boot configuration; its `database` value names the backend.
      */
     public static function backendClass(array $config): ?string
     {
@@ -231,7 +231,7 @@ final class ConnectionParameters
     /**
      * The `database` setting as LegacyServiceFactory::db() reads it.
      *
-     * @param array<string, mixed> $config
+     * @param array<string, mixed> $config The configuration whose `database` value is read.
      */
     private static function name(array $config): string
     {
@@ -246,6 +246,7 @@ final class ConnectionParameters
         return str_starts_with($path, '/') || preg_match('#^[A-Za-z]:#', $path) === 1;
     }
 
+    /** Returns a number or text as text, and null for any other kind of value. */
     private static function text(mixed $value): ?string
     {
         return is_scalar($value) ? (string) $value : null;

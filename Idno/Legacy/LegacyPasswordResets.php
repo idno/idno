@@ -15,6 +15,7 @@ use Idno\Http\Controller\Account\PasswordResets;
  */
 final class LegacyPasswordResets implements PasswordResets
 {
+    /** Whether the request's visitor is signed in. */
     public function isSignedIn(): bool
     {
         return (bool) Idno::site()->session()->isLoggedIn();
@@ -71,11 +72,13 @@ final class LegacyPasswordResets implements PasswordResets
         return $user->passwordRecoveryCodeMatches($code) ? $user : null;
     }
 
+    /** Returns the record id of the account. */
     public function accountId(User $account): string
     {
         return (string) $account->getID();
     }
 
+    /** Whether the password meets the site's rules for a new password. */
     public function passwordIsStrong(#[\SensitiveParameter] string $password): bool
     {
         return (bool) User::checkNewPasswordStrength($password);
@@ -91,6 +94,7 @@ final class LegacyPasswordResets implements PasswordResets
         $account->save(true);
     }
 
+    /** Whether the site can send email. */
     public function mailIsConfigured(): bool
     {
         return (bool) Email::isConfigured();

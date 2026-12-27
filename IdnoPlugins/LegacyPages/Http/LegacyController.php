@@ -21,6 +21,9 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 #[AsController]
 final class LegacyController
 {
+    /**
+     * Keeps the legacy route table, the site's configuration and the request stack.
+     */
     public function __construct(
         private readonly PageHandler $routes,
         private readonly Config $config,

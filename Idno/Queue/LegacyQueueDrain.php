@@ -42,6 +42,7 @@ final class LegacyQueueDrain
 
     private const PAGE = 200;
 
+    /** Takes the database connection (for the claim), the record store, the message bus, the logger and, when there is one, the reader that reloads entities. */
     public function __construct(
         private readonly Connection $connection,
         private readonly RecordStore $store,
@@ -58,7 +59,7 @@ final class LegacyQueueDrain
      * @param (\Closure(): bool)|null $shouldStop asked before each record: true ends the drain there (the
      *                                            records not yet reached stay pending; a record is never half moved)
      *
-     * @return array{moved: int, left: int}
+     * @return array{moved: int, left: int} How many records were moved, and how many were left where they were because they could not be moved
      */
     public function drain(?\Closure $shouldStop = null): array
     {
@@ -105,7 +106,7 @@ final class LegacyQueueDrain
      * The ids of the pending records, oldest queued first (then by id). Only the id and the time are
      * kept, a page at a time, so the list is small however large the data of the events.
      *
-     * @return list<string>
+     * @return list<string> The record ids of the pending events in the order they are moved
      */
     private function pendingIds(): array
     {
@@ -128,7 +129,9 @@ final class LegacyQueueDrain
     }
 
     /**
-     * @param array<string, mixed> $record
+     * Whether the record is an event of the previous queue that has not been completed.
+     *
+     * @param array<string, mixed> $record The stored document of the record
      */
     private function isPending(array $record): bool
     {
@@ -136,7 +139,9 @@ final class LegacyQueueDrain
     }
 
     /**
-     * @param array<string, mixed> $record
+     * Moves one pending record to the queue of messages: the record is claimed by deleting its row, and the event is dispatched in the same transaction.
+     *
+     * @param array<string, mixed> $record The stored document of the pending record
      *
      * @return bool|null true: moved; false: left (reported); null: another worker moved it
      */
@@ -196,9 +201,9 @@ final class LegacyQueueDrain
     /**
      * The data and the member of an event with their references as record ids.
      *
-     * @param array<mixed> $data
+     * @param array<mixed> $data The event's data as the previous queue stored it
      *
-     * @return array{0: array<mixed>, 1: ?string}
+     * @return array{0: array<mixed>, 1: ?string} The data with its references as record ids, and the id of the member the event runs as (null for nobody)
      */
     private function converted(string $event, array $data, ?string $runAs): array
     {
@@ -266,7 +271,7 @@ final class LegacyQueueDrain
      * The data of an event as the previous queue stored it (`serialize($eventData)`), null when it
      * does not unserialise to an array.
      *
-     * @return array<mixed>|null
+     * @return array<mixed>|null The event's data; null when it is empty, cannot be read, or holds an object of a class that no longer exists
      */
     private static function unserialiseData(mixed $text): ?array
     {
@@ -319,6 +324,7 @@ final class LegacyQueueDrain
         return false;
     }
 
+    /** The value with control characters replaced by spaces, cut to 200 characters, for a log line. */
     private static function printable(string $value): string
     {
         return substr(preg_replace('/[\x00-\x1f\x7f]+/', ' ', $value) ?? '', 0, 200);

@@ -16,6 +16,9 @@
 
 namespace Idno\Core {
 
+    /**
+     * The registry of services a post can be copied to, and of the member accounts connected to them; it queues one event per chosen service when a post is published.
+     */
     class Syndication extends \Idno\Common\Component
     {
 

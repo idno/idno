@@ -12,6 +12,9 @@
 
 namespace Idno\Common {
 
+    /**
+     * The contract of a stored record of the site: JSON output, array-style access to its fields and an RSS item.
+     */
     interface EntityInterface extends \JsonSerializable, \ArrayAccess, RSSSerialisable
     {
 

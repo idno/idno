@@ -29,6 +29,8 @@ use Idno\Config\BootConfig;
 final class BootConfigConnectionFactory
 {
     /**
+     * Takes the connection factory DoctrineBundle would have used, the boot configuration, the server variables and the project's root folder.
+     *
      * @param array<string, mixed> $server the RDS_* environment variables (null when unset), for `beanstalk-mysql`
      */
     public function __construct(
@@ -41,8 +43,10 @@ final class BootConfigConnectionFactory
     }
 
     /**
+     * Builds the connection from the boot configuration: its parameters replace those of DoctrineBundle that identify the database. Nothing connects yet.
+     *
      * @param array<string, mixed>  $params       the parameters DoctrineBundle compiled from config/packages/doctrine.php
-     * @param array<string, string> $mappingTypes
+     * @param array<string, string> $mappingTypes The database types to register for column types, passed on to the bundle's factory unchanged
      *
      * @throws \LogicException when the site's database is not an SQL database (a site configured for MongoDB, or a loadable plugin backend class: ConnectionParameters::driverFamily())
      */

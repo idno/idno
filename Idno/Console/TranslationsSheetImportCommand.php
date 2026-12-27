@@ -32,6 +32,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 #[AsCommand('idno:translations:sheet-import', 'Takes the corrections of a returned review sheet into a language\'s translations')]
 final class TranslationsSheetImportCommand extends Command
 {
+    /**
+     * @param string $projectDir The project's root directory, where the shipped translation catalogues are
+     */
     public function __construct(
         #[Autowire('%kernel.project_dir%')]
         private readonly string $projectDir,
@@ -40,6 +43,9 @@ final class TranslationsSheetImportCommand extends Command
         parent::__construct();
     }
 
+    /**
+     * Declares the `locale` and `file` arguments.
+     */
     protected function configure(): void
     {
         $this
@@ -47,6 +53,12 @@ final class TranslationsSheetImportCommand extends Command
             ->addArgument('file', InputArgument::REQUIRED, 'The sheet that came back (CSV)');
     }
 
+    /**
+     * Reads the returned review sheet and takes its corrections into the language's catalogues.
+     *
+     * @return int Command::SUCCESS when every correction was taken, Command::FAILURE when the locale or file is not usable, a catalogue cannot be written,
+     *             or any correction was refused
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $locale = $input->getArgument('locale');

@@ -19,6 +19,9 @@ final class VideoSettings
 
     public const BLOCKED_HOSTS = 'video_blocked_hosts';
 
+    /**
+     * Keeps the site settings the two values are read from and saved to.
+     */
     public function __construct(private readonly SiteSettings $settings)
     {
     }
@@ -66,7 +69,12 @@ final class VideoSettings
         return $this->settings->isOverridden(self::OPEN_SERVICES) || $this->settings->isOverridden(self::BLOCKED_HOSTS);
     }
 
-    /** @param list<string> $hosts */
+    /**
+     * Stores whether open services are allowed and the blocked hosts, and saves the site settings.
+     *
+     * @param bool         $openServices Whether videos on open services may be posted and played
+     * @param list<string> $hosts        The host names to block, as blockedHosts() gives them back
+     */
     public function save(bool $openServices, array $hosts): void
     {
         $this->settings->set(self::OPEN_SERVICES, $openServices);

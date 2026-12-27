@@ -10,6 +10,12 @@ namespace Idno\Http\Controller\Profile;
  */
 final class ProfileKindLink
 {
+    /**
+     * @param string $url Where the link leads
+     * @param string $label What the link is called
+     * @param string $icon The name of the link's icon; empty for the default
+     * @param bool $active Whether this is the page being shown
+     */
     public function __construct(
         public readonly string $url,
         public readonly string $label,

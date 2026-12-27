@@ -73,6 +73,8 @@ final class JsonRecordStore implements RecordStore
     private const FIELD_COLUMNS = ['uuid' => 'uuid', '_id' => 'id', 'entity_subtype' => 'type', 'owner' => 'owner', 'publish_status' => 'publish_status', 'created' => 'created'];
 
     /**
+     * Takes the database connection and dialect, the defaults for new records, the type map, the schema catalog, the search text normaliser and the search settings.
+     *
      * @param \Closure(string): string $uncurlQuotes   the quote normaliser applied to the search text (QuoteNormaliser::normalise())
      * @param bool|\Closure(): bool     $booleanSearch  the site's `boolean_search` setting, or a closure that
      *                                                   reads it: called each time a search condition is built
@@ -94,6 +96,13 @@ final class JsonRecordStore implements RecordStore
     {
     }
 
+    /**
+     * Inserts or replaces the record by its `_id`, filling in a missing `_id`, `siteid`, `uuid` and `owner`. Returns the `_id`, or false when the database refuses the data.
+     *
+     * @param string $collection The collection to store it in
+     * @param array<string, mixed> $record The record to store
+     * @return string|false The record's `_id`; false when the collection is unknown, the record cannot be encoded as JSON, is nested too deeply, or the database refuses it
+     */
     public function save(string $collection, array $record): string|false
     {
         $table = $this->table($collection);
@@ -160,21 +169,25 @@ final class JsonRecordStore implements RecordStore
         return $values['id'];
     }
 
+    /** The record with this `_id` in the collection, or null when there is none. */
     public function findById(string $collection, string $id): ?array
     {
         return $this->findFirst($collection, ' where ' . $this->dialect->quoteIdentifier('id') . ' = ?', [$id]);
     }
 
+    /** The record with this `uuid` in the collection, or null when there is none. */
     public function findByUuid(string $collection, string $uuid): ?array
     {
         return $this->findFirst($collection, ' where ' . $this->dialect->quoteIdentifier('uuid') . ' = ?', [$uuid]);
     }
 
+    /** The record with the newest `created` in the collection, or null when it is empty. */
     public function findLatest(string $collection): ?array
     {
         return $this->findFirst($collection, $this->order() . ' ' . $this->dialect->limit(1, 0), []);
     }
 
+    /** The records matching the criteria, newest first, `$limit` of them from `$offset`. Empty when nothing matches or the query cannot match. */
     public function find(string $collection, Criteria $criteria, int $limit, int $offset): array
     {
         if ($limit <= 0 || $offset < 0) {
@@ -208,6 +221,7 @@ final class JsonRecordStore implements RecordStore
         return $records;
     }
 
+    /** The number of records matching the criteria, without paging. */
     public function count(string $collection, Criteria $criteria): int
     {
         $table = $this->table($collection);
@@ -227,11 +241,13 @@ final class JsonRecordStore implements RecordStore
         }
     }
 
+    /** Deletes the record with this `_id`. True also for an id that is not there; false when the database refuses it. */
     public function delete(string $collection, string $id): bool
     {
         return $this->write($collection, ' where ' . $this->dialect->quoteIdentifier('id') . ' = ?', [$id]);
     }
 
+    /** Deletes the record and says whether this call removed it, so that one of several callers at once is told true. */
     public function claim(string $collection, string $id): bool
     {
         $table = $this->table($collection);
@@ -250,6 +266,7 @@ final class JsonRecordStore implements RecordStore
         }
     }
 
+    /** Deletes every record of the collection. False when the database refuses it. */
     public function deleteAll(string $collection): bool
     {
         return $this->write($collection, '', []);
@@ -304,7 +321,7 @@ final class JsonRecordStore implements RecordStore
      * `delete from <table>` with the condition: true, or false when the collection does not exist
      * or the database refuses the statement.
      *
-     * @param list<string> $params
+     * @param list<string> $params The values for the `?` placeholders of `$where`
      */
     private function write(string $collection, string $where, array $params): bool
     {
@@ -328,9 +345,9 @@ final class JsonRecordStore implements RecordStore
     /**
      * The document of the first row of `select data from <table><clauses>`, or null.
      *
-     * @param list<string> $params
+     * @param list<string> $params The values for the `?` placeholders of `$clauses`
      *
-     * @return array<string, mixed>|null
+     * @return array<string, mixed>|null The decoded document; null when the collection is unknown, there is no row, or the row's data is not a JSON object
      */
     private function findFirst(string $collection, string $clauses, array $params): ?array
     {
@@ -344,7 +361,9 @@ final class JsonRecordStore implements RecordStore
     }
 
     /**
-     * @return array<string, mixed>|null
+     * Decodes the stored JSON document of a row.
+     *
+     * @return array<string, mixed>|null The record; null when the data is not text or does not decode to an array
      */
     private static function decode(mixed $data): ?array
     {
@@ -369,7 +388,7 @@ final class JsonRecordStore implements RecordStore
      * the query matches nothing whatever the records (a Search below the top level, a `created`
      * operand that is not a datetime).
      *
-     * @return array{where: string, params: list<?string>, parsedSearchTerm: bool}|null
+     * @return array{where: string, params: list<?string>, parsedSearchTerm: bool}|null The where clause (empty for no criteria), its parameters, and whether a search term was parsed; null when nothing can match
      */
     private function compile(string $table, Criteria $criteria): ?array
     {
@@ -379,6 +398,7 @@ final class JsonRecordStore implements RecordStore
             /** @var list<?string> */
             public array $params = [];
 
+            /** Takes the name of the table the query is built for. */
             public function __construct(public readonly string $table)
             {
             }
@@ -404,7 +424,7 @@ final class JsonRecordStore implements RecordStore
      * The SQL condition for one criterion (appending its parameters to the context), or null when
      * the query matches nothing.
      *
-     * @param object{table: string, parsedSearchTerm: bool, params: list<?string>} $context
+     * @param object{table: string, parsedSearchTerm: bool, params: list<?string>} $context The query being built: the table, and the parameters collected so far
      */
     private function condition(Criterion $criterion, object $context, bool $topLevel): ?string
     {
@@ -479,7 +499,7 @@ final class JsonRecordStore implements RecordStore
      * for every record whose field is absent or a scalar.
      *
      * @param list<?string>                                                       $values not empty for `in`
-     * @param object{table: string, parsedSearchTerm: bool, params: list<?string>} $context
+     * @param object{table: string, parsedSearchTerm: bool, params: list<?string>} $context The query being built: the parameters of this condition are added to it
      */
     private function indexedCondition(string $field, string $operator, array $values, object $context): string
     {
@@ -496,8 +516,8 @@ final class JsonRecordStore implements RecordStore
     /**
      * The condition on a column of the table, or null when an operand of `created` is not a datetime.
      *
-     * @param list<?string>                                         $values
-     * @param object{table: string, parsedSearchTerm: bool, params: list<?string>} $context
+     * @param list<?string>                                         $values The operands, as text; null stands for SQL NULL
+     * @param object{table: string, parsedSearchTerm: bool, params: list<?string>} $context The query being built: the parameters of this condition are added to it
      */
     private function columnCondition(string $field, string $operator, array $values, object $context): ?string
     {
@@ -548,8 +568,8 @@ final class JsonRecordStore implements RecordStore
      * database (MySQL and MariaDB compare an integer column with a fractional operand inexactly):
      * it equals no timestamp, differs from every one, `< 10.5` is `<= 10` and `> 10.5` is `> 10`.
      *
-     * @param list<?string>                                                       $values
-     * @param object{table: string, parsedSearchTerm: bool, params: list<?string>} $context
+     * @param list<?string>                                                       $values The operands, as datetimes in text; null stands for SQL NULL
+     * @param object{table: string, parsedSearchTerm: bool, params: list<?string>} $context The query being built: the parameters of this condition are added to it
      */
     private function createdCondition(string $operator, array $values, object $context): ?string
     {
@@ -596,7 +616,7 @@ final class JsonRecordStore implements RecordStore
     /**
      * `?`, or a parenthesised list of them for in and not in.
      *
-     * @param list<?string> $values
+     * @param list<?string> $values The operands whose number of placeholders is wanted
      */
     private static function placeholders(string $operator, array $values): string
     {

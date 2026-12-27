@@ -20,9 +20,9 @@ final class PoFile
     private const MAX_FORM = 5;
 
     /**
-     * @param array<string, string> $headers
-     * @param list<PoEntry> $entries
-     * @param list<string> $headerComments
+     * @param array<string, string> $headers        The header fields by name, such as `Language`
+     * @param list<PoEntry>         $entries        The catalogue's entries, in file order
+     * @param list<string>          $headerComments The comment lines above the header, without their `# `
      */
     public function __construct(
         public readonly array $headers,
@@ -137,7 +137,9 @@ final class PoFile
     }
 
     /**
-     * @return array{context: ?string, id: ?string, plural: ?string, strings: array<int, string>, flags: list<string>, references: list<string>, extracted: list<string>, translator: list<string>, hasString: bool, bad: bool}
+     * An entry with nothing read into it yet.
+     *
+     * @return array{context: ?string, id: ?string, plural: ?string, strings: array<int, string>, flags: list<string>, references: list<string>, extracted: list<string>, translator: list<string>, hasString: bool, bad: bool} The working state of the entry being read, with each field empty
      */
     private static function blank(): array
     {
@@ -145,8 +147,12 @@ final class PoFile
     }
 
     /**
-     * @param array<string, mixed> $entry
-     * @param array{string, int} $field
+     * Adds a piece of a quoted line to the field of the entry being read, or starts that field with it.
+     *
+     * @param array<string, mixed> $entry And what it has read so far (see blank()); changed in place
+     * @param array{string, int}   $field The field the piece belongs to: its keyword (`msgctxt`, `msgid`, `msgid_plural` or `msgstr`) and the form number of a `msgstr`
+     * @param string               $piece The decoded text of the line
+     * @param bool                 $start True when the line begins the field and replaces what it had; false when it continues it
      */
     private static function append(array &$entry, array $field, string $piece, bool $start = false): void
     {
@@ -282,7 +288,10 @@ final class PoFile
     }
 
     /**
-     * @return array<string, string>
+     * The fields of the header entry's text, one `Name: value` per line.
+     *
+     * @param  string $text The header's `msgstr`
+     * @return array<string, string> The values by field name; the first of a repeated name wins
      */
     private static function headers(string $text): array
     {

@@ -12,6 +12,9 @@ use Idno\Entities\User;
  */
 final class Authorisations
 {
+    /**
+     * Keeps the service that stores the tokens.
+     */
     public function __construct(private readonly Tokens $tokens)
     {
     }
@@ -19,7 +22,7 @@ final class Authorisations
     /**
      * What the member has authorised, by token. A token is a credential: only the page that lists it for the member may print it.
      *
-     * @return array<int|string, mixed>
+     * @return array<int|string, mixed> The member's tokens, each with its app, return address, scope and time; empty when they have authorised none
      */
     public function tokensOf(User $member): array
     {

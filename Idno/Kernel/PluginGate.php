@@ -14,6 +14,8 @@ namespace Idno\Kernel;
 interface PluginGate
 {
     /**
+     * Whether a plugin is on.
+     *
      * @param string $plugin the plugin's name, as its folder and namespace have it (`IdnoPlugins\<name>\`)
      */
     public function isEnabled(string $plugin): bool;

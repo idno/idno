@@ -48,7 +48,12 @@ interface Subscriptions
      */
     public function savePending(User $subscriber, \stdClass $pending): void;
 
-    /** @param array<string, mixed> $data */
+    /**
+     * Triggers a site event, ignoring what the listeners return.
+     *
+     * @param string               $event The name of the event
+     * @param array<string, mixed> $data  The values the listeners of the event are given
+     */
     public function trigger(string $event, array $data): void;
 
     /** The most a delivery may hold, in bytes: the limit of what the site downloads (`webservice_max_download`). */

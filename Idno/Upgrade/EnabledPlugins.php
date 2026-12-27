@@ -28,6 +28,10 @@ use Idno\Storage\SettingsRecordStore;
  */
 final class EnabledPlugins
 {
+    /**
+     * @param BootConfig $config the boot configuration, which can pin, require, forbid or always run plugins
+     * @param Connection $connection the site's database connection, which the stored settings are read through
+     */
     public function __construct(
         private readonly BootConfig $config,
         private readonly Connection $connection,
@@ -36,7 +40,9 @@ final class EnabledPlugins
     }
 
     /**
-     * @return list<string>
+     * The names of the plugins the site runs, from the stored list and the boot configuration, in the order they load.
+     *
+     * @return list<string> the plugin directory names, each once
      *
      * @throws \Doctrine\DBAL\Exception when the settings cannot be read for any reason but their
      *                                    table not being there
@@ -61,7 +67,7 @@ final class EnabledPlugins
      * The stored `plugins` setting (decoded), by name; [] when the table
      * is not there.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> the decoded stored settings that were read, by setting name (an empty array when the table is missing)
      */
     private function stored(): array
     {
@@ -78,7 +84,9 @@ final class EnabledPlugins
     }
 
     /**
-     * @return array<int|string, mixed>
+     * A value that is an array, or an empty array when it is not.
+     *
+     * @return array<int|string, mixed> the value itself when it is an array
      */
     private static function array(mixed $value): array
     {
@@ -86,7 +94,9 @@ final class EnabledPlugins
     }
 
     /**
-     * @return list<string>
+     * A list of plugin names from a configured value: names that are not plugin directory names are left out and renamed plugins are given their current names.
+     *
+     * @return list<string> the valid names, or an empty list when the value is not an array
      */
     private static function list(mixed $value): array
     {

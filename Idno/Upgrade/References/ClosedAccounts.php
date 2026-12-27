@@ -34,7 +34,9 @@ final class ClosedAccounts
     /**
      * The claims of a stored `closed_accounts` list (anything that is not text is no claim).
      *
-     * @return list<array{collection: string, record: string, field: string, value: string, id: ?string}>
+     * @param mixed $stored The stored value of the setting; anything but a list is read as empty
+     *
+     * @return list<array{collection: string, record: string, field: string, value: string, id: ?string}> One claim for each non-empty text in the list, with no record id yet
      */
     public static function named(mixed $stored): array
     {
@@ -51,7 +53,9 @@ final class ClosedAccounts
     /**
      * The claims of the marks and of the closed members of `idno_entities`, in the order of their public ids.
      *
-     * @return list<array{collection: string, record: string, field: string, value: string, id: ?string}>
+     * @param Connection $db The database of the 1.x copy
+     *
+     * @return list<array{collection: string, record: string, field: string, value: string, id: ?string}> The claims from the marks first, then those from the members
      */
     public static function fromDatabase(Connection $db): array
     {
@@ -78,7 +82,9 @@ final class ClosedAccounts
     /**
      * The same, from a RecordStore (the MongoDB import's database).
      *
-     * @return list<array{collection: string, record: string, field: string, value: string, id: ?string}>
+     * @param RecordStore $store The store to read the marks and members from
+     *
+     * @return list<array{collection: string, record: string, field: string, value: string, id: ?string}> The claims from the marks first, then those from the members
      */
     public static function fromStore(RecordStore $store): array
     {
@@ -99,10 +105,10 @@ final class ClosedAccounts
      *
      * @param list<string>                                                                                                          $accounts the stored `closed_accounts`
      * @param list<string>                                                                                                          $ids      the stored `closed_account_ids`
-     * @param list<array{collection: string, record: string, field: string, value: string, id: ?string}>                            $claims
+     * @param list<array{collection: string, record: string, field: string, value: string, id: ?string}>                            $claims   The claims to add, from named(), fromDatabase() or fromStore()
      * @param \Closure(string): ?string                                                                                             $idOf     the record id of the member a public id names, or null
      *
-     * @return array{accounts: list<string>, ids: list<string>, unresolved: list<array{collection: string, record: string, field: string, value: string, id: ?string}>}
+     * @return array{accounts: list<string>, ids: list<string>, unresolved: list<array{collection: string, record: string, field: string, value: string, id: ?string}>} The two sets with the claims added, and the claims that name no member
      */
     public static function merge(array $accounts, array $ids, array $claims, \Closure $idOf): array
     {
@@ -125,7 +131,12 @@ final class ClosedAccounts
     }
 
     /**
-     * @return list<array{collection: string, record: string, field: string, value: string, id: ?string}>
+     * The claim of a `ClosedAccount` mark: the public id of the account it names.
+     *
+     * @param string $recordId The record id of the mark
+     * @param mixed  $document The mark's stored document; anything but an array gives no claim
+     *
+     * @return list<array{collection: string, record: string, field: string, value: string, id: ?string}> One claim, or none when the mark names no account
      */
     private static function markClaims(string $recordId, mixed $document): array
     {
@@ -135,7 +146,13 @@ final class ClosedAccounts
     }
 
     /**
-     * @return list<array{collection: string, record: string, field: string, value: string, id: ?string}>
+     * The claim of a member whose own `account_closed` is set: the member's public id, with the member's record id already known.
+     *
+     * @param string $recordId The record id of the member
+     * @param string $uuid     The member's public id
+     * @param mixed  $document The member's stored document; anything but an array gives no claim
+     *
+     * @return list<array{collection: string, record: string, field: string, value: string, id: ?string}> One claim, or none when the member is not closed or has no id
      */
     private static function memberClaims(string $recordId, string $uuid, mixed $document): array
     {
@@ -147,7 +164,12 @@ final class ClosedAccounts
     }
 
     /**
-     * @return \Generator<int, array<string, mixed>>
+     * Reads every record of a class from the store, a page at a time.
+     *
+     * @param RecordStore $store The store to read
+     * @param string      $class The entity class, as stored in `entity_subtype`
+     *
+     * @return \Generator<int, array<string, mixed>> The records, one at a time
      */
     private static function records(RecordStore $store, string $class): \Generator
     {
@@ -162,7 +184,9 @@ final class ClosedAccounts
     }
 
     /**
-     * @param array<string, mixed> $record
+     * The record's `_id` as text, or '' when it has none.
+     *
+     * @param array<string, mixed> $record A stored record
      */
     private static function idOf(array $record): string
     {

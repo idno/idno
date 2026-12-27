@@ -45,6 +45,9 @@ final class LegacyRecordResolver implements RecordResolver
 
     private readonly PublicIds $publicIds;
 
+    /**
+     * Takes the site's addresses, its route lookup, the record store and the kernel, and builds the lookup of public ids over the store.
+     */
     public function __construct(
         private readonly LegacyIdentityAddresses $addresses,
         private readonly LegacyRouteLookup $routes,
@@ -178,7 +181,7 @@ final class LegacyRecordResolver implements RecordResolver
     /**
      * The id of the first record, of any type, that matches and the asker may read.
      *
-     * @param array<string, string> $search
+     * @param array<string, string> $search The fields and values a record must have, by field name
      */
     private function readable(array $search): ?string
     {
@@ -191,15 +194,20 @@ final class LegacyRecordResolver implements RecordResolver
         return null;
     }
 
+    /**
+     * Wraps a record id as a resolved entity record, or gives null when there is no id.
+     */
     private function ofEntity(?string $id): ?ResolvedRecord
     {
         return $id !== null && $id !== '' ? new ResolvedRecord($id, ResolvedRecord::ENTITY) : null;
     }
 
     /**
-     * @param array<string, string> $search
+     * The first stored entity row that has all the given field values, with no check of who may read it.
      *
-     * @return array<string, mixed>|null
+     * @param array<string, string> $search The fields and values a record must have, by field name
+     *
+     * @return array<string, mixed>|null The stored row, by column; null when no record matches
      */
     private function first(array $search): ?array
     {

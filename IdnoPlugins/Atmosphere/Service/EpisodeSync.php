@@ -33,6 +33,7 @@ final class EpisodeSync
         'standardsitesync_episode_gone',
     ];
 
+    /** Takes the source of an entity's post values, the site's configuration and the language the records are written in. */
     public function __construct(
         private readonly PostSource $source,
         private readonly Config $config,
@@ -42,6 +43,8 @@ final class EpisodeSync
     }
 
     /**
+     * Tells whether an entity is an audio post, the kind that gets an episode record.
+     *
      * @return bool Whether this entity is an audio post
      */
     public function handles(mixed $entity): bool
@@ -50,6 +53,8 @@ final class EpisodeSync
     }
 
     /**
+     * Tells whether an episode record is on record for the entity.
+     *
      * @return bool Whether an episode record has been written for this entity
      */
     public static function hasRecord(mixed $entity): bool
@@ -192,6 +197,7 @@ final class EpisodeSync
         return Tid::isValid($rkey) ? $rkey : null;
     }
 
+    /** Clears the fields that remember the entity's episode record. */
     private function forget(Entity $entity): void
     {
         foreach (self::FIELDS as $field) {

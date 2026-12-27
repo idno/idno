@@ -14,6 +14,9 @@
 
 namespace Idno\Core {
 
+    /**
+     * A file on disk to upload in a web service call, with the name and content type to send.
+     */
     class WebserviceFile
     {
 

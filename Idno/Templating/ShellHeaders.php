@@ -23,7 +23,8 @@ final class ShellHeaders
      * @param string      $canonical            the address a Markdown document is a form of; used for a 200 only, and only
      *                                          when it is an http(s) address with no `<`, `>` or white space
      * @param bool        $settingsShellAsJsonp the page is a settings page asked for as JSONP, which is drawn as HTML
-     * @return list<array{0: string, 1: string}>
+     *
+     * @return list<array{0: string, 1: string}> The [name, value] header pairs; empty for a template type that has none
      */
     public static function for(string $type, int $status = 200, ?string $canonical = null, bool $settingsShellAsJsonp = false): array
     {

@@ -24,6 +24,11 @@ final class MemberPagesController
     /** The number of drafts on a page. */
     public const DRAFTS_PER_PAGE = 25;
 
+    /**
+     * @param MemberLists $lists finds the member's own drafts
+     * @param PageRenderer $renderer draws the page
+     * @param TemplateTranslation $translation translates the page's text
+     */
     public function __construct(
         private readonly MemberLists $lists,
         private readonly PageRenderer $renderer,

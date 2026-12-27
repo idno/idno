@@ -14,6 +14,9 @@ final class Categories
 {
     public const NONE = 'No Category';
 
+    /**
+     * Takes the site settings that hold the list and the pages that are filed under a category.
+     */
     public function __construct(
         private readonly SiteSettings $settings,
         private readonly CategoryPages $pages,
@@ -22,7 +25,9 @@ final class Categories
     }
 
     /**
-     * @return list<string>
+     * The category names the administrator keeps, in order, without blanks or repeats.
+     *
+     * @return list<string> the names; empty when none are kept
      */
     public function all(): array
     {
@@ -116,18 +121,26 @@ final class Categories
         return $this->store($names);
     }
 
+    /**
+     * Whether the text can be a category name: not empty and with no line break.
+     */
     private static function isName(string $name): bool
     {
         return $name !== '' && !str_contains($name, "\n") && !str_contains($name, "\r");
     }
 
+    /**
+     * Whether the site's configuration fixes the `staticPages` setting, so that the list cannot be changed here.
+     */
     private function isFixed(): bool
     {
         return $this->settings->isOverridden('staticPages');
     }
 
     /**
-     * @param list<string> $names
+     * Saves the list of category names in the setting; false when the configuration fixes the setting.
+     *
+     * @param list<string> $names the whole list, in order
      */
     private function store(array $names): bool
     {

@@ -26,6 +26,17 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class SettingsController
 {
+    /**
+     * Builds the controller from the services the settings page uses.
+     *
+     * @param PageRenderer $renderer draws the page and redirects
+     * @param Members $members tells who is signed in
+     * @param Records $records counts the open reports and the banned members shown on the page
+     * @param Settings $settings the stored moderation settings
+     * @param TemplateTranslation $translation the site's translation, for the page title and the messages
+     * @param SessionMessages $messages the messages shown on the next page
+     * @param SiteAddresses $addresses the site's addresses, for the page's own address and the redirect
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,

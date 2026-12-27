@@ -21,6 +21,12 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class IndexController
 {
+    /**
+     * @param PageRenderer $renderer draws the page
+     * @param Members $members finds the member by handle and the signed-in member
+     * @param Portfolios $portfolios finds the member's portfolios
+     * @param TemplateTranslation $translation translates the page's text
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,

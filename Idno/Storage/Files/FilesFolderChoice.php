@@ -43,11 +43,17 @@ final class FilesFolderChoice
     /** a lookup that failed (only `FilesFolderSettler` answers it) */
     public const FAILED = 'failed';
 
+    /**
+     * Takes the file store whose folders are looked into.
+     */
     public function __construct(private readonly FilesystemOperator $filesystem)
     {
     }
 
     /**
+     * Decides which folder of the upload directory holds the site's files: a candidate that holds files, else the one other folder that holds files the
+     * site's records attach. The result says which it is (`HELD`, `ADOPTED`), or that it is not clear (`AMBIGUOUS`) or nothing was found (`NONE`).
+     *
      * @param list<string>                 $candidates       folder names, the best first: the address's own host, then the hosts of its previous addresses
      * @param bool                         $searchCandidates whether the candidates are looked into for files (the site has had other addresses)
      * @param \Closure(): list<string>     $proofs           asked only when needed: ids of files the site's records attach
@@ -106,9 +112,9 @@ final class FilesFolderChoice
     /**
      * The folders that are not candidates, sorted, and at most one more than the bound (a directory with more is not read to its end).
      *
-     * @param list<string> $candidates
+     * @param list<string> $candidates The folder names that are already known, and so left out
      *
-     * @return list<string>
+     * @return list<string> The names of the other folders (those starting with a dot left out), sorted
      * @throws FilesystemException
      */
     private function unknownFolders(array $candidates): array
@@ -131,10 +137,10 @@ final class FilesFolderChoice
     /**
      * The folders, other than the candidates, that hold one of the files: none for a directory with more than the bound.
      *
-     * @param list<string> $candidates
-     * @param list<string> $ids
+     * @param list<string> $candidates The folder names that are already known, and so left out
+     * @param list<string> $ids        The ids of files the site's records attach
      *
-     * @return list<string>
+     * @return list<string> The names of the folders that hold at least one of the files, sorted; empty when there are none or too many folders to look into
      * @throws FilesystemException
      */
     private function provedFolders(array $candidates, array $ids): array
@@ -148,6 +154,8 @@ final class FilesFolderChoice
     }
 
     /**
+     * Whether the folder holds a file at any depth.
+     *
      * @throws FilesystemException
      */
     private function holdsFiles(string $folder): bool
@@ -162,7 +170,9 @@ final class FilesFolderChoice
     }
 
     /**
-     * @param list<string> $ids
+     * Whether the folder holds a file with at least one of these ids.
+     *
+     * @param list<string> $ids The ids of files to look for
      *
      * @throws FilesystemException
      */

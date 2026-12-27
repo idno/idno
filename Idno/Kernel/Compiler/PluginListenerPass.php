@@ -171,7 +171,7 @@ final class PluginListenerPass implements CompilerPassInterface
     /**
      * The listeners a service's tags stand for, with the events under their names of today.
      *
-     * @return list<array{event: string, method: string, priority: int, dispatcher: ?string}>
+     * @return list<array{event: string, method: string, priority: int, dispatcher: ?string}> One entry for each event of each listener; empty when the service has none
      *
      * @throws \InvalidArgumentException when one cannot be registered, saying why
      */
@@ -215,9 +215,8 @@ final class PluginListenerPass implements CompilerPassInterface
     /**
      * The listeners with each event under its name of today.
      *
-     * @param list<array{event: string, method: string, priority: int, dispatcher: ?string}> $listeners
-     *
-     * @return list<array{event: string, method: string, priority: int, dispatcher: ?string}>
+     * @param  list<array{event: string, method: string, priority: int, dispatcher: ?string}> $listeners The listeners, with the event names as the tags give them
+     * @return list<array{event: string, method: string, priority: int, dispatcher: ?string}> The same listeners, each with its event's current name
      */
     private static function renamed(array $listeners): array
     {
@@ -231,11 +230,12 @@ final class PluginListenerPass implements CompilerPassInterface
     /**
      * The listeners a subscriber stands for (`getSubscribedEvents()`), once for each dispatcher its tags name.
      *
-     * @param \ReflectionClass<object> $reflection
+     * @param  ContainerBuilder         $container  The container the service is in
+     * @param  Definition               $definition The service's definition, whose subscriber tags name the dispatchers
+     * @param  \ReflectionClass<object> $reflection The subscriber's class, which must implement EventSubscriberInterface
+     * @return list<array{event: string, method: string, priority: int, dispatcher: ?string}> One entry for each method and each dispatcher; the dispatcher is null when the tags name none
      *
-     * @return list<array{event: string, method: string, priority: int, dispatcher: ?string}>
-     *
-     * @throws \InvalidArgumentException
+     * @throws \InvalidArgumentException when the class is not a subscriber, fails to say what it subscribes to, or names a method that is not a listener
      */
     private static function subscriberListeners(ContainerBuilder $container, Definition $definition, \ReflectionClass $reflection): array
     {
@@ -280,7 +280,8 @@ final class PluginListenerPass implements CompilerPassInterface
     /**
      * The method Symfony calls for an event when the tag names none: `on<Event>`, else `__invoke`.
      *
-     * @param \ReflectionClass<object> $reflection
+     * @param \ReflectionClass<object> $reflection The listener's class
+     * @param string                  $event      The name of the event
      */
     private static function methodFor(\ReflectionClass $reflection, string $event): string
     {
@@ -293,11 +294,11 @@ final class PluginListenerPass implements CompilerPassInterface
     /**
      * The events a listener without an event name listens to: the classes its first parameter declares.
      *
-     * @param \ReflectionClass<object> $reflection
+     * @param  \ReflectionClass<object> $reflection The listener's class
+     * @param  string                  $method     The listener method whose first parameter is read
+     * @return non-empty-list<string> The event classes the first parameter's type names, more than one for a union type
      *
-     * @return non-empty-list<string>
-     *
-     * @throws \InvalidArgumentException
+     * @throws \InvalidArgumentException when the method cannot be a listener, or its first parameter declares no event class
      */
     private static function eventsOfType(\ReflectionClass $reflection, string $method): array
     {
@@ -318,7 +319,11 @@ final class PluginListenerPass implements CompilerPassInterface
     }
 
     /**
-     * @param \ReflectionClass<object> $reflection
+     * Checks that a method can be registered as a listener.
+     *
+     * @param \ReflectionClass<object> $reflection The listener's class
+     * @param string                  $method     The method to check
+     * @param string                  $event      The name of the event it listens to, for the message; empty when the method is to name its own events
      *
      * @throws \InvalidArgumentException when the method cannot be called as a listener
      */
@@ -340,9 +345,8 @@ final class PluginListenerPass implements CompilerPassInterface
     /**
      * The listeners with a method listening twice to one renamed event (under both of its names) kept once.
      *
-     * @param list<array{event: string, method: string, priority: int, dispatcher: ?string}> $listeners
-     *
-     * @return list<array{event: string, method: string, priority: int, dispatcher: ?string}>
+     * @param  list<array{event: string, method: string, priority: int, dispatcher: ?string}> $listeners The listeners, with renamed events under their current names
+     * @return list<array{event: string, method: string, priority: int, dispatcher: ?string}> The listeners without the repeats of a renamed event
      */
     private static function once(array $listeners): array
     {
@@ -363,7 +367,13 @@ final class PluginListenerPass implements CompilerPassInterface
     }
 
     /**
-     * @return array<string, int|string>
+     * The attributes of a listener tag.
+     *
+     * @param  string      $event      The name of the event
+     * @param  string      $method     The method that listens
+     * @param  int         $priority   The listener's priority; higher runs first
+     * @param  string|null $dispatcher The dispatcher the listener is for; null for the default one
+     * @return array<string, int|string> The tag's attributes; `dispatcher` is present only when one is named
      */
     private static function tag(string $event, string $method, int $priority, ?string $dispatcher): array
     {

@@ -13,6 +13,8 @@ final class PrintfFormat
     private const SPECIFIER = '/\G%(?:(\d+)\$)?(?:[-+ 0]|\'.)*\d*(?:\.\d+)?([bcdeEfFgGhHosuxX])/s';
 
     /**
+     * Reads the placeholders, the `%%` and the stray `%` signs of a string.
+     *
      * @return array{specs: list<array{arg: ?int, conversion: string, text: string}>, percents: int, strays: list<string>}
      *     the placeholders in order (`arg` is the number of a numbered one), the number of `%%`, and each `%` that starts neither (shown with what follows it)
      */

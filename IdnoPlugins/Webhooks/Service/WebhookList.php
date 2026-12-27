@@ -21,7 +21,10 @@ final class WebhookList
      * The hooks the form sent: each row with an address that is a web address (`http` or `https`) becomes a hook with the title the row gave, or the
      * address's host when it gave none. A blank row, and a row that is not text, is left out silently; any other row is refused, and its text is returned so the page can say so.
      *
-     * @return array{hooks: list<array{url: string, title: string}>, refused: list<string>}
+     * @param mixed $addresses The form's `webhooks` field: the addresses, keyed by row
+     * @param mixed $titles    The form's `titles` field: the titles, keyed by the same rows
+     *
+     * @return array{hooks: list<array{url: string, title: string}>, refused: list<string>} The hooks to store, and the text of each row that was refused
      */
     public static function fromForm(mixed $addresses, mixed $titles): array
     {

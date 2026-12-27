@@ -437,6 +437,13 @@ final class ImportMongoCommand extends Command
         throw new \RuntimeException('Neither the site\'s configuration nor the imported one says which directory its files are in (file_path_host, or the host of url): give it with --file-host. No file was written.');
     }
 
+    /**
+     * The host of a URL with "www." removed, as Config names a site's file directory.
+     *
+     * @param mixed $url The imported site's `url` setting; anything but a string gives null
+     *
+     * @return string|null The host, or null when $url is not a string or has no host
+     */
     private static function urlHost(mixed $url): ?string
     {
         $host = is_string($url) ? parse_url($url, PHP_URL_HOST) : null;
@@ -445,6 +452,9 @@ final class ImportMongoCommand extends Command
         return is_string($host) && $host !== '' ? str_replace('www.', '', $host) : null;
     }
 
+    /**
+     * Whether a name is safe to use as a single directory name: letters, digits, dots, underscores and hyphens, up to 255 characters, and not `.` or `..`.
+     */
     private static function isDirectoryName(string $name): bool
     {
         return preg_match('/^[A-Za-z0-9._-]{1,255}\z/', $name) === 1 && $name !== '.' && $name !== '..';
@@ -480,11 +490,23 @@ final class ImportMongoCommand extends Command
         return $passwords;
     }
 
+    /**
+     * A scalar value as text.
+     *
+     * @param mixed $value A value read from the imported configuration
+     *
+     * @return string|null The value as a string, or null when it is not a scalar or is empty
+     */
     private static function text(mixed $value): ?string
     {
         return is_scalar($value) && (string) $value !== '' ? (string) $value : null;
     }
 
+    /**
+     * Remembers a secret, and its URL-encoded forms, so that later output can have them replaced.
+     *
+     * @param string|null $secret The secret to remember; null or empty is ignored
+     */
     private function keepSecret(?string $secret): void
     {
         if ($secret === null || $secret === '') {

@@ -15,7 +15,9 @@ use Idno\Templating\TemplateTranslation;
 final class Message
 {
     /**
-     * @param list<string|int|self> $values
+     * @param string                $text         The English text, with `sprintf` placeholders
+     * @param list<string|int|self> $values       What fills the placeholders, in order; a Message is translated in its turn
+     * @param bool                  $translatable False for a text shown as it is in every language
      */
     private function __construct(private readonly string $text, private readonly array $values, private readonly bool $translatable)
     {
@@ -74,7 +76,7 @@ final class Message
     /**
      * The same sentence with each text value changed by `$change` (to take the server's own path out of what a page shows).
      *
-     * @param \Closure(string): string $change
+     * @param \Closure(string): string $change Called with each text value, and returns what replaces it
      */
     public function withValues(\Closure $change): self
     {

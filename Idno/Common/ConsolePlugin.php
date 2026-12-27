@@ -13,6 +13,9 @@
 
 namespace Idno\Common {
 
+    /**
+     * A plugin that adds one command to the command line application.
+     */
     abstract class ConsolePlugin extends Plugin
     {
 

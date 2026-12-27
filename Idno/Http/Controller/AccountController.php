@@ -22,6 +22,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(SitePermission::WRITE)]
 final class AccountController
 {
+    /**
+     * Takes the service that holds the logic of each account page.
+     */
     public function __construct(private readonly AccountPages $pages)
     {
     }

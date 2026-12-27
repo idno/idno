@@ -88,7 +88,10 @@ final class ReferenceFields
     ];
 
     /**
-     * @return list<array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool, sub: ?string}>
+     * Every field that holds a reference to another record.
+     *
+     * @return list<array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool, sub: ?string}> One entry for each field
+     *         (see `entry()`), in the order they are converted
      */
     public static function all(): array
     {
@@ -124,7 +127,8 @@ final class ReferenceFields
     /**
      * The entries that apply to a record of this `entity_subtype`.
      *
-     * @return list<array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool, sub: ?string}>
+     * @return list<array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool, sub: ?string}> The entries of `all()` for
+     *         fields of every class or of this one, minus those that exclude it; empty when the subtype is not a string
      */
     public static function forClass(mixed $subtype): array
     {
@@ -137,9 +141,13 @@ final class ReferenceFields
     }
 
     /**
-     * @param list<string> $except
+     * Builds the entry for one reference field: the class it belongs to (null for every class), its name, how its value is shaped, the name it takes
+     * after conversion (null to keep its name), what kind of record it names, the classes excluded, whether a value that names no record goes unlisted,
+     * and the key inside each map that holds the reference.
      *
-     * @return array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool, sub: ?string}
+     * @param list<string> $except The `entity_subtype`s whose records do not have this field as a reference
+     *
+     * @return array{class: ?string, field: string, shape: string, rename: ?string, kind: string, except: list<string>, quiet: bool, sub: ?string} The entry, keyed as in `all()`
      */
     private static function entry(?string $class, string $field, string $shape, ?string $rename, string $kind, array $except = [], bool $quiet = false, ?string $sub = null): array
     {

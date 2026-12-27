@@ -84,7 +84,7 @@ interface Dialect
      * @param bool $booleanSearch  the site's `boolean_search` setting
      * @param bool $bypassFulltext the site's `bypass_fulltext_search` setting
      *
-     * @return array{string, list<string>, bool}
+     * @return array{string, list<string>, bool} The condition's SQL, the values of its placeholders in order, and whether a query parser handles the term
      */
     public function searchTextCondition(string $column, string $term, bool $booleanSearch, bool $bypassFulltext): array;
 
@@ -113,7 +113,7 @@ interface Dialect
      * @param Connection $connection the connection the DDL runs on (it may ask which server it is)
      * @param int        $length     the prefix length, 1 to 255 (ignored where the whole value is indexed)
      *
-     * @return list<string>
+     * @return list<string> The statements to run, in order
      *
      * @throws \InvalidArgumentException when $field is not a valid indexed field name, or the length is out of range
      */
@@ -124,7 +124,7 @@ interface Dialect
      * and its prefix length in characters (null when the whole value is indexed); null when the
      * field has no index (on MySQL, also when its generated column exists without one).
      *
-     * @return array{unique: bool, length: ?int}|null
+     * @return array{unique: bool, length: ?int}|null Whether the index is unique and its prefix length (null: the whole value), or null when there is no index
      */
     public function indexedFieldIndex(Connection $connection, string $table, string $field): ?array;
 

@@ -20,6 +20,9 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class CalendarController
 {
+    /**
+     * Takes what draws pages and what finds an event by its id and checks who may read it.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Permalinks $permalinks,
@@ -27,6 +30,9 @@ final class CalendarController
     {
     }
 
+    /**
+     * The event as an iCalendar file to download; the site's missing page when the event does not exist, the viewer may not read it, or it has no calendar form.
+     */
     #[Route('/{lead}calendar/event/{id}.ics{slash}', name: 'ics', requirements: ['lead' => '/?', 'id' => '[A-Za-z0-9\-]+', 'slash' => '/?'], defaults: ['lead' => '', 'slash' => ''], methods: ['GET', 'HEAD', 'OPTIONS'])]
     #[SitePage(name: 'IdnoPlugins\Event\Pages\Calendar', methods: ['GET'])]
     public function file(PageContext $page, string $id): Response

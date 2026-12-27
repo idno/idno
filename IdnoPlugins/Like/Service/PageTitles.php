@@ -20,6 +20,9 @@ final class PageTitles
 
     private const TIMEOUT_SECONDS = 10;
 
+    /**
+     * @param HttpClientInterface $remoteClient The client used for fetching the pages, which are at addresses another party supplied
+     */
     public function __construct(private readonly HttpClientInterface $remoteClient)
     {
     }

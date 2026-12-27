@@ -18,6 +18,9 @@ use Idno\Templating\ShellHeaders;
  */
 final class LegacyPageDrawer implements PageDrawer, ExactShellDrawer
 {
+    /**
+     * Builds the drawer with the place the headers PHP was given while drawing are read from.
+     */
     public function __construct(private readonly HeaderQueue $php = new PhpHeaders())
     {
     }
@@ -68,6 +71,9 @@ final class LegacyPageDrawer implements PageDrawer, ExactShellDrawer
         return $trace;
     }
 
+    /**
+     * The site's address as it is shown, from the configuration.
+     */
     public function displayUrl(): string
     {
         return (string) Idno::site()->config()->getDisplayURL();

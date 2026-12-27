@@ -41,6 +41,7 @@ namespace Idno\Common {
     use Idno\Core\Webmention;
     use Idno\Entities\User;
 
+    /** The base class of every stored record: holds its attributes, saves and finds itself, and decides who may read and edit it. */
     #[\Idno\Storage\Attribute\AsEntity('entity')]
     #[\Idno\Storage\Attribute\IndexedField('slug')]
     #[\Idno\Storage\Attribute\IndexedField('shorturl')]
@@ -3758,6 +3759,12 @@ namespace Idno\Common {
             return $mentions;
         }
 
+        /**
+         * Reduces a Microformats 2 h-card to the name, URL and photo of its owner. The photo comes back as a proxied square image.
+         *
+         * @param array $hcard A parsed h-card, with its values under `properties`
+         * @return array The keys `name`, `url` and `photo` that the h-card had, as text; empty when it had none
+         */
         private function parseHCard($hcard)
         {
             $owner = [];

@@ -18,6 +18,11 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class WebmentionController
 {
+    /**
+     * Builds the controller around the service that shows the endpoint's page and receives mentions.
+     *
+     * @param WebmentionEndpoint $endpoint answers the GET page and handles a posted mention
+     */
     public function __construct(private readonly WebmentionEndpoint $endpoint)
     {
     }

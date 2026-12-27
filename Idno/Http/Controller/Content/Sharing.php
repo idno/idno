@@ -24,7 +24,7 @@ interface Sharing
     /**
      * The other addresses the page at an address says it was also published at (`rel=syndication`, `u-syndication`), through the same fetch.
      *
-     * @return list<string>
+     * @return list<string> the other addresses the page names (an empty list when it names none or cannot be fetched)
      */
     public function replyTargetsOf(string $url): array;
 
@@ -36,7 +36,7 @@ interface Sharing
     /**
      * The Twitter accounts the signed-in member has connected, without the `@`.
      *
-     * @return list<string>
+     * @return list<string> the handles of the connected accounts (an empty list when nobody is signed in or none is connected)
      */
     public function twitterHandlesOfMember(): array;
 }

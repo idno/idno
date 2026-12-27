@@ -105,6 +105,12 @@ final class UpgradePage
     }
 
     /**
+     * The page for a schema status that stops the site or is being upgraded: what is happening, the progress of the copy and, for a status that
+     * advances in steps, the script that carries the upgrade on and a form for a browser without JavaScript.
+     *
+     * @param SchemaStatus $status the state of the database schema the page speaks of
+     * @param UpgradeProgress|null $progress how far the copy has got and why it stopped, if it did; null when there is no record
+     * @param string $basePath the folder the site lives in on the server, which the upgrade's address is built on
      * @param string      $nonce   the response's CSP nonce (base64)
      * @param PublicMessage|null $refusal for UnsupportedServer: what is required and what was found
      */
@@ -173,6 +179,11 @@ button{font:inherit;padding:.5rem 1rem;border:0;border-radius:.25rem;background:
 button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 CSS;
 
+    /**
+     * The script that posts the upgrade's step repeatedly, shows what comes back, and reloads the page when the upgrade is done.
+     *
+     * @param string $basePath the folder the site lives in on the server
+     */
     private static function script(string $basePath): string
     {
         $url = json_encode(self::stepUrl($basePath), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
@@ -279,6 +290,9 @@ CSS;
 JS;
     }
 
+    /**
+     * The status line before the script has done anything.
+     */
     private static function initialStatus(?UpgradeProgress $progress): string
     {
         if ($progress?->error !== null) {
@@ -288,11 +302,21 @@ JS;
         return 'Waiting to start. If nothing happens, use the button below.';
     }
 
+    /**
+     * The box that says the upgrade stopped, hidden unless it did.
+     *
+     * @param string|null $error why it stopped, or null when it has not
+     */
     private static function stoppedBox(?string $error): string
     {
         return '<div id="upgrade-stopped" class="stopped"' . ($error === null ? ' hidden' : '') . '><h2>The upgrade stopped</h2><p>' . self::escape($error ?? '') . '</p></div>';
     }
 
+    /**
+     * The list of what is copied, each with how many are done.
+     *
+     * @param UpgradeProgress|null $progress the counts so far; zeros when null
+     */
     private static function progressList(?UpgradeProgress $progress): string
     {
         $items = '';
@@ -305,16 +329,25 @@ JS;
         return '<h2>Progress</h2><ul id="upgrade-progress">' . $items . '</ul>';
     }
 
+    /**
+     * A heading with the text escaped.
+     */
     private static function heading(string $text): string
     {
         return '<h1>' . self::escape($text) . '</h1>';
     }
 
+    /**
+     * A paragraph with the text escaped.
+     */
     private static function paragraph(string $text): string
     {
         return '<p>' . self::escape($text) . '</p>';
     }
 
+    /**
+     * The text escaped for HTML.
+     */
     private static function escape(string $text): string
     {
         return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');

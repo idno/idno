@@ -27,21 +27,33 @@ final class LegacyMemberSettings implements MemberSettings
         return $member;
     }
 
+    /**
+     * The member's record id, as text.
+     */
     public function accountId(User $member): string
     {
         return (string) $member->getID();
     }
 
+    /**
+     * The member's email address, as text (empty when there is none).
+     */
     public function emailOf(User $member): string
     {
         return (string) $member->email;
     }
 
+    /**
+     * The member's username, as text.
+     */
     public function handleOf(User $member): string
     {
         return (string) $member->getHandle();
     }
 
+    /**
+     * Whether the password is the member's current one.
+     */
     public function checkPassword(User $member, #[\SensitiveParameter] string $password): bool
     {
         return (bool) $member->checkPassword($password);
@@ -65,6 +77,9 @@ final class LegacyMemberSettings implements MemberSettings
         return $handle !== '' && ctype_alnum($handle) && !User::getByHandle($handle) && !\Idno\Core\AccountRegistry::handleIsReserved($handle);
     }
 
+    /**
+     * Whether the site accepts the password as a new one, by its strength rules.
+     */
     public function passwordIsStrong(#[\SensitiveParameter] string $password): bool
     {
         return (bool) User::checkNewPasswordStrength($password);
@@ -90,6 +105,9 @@ final class LegacyMemberSettings implements MemberSettings
         $member->timezone = $timezone;
     }
 
+    /**
+     * The member's API key, as text; one is made when there is none yet, and a closed account has none (empty).
+     */
     public function apiKeyForToolsPage(User $member): string
     {
         return (string) $member->getAPIkey();

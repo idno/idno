@@ -15,6 +15,9 @@ namespace Idno\Upgrade;
 final class LegacyTableReferenced extends \RuntimeException
 {
     /**
+     * Builds the exception, with a message that names the referencing tables and constraints.
+     *
+     * @param string $table The legacy table that could not be deleted
      * @param list<string> $references `<table>.<constraint>` of each foreign key into $table
      */
     public function __construct(public readonly string $table, public readonly array $references, \Throwable $previous)

@@ -21,6 +21,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class CurrentUserController
 {
+    /** Takes the page renderer, the sign-in the request was made with, and the translation. */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly SignIn $signIn,

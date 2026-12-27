@@ -17,6 +17,9 @@ namespace IdnoPlugins\Like {
 
         /**
          * The heading of the form: "New bookmark" for a new one, "Edit bookmark" for one that is stored.
+         *
+         * @param \Idno\Common\Entity $entity The bookmark whose form this is
+         * @return string The heading, in the site's language
          */
         function formTitle(\Idno\Common\Entity $entity)
         {
@@ -35,6 +38,10 @@ namespace IdnoPlugins\Like {
          * never when the post object is built. Saving a bookmark that has no title fetches it once more
          * (see `Like::saveDataFromInput()`). A HEAD request draws no form, so it asks no other server
          * for a title.
+         *
+         * @param \Idno\Common\Entity $entity The bookmark whose form is drawn
+         * @param \Closure            $input  Takes a field's name and gives the request's value for it as text, or null
+         * @return array{object: \Idno\Common\Entity, url: mixed} The bookmark and the address from the request's `url` field
          */
         function formVariables(\Idno\Common\Entity $entity, \Closure $input)
         {
@@ -59,6 +66,8 @@ namespace IdnoPlugins\Like {
 
         /**
          * The short line shown under this type in the new post picker.
+         *
+         * @return string The line, in the site's language
          */
         function getDescription()
         {
@@ -67,6 +76,8 @@ namespace IdnoPlugins\Like {
 
         /**
          * The icon shown for this type in the new post picker (a Lucide icon name).
+         *
+         * @return string The name of the icon
          */
         function getIconName()
         {

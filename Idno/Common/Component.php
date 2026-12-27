@@ -14,9 +14,15 @@
 
 namespace Idno\Common {
 
+    /**
+     * The base class of plugins, themes and console plugins: setup hooks that a subclass overrides, and helpers that describe the component.
+     */
     class Component
     {
 
+        /**
+         * Runs the setup hooks in order: registerLibraries(), init(), registerEventHooks(), registerPages(), registerTranslations().
+         */
         function __construct()
         {
             $this->registerLibraries();

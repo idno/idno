@@ -18,6 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class RegistrationController
 {
+    /** Takes the service that makes the registration pages. */
     public function __construct(private readonly RegistrationPages $pages)
     {
     }

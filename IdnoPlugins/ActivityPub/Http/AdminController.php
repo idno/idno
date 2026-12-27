@@ -24,6 +24,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class AdminController
 {
+    /**
+     * Takes the renderer that draws the page, the federation service and the queue whose deliveries the page counts.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Federation $federation,

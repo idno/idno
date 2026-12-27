@@ -20,6 +20,9 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class FormTokenController
 {
+    /**
+     * Keeps the session's form token and the page renderer.
+     */
     public function __construct(
         private readonly FormToken $token,
         private readonly PageRenderer $renderer,

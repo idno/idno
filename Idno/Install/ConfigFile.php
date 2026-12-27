@@ -70,7 +70,7 @@ final class ConfigFile
      * is written inside single quotes: a quote, a line break or another control character, or a
      * trailing backslash could end the value or start another line, and so add or change a setting.
      *
-     * @param  array<string, mixed> $values
+     * @param  array<string, mixed> $values The settings about to be written to the configuration file, by name
      * @throws InstallProblem naming the setting, never the value
      */
     public function assertWritable(array $values): void

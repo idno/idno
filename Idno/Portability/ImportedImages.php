@@ -49,6 +49,10 @@ final class ImportedImages
     }
 
     /**
+     * Reads the images' addresses out of some HTML.
+     *
+     * @param string $html The HTML fragment to read
+     *
      * @return list<string> the distinct src attributes of the images, as an HTML parser reads them
      */
     private static function sources(string $html): array

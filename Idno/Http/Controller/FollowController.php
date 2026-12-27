@@ -21,6 +21,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(SitePermission::WRITE)]
 final class FollowController
 {
+    /** Takes the service that makes the follow pages. */
     public function __construct(private readonly FollowPages $pages)
     {
     }

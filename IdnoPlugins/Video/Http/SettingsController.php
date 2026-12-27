@@ -25,6 +25,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted('ROLE_ADMIN')]
 final class SettingsController
 {
+    /**
+     * Keeps the services the video settings page uses to read and save the settings and answer.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly VideoSettings $settings,

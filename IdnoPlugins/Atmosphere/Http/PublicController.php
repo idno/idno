@@ -24,6 +24,9 @@ final class PublicController
 {
     private const KEEP_SECONDS = 3600;
 
+    /**
+     * Builds the controller with the source of the client metadata document and the site's publication record.
+     */
     public function __construct(
         private readonly ClientMetadata $metadata,
         private readonly Publication $publication,
@@ -58,6 +61,14 @@ final class PublicController
         return $this->answer($page, 200, $address, 'text/plain');
     }
 
+    /**
+     * A plain answer for another server to read: the body with its type, `nosniff`, and for a 200 a public cache lifetime of an hour.
+     *
+     * @param PageContext $page   The request's page, which is given the caching lines of a 200
+     * @param int         $status The HTTP status
+     * @param string      $body   The text of the answer
+     * @param string      $type   The Content-Type of the answer
+     */
     private function answer(PageContext $page, int $status, string $body, string $type): Response
     {
         $response = new Response($body, $status, ['Content-Type' => $type]);

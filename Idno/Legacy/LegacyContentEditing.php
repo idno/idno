@@ -44,6 +44,9 @@ final class LegacyContentEditing implements ContentEditing
         return $post;
     }
 
+    /**
+     * The post with this record id, or null when there is none.
+     */
     public function post(string $id): ?Entity
     {
         $post = Entity::getByID($id);
@@ -51,6 +54,9 @@ final class LegacyContentEditing implements ContentEditing
         return $post instanceof Entity ? $post : null;
     }
 
+    /**
+     * Whether the current viewer may read the post.
+     */
     public function canRead(Entity $post): bool
     {
         return (bool) $post->canRead();
@@ -70,11 +76,17 @@ final class LegacyContentEditing implements ContentEditing
         return false;
     }
 
+    /**
+     * Whether the current viewer may edit the post.
+     */
     public function canEdit(Entity $post): bool
     {
         return (bool) $post->canEdit();
     }
 
+    /**
+     * The member who owns the post, or null when it has no owner.
+     */
     public function owner(Entity $post): ?User
     {
         $owner = $post->getOwner();
@@ -82,31 +94,49 @@ final class LegacyContentEditing implements ContentEditing
         return $owner instanceof User ? $owner : null;
     }
 
+    /**
+     * The name of the template that draws the content type's edit form.
+     */
     public function formTemplate(string $contentType): string
     {
         return 'entity/' . $this->type($contentType)->getEntityClassName() . '/edit';
     }
 
+    /**
+     * The heading of the content type's form for this post.
+     */
     public function formTitle(string $contentType, Entity $post): string
     {
         return (string) $this->type($contentType)->formTitle($post);
     }
 
+    /**
+     * The values the content type's form template is drawn with, for this post and the request's input.
+     */
     public function formVariables(string $contentType, Entity $post, PageContext $page): array
     {
         return (array) $this->type($contentType)->formVariables($post, $this->input($page));
     }
 
+    /**
+     * Whether the content type's form is drawn inside the shared edit wrapper.
+     */
     public function drawsInEditWrapper(string $contentType): bool
     {
         return (bool) $this->type($contentType)->drawsFormInEditWrapper();
     }
 
+    /**
+     * Reads the request's form into the post and saves it: whether it was saved.
+     */
     public function saveFromInput(Entity $post): bool
     {
         return (bool) $post->saveDataFromInput();
     }
 
+    /**
+     * Deletes the post and reports whether it was deleted.
+     */
     public function delete(Entity $post): bool
     {
         return (bool) $post->delete();
@@ -132,16 +162,25 @@ final class LegacyContentEditing implements ContentEditing
         return false;
     }
 
+    /**
+     * Saves the post and reports whether it was saved.
+     */
     public function save(Entity $post): bool
     {
         return (bool) $post->save();
     }
 
+    /**
+     * Whether the post's publish status is `draft`.
+     */
     public function isDraft(Entity $post): bool
     {
         return $post->getPublishStatus() === 'draft';
     }
 
+    /**
+     * The address the post is shown at.
+     */
     public function displayUrl(Entity $post): string
     {
         return (string) $post->getDisplayURL();
@@ -155,6 +194,9 @@ final class LegacyContentEditing implements ContentEditing
         return [(string) $post->getURL(), (string) $post->getEditURL(), (string) $post->getDeleteURL(), $post->publicId()];
     }
 
+    /**
+     * The post's title.
+     */
     public function title(Entity $post): string
     {
         return (string) $post->getTitle();

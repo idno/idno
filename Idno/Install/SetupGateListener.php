@@ -48,7 +48,9 @@ final class SetupGateListener
     private static bool $saidStuck = false;
 
     /**
-     * @param \Closure(): FirstAdministrator $administrator
+     * Takes the kernel, the setup token and the boot configuration, with closures for the services that need the legacy application.
+     *
+     * @param \Closure(): FirstAdministrator $administrator Fetched only while the setup marker exists: it needs the legacy application
      * @param \Closure(): LoggerInterface    $logger        The site's logger, fetched only when the marker cannot be removed
      */
     public function __construct(
@@ -92,6 +94,10 @@ final class SetupGateListener
         $event->setResponse($response);
     }
 
+    /**
+     * The answer to a request made while the setup is unfinished: the link's redirect, the installer for the browser that holds the setup token,
+     * or a 503 "being set up" answer (a page for a browser, plain text otherwise) for anyone else.
+     */
     private function respond(Request $request, FirstAdministrator $administrator): Response
     {
         $method = $request->getRealMethod();

@@ -10,6 +10,8 @@ namespace Idno\Templating;
 interface TemplateEngine
 {
     /**
+     * Draws the template with its variables and returns the result as text.
+     *
      * @param array<string, mixed> $vars the template's variables (typed mixed: a template object whose variables were
      *                                   set to something that is no array (the public `vars` property assigned directly:
      *                                   `__()` only writes variables, a name `vars` included) fails in the render, as it always did)

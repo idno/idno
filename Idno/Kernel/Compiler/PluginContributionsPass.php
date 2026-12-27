@@ -136,7 +136,7 @@ final class PluginContributionsPass implements CompilerPassInterface
     /**
      * The page names a webmention receiver is registered under: in its tag, and in the `#[AsTaggedItem]` of its class.
      *
-     * @return list<string>
+     * @return list<string> The page names the receiver is tagged or attributed with; empty when the service is not a webmention receiver
      */
     private function receiverIndexes(Definition $definition): array
     {

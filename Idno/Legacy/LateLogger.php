@@ -16,12 +16,19 @@ final class LateLogger extends AbstractLogger
     private ?LoggerInterface $logger = null;
 
     /**
-     * @param \Closure(): LoggerInterface $factory
+     * @param \Closure(): LoggerInterface $factory Builds the logger to write through; called once, when the first line is written
      */
     public function __construct(private readonly \Closure $factory)
     {
     }
 
+    /**
+     * Writes the line through the real logger, fetching it first if this is the first line.
+     *
+     * @param mixed                $level   The PSR-3 level of the line (`error`, `warning`, ...)
+     * @param string|\Stringable   $message The line to write
+     * @param array<string, mixed> $context Values for the message's placeholders
+     */
     public function log($level, string|\Stringable $message, array $context = []): void
     {
         ($this->logger ??= ($this->factory)())->log($level, $message, $context);

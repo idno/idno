@@ -37,9 +37,9 @@ final class ReleaseCheck
     private bool $warned = false;
 
     /**
-     * @param \Closure(): HttpClientInterface $client
-     * @param \Closure(): CacheItemPoolInterface $pool
-     * @param \Closure(): LoggerInterface $logger
+     * @param \Closure(): HttpClientInterface $client Gives the HTTP client that fetches the version file, built only when a fetch is needed
+     * @param \Closure(): CacheItemPoolInterface $pool Gives the cache pool that keeps the answer between page views
+     * @param \Closure(): LoggerInterface $logger Gives the logger that records a failed check
      */
     public function __construct(
         #[AutowireServiceClosure(HttpClientInterface::class)]
@@ -55,7 +55,7 @@ final class ReleaseCheck
     /**
      * The newest release, from the pool or from the project; null when it could not be found out.
      *
-     * @return array{version: string, build: ?string}|null
+     * @return array{version: string, build: ?string}|null The newest release's version and build (null when it has none), or null when it could not be found out
      */
     public function latest(): ?array
     {
@@ -90,7 +90,11 @@ final class ReleaseCheck
      * What the script on the About page and the admin home reads: the installed version, the latest (a string, or null) and whether it is newer (null
      * when the latest could not be found out).
      *
-     * @return array{installed: string, latest: ?string, newer: ?bool}
+     * @param string $installedVersion The version of the running site
+     * @param string $installedBuild The build of the running site
+     *
+     * @return array{installed: string, latest: ?string, newer: ?bool} The installed version, the latest version (null when unknown), and whether the latest is
+     *                                                                  newer than the installed one (null when the latest is unknown)
      */
     public function answer(string $installedVersion, string $installedBuild): array
     {
@@ -102,7 +106,13 @@ final class ReleaseCheck
         return ['installed' => $installedVersion, 'latest' => $latest['version'], 'newer' => ReleaseVersion::isNewer($installedVersion, $installedBuild, $latest)];
     }
 
-    /** @return array{version: string, build: ?string}|null */
+    /**
+     * Checks a release read back from the cache.
+     *
+     * @param mixed $release What the cache kept under `release`: a release array, or null for a check that failed
+     *
+     * @return array{version: string, build: ?string}|null The release when it is in the format of the version file, otherwise null
+     */
     private function valid(mixed $release): ?array
     {
         if (!is_array($release)) {
@@ -112,7 +122,11 @@ final class ReleaseCheck
         return ReleaseVersion::parse("version = '" . (string) ($release['version'] ?? '') . "'\n" . (isset($release['build']) ? 'build = ' . $release['build'] . "\n" : ''));
     }
 
-    /** @return array{version: string, build: ?string}|null */
+    /**
+     * Asks the project for the newest release's version file, without following redirects.
+     *
+     * @return array{version: string, build: ?string}|null The parsed release, or null when the request, the answer or its format failed
+     */
     private function fetch(): ?array
     {
         try {
@@ -134,6 +148,13 @@ final class ReleaseCheck
         }
     }
 
+    /**
+     * Logs, once per request, that the check failed.
+     *
+     * @param string $why What went wrong, in words the maintainer reads
+     *
+     * @return null Always null, so a caller can return it as "no release found"
+     */
     private function failed(string $why): null
     {
         if (!$this->warned) {

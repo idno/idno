@@ -155,6 +155,9 @@ class Main extends Plugin
         });
     }
 
+    /**
+     * The service that writes and removes the records of posts.
+     */
     private static function sync(): EntitySync
     {
         return \Idno\Core\Idno::container()->get(EntitySync::class);

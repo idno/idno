@@ -144,8 +144,8 @@ final class LegacyConfigLoader
     /**
      * Database URL, S3 / Cloudcube and upload path variables, read from $_ENV and, where that is empty, from $_SERVER.
      *
-     * @param array<string, mixed> $config
-     * @param array<string, mixed> $env
+     * @param array<string, mixed> $config The settings built so far, passed by reference; database, storage and upload path values are written into it
+     * @param array<string, mixed> $env    The environment variables to read (IDNO_* and the older KNOWN_* names, CLOUDCUBE_*), keyed by name
      */
     private function applyEnvironmentSpecials(array &$config, array $env): void
     {

@@ -19,6 +19,10 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 #[Autoconfigure(public: true)]
 final class Targets
 {
+    /**
+     * @param Records $records Reads the plugin's stored cases and the content they are about
+     * @param Session $session The session, which says whether the viewer is an administrator
+     */
     public function __construct(private readonly Records $records, private readonly Session $session)
     {
     }
@@ -140,14 +144,23 @@ final class Targets
         return $now !== ($snapshot['hash'] ?? '');
     }
 
+    /**
+     * Whether the person making the request is an administrator.
+     */
     private function viewerIsAdministrator(): bool
     {
         return (bool) $this->session->isAdmin();
     }
 
     /**
-     * @param array<string, mixed> $snapshot
-     * @return array{type: string, id: string, local: string, key: string, entity: Entity, subject: ?User, subject_id: string, subject_name: string, subject_url: string, snapshot: array<string, mixed>}
+     * Builds the description of a report's target.
+     *
+     * @param string $type 'post', 'comment' or 'profile'
+     * @param Entity $entity The post, the comment's post, or the member
+     * @param string $local For a comment: its id; empty otherwise
+     * @param User|null $subject The member the report is about; null when the author is not a member of this site
+     * @param array<string, mixed> $snapshot The saved copy of the target
+     * @return array{type: string, id: string, local: string, key: string, entity: Entity, subject: ?User, subject_id: string, subject_name: string, subject_url: string, snapshot: array<string, mixed>} The same shape `resolve()` returns
      */
     private function target(string $type, Entity $entity, string $local, ?User $subject, array $snapshot): array
     {
@@ -167,7 +180,13 @@ final class Targets
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * The saved copy of a post: its title (left out when it only repeats the start of the text), text, address, author, time and a hash of the title and text.
+     *
+     * @param Entity $entity The post
+     *
+     * @return array<string, mixed> The copy's values
+     */
     private function snapshotOfPost(Entity $entity): array
     {
         $owner = $entity->getOwner();
@@ -191,8 +210,12 @@ final class Targets
     }
 
     /**
-     * @param array<string, mixed> $annotation
-     * @return array<string, mixed>
+     * The saved copy of a comment: its text, address, author, time and a hash of the text.
+     *
+     * @param Entity $entity The post the comment is on
+     * @param string $local The comment's id
+     * @param array<string, mixed> $annotation The stored comment
+     * @return array<string, mixed> The copy's values
      */
     private function snapshotOfComment(Entity $entity, string $local, array $annotation): array
     {
@@ -209,7 +232,13 @@ final class Targets
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * The saved copy of a member's profile: the handle, description, address, time joined and a hash of the name and description.
+     *
+     * @param User $user The member
+     *
+     * @return array<string, mixed> The copy's values
+     */
     private function snapshotOfMember(User $user): array
     {
         $title = Text::clean($user->getTitle(), 200);

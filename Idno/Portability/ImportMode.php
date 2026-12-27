@@ -25,9 +25,9 @@ final class ImportMode
      * outermost one finishes. Returns what $work returned.
      *
      * @template T
-     * @param callable(): T $work
+     * @param callable(): T $work the import work to run with the mode on
      *
-     * @return T
+     * @return T whatever the work returned
      */
     public function during(callable $work): mixed
     {

@@ -11,6 +11,11 @@ namespace Idno\Http\Controller\Admin;
  */
 final class MailTestResult
 {
+    /**
+     * @param bool $sent Whether the test mail was handed to the mail server
+     * @param string $explanation Why it was not sent, in plain words for an administrator; empty or unused when it was sent
+     * @param bool $threw Whether building the mail threw an exception, in which case `explanation` is what a visitor may be told of it
+     */
     public function __construct(
         public readonly bool $sent,
         public readonly string $explanation,

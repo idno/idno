@@ -21,6 +21,9 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * The heading of the form: a question for a new check-in, "Edit check-in" for one that is stored.
+         *
+         * @param \Idno\Common\Entity $entity The check-in whose form this is
+         * @return string The heading, in the site's language
          */
         function formTitle(\Idno\Common\Entity $entity)
         {
@@ -33,6 +36,8 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * The short line shown under this type in the new post picker.
+         *
+         * @return string The line, in the site's language
          */
         function getDescription()
         {
@@ -41,6 +46,8 @@ namespace IdnoPlugins\Checkin {
 
         /**
          * The icon shown for this type in the new post picker (a Lucide icon name).
+         *
+         * @return string The name of the icon
          */
         function getIconName()
         {

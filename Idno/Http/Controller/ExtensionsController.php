@@ -42,6 +42,9 @@ final class ExtensionsController
     /** What a plugin or theme name is made of. */
     private const NAME = '/\A[a-zA-Z0-9]+\z/';
 
+    /**
+     * Keeps the services the administration pages for plugins and themes use.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Extensions $extensions,
@@ -201,6 +204,9 @@ final class ExtensionsController
         return new JsonResponse(['action' => $action, 'status' => false, 'message' => $message], 200, ['X-Content-Type-Options' => 'nosniff']);
     }
 
+    /**
+     * The JSON answer for a change that worked: it repeats the action, has status true and the message, which is also kept for the next page.
+     */
     private function answer(?string $action, string $message): JsonResponse
     {
         $this->messages->add($message);

@@ -77,11 +77,17 @@ final class LegacyRegistrations implements Registrations
         );
     }
 
+    /**
+     * Whether the site's settings do not allow this email address to register.
+     */
     public function emailIsBlocked(string $email): bool
     {
         return (bool) Idno::site()->config()->emailIsBlocked($email);
     }
 
+    /**
+     * Whether a member with this email address exists.
+     */
     public function accountExistsForEmail(string $email): bool
     {
         return (bool) User::getByEmail($email);
@@ -95,6 +101,9 @@ final class LegacyRegistrations implements Registrations
         return (bool) (User::getByHandle($handle) ?: AccountRegistry::handleIsReserved($handle));
     }
 
+    /**
+     * Whether the password is strong enough for a new account.
+     */
     public function passwordIsStrong(#[\SensitiveParameter] string $password): bool
     {
         return (bool) User::checkNewPasswordStrength($password);

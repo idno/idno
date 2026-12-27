@@ -62,7 +62,7 @@ interface ContentEditing
     /**
      * The variables the content type's form is drawn with: the post, and what the content type takes from the request.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> The variables, by name, that the form template is drawn with
      */
     public function formVariables(string $contentType, Entity $post, PageContext $page): array;
 
@@ -104,7 +104,7 @@ interface ContentEditing
     /**
      * The post's own addresses: its address, its edit address, its delete address and its uuid (the address `/view/<id>` that names it).
      *
-     * @return list<string>
+     * @return list<string> The post address, edit address, delete address and uuid address, in that order
      */
     public function ownAddresses(Entity $post): array;
 

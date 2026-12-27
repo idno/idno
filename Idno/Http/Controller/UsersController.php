@@ -45,6 +45,9 @@ final class UsersController
     /** The most rows the search answers with at once. */
     private const MAX_ROWS = 100;
 
+    /**
+     * Keeps the services the member administration page uses.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Members $members,
@@ -136,6 +139,9 @@ final class UsersController
         return $page->input($name) === null ? $default : $page->text($name);
     }
 
+    /**
+     * The JSON answer for a request that cannot be done: an `invalid_request` error with the message and status 400.
+     */
     private function refused(string $message): JsonResponse
     {
         return new JsonResponse(['error' => 'invalid_request', 'message' => $message], 400, ['X-Content-Type-Options' => 'nosniff']);
@@ -182,6 +188,9 @@ final class UsersController
         return $this->renderer->redirect($page, $this->addresses->configuredUrl() . 'admin/users');
     }
 
+    /**
+     * Makes the member with this record id an administrator and tells the administrator who it was.
+     */
     private function addRights(string $id): void
     {
         $name = $this->members->grantAdmin($id);
@@ -190,6 +199,9 @@ final class UsersController
         }
     }
 
+    /**
+     * Takes administration rights from the member with this record id (never from the administrator asking) and says who lost them.
+     */
     private function removeRights(string $id): void
     {
         $name = $this->members->revokeAdmin($id, $this->actingMember());
@@ -198,6 +210,9 @@ final class UsersController
         }
     }
 
+    /**
+     * Removes the member with this record id (never the administrator asking) and says who was removed.
+     */
     private function deleteMember(string $id): void
     {
         $name = $this->members->delete($id, $this->actingMember());
@@ -206,6 +221,9 @@ final class UsersController
         }
     }
 
+    /**
+     * Lets a username that a removed member held be registered again, when it was held.
+     */
     private function releaseHandle(string $handle): void
     {
         if ($handle !== '' && $this->members->releaseHandle($handle)) {
@@ -224,6 +242,9 @@ final class UsersController
         return preg_match('/^[A-Za-z0-9-]+$/', $id) === 1;
     }
 
+    /**
+     * Withdraws the invitation with this id, so its link stops working, and says whom it was for.
+     */
     private function withdraw(string $id): void
     {
         if (!$this->isInvitationId($id)) {
@@ -235,6 +256,9 @@ final class UsersController
         }
     }
 
+    /**
+     * Sends the invitation with this id again.
+     */
     private function resend(string $id): void
     {
         if ($this->isInvitationId($id)) {

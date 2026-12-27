@@ -33,6 +33,8 @@ final class FilesMoveTarget
     private const SHOWN = ['aws_region', 'aws_endpoint', 'aws_path_style', 'aws_acl'];
 
     /**
+     * Holds the target's settings, where it is and whether it has a service of its own.
+     *
      * @param array<string, mixed> $config the settings the target's filesystem is built from
      */
     private function __construct(
@@ -44,6 +46,9 @@ final class FilesMoveTarget
     }
 
     /**
+     * Works out the target of a move from the `--to` place, the site's boot settings and the `IDNO_TARGET_AWS_*` variables.
+     *
+     * @param string                      $to          the place given to `--to`: an absolute directory or `s3://bucket/prefix/`
      * @param array<string, mixed>        $boot        the site's boot settings
      * @param array<array-key, mixed>     $environment the process environment (`getenv()`)
      *
@@ -121,7 +126,7 @@ final class FilesMoveTarget
      * The lines that make a site use this target, to put in `configuration/config.ini`, with no secret in them. The key and the secret are named
      * by the caller, in words, because what they are depends on where the settings came from.
      *
-     * @return list<string>
+     * @return list<string> The `name = 'value'` lines: the upload path first, then each non-secret object storage setting that is set
      */
     public function iniLines(): array
     {

@@ -20,6 +20,9 @@ use Idno\Storage\Platform\SqliteDialect;
  */
 final class DialectFactory
 {
+    /**
+     * @param BootConfig $bootConfig the boot configuration that names the site's database
+     */
     public function __construct(private readonly BootConfig $bootConfig)
     {
     }

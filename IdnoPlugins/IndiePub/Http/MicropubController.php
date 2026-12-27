@@ -24,6 +24,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class MicropubController
 {
+    /** Takes the Micropub service that does the work, the page renderer and the template that is told to answer as JSON. */
     public function __construct(
         private readonly Micropub $micropub,
         private readonly PageRenderer $renderer,
@@ -146,6 +147,7 @@ final class MicropubController
         return $response;
     }
 
+    /** Makes a plain response with the given status, body, optional content type and optional `Location` header, marked not to be sniffed. */
     private function answer(PageContext $page, int $status, string $body, ?string $type, ?string $location = null): Response
     {
         $page->setStatus($status);

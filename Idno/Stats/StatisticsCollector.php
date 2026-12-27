@@ -11,6 +11,9 @@
 
 namespace Idno\Stats {
 
+    /**
+     * The base class of a collector that reports timings, gauges, counts and sets to a metrics service.
+     */
     abstract class StatisticsCollector extends \Idno\Common\Component
     {
 

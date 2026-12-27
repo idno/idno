@@ -65,6 +65,9 @@ final class LoginAttempts
         }
     }
 
+    /**
+     * Logs once per instance that the login throttle could not be used, naming only the exception's class.
+     */
     private function warnUnavailableOnce(\Throwable $e): void
     {
         if ($this->unavailableWarned) {

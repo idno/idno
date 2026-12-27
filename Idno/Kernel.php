@@ -57,6 +57,8 @@ class Kernel extends BaseKernel
     private ?array $installedPlugins = null;
 
     /**
+     * Makes a kernel for an environment; nothing is built until it is booted.
+     *
      * @param bool $bootLegacy false builds the container only: boot() never starts the legacy application
      *                         and never asks the schema gate. Tests and tools that need services alone use it.
      */
@@ -258,7 +260,7 @@ class Kernel extends BaseKernel
     /**
      * The plugins whose code is on disk (InstalledPlugins::discover(), from the boot configuration), found once per kernel.
      *
-     * @return list<InstalledPlugin>
+     * @return list<InstalledPlugin> The plugins found on disk, enabled or not
      */
     private function installedPlugins(): array
     {
@@ -286,6 +288,9 @@ class Kernel extends BaseKernel
         return is_scalar($build) && (string) $build !== '' ? (string) $build : 'dev';
     }
 
+    /**
+     * The directory the cache and the log directories sit under, worked out once from the project directory.
+     */
     private function baseDir(): string
     {
         if ($this->baseDir !== null) {

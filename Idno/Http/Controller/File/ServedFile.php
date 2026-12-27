@@ -11,6 +11,8 @@ namespace Idno\Http\Controller\File;
 final class ServedFile
 {
     /**
+     * Describes the file and holds the ways to read it.
+     *
      * @param int                 $size        The size in bytes
      * @param string              $mimeType    The stored type, with any line break cut
      * @param int|null            $lastChange  When it last changed, as a timestamp; null when that is unknown (the page then sends no date and answers no conditional request)
@@ -34,7 +36,7 @@ final class ServedFile
     /**
      * A stream of the file's bytes, or false.
      *
-     * @return resource|false
+     * @return resource|false A readable stream of all the bytes, or false when the file cannot be read
      */
     public function open(): mixed
     {
@@ -44,7 +46,9 @@ final class ServedFile
     /**
      * A stream of the bytes from position `$from` to position `$to`, both inclusive, the first of them first (a reader takes `$to - $from + 1` bytes), or false.
      *
-     * @return resource|false
+     * @param int $from The position of the first byte wanted, counted from 0
+     * @param int $to   The position of the last byte wanted
+     * @return resource|false A readable stream of those bytes, or false when they cannot be read
      */
     public function openRange(int $from, int $to): mixed
     {

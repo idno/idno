@@ -15,10 +15,18 @@ use Idno\Portability\ExportState;
  */
 final class LegacyExportState implements ExportState
 {
+    /**
+     * Builds the state over the site's settings.
+     *
+     * @param Config $config the site's configuration object, whose stored settings hold the export's state
+     */
     public function __construct(private readonly Config $config)
     {
     }
 
+    /**
+     * The export's recorded state, read from the settings currently held in memory.
+     */
     public function read(): array
     {
         $settings = $this->config->config;
@@ -33,6 +41,9 @@ final class LegacyExportState implements ExportState
         ];
     }
 
+    /**
+     * Marks an export as started at `$now` and saves it, unless one that started less than `$staleAfter` seconds ago is still running (then false, nothing changed).
+     */
     public function begin(int $now, int $staleAfter): bool
     {
         $this->reload();
@@ -47,6 +58,9 @@ final class LegacyExportState implements ExportState
         return true;
     }
 
+    /**
+     * The stored files the sweep looks at, as recorded in the settings; malformed entries are skipped.
+     */
     public function trackedFiles(): array
     {
         $tracked = [];
@@ -59,6 +73,9 @@ final class LegacyExportState implements ExportState
         return $tracked;
     }
 
+    /**
+     * Adds a stored file, with its kind and the time it was made, to the files the sweep looks at.
+     */
     public function trackFile(string $id, string $kind, int $at): void
     {
         $this->reload();
@@ -68,6 +85,9 @@ final class LegacyExportState implements ExportState
         $this->save();
     }
 
+    /**
+     * Removes the files with the given ids from those the sweep looks at; saves nothing when none of them was tracked.
+     */
     public function untrackFiles(array $ids): void
     {
         $this->reload();
@@ -80,6 +100,9 @@ final class LegacyExportState implements ExportState
         $this->save();
     }
 
+    /**
+     * Records `$now` as the time the sweep last ran.
+     */
     public function markSwept(int $now): void
     {
         $this->reload();
@@ -87,6 +110,9 @@ final class LegacyExportState implements ExportState
         $this->save();
     }
 
+    /**
+     * Records the finished archive and clears the running flag; returns the id of the archive it replaces, or null when there was none or it is the same file.
+     */
     public function finish(string $fileId, string $filename, int $created): ?string
     {
         $this->reload();
@@ -100,6 +126,9 @@ final class LegacyExportState implements ExportState
         return $previous !== $fileId ? $previous : null;
     }
 
+    /**
+     * Clears the running flag of an export that failed.
+     */
     public function fail(): void
     {
         $this->reload();
@@ -107,6 +136,9 @@ final class LegacyExportState implements ExportState
         $this->save();
     }
 
+    /**
+     * Clears the recorded archive and returns its file id, or null when none was recorded.
+     */
     public function forgetArchive(): ?string
     {
         $this->reload();

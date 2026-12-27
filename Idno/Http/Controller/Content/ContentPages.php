@@ -35,6 +35,9 @@ final class ContentPages
     /** The longest redirect address the share page sends, encoded: a proxy refuses a header much longer than this. */
     private const SHARE_LOCATION_BYTES = 4000;
 
+    /**
+     * Builds the pages with what they draw, edit, delete, say and share through.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly ContentEditing $editing,
@@ -452,6 +455,14 @@ final class ContentPages
         return $post;
     }
 
+    /**
+     * Draws the content type's form for a post, with the title the type gives it.
+     *
+     * @param  PageContext $page   The request's page
+     * @param  string      $type   The content type the form is for
+     * @param  Entity      $post   The post the form shows, new or stored
+     * @param  int         $status The HTTP status of the answer; 400 when a form that could not be saved is drawn again
+     */
     private function drawForm(PageContext $page, string $type, Entity $post, int $status = 200): Response
     {
         $page->setOwner($this->editing->owner($post));

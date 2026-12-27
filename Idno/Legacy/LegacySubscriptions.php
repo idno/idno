@@ -95,6 +95,7 @@ final class LegacySubscriptions implements Subscriptions
         return is_string($hub) && WebSubCallbacks::secretIsSentTo($hub);
     }
 
+    /** Returns the current time as a Unix timestamp. */
     public function now(): int
     {
         return time();

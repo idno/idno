@@ -299,11 +299,13 @@ JS;
         return htmlspecialchars($text, ENT_NOQUOTES | ENT_SUBSTITUTE | ENT_HTML5, 'UTF-8');
     }
 
+    /** The "Set up Idno, Step n of N" line that heads a step's page. */
     private static function steps(TemplateTranslation $t, int $step): string
     {
         return '<p class="steps">' . self::text($t->translate('Set up Idno')) . ' &middot; ' . self::text($t->translate('Step %d of %d', [$step, self::STEPS])) . '</p>';
     }
 
+    /** One item of the checks list: the check's title and state, and for a check that is not OK what it means, how to fix it and the command to run. */
     private static function check(TemplateTranslation $t, CheckResult $check): string
     {
         $label = match ($check->state) {
@@ -413,6 +415,10 @@ JS;
         return explode('_', $locale, 2)[0] === 'en' ? 'en' : LocaleTag::bcp47($locale);
     }
 
+    /**
+     * The whole page: the head (character set, no-index, the style and the script, which carry the nonce), the body, then the script that
+     * makes a form send once, followed by `$script`.
+     */
     private static function document(TemplateTranslation $t, string $title, string $body, string $nonce, string $script = ''): string
     {
         return '<!doctype html><html lang="' . self::e(self::language($t)) . '"><head><meta charset="utf-8">'

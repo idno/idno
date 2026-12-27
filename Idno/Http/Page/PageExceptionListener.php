@@ -46,8 +46,10 @@ use Symfony\Component\Security\Core\Exception\AuthenticationException;
 final class PageExceptionListener
 {
     /**
-     * @param \Closure(): PageRenderer    $renderer
-     * @param \Closure(): PageLifecycle   $lifecycle
+     * Takes the kernel, which says whether the legacy application booted, and closures that fetch the renderer, the lifecycle and the logger only when needed.
+     *
+     * @param \Closure(): PageRenderer    $renderer  Fetches the renderer that draws the error pages
+     * @param \Closure(): PageLifecycle   $lifecycle Fetches the lifecycle that reports a server failure
      * @param \Closure(): LoggerInterface $logger    The site's logger, fetched only when there is something to log (it needs the legacy application)
      */
     public function __construct(

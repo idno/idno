@@ -16,7 +16,8 @@ interface ExportState
      * `requested` is when the last export was asked for; `created` is when the recorded archive was made (the
      * request's time for an archive recorded before it was kept); `swept` is when leftovers were last looked for.
      *
-     * @return array{requested: int, created: int, inProgress: bool, fileId: ?string, filename: ?string, swept: int}
+     * @return array{requested: int, created: int, inProgress: bool, fileId: ?string, filename: ?string, swept: int} the times as Unix timestamps (0 when never),
+     *         whether an export is running, and the id and name of the recorded archive (null when there is none)
      */
     public function read(): array;
 

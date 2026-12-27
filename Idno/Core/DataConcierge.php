@@ -16,6 +16,9 @@ namespace Idno\Core {
 
     use Ramsey\Uuid\Uuid;
 
+    /**
+     * The base class of the legacy database interface that the records of the site are read and written through.
+     */
     abstract class DataConcierge extends \Idno\Common\Component
     {
 

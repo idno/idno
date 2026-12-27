@@ -16,6 +16,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 #[Autoconfigure(public: true)]
 final class Bans
 {
+    /**
+     * Takes the moderation log, the service that hides and restores a member's posts, the mailer of notices to members, and the translator.
+     */
     public function __construct(
         private readonly Records $records,
         private readonly Takedowns $takedowns,
@@ -28,8 +31,11 @@ final class Bans
     /**
      * Bans a member.
      *
+     * @param User                                                                      $member  The member to ban
+     * @param User                                                                      $admin   The administrator who bans them
      * @param array{reason?: string, hide_all?: bool, notify?: bool, category?: string} $options reason (for administrators), hide_all (hide every post of theirs), notify (mail them), category (a reason's label, named in the mail)
-     * @return array{ok: bool, message: string, already?: bool}
+     * @param ModerationCase|null                                                       $case    The moderation case the ban belongs to, for the log
+     * @return array{ok: bool, message: string, already?: bool} Whether the member is now banned, the message to show (translated), and `already` when they were banned before
      */
     public function ban(User $member, User $admin, array $options = [], ?ModerationCase $case = null): array
     {
@@ -72,7 +78,10 @@ final class Bans
     /**
      * Lifts a member's ban, and puts back the posts the ban hid.
      *
-     * @return array{ok: bool, message: string, already?: bool}
+     * @param User                $member The member whose ban is lifted
+     * @param User                $admin  The administrator who lifts it
+     * @param ModerationCase|null $case   The moderation case the change belongs to, for the log
+     * @return array{ok: bool, message: string, already?: bool} Whether the member is not banned now, the message to show (translated), and `already` when they were not banned
      */
     public function lift(User $member, User $admin, ?ModerationCase $case = null): array
     {

@@ -13,6 +13,9 @@
 
 namespace Idno\Entities {
 
+    /**
+     * A named group of members that a post can be shared with, with lists of who may read, write to and change it.
+     */
     #[\Idno\Storage\Attribute\AsEntity('access_group')]
     class AccessGroup extends \Idno\Common\Entity
     {

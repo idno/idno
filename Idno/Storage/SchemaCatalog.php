@@ -27,6 +27,7 @@ final class SchemaCatalog
     /** @var array<string, list<string>>|null per table (lower case), its indexed fields; null until read */
     private ?array $tables = null;
 
+    /** Takes the connection the tables and indexes are read through. */
     public function __construct(private readonly Connection $connection)
     {
     }
@@ -34,7 +35,7 @@ final class SchemaCatalog
     /**
      * Every table in the database, in lower case, sorted (SQLite's internal tables left out).
      *
-     * @return list<string>
+     * @return list<string> The table names; empty for an empty database
      */
     public function tables(): array
     {
@@ -53,7 +54,9 @@ final class SchemaCatalog
      * The fields of the collection that have an index on its table `idno_<collection>`, sorted;
      * [] when there are none or the table does not exist.
      *
-     * @return list<string>
+     * @param string $collection The collection name, without the `idno_` table prefix. Case does not matter.
+     *
+     * @return list<string> The indexed field names, sorted; empty when there are none or the table does not exist.
      */
     public function indexedFields(string $collection): array
     {
@@ -69,7 +72,9 @@ final class SchemaCatalog
     }
 
     /**
-     * @return array<string, list<string>>
+     * Reads the tables and their indexed fields from the database, once, until forget() is called.
+     *
+     * @return array<string, list<string>> Each table name in lower case, with its indexed fields.
      */
     private function read(): array
     {

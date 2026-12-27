@@ -61,6 +61,9 @@ class RemoteActor
         return self::withoutFragment($one) === self::withoutFragment($other);
     }
 
+    /**
+     * The address with its `#fragment`, if any, cut off.
+     */
     private static function withoutFragment(string $address): string
     {
         return (string) preg_replace('/#.*$/s', '', $address);

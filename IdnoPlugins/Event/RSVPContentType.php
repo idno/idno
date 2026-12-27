@@ -18,6 +18,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The icon shown for this type (a Lucide icon name).
+         *
+         * @return string the icon's name
          */
         function getIconName()
         {
@@ -26,6 +28,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The heading of the form: "New RSVP" for a new one, "Edit RSVP" for one that is stored.
+         *
+         * @return string the translated title
          */
         function formTitle(\Idno\Common\Entity $entity)
         {
@@ -38,6 +42,8 @@ namespace IdnoPlugins\Event {
 
         /**
          * The form's variables: the RSVP, and the address of the event it answers, taken from the request's `url` field.
+         *
+         * @return array<string, mixed> the variables the form is drawn with: `object` (the RSVP) and `url` (the event's address, or null when the request has none)
          */
         function formVariables(\Idno\Common\Entity $entity, \Closure $input)
         {

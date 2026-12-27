@@ -24,6 +24,9 @@ final class SiteFilesController
     /** The service worker script that ships with a release, relative to the project */
     public const SERVICE_WORKER = 'js/service-worker.min.js';
 
+    /**
+     * Builds the controller with the renderer, the site's icons and the project folder the service worker is read from.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly SiteIcons $icons,
@@ -71,7 +74,9 @@ final class SiteFilesController
     }
 
     /**
-     * @return array<string, mixed>
+     * The web app manifest as data: the site's name, start address, scope and its icons.
+     *
+     * @return array<string, mixed> The manifest's fields by name, ready to encode as JSON
      */
     public function manifestData(): array
     {

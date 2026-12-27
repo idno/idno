@@ -182,6 +182,9 @@ final class PluginCodeCheck
         self::write($checking['handle'], 'fatal ' . $checking['path']);
     }
 
+    /**
+     * Whether a file lies inside a directory (symbolic links resolved when the file exists).
+     */
     private static function inside(string $file, string $directory): bool
     {
         $real = realpath($file);
@@ -190,7 +193,10 @@ final class PluginCodeCheck
     }
 
     /**
-     * @param resource $handle
+     * Replaces the content of the record file with a line, and flushes it so it survives a fatal error.
+     *
+     * @param resource $handle the open record file
+     * @param string $content the line that becomes the whole content
      */
     private static function write($handle, string $content): void
     {
@@ -201,6 +207,9 @@ final class PluginCodeCheck
     }
 
     /**
+     * Loads each class file in the plugin's service directories and checks it, stopping at the first that fails.
+     * A failure is remembered for the rest of the process, by file.
+     *
      * @param \Closure(string): void|null $loading told the plugin-relative path of each file before it is loaded
      */
     private static function checkFiles(InstalledPlugin $plugin, ?\Closure $loading): ?string
@@ -231,6 +240,14 @@ final class PluginCodeCheck
         return null;
     }
 
+    /**
+     * Loads a class and builds the attributes on it, its properties, methods and parameters, and checks its routes.
+     *
+     * @param string $class the class name the file's path implies
+     * @param string $file the full path of the file
+     * @param string $path the file's path relative to the plugin, as shown in the reason
+     * @return string|null why the class cannot be used, or null when it can
+     */
     private static function checkClass(string $class, string $file, string $path): ?string
     {
         try {
@@ -268,6 +285,12 @@ final class PluginCodeCheck
         return null;
     }
 
+    /**
+     * Builds each attribute of a reflected element (so a broken one throws), and checks that a route attribute compiles.
+     *
+     * @param \ReflectionClass|\ReflectionMethod|\ReflectionProperty|\ReflectionParameter $reflection the element whose attributes are built
+     * @throws \InvalidArgumentException when a route attribute is one Symfony could not compile
+     */
     private static function instantiateAttributes(\ReflectionClass|\ReflectionMethod|\ReflectionProperty|\ReflectionParameter $reflection): void
     {
         foreach ($reflection->getAttributes() as $attribute) {
@@ -284,6 +307,12 @@ final class PluginCodeCheck
         }
     }
 
+    /**
+     * Whether a class, interface, trait or enum of this name exists.
+     *
+     * @param string $class the name to look for
+     * @param bool $autoload whether to ask the autoloaders (which loads the file) for a class; interfaces, traits and enums are never autoloaded
+     */
     private static function declared(string $class, bool $autoload): bool
     {
         // Only the first asks the autoloaders: the class is then declared, or its file loaded, whatever it is.
@@ -293,7 +322,7 @@ final class PluginCodeCheck
     /**
      * The PHP files under $root, sorted (none if it is not a directory or cannot be read).
      *
-     * @return list<string>
+     * @return list<string> the full paths of the files, in sorted order
      */
     private static function phpFiles(string $root): array
     {
@@ -320,6 +349,9 @@ final class PluginCodeCheck
         return $files;
     }
 
+    /**
+     * The reason with control characters replaced, cut to the longest length that is kept (with `...` at the end when it was cut).
+     */
     private static function bounded(string $reason): string
     {
         $reason = LogText::plain($reason);

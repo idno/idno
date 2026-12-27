@@ -21,6 +21,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 #[Autoconfigure(public: true)]
 final class Failures
 {
+    /**
+     * Takes the logger that failed writes are logged to.
+     */
     public function __construct(private readonly LoggerInterface $logger)
     {
     }

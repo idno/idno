@@ -34,6 +34,7 @@ final class Codes
 
     private const MARK_PREFIX = 'urn:idno:indieauth-code:';
 
+    /** Takes the record store the redeemed-code marks are written to, a logger and, optionally, the translator of messages shown to people. */
     public function __construct(
         private readonly RecordStore $records,
         private readonly LoggerInterface $logger,
@@ -154,7 +155,10 @@ final class Codes
      * The key of `$secrets` that equals `$candidate`, compared in constant time (every key is compared), or null. Codes and tokens are the keys of the
      * lists they are stored in.
      *
-     * @param array<int|string, mixed> $secrets
+     * @param array<int|string, mixed> $secrets   The stored list whose keys are the codes or tokens.
+     * @param string                   $candidate The code or token a request presented.
+     *
+     * @return string|int|null The matching key (an integer for an all-digit one), or null when none matches or the candidate is empty.
      */
     public static function matchingKey(array $secrets, string $candidate): string|int|null
     {
@@ -193,7 +197,9 @@ final class Codes
     }
 
     /**
-     * @return array<int|string, mixed>
+     * The member's stored list of issued codes.
+     *
+     * @return array<int|string, mixed> The list, keyed by code; empty when the member has none.
      */
     private function codesOf(User $member): array
     {

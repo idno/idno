@@ -40,7 +40,7 @@ interface RecordStore
      *
      * A missing _id, siteid, uuid or owner is filled in first (see RecordDefaults).
      *
-     * @param array<string, mixed> $record
+     * @param array<string, mixed> $record The record to store; its `_id` says which record it replaces
      *
      * @throws \InvalidArgumentException when `created` is not a timestamp
      * @throws \Throwable                when the database fails otherwise (nothing is stored)
@@ -48,6 +48,8 @@ interface RecordStore
     public function save(string $collection, array $record): string|false;
 
     /**
+     * The record with this `_id` in the collection.
+     *
      * @return array<string, mixed>|null null when there is no such record
      *
      * @throws \Throwable when the database fails
@@ -55,6 +57,8 @@ interface RecordStore
     public function findById(string $collection, string $id): ?array;
 
     /**
+     * The record with this `uuid` in the collection.
+     *
      * @return array<string, mixed>|null null when there is no such record
      *
      * @throws \Throwable when the database fails

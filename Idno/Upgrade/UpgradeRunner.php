@@ -56,6 +56,7 @@ final class UpgradeRunner
     /** run() gives up after this many steps in a row that held the lock and changed nothing. */
     public const STALLED_STEPS = 5;
 
+    /** Takes the services an upgrade step uses, the project directory the plugin and core folders are found under, and how long to wait for the lock. */
     public function __construct(
         private readonly SchemaState $state,
         private readonly SchemaMigrator $migrator,
@@ -76,7 +77,9 @@ final class UpgradeRunner
     /**
      * One bounded step, until the deadline (microtime(true)).
      *
-     * @return array{status: 'current'|'working'|'too_old'|'unsupported'|'error', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool}
+     * @param float $deadline The microtime(true) time the step stops starting new work at.
+     *
+     * @return array{status: 'current'|'working'|'too_old'|'unsupported'|'error', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool} The status after the step, the copy's progress (null when there is none), a message safe to show, a private detail for the log, and whether another process held the lock so nothing was done
      */
     public function step(float $deadline): array
     {
@@ -99,9 +102,9 @@ final class UpgradeRunner
      * rename waits for the 1.x tables (a step's notice, PublicMessage::tablesInUse()) it says so once
      * (`Waiting: ...`) and steps again, and gives up after the same wait with that message.
      *
-     * @param callable(string): void $onProgress
+     * @param callable(string): void $onProgress Receives each line of progress.
      *
-     * @return array{status: 'current'|'too_old'|'unsupported'|'error', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool}
+     * @return array{status: 'current'|'too_old'|'unsupported'|'error', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool} The last step's result: `current` when the schema is current, otherwise why the upgrade stopped (a message safe to show, a private detail for the log)
      */
     public function run(callable $onProgress): array
     {
@@ -170,10 +173,10 @@ final class UpgradeRunner
      * enabled plugin (reconcilePlugins()); the result stays `current` whatever a plugin does, and
      * when the lock is not got within the wait (one warning line, one log line).
      *
-     * @param array{status: 'current', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool} $result
-     * @param callable(string): void                                                                                $report
+     * @param array{status: 'current', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool} $result The result of the last step, which is returned as it is.
+     * @param callable(string): void                                                                                $report Receives each line of progress.
      *
-     * @return array{status: 'current', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool}
+     * @return array{status: 'current', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool} The result that was passed in, unchanged.
      */
     private function finishWithPlugins(array $result, callable $report): array
     {
@@ -206,11 +209,14 @@ final class UpgradeRunner
     }
 
     /**
+     * Does one step of the upgrade under the lock: pending migrations, the core indexes, and a bounded part of a 1.x copy.
+     *
+     * @param float                  $deadline  The microtime(true) time the step stops starting new work at.
      * @param bool                   $bounded   reconcile only until the deadline (a web step)
      * @param bool                   $reconcile reconcile the core declarations even when nothing is pending
-     * @param callable(string): void $report
+     * @param callable(string): void $report    Receives each line of progress.
      *
-     * @return array{status: 'current'|'working'|'too_old'|'unsupported'|'error', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool}
+     * @return array{status: 'current'|'working'|'too_old'|'unsupported'|'error', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool} The status after the step, the copy's progress, a message safe to show, a private detail for the log, and whether the lock was held by another process
      */
     private function advance(float $deadline, bool $bounded, bool $reconcile, callable $report): array
     {
@@ -289,7 +295,9 @@ final class UpgradeRunner
      * What a step answers for a status without doing anything, or null when the upgrade advances by
      * steps in it (SchemaStatus::advancesBySteps()). The message is PublicMessage::forStatus().
      *
-     * @return array{status: 'current'|'too_old'|'unsupported'|'error', progress: null, message: ?string, detail: null, locked: false}|null
+     * @param SchemaStatus $status The database's status.
+     *
+     * @return array{status: 'current'|'too_old'|'unsupported'|'error', progress: null, message: ?string, detail: null, locked: false}|null The answer, or null when the status needs work
      */
     private function answer(SchemaStatus $status): ?array
     {
@@ -305,7 +313,9 @@ final class UpgradeRunner
     }
 
     /**
-     * @return array{status: 'working'|'error', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool}
+     * The answer for a 1.x database after a step: `working` with the copy's progress, or `error` with the copy's error.
+     *
+     * @return array{status: 'working'|'error', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool} The step's result.
      */
     private function legacyResult(): array
     {
@@ -334,8 +344,10 @@ final class UpgradeRunner
     }
 
     /**
-     * @param list<string>           $versions
-     * @param callable(string): void $report
+     * Forgets the catalog's tables and reports each migration that ran.
+     *
+     * @param list<string>           $versions The versions of the migrations that ran.
+     * @param callable(string): void $report   Receives each line of progress.
      */
     private function migrated(array $versions, callable $report): void
     {
@@ -350,7 +362,8 @@ final class UpgradeRunner
      * of them): true when nothing is left to create. A failure is thrown (the marker migration then
      * stays pending, and the gate closed).
      *
-     * @param callable(string): void $report
+     * @param float|null             $deadline The microtime(true) time to stop creating indexes at, or null for no limit.
+     * @param callable(string): void $report   Receives each line of progress.
      */
     private function reconcileCore(?float $deadline, callable $report): bool
     {
@@ -369,7 +382,7 @@ final class UpgradeRunner
      * stops the upgrade or keeps the site closed. A plugin directory that is there but not enabled is
      * never read.
      *
-     * @param callable(string): void $report
+     * @param callable(string): void $report Receives each line of progress and each warning.
      */
     private function reconcilePlugins(callable $report): void
     {
@@ -400,8 +413,10 @@ final class UpgradeRunner
     }
 
     /**
-     * @param list<string>           $created
-     * @param callable(string): void $report
+     * Reports each index that was created, then each declaration that differs from its index.
+     *
+     * @param list<string>           $created The indexes created, as "collection.field".
+     * @param callable(string): void $report  Receives each line of progress.
      */
     private function reportIndexes(array $created, callable $report): void
     {
@@ -414,7 +429,11 @@ final class UpgradeRunner
     }
 
     /**
-     * @param callable(string): void $report
+     * Reports what a copy step changed: the collections whose counts moved, a new phase, new report lines, and completion.
+     *
+     * @param UpgradeProgress        $before The copy's progress before the step.
+     * @param UpgradeProgress        $after  The copy's progress after the step.
+     * @param callable(string): void $report Receives each line of progress.
      */
     private function reportCopy(UpgradeProgress $before, UpgradeProgress $after, callable $report): void
     {
@@ -439,9 +458,15 @@ final class UpgradeRunner
     }
 
     /**
-     * @param 'current'|'working'|'too_old'|'unsupported'|'error' $status
+     * Builds the result array a step returns.
      *
-     * @return array{status: 'current'|'working'|'too_old'|'unsupported'|'error', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool}
+     * @param 'current'|'working'|'too_old'|'unsupported'|'error' $status   How the upgrade stands.
+     * @param UpgradeProgress|null                                 $progress The copy's progress, or null.
+     * @param string|null                                          $message  A message that is safe to show anyone.
+     * @param string|null                                          $detail   A private detail for the log and the console.
+     * @param bool                                                 $locked   Whether another process held the lock.
+     *
+     * @return array{status: 'current'|'working'|'too_old'|'unsupported'|'error', progress: ?UpgradeProgress, message: ?string, detail: ?string, locked: bool} The five values under the keys of the same names.
      */
     private static function result(string $status, ?UpgradeProgress $progress = null, ?string $message = null, ?string $detail = null, bool $locked = false): array
     {

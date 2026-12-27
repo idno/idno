@@ -27,6 +27,9 @@ final class ExampleCommand extends Command
         parent::__construct();
     }
 
+    /**
+     * Gives the command its description and its `echo` argument, and registers this plugin's translations.
+     */
     protected function configure(): void
     {
         $this->translator->register('example', dirname(__DIR__) . '/languages/');
@@ -35,6 +38,11 @@ final class ExampleCommand extends Command
             ->addArgument('echo', InputArgument::REQUIRED, $this->translator->translate('Text to echo'));
     }
 
+    /**
+     * Prints the `echo` argument back, prefixed with the translated "You said..." text.
+     *
+     * @return int Command::SUCCESS
+     */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $output->writeln($this->translator->translate('You said... %s', [(string) $input->getArgument('echo')]));

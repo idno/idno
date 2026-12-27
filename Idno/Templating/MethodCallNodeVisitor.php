@@ -15,11 +15,17 @@ use Twig\NodeVisitor\NodeVisitorInterface;
  */
 final class MethodCallNodeVisitor implements NodeVisitorInterface
 {
+    /**
+     * Does nothing on the way into a node.
+     */
     public function enterNode(Node $node, Environment $env): Node
     {
         return $node;
     }
 
+    /**
+     * Replaces an attribute access that is a plain method call with a method call expression; any other node is left as it is.
+     */
     public function leaveNode(Node $node, Environment $env): ?Node
     {
         if ($node::class !== GetAttrExpression::class) {

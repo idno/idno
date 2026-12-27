@@ -65,6 +65,8 @@ final class LegacyHeaderReconciler
     private bool $warned = false;
 
     /**
+     * Takes the kernel, the process's header list and a lazy way to get the site's logger.
+     *
      * @param \Closure(): LoggerInterface|null $logger fetched when something is to be logged: the site's logger needs the legacy application
      */
     public function __construct(
@@ -116,6 +118,7 @@ final class LegacyHeaderReconciler
         $this->restoreDefaultMimetype($event->getRequest());
     }
 
+    /** Puts PHP's default MIME type back to what it was before the response was prepared, if the request noted it. */
     private function restoreDefaultMimetype(Request $request): void
     {
         $default = $request->attributes->get(self::DEFAULT_MIMETYPE);
@@ -240,6 +243,7 @@ final class LegacyHeaderReconciler
         }
     }
 
+    /** Returns the main request's page context, or null for a subrequest, a request before the legacy application booted, or one with no site page. */
     private function contextOf(ResponseEvent $event): ?PageContext
     {
         $request = $event->getRequest();
@@ -251,7 +255,9 @@ final class LegacyHeaderReconciler
     }
 
     /**
-     * @param list<string> $lines
+     * Tells whether a header list holds a line of the given name.
+     *
+     * @param list<string> $lines The header lines, each `Name: value`.
      */
     private static function holds(array $lines, string $name): bool
     {
@@ -261,7 +267,7 @@ final class LegacyHeaderReconciler
     /**
      * The value of the first line of a name.
      *
-     * @param list<string> $lines
+     * @param list<string> $lines The header lines, each `Name: value`.
      */
     private static function first(array $lines, string $name): ?string
     {

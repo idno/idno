@@ -29,6 +29,9 @@ final class ControllerAddresses
     /** the methods a controller's route may take (HEAD is a GET's, OPTIONS every page's) */
     private const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
+    /**
+     * Builds the check with the router that knows the controllers' routes and the gate that says which plugins are on.
+     */
     public function __construct(
         private readonly RouterInterface $router,
         private readonly PluginGate $plugins,
@@ -80,7 +83,8 @@ final class ControllerAddresses
      * matched and the path the old router is given (`PageHandler::toroPath()`, less the base URL), each as written and decoded once, with runs of
      * slashes made one, and with one trailing slash more or less.
      *
-     * @return list<string>
+     * @param  Request $request The request whose path is spelled out
+     * @return list<string> The paths to give the router, without duplicates
      */
     public static function spellingsOf(Request $request): array
     {
@@ -101,6 +105,12 @@ final class ControllerAddresses
         return array_values(array_unique($paths));
     }
 
+    /**
+     * Puts the router's context back to what it was before the request was read into it.
+     *
+     * @param RequestContext $context The router's context, which is changed
+     * @param RequestContext $saved   The copy made before, whose values are written back
+     */
     private static function restore(RequestContext $context, RequestContext $saved): void
     {
         $context->setBaseUrl($saved->getBaseUrl());

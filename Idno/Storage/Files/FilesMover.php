@@ -71,6 +71,8 @@ final class FilesMover
     private string $metIn = '';
 
     /**
+     * Keeps the two stores to move between, the folder to move and the options of the move.
+     *
      * @param string                          $folder   the folder of the site's files in both stores
      * @param \Closure(FilesMoveResult): void|null $progress called every `PROGRESS_EVERY` objects
      * @param \Closure(string): void|null     $trace    called with a line for each object (the path is raw: the caller makes it printable)
@@ -133,6 +135,9 @@ final class FilesMover
         return (new \ReflectionClass($e))->getShortName() . ': ' . self::plain($e->getMessage(), 200);
     }
 
+    /**
+     * The text with control characters replaced by spaces and invalid UTF-8 repaired, cut to at most $bytes bytes (ending in `...` when cut).
+     */
     private static function plain(string $text, int $bytes): string
     {
         $text = (string) preg_replace('/[\x00-\x1f\x7f]/', ' ', mb_check_encoding($text, 'UTF-8') ? $text : mb_convert_encoding($text, 'UTF-8', 'UTF-8'));
@@ -140,6 +145,10 @@ final class FilesMover
         return strlen($text) > $bytes ? mb_strcut($text, 0, $bytes - 3, 'UTF-8') . '...' : $text;
     }
 
+    /**
+     * Deals with one object found on the source: an object of the files layout is copied with the object it is paired with (the bytes and their metadata),
+     * any other object is copied by itself; with `deleteSource` a finished pair is then removed from the source.
+     */
     private function handle(string $path, int $size, FilesMoveResult $result): void
     {
         $layout = $this->layout($path);
@@ -293,6 +302,8 @@ final class FilesMover
     }
 
     /**
+     * Works out whether a path is an object of the files layout (`a/b/c/d/<id>.file` or `.data`, the folders being the id's first four characters).
+     *
      * @return array{0: string, 1: string}|null the id and the extension (`file` or `data`) of an object of the layout, else null
      */
     private function layout(string $path): ?array
@@ -326,6 +337,10 @@ final class FilesMover
         return $outcome;
     }
 
+    /**
+     * Copies the object unless the target already has the same bytes, then reads both back and compares them. Returns one of the outcome constants
+     * (OK, THERE, WOULD, BAD or GONE) and counts the result in $result.
+     */
     private function copy(string $path, int $size, FilesMoveResult $result): string
     {
         $replaces = false;
@@ -399,6 +414,8 @@ final class FilesMover
     }
 
     /**
+     * Removes a copied pair from the source, unless either object changed since the copy began (then it is kept and counted).
+     *
      * @param array{0: array{size: int, modified: int|null}|null, 1: array{size: int, modified: int|null}} $before the source's bytes and metadata as they were when the copy began
      */
     private function deletePair(string $filePath, string $dataPath, array $before, FilesMoveResult $result): void
@@ -422,6 +439,9 @@ final class FilesMover
         }
     }
 
+    /**
+     * Counts and notes a failed object in the result and says so to the trace.
+     */
     private function fail(FilesMoveResult $result, string $path, string $what, \Throwable $e): void
     {
         ++$result->failed;
@@ -440,6 +460,9 @@ final class FilesMover
         }
     }
 
+    /**
+     * Gives a line to the trace callback, when there is one.
+     */
     private function say(string $line): void
     {
         if ($this->trace !== null) {
@@ -481,7 +504,7 @@ final class FilesMover
     /**
      * The SHA-256 and the length of an object, read in chunks.
      *
-     * @return array{0: string, 1: int}
+     * @return array{0: string, 1: int} The hex SHA-256 digest and the number of bytes read
      * @throws FilesystemException
      */
     private function hash(FilesystemOperator $store, string $path): array
@@ -504,7 +527,9 @@ final class FilesMover
     }
 
     /**
-     * @param resource $stream
+     * Whether a stream can seek back to its start.
+     *
+     * @param resource $stream The stream to test
      */
     private static function canSeek($stream): bool
     {
@@ -514,7 +539,7 @@ final class FilesMover
     /**
      * The size and date of an object, or null when it is not there. One request on object storage.
      *
-     * @return array{size: int, modified: int|null}|null
+     * @return array{size: int, modified: int|null}|null The size in bytes and the modification time (null when the store cannot tell), or null when the object is not there
      * @throws FilesystemException
      */
     private static function stat(FilesystemOperator $store, string $path): ?array

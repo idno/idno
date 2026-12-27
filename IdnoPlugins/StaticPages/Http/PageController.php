@@ -31,6 +31,9 @@ final class PageController
     /** The slug of a page's address: no dot, so that a `.md` after it is the request for the page as Markdown. */
     private const SLUG = '[^/.]+(?:\.md)?';
 
+    /**
+     * Takes the renderer and the services that find, check and delete pages, store session messages, translate text and list categories.
+     */
     public function __construct(
         private readonly PageRenderer $renderer,
         private readonly Permalinks $permalinks,
@@ -210,6 +213,9 @@ final class PageController
         return $this->renderer->redirect($page, $stored->getURL());
     }
 
+    /**
+     * Draws the page's form, with the categories and the selected one, at the given status.
+     */
     private function form(PageContext $page, StaticPage $stored, int $status = 200): Response
     {
         $page->setOwner($this->permalinks->owner($stored));

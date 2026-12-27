@@ -36,7 +36,8 @@ final class LocaleNegotiator
      * Every locale a browser asks for, in the order it prefers them (by weight, entries of the same weight in the order written), under the rules of
      * `fromAcceptLanguage()`. Empty for a header that is over 1000 bytes or has no usable entry.
      *
-     * @return list<string>
+     * @param string|null $header The value of the `Accept-Language` header; null when the request sent none
+     * @return list<string> The locales in the form a catalogue directory has, the most preferred first
      */
     public static function acceptedLocales(?string $header): array
     {
@@ -73,7 +74,8 @@ final class LocaleNegotiator
      * The locale of a console run: LANGUAGE (its first entry), then LANG, without an encoding or a modifier
      * (`fr_FR.UTF-8` is `fr_FR`). `C` and `POSIX` are no locale.
      *
-     * @param array<string, mixed> $env
+     * @param array<string, mixed> $env     The process environment, from which `LANGUAGE` and `LANG` are read
+     * @param string               $default The locale to answer when neither names one
      */
     public static function fromEnvironment(array $env, string $default): string
     {

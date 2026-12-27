@@ -9,6 +9,9 @@ namespace Idno\Entities;
 use Idno\Core\Idno;
 use Idno\Common\Entity;
 
+/**
+ * Gives an entity class the `mutate()` method that changes a stored record to another class of the same family.
+ */
 trait Mutate
 {
 

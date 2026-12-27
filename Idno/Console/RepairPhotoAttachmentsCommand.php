@@ -54,8 +54,8 @@ final class RepairPhotoAttachmentsCommand extends Command
     private const HEAD = 4096;
 
     /**
-     * @param \Closure(): RecordStore $store
-     * @param \Closure(): FileStore $files
+     * @param \Closure(): RecordStore $store the record store the posts are read from and saved to, built when first needed
+     * @param \Closure(): FileStore $files the file store the pictures are looked up in, built when first needed
      * @param \Closure(): \Doctrine\DBAL\Connection $connection the site's database, to keep the `created` column of a record whose document has no `created`
      */
     public function __construct(
@@ -209,7 +209,7 @@ final class RepairPhotoAttachmentsCommand extends Command
     /**
      * Every record of the collection that matches, a batch in memory at a time.
      *
-     * @return \Generator<int, array<int|string, mixed>>
+     * @return \Generator<int, array<int|string, mixed>> the stored records of the collection, one at a time, in the order the store gives them
      */
     private function records(RecordStore $store, string $collection, Criteria $criteria): \Generator
     {
@@ -226,7 +226,7 @@ final class RepairPhotoAttachmentsCommand extends Command
      * The file as a picture a post may be given, or null: it is not in the store, belongs to a post already, is a thumbnail by its name, or is no picture by
      * its bytes (by the type it was stored with, where PHP cannot tell a type from bytes).
      *
-     * @return array{type: string, length: int, name: string}|null
+     * @return array{type: string, length: int, name: string}|null the picture's mime type, size in bytes and file name; null when the file is not a picture to attach
      */
     private function picture(FileStore $files, string $fileId): ?array
     {
@@ -268,7 +268,7 @@ final class RepairPhotoAttachmentsCommand extends Command
      * Gives the post its attachment, if it is still emptied, and checks it reads back. True when written; null when the post had changed since (nothing is
      * written); false when the store refused it or it did not read back.
      *
-     * @param array{_id: string, mime-type: string, length: int, filename: string} $entry
+     * @param array{_id: string, mime-type: string, length: int, filename: string} $entry the attachment entry to store on the post, describing the picture's file
      */
     private function write(RecordStore $store, string $id, array $entry): ?bool
     {
@@ -293,7 +293,9 @@ final class RepairPhotoAttachmentsCommand extends Command
     }
 
     /**
-     * @param list<array{0: string, 1: string}> $left
+     * Prints how many posts were left as they are, and the first few with the reason for each.
+     *
+     * @param list<array{0: string, 1: string}> $left the posts left alone, each as the post's id and the reason it was left
      */
     private function listLeft(OutputInterface $output, array $left): void
     {

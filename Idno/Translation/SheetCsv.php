@@ -18,7 +18,7 @@ final class SheetCsv
      * The text of a sheet file for $rows: every cell quoted, a byte order mark first, CRLF after each row.
      * Pass a cell that may hold user text through protect() first so a spreadsheet does not run it as a formula.
      *
-     * @param list<list<string>> $rows
+     * @param list<list<string>> $rows the rows to write, each a list of cell texts; the first is normally the header
      */
     public static function write(array $rows): string
     {
@@ -33,7 +33,7 @@ final class SheetCsv
     /**
      * The rows of a sheet as a person's program saved it; blank lines are dropped.
      *
-     * @return list<list<string>>
+     * @return list<list<string>> the rows, each a list of cell texts, in file order
      * @throws \InvalidArgumentException when the text is not valid UTF-8 (or UTF-16)
      */
     public static function read(string $text): array

@@ -68,7 +68,7 @@ final class PluginRouteCheck
      * Why a route a controller class declares cannot be served once its class's prefix is added (the prefix and the method's path, with
      * their requirements and defaults, as Symfony's attribute loader joins them), or null. Each attribute alone is checked as it is made.
      *
-     * @param \ReflectionClass<object> $class
+     * @param \ReflectionClass<object> $class The controller class whose route prefix attributes and method route attributes are joined and checked
      */
     public static function reasonForClass(\ReflectionClass $class): ?string
     {
@@ -100,6 +100,11 @@ final class PluginRouteCheck
         return null;
     }
 
+    /**
+     * Whether a string is a regular expression that compiles; a pattern that does not compile is not reported as a warning.
+     *
+     * @param string $regex The pattern, with its delimiters
+     */
     private static function isPattern(string $regex): bool
     {
         // A pattern that does not compile is a warning and false; the warning is the answer, not an error of the site.
